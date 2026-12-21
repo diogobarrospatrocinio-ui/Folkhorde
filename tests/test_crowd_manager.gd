@@ -138,7 +138,7 @@ func test_conversion_keeps_index_and_changes_team() -> void:
 	crowd.free()
 
 
-func test_kill_outside_aura_frees_slot_and_gives_luz() -> void:
+func test_kill_outside_aura_frees_slot_and_drops_luz_on_the_ground() -> void:
 	var crowd: CrowdManager = _make_crowd()
 	crowd.aura_center = Vector3.ZERO
 	crowd.aura_radius = 4.0
@@ -151,8 +151,8 @@ func test_kill_outside_aura_frees_slot_and_gives_luz() -> void:
 	EventBus.enemy_killed.disconnect(_on_killed)
 	assert_false(crowd.is_alive(index), "unit must be gone")
 	assert_eq(crowd.free_slot_count(), free_before, "slot returned to the free list")
-	var gained: int = GameState.luz - luz_before
-	assert_true(gained >= MORCEGO.luz_drop_min and gained <= MORCEGO.luz_drop_max, "Luz gained %d" % gained)
+	# Etapa 4: the drop is a pickup on the ground (LuzPickups listens to enemy_killed).
+	assert_eq(GameState.luz, luz_before, "no Luz added directly")
 	assert_eq(_killed_inside, [false] as Array[bool], "enemy_killed(inside_aura = false)")
 	assert_eq(crowd.enemy_count, 0, "enemy count")
 	crowd.free()
@@ -177,18 +177,19 @@ func test_caps_are_respected() -> void:
 	crowd.free()
 
 
-func test_full_ally_cap_gives_luz_instead_of_conversion() -> void:
+func test_full_ally_cap_gives_luz_when_no_fusion_is_possible() -> void:
 	var crowd: CrowdManager = _make_crowd()
 	crowd.aura_center = Vector3.ZERO
 	crowd.aura_radius = 4.0
-	crowd.set_ally_cap(5)
-	for n: int in 5:
-		crowd.spawn_unit(0, ALLY, Vector3(-10.0, 0.0, float(n)))
+	crowd.set_ally_cap(4)
+	# 2 + 2 of different types: no type has 3 of one level, so no fusion can make room.
+	for n: int in 4:
+		crowd.spawn_unit(n % 2, ALLY, Vector3(-10.0, 0.0, float(n)))
 	var index: int = crowd.spawn_unit(0, ENEMY, Vector3(1.0, 0.0, 0.0))
 	var luz_before: int = GameState.luz
 	crowd.kill_unit(index, ALLY)
 	assert_false(crowd.is_alive(index), "enemy removed when the ally cap is full")
-	assert_eq(crowd.ally_count, 5, "ally count unchanged")
+	assert_eq(crowd.ally_count, 4, "ally count unchanged")
 	assert_eq(GameState.luz - luz_before, CONFIG.ally_cap_full_luz, "Luz instead of conversion")
 	crowd.free()
 
@@ -377,26 +378,24 @@ func test_level_scales_the_unit() -> void:
 	crowd.free()
 
 
-func test_spawner_is_deterministic_with_the_seed() -> void:
-	var stub_data: SpawnerStubData = preload("res://data/waves/spawner_stub.tres")
+func test_wave_spawns_are_deterministic_with_the_seed() -> void:
+	var wave_set: WaveSet = preload("res://data/waves/wave_set.tres")
 	var runs: Array[PackedVector3Array] = []
 	for run: int in 2:
 		var crowd: CrowdManager = _make_crowd()
 		GameState.start_run(4242)
-		var spawner: SpawnerStub = SpawnerStub.new()
-		spawner.data = stub_data
-		spawner.crowd = crowd
-		spawner.arena_data = ARENA
+		var waves: WaveManager = WaveManager.new()
+		waves.wave_set = wave_set
+		waves.crowd = crowd
+		waves.arena_data = ARENA
+		waves.start_wave(1)
 		var spots: PackedVector3Array = PackedVector3Array()
 		for n: int in 20:
-			# _physics_process resolves types; call it once with a zero step first.
-			if n == 0:
-				spawner._physics_process(0.0)
-			var i: int = spawner.spawn_one()
+			var i: int = waves.spawn_one()
 			if i >= 0:
 				spots.append(crowd.get_unit_position(i) * Vector3(1, 0, 1) + Vector3(0, crowd.get_type_index(i), 0))
 		runs.append(spots)
-		spawner.free()
+		waves.free()
 		crowd.free()
 	assert_eq(runs[0].size(), 20, "spawned 20 enemies")
 	assert_eq(runs[0], runs[1], "same seed, same spawns")

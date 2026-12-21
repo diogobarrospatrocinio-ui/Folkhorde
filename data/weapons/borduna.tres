@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SpinWeaponData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/spin_weapon_data.gd" id="1_spin_weapon_data"]
+
+[resource]
+script = ExtResource("1_spin_weapon_data")
+id = &"borduna"
+name_key = &"WEAPON_BORDUNA_NAME"
+description_key = &"WEAPON_BORDUNA_DESC"
+max_level = 5
+card_color = Color(0.95, 0.7, 0.45, 1)
+radius = PackedFloat32Array(2.5, 2.8, 3.1, 3.4, 3.8)
+damage = PackedFloat32Array(12, 14, 16, 19, 22)
+interval = PackedFloat32Array(2, 1.9, 1.8, 1.7, 1.6)
+knockback = PackedFloat32Array(0, 0, 6, 8, 10)

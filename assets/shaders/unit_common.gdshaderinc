@@ -2,7 +2,8 @@
 // Per instance (MultiMesh):
 //   COLOR            rgb = team colour (enemy base colour or ally gold),
 //                    a   = absorption flash (0 = none, 1 = full), set by CrowdManager
-//   INSTANCE_CUSTOM  x = animation phase (0..1), y = 1 for enemies / 0 for allies,
+//   INSTANCE_CUSTOM  x = animation phase (0..1),
+//                    y = team + 2 * (level - 1): team 1 = enemy, 0 = ally; level 1..3,
 //                    zw = facing direction on the ground plane (x, z), not normalised
 // The instance transform holds position and level scale only; facing is applied here.
 
@@ -12,9 +13,18 @@ uniform float hop_height = 0.08;
 uniform float hop_speed = 9.0;
 uniform float squash_amount = 0.06;
 
+float unit_is_enemy(vec4 custom) {
+	return mod(floor(custom.y + 0.5), 2.0);
+}
+
+// 1, 2 or 3 (veterans made by fusion, design section 6.2).
+float unit_level(vec4 custom) {
+	return floor((custom.y + 0.5) * 0.5) + 1.0;
+}
+
 // 0 = ally, 1 = enemy inside the aura (convertible), 2 = enemy outside the aura.
 float unit_state(vec4 custom, vec3 world_origin) {
-	if (custom.y < 0.5) {
+	if (unit_is_enemy(custom) < 0.5) {
 		return 0.0;
 	}
 	return distance(world_origin.xz, guardian_position.xz) <= aura_radius ? 1.0 : 2.0;

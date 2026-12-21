@@ -95,6 +95,32 @@ CROWD_MS="$(value crowd_ms)"
 echo "$RESULT"
 echo "FPS médio: $AVG_FPS | FPS mínimo: $MIN_FPS | 1% low: $(value low1_fps) | multidão: $CROWD_MS ms (simulação $(value sim_ms) + render $(value render_ms)), pico $(value max_crowd_ms) ms"
 
+CPU_MS="$(value cpu_ms)"
+DRAWS="$(value draw_calls)"
+PRIMS="$(value primitives)"
+MAX_CPU_MS="${BENCH_MAX_CPU_MS:-8}"
+MAX_DRAWS="${BENCH_MAX_DRAW_CALLS:-100}"
+MAX_PRIMS="${BENCH_MAX_PRIMITIVES:-500000}"
+echo "Monitores da Godot: CPU por quadro (processo + física) $CPU_MS ms (pico $(value max_cpu_ms)) | draw calls $DRAWS (pico $(value max_draw_calls)) | triângulos $PRIMS (pico $(value max_primitives))"
+# Performance budget from the coordinator (Etapa 4): reported, not a failure, so the
+# numbers are always recorded. Draw calls and triangles are 0 without rendering (--headless).
+over=0
+if awk -v v="$CPU_MS" -v t="$MAX_CPU_MS" 'BEGIN { exit !(v > t) }'; then
+	echo "ACIMA DO ORÇAMENTO: CPU $CPU_MS ms > $MAX_CPU_MS ms"
+	over=1
+fi
+if awk -v v="$DRAWS" -v t="$MAX_DRAWS" 'BEGIN { exit !(v > t) }'; then
+	echo "ACIMA DO ORÇAMENTO: draw calls $DRAWS > $MAX_DRAWS"
+	over=1
+fi
+if awk -v v="$PRIMS" -v t="$MAX_PRIMS" 'BEGIN { exit !(v > t) }'; then
+	echo "ACIMA DO ORÇAMENTO: triângulos $PRIMS > $MAX_PRIMS"
+	over=1
+fi
+if [[ $over -eq 0 ]]; then
+	echo "Orçamento de desempenho OK (CPU <= $MAX_CPU_MS ms, draw calls <= $MAX_DRAWS, triângulos <= $MAX_PRIMS)."
+fi
+
 ok=1
 if awk -v v="$CROWD_MS" -v t="$MAX_CROWD_MS" 'BEGIN { exit !(v > t) }'; then
 	echo "ABAIXO DA META: multidão $CROWD_MS ms > $MAX_CROWD_MS ms"

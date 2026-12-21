@@ -1,0 +1,173 @@
+class_name ProjectileSystem
+extends Node3D
+## Pooled enemy projectiles (Morcego shots), CLAUDE.md section 6: fixed arrays, one
+## MultiMesh, nothing allocated during gameplay. A projectile flies straight at the point
+## where the Guardian was when it was fired; the first ally it touches blocks it (and takes
+## the damage), otherwise it hits the Guardian directly (no absorption: design 6.1).
+
+const FLOATS_PER_INSTANCE: int = 16
+const FLIGHT_HEIGHT: float = 1.0
+const ALLY_BLOCK_RADIUS: float = 0.45
+
+## Projectiles alive at most; when full the oldest slot is reused.
+@export_range(8, 2048, 1) var pool_size: int = 160
+@export var color: Color = Color(0.85, 0.25, 1.0)
+@export_range(0.05, 2.0, 0.05, "suffix:m") var visual_size: float = 0.32
+
+var crowd: CrowdManager
+var guardian: Guardian
+## Counters for tests and the run log.
+var fired_total: int = 0
+var blocked_total: int = 0
+var guardian_hits_total: int = 0
+
+var _active: PackedByteArray
+var _position: PackedVector3Array
+var _velocity: PackedVector3Array
+var _damage: PackedFloat32Array
+var _radius: PackedFloat32Array
+var _time_left: PackedFloat32Array
+var _reset: PackedByteArray
+var _next: int = 0
+var _active_count: int = 0
+var _dirty: bool = false
+var _buffer: PackedFloat32Array
+var _multimesh: MultiMesh
+
+
+func _ready() -> void:
+	_active = PackedByteArray()
+	_active.resize(pool_size)
+	_active.fill(0)
+	_reset = _active.duplicate()
+	_position = PackedVector3Array()
+	_position.resize(pool_size)
+	_velocity = PackedVector3Array()
+	_velocity.resize(pool_size)
+	_damage = PackedFloat32Array()
+	_damage.resize(pool_size)
+	_radius = _damage.duplicate()
+	_time_left = _damage.duplicate()
+	_buffer = PackedFloat32Array()
+	_buffer.resize(pool_size * FLOATS_PER_INSTANCE)
+	_buffer.fill(0.0)
+	var material: StandardMaterial3D = StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.vertex_color_use_as_albedo = true
+	var mesh: SphereMesh = SphereMesh.new()
+	mesh.radius = visual_size * 0.5
+	mesh.height = visual_size
+	mesh.radial_segments = 8
+	mesh.rings = 4
+	mesh.material = material
+	_multimesh = MultiMesh.new()
+	_multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	_multimesh.use_colors = true
+	_multimesh.mesh = mesh
+	_multimesh.instance_count = pool_size
+	_multimesh.visible_instance_count = 0
+	_multimesh.custom_aabb = AABB(Vector3(-40.0, -2.0, -40.0), Vector3(80.0, 8.0, 80.0))
+	_multimesh.buffer = _buffer
+	var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	instance.name = "Projectiles"
+	instance.multimesh = _multimesh
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(instance)
+
+
+## Fires one projectile from [param from] towards [param at].
+func fire(from: Vector3, at: Vector3, attack: ProjectileAttackData, amount: float) -> void:
+	if _active.is_empty():
+		return
+	var dir: Vector3 = Vector3(at.x - from.x, 0.0, at.z - from.z)
+	if dir.length_squared() < 0.0001:
+		return
+	var k: int = _next
+	_next = (_next + 1) % pool_size
+	if _active[k] == 0:
+		_active_count += 1
+	_active[k] = 1
+	_reset[k] = 1
+	_position[k] = Vector3(from.x, FLIGHT_HEIGHT, from.z)
+	_velocity[k] = dir.normalized() * attack.speed
+	_damage[k] = amount
+	_radius[k] = attack.hit_radius
+	_time_left[k] = attack.lifetime
+	_dirty = true
+	fired_total += 1
+
+
+func active_count() -> int:
+	return _active_count
+
+
+## Removes every projectile (end of a wave).
+func clear() -> void:
+	_active.fill(0)
+	_active_count = 0
+	_dirty = true
+
+
+func _physics_process(delta: float) -> void:
+	step(delta)
+
+
+## One tick: move, collide, write the render buffer. Public so tests can drive it.
+func step(delta: float) -> void:
+	if _active.is_empty() or (_active_count == 0 and not _dirty):
+		return
+	var g_pos: Vector3 = guardian.global_position if guardian != null else Vector3(INF, 0.0, INF)
+	var g_body: float = guardian.data.body_radius if guardian != null and guardian.data != null else 0.45
+	for k: int in pool_size:
+		if _active[k] == 0:
+			continue
+		var p: Vector3 = _position[k] + _velocity[k] * delta
+		_position[k] = p
+		_time_left[k] -= delta
+		var done: bool = _time_left[k] <= 0.0
+		if not done and crowd != null:
+			var ally: int = crowd.get_nearest(p, CrowdManager.TEAM_ALLY, _radius[k] + ALLY_BLOCK_RADIUS)
+			if ally >= 0:
+				crowd.damage_unit(ally, _damage[k], CrowdManager.TEAM_ENEMY)
+				blocked_total += 1
+				done = true
+		if not done and guardian != null:
+			var dx: float = p.x - g_pos.x
+			var dz: float = p.z - g_pos.z
+			var rr: float = _radius[k] + g_body
+			if dx * dx + dz * dz <= rr * rr:
+				guardian.take_damage(_damage[k])
+				guardian_hits_total += 1
+				done = true
+		if done:
+			_active[k] = 0
+			_active_count -= 1
+	_write_buffer()
+
+
+func _write_buffer() -> void:
+	var buf: PackedFloat32Array = _buffer
+	_buffer = PackedFloat32Array()
+	for k: int in pool_size:
+		var o: int = k * FLOATS_PER_INSTANCE
+		var sc: float = 1.0 if _active[k] != 0 else 0.0
+		var p: Vector3 = _position[k]
+		buf[o] = sc
+		buf[o + 5] = sc
+		buf[o + 10] = sc
+		buf[o + 3] = p.x
+		buf[o + 7] = p.y
+		buf[o + 11] = p.z
+		buf[o + 12] = color.r
+		buf[o + 13] = color.g
+		buf[o + 14] = color.b
+		buf[o + 15] = 1.0
+	_buffer = buf
+	_multimesh.buffer = buf
+	_multimesh.visible_instance_count = pool_size
+	# One more write after the last projectile is gone hides it; then idle ticks are free.
+	_dirty = _active_count > 0
+	for k: int in pool_size:
+		if _reset[k] != 0:
+			_reset[k] = 0
+			_multimesh.reset_instance_physics_interpolation(k)

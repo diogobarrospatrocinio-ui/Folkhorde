@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WaveData" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="1_wave_data"]
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="2_unit_data"]
+[ext_resource type="Resource" path="res://data/units/sapo.tres" id="3_sapo"]
+[ext_resource type="Resource" path="res://data/units/morcego.tres" id="4_morcego"]
+
+[resource]
+script = ExtResource("1_wave_data")
+wave_number = 3
+duration_seconds = 30.0
+max_alive = 45
+units = Array[ExtResource("2_unit_data")]([ExtResource("3_sapo"), ExtResource("4_morcego")])
+weights = PackedFloat32Array(0.7, 0.3)
+spawn_interval = 0.35
+spawn_batch = 2
+edge_inset = 1.0
+burst_unit = ExtResource("3_sapo")
+burst_count = 25
+elite_count = 1
+is_boss_wave = false
+boss_id = &""
+cuca_curse_eligible = false

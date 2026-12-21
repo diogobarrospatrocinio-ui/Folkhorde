@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BoonData" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boon_data.gd" id="1_boon_data"]
+[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat_modifier_data"]
+
+[sub_resource type="Resource" id="Sub_1"]
+script = ExtResource("2_stat_modifier_data")
+stat = 1
+value = 8.0
+
+[resource]
+script = ExtResource("1_boon_data")
+id = &"fileiras_maiores"
+name_key = &"BOON_FILEIRAS_MAIORES_NAME"
+description_key = &"BOON_FILEIRAS_MAIORES_DESC"
+max_level = 5
+card_color = Color(0.55, 0.85, 1, 1)
+modifiers_per_level = Array[ExtResource("2_stat_modifier_data")]([SubResource("Sub_1")])

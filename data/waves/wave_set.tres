@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="WaveSet" load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/wave_set.gd" id="1_wave_set"]
+[ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="2_wave_data"]
+[ext_resource type="Resource" path="res://data/waves/wave_01.tres" id="3_wave_01"]
+[ext_resource type="Resource" path="res://data/waves/wave_02.tres" id="4_wave_02"]
+[ext_resource type="Resource" path="res://data/waves/wave_03.tres" id="5_wave_03"]
+[ext_resource type="Resource" path="res://data/waves/wave_04.tres" id="6_wave_04"]
+[ext_resource type="Resource" path="res://data/waves/wave_05.tres" id="7_wave_05"]
+[ext_resource type="Resource" path="res://data/waves/wave_06.tres" id="8_wave_06"]
+[ext_resource type="Resource" path="res://data/waves/wave_07.tres" id="9_wave_07"]
+[ext_resource type="Resource" path="res://data/waves/wave_08.tres" id="10_wave_08"]
+[ext_resource type="Resource" path="res://data/waves/wave_09.tres" id="11_wave_09"]
+[ext_resource type="Resource" path="res://data/waves/wave_10.tres" id="12_wave_10"]
+[ext_resource type="Resource" path="res://data/waves/wave_11.tres" id="13_wave_11"]
+[ext_resource type="Resource" path="res://data/waves/wave_12.tres" id="14_wave_12"]
+[ext_resource type="Resource" path="res://data/waves/wave_13.tres" id="15_wave_13"]
+[ext_resource type="Resource" path="res://data/waves/wave_14.tres" id="16_wave_14"]
+[ext_resource type="Resource" path="res://data/waves/wave_15.tres" id="17_wave_15"]
+
+[resource]
+script = ExtResource("1_wave_set")
+waves = Array[ExtResource("2_wave_data")]([ExtResource("3_wave_01"), ExtResource("4_wave_02"), ExtResource("5_wave_03"), ExtResource("6_wave_04"), ExtResource("7_wave_05"), ExtResource("8_wave_06"), ExtResource("9_wave_07"), ExtResource("10_wave_08"), ExtResource("11_wave_09"), ExtResource("12_wave_10"), ExtResource("13_wave_11"), ExtResource("14_wave_12"), ExtResource("15_wave_13"), ExtResource("16_wave_14"), ExtResource("17_wave_15")])

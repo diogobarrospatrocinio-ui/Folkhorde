@@ -20,6 +20,10 @@ var hp: float = 0.0
 ## Set by Main; Fury reads its ally count.
 var crowd: CrowdManager
 var fury: FuryState
+## From Dons and relics (apply_stats): extra max hp, damage taken multiplier, aura bonus.
+var bonus_max_hp: float = 0.0
+var damage_taken_multiplier: float = 1.0
+var aura_bonus: float = 0.0
 
 var _invulnerable_time: float = 0.0
 var _dead: bool = false
@@ -29,6 +33,7 @@ var _ring_material: StandardMaterial3D
 var _aura_alpha: float = 0.18
 var _ring_alpha: float = 0.75
 
+@onready var weapons: WeaponSystem = get_node_or_null("Weapons") as WeaponSystem
 @onready var _visual: Node3D = $Visual
 @onready var _aura: MeshInstance3D = $Aura
 @onready var _aura_ring: MeshInstance3D = $AuraRing
@@ -79,6 +84,7 @@ func _process(_delta: float) -> void:
 func take_damage(amount: float) -> void:
 	if _dead or amount <= 0.0 or _invulnerable_time > 0.0:
 		return
+	amount *= damage_taken_multiplier
 	hp -= amount
 	if GameState.guardian_invincible:
 		hp = maxf(hp, 1.0)
@@ -93,7 +99,24 @@ func take_damage(amount: float) -> void:
 func heal(amount: float) -> void:
 	if _dead or amount <= 0.0:
 		return
-	hp = minf(hp + amount, data.max_hp)
+	hp = minf(hp + amount, max_hp())
+
+
+func max_hp() -> float:
+	return data.max_hp + bonus_max_hp
+
+
+## Reads the Guardian stats of the run's StatModifiers (Dons and relics). A higher max hp
+## also heals by the increase.
+func apply_stats(stats: StatModifiers) -> void:
+	var new_bonus: float = stats.value(StatModifierData.Stat.GUARDIAN_MAX_HP)
+	var gained: float = new_bonus - bonus_max_hp
+	bonus_max_hp = new_bonus
+	if gained > 0.0 and not _dead:
+		hp += gained
+	hp = minf(hp, max_hp())
+	damage_taken_multiplier = stats.multiplier(StatModifierData.Stat.GUARDIAN_DAMAGE_TAKEN)
+	aura_bonus = stats.value(StatModifierData.Stat.AURA_RADIUS)
 
 
 func is_dead() -> bool:
@@ -117,9 +140,10 @@ func facing_yaw() -> float:
 	return _visual.rotation.y
 
 
-## Current Aura de Luz radius: base + passive, plus Fury (which grows in smoothly).
+## Current Aura de Luz radius: base + passive + upgrades (capped at aura_radius_max), plus
+## Fury (which grows in smoothly).
 func aura_radius() -> float:
-	var radius: float = data.aura_radius + data.passive_aura_bonus
+	var radius: float = minf(data.aura_radius + data.passive_aura_bonus + aura_bonus, maxf(data.aura_radius_max, data.aura_radius + data.passive_aura_bonus))
 	if fury != null:
 		radius += fury.aura_bonus()
 	return radius

@@ -1,7 +1,8 @@
 class_name Hud
 extends CanvasLayer
-## Placeholder HUD (Etapa 3): Legion Force (big, top centre, pulses when it grows), Fury
-## label, Guardian life, current wave and timer, Luz. Every text goes through tr().
+## Placeholder HUD: Legion Force (big, top centre, pulses when it grows) with the XP bar and
+## Guardian level under it, Fury label, Guardian life, wave and time left, Luz, formation.
+## Every text goes through tr().
 
 const FORCE_FONT_SIZE: int = 76
 const PULSE_SCALE: float = 1.35
@@ -12,7 +13,10 @@ const FPS_REFRESH_SECONDS: float = 0.5
 
 var guardian: Guardian
 var crowd: CrowdManager
-var spawner: SpawnerStub
+var waves: WaveManager
+var level_up: LevelUpSystem
+## Formation name key shown at the bottom (empty = hidden, before the unlock).
+var formation_key: StringName = &""
 
 var _force_label: Label
 var _force_caption: Label
@@ -23,6 +27,9 @@ var _wave_label: Label
 var _timer_label: Label
 var _luz_label: Label
 var _fps_label: Label
+var _xp_bar: ProgressBar
+var _level_label: Label
+var _formation_label: Label
 var _fps_timer: float = 0.0
 var _shown_force: int = -1
 var _pulse: Tween
@@ -32,10 +39,11 @@ func _ready() -> void:
 	_build()
 
 
-func setup(the_guardian: Guardian, the_crowd: CrowdManager, the_spawner: SpawnerStub) -> void:
+func setup(the_guardian: Guardian, the_crowd: CrowdManager, the_waves: WaveManager, the_level_up: LevelUpSystem) -> void:
 	guardian = the_guardian
 	crowd = the_crowd
-	spawner = the_spawner
+	waves = the_waves
+	level_up = the_level_up
 	refresh()
 
 
@@ -67,21 +75,35 @@ func refresh() -> void:
 			_shown_force = force
 			_force_label.text = str(force)
 	if guardian != null and guardian.data != null:
-		_hp_bar.max_value = guardian.data.max_hp
+		_hp_bar.max_value = guardian.max_hp()
 		_hp_bar.value = guardian.hp
-		_hp_label.text = tr(&"HUD_HP") % [ceili(guardian.hp), ceili(guardian.data.max_hp)]
+		_hp_label.text = tr(&"HUD_HP") % [ceili(guardian.hp), ceili(guardian.max_hp())]
 		var blend: float = guardian.fury.blend if guardian.fury != null else 0.0
 		_fury_label.visible = blend > 0.01
 		_fury_label.modulate.a = blend
 		_force_label.add_theme_color_override(&"font_color", GOLD.lerp(FURY_COLOR, blend))
 	_wave_label.text = tr(&"HUD_WAVE") % GameState.wave
-	if spawner != null:
-		_timer_label.text = tr(&"HUD_NEXT_WAVE") % RunStats.format_time(ceilf(spawner.time_left_in_wave()))
+	if waves != null:
+		_timer_label.text = tr(&"HUD_TIME_LEFT") % RunStats.format_time(ceilf(waves.time_left_in_wave()))
 	_luz_label.text = tr(&"HUD_LUZ") % GameState.luz
+	if level_up != null:
+		_xp_bar.value = level_up.progress()
+		_level_label.text = tr(&"HUD_LEVEL") % level_up.level
+	_formation_label.visible = formation_key != &""
+	if _formation_label.visible:
+		_formation_label.text = tr(&"HUD_FORMATION") % tr(formation_key)
 
 
 func force_text() -> String:
 	return _force_label.text
+
+
+func formation_text() -> String:
+	return _formation_label.text if _formation_label.visible else ""
+
+
+func level_text() -> String:
+	return _level_label.text
 
 
 func is_fury_shown() -> bool:
@@ -122,6 +144,25 @@ func _build() -> void:
 	_force_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_force_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	top.add_child(_force_label)
+	# XP bar and Guardian level, right under the Legion Force.
+	_xp_bar = ProgressBar.new()
+	_xp_bar.name = "XpBar"
+	_xp_bar.custom_minimum_size = Vector2(440.0, 14.0)
+	_xp_bar.max_value = 1.0
+	_xp_bar.step = 0.0
+	_xp_bar.show_percentage = false
+	var xp_fill: StyleBoxFlat = StyleBoxFlat.new()
+	xp_fill.bg_color = Color(0.45, 0.85, 1.0)
+	var xp_back: StyleBoxFlat = StyleBoxFlat.new()
+	xp_back.bg_color = Color(0.1, 0.08, 0.12, 0.85)
+	_xp_bar.add_theme_stylebox_override(&"fill", xp_fill)
+	_xp_bar.add_theme_stylebox_override(&"background", xp_back)
+	_xp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(_xp_bar)
+	_level_label = _label(&"", 20, Color(0.6, 0.9, 1.0))
+	_level_label.name = "Level"
+	_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	top.add_child(_level_label)
 	_fury_label = _label(&"HUD_FURY", 30, FURY_COLOR)
 	_fury_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_fury_label.text = tr(&"HUD_FURY")
@@ -174,6 +215,18 @@ func _build() -> void:
 	_hp_bar.add_theme_stylebox_override(&"fill", fill)
 	_hp_bar.add_theme_stylebox_override(&"background", back)
 	bottom.add_child(_hp_bar)
+
+	# Formation, bottom centre.
+	_formation_label = _label(&"", 26, Color(0.85, 0.95, 1.0))
+	_formation_label.name = "Formation"
+	_formation_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_formation_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	_formation_label.offset_left = -300.0
+	_formation_label.offset_right = 300.0
+	_formation_label.offset_top = -60.0
+	_formation_label.offset_bottom = -20.0
+	_formation_label.visible = false
+	root.add_child(_formation_label)
 
 
 func _label(key: StringName, size: int, color: Color) -> Label:

@@ -1,0 +1,191 @@
+class_name AutoplayBot
+extends Node
+## Test robot (debug builds only): plays a run by itself so the cloud session can check
+## waves 1–N for errors and record a video. Started by Main with the user argument
+## --autoplay (after "--"). Options: --autoplay-invincible, --autoplay-still (does not
+## walk), --autoplay-menu-delay=S (waits S seconds on each level-up and shop screen, for
+## videos), --autoplay-waves=N (quit after
+## wave N ends), --autoplay-seconds=S (quit after S seconds of play), --seed=N.
+##
+## It walks slow circles around the centre, picks level-up cards (a new weapon first, then
+## the first card; one reroll every third level-up; "Pular" when there is nothing to take),
+## buys what it can afford in the shop (rerolls once, locks an offer it cannot afford), and
+## cycles the formations every few seconds after they unlock. It only uses the same input
+## actions and public methods a player's clicks would use.
+
+const ORBIT_RADIUS: float = 6.0
+const ORBIT_SPEED: float = 0.35
+const MOVE_STRENGTH: float = 0.75
+const FORMATION_SECONDS: float = 9.0
+const REPORT_SECONDS: float = 10.0
+
+var main: Main
+var quit_after_wave: int = 0
+var quit_after_seconds: float = 0.0
+var stand_still: bool = false
+var menu_delay: float = 0.0
+
+var _menu_wait: float = 0.0
+
+var _time: float = 0.0
+var _formation_timer: float = 0.0
+var _report_timer: float = 0.0
+var _choices: int = 0
+var _shops: int = 0
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for arg: String in OS.get_cmdline_user_args():
+		if arg == "--autoplay-invincible":
+			GameState.set_guardian_invincible(true)
+		elif arg == "--autoplay-still":
+			stand_still = true
+		elif arg.begins_with("--autoplay-menu-delay="):
+			menu_delay = arg.trim_prefix("--autoplay-menu-delay=").to_float()
+		elif arg.begins_with("--autoplay-waves="):
+			quit_after_wave = arg.trim_prefix("--autoplay-waves=").to_int()
+		elif arg.begins_with("--autoplay-seconds="):
+			quit_after_seconds = arg.trim_prefix("--autoplay-seconds=").to_float()
+	EventBus.wave_ended.connect(_on_wave_ended)
+	EventBus.run_ended.connect(_on_run_ended)
+	print("[bot] autoplay on (quit after wave %d, %.0f s; invincible %s)" % [quit_after_wave, quit_after_seconds, GameState.guardian_invincible])
+
+
+## Reads --seed=N (Main calls it before starting the run). Returns -1 when absent.
+static func seed_from_args() -> int:
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--seed="):
+			return arg.trim_prefix("--seed=").to_int()
+	return -1
+
+
+static func requested() -> bool:
+	return OS.is_debug_build() and OS.get_cmdline_user_args().has("--autoplay")
+
+
+func _physics_process(delta: float) -> void:
+	if main == null or main.is_run_over():
+		return
+	if main.level_up.choosing or main.shop.is_open:
+		_menu_wait += delta
+		if _menu_wait < menu_delay:
+			return
+		_menu_wait = 0.0
+		if main.level_up.choosing:
+			_choose_card()
+		else:
+			_use_shop()
+		return
+	_time += delta
+	_move()
+	if main.formations_unlocked:
+		_formation_timer += delta
+		if _formation_timer >= FORMATION_SECONDS:
+			_formation_timer = 0.0
+			_tap(&"formation_next")
+	_report_timer += delta
+	if _report_timer >= REPORT_SECONDS:
+		_report_timer = 0.0
+		_report()
+	if quit_after_seconds > 0.0 and _time >= quit_after_seconds:
+		_report()
+		print("[bot] time limit reached")
+		get_tree().quit(0)
+
+
+func _move() -> void:
+	if stand_still:
+		return
+	var g: Vector3 = main.guardian.global_position
+	var angle: float = _time * ORBIT_SPEED
+	var goal: Vector3 = Vector3(cos(angle), 0.0, sin(angle)) * ORBIT_RADIUS
+	var to_goal: Vector2 = Vector2(goal.x - g.x, goal.z - g.z)
+	var dir: Vector2 = to_goal.normalized() * MOVE_STRENGTH if to_goal.length() > 0.5 else Vector2.ZERO
+	_set_axis(&"move_left", &"move_right", dir.x)
+	_set_axis(&"move_up", &"move_down", dir.y)
+
+
+func _set_axis(negative: StringName, positive: StringName, value: float) -> void:
+	if value > 0.05:
+		Input.action_release(negative)
+		Input.action_press(positive, value)
+	elif value < -0.05:
+		Input.action_release(positive)
+		Input.action_press(negative, -value)
+	else:
+		Input.action_release(negative)
+		Input.action_release(positive)
+
+
+## Presses an action for one physics frame (like a key tap).
+func _tap(action: StringName) -> void:
+	Input.action_press(action)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	Input.action_release(action)
+
+
+func _choose_card() -> void:
+	var system: LevelUpSystem = main.level_up
+	_choices += 1
+	if _choices % 3 == 0 and system.rerolls_left > 0:
+		system.reroll()
+		print("[bot] level-up reroll")
+		return
+	var cards: Array[LevelUpCard] = system.cards
+	if cards.is_empty():
+		system.skip()
+		print("[bot] level-up skip (+Luz)")
+		return
+	var pick: int = 0
+	for k: int in cards.size():
+		if cards[k].kind == LevelUpCard.Kind.WEAPON and cards[k].new_level == 1:
+			pick = k
+			break
+	print("[bot] level %d: picked %s (level %d)" % [system.level - system.pending + 1, cards[pick].item_id(), cards[pick].new_level])
+	main.level_up_screen.choose(pick)
+
+
+func _use_shop() -> void:
+	var shop: ShopSystem = main.shop
+	_shops += 1
+	for k: int in shop.offers.size():
+		if shop.can_buy(k):
+			print("[bot] shop: bought %s for %d" % [shop.offers[k].offer_id(), shop.offers[k].price])
+			main.shop_screen.press_buy(k)
+	if shop.rerolls_done == 0 and GameState.luz >= shop.reroll_cost() + 10:
+		print("[bot] shop: reroll for %d" % shop.reroll_cost())
+		main.shop_screen.press_reroll()
+		for k: int in shop.offers.size():
+			if shop.can_buy(k):
+				main.shop_screen.press_buy(k)
+	for k: int in shop.offers.size():
+		var offer: ShopOffer = shop.offers[k]
+		if offer != null and not offer.locked:
+			shop.toggle_lock(k)
+			print("[bot] shop: locked %s" % offer.offer_id())
+			break
+	print("[bot] shop closed (Luz %d)" % GameState.luz)
+	main.shop_screen.close_screen()
+
+
+func _report() -> void:
+	var crowd: CrowdManager = main.arena.crowd
+	print("[bot] t=%.0fs wave=%d left=%.0fs allies=%d enemies=%d force=%d fusions=%d hp=%.0f/%.0f level=%d luz=%d luz_ground=%d projectiles=%d formation=%s" % [
+		GameState.run_time, GameState.wave, main.waves.time_left_in_wave(), crowd.ally_count, crowd.enemy_count,
+		crowd.legion_force, crowd.fusions_total, main.guardian.hp, main.guardian.max_hp(), main.level_up.level,
+		GameState.luz, main.luz_pickups.active_count(), main.projectiles.active_count(), main.current_formation().id])
+
+
+func _on_wave_ended(wave_number: int) -> void:
+	_report()
+	print("[bot] wave %d ended" % wave_number)
+	if quit_after_wave > 0 and wave_number >= quit_after_wave:
+		print("[bot] wave limit reached")
+		get_tree().quit.call_deferred(0)
+
+
+func _on_run_ended(victory: bool, _stats: Dictionary) -> void:
+	print("[bot] run ended, victory=%s" % victory)
+	get_tree().quit.call_deferred(0)

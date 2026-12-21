@@ -1,12 +1,23 @@
 #!/usr/bin/env bash
-# Exports the Web build (release, no threads) and zips it for itch.io:
-#   tools/package_web.sh [nome-do-zip]   (default: folkhorde-web-etapaNN.zip)
+# Exports the Web build (no threads) and zips it for itch.io:
+#   tools/package_web.sh [release|debug] [nome-do-zip]
+#   default: release -> folkhorde-web-etapaNN.zip; debug -> folkhorde-web-etapaNN-debug.zip
+# The debug zip keeps the debug keys (F1-F9), needed for the Web benchmark (F9).
 # The zip has index.html at its root (what itch.io needs) and goes to releases/.
 set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 STAGE="$(grep -m1 -oE 'Etapa atual: [0-9]+' "$ROOT_DIR/PROGRESSO.md" | grep -oE '[0-9]+' || echo 0)"
-NAME="${1:-folkhorde-web-etapa$(printf '%02d' "$((10#$STAGE))").zip}"
-"$ROOT_DIR/tools/export.sh" web release
+MODE="release"
+if [[ "${1:-}" == "release" || "${1:-}" == "debug" ]]; then
+  MODE="$1"
+  shift
+fi
+SUFFIX=""
+if [[ "$MODE" == "debug" ]]; then
+  SUFFIX="-debug"
+fi
+NAME="${1:-folkhorde-web-etapa$(printf '%02d' "$((10#$STAGE))")$SUFFIX.zip}"
+"$ROOT_DIR/tools/export.sh" web "$MODE"
 mkdir -p "$ROOT_DIR/releases"
 rm -f "$ROOT_DIR/releases/$NAME"
 (cd "$ROOT_DIR/builds/web" && zip -q -9 -r "$ROOT_DIR/releases/$NAME" .)

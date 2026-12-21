@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FormationConfig" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/formation_config.gd" id="1_config"]
+[ext_resource type="Script" path="res://scripts/data/formation_data.gd" id="2_formation"]
+[ext_resource type="Resource" path="res://data/formations/escudo.tres" id="3_escudo"]
+[ext_resource type="Resource" path="res://data/formations/investida.tres" id="4_investida"]
+[ext_resource type="Resource" path="res://data/formations/cacada.tres" id="5_cacada"]
+
+[resource]
+script = ExtResource("1_config")
+formations = Array[ExtResource("2_formation")]([ExtResource("3_escudo"), ExtResource("4_investida"), ExtResource("5_cacada")])
+default_index = 0
+unlock_wave = 4
+escudo_grace_seconds = 3.0

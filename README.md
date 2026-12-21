@@ -30,7 +30,8 @@ Folkhorde é um roguelite de sobrevivência em 3D low-poly, inspirado no folclor
 | `tools/export.sh windows` | Exporta `builds/windows/Folkhorde.exe` (precisa dos modelos de exportação da Godot 4.8). |
 | `tools/export.sh web` | Exporta `builds/web/index.html` (sem threads, para o itch.io). |
 | `tools/export.sh windows debug` | Igual, mas build de debug (com as teclas F1 a F9). |
-| `tools/package_web.sh` | Exporta a versão Web (release) e gera `releases/folkhorde-web-etapaNN.zip`, pronto para o itch.io (o zip não vai para o Git). |
+| `tools/package_web.sh` | Exporta a versão Web (release) e gera `releases/folkhorde-web-etapaNN.zip`, pronto para o itch.io (o zip não vai para o Git). `tools/package_web.sh debug` gera `folkhorde-web-etapaNN-debug.zip`, com as teclas de debug (F9 = benchmark Web). |
+| `godot --path . res://scenes/main/main.tscn -- --autoplay` | Robô de teste (só build de debug): joga sozinho, escolhe cartas, compra na loja e troca de formação. Opções: `--autoplay-waves=9` (para depois da onda 9), `--autoplay-seconds=S`, `--autoplay-invincible`, `--autoplay-still` (fica parado), `--autoplay-menu-delay=S` (espera nas telas, para vídeo), `--seed=N`. Some `--headless --fixed-fps 60` antes de `--path` para rodar rápido sem janela. |
 | `tools/install_godot_linux.sh` | Só na nuvem/Linux: baixa a Godot 4.8 e confere o SHA-512. |
 | `tools/install_export_templates_linux.sh` | Só na nuvem/Linux: baixa os modelos de exportação da Godot 4.8 e confere o SHA-512. |
 
@@ -46,18 +47,22 @@ Folkhorde é um roguelite de sobrevivência em 3D low-poly, inspirado no folclor
 | Pausa | Esc | Start |
 | Modo foto (só na versão Steam) | F | Select |
 
-Por enquanto só o movimento faz algo (o Guardião ataca sozinho); as outras ações já estão mapeadas para as próximas etapas.
+Movimento, formações (Q / E, a partir da onda 4) e as escolhas de carta (1 / 2 / 3) já funcionam; as armas atacam sozinhas. Habilidade, Oferenda, pausa e modo foto estão mapeados para as próximas etapas. Na loja e nas cartas, o controle usa o direcional para mudar o foco e A para confirmar.
 
 **Celular e tablet (provisório):** quando o jogo detecta tela de toque, aparecem um joystick no lado esquerdo (encoste o dedo em qualquer lugar da metade esquerda e arraste) e um botão redondo de habilidade no canto direito. A interface fica um pouco maior. Sem tela de toque eles não aparecem e não mudam nada no teclado nem no controle. O contador de FPS fica no canto superior esquerdo.
 
-## Como jogar (Etapa 3)
+## Como jogar (Etapa 4)
 
-- A partida começa com 5 Sapos dourados. Inimigo derrotado **dentro do círculo** (Aura de Luz) vira aliado; fora dele, some e dá Luz.
-- Inimigo roxo com **contorno dourado** está dentro da aura (vai virar aliado se morrer ali). Aliado é **dourado inteiro**.
-- Aliados perto do Guardião (até 3 m) levam os golpes no lugar dele. Sozinho, o Guardião perde vida rápido.
-- Depois que a horda chega a **15 aliados** pela primeira vez, a **Fúria** fica disponível: se os aliados caírem para menos de 10, o círculo fica vermelho e o Guardião ganha mais dano, mais velocidade, aura maior e cura a cada conversão. No começo da partida ela está bloqueada.
-- O número grande no alto é a **Força da Legião**; a câmera se afasta conforme ela cresce.
-- Quando o Guardião morre aparece a tela de **Derrota** com **"Tentar de novo"**. A Saída da Godot mostra uma linha `[run]` com os números da partida.
+- A partida tem **15 ondas** (a onda 1 dura 20 s, cada uma dura 5 s a mais, até 60 s). Entre uma onda e outra os inimigos que sobraram vão embora, a Luz do chão vem toda para você e abre a **Loja**.
+- Inimigo derrotado **dentro do círculo** (Aura de Luz) vira aliado; **fora dele**, deixa **Luz no chão**. Passe perto (2 m) e ela vem até você.
+- Inimigo roxo com **contorno dourado** está dentro da aura (vai virar aliado se morrer ali). Aliado é **dourado inteiro**. Veterano (fusão) é maior e tem **faixas claras** no corpo (1 faixa = nível 2, 2 faixas = nível 3).
+- Com a horda cheia (80 aliados), cada nova conversão junta **3 aliados iguais do mesmo nível em 1 veterano** do nível seguinte (até o nível 3). Se não der, ganha +5 de Luz.
+- Ao matar inimigos você ganha **XP** (barra azul embaixo da Força da Legião). A cada nível o jogo pausa e mostra **3 cartas** (Armas e Dons): escolha com 1 / 2 / 3, o mouse ou o controle. Uma troca grátis por nível; **"Pular"** dá +10 de Luz.
+- Armas: **Zarabatana** (a inicial, dardos nos mais próximos) e **Borduna** (golpe giratório em volta). Dons: Aura Ampla, Fileiras Maiores, Sangue Valente e Couro Grosso.
+- Na **Loja**: 4 ofertas de relíquias, **Comprar**, **Travar** (a oferta fica para a próxima loja) e **Trocar ofertas** (o preço da troca sobe a cada uso). Os preços sobem 6% por onda.
+- A partir da **onda 4**: **formações** (Q / E ou LB / RB; no celular, o botão "Formação"): Escudo (anel, padrão), Investida (cunha à frente, mais dano) e Caçada (espalhada, caça até 12 m). Também chegam as **Onças** (dão bote). Na onda 6 chegam os **Sacis** (puxam inimigos com um redemoinho). Os **Morcegos** inimigos atiram no Guardião; aliados no caminho bloqueiam.
+- Aliados perto do Guardião (até 3 m) levam os golpes corpo a corpo no lugar dele. A **Fúria** funciona como na Etapa 3.
+- Depois da onda 15 aparece a tela provisória **"Amanhecer!"** (vitória). Quando o Guardião morre, a tela de **Derrota** com **"Tentar de novo"**. A Saída da Godot mostra uma linha `[run]` com os números da partida.
 - Roteiro do playtest: `PLAYTEST.md`.
 
 ## Teclas de debug (só em builds de debug: no editor ou com `export.sh ... debug`)
@@ -65,7 +70,7 @@ Por enquanto só o movimento faz algo (o Guardião ataca sozinho); as outras aç
 | Tecla | Função |
 |---|---|
 | F1 | Mostra/esconde o painel: FPS, tempo de frame, tempo da simulação da multidão, aliados/inimigos |
-| F2 | Pula para a próxima onda |
+| F2 | Termina a onda atual (abre a loja e depois vem a próxima onda) |
 | F3 | +100 Luz |
 | F4 | Cria 100 aliados + 100 inimigos (sem passar dos limites de 120 aliados e 250 inimigos) |
 | F5 | Guardião não morre: leva golpes, mas a vida não cai abaixo de 1 (liga/desliga) |

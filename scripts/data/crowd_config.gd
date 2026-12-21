@@ -36,7 +36,7 @@ extends Resource
 ## Fraction of the overlap with a rock or log resolved per tick (1 = never inside).
 @export_range(0.0, 1.0, 0.01) var obstacle_push_strength: float = 1.0
 
-@export_group("Allies (temporary, real formations in Etapa 4)")
+@export_group("Allies without a FormationData (tests, benchmark fallback)")
 ## Allies only chase enemies that are within this distance of the Guardian.
 @export_range(1.0, 60.0, 0.5, "suffix:m") var ally_leash_radius: float = 4.5
 ## How far an ally looks for an enemy to chase.
@@ -59,12 +59,31 @@ extends Resource
 ## Legion Force of one unit per level: level 1, 2, 3 (design section 6.2).
 @export var legion_force_by_level: PackedInt32Array = PackedInt32Array([1, 3, 9])
 
+@export_group("Fusion (design section 6.2)")
+## WHEN_FULL: 3 allies of the same type and level merge when a conversion finds the horde
+## full (the design's "limite e fusão"). ALWAYS: they merge as soon as 3 exist.
+enum FusionMode { WHEN_FULL, ALWAYS }
+@export var fusion_mode: FusionMode = FusionMode.WHEN_FULL
+## How many identical allies merge into one veteran.
+@export_range(2, 10, 1) var fusion_count: int = 3
+@export_range(1, 10, 1) var max_level: int = 3
+## Hp and damage multipliers per level (level 1, 2, 3): about 2.5x per level.
+@export var level_hp_multiplier: PackedFloat32Array = PackedFloat32Array([1.0, 2.5, 6.25])
+@export var level_damage_multiplier: PackedFloat32Array = PackedFloat32Array([1.0, 2.5, 6.25])
+
 @export_group("Conversion and rewards")
 @export var ally_color: Color = Color(1.0, 0.72, 0.2)
-## Luz given instead of a conversion when the ally cap is full (fusion comes in Etapa 4).
+## Luz given instead of a conversion when the ally cap is full and no fusion is possible.
 @export_range(0, 100, 1) var ally_cap_full_luz: int = 5
 ## Size bonus per level above 1 (+25%).
 @export_range(0.0, 2.0, 0.01) var size_per_level: float = 0.25
+
+
+## Multiplier of [param level] in [param table] (the last entry repeats past the end).
+static func level_multiplier(table: PackedFloat32Array, level: int) -> float:
+	if table.is_empty():
+		return 1.0
+	return table[clampi(level, 1, table.size()) - 1]
 
 
 func effective_ally_cap_hard() -> int:

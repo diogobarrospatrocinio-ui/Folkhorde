@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="VortexPullAbility" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/vortex_pull_ability.gd" id="1_vortex_pull_ability"]
+
+[resource]
+script = ExtResource("1_vortex_pull_ability")
+cooldown = 6.0
+trigger_range = 3.0
+min_range = 0.0
+radius = 3.0
+duration = 1.5
+pull_speed = 3.5

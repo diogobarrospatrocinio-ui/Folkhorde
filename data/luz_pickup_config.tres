@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="LuzPickupConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/luz_pickup_config.gd" id="1_luz_pickup_config"]
+
+[resource]
+script = ExtResource("1_luz_pickup_config")
+pool_size = 400
+magnet_radius = 2.0
+fly_speed = 14.0
+collect_radius = 0.5
+value = 1
+scatter_radius = 0.7
+size = 0.22
+color = Color(1, 0.9, 0.45, 1)

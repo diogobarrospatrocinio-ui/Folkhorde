@@ -8,7 +8,6 @@ UNIT_MORCEGO_NAME,Morcego-Vampiro,Vampire Bat
 HUD_LEGION_FORCE,FORÇA DA LEGIÃO,LEGION FORCE
 HUD_HP,Vida %d / %d,Life %d / %d
 HUD_WAVE,Onda %d,Wave %d
-HUD_NEXT_WAVE,próxima em %s,next in %s
 HUD_LUZ,Luz: %d,Light: %d
 HUD_FURY,FÚRIA!,FURY!
 HUD_FPS,FPS: %d,FPS: %d
@@ -20,3 +19,55 @@ DEFEAT_CONVERSIONS,Inimigos convertidos: %d,Enemies converted: %d
 DEFEAT_KILLS,"Inimigos derrotados: %d (dentro da aura: %d, fora: %d)","Enemies defeated: %d (inside the aura: %d, outside: %d)"
 DEFEAT_WAVE,Onda alcançada: %d,Wave reached: %d
 DEFEAT_RETRY,Tentar de novo,Try again
+UNIT_ONCA_NAME,Onça-Pintada,Jaguar
+UNIT_SACI_NAME,Saci,Saci
+HUD_TIME_LEFT,faltam %s,%s left
+HUD_LEVEL,Nível %d,Level %d
+HUD_FORMATION,Formação: %s  (Q / E),Formation: %s  (Q / E)
+FORMATION_ESCUDO,Escudo,Shield
+FORMATION_INVESTIDA,Investida,Charge
+FORMATION_CACADA,Caçada,Hunt
+TOAST_FUSION,3 iguais = 1 veterano!,3 alike = 1 veteran!
+TOAST_FORMATIONS,Formações liberadas! Q / E (LB / RB) troca a formação,Formations unlocked! Q / E (LB / RB) changes formation
+LEVELUP_TITLE,Nível %d!,Level %d!
+LEVELUP_HINT,"Escolha uma carta: 1, 2, 3, o mouse ou o controle","Pick a card: 1, 2, 3, the mouse or the controller"
+LEVELUP_NEW,Novo!,New!
+LEVELUP_LEVEL,Nível %d,Level %d
+LEVELUP_WEAPON,Arma,Weapon
+LEVELUP_BOON,Dom,Boon
+LEVELUP_REROLL,Trocar cartas (grátis: %d),Reroll (free: %d)
+LEVELUP_SKIP,Pular (+%d de Luz),Skip (+%d Light)
+WEAPON_ZARABATANA_NAME,Zarabatana,Blowgun
+WEAPON_ZARABATANA_DESC,"Dardos nos inimigos mais próximos. Níveis: mais dardos, dano e velocidade.","Darts at the nearest enemies. Levels: more darts, damage and speed."
+WEAPON_BORDUNA_NAME,Borduna,War Club
+WEAPON_BORDUNA_DESC,"Golpe giratório em volta do Guardião. Níveis: mais alcance, dano e empurrão.","Spinning blow around the Guardian. Levels: more reach, damage and knockback."
+BOON_AURA_AMPLA_NAME,Aura Ampla,Wide Aura
+BOON_AURA_AMPLA_DESC,"Aura de Luz +0,5 m por nível.",Aura of Light +0.5 m per level.
+BOON_FILEIRAS_MAIORES_NAME,Fileiras Maiores,Bigger Ranks
+BOON_FILEIRAS_MAIORES_DESC,+8 aliados no limite da horda por nível.,+8 allies to the horde limit per level.
+BOON_SANGUE_VALENTE_NAME,Sangue Valente,Brave Blood
+BOON_SANGUE_VALENTE_DESC,Aliados causam +8% de dano por nível.,Allies deal +8% damage per level.
+BOON_COURO_GROSSO_NAME,Couro Grosso,Thick Hide
+BOON_COURO_GROSSO_DESC,Aliados têm +10% de vida por nível.,Allies have +10% life per level.
+RELIC_DENTE_DO_LOBISOMEM_NAME,Dente do Lobisomem,Werewolf Fang
+RELIC_DENTE_DO_LOBISOMEM_DESC,Aliados atacam 10% mais rápido.,Allies attack 10% faster.
+RELIC_ESCAMA_DA_IARA_NAME,Escama da Iara,Iara's Scale
+RELIC_ESCAMA_DA_IARA_DESC,Aura de Luz +1 m.,Aura of Light +1 m.
+RELIC_CASCO_DO_JABUTI_NAME,Casco do Jabuti,Tortoise Shell
+RELIC_CASCO_DO_JABUTI_DESC,O Guardião recebe 20% menos dano e ganha +10 de vida.,The Guardian takes 20% less damage and gains +10 life.
+RELIC_OLHO_DA_CORUJA_NAME,Olho da Coruja,Owl's Eye
+RELIC_OLHO_DA_CORUJA_DESC,Ímã de Luz 60% maior.,Light magnet 60% larger.
+RARITY_0,Comum,Common
+RARITY_1,Rara,Rare
+RARITY_2,Épica,Epic
+RARITY_3,Lendária,Legendary
+SHOP_TITLE,Loja,Shop
+SHOP_EMPTY,Esgotado,Sold out
+SHOP_BUY,Comprar: %d de Luz,Buy: %d Light
+SHOP_LOCK,Travar,Lock
+SHOP_UNLOCK,Destravar,Unlock
+SHOP_REROLL,Trocar ofertas: %d de Luz,Reroll: %d Light
+SHOP_NEXT_WAVE,Próxima onda,Next wave
+VICTORY_TITLE,Amanhecer!,Dawn!
+VICTORY_SUBTITLE,A noite acabou. A Legião sobreviveu às 15 ondas.,The night is over. The Legion survived all 15 waves.
+TOUCH_FORMATION,Formação,Formation

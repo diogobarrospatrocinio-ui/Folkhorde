@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ProjectileAttackData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/projectile_attack_data.gd" id="1_projectile_attack_data"]
+
+[resource]
+script = ExtResource("1_projectile_attack_data")
+shoot_range = 6.5
+keep_distance = 4.0
+interval = 2.5
+speed = 9.0
+damage_multiplier = 0.6
+hit_radius = 0.35
+lifetime = 2.0

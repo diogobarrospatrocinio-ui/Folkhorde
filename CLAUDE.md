@@ -109,8 +109,17 @@ Added in Etapa 3:
 - `scripts/ui/hud.gd` (minimal HUD) and `scripts/ui/defeat_screen.gd` (placeholder defeat screen).
 - `assets/shaders/unit_common.gdshaderinc` (shared unit vertex code) and `assets/shaders/unit_outline.gdshader` (outline next pass).
 - `PLAYTEST.md` at the project root: playtest script and questions (PT-BR).
-- `scripts/ui/touch_controls.gd` (provisional touch joystick + ability button, only on touch screens; feeds the same Input Map actions).
+- `scripts/ui/touch_controls.gd` (provisional touch joystick + ability button + formation button, only on touch screens; feeds the same Input Map actions).
 - `releases/`: Web zips made by `tools/package_web.sh` for itch.io (`*.zip` is git-ignored because the GitHub repo is public; has a `.gdignore`). `builds/` gets a `.gdignore` from `tools/export.sh`.
+
+Added in Etapa 4:
+- `scripts/weapons/`: `WeaponSystem` (node under the Guardian) and the weapon runtimes (`WeaponRuntime`, `DartWeaponRuntime`, `SpinWeaponRuntime`).
+- `scripts/progression/`: XP and level-up (`LevelUpSystem`, `CardDraw`, `LevelUpCard`, `RunBuild`).
+- `scripts/shop/`: `ShopSystem`, the pluggable `ShopOffer` and `RelicOffer`.
+- `scripts/systems/`: `WaveManager` (replaces the spawner stub), `StatModifiers`, `LuzPickups`, `ProjectileSystem`.
+- `scripts/debug/autoplay_bot.gd`: test robot started with the user argument `--autoplay` (debug builds only).
+- `data/abilities/` (`AbilityData` family: leap, dash, vortex pull, lifesteal, enemy projectile), `data/formations/` (`FormationData` + `FormationConfig`), `data/waves/wave_NN.tres` + `wave_set.tres`, `data/weapons/`, `data/boons/`, `data/relics/`, `data/xp_config.tres`, `data/level_up_config.tres`, `data/shop_config.tres`, `data/luz_pickup_config.tres`.
+- `docs/videos/`: short MP4 videos of the test robot playing (Movie Maker), for Diogo and the coordinator.
 
 ## 10. Autoloads
 
@@ -171,7 +180,9 @@ Working commands (run from the project root):
 - `tools/export.sh windows|web [release|debug]` → `--export-release`/`--export-debug` with the presets; release builds have no debug keys.
 - `tools/install_godot_linux.sh` → downloads Godot 4.8 stable for Linux into `/opt/godot` and checks its SHA-512 (cloud sessions only).
 - `tools/install_export_templates_linux.sh` → downloads the Godot 4.8 stable export templates into `~/.local/share/godot/export_templates/4.8.stable` and checks their SHA-512 (cloud sessions only).
-- `tools/package_web.sh [name.zip]` → `export.sh web release`, then zips `builds/web/` (index.html at the root) into `releases/folkhorde-web-etapaNN.zip` for itch.io.
+- Test robot: `"$GODOT" --headless --fixed-fps 60 --path . res://scenes/main/main.tscn -- --autoplay --autoplay-waves=9 --seed=123` (also `--autoplay-invincible`, `--autoplay-still`, `--autoplay-seconds=S`, `--autoplay-menu-delay=S`). Video: add `--write-movie file.avi --fixed-fps 30` under `xvfb-run` with `--rendering-driver opengl3 --audio-driver Dummy`, then convert with ffmpeg.
+- `tools/benchmark.sh` also records the Godot performance monitors (CPU per frame = TIME_PROCESS + TIME_PHYSICS_PROCESS, draw calls, primitives) and reports the coordinator's budget (CPU ≤ 8 ms, draw calls ≤ 100, triangles ≤ 500 k). In the cloud, read the CPU from `--headless` (under Xvfb it includes software rendering) and draw calls / triangles from `--sim-only` (they are 0 headless).
+- `tools/package_web.sh [release|debug] [name.zip]` → `export.sh web release` (or `debug`, which keeps F1–F9 for the Web benchmark and adds `-debug` to the default name), then zips `builds/web/` (index.html at the root) into `releases/folkhorde-web-etapaNN.zip` for itch.io.
 - Tests: files `tests/test_*.gd` extending `UnitTest` (`tests/unit_test.gd`); every `test_*` method is a test and may `await`.
 
 - **Validate:** `tools/validate.sh` → imports the project headless (`--headless --editor --quit`, or `--import` if supported), then runs the main scene headless for a few hundred frames (`--headless --quit-after N`), and exits non-zero if the output contains `ERROR`, `SCRIPT ERROR`, `Parse Error` or any `WARNING` not listed in `tools/known_warnings.txt` (which must stay empty unless Diogo approves an entry).

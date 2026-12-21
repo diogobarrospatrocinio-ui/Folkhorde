@@ -1,9 +1,11 @@
-[gd_resource type="Resource" script_class="UnitData" format=3]
+[gd_resource type="Resource" script_class="UnitData" load_steps=4 format=3]
 
-[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_unit"]
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_unit_data"]
+[ext_resource type="Resource" path="res://data/abilities/sapo_leap.tres" id="2_sapo_leap"]
+[ext_resource type="Script" path="res://scripts/data/ability_data.gd" id="3_ability_data"]
 
 [resource]
-script = ExtResource("1_unit")
+script = ExtResource("1_unit_data")
 id = &"sapo"
 display_name_key = &"UNIT_SAPO_NAME"
 role = 0
@@ -23,3 +25,4 @@ base_color = Color(0.55, 0.22, 0.78, 1)
 xp_value = 1
 luz_drop_min = 1
 luz_drop_max = 3
+abilities = Array[ExtResource("3_ability_data")]([ExtResource("2_sapo_leap")])

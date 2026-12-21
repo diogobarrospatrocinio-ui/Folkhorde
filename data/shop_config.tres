@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ShopConfig" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/shop_config.gd" id="1_shop_config"]
+[ext_resource type="Script" path="res://scripts/data/relic_data.gd" id="2_relic_data"]
+[ext_resource type="Resource" path="res://data/relics/dente_do_lobisomem.tres" id="3_dente_do_lobisomem"]
+[ext_resource type="Resource" path="res://data/relics/escama_da_iara.tres" id="4_escama_da_iara"]
+[ext_resource type="Resource" path="res://data/relics/casco_do_jabuti.tres" id="5_casco_do_jabuti"]
+[ext_resource type="Resource" path="res://data/relics/olho_da_coruja.tres" id="6_olho_da_coruja"]
+
+[resource]
+script = ExtResource("1_shop_config")
+offer_count = 4
+reroll_base = 3
+reroll_step = 2
+price_growth_per_wave = 0.06
+relics = Array[ExtResource("2_relic_data")]([ExtResource("3_dente_do_lobisomem"), ExtResource("4_escama_da_iara"), ExtResource("5_casco_do_jabuti"), ExtResource("6_olho_da_coruja")])
+rarity_weights = PackedFloat32Array(60, 25, 10, 5)
+rarity_colors = PackedColorArray(0.92, 0.92, 0.92, 1, 0.4, 0.65, 1, 1, 0.75, 0.45, 1, 1, 1, 0.8, 0.3, 1)

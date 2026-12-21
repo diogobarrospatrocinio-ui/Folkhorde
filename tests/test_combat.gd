@@ -8,7 +8,6 @@ const MORCEGO: UnitData = preload("res://data/units/morcego.tres")
 const DIFFICULTY: DifficultyConfig = preload("res://data/difficulty_config.tres")
 const FURY: FuryConfig = preload("res://data/fury_config.tres")
 const CAMERA: CameraConfig = preload("res://data/camera_config.tres")
-const STUB: SpawnerStubData = preload("res://data/waves/spawner_stub.tres")
 const DT: float = 1.0 / 60.0
 const ALLY: int = CrowdManager.TEAM_ALLY
 const ENEMY: int = CrowdManager.TEAM_ENEMY
@@ -90,32 +89,6 @@ func test_enemies_scale_allies_do_not() -> void:
 	assert_almost(crowd.get_max_hp(enemy), 20.0, 0.001, "converted unit back to base hp")
 	assert_almost(crowd.get_damage(enemy), 4.0, 0.001, "converted unit back to base damage")
 	crowd.free()
-
-
-func test_stub_waves_follow_the_design_table() -> void:
-	assert_almost(STUB.seconds_for_wave(1), 20.0, 0.001, "wave 1 lasts 20 s")
-	assert_almost(STUB.seconds_for_wave(2), 25.0, 0.001, "+5 s per wave")
-	assert_almost(STUB.seconds_for_wave(20), 60.0, 0.001, "max 60 s")
-	assert_eq(STUB.max_alive_for_wave(1), 20, "wave 1: 20 enemies alive")
-	assert_eq(STUB.max_alive_for_wave(3), 45, "wave 3: 45 enemies alive")
-	assert_eq(STUB.max_alive_for_wave(99), 170, "past the table: last value")
-
-
-func test_stub_advances_the_wave() -> void:
-	var crowd: CrowdManager = _make_crowd()
-	var spawner: SpawnerStub = SpawnerStub.new()
-	spawner.data = STUB
-	spawner.crowd = crowd
-	spawner.arena_data = ARENA
-	spawner.advance_wave()
-	assert_eq(GameState.wave, 2, "GameState wave")
-	assert_eq(crowd.wave, 2, "crowd wave")
-	spawner.advance_wave()
-	var enemy: int = crowd.spawn_unit(0, ENEMY, Vector3(5.0, 0.0, 5.0))
-	assert_almost(crowd.get_max_hp(enemy), 20.0 * pow(1.08, 2.0), 0.001, "new enemies use the new wave")
-	spawner.free()
-	crowd.free()
-	GameState.start_run(0)
 
 
 # --- Two-way combat and absorption --------------------------------------------

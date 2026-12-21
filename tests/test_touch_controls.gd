@@ -122,3 +122,14 @@ func test_main_scene_has_touch_controls_and_an_fps_counter() -> void:
 	await tree().process_frame
 	GameState.start_run(0)
 	GameState.set_guardian_invincible(false)
+
+
+func test_formation_button_taps_formation_next() -> void:
+	var controls: TouchControls = _make()
+	controls.set_enabled(true)
+	var at: Vector2 = controls.formation_button_center()
+	assert_true(controls.handle_touch_event(_touch(3, at, true)), "formation button used the touch")
+	assert_true(Input.is_action_pressed(&"formation_next"), "formation_next pressed")
+	controls.handle_touch_event(_touch(3, at, false))
+	assert_false(Input.is_action_pressed(&"formation_next"), "released")
+	await _free(controls)

@@ -1,0 +1,59 @@
+class_name CardDraw
+extends RefCounted
+## Level-up card rules (design section 8.5): cards_per_level different cards, at least one
+## Weapon and at least one Dom when both are possible. A card is a new item (if a slot is
+## free) or the next level of an owned one (below its max). Uses the cards RNG stream, so
+## the same seed draws the same cards.
+
+
+## Every card that could be offered right now.
+static func candidates(config: LevelUpConfig, build: RunBuild) -> Array[LevelUpCard]:
+	var out: Array[LevelUpCard] = []
+	for weapon: WeaponData in config.weapons:
+		if weapon == null:
+			continue
+		var level: int = build.weapon_level(weapon.id)
+		if level == 0 and build.weapons.size() >= config.weapon_slots:
+			continue
+		if level >= weapon.max_level:
+			continue
+		out.append(LevelUpCard.for_weapon(weapon, level + 1))
+	for boon: BoonData in config.boons:
+		if boon == null:
+			continue
+		var level: int = build.boon_level(boon.id)
+		if level == 0 and build.boons.size() >= config.boon_slots:
+			continue
+		if level >= boon.max_level:
+			continue
+		out.append(LevelUpCard.for_boon(boon, level + 1))
+	return out
+
+
+static func draw(config: LevelUpConfig, build: RunBuild, rng: RandomNumberGenerator) -> Array[LevelUpCard]:
+	var pool: Array[LevelUpCard] = candidates(config, build)
+	var picked: Array[LevelUpCard] = []
+	var wanted: int = mini(config.cards_per_level, pool.size())
+	# One Weapon and one Dom first, when the pool has them.
+	for kind: LevelUpCard.Kind in [LevelUpCard.Kind.WEAPON, LevelUpCard.Kind.BOON]:
+		if picked.size() >= wanted:
+			break
+		var of_kind: Array[LevelUpCard] = []
+		for card: LevelUpCard in pool:
+			if card.kind == kind:
+				of_kind.append(card)
+		if not of_kind.is_empty():
+			var chosen: LevelUpCard = of_kind[rng.randi_range(0, of_kind.size() - 1)]
+			picked.append(chosen)
+			pool.erase(chosen)
+	while picked.size() < wanted and not pool.is_empty():
+		var k: int = rng.randi_range(0, pool.size() - 1)
+		picked.append(pool[k])
+		pool.remove_at(k)
+	# Shuffle the order with the same stream (Fisher–Yates), so the Weapon is not always first.
+	for k: int in range(picked.size() - 1, 0, -1):
+		var j: int = rng.randi_range(0, k)
+		var tmp: LevelUpCard = picked[k]
+		picked[k] = picked[j]
+		picked[j] = tmp
+	return picked

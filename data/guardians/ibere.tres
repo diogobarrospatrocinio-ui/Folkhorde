@@ -1,7 +1,9 @@
-[gd_resource type="Resource" script_class="GuardianData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="GuardianData" load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/guardian_data.gd" id="1_guardian"]
 [ext_resource type="Resource" path="res://data/units/sapo.tres" id="2_sapo"]
+
+[ext_resource type="Resource" path="res://data/weapons/zarabatana.tres" id="3_zarabatana"]
 
 [resource]
 script = ExtResource("1_guardian")
@@ -16,9 +18,8 @@ deceleration = 50.0
 turn_speed = 14.0
 body_radius = 0.45
 aura_radius = 4.0
-basic_attack_damage = 8.0
-basic_attack_interval = 0.66
-basic_attack_range = 8.0
+aura_radius_max = 7.0
+starting_weapon = ExtResource("3_zarabatana")
 starting_unit = ExtResource("2_sapo")
 starting_count = 5
 starting_radius = 2.0

@@ -30,10 +30,12 @@ extends Resource
 ## Radius of the Aura de Luz (conversion area from Etapa 2).
 @export_range(0.5, 20.0, 0.1, "suffix:m") var aura_radius: float = 4.0
 
-@export_group("Basic attack (temporary, Zarabatana in Etapa 4)")
-@export_range(0.0, 200.0, 0.5) var basic_attack_damage: float = 8.0
-@export_range(0.05, 10.0, 0.01, "suffix:s") var basic_attack_interval: float = 0.66
-@export_range(0.5, 40.0, 0.5, "suffix:m") var basic_attack_range: float = 8.0
+## Largest radius the aura reaches with upgrades (Dons, relics); Fury adds on top.
+@export_range(0.5, 30.0, 0.1, "suffix:m") var aura_radius_max: float = 7.0
+
+@export_group("Weapons")
+## Weapon the run starts with (Iberê: Zarabatana). It uses one of the 4 weapon slots.
+@export var starting_weapon: WeaponData
 
 @export_group("Quick start")
 ## Allies the run starts with, placed around the Guardian (design section 2).

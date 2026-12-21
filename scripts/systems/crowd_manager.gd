@@ -17,6 +17,12 @@ extends Node3D
 ## CrowdConfig.absorb_radius of the Guardian ("ele se joga na frente"); with no ally there,
 ## the Guardian takes it after the tick (Guardian.take_damage).
 ##
+## Etapa 4: fusion (3 allies of the same type and level -> 1 veteran of the next level),
+## formations (FormationData slot targets and leash), reusable unit abilities (AbilityData:
+## leap, dash, vortex pull, lifesteal) whose state lives in the arrays below, ranged enemies
+## that fire pooled projectiles (ProjectileSystem), and ally stat multipliers from boons and
+## relics (StatModifiers, applied by Main).
+##
 ## Gameplay systems use the public methods only; the arrays are private.
 
 const TEAM_ALLY: int = 0
@@ -39,8 +45,18 @@ const SHADER: Shader = preload("res://assets/shaders/unit.gdshader")
 const OUTLINE_SHADER: Shader = preload("res://assets/shaders/unit_outline.gdshader")
 ## Most allies looked at when choosing who absorbs a hit aimed at the Guardian.
 const ABSORB_CANDIDATES: int = 64
+## Most units pulled by one vortex.
+const PULL_CANDIDATES: int = 64
+## Longest lunge (leap or dash), in seconds.
+const MAX_LUNGE_SECONDS: float = 1.0
+const MIN_LUNGE_SECONDS: float = 0.1
+## A pulled unit stops this close to the vortex centre.
+const PULL_STOP_DISTANCE: float = 0.6
+## The Guardian's movement direction follows its velocity above this speed.
+const MIN_FORWARD_SPEED_SQ: float = 0.25
 const PARAM_GUARDIAN_POSITION: StringName = &"guardian_position"
 const PARAM_AURA_RADIUS: StringName = &"aura_radius"
+const PARAM_BODY_HALF_HEIGHT: StringName = &"body_half_height"
 
 @export var config: CrowdConfig
 @export var arena_data: ArenaData
@@ -56,6 +72,19 @@ var guardian_position: Vector3 = Vector3.ZERO
 var guardian_body_radius: float = 0.45
 var aura_center: Vector3 = Vector3.ZERO
 var aura_radius: float = 0.0
+## Direction the Guardian is moving in (ground plane, normalised); formations face it.
+var guardian_forward: Vector2 = Vector2(0.0, -1.0)
+## Active formation (Main sets it). Null = the CrowdConfig fallback ring.
+var formation: FormationData
+## Ranged enemies fire into it. Null = they hover but do not shoot (tests).
+var projectiles: ProjectileSystem
+## Ally multipliers from boons and relics (set_ally_stat_multipliers).
+var ally_damage_multiplier: float = 1.0
+var ally_hp_multiplier: float = 1.0
+var ally_attack_speed_multiplier: float = 1.0
+var ally_speed_multiplier: float = 1.0
+## Fusions since setup() (run stats, tests).
+var fusions_total: int = 0
 
 var ally_count: int = 0
 var enemy_count: int = 0
@@ -114,11 +143,28 @@ var _phase: PackedFloat32Array
 var _damage: PackedFloat32Array
 ## Seconds left of the absorption flash ("threw itself in front of the Guardian").
 var _flash: PackedFloat32Array
+# Lunge (leap / dash): seconds left, total seconds, arc height, fixed velocity.
+var _lunge_time: PackedFloat32Array
+var _lunge_total: PackedFloat32Array
+var _lunge_arc: PackedFloat32Array
+var _lunge_vel: PackedVector3Array
+## Multiplier of the unit's next melee hit (lunges set it, the hit resets it to 1).
+var _hit_mult: PackedFloat32Array
+# Vortex pull: seconds left, centre and speed.
+var _pull_time: PackedFloat32Array
+var _pull_speed: PackedFloat32Array
+var _pull_center: PackedVector3Array
 var _force_by_type: PackedInt32Array
+## Allies per (type, level): index type * _level_slots + level.
+var _count_by_type_level: PackedInt32Array
+var _level_slots: int = 4
 var _enemy_hp_mult: float = 1.0
 var _enemy_damage_mult: float = 1.0
 var _guardian_pending_damage: float = 0.0
 var _absorb_buffer: PackedInt32Array
+var _pull_buffer: PackedInt32Array
+var _fusion_buffer: PackedInt32Array
+var _default_formation: FormationData
 
 # Free list (stack of unused indices) and compact list of alive indices.
 var _free: PackedInt32Array
@@ -159,6 +205,13 @@ var _type_half_height: PackedFloat32Array
 var _type_fly_height: PackedFloat32Array
 var _type_flies: PackedByteArray
 var _type_color: PackedColorArray
+## First active ability of each type (null = none), and its trigger window.
+var _type_ability: Array[AbilityData] = []
+var _type_ability_trigger: PackedFloat32Array
+var _type_ability_min: PackedFloat32Array
+var _type_lifesteal: PackedFloat32Array
+## Ranged attack used while the unit is an enemy (null = melee).
+var _type_projectile: Array[ProjectileAttackData] = []
 
 # --- Rendering: one MultiMesh per type; each unit owns a fixed slot in its type's buffer ---
 var _multimeshes: Array[MultiMesh] = []
@@ -199,7 +252,9 @@ func setup() -> void:
 	guardian_hits_total = 0
 	absorbed_hits_total = 0
 	last_guardian_damage = 0.0
+	fusions_total = 0
 	_guardian_pending_damage = 0.0
+	_default_formation = _formation_from_config()
 	_allocate_units()
 	_setup_grid()
 	_setup_obstacles()
@@ -274,14 +329,17 @@ func spawn_unit(type_index: int, team: int, at: Vector3, level: int = 1) -> int:
 	_type[i] = type_index
 	_level[i] = maxi(level, 1)
 	_flags[i] = FLAG_CONVERTIBLE if team == TEAM_ENEMY else 0
+	var level_hp: float = CrowdConfig.level_multiplier(config.level_hp_multiplier, _level[i])
+	var level_damage: float = CrowdConfig.level_multiplier(config.level_damage_multiplier, _level[i])
 	if team == TEAM_ENEMY:
-		_max_hp[i] = _type_hp[type_index] * _enemy_hp_mult
-		_damage[i] = _type_damage[type_index] * _enemy_damage_mult
+		_max_hp[i] = _type_hp[type_index] * level_hp * _enemy_hp_mult
+		_damage[i] = _type_damage[type_index] * level_damage * _enemy_damage_mult
 	else:
-		_max_hp[i] = _type_hp[type_index]
-		_damage[i] = _type_damage[type_index]
+		_max_hp[i] = _type_hp[type_index] * level_hp * ally_hp_multiplier
+		_damage[i] = _type_damage[type_index] * level_damage
 	_hp[i] = _max_hp[i]
 	_flash[i] = 0.0
+	_clear_motion(i)
 	_target[i] = NO_TARGET
 	_attack_cd[i] = 0.0
 	_ability_cd[i] = 0.0
@@ -351,9 +409,10 @@ func convert_unit(index: int, source: StringName = &"aura") -> bool:
 	ally_count += 1
 	_dying[index] = 0
 	_level[index] = 1
-	_max_hp[index] = _type_hp[type_index]
+	_max_hp[index] = _type_hp[type_index] * ally_hp_multiplier
 	_hp[index] = _max_hp[index]
 	_damage[index] = _type_damage[type_index]
+	_clear_motion(index)
 	_flags[index] = _flags[index] & ~FLAG_CONVERTIBLE
 	_target[index] = NO_TARGET
 	_attack_cd[index] = 0.0
@@ -365,7 +424,170 @@ func convert_unit(index: int, source: StringName = &"aura") -> bool:
 	_render_dirty[index] = 1
 	_add_force(index, 1)
 	EventBus.unit_converted.emit(unit_types[type_index].id, p, source)
+	if config.fusion_mode == CrowdConfig.FusionMode.ALWAYS and not _stepping:
+		var level: int = 1
+		while fuse(type_index, level) >= 0:
+			level += 1
 	return true
+
+
+## Merges config.fusion_count allies of [param type_index] at [param level] into one veteran
+## of the next level at their centroid (design section 6.2). Emits units_merged. Returns the
+## veteran's index, or -1 if there are not enough of them or the level is already the max.
+## Not allowed during the simulation loop.
+func fuse(type_index: int, level: int) -> int:
+	if _stepping or type_index < 0 or type_index >= _type_count:
+		return -1
+	var n: int = config.fusion_count
+	if level < 1 or level >= config.max_level or count_allies(type_index, level) < n:
+		return -1
+	var picked: int = 0
+	var centroid: Vector3 = Vector3.ZERO
+	for k: int in _alive_count:
+		var i: int = _alive_list[k]
+		if _team[i] == TEAM_ALLY and _type[i] == type_index and _level[i] == level and _dying[i] == 0:
+			_fusion_buffer[picked] = i
+			centroid += _position[i]
+			picked += 1
+			if picked >= n:
+				break
+	if picked < n:
+		return -1
+	centroid /= float(n)
+	for k: int in n:
+		_free_unit(_fusion_buffer[k])
+	var veteran: int = spawn_unit(type_index, TEAM_ALLY, centroid, level + 1)
+	if veteran >= 0:
+		fusions_total += 1
+		EventBus.units_merged.emit(unit_types[type_index].id, level + 1)
+	return veteran
+
+
+## A conversion found the horde full: fuse the most numerous ally type that has
+## fusion_count allies of one level below the max (lowest such level first). Returns true
+## if a fusion freed room.
+func fuse_most_numerous() -> bool:
+	var best_type: int = -1
+	var best_count: int = 0
+	for t: int in _type_count:
+		if _fusible_level(t) < 0:
+			continue
+		var total: int = 0
+		for level: int in range(1, _level_slots):
+			total += _count_by_type_level[t * _level_slots + level]
+		if total > best_count:
+			best_count = total
+			best_type = t
+	if best_type < 0:
+		return false
+	return fuse(best_type, _fusible_level(best_type)) >= 0
+
+
+## Living allies of one type and level.
+func count_allies(type_index: int, level: int) -> int:
+	if type_index < 0 or type_index >= _type_count or level < 1 or level >= _level_slots:
+		return 0
+	return _count_by_type_level[type_index * _level_slots + level]
+
+
+## Leap or dash: the unit rushes at [param target_position] at [param speed] (arcing up to
+## [param arc_height]) and its next melee hit is multiplied by [param damage_multiplier].
+## Returns false if it is already lunging or being pulled.
+func start_lunge(index: int, target_position: Vector3, speed: float, damage_multiplier: float, arc_height: float) -> bool:
+	if not is_alive(index) or _lunge_time[index] > 0.0 or _pull_time[index] > 0.0 or speed <= 0.0:
+		return false
+	var p: Vector3 = _position[index]
+	var dx: float = target_position.x - p.x
+	var dz: float = target_position.z - p.z
+	var dist: float = sqrt(dx * dx + dz * dz)
+	if dist < 0.01:
+		return false
+	var seconds: float = clampf(dist / speed, MIN_LUNGE_SECONDS, MAX_LUNGE_SECONDS)
+	_lunge_time[index] = seconds
+	_lunge_total[index] = seconds
+	_lunge_arc[index] = arc_height
+	_lunge_vel[index] = Vector3(dx / dist * speed, 0.0, dz / dist * speed)
+	_hit_mult[index] = damage_multiplier
+	return true
+
+
+## Vortex: every unit of the other team within [param radius] of [param index] is pulled
+## towards it for [param duration] seconds (and cannot attack meanwhile). Returns how many.
+func pull_around(index: int, radius: float, duration: float, speed: float) -> int:
+	if not is_alive(index):
+		return 0
+	var center: Vector3 = _position[index]
+	var other: int = TEAM_ENEMY if _team[index] == TEAM_ALLY else TEAM_ALLY
+	var found: int = get_units_in_radius(center, radius, other, _pull_buffer)
+	var pulled: int = 0
+	for k: int in found:
+		var j: int = _pull_buffer[k]
+		if _dying[j] != 0:
+			continue
+		_pull_time[j] = duration
+		_pull_speed[j] = speed
+		_pull_center[j] = center
+		_lunge_time[j] = 0.0
+		pulled += 1
+	return pulled
+
+
+## Knockback: adds [param strength] m/s away from [param from] (ground plane) and stops a
+## leap or dash in progress. The velocity then fades with the normal acceleration.
+func push_unit(index: int, from: Vector3, strength: float) -> void:
+	if not is_alive(index) or strength <= 0.0:
+		return
+	if _lunge_time[index] > 0.0:
+		_lunge_time[index] = 0.0
+		_hit_mult[index] = 1.0
+		var ground: Vector3 = _position[index]
+		ground.y = _unit_height(index)
+		_position[index] = ground
+	var p: Vector3 = _position[index]
+	var d: Vector2 = Vector2(p.x - from.x, p.z - from.z)
+	if d.length_squared() < 0.000001:
+		d = Vector2(cos(float(index) * GOLDEN_ANGLE), sin(float(index) * GOLDEN_ANGLE))
+	d = d.normalized() * strength
+	_velocity[index] += Vector3(d.x, 0.0, d.y)
+
+
+## Removes every unit of [param team] silently (end of a wave). Returns how many.
+func despawn_team(team: int) -> int:
+	var removed: int = 0
+	var k: int = _alive_count - 1
+	while k >= 0:
+		var i: int = _alive_list[k]
+		if _team[i] == team:
+			_free_unit(i)
+			removed += 1
+		k -= 1
+	return removed
+
+
+func set_formation(value: FormationData) -> void:
+	formation = value
+
+
+## The formation in use (the CrowdConfig fallback ring when none was set).
+func active_formation() -> FormationData:
+	return formation if formation != null else _default_formation
+
+
+## Ally multipliers from boons and relics. A new hp multiplier rescales living allies
+## (current and max hp), so Couro Grosso works on the horde you already have.
+func set_ally_stat_multipliers(damage: float, hp: float, attack_speed: float, speed: float) -> void:
+	ally_damage_multiplier = maxf(damage, 0.0)
+	ally_attack_speed_multiplier = maxf(attack_speed, 0.01)
+	ally_speed_multiplier = maxf(speed, 0.01)
+	var new_hp: float = maxf(hp, 0.01)
+	if not is_equal_approx(new_hp, ally_hp_multiplier) and _is_setup:
+		var ratio: float = new_hp / ally_hp_multiplier
+		for k: int in _alive_count:
+			var i: int = _alive_list[k]
+			if _team[i] == TEAM_ALLY:
+				_max_hp[i] *= ratio
+				_hp[i] *= ratio
+	ally_hp_multiplier = new_hp
 
 
 ## Writes into [param out] the indices of [param team] units within [param radius] of
@@ -569,6 +791,19 @@ func get_flags(index: int) -> int:
 	return _flags[index]
 
 
+func is_lunging(index: int) -> bool:
+	return _lunge_time[index] > 0.0
+
+
+func is_pulled(index: int) -> bool:
+	return _pull_time[index] > 0.0
+
+
+## Damage multiplier of the unit's next melee hit.
+func get_hit_multiplier(index: int) -> float:
+	return _hit_mult[index]
+
+
 ## Index of the unit's instance in its type's MultiMesh (for tests and debugging).
 func get_render_slot(index: int) -> int:
 	return _render_slot[index]
@@ -622,6 +857,9 @@ func _read_guardian() -> void:
 	guardian_body_radius = guardian.data.body_radius
 	aura_center = guardian_position
 	aura_radius = guardian.aura_radius()
+	var hv: Vector2 = Vector2(guardian.velocity.x, guardian.velocity.z)
+	if hv.length_squared() > MIN_FORWARD_SPEED_SQ:
+		guardian_forward = hv.normalized()
 
 
 func _retarget(delta: float) -> void:
@@ -645,6 +883,10 @@ func _retarget(delta: float) -> void:
 func _choose_target(i: int) -> void:
 	var p: Vector3 = _position[i]
 	if _team[i] == TEAM_ENEMY:
+		# Ranged enemies (Morcego) always shoot at the Guardian.
+		if _type_projectile[_type[i]] != null:
+			_target[i] = TARGET_GUARDIAN if guardian_active else NO_TARGET
+			return
 		# Nearest of the Guardian and the allies.
 		var limit: float = 1000.0
 		if guardian_active:
@@ -655,12 +897,13 @@ func _choose_target(i: int) -> void:
 		else:
 			_target[i] = TARGET_GUARDIAN if guardian_active else NO_TARGET
 	else:
-		var enemy: int = get_nearest(p, TEAM_ENEMY, config.ally_aggro_radius)
+		var f: FormationData = active_formation()
+		var enemy: int = get_nearest(p, TEAM_ENEMY, f.aggro_radius)
 		if enemy >= 0 and guardian_active:
 			var q: Vector3 = _position[enemy]
-			var dx: float = q.x - guardian_position.x
-			var dz: float = q.z - guardian_position.z
-			var leash: float = config.ally_leash_radius
+			var dx: float = q.x - (guardian_position.x + guardian_forward.x * f.leash_forward_offset)
+			var dz: float = q.z - (guardian_position.z + guardian_forward.y * f.leash_forward_offset)
+			var leash: float = f.leash_radius
 			if dx * dx + dz * dz > leash * leash:
 				enemy = NO_TARGET
 		_target[i] = enemy
@@ -676,10 +919,16 @@ func _simulate(delta: float) -> void:
 	var cells_plus: int = _grid_cells + 1
 	var inv_cell: float = _inv_cell
 	var half: float = _half_size
-	var ring_radius: float = config.ally_ring_radius
-	var ring_spread: float = config.ally_ring_spread
+	var f: FormationData = active_formation()
+	var wedge: bool = f.shape == FormationData.Shape.WEDGE
+	var ring_radius: float = f.ring_radius
+	var ring_spread: float = f.ring_spread
+	var fwd: Vector2 = guardian_forward
+	var right: Vector2 = Vector2(-fwd.y, fwd.x)
 	var catchup_distance: float = config.ally_catchup_distance
 	var catchup_mult: float = config.ally_catchup_speed_multiplier
+	var ally_speed: float = ally_speed_multiplier
+	var ally_interval: float = 1.0 / ally_attack_speed_multiplier
 	var g_pos: Vector3 = guardian_position
 	var g_body: float = guardian_body_radius
 	var has_guardian: bool = guardian_active
@@ -690,61 +939,115 @@ func _simulate(delta: float) -> void:
 		var team: int = _team[i]
 		var body: float = _type_body[ty]
 		var speed: float = _type_speed[ty]
+		var interval: float = _type_interval[ty]
+		if team == TEAM_ALLY:
+			speed *= ally_speed
+			interval *= ally_interval
 		var cd: float = _attack_cd[i] - delta
+		var acd: float = _ability_cd[i] - delta
 		var desired: Vector3 = Vector3.ZERO
 		if _flash[i] > 0.0:
 			_flash[i] = maxf(_flash[i] - delta, 0.0)
 			_render_dirty[i] = 1
 		var tgt: int = _target[i]
+		# Drop targets that died or changed team.
 		if team == TEAM_ENEMY:
 			if tgt >= 0 and (_alive[tgt] == 0 or _team[tgt] != TEAM_ALLY):
 				tgt = TARGET_GUARDIAN if has_guardian else NO_TARGET
 				_target[i] = tgt
-			if tgt != NO_TARGET:
-				var tp: Vector3 = g_pos
-				var reach: float = body + g_body + _type_range[ty]
-				if tgt >= 0:
-					tp = _position[tgt]
-					reach = body + _type_body[_type[tgt]] + _type_range[ty]
-				var to_x: float = tp.x - p.x
-				var to_z: float = tp.z - p.z
-				var dist: float = sqrt(to_x * to_x + to_z * to_z)
-				if dist > reach:
-					desired = Vector3(to_x / dist * speed, 0.0, to_z / dist * speed)
-				elif cd <= 0.0:
-					cd = _type_interval[ty]
-					_enemy_attack(i, tgt)
+		elif tgt >= 0 and (_alive[tgt] == 0 or _team[tgt] != TEAM_ENEMY or _dying[tgt] != 0):
+			tgt = NO_TARGET
+			_target[i] = tgt
+		if tgt == TARGET_GUARDIAN and not has_guardian:
+			tgt = NO_TARGET
+		# Target position and melee reach (edge to edge).
+		var tp: Vector3 = g_pos
+		var reach: float = body + g_body + _type_range[ty]
+		if tgt >= 0:
+			tp = _position[tgt]
+			reach = body + _type_body[_type[tgt]] + _type_range[ty]
+		var to_x: float = tp.x - p.x
+		var to_z: float = tp.z - p.z
+		var dist: float = sqrt(to_x * to_x + to_z * to_z)
+		var v: Vector3
+		if _lunge_time[i] > 0.0:
+			# Leap / dash: fixed velocity, optional arc; the first contact is a multiplied hit.
+			var left: float = _lunge_time[i] - delta
+			v = _lunge_vel[i]
+			var t: float = clampf(1.0 - left / maxf(_lunge_total[i], 0.001), 0.0, 1.0)
+			p.y = _unit_height(i) + _lunge_arc[i] * 4.0 * t * (1.0 - t)
+			if tgt != NO_TARGET and dist <= reach:
+				left = 0.0
+				cd = interval
+				_melee_hit(i, tgt)
+			if left <= 0.0:
+				left = 0.0
+				p.y = _unit_height(i)
+				_hit_mult[i] = 1.0
+			_lunge_time[i] = left
+		elif _pull_time[i] > 0.0:
+			# Caught in a vortex: dragged to its centre, no attacks.
+			_pull_time[i] = maxf(_pull_time[i] - delta, 0.0)
+			var c: Vector3 = _pull_center[i]
+			var px: float = c.x - p.x
+			var pz: float = c.z - p.z
+			var pd: float = sqrt(px * px + pz * pz)
+			if pd > PULL_STOP_DISTANCE:
+				var ps: float = _pull_speed[i] / pd
+				desired = Vector3(px * ps, 0.0, pz * ps)
+			v = desired
 		else:
-			if tgt >= 0 and (_alive[tgt] == 0 or _team[tgt] != TEAM_ENEMY or _dying[tgt] != 0):
-				tgt = NO_TARGET
-				_target[i] = tgt
-			if tgt >= 0:
-				var tp: Vector3 = _position[tgt]
-				var reach: float = body + _type_body[_type[tgt]] + _type_range[ty]
-				var to_x: float = tp.x - p.x
-				var to_z: float = tp.z - p.z
-				var dist: float = sqrt(to_x * to_x + to_z * to_z)
+			var ranged: ProjectileAttackData = _type_projectile[ty] if team == TEAM_ENEMY else null
+			if ranged != null and tgt == TARGET_GUARDIAN:
+				# Keeps its distance from the Guardian and shoots (allies in the way block it).
+				if dist > ranged.shoot_range * 0.95:
+					desired = Vector3(to_x / dist * speed, 0.0, to_z / dist * speed)
+				elif dist < ranged.keep_distance and dist > 0.001:
+					desired = Vector3(-to_x / dist * speed * 0.6, 0.0, -to_z / dist * speed * 0.6)
+				elif dist > 0.001:
+					var side: float = 0.35 if (i & 1) == 0 else -0.35
+					desired = Vector3(-to_z / dist * speed * side, 0.0, to_x / dist * speed * side)
+				if dist <= ranged.shoot_range and cd <= 0.0:
+					cd = ranged.interval
+					if projectiles != null:
+						projectiles.fire(p, g_pos, ranged, _damage[i] * ranged.damage_multiplier)
+			elif tgt != NO_TARGET:
 				if dist > reach:
 					desired = Vector3(to_x / dist * speed, 0.0, to_z / dist * speed)
 				elif cd <= 0.0:
-					cd = _type_interval[ty]
-					damage_unit(tgt, _type_damage[ty], TEAM_ALLY)
-			elif has_guardian:
-				# Loose ring around the Guardian (real formations arrive in Etapa 4).
-				var angle: float = float(i) * GOLDEN_ANGLE
-				var depth: float = fposmod(float(i) * 0.6180339, 1.0)
-				var radius: float = ring_radius + ring_spread * depth
-				var slot_x: float = g_pos.x + cos(angle) * radius
-				var slot_z: float = g_pos.z + sin(angle) * radius
-				var to_x: float = slot_x - p.x
-				var to_z: float = slot_z - p.z
-				var dist: float = sqrt(to_x * to_x + to_z * to_z)
-				if dist > ARRIVE_DISTANCE:
-					var slot_speed: float = speed * catchup_mult if dist > catchup_distance else speed
-					var s: float = slot_speed * minf(1.0, dist / ARRIVE_SLOWDOWN) / dist
-					desired = Vector3(to_x * s, 0.0, to_z * s)
+					cd = interval
+					_melee_hit(i, tgt)
+				var ability: AbilityData = _type_ability[ty]
+				if ability != null and acd <= 0.0 and dist <= _type_ability_trigger[ty] and dist >= _type_ability_min[ty]:
+					if ability.activate(self, i, tp):
+						acd = ability.cooldown
+			elif team == TEAM_ALLY and has_guardian:
+				# Idle: go to this ally's slot of the formation.
+				var slot_x: float
+				var slot_z: float
+				if wedge:
+					var u: float = fposmod(float(i) * 0.6180339, 1.0)
+					var w: float = fposmod(float(i) * 0.7548777, 1.0) * 2.0 - 1.0
+					var along: float = f.wedge_tip_distance - u * f.wedge_length
+					var across: float = w * f.wedge_half_width * (0.2 + 0.8 * u)
+					slot_x = g_pos.x + fwd.x * along + right.x * across
+					slot_z = g_pos.z + fwd.y * along + right.y * across
+				else:
+					var angle: float = float(i) * GOLDEN_ANGLE
+					var depth: float = fposmod(float(i) * 0.6180339, 1.0)
+					var radius: float = ring_radius + ring_spread * depth
+					slot_x = g_pos.x + cos(angle) * radius
+					slot_z = g_pos.z + sin(angle) * radius
+				var sx: float = slot_x - p.x
+				var sz: float = slot_z - p.z
+				var sdist: float = sqrt(sx * sx + sz * sz)
+				if sdist > ARRIVE_DISTANCE:
+					var slot_speed: float = speed * catchup_mult if sdist > catchup_distance else speed
+					var s: float = slot_speed * minf(1.0, sdist / ARRIVE_SLOWDOWN) / sdist
+					desired = Vector3(sx * s, 0.0, sz * s)
+			v = _velocity[i].move_toward(desired, accel_step)
 		_attack_cd[i] = maxf(cd, 0.0)
-		var v: Vector3 = _velocity[i].move_toward(desired, accel_step)
+		_ability_cd[i] = maxf(acd, 0.0)
 		p.x += v.x * delta
 		p.z += v.z * delta
 
@@ -843,12 +1146,23 @@ func _simulate(delta: float) -> void:
 			_facing[i] = Vector2(v.x, v.z)
 
 
-## An enemy is touching its target and its attack is ready.
-func _enemy_attack(enemy: int, target_index: int) -> void:
-	if target_index >= 0:
-		damage_unit(target_index, _damage[enemy], TEAM_ENEMY)
+## A unit is touching its target and its attack is ready: one melee hit (lunge
+## multiplier, ally multipliers and formation bonus included), plus lifesteal.
+func _melee_hit(i: int, target_index: int) -> void:
+	var amount: float = _damage[i] * _hit_mult[i]
+	_hit_mult[i] = 1.0
+	var ty: int = _type[i]
+	if _team[i] == TEAM_ALLY:
+		amount *= ally_damage_multiplier * active_formation().ally_damage_multiplier
+		if target_index >= 0:
+			damage_unit(target_index, amount, TEAM_ALLY)
+	elif target_index >= 0:
+		damage_unit(target_index, amount, TEAM_ENEMY)
 	elif target_index == TARGET_GUARDIAN:
-		hit_guardian(_damage[enemy])
+		hit_guardian(amount)
+	var steal: float = _type_lifesteal[ty]
+	if steal > 0.0:
+		_hp[i] = minf(_hp[i] + steal, _max_hp[i])
 
 
 ## Closest living ally (not already dying) within absorb_radius of the Guardian, or -1.
@@ -881,10 +1195,31 @@ func _flush_guardian_damage() -> void:
 		guardian.take_damage(last_guardian_damage)
 
 
+## Keeps the Legion Force totals and the (type, level) ally counts. Called for allies only.
 func _add_force(i: int, sign_value: int) -> void:
 	var f: int = force_for_level(_level[i]) * sign_value
 	legion_force += f
 	_force_by_type[_type[i]] += f
+	_count_by_type_level[_type[i] * _level_slots + clampi(_level[i], 1, _level_slots - 1)] += sign_value
+
+
+## Lowest level of [param type_index] with enough allies to fuse, or -1.
+func _fusible_level(type_index: int) -> int:
+	for level: int in range(1, mini(config.max_level, _level_slots)):
+		if _count_by_type_level[type_index * _level_slots + level] >= config.fusion_count:
+			return level
+	return -1
+
+
+func _formation_from_config() -> FormationData:
+	var f: FormationData = FormationData.new()
+	f.id = &"fallback"
+	f.shape = FormationData.Shape.RING
+	f.ring_radius = config.ally_ring_radius
+	f.ring_spread = config.ally_ring_spread
+	f.leash_radius = config.ally_leash_radius
+	f.aggro_radius = config.ally_aggro_radius
+	return f
 
 
 func _flush_kills() -> void:
@@ -909,11 +1244,12 @@ func _resolve_death(i: int) -> void:
 		if inside:
 			if convert_unit(i, &"aura"):
 				return
-			# Ally cap full: Luz instead (fusion fallback arrives in Etapa 4).
+			# Horde full: fuse the most numerous type to make room; if impossible, Luz.
+			if ally_count >= ally_cap and ally_cap > 0 and fuse_most_numerous() and convert_unit(i, &"aura"):
+				return
 			GameState.add_luz(config.ally_cap_full_luz)
-		else:
-			# Luz pickups arrive in Etapa 4; for now the drop goes straight to the counter.
-			GameState.add_luz(GameState.rng_combat.randi_range(unit.luz_drop_min, maxi(unit.luz_drop_min, unit.luz_drop_max)))
+		# Outside the aura the Luz drop is a pickup on the ground (LuzPickups listens to
+		# enemy_killed); nothing is added here.
 		_free_unit(i)
 	else:
 		_free_unit(i)
@@ -941,6 +1277,15 @@ func _free_unit(i: int) -> void:
 	_target[i] = NO_TARGET
 	_free[_free_count] = i
 	_free_count += 1
+
+
+func _clear_motion(i: int) -> void:
+	_lunge_time[i] = 0.0
+	_lunge_total[i] = 0.0
+	_lunge_arc[i] = 0.0
+	_lunge_vel[i] = Vector3.ZERO
+	_hit_mult[i] = 1.0
+	_pull_time[i] = 0.0
 
 
 func _clear_status(i: int) -> void:
@@ -1047,7 +1392,8 @@ func _write_render_buffers() -> void:
 				buf[o + 14] = color.b
 				buf[o + 15] = _flash[unit_owner] * flash_scale
 				buf[o + 16] = _phase[unit_owner]
-				buf[o + 17] = 1.0 if is_enemy else 0.0
+				# Team + 2 * (level - 1): the shader draws the veteran level marker.
+				buf[o + 17] = (1.0 if is_enemy else 0.0) + 2.0 * float(_level[unit_owner] - 1)
 		_buffers[ty] = buf
 		var mm: MultiMesh = _multimeshes[ty]
 		mm.visible_instance_count = high
@@ -1097,7 +1443,20 @@ func _allocate_units() -> void:
 	_phase = _floats(n)
 	_damage = _floats(n)
 	_flash = _floats(n)
+	_lunge_time = _floats(n)
+	_lunge_total = _floats(n)
+	_lunge_arc = _floats(n)
+	_lunge_vel = PackedVector3Array()
+	_lunge_vel.resize(n)
+	_hit_mult = _floats(n)
+	_hit_mult.fill(1.0)
+	_pull_time = _floats(n)
+	_pull_speed = _floats(n)
+	_pull_center = PackedVector3Array()
+	_pull_center.resize(n)
 	_absorb_buffer = _ints(ABSORB_CANDIDATES, 0)
+	_pull_buffer = _ints(PULL_CANDIDATES, 0)
+	_fusion_buffer = _ints(maxi(config.fusion_count, 1), 0)
 	# Free list as a stack: the lowest index is handed out first.
 	_free = _ints(n, 0)
 	for k: int in n:
@@ -1167,6 +1526,13 @@ func _cache_types() -> void:
 	_type_color = PackedColorArray()
 	_type_color.resize(n)
 	_force_by_type = _ints(n, 0)
+	_level_slots = maxi(config.max_level, 1) + 1
+	_count_by_type_level = _ints(n * _level_slots, 0)
+	_type_ability.clear()
+	_type_projectile.clear()
+	_type_ability_trigger = _floats(n)
+	_type_ability_min = _floats(n)
+	_type_lifesteal = _floats(n)
 	for t: int in n:
 		var unit: UnitData = unit_types[t]
 		_type_speed[t] = unit.move_speed
@@ -1180,6 +1546,18 @@ func _cache_types() -> void:
 		_type_fly_height[t] = unit.fly_height if unit.flies else 0.0
 		_type_flies[t] = 1 if unit.flies else 0
 		_type_color[t] = unit.base_color
+		var active: AbilityData = null
+		for ability: AbilityData in unit.abilities:
+			if ability == null:
+				continue
+			_type_lifesteal[t] += ability.lifesteal_per_hit()
+			if active == null and ability.is_active():
+				active = ability
+		_type_ability.append(active)
+		if active != null:
+			_type_ability_trigger[t] = active.trigger_range
+			_type_ability_min[t] = active.min_range
+		_type_projectile.append(unit.enemy_projectile)
 
 
 func _setup_rendering() -> void:
@@ -1206,6 +1584,7 @@ func _setup_rendering() -> void:
 			_slot_free[t * n + k] = n - 1 - k
 		var material: ShaderMaterial = ShaderMaterial.new()
 		material.shader = SHADER
+		material.set_shader_parameter(PARAM_BODY_HALF_HEIGHT, _type_half_height[t])
 		var outline: ShaderMaterial = ShaderMaterial.new()
 		outline.shader = OUTLINE_SHADER
 		material.next_pass = outline

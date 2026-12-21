@@ -20,8 +20,11 @@ enum MeshShape { BOX, CAPSULE, CYLINDER }
 ## Distance between body edges at which the unit can hit its target.
 @export_range(0.1, 20.0, 0.05, "suffix:m") var attack_range: float = 0.6
 @export_range(0.05, 10.0, 0.05, "suffix:s") var attack_interval: float = 1.0
-## Ability resource (reusable ability kinds arrive in Etapa 4). Empty for now.
-@export var ability: Resource = null
+## Reusable abilities (LeapAbility, DashAbility, VortexPullAbility, LifestealOnHit...).
+## The first one with a cooldown is the unit's active ability; passives add up.
+@export var abilities: Array[AbilityData] = []
+## Ranged attack used only while the unit is an enemy (Morcego). Empty = melee.
+@export var enemy_projectile: ProjectileAttackData
 
 @export_group("Movement")
 @export_range(0.1, 30.0, 0.1, "suffix:m/s") var move_speed: float = 3.5

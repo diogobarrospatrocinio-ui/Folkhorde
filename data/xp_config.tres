@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="XpConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/xp_config.gd" id="1_xp_config"]
+
+[resource]
+script = ExtResource("1_xp_config")
+xp_common = 1
+xp_elite = 10
+xp_boss = 50
+xp_base = 10
+xp_per_level = 6

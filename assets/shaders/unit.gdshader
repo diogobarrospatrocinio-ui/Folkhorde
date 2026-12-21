@@ -18,11 +18,20 @@ uniform float outside_grey_amount = 0.3;
 uniform float outside_darken = 0.85;
 uniform float ally_emission = 0.75;
 uniform vec4 flash_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
+// Level marker of veterans: one bright band (level 2) or two (level 3) near the top.
+// body_half_height is set per unit type by CrowdManager (model space, before level scale).
+uniform float body_half_height = 0.3;
+uniform vec4 level_band_color : source_color = vec4(1.0, 1.0, 0.85, 1.0);
+uniform float level_band_width = 0.16;
 
 varying vec4 v_color;
 varying float v_state;
+varying float v_level;
+varying float v_height;
 
 void vertex() {
+	v_height = VERTEX.y / max(body_half_height, 0.001);
+	v_level = unit_level(INSTANCE_CUSTOM);
 	VERTEX = unit_animate(VERTEX, INSTANCE_CUSTOM, TIME);
 	NORMAL = unit_rotate_normal(NORMAL, INSTANCE_CUSTOM);
 	v_color = COLOR;
@@ -42,6 +51,14 @@ void fragment() {
 		emission = convertible_glow.rgb * rim * rim_strength * pulse;
 	} else {
 		emission = albedo * ally_emission;
+	}
+	if (v_level > 1.5) {
+		float band = step(abs(v_height - 0.55), level_band_width);
+		if (v_level > 2.5) {
+			band = max(band, step(abs(v_height - 0.1), level_band_width));
+		}
+		albedo = mix(albedo, level_band_color.rgb, band);
+		emission += level_band_color.rgb * band * 0.9;
 	}
 	float flash = clamp(v_color.a, 0.0, 1.0);
 	ALBEDO = mix(albedo, flash_color.rgb, flash);

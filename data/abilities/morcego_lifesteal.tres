@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="LifestealOnHit" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/lifesteal_on_hit.gd" id="1_lifesteal_on_hit"]
+
+[resource]
+script = ExtResource("1_lifesteal_on_hit")
+cooldown = 0.0
+trigger_range = 0.0
+hp_per_hit = 1.0

@@ -23,8 +23,10 @@ const STREAM_NAMES: Array[StringName] = [
 
 var run_seed: int = 0
 var luz: int = 0
-## Current wave (the spawner stub advances it until WaveManager exists in Etapa 4).
+## Current wave (WaveManager sets it).
 var wave: int = 1
+## Run-wide stat modifiers from Dons and relics (cleared by start_run).
+var stats: StatModifiers = StatModifiers.new()
 ## Seconds since the run started (counts only while the game is running).
 var run_time: float = 0.0
 var guardian_invincible: bool = false
@@ -48,6 +50,7 @@ func start_run(seed_value: int) -> void:
 	luz = 0
 	wave = 1
 	run_time = 0.0
+	stats.clear()
 	for stream_name: StringName in STREAM_NAMES:
 		var rng: RandomNumberGenerator = get_stream(stream_name)
 		# Assigning the seed also resets the generator state.

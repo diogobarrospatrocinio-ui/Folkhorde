@@ -1,0 +1,24 @@
+class_name WeaponData
+extends Resource
+## Base of the Guardian's weapons (design section 8.5). Each kind (DartWeaponData,
+## SpinWeaponData...) holds its per-level numbers and creates its runtime object.
+
+@export_group("Identity")
+@export var id: StringName = &""
+@export var name_key: StringName = &""
+@export var description_key: StringName = &""
+@export_range(1, 10, 1) var max_level: int = 5
+## Card colour on the level-up screen.
+@export var card_color: Color = Color(0.95, 0.85, 0.55)
+
+
+## The object that runs this weapon on the Guardian (WeaponSystem calls tick on it).
+func create_runtime() -> WeaponRuntime:
+	return null
+
+
+## Value of a per-level table at [param level] (1-based; the last entry repeats).
+static func at_level(table: PackedFloat32Array, level: int) -> float:
+	if table.is_empty():
+		return 0.0
+	return table[clampi(level, 1, table.size()) - 1]

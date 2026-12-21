@@ -31,6 +31,18 @@ func _teardown() -> void:
 	GameState.set_guardian_invincible(false)
 
 
+## Waits [param frames] physics frames of play, picking the first level-up card and closing
+## the shop whenever they pause the game (like a player in a hurry).
+func _play(frames: int) -> void:
+	var main: Main = _main as Main
+	for n: int in frames:
+		if main.level_up.choosing:
+			main.level_up.choose(0)
+		if main.shop.is_open:
+			main.shop_screen.close_screen()
+		await tree().physics_frame
+
+
 func _hold(actions: Array[StringName], frames: int) -> void:
 	for action: StringName in actions:
 		Input.action_press(action)
@@ -150,11 +162,11 @@ func test_enemies_spawn_and_the_guardian_fights() -> void:
 	var killed: Array[int] = [0]
 	var on_killed: Callable = func(_t: StringName, _p: Vector3, _inside: bool) -> void: killed[0] += 1
 	EventBus.enemy_killed.connect(on_killed)
-	await wait_physics_frames(600)
+	await _play(600)
 	EventBus.enemy_killed.disconnect(on_killed)
-	assert_true(crowd.enemy_count > 0, "the spawner stub creates enemies")
-	assert_true(killed[0] > 0, "the Guardian auto-attack killed enemies")
-	assert_true(crowd.ally_count + GameState.luz > 0, "kills gave allies or Luz")
+	assert_true(crowd.enemy_count > 0, "the wave manager creates enemies")
+	assert_true(killed[0] > 0, "the Zarabatana killed enemies")
+	assert_true(crowd.ally_count > 0, "kills gave allies")
 	assert_true(crowd.get_multimesh(0).visible_instance_count > 0, "units are drawn")
 	await _teardown()
 
@@ -210,4 +222,36 @@ func test_guardian_death_shows_defeat_and_retry_restarts() -> void:
 		assert_eq(crowd.ally_count, 5, "new run starts with 5 Sapos")
 		assert_false(fresh.is_run_over(), "new run is running")
 		_main = fresh
+	await _teardown()
+
+
+func test_formations_unlock_at_wave_4_and_escudo_use_is_tracked() -> void:
+	await _setup()
+	var main: Main = _main as Main
+	var crowd: CrowdManager = _main.get_node("Arena/CrowdManager") as CrowdManager
+	assert_false(main.formations_unlocked, "formations are locked at wave 1")
+	assert_eq(crowd.active_formation().id, &"escudo", "Escudo is the default formation")
+	main.cycle_formation(1)
+	assert_eq(crowd.active_formation().id, &"escudo", "Q/E do nothing before wave 4")
+	main.waves.wave_number = 2
+	main.start_next_wave()
+	assert_false(main.formations_unlocked, "still locked at wave 3")
+	main.waves.wave_number = 3
+	main.start_next_wave()
+	assert_true(main.formations_unlocked, "unlocked at wave 4")
+	assert_eq(main.toast.current_text(), tr(&"TOAST_FORMATIONS"), "the unlock pop-up shows")
+	main.cycle_formation(1)
+	assert_eq(crowd.active_formation().id, &"investida", "E goes to Investida")
+	main.cycle_formation(1)
+	assert_eq(crowd.active_formation().id, &"cacada", "then Caçada")
+	main.cycle_formation(1)
+	assert_eq(crowd.active_formation().id, &"escudo", "and back to Escudo")
+	main.cycle_formation(-1)
+	assert_eq(crowd.active_formation().id, &"cacada", "Q goes back")
+	var stats: RunStats = RunStats.new()
+	stats.track_formation(&"escudo", 2.0, 3.0)
+	assert_false(stats.used_escudo, "2 s in Escudo is under the grace time")
+	stats.track_formation(&"escudo", 1.5, 3.0)
+	assert_true(stats.used_escudo, "3.5 s in Escudo counts as used")
+	stats.free()
 	await _teardown()

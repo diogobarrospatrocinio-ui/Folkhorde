@@ -9,6 +9,14 @@ var kills_outside: int = 0
 var allies_lost: int = 0
 var damage_taken: float = 0.0
 var max_force: int = 0
+var fusions: int = 0
+var level: int = 1
+var waves_cleared: int = 0
+var victory: bool = false
+## Escudo was used after the formations unlocked (past the grace time): design 6.3.
+var used_escudo: bool = false
+## Seconds in each formation after the unlock (id -> seconds).
+var formation_seconds: Dictionary[StringName, float] = {}
 
 
 func _ready() -> void:
@@ -16,10 +24,20 @@ func _ready() -> void:
 	EventBus.unit_converted.connect(_on_unit_converted)
 	EventBus.ally_died.connect(_on_ally_died)
 	EventBus.guardian_damaged.connect(_on_guardian_damaged)
+	EventBus.units_merged.connect(_on_units_merged)
+	EventBus.wave_ended.connect(_on_wave_ended)
 
 
 func track_force(force: int) -> void:
 	max_force = maxi(max_force, force)
+
+
+## Called every physics frame while a wave runs and formations are unlocked.
+func track_formation(formation_id: StringName, delta: float, escudo_grace: float) -> void:
+	var total: float = formation_seconds.get(formation_id, 0.0) + delta
+	formation_seconds[formation_id] = total
+	if formation_id == &"escudo" and total >= escudo_grace:
+		used_escudo = true
 
 
 func snapshot() -> Dictionary:
@@ -34,15 +52,21 @@ func snapshot() -> Dictionary:
 		"allies_lost": allies_lost,
 		"damage_taken": snappedf(damage_taken, 0.1),
 		"luz": GameState.luz,
+		"fusions": fusions,
+		"level": level,
+		"waves_cleared": waves_cleared,
+		"victory": victory,
+		"used_escudo": used_escudo,
 	}
 
 
 ## One console line per run, for Diogo's playtest notes.
 static func format_line(stats: Dictionary) -> String:
-	return "[run] duration=%ss wave=%d max_force=%d conversions=%d kills_inside=%d kills_outside=%d allies_lost=%d damage_taken=%s luz=%d seed=%d" % [
-		str(stats["duration_s"]), stats["wave"], stats["max_force"], stats["conversions"],
+	return "[run] victory=%s duration=%ss wave=%d max_force=%d conversions=%d kills_inside=%d kills_outside=%d allies_lost=%d damage_taken=%s luz=%d fusions=%d level=%d used_escudo=%s seed=%d" % [
+		str(stats.get("victory", false)), str(stats["duration_s"]), stats["wave"], stats["max_force"], stats["conversions"],
 		stats["kills_inside"], stats["kills_outside"], stats["allies_lost"],
-		str(stats["damage_taken"]), stats["luz"], stats["seed"]]
+		str(stats["damage_taken"]), stats["luz"], stats.get("fusions", 0), stats.get("level", 1),
+		str(stats.get("used_escudo", false)), stats["seed"]]
 
 
 static func format_time(seconds: float) -> String:
@@ -67,3 +91,11 @@ func _on_ally_died(_unit_type: StringName, _position: Vector3) -> void:
 
 func _on_guardian_damaged(amount: float, _hp_left: float) -> void:
 	damage_taken += amount
+
+
+func _on_units_merged(_unit_type: StringName, _new_level: int) -> void:
+	fusions += 1
+
+
+func _on_wave_ended(_wave_number: int) -> void:
+	waves_cleared += 1
