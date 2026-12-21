@@ -36,6 +36,7 @@ fi
 MACHINE="$(uname -s)"
 
 PREFIX=()
+XVFB=0
 if ! command -v timeout >/dev/null 2>&1; then
 	timeout() { shift; "$@"; }
 fi
@@ -47,8 +48,10 @@ elif [[ "$(uname -s)" == "Linux" && -z "${DISPLAY:-}" ]]; then
 	if command -v xvfb-run >/dev/null 2>&1; then
 		# No screen (cloud): virtual display with software OpenGL.
 		PREFIX=(xvfb-run -a -s "-screen 0 1920x1080x24")
-		GODOT_ARGS+=(--rendering-driver opengl3)
+		# The cloud machine has no sound card either: use the dummy audio driver.
+		GODOT_ARGS+=(--rendering-driver opengl3 --audio-driver Dummy)
 		MACHINE="$MACHINE-xvfb"
+		XVFB=1
 	else
 		echo "Sem tela e sem xvfb-run: use --headless." >&2
 		exit 2
@@ -69,9 +72,15 @@ if [[ $code -ne 0 || -z "$RESULT" ]]; then
 	exit 1
 fi
 # Errors in the log also fail the run. Audio driver messages from machines without a
-# sound card (cloud) are ignored here: they come from the machine, not the project.
+# sound card (cloud) and the V-Sync message of the virtual display are ignored here:
+# they come from the machine, not the project.
 FILTERED="$(mktemp)"
-grep -vE 'ALSA|audio_driver_alsa|All audio drivers failed|audio_driver.cpp|^\s+at: (init_output_device|initialize)' "$LOG" > "$FILTERED" || true
+IGNORE='ALSA|audio_driver_alsa|All audio drivers failed|audio_driver.cpp|^\s+at: (init_output_device|initialize)'
+if [[ $XVFB -eq 1 ]]; then
+	# Software OpenGL on the virtual display cannot turn V-Sync off (machine limitation).
+	IGNORE="$IGNORE|Could not set V-Sync mode"
+fi
+grep -vE "$IGNORE" "$LOG" > "$FILTERED" || true
 if ! scan_log "$FILTERED"; then
 	rm -f "$FILTERED"
 	echo "BENCHMARK FALHOU: erros na saída."

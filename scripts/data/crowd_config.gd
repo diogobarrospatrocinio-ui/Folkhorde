@@ -30,18 +30,21 @@ extends Resource
 @export_range(0.0, 1.0, 0.01) var separation_strength: float = 0.35
 ## At most this many neighbours are considered for separation (cost cap in dense fights).
 @export_range(1, 64, 1) var max_separation_neighbors: int = 10
+## At most this many nearby units are looked at for separation, overlapping or not
+## (cost cap when a crowd is packed in a few cells).
+@export_range(4, 256, 1) var max_separation_scan: int = 32
 ## Fraction of the overlap with a rock or log resolved per tick (1 = never inside).
 @export_range(0.0, 1.0, 0.01) var obstacle_push_strength: float = 1.0
 
 @export_group("Allies (temporary, real formations in Etapa 4)")
 ## Allies only chase enemies that are within this distance of the Guardian.
-@export_range(1.0, 60.0, 0.5, "suffix:m") var ally_leash_radius: float = 10.0
+@export_range(1.0, 60.0, 0.5, "suffix:m") var ally_leash_radius: float = 4.5
 ## How far an ally looks for an enemy to chase.
-@export_range(1.0, 60.0, 0.5, "suffix:m") var ally_aggro_radius: float = 8.0
+@export_range(1.0, 60.0, 0.5, "suffix:m") var ally_aggro_radius: float = 6.0
 ## Idle allies gather on a loose ring around the Guardian.
-@export_range(0.5, 20.0, 0.1, "suffix:m") var ally_ring_radius: float = 2.5
+@export_range(0.5, 20.0, 0.1, "suffix:m") var ally_ring_radius: float = 1.5
 ## Extra ring depth used as the horde grows.
-@export_range(0.0, 20.0, 0.1, "suffix:m") var ally_ring_spread: float = 3.0
+@export_range(0.0, 20.0, 0.1, "suffix:m") var ally_ring_spread: float = 2.5
 
 @export_group("Conversion and rewards")
 @export var ally_color: Color = Color(1.0, 0.72, 0.2)

@@ -548,6 +548,7 @@ func _simulate(delta: float) -> void:
 	var accel_step: float = config.acceleration * delta
 	var sep_strength: float = config.separation_strength
 	var max_neighbors: int = config.max_separation_neighbors
+	var max_scan: int = config.max_separation_scan
 	var obstacle_strength: float = config.obstacle_push_strength
 	var cols: int = _grid_cols
 	var cells_plus: int = _grid_cells + 1
@@ -630,11 +631,12 @@ func _simulate(delta: float) -> void:
 		var push_x: float = 0.0
 		var push_z: float = 0.0
 		var checked: int = 0
+		var scanned: int = 0
 		for t2: int in TEAM_COUNT:
-			if checked >= max_neighbors:
+			if checked >= max_neighbors or scanned >= max_scan:
 				break
 			for gz: int in range(gz0, gz0 + 2):
-				if checked >= max_neighbors:
+				if checked >= max_neighbors or scanned >= max_scan:
 					break
 				var cell: int = t2 * cells_plus + gz * cols + gx0
 				var s_begin: int = _cell_start[cell]
@@ -646,6 +648,9 @@ func _simulate(delta: float) -> void:
 					var tj: int = _type[j]
 					if _type_flies[tj] != flies:
 						continue
+					scanned += 1
+					if scanned > max_scan:
+						break
 					var q: Vector3 = _position[j]
 					var dx: float = p.x - q.x
 					var dz: float = p.z - q.z

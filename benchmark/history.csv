@@ -1,0 +1,4 @@
+date,stage,commit,machine,video_adapter,duration_s,allies,enemies,avg_fps,min_fps,low1_fps,avg_frame_ms,max_frame_ms,crowd_ms,sim_ms,render_ms,max_crowd_ms,physics_ticks
+2026-12-21T15:41:50,02,0f3d595,Linux-headless,,30,120,250,144.9,145.0,85.5,6.90,13.93,2.358,2.236,0.122,6.685,1800
+2026-12-21T15:43:14,02,0f3d595-dirty,Linux-xvfb,llvmpipe (LLVM 20.1.2  256 bits),30,120,249,34.9,31.0,23.6,28.65,48.87,2.336,2.225,0.111,4.600,1801
+2026-12-21T15:49:41,02,0f3d595-dirty,Linux-headless,,30,120,250,144.9,145.0,72.6,6.90,20.04,3.538,3.411,0.128,11.970,1800
