@@ -1,0 +1,31 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/gameplay/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/arena/arena.tscn" id="2_arena"]
+[ext_resource type="PackedScene" path="res://scenes/main/guardian.tscn" id="3_guardian"]
+[ext_resource type="Script" path="res://scripts/gameplay/follow_camera.gd" id="4_camera"]
+[ext_resource type="Script" path="res://scripts/debug/debug_tools.gd" id="5_debug"]
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="Arena" parent="." instance=ExtResource("2_arena")]
+
+[node name="Guardian" parent="." instance=ExtResource("3_guardian")]
+
+[node name="FollowCamera" type="Camera3D" parent="."]
+current = true
+fov = 50.0
+script = ExtResource("4_camera")
+
+[node name="DebugTools" type="CanvasLayer" parent="."]
+layer = 100
+script = ExtResource("5_debug")
+
+[node name="Panel" type="PanelContainer" parent="DebugTools"]
+offset_left = 12.0
+offset_top = 12.0
+
+[node name="Label" type="Label" parent="DebugTools/Panel"]
+auto_translate_mode = 2
+theme_override_font_sizes/font_size = 18

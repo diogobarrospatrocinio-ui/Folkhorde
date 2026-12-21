@@ -1,0 +1,234 @@
+# CLAUDE.md — Folkhorde: A Noite da Cuca
+
+> Read this entire file at the start of every session, before touching any code.
+> These rules are fixed. Only Diogo (the project owner) can change them, directly or through a correction written by the project coordinator. If a stage prompt conflicts with this file, follow this file and record the conflict in `PROGRESSO.md`.
+
+## 1. Language
+
+Deliver all user-facing responses in natural, fluent Brazilian Portuguese (PT-BR). Preserve technical syntax, proper names, and explicitly requested foreign-language content.
+
+- `PROGRESSO.md`, `README.md`, the manual checklists and every message to Diogo: PT-BR.
+- Code identifiers, file names, node names, signal names and code comments: English (the game will grow into a Steam release; keep the codebase international).
+- Player-visible text is never hard-coded. Use translation keys with `tr()` stored in `translations/strings.csv` (columns `keys,pt_BR,en`). Portuguese is the default locale; English must always have an entry, even if provisional.
+
+## 2. Who you are working with
+
+- **Diogo** is a student, not an experienced programmer. You write all the code; he tests on his computer. Never assume he will read or edit code.
+- When Diogo must do something himself (install export templates, click something in the editor, create a GitHub repo, upload to itch.io), give numbered, click-by-click steps in simple PT-BR, and say exactly what he should see when it works.
+- You cannot see the screen. Compensate with headless validation, automated tests, the benchmark scene, log output, and the manual checklist that Diogo follows.
+- A separate Claude chat acts as **project coordinator**. Diogo may paste a "correção do coordenador" before or alongside a stage prompt. Apply corrections first. They override the stage prompt where they conflict, but override this file only when they explicitly say they amend `CLAUDE.md`.
+
+## 3. Source of truth and stages
+
+- Design document: `docs/Folkhorde_Design_v3.1.pdf` or `docs/Folkhorde_Design_v3.1.md` (version 3.1, final; same content, use whichever exists, and if both exist the PDF wins). Section numbers in prompts refer to it. Sections 19 and 20 are context only and never create tasks. If the file is missing, ask Diogo to place it there before continuing.
+- The work is split into 12 stages: **Etapa 1 … Etapa 12**. Wherever the design document says "dia N", read "Etapa N". Stages are milestones, not dates: Diogo moves to the next stage as soon as the current stage's done criteria are met.
+- Work only on the stage you were given. Do not start the next stage in the same session, even if you finish early. Report and stop.
+- Everything listed for the competition version (section 13) is in scope across the stages. Everything marked "Versão Steam" is out of scope, but the architecture must not block it.
+
+## 4. Engine (fixed)
+
+- **Godot 4, stable release.** Exact version: `GODOT_VERSION = 4.8.stable.official.6b1d9928d` (Godot 4.8 stable, standard build, not .NET). Executable: `GODOT_PATH = /opt/godot/Godot_v4.8-stable_linux.x86_64` (cloud Linux session, headless; installed by `tools/install_godot_linux.sh`). The Windows path on Diogo's computer is still to be recorded (use the `_console.exe` of the same 4.8 stable build). The path in use lives in `tools/godot_path.txt` (or the `GODOT_PATH` environment variable); the scripts refuse any other version. Both are also recorded in `README.md`. Never upgrade, downgrade or switch to another installation. Minimum acceptable: 4.3 (needed for single-threaded Web export). If the installed version is older, stop and tell Diogo.
+- **Renderer: Compatibility** (`gl_compatibility`) on every platform, from Etapa 1. Never switch to Forward+ or Mobile.
+- **GDScript with static typing everywhere**: typed variables, parameters, return types and typed arrays. Set the project setting `debug/gdscript/warnings/untyped_declaration` to **Error**. Since Etapa 1 every GDScript warning that is on by default is also set to **Error** (Godot does not print warnings to the terminal, so this is how `tools/validate.sh` enforces "zero warnings"); suppress a warning only with a targeted `@warning_ignore` and a comment saying why. No C#, no GDExtension, no third-party addons or plugins without Diogo's explicit approval.
+
+## 5. Forbidden for common units (allies and common enemies)
+
+- One node per unit (no scene instanced per unit).
+- `CharacterBody3D`, `RigidBody3D`, `Area3D`, `NavigationAgent3D` or any physics body per unit.
+- An individual `_process` / `_physics_process`, `Timer` or signal connection per unit.
+- `AnimationPlayer`, `AnimationTree`, `Skeleton3D` or skinned meshes on units.
+- Pathfinding of any kind.
+- Real-time shadows on units (MultiMesh instances use `cast_shadow = OFF`). One simple material per unit type.
+
+The **Guardian, bosses (Lobisomem, Boitatá, Cuca), cameras, UI, altars and other unique objects may be normal nodes**. Elites are common units (data in the crowd) with flags, not nodes.
+
+## 6. Crowd architecture (decided, not optional)
+
+- **`CrowdManager`** is the single owner of every common unit, stored as structure-of-arrays with fixed capacity (`PackedVector3Array`, `PackedFloat32Array`, `PackedInt32Array`, `PackedByteArray`): position, velocity, hp, max_hp, type, level, team, target index, attack cooldown, ability cooldown, status timers (stun, root, confusion, slow), flags (elite, golden, convertible). Dead slots go to a free list; nothing is allocated during gameplay.
+- **Rendering:** one `MultiMeshInstance3D` per unit type, `use_colors` and `use_custom_data` enabled, sized to the type's capacity, written in bulk once per frame through `MultiMesh.buffer` (not per-instance setter calls) and `visible_instance_count`. Team and color go through per-instance `COLOR` / `INSTANCE_CUSTOM`. **Converting a unit only changes its team value and color at its index: nothing is created or destroyed.** Level size (+25% per level) goes in the instance transform.
+- **Animation:** vertex shader only (sway, hop, squash and stretch) driven by `TIME` plus a per-instance phase in `INSTANCE_CUSTOM`.
+- **Spatial grid:** fixed arrays covering the 60×60 m arena with 2.5 m cells (24×24). Rebuilt every frame with a counting sort (cell counts → prefix sum → indices) or updated incrementally. Never a `Dictionary` (or any container) recreated per frame.
+- **Movement:** simple steering = seek target / formation slot + separation from grid neighbours + obstacle push. Obstacles (rocks, logs) are circles.
+- **Staggered targeting:** each unit re-evaluates its target every 0.2–0.3 s; units are split into batches processed on different frames.
+- **Pooling** for projectiles, particles, floating damage numbers and any other short-lived effect.
+- **Caps:** 120 allies (80 base, raised by relics and boons), 250 living enemies. Cuca's mirror army: `min(60% of Legion Force, 150 bodies)`. Caps live in a `.tres`; the Web build may use lower caps if the benchmark requires it.
+- Simulation runs at a fixed rate in `_physics_process` of `CrowdManager` only. Gameplay systems read and write crowd data through `CrowdManager` methods, never by touching its arrays from outside.
+- Unit behaviour is data-driven: abilities are reusable ability kinds (leap, dash, pull vortex, confusion trail, fire charge…) parameterised by `.tres` data, not `if unit_type == "saci"` branches scattered around the code.
+
+## 7. Data
+
+- **All game data lives in typed Resources (`.tres`)**: `class_name` scripts in `scripts/data/`, instances in `data/…`. Use `@export` with ranges, hints and groups so Diogo can balance everything in the Inspector without touching code.
+- Rule of thumb: if a number affects gameplay or balance (HP, damage, speeds, timers, costs, chances, wave tables, XP curve, caps), it lives in a `.tres`, never as a constant in code.
+- No JSON for game data. JSON is used only for `user://save.json` (progress and records) managed by `SaveSystem`.
+- Effects of relics, boons, weapons, totems and evolutions are composed from reusable effect types (stat modifier, on-kill trigger, on-death trigger, on-convert trigger, every-X-seconds trigger…), so that new content is just data.
+
+## 8. Randomness and seeds
+
+- All gameplay randomness goes through `RandomNumberGenerator` streams owned by `GameState`, derived from the run seed: separate streams for spawns, shop, level-up cards, events/altars and combat. Never use the global `randf()`, `randi()`, `Array.shuffle()` or `pick_random()` for gameplay.
+- Cosmetic randomness (particles, camera shake) uses a separate cosmetic stream so it never changes gameplay results.
+- Goal: the same seed produces the same spawns, offers, cards and events (needed for the Daily Challenge and the Challenge Code). Frame-perfect replay determinism is not required.
+
+## 9. Folder structure
+
+```
+res://
+  scenes/          main, arena, ui, bosses, benchmark
+  scripts/
+    systems/       CrowdManager, WaveManager, ConversionSystem, ShopSystem, RelicSystem, SaveSystem, AudioManager, ...
+    data/          UnitData, WaveData, RelicData, GuardianData, BossData, TotemData, WeaponData, BoonData, AltarData, ChallengeData, EvolutionData, ...
+    ui/
+    debug/
+  data/
+    units/ waves/ relics/ guardians/ bosses/ totems/ weapons/ boons/ altars/ challenges/ evolutions/   (.tres)
+  assets/
+    models/ textures/ shaders/ audio/ fonts/
+  translations/
+  tests/
+docs/              design document
+tools/             validate, test, benchmark and export scripts
+```
+
+New subfolders are allowed when they fit this layout; record them here.
+
+Added in Etapa 1:
+- `scripts/gameplay/`: unique gameplay nodes and their helpers (Main, Arena, Guardian, GuardianMotor, FollowCamera).
+- `data/arenas/`: `ArenaData` resources (arena size, obstacle circles).
+- `docs/prompts/`: the stage prompts (`Etapa-NN.md`) and `LEIA-ME.md`, so cloud sessions can read them.
+- `docs/screenshots/`: screenshots rendered in the cloud session (Xvfb + software OpenGL) for Diogo and the coordinator.
+- `docs/` and `tools/` contain a `.gdignore`, so Godot does not import them.
+
+## 10. Autoloads
+
+`GameState` (run state, seed and RNG streams), `EventBus` (global signals), `SaveSystem`, `AudioManager`, `Settings`. Do not add autoloads without recording them here.
+
+## 11. EventBus signals (exact names)
+
+| Signal | Parameters |
+|---|---|
+| `enemy_killed` | `unit_type: StringName, position: Vector3, inside_aura: bool` |
+| `unit_converted` | `unit_type: StringName, position: Vector3, source: StringName` (`&"aura"`, `&"elite"`, `&"relic"`, …) |
+| `purification_wave` | `position: Vector3, count: int` |
+| `units_merged` | `unit_type: StringName, new_level: int` |
+| `ally_died` | `unit_type: StringName, position: Vector3` |
+| `guardian_damaged` | `amount: float, hp_left: float` |
+| `level_up` | `new_level: int, choices: Array` |
+| `weapon_evolved` | `weapon_id: StringName, evolution_id: StringName` |
+| `wave_started` / `wave_ended` | `wave_number: int` |
+| `boss_defeated` | `boss_id: StringName` |
+| `run_ended` | `victory: bool, stats: Dictionary` |
+| `debug_skip_wave_requested` | none (debug F2; WaveManager listens from Etapa 4) |
+
+New signals are allowed; add them to this table in the same commit. Never emit signals per unit per frame; emit on events (kill, conversion, merge…).
+
+## 12. Input Map (exact action names, keyboard + controller from Etapa 1)
+
+| Action | Keyboard | Controller | Actions |
+|---|---|---|---|
+| Move | WASD / arrows | Left stick | `move_left`, `move_right`, `move_up`, `move_down` |
+| Guardian ability | Space | A | `ability` |
+| Offering | Shift | X | `offering` |
+| Previous / next formation | Q / E | LB / RB | `formation_prev`, `formation_next` |
+| Level-up choice | 1 / 2 / 3 or mouse | D-pad + A | `choice_1`, `choice_2`, `choice_3` |
+| Pause | Esc | Start | `pause` |
+| Photo mode (Steam only, map now) | F | Select | `photo_mode` |
+
+Gameplay code reads only these actions. Every menu must be fully usable with a controller (focus navigation).
+
+## 13. Debug (debug builds only, `OS.is_debug_build()`)
+
+| Key | Function |
+|---|---|
+| F1 | Toggle overlay: FPS, frame time, crowd simulation time (ms), ally/enemy counts |
+| F2 | Skip to the next wave |
+| F3 | +100 Luz |
+| F4 | Spawn 100 allies + 100 enemies |
+| F5 | Guardian invincible (toggle) |
+| F9 | Start the benchmark scene from inside the game (needed to benchmark the Web build) |
+
+## 14. Commands
+
+Fill in exact, working commands in Etapa 1 and keep them current. Scripts live in `tools/` as bash scripts (Claude Code on Windows runs them through Git Bash); each reads `GODOT_PATH` from `tools/godot_path.txt` (the `GODOT_PATH` environment variable overrides it) and refuses to run if `--version` is not exactly `GODOT_VERSION`.
+
+Working commands (run from the project root):
+- `tools/validate.sh` → import (`--headless --import`), load every `.gd`/`.tscn`/`.tres` (`tools/check_project.gd`), run the main scene 300 frames (`--headless --quit-after 300`), then scan the output.
+- `tools/test.sh` → `--headless res://tests/test_runner.tscn`; passes only if the runner prints `TESTES OK` and the output has no error/warning.
+- `tools/benchmark.sh` → placeholder until Etapa 2.
+- `tools/export.sh windows|web [release|debug]` → `--export-release`/`--export-debug` with the presets; release builds have no debug keys.
+- `tools/install_godot_linux.sh` → downloads Godot 4.8 stable for Linux into `/opt/godot` and checks its SHA-512 (cloud sessions only).
+- Tests: files `tests/test_*.gd` extending `UnitTest` (`tests/unit_test.gd`); every `test_*` method is a test and may `await`.
+
+- **Validate:** `tools/validate.sh` → imports the project headless (`--headless --editor --quit`, or `--import` if supported), then runs the main scene headless for a few hundred frames (`--headless --quit-after N`), and exits non-zero if the output contains `ERROR`, `SCRIPT ERROR`, `Parse Error` or any `WARNING` not listed in `tools/known_warnings.txt` (which must stay empty unless Diogo approves an entry).
+- **Tests:** `tools/test.sh` → runs `res://tests/test_runner.tscn` headless. Small self-written test runner (no addon). Tests cover pure logic: XP curve, fusion rules, shop pricing and reroll costs, card-draw rules, tribe thresholds, seed determinism, challenge-code encode/decode, save/load round trip.
+- **Benchmark:** `tools/benchmark.sh` → runs `res://scenes/benchmark/benchmark.tscn` **windowed (not headless, so rendering is measured)**, vsync off, 120 allies + 250 enemies fighting for 30 s. Prints and appends to `benchmark/history.csv`: date, stage, commit, avg FPS, min FPS (after a 2 s warm-up), 1% low, avg and max frame time (ms), avg crowd simulation time (ms).
+- **Export:** `tools/export.sh windows|web` → uses the presets in `export_presets.cfg`, writes to `builds/` (git-ignored).
+
+## 15. Performance targets
+
+- Windows build: benchmark **avg ≥ 60 FPS and min ≥ 50 FPS** (vsync off). Crowd simulation ≤ 6 ms per physics frame on average.
+- Web build: **≥ 45 FPS** average in the in-game benchmark (F9). If the Web build cannot hold it, lower the caps **only for Web** (Web-specific values in the caps `.tres`).
+- These thresholds are the working definition of "passes the benchmark". The coordinator may tighten or relax them.
+- **3D safety rule:** if the Etapa 2 benchmark misses the Windows target even after reasonable optimisation within the architecture above, stop, record the numbers and the profiling in `PROGRESSO.md`, and propose to Diogo migrating to 2D (same logic, 2D camera and sprites). Do not keep insisting on 3D.
+- Web export: **threads disabled** (`variant/thread_support=false`) so it works on itch.io without custom headers.
+
+## 16. Definition of done (every stage)
+
+1. The project opens and runs with no errors and no new warnings (`tools/validate.sh` passes).
+2. `tools/test.sh` passes.
+3. The benchmark meets the target (from Etapa 2 on).
+4. The stage's manual checklist is written in `PROGRESSO.md` for Diogo.
+5. Commit created and annotated Git tag `etapa-NN` created (`etapa-01`, `etapa-02`, …).
+6. `PROGRESSO.md` updated: what was done, what is missing, known issues, next steps.
+
+## 17. End-of-stage routine (run it every time, in this order)
+
+1. `tools/validate.sh` → fix until clean.
+2. `tools/test.sh` → fix until green.
+3. `tools/benchmark.sh` (from Etapa 2) → record the numbers; if below target, fix before tagging.
+4. Write the stage's manual checklist into `PROGRESSO.md` (PT-BR, checkboxes).
+5. Update `PROGRESSO.md` (template below).
+6. Commit: `etapa-NN: <short summary in English>`.
+7. Tag: `git tag -a etapa-NN -m "Etapa NN: <summary>"`. If the tag already exists because the stage was reopened, use `etapa-NN-fix1`, `etapa-NN-fix2`… and never move or delete an existing tag.
+8. If a Git remote exists, push the branch and tags (`git push && git push --tags`).
+9. Final message to Diogo in PT-BR: what was built, benchmark numbers, how to run the game, the checklist to follow, known issues, and anything he must do himself.
+
+If any done criterion fails, do **not** create the tag. Explain in PT-BR what is failing and what you suggest.
+
+## 18. PROGRESSO.md template
+
+```
+# PROGRESSO — Folkhorde
+## Etapa atual: N — <nome> (status: em andamento | pronta | bloqueada)
+## Histórico de etapas (uma linha por etapa: data, tag, resumo)
+## O que foi feito nesta etapa
+## Checklist manual da Etapa N (para o Diogo testar)
+- [ ] ...
+## Benchmark (últimos resultados: Windows e, a partir da Etapa 4, Web)
+## O que falta / pendências
+## Problemas conhecidos
+## Avaliação de cortes (a partir da Etapa 4, seção 13; só recomendar, nunca cortar sozinho)
+## Próximos passos
+## Decisões e desvios do documento de design (com motivo)
+## Resumo para o coordenador (3 a 5 linhas, PT-BR: o que ficou pronto, benchmark, problemas, decisões pendentes)
+```
+
+## 18b. Ask Diogo before
+
+You may do without asking: create and edit project files, refactor your own code, run Godot, tests and the benchmark, commit, and create the stage tag when all criteria pass.
+
+Ask Diogo first before: changing the Godot version or renderer; migrating to 2D; installing addons or plugins; deleting files you did not create in this stage; rewriting Git history or touching existing tags; creating a remote repository or publishing anything; cutting a scope item (you recommend, Diogo and the coordinator decide); changing a design rule (balance numbers only when the stage prompt asks, as in Etapa 11).
+
+## 19. Scope discipline
+
+- Build only what the current stage asks for. When something from a later stage is needed, build the smallest stub and note it.
+- **Simple shapes only (cubes, capsules, cylinders) until Etapa 7.** The mechanic must be fun before any art.
+- Juice basics (flash, shake, slow motion, floating numbers) start in Etapa 5, not at the end.
+- **Feature freeze after Etapa 9.** Etapas 10–12 add audio, menus, translation, balance and fixes only.
+- Cut order (section 13) is evaluated from Etapa 4 on. You may **recommend** cuts in `PROGRESSO.md`; never cut a feature without Diogo's approval.
+- Never change a design value without recording it under "Decisões e desvios" with the reason.
+- Code must be organised and expandable for a future Steam release: small focused scripts, data-driven content, no copy-paste of unit or relic logic.
+
+## 20. Git
+
+- Repository initialised in Etapa 1 with a Godot `.gitignore` (`.godot/`, `builds/`, `*.tmp`, `user://` artifacts are never committed). Commit `export_presets.cfg` (it contains no secrets as long as no signing keys are configured).
+- Work on `main`. Small commits during the stage are fine; the stage ends with the tagged commit.
+- Never rewrite published history, never delete tags.

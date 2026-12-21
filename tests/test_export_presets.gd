@@ -1,0 +1,36 @@
+extends UnitTest
+## export_presets.cfg: Windows and Web presets as required (CLAUDE.md sections 14 and 15).
+
+const PRESETS_PATH: String = "res://export_presets.cfg"
+
+
+func _find_preset(config: ConfigFile, preset_name: String) -> String:
+	for section: String in config.get_sections():
+		if section.begins_with("preset.") and not section.ends_with(".options"):
+			if str(config.get_value(section, "name", "")) == preset_name:
+				return section
+	return ""
+
+
+func test_windows_preset() -> void:
+	var config: ConfigFile = ConfigFile.new()
+	assert_eq(config.load(PRESETS_PATH), OK, "cannot read export_presets.cfg")
+	var section: String = _find_preset(config, "Windows Desktop")
+	assert_ne(section, "", "Windows Desktop preset missing")
+	if section.is_empty():
+		return
+	assert_eq(str(config.get_value(section, "platform")), "Windows Desktop", "platform")
+	assert_eq(str(config.get_value(section, "export_path")), "builds/windows/Folkhorde.exe", "export path")
+	assert_eq(str(config.get_value(section + ".options", "binary_format/architecture")), "x86_64", "architecture")
+
+
+func test_web_preset_without_threads() -> void:
+	var config: ConfigFile = ConfigFile.new()
+	assert_eq(config.load(PRESETS_PATH), OK, "cannot read export_presets.cfg")
+	var section: String = _find_preset(config, "Web")
+	assert_ne(section, "", "Web preset missing")
+	if section.is_empty():
+		return
+	assert_eq(str(config.get_value(section, "platform")), "Web", "platform")
+	assert_eq(str(config.get_value(section, "export_path")), "builds/web/index.html", "export path")
+	assert_eq(config.get_value(section + ".options", "variant/thread_support"), false, "thread support must be off")

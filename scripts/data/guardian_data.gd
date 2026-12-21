@@ -1,0 +1,35 @@
+class_name GuardianData
+extends Resource
+## Numbers for one playable Guardian. The Guardian node reads everything from here.
+
+@export_group("Identity")
+@export var id: StringName = &""
+## Translation key for the name shown to the player.
+@export var display_name_key: StringName = &""
+## Translation key for the short description shown to the player.
+@export var description_key: StringName = &""
+
+@export_group("Survival")
+@export_range(1.0, 500.0, 1.0) var max_hp: float = 30.0
+
+@export_group("Movement")
+## Top speed in metres per second.
+@export_range(0.5, 30.0, 0.1, "suffix:m/s") var move_speed: float = 6.0
+## How fast the Guardian reaches top speed (m/s²).
+@export_range(1.0, 200.0, 0.5, "suffix:m/s²") var acceleration: float = 40.0
+## How fast the Guardian stops when there is no input (m/s²).
+@export_range(1.0, 200.0, 0.5, "suffix:m/s²") var deceleration: float = 50.0
+## How fast the Guardian turns to face its movement direction (radians per second).
+@export_range(1.0, 60.0, 0.5, "suffix:rad/s") var turn_speed: float = 14.0
+## Radius of the Guardian's body, used to keep it inside the arena.
+@export_range(0.1, 2.0, 0.05, "suffix:m") var body_radius: float = 0.45
+
+@export_group("Aura de Luz")
+## Radius of the Aura de Luz (conversion area from Etapa 2).
+@export_range(0.5, 20.0, 0.1, "suffix:m") var aura_radius: float = 4.0
+
+@export_group("Passive (placeholders, Etapa 3+)")
+## Id of the Guardian's passive ability. Empty until the passive system exists.
+@export var passive_id: StringName = &""
+## Generic tuning value for the passive. Meaning depends on passive_id.
+@export var passive_value: float = 0.0

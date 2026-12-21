@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="GuardianData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/guardian_data.gd" id="1_guardian"]
+
+[resource]
+script = ExtResource("1_guardian")
+id = &"ibere"
+display_name_key = &"GUARDIAN_IBERE_NAME"
+description_key = &"GUARDIAN_IBERE_DESC"
+max_hp = 30.0
+move_speed = 6.0
+acceleration = 40.0
+deceleration = 50.0
+turn_speed = 14.0
+body_radius = 0.45
+aura_radius = 4.0
+passive_id = &""
+passive_value = 0.0

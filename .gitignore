@@ -1,0 +1,26 @@
+# Godot 4 cache and imported data (regenerated on import)
+.godot/
+/android/
+
+# Translations compiled from translations/strings.csv on import
+*.translation
+
+# Exports
+builds/
+
+# Temporary files
+*.tmp
+*.TMP
+*~
+
+# Never commit signing keys or credentials
+export_credentials.cfg
+*.keystore
+*.jks
+*.p12
+*.pfx
+
+# OS clutter
+.DS_Store
+Thumbs.db
+desktop.ini
