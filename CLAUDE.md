@@ -103,6 +103,13 @@ Added in Etapa 2:
 - `data/waves/spawner_stub.tres`: temporary edge spawner data (`SpawnerStubData`), replaced by `WaveData` in Etapa 4.
 - `scripts/debug/benchmark.gd` + `scenes/benchmark/benchmark.tscn`: the benchmark scene (also opened with F9).
 
+Added in Etapa 3:
+- `data/difficulty_config.tres` (`DifficultyConfig`, enemy growth per wave), `data/fury_config.tres` (`FuryConfig`), `data/camera_config.tres` (`CameraConfig`, zoom `Curve`).
+- `scripts/gameplay/fury_state.gd` (Fury hysteresis and blend) and `scripts/gameplay/run_stats.gd` (per-run stats, `[run]` console line).
+- `scripts/ui/hud.gd` (minimal HUD) and `scripts/ui/defeat_screen.gd` (placeholder defeat screen).
+- `assets/shaders/unit_common.gdshaderinc` (shared unit vertex code) and `assets/shaders/unit_outline.gdshader` (outline next pass).
+- `PLAYTEST.md` at the project root: playtest script and questions (PT-BR).
+
 ## 10. Autoloads
 
 `GameState` (run state, seed and RNG streams), `EventBus` (global signals), `SaveSystem`, `AudioManager`, `Settings`. Do not add autoloads without recording them here.

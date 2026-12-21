@@ -1,50 +1,111 @@
 # PROGRESSO — Folkhorde
 
-## Etapa atual: 2 — Motor de multidão, conversão e benchmark (status: em andamento)
+## Etapa atual: 3 — Combate de verdade, a horda como vida e 1º playtest (status: em andamento — aguardando o playtest e o benchmark no PC)
 
-Tudo o que dá para fazer e medir na nuvem está pronto, testado e no GitHub. **Falta o benchmark no computador do Diogo**: na nuvem não há placa de vídeo, então o FPS daqui não vale. A decisão **3D ou 2D** e as tags `etapa-01` e `etapa-02` ficam pendentes até essa medição, por ordem do coordenador. **Nenhuma tag foi criada.**
+Tudo o que dá para fazer e medir na nuvem está pronto, testado e no GitHub. **Faltam o playtest (3 partidas + `PLAYTEST.md`) e o benchmark de FPS no computador do Diogo.** Por ordem do coordenador, **nenhuma tag foi criada** (`etapa-01`, `etapa-02` e `etapa-03` ficam para depois) e **a Etapa 4 não foi começada**.
 
 ## Histórico de etapas (uma linha por etapa: data, tag, resumo)
 
 - 2026-12-21, sem tag (pendente): Etapa 1 feita na nuvem, pelo celular. Projeto, Guardião, câmera, debug, scripts, testes e presets prontos; faltam a exportação Windows e o checklist manual.
 - 2026-12-21, sem tag (pendente): Etapa 2 feita na nuvem. Multidão (CrowdManager), conversão pela Aura, ataque automático do Guardião, benchmark e 56 testes prontos; multidão a 3,4–3,7 ms por tick na nuvem (meta: até 6 ms); falta o benchmark de FPS no PC.
+- 2026-12-21, sem tag (pendente): Etapa 3 feita na nuvem. Inimigos causam dano, aliados absorvem golpes, morte do Guardião com tela de Derrota, Fúria, Força da Legião, zoom dinâmico, HUD, valores conferidos com o documento de design e 73 testes; multidão a 2,9–3,0 ms por tick; faltam o playtest e o benchmark no PC.
 
 ## O que foi feito nesta etapa
 
-Trabalho feito numa sessão na nuvem (Linux, sem tela), com a mesma Godot **4.8.stable.official.6b1d9928d**.
+Trabalho feito numa sessão na nuvem (Linux, sem tela), com a mesma Godot **4.8.stable.official.6b1d9928d**. O documento de design (`docs/Folkhorde_Design_v3.1.md`) chegou no meio da etapa; salvei, fiz commit e conferi todos os valores contra ele (tabela logo abaixo).
 
-- **Dados das unidades** (`scripts/data/unit_data.gd` → `UnitData`): papel, onda em que aparece, HP, dano, alcance, intervalo de ataque, habilidade (vazia por enquanto), velocidade, se voa, tamanho, forma, cor, XP e Luz que deixa. Tudo editável no Inspector.
-  - `data/units/sapo.tres` (**Sapo-Cururu**): HP 20, dano 4, velocidade média (3,5 m/s), cubo roxo.
-  - `data/units/morcego.tres` (**Morcego-Vampiro**): HP 10, dano 3, velocidade muito alta (7,0 m/s), voa a 1,4 m, cápsula roxo-rosada.
-- **Configuração da multidão** (`scripts/data/crowd_config.gd` → `data/crowd_config.tres`): limites (80 aliados base, 120 no máximo, 250 inimigos, e valores próprios para a Web), célula da grade 2,5 m, reavaliação de alvo a cada 0,25 s em 15 lotes, aceleração, separação, empurrão dos obstáculos, comportamento provisório dos aliados, cor dos aliados, Luz quando o limite de aliados está cheio (5) e tamanho por nível (+25%).
-- **`CrowdManager`** (`scripts/systems/crowd_manager.gd`), o dono único de todas as unidades comuns, como manda o `CLAUDE.md` seção 6:
-  - dados em arrays fixos (posição, velocidade, HP, tipo, nível, time, alvo, recargas, status, flags), alocados uma vez só; lista de vagas livres; nada é criado durante o jogo;
-  - grade espacial 24×24 refeita a cada tick por contagem (sem `Dictionary`);
-  - movimento: ir até o alvo, separação dos vizinhos da grade e empurrão das pedras e troncos (círculos); unidades voadoras passam por cima dos obstáculos;
-  - alvos reavaliados em lotes (cada unidade a cada 0,25 s, espalhadas em frames diferentes);
-  - combate corpo a corpo dos aliados; inimigos já chegam no alvo e "atacam", mas o dano dos inimigos é da Etapa 3 (fica um gancho vazio);
-  - **conversão**: inimigo derrotado dentro da Aura de Luz vira aliado no **mesmo índice**: muda só o time e a cor, volta ao nível 1 com o HP do `UnitData`, e o `EventBus` avisa `unit_converted(..., &"aura")`. Se o limite de aliados estiver cheio, dá +5 Luz. Fora da aura, a unidade some, libera a vaga, avisa `enemy_killed(..., false)` e dá 1 a 3 Luz direto no contador (as moedas de Luz no chão são da Etapa 4);
-  - consultas para os outros sistemas: `get_units_in_radius`, `get_nearest`, `spawn_unit`, `kill_unit`, `despawn_unit`, `damage_unit`, `convert_unit`;
-  - mede o próprio tempo (simulação + escrita do buffer) a cada tick.
-- **Desenho das unidades**: um `MultiMeshInstance3D` por tipo de unidade, sem sombras, escrito de uma vez por tick em `MultiMesh.buffer`. Cor e time vão nos dados de cada instância; converter só troca esses valores.
-- **Shader** (`assets/shaders/unit.gdshader`): pulinho, balanço e achatamento só no vértice (cada unidade com uma fase diferente), virar para onde anda, **brilho dourado pulsando nos inimigos dentro da aura** e **inimigos acinzentados fora dela**.
-- **Movimento suave com a interpolação de física** (pedido do coordenador): usei a interpolação de física da própria Godot no `MultiMesh`. O buffer é escrito uma vez por tick de física e a Godot desenha cada frame entre a posição anterior e a atual. Unidade que acabou de nascer não "desliza" do lugar antigo (a interpolação é zerada na vaga). Conferi na nuvem, com renderização de verdade: em 12 ticks de física a posição desenhada mudou 26 vezes com interpolação e só 10 sem ela. O custo da escrita do buffer está incluído no tempo da multidão; o custo da interpolação em si fica no tempo de frame (FPS) e vai aparecer no benchmark do PC.
-- **Spawner provisório** (`scripts/systems/spawner_stub.gd` + `data/waves/spawner_stub.tres`): inimigos surgem nas bordas da arena (até 40 vivos), escolhidos por peso, usando a RNG de spawn da semente. Será trocado pelo `WaveManager` na Etapa 4.
-- **Ataque automático do Guardião** (`scripts/gameplay/guardian_auto_attack.gd`): a cada 0,66 s acerta o inimigo mais perto num raio de 8 m (dano 8), com um risco de luz rápido (com pool, sem criar nós durante o jogo). Valores no `ibere.tres`.
-- **Debug**: F1 mostra o tempo da multidão (simulação + desenho), aliados e inimigos com os limites; **F4 cria 100 aliados e 100 inimigos** sem passar dos limites; **F9 abre o benchmark** dentro do jogo e mostra o resultado na tela (Esc volta).
-- **Benchmark** (`scenes/benchmark/benchmark.tscn` + `scripts/debug/benchmark.gd`): 120 aliados + 250 inimigos lutando por 30 s, V-Sync desligado, Guardião invencível e parado, câmera fixa mostrando a arena inteira, semente fixa. Mede FPS médio e mínimo (depois de 2 s de aquecimento), 1% low, tempo de frame médio e máximo, tempo médio e máximo da multidão. Imprime uma linha `BENCHMARK_RESULT`, grava em `benchmark/history.csv` e fecha.
-- **`tools/benchmark.sh`**: roda o benchmark **com janela** e falha se ficar abaixo da meta (60 FPS médio, 50 mínimo, multidão até 6 ms). `--sim-only` confere só a multidão (para máquinas sem placa de vídeo) e `--headless` roda sem janela nenhuma.
-- **Testes novos** (`tests/test_crowd_manager.gd` com 18 testes, mais 1 teste novo e 1 atualizado em outros arquivos): consulta por raio e "mais perto" comparadas com força bruta, conversão no mesmo índice (time, nível, HP, cor no buffer, sinal), morte fora da aura (vaga livre, Luz, sinal), limites respeitados, limite cheio dá Luz, lista de vagas reaproveitada sem crescer (2000 ciclos), mortes durante o tick, inimigos indo atrás do Guardião e preferindo um aliado mais perto, ninguém dentro das pedras, separação, ninguém fora da arena, tamanho por nível, spawner igual com a mesma semente, procura no código por classes proibidas, F4 dentro dos limites e um teste de integração da cena principal (inimigos surgem, o Guardião mata, Luz ou aliados aumentam).
-- **Capturas** em `docs/screenshots/`: `etapa-02_benchmark.png` (370 unidades) e `etapa-02_aura_dourado_cinza.png` (dourado dentro da aura, cinza fora).
+- **Combate nos dois sentidos** (`CrowdManager`): os inimigos agora machucam os aliados e o Guardião. Aliado com HP zero morre, libera a vaga e avisa `ally_died`.
+- **Dificuldade por onda** (`scripts/data/difficulty_config.gd` → `data/difficulty_config.tres`): HP e dano dos inimigos × **1,08^(onda − 1)**, como no documento. Aliados e inimigos convertidos voltam aos valores base do `UnitData` (a conversão "limpa" o bônus da onda).
+- **Ondas provisórias** (`spawner_stub`): contador de onda com a duração do documento (onda 1 = 20 s, +5 s por onda, no máximo 60 s) e a tabela de inimigos vivos do documento (20, 30, 45, 50, 40, 60, 75, 90, 100, 80, 120, 135, 150, 170). F2 pula para a próxima onda. Os sinais `wave_started` / `wave_ended` já são avisados. O `WaveManager` de verdade é da Etapa 4.
+- **Os aliados "se jogam na frente"** (absorção): quando um inimigo acerta o Guardião, o aliado vivo **mais perto, a até 3 m**, leva o golpe no lugar dele e pisca branco por 0,3 s. Sem aliado perto, o golpe vai no Guardião. Tudo passa por `CrowdManager.hit_guardian()`, que já serve de gancho para os projéteis inimigos das próximas etapas.
+- **Guardião com vida**: 30 HP, barra de vida no HUD, sinal `guardian_damaged`, 0,5 s de invencibilidade depois de cada golpe (o corpo pisca), e ao chegar em zero: `run_ended(false, stats)`, o jogo pausa e aparece a tela de **Derrota** (provisória) com tempo, força máxima, convertidos, mortes dentro/fora da aura, onda e o botão **"Tentar de novo"** (já focado, funciona com Enter, A no controle ou mouse). **F5 agora deixa a vida no mínimo 1** (o Guardião apanha, mas não morre).
+- **Fúria** (`scripts/data/fury_config.gd` → `data/fury_config.tres` + `scripts/gameplay/fury_state.gd`): com **menos de 10 aliados**: +40% de dano, +25% de velocidade, aura +1 m, cura 1 HP por conversão, círculo vermelho e o texto **FÚRIA!** no HUD. Para não ficar ligando e desligando, ela só desliga com 12 aliados ou mais (histerese), e a mudança de cor e tamanho é suave (0,5 s).
+- **Força da Legião**: cada aliado vale 1 / 3 / 9 conforme o nível (1, 2 e 3), com total por tipo (para as tribos depois). O número grande fica no alto do HUD e **pulsa** quando cresce (fica vermelho na Fúria).
+- **Zoom dinâmico** (`scripts/data/camera_config.gd` → `data/camera_config.tres`): a distância da câmera segue uma `Curve` editável no Inspector, de 15 m (força 0) a 34 m (força 120), sempre suave. Medido: 16,6 m com força 5, 20,3 m com 21, 26,7 m com 44, 29,2 m com 62.
+- **Começo rápido**: a partida começa com **5 Sapos** em anel em volta do Guardião (`ibere.tres`: unidade, quantidade e raio). Parado no meio, a horda chega a ~27 aliados em 15 s.
+- **Aliados que ficaram para trás correm** 2,2× mais rápido quando estão a mais de 5 m do lugar deles (sem isso, andar pela arena "largava" a horda e o Guardião morria em pouco mais de 1 minuto).
+- **HUD mínimo** (`scripts/ui/hud.gd`): Força da Legião, onda, tempo para a próxima onda, Luz e vida. Todo texto via `tr()` em `translations/strings.csv` (PT-BR e inglês).
+- **Estatísticas da partida** (`scripts/gameplay/run_stats.gd`): ao morrer, a Saída mostra a linha `[run] duration=… wave=… max_force=… conversions=… kills_inside=… kills_outside=… allies_lost=… damage_taken=… luz=… seed=…`.
+- **Legibilidade (prioridade do coordenador)**: o **inimigo continua roxo** sempre. Dentro da aura ele ganha um **contorno dourado grosso que pulsa** e um brilho dourado na borda (fresnel); fora da aura ganha um **contorno cinza fino** (como diz o documento). O **aliado é dourado por inteiro**, com brilho próprio e sem contorno. O contorno é um segundo passe do material (`assets/shaders/unit_outline.gdshader`, casca invertida), um só material por tipo, sem nó nenhum por unidade; a parte comum dos dois shaders fica em `assets/shaders/unit_common.gdshaderinc`.
+- **Debug**: o painel F1 agora começa escondido e mostra também onda, Força da Legião, golpes no Guardião / absorvidos, vida e Fúria.
+- **`PLAYTEST.md`**: roteiro do 1º playtest e as perguntas (divertido? entendeu a conversão? sentiu a horda crescer? fácil/difícil? quando ficou chato?) e o veredito.
+- **Testes novos** (`tests/test_combat.gd` com 16 testes, mais 2 novos e 1 atualizado em `tests/test_main_scene.gd`): conta da Força da Legião (1/3/9, totais por tipo, conversão e morte), multiplicador de dificuldade, inimigos ficando mais fortes e convertidos voltando ao normal, tabela e avanço das ondas, inimigos matando aliados, absorção pelo aliado mais perto a até 3 m e golpe no Guardião sem aliado perto, vida/invencibilidade/F5/morte do Guardião, histerese e bônus da Fúria, zoom sempre crescente e suave, partida começando com 5 Sapos, e morte → tela de Derrota → "Tentar de novo" reinicia.
+- **Capturas** em `docs/screenshots/`:
+  - `etapa-03_inicio_furia.png`: começo da partida, 5 Sapos dourados, círculo vermelho da Fúria, inimigos roxos com contorno dourado dentro da aura.
+  - `etapa-03_multidao_legivel.png`: 80 aliados + 87 inimigos misturados. **Dá para separar num relance**: aliado = dourado cheio; convertível = roxo com borda dourada; fora da aura = roxo com borda cinza.
+  - `etapa-03_zoom_15s.png` e `etapa-03_zoom_70s.png`: a mesma partida com força 21 (câmera a 20 m) e força 62 (câmera a 29 m): a horda cresce e a câmera se afasta.
 
 ### Resultado das validações na nuvem
 
-- `tools/validate.sh`: **OK, zero erros e zero avisos** (44 arquivos carregados, cena principal rodada por 300 frames).
-- `tools/test.sh`: **OK, 56 de 56 testes passaram.** Os testes novos acharam e eu corrigi um erro de verdade: a fila de "zerar a interpolação" podia estourar quando muitas unidades nasciam e morriam entre dois ticks.
-- **Procura no código** (critério 4): `CharacterBody3D` só aparece no Guardião (`scripts/gameplay/guardian.gd` e `scenes/main/guardian.tscn`); `RigidBody3D`, `Area3D`, `NavigationAgent3D`, `AnimationPlayer`, `AnimationTree` e `Skeleton3D` não aparecem em lugar nenhum. As unidades comuns não têm nó, `Timer` nem `_process` próprio. Um teste automático repete essa procura.
-- **Critério 5** (conversão dentro, Luz fora): coberto pelos testes e visto nas capturas; falta o Diogo ver na tela (checklist).
+- `tools/validate.sh`: **OK, zero erros e zero avisos** (55 arquivos carregados, cena principal rodada por 300 frames).
+- `tools/test.sh`: **OK, 73 de 73 testes passaram.**
+- **Partidas simuladas** (robô sem tela, 5 Sapos iniciais, aura 5 m):
+  - Robô **parado no meio**: 15 aliados em 10 s, 27 em 15 s, 36 em 20 s, limite de 80 aliados por volta de 65 s; a horda desmorona nas ondas 5–6 e o Guardião morre em ~157 s (509 convertidos, 514 aliados perdidos).
+  - Robô **andando em círculos**: antes da "corrida" dos aliados atrasados morria em 74 s; depois, chegou vivo aos 240 s (onda 7), oscilando perto de 10 aliados, com a Fúria ajudando a voltar.
+  - Isso é só um indicativo: o playtest de verdade é o do Diogo.
 
-## Checklist manual da Etapa 2 (para o Diogo testar)
+## Comparação com o documento de design (valores provisórios das Etapas 1, 2 e 3)
+
+Conferi tudo contra `docs/Folkhorde_Design_v3.1.md`. Onde estava diferente, **corrigi para o valor do documento**, menos onde explico o motivo.
+
+| Item | Documento | Antes | Agora | Situação |
+|---|---|---|---|---|
+| HP do Guardião | 30 | 30 | 30 | igual |
+| Aura de Luz | 4 m (até 7 m com melhorias) | 4 m | 4 m base | igual |
+| Passiva do Iberê | Aura +1 m | não existia | +1 m (aura do Iberê = 5 m; 6 m na Fúria) | **corrigido** |
+| Ataque básico | fraco (Zarabatana: 8 de dano, 1,5/s, 8 m) | 8 / 0,66 s / 8 m | igual | igual |
+| Absorção | aliado a até 3 m leva o golpe | — | 3 m | igual (novo) |
+| Fúria | < 10 aliados: +40% dano, +25% velocidade, aura +1 m, cura 1 por conversão, aura vermelha | — | igual | igual (novo) |
+| Força da Legião | 1 / 3 / 9 por nível | — | 1 / 3 / 9 | igual (novo) |
+| Dificuldade | +8% por onda, multiplicativo | — | 1,08^(onda − 1) | igual (novo) |
+| Limites | 80 aliados (até 120), 250 inimigos | 80 / 120 / 250 | igual | igual |
+| Luz | 1 a 3 por inimigo fora da aura; +5 com o limite cheio | igual | igual | igual |
+| Sapo-Cururu | HP 20, dano 4, velocidade média, onda 1, pulo de 4 m | HP 20, dano 4, 3,5 m/s, onda 1 | igual | igual (pulo: depois) |
+| Morcego-Vampiro | HP 10, dano 3, velocidade muito alta, voa, **desde a onda 1**, projétil, drena 1 HP | HP 10, dano 3, 7,0 m/s, voa, onda 2 | onda 1 | **corrigido** (projétil e dreno: depois) |
+| Duração das ondas | onda 1 = 20 s, +5 s por onda, máx. 60 s (chefes até 90 s) | 30 s fixos | 20 s + 5 s, máx. 60 s | **corrigido** (chefes: depois) |
+| Inimigos vivos | tabela por onda: 20, 30, 45, 50, 40, 60, 75, 90, 100, 80, 120, 135, 150, 170 | 40 fixos | a tabela do documento | **corrigido** |
+| Inimigo dentro da aura | brilho dourado | corpo quase todo dourado | roxo + contorno e borda dourados | **corrigido** (pedido do coordenador) |
+| Inimigo fora da aura | contorno cinza | corpo acinzentado | roxo + contorno cinza fino | **corrigido** |
+| Paleta | aliados dourado/âmbar, inimigos roxo/magenta | igual | igual | igual |
+| Câmera | inclinada, vista de cima | 55° | 55° | igual |
+| Começo rápido | 5 Sapos iniciais | — | 5 Sapos | igual (novo) |
+
+**O documento não dá número** para estes, então mantive os meus valores provisórios (todos editáveis nos `.tres`):
+- Velocidades em m/s: Guardião 6,0; Sapo (média) 3,5; Morcego (muito alta) 7,0. O documento só diz "média" e "muito alta". **Atenção:** o morcego continua mais rápido que o Guardião, então não dá para fugir dele; acho que é a intenção ("muito alta"), mas vale o Diogo sentir no playtest.
+- Invencibilidade depois do golpe: 0,5 s.
+- Fúria desliga só com 12 aliados (histerese), transição de 0,5 s.
+- Zoom: 15 m perto, 34 m longe (força 120).
+- Aliados atrasados correm 2,2× a mais de 5 m do lugar deles.
+
+**Diferenças que ficaram de propósito (com motivo):**
+- **Projétil e dreno de vida do Morcego, pulo de 4 m do Sapo**: são habilidades de unidade, e as habilidades ficam para uma etapa seguinte (o prompt da Etapa 3 diz para não fazer habilidades). O gancho para o projétil já existe (`hit_guardian`).
+- **Ondas de chefe (5 e 10, até 90 s)**: ainda não há chefes; o spawner provisório usa a regra normal.
+- **A aura na Fúria pode passar dos 7 m** só quando existirem as melhorias de aura (Etapas seguintes); hoje o máximo é 6 m (4 + 1 da passiva + 1 da Fúria), dentro do limite.
+
+## Checklist manual da Etapa 3 (para o Diogo testar)
+
+### Antes do checklist (no computador)
+1. Faça antes os passos "Antes do checklist" das Etapas 1 e 2, mais abaixo (Godot 4.8 no Windows, projeto aberto e o `tools/benchmark.sh`).
+2. Abra o projeto na Godot e clique em ▶ (**Executar projeto**). Não aperte F4 nem F5 durante o checklist (eles mudam o jogo).
+3. Para o último item, siga o roteiro do arquivo `PLAYTEST.md` (3 partidas seguidas) e escreva as respostas nele.
+
+### Checklist da Etapa 3 (1º playtest)
+- [ ] A partida começa com 5 Sapos dourados em volta do Guardião.
+- [ ] Nos primeiros 15 segundos a horda já cresceu.
+- [ ] Os inimigos machucam os meus aliados e alguns aliados morrem.
+- [ ] Quando tem aliado perto, o Guardião quase não perde vida (os aliados "se jogam na frente").
+- [ ] Quando fico sozinho, o Guardião perde vida rápido.
+- [ ] Com menos de 10 aliados o círculo fica vermelho e o Guardião fica mais rápido e forte.
+- [ ] O número grande da Força da Legião aumenta e pulsa quando cresce.
+- [ ] A câmera se afasta devagar conforme a horda cresce.
+- [ ] Os inimigos ficam mais fortes com o tempo.
+- [ ] Quando o Guardião morre aparece a tela de Derrota e "Tentar de novo" funciona.
+- [ ] Joguei 3 partidas e respondi as perguntas do PLAYTEST.md.
+- [ ] Veredito: com cubos, já é divertido? (sim / não / mais ou menos): ______
+
+Dica: a partida começa já na Fúria (5 aliados é menos que 10), então o círculo começa vermelho e fica dourado quando a horda passa de 12.
+
+## Checklist manual da Etapa 2 (ainda pendente, para o Diogo testar)
 
 ### Antes do checklist (no computador)
 1. Faça antes os passos "Antes do checklist" da Etapa 1, mais abaixo (Godot 4.8 no Windows e o projeto aberto).
@@ -54,7 +115,7 @@ Trabalho feito numa sessão na nuvem (Linux, sem tela), com a mesma Godot **4.8.
 ### Checklist da Etapa 2
 - [ ] Rodei o jogo e inimigos roxos (cubos/cápsulas) surgem nas bordas e vêm atrás do Guardião.
 - [ ] O Guardião ataca sozinho o inimigo mais perto.
-- [ ] Inimigos dentro do círculo dourado brilham dourado; fora dele ficam acinzentados.
+- [ ] Inimigos dentro do círculo ficam roxos com contorno dourado; fora dele, roxos com contorno cinza (mudou na Etapa 3).
 - [ ] Inimigo derrotado DENTRO do círculo vira dourado e passa a lutar do meu lado.
 - [ ] Inimigo derrotado FORA do círculo some e a Luz aumenta (F1 mostra).
 - [ ] Com o tempo, a horda dourada cresce se eu fico perto da luta.
@@ -91,36 +152,38 @@ Observação: o `.exe` normal (release) não tem as teclas de debug F1 a F5. Par
 
 **Windows: ainda não medido** (depende do PC do Diogo). Meta: FPS médio ≥ 60, mínimo ≥ 50, multidão ≤ 6 ms.
 
-**Nuvem (só vale o tempo da multidão; o FPS é de renderização por software, sem placa de vídeo):** 120 aliados + 250 inimigos, 30 s, commit `e936037`.
+**Nuvem (só vale o tempo da multidão; o FPS é de renderização por software, sem placa de vídeo):** 120 aliados + 250 inimigos, 30 s.
 
-| Modo | Multidão (média) | Simulação | Escrita do buffer | Pico | FPS (não vale) |
-|---|---|---|---|---|---|
-| Sem janela (`--headless`) | **3,70 ms** | 3,57 ms | 0,13 ms | 16,9 ms | — |
-| Janela virtual (`--sim-only`, Xvfb + llvmpipe) | **3,44 ms** | 3,33 ms | 0,11 ms | 7,1 ms | 32,6 médio / 28 mínimo |
+| Etapa | Commit | Modo | Multidão (média) | Simulação | Escrita do buffer | Pico | FPS (não vale) |
+|---|---|---|---|---|---|---|---|
+| 3 | `6abca1e` | Sem janela (`--headless`) | **2,98 ms** | 2,88 ms | 0,10 ms | 9,3 ms | — |
+| 3 | `6abca1e` | Janela virtual (`--sim-only`, Xvfb + llvmpipe) | **2,91 ms** | 2,82 ms | 0,10 ms | 7,4 ms | 33,3 médio / 31 mínimo |
+| 2 | `e936037` | Sem janela (`--headless`) | 3,70 ms | 3,57 ms | 0,13 ms | 16,9 ms | — |
+| 2 | `e936037` | Janela virtual (`--sim-only`) | 3,44 ms | 3,33 ms | 0,11 ms | 7,1 ms | 32,6 médio / 28 mínimo |
 
-- **A média fica abaixo de 6 ms** nas duas medições (cerca de 60% da meta).
-- Perfil de um teste de 20 s: metade dos ticks fica abaixo de 3,4–3,8 ms, 95% abaixo de 5,2–5,6 ms, 99% abaixo de 6,2–6,3 ms; **1 a 2% dos ticks passam de 6 ms**. Os picos aparecem até nas partes mais simples (montar a grade, que é sempre o mesmo trabalho), por isso acho que vêm da máquina da nuvem (CPU compartilhada) e não do código. O benchmark do PC vai confirmar.
-- Divisão do tempo (média): grade 0,3 ms, escolha de alvos 0,5 ms, movimento + separação + combate 2,6 ms, escrita do buffer 0,13 ms.
-- Antes de ajustar os aliados para lutar dentro da aura, com a horda mais espalhada, a multidão gastava 2,3 ms. Com a horda apertada em volta do Guardião (o caso real), gasta 3,4–3,7 ms.
+- **A média fica abaixo de 6 ms** (cerca de metade da meta), mesmo com o combate nos dois sentidos, a absorção e o segundo passe do contorno.
+- Ficou um pouco mais rápido que na Etapa 2 porque os aliados e inimigos agora morrem dos dois lados, e a luta se espalha menos em cima do Guardião (menos vizinhos para separar).
+- O contorno é desenhado na placa de vídeo (mais um passe por tipo de unidade); o custo dele aparece no FPS, que só o PC vai medir.
 - Todas as execuções ficam em `benchmark/history.csv`.
 
 ## O que falta / pendências
 
-1. **Documento de design ainda ausente.** A correção dizia que ele estava em `docs/`, mas procurei no repositório (todas as branches do GitHub) e nos arquivos enviados, e não há `docs/Folkhorde_Design_v3.1.pdf` nem `.md`: `docs/` só tem `prompts/` e `screenshots/`. Segui os números do prompt da Etapa 2; onde o prompt não dava número, escolhi e registrei em "Decisões". **Diogo: coloque o arquivo em `docs/` e faça commit e push** (ou mande o arquivo na conversa), para eu conferir as velocidades e as cores na próxima sessão.
+1. **Playtest do Diogo**: 3 partidas e as respostas no `PLAYTEST.md` (checklist da Etapa 3).
 2. **Benchmark no PC do Diogo** (`tools/benchmark.sh`, com janela): é ele que decide **3D aprovado ou proposta de 2D**.
-3. **Checklists manuais** das Etapas 1 e 2.
+3. **Checklists manuais** das Etapas 1, 2 e 3.
 4. Pendências da Etapa 1: Godot no Windows, caminho em `tools/godot_path.txt`, modelos de exportação, `Folkhorde.exe`, teste com controle.
-5. **Tags `etapa-01` e `etapa-02`**: só depois dos itens 2 a 4, por ordem do coordenador.
+5. **Tags `etapa-01`, `etapa-02` e `etapa-03`**: só depois dos itens 1 a 4, por ordem do coordenador.
 6. **Branch**: o trabalho continua em `claude/eager-ptolemy-c5osbw` (o GitHub ainda não tem `main`).
 
 ## Problemas conhecidos
 
-- **Picos ocasionais acima de 6 ms** no tempo da multidão na nuvem (1 a 2% dos ticks; a média fica em 3,4–3,7 ms). Provavelmente vêm da máquina; conferir no PC.
-- **Inimigo convertível e aliado ficam parecidos**: os dois ficam dourados; o inimigo dentro da aura pulsa e ainda tem um pouco de roxo. Pode confundir; conferir na tela e, se preciso, ajustar as cores no shader (`inside_gold_amount`) ou no `crowd_config.tres`.
-- **Os aliados ainda não têm formação**: ficam num anel em volta do Guardião e atacam quem chega perto. É provisório; as formações vêm numa etapa seguinte.
-- **O morcego é mais rápido que o Guardião** (7,0 contra 6,0 m/s): não dá para fugir dos morcegos. Conferir com o documento de design.
-- Ainda não há dano dos inimigos (Etapa 3): o Guardião e os aliados não perdem HP.
-- Na nuvem, a janela virtual não consegue desligar o V-Sync nem tem placa de som; o `benchmark.sh` ignora essas mensagens só nesse caso.
+- **Sem fusão, a horda desmorona por volta das ondas 5–6** (no robô parado): os inimigos ficam 8% mais fortes por onda e os aliados convertidos voltam ao nível 1. É esperado nesta etapa; a fusão e as formações vêm nas próximas e devem resolver. Se no playtest ficar difícil cedo demais, dá para baixar `hp_growth_per_wave`/`damage_growth_per_wave` em `data/difficulty_config.tres` (mudança de design: só com aprovação).
+- **A partida começa na Fúria** (5 aliados < 10): o círculo começa vermelho. É a regra do documento; registrar no playtest se confundir.
+- **O morcego é mais rápido que o Guardião** (7,0 contra 6,0 m/s): não dá para fugir dele. O documento diz "muito alta" sem número.
+- **O contorno é uma casca invertida**: nas cápsulas e cubos fica bom, mas em cubos vistos de quina o contorno fica um pouco mais grosso num lado. Bom o bastante para formas simples; revisar quando os modelos de verdade chegarem (Etapa 7).
+- **Picos ocasionais acima de 6 ms** no tempo da multidão na nuvem (a média fica em 2,9–3,0 ms). Provavelmente vêm da máquina; conferir no PC.
+- **Os aliados ainda não têm formação**: ficam num anel em volta do Guardião (provisório).
+- Na nuvem, a janela virtual não consegue desligar o V-Sync nem tem placa de som; o FPS daqui não vale.
 
 ## Avaliação de cortes (a partir da Etapa 4, seção 13; só recomendar, nunca cortar sozinho)
 
@@ -128,10 +191,10 @@ Ainda não se aplica.
 
 ## Próximos passos
 
-1. Diogo, no computador: passos "Antes do checklist" da Etapa 1 e da Etapa 2, `tools/benchmark.sh` e os dois checklists.
-2. Com o resultado do benchmark do PC: se passar, **3D aprovado**, e o Claude cria as tags `etapa-01` e `etapa-02`; se não passar, otimizar dentro da arquitetura e, se mesmo assim não der, propor a migração para 2D (`CLAUDE.md` seção 15).
-3. Colocar o documento de design em `docs/`.
-4. Etapa 3 (dano dos inimigos, absorção, morte do Guardião, Fúria, Força da Legião, zoom) quando o coordenador liberar; se o benchmark do PC reprovar o 3D, ela espera a decisão 3D/2D.
+1. Diogo, no computador: passos "Antes do checklist" das Etapas 1, 2 e 3, `tools/benchmark.sh`, os três checklists e o `PLAYTEST.md`.
+2. Com o resultado do benchmark do PC: se passar, **3D aprovado**, e o Claude cria as tags `etapa-01`, `etapa-02` e `etapa-03`; se não passar, otimizar dentro da arquitetura e, se mesmo assim não der, propor a migração para 2D (`CLAUDE.md` seção 15).
+3. Com o veredito do playtest, o coordenador decide se ajusta algo antes da Etapa 4.
+4. **Etapa 4 não começada**: só depois do benchmark e do playtest no PC, por ordem do coordenador.
 
 ## Decisões e desvios do documento de design (com motivo)
 
@@ -158,8 +221,8 @@ Etapa 1:
 
 Etapa 2 (o documento de design não estava disponível; os números abaixo saíram do prompt ou foram escolhidos por mim, e estão todos nos `.tres` para ajustar no Inspector):
 
-17. **Velocidades**: escala que escolhi: lenta 2,0, média 3,5, alta 5,0, muito alta 7,0 m/s (o Guardião anda a 6,0). Sapo = média (3,5); morcego = muito alta (7,0).
-18. **Morcego com `first_wave = 2`** e sapo com `first_wave = 1`. O spawner provisório usa os dois desde o início (pesos 70% / 30%); o campo vale a partir das ondas da Etapa 4.
+17. **Velocidades** (conferido na Etapa 3: o documento não dá número, mantido): escala que escolhi: lenta 2,0, média 3,5, alta 5,0, muito alta 7,0 m/s (o Guardião anda a 6,0). Sapo = média (3,5); morcego = muito alta (7,0).
+18. **(Substituído na Etapa 3: o documento diz onda 1.)** Morcego com `first_wave = 2` e sapo com `first_wave = 1`. O spawner provisório usa os dois desde o início (pesos 70% / 30%); o campo vale a partir das ondas da Etapa 4.
 19. **Interpolação**: a da própria Godot no `MultiMesh` (o buffer é escrito uma vez por tick de física), em vez de calcular posições interpoladas no script a cada frame. Fica mais barato e conferido na prática (26 contra 10 mudanças de posição em 12 ticks).
 20. **Direção das unidades no shader**: a rotação vem dos dados da instância (`INSTANCE_CUSTOM.zw`), e a matriz da instância leva só posição e tamanho. Assim a escrita do buffer fica barata.
 21. **Vagas fixas no desenho**: cada tipo tem um `MultiMesh` com 400 vagas (120 + 250 + 30 de folga); vaga livre fica com tamanho zero, e `visible_instance_count` vai até a vaga mais alta em uso.
@@ -172,12 +235,64 @@ Etapa 2 (o documento de design não estava disponível; os números abaixo saír
 28. **`despawn_unit`** (remover sem conversão, sem Luz e sem sinal) foi adicionado à API para limpeza e fim de partida.
 29. **Benchmark**: Guardião invencível e parado, câmera fixa mostrando a arena inteira, semente fixa (20260202), unidades repostas a cada tick para manter 120 + 250. O tempo da multidão inclui a simulação e a escrita do buffer.
 30. **`benchmark.sh` na nuvem**: `--sim-only` (só confere a multidão) e `--headless`; sem tela no Linux usa `xvfb-run` com áudio `Dummy`, e ignora a mensagem de V-Sync só nesse caso.
-31. **Cores ajustadas pelas capturas**: aliados (1; 0,72; 0,2) dourados; inimigo dentro da aura mistura 80% de dourado e pulsa; fora da aura, 85% sem cor (cinza).
+31. **(Substituído na Etapa 3, ver 35.)** Cores ajustadas pelas capturas: aliados (1; 0,72; 0,2) dourados; inimigo dentro da aura mistura 80% de dourado e pulsa; fora da aura, 85% sem cor (cinza).
 32. **Correção do coordenador (Etapa 2) aplicada**: feito na nuvem; benchmark de FPS, decisão 3D/2D e tags `etapa-01`/`etapa-02` ficam para o PC; nenhuma tag criada.
+
+Etapa 3:
+
+33. **Documento de design conferido** (`docs/Folkhorde_Design_v3.1.md`): diferenças corrigidas e mantidas na tabela "Comparação com o documento de design", acima.
+34. **Passiva do Iberê (Aura +1 m) já ligada**: o documento a dá como passiva fixa; ficou em `ibere.tres` (`passive_aura_bonus`). A aura do Iberê é 5 m (6 m na Fúria).
+35. **Legibilidade (correção do coordenador)**: inimigo sempre roxo; dentro da aura, contorno dourado grosso pulsando + borda dourada (fresnel) + um pouco mais claro; fora da aura, contorno cinza fino e um pouco mais escuro; aliado dourado cheio, com brilho, sem contorno. O contorno é um segundo passe do mesmo material (casca invertida), sem nó por unidade. Conferido nas capturas, inclusive com 80 aliados + 87 inimigos misturados.
+36. **Absorção**: o aliado **mais perto** do Guardião, a até 3 m, leva o golpe (aliado que já está morrendo no mesmo tick é ignorado). O golpe absorvido pisca o aliado por 0,3 s (flash no alfa da cor da instância).
+37. **Golpes no Guardião no mesmo tick**: vale só o maior (vários inimigos batendo juntos não somam além da invencibilidade de 0,5 s).
+38. **F5 mudou de sentido**: antes era "invencível"; agora o Guardião leva golpe normalmente, mas a vida não cai abaixo de 1, para dar para ver a barra e a absorção sem morrer.
+39. **Fúria com histerese**: liga abaixo de 10 aliados, desliga só com 12 ou mais; troca de cor e tamanho em 0,5 s.
+40. **Valores base para aliados**: inimigo convertido volta ao HP e ao dano do `UnitData`, sem o bônus da onda.
+41. **Aliados atrasados correm 2,2×** a mais de 5 m do lugar deles (`crowd_config.tres`). Sem isso, andar pela arena deixava a horda para trás.
+42. **Anel inicial fixo**: os 5 Sapos começam em posições iguais em volta do Guardião (não usa sorteio).
+43. **Ondas provisórias no `spawner_stub`**: usa a duração e a tabela de inimigos vivos do documento; F2 pula a onda. O `WaveManager` da Etapa 4 substitui.
+44. **O painel de debug (F1) começa escondido**, para o playtest ver só o HUD.
+45. **A tela de Derrota pausa o jogo**; "Tentar de novo" recarrega a cena com uma semente nova.
+46. **Correção do coordenador (Etapa 3) aplicada**: feito na nuvem; documento conferido; legibilidade conferida com capturas; nenhuma tag criada; parei antes da Etapa 4.
 
 ## Resumo para o coordenador (3 a 5 linhas, PT-BR: o que ficou pronto, benchmark, problemas, decisões pendentes)
 
-Etapa 2 feita na nuvem: `CrowdManager` (arrays fixos, grade 24×24 por contagem, movimento com separação e obstáculos, alvos em lotes), conversão dentro da aura no mesmo índice, Luz fora dela, um `MultiMesh` por tipo com interpolação de física da Godot (conferida), shader dourado/cinza, ataque automático do Guardião, F4, F9 e benchmark; `validate.sh` limpo e **56 testes passando**. Na nuvem, com 120 + 250, **a multidão gasta 3,4–3,7 ms em média, abaixo dos 6 ms** (picos raros de 7 a 17 ms, provavelmente da máquina); o FPS da nuvem não vale. **Pendente: benchmark no PC do Diogo para decidir 3D/2D e criar as tags.** O documento de design continua fora do repositório; velocidades (sapo 3,5, morcego 7,0 m/s) e o comportamento provisório dos aliados foram escolhidos por mim e precisam de confirmação.
+Etapa 3 feita na nuvem: dano dos inimigos, absorção por aliado a até 3 m, Guardião com 30 HP, i-frames, tela de Derrota e "Tentar de novo", Fúria (< 10 aliados, com histerese), Força da Legião 1/3/9 pulsando no HUD, zoom por `Curve`, dificuldade 1,08^(onda−1), 5 Sapos iniciais e `PLAYTEST.md`; `validate.sh` limpo e **73 testes passando**. Valores conferidos com o documento v3.1: corrigidos a passiva do Iberê (+1 m), o morcego desde a onda 1, a duração das ondas e a tabela de inimigos vivos; legibilidade refeita (inimigo roxo com contorno dourado na aura, aliado dourado cheio) e conferida em capturas. **Multidão a 2,9–3,0 ms com 120 + 250 (meta: 6 ms).** O robô parado morre nas ondas 5–6 (ainda sem fusão). **Pendente: benchmark no PC (3D/2D), playtest do Diogo e as tags; a Etapa 4 não foi começada.**
+
+## Anexo: o que foi feito na Etapa 2
+
+Trabalho feito numa sessão na nuvem (Linux, sem tela), com a mesma Godot **4.8.stable.official.6b1d9928d**.
+
+- **Dados das unidades** (`scripts/data/unit_data.gd` → `UnitData`): papel, onda em que aparece, HP, dano, alcance, intervalo de ataque, habilidade (vazia por enquanto), velocidade, se voa, tamanho, forma, cor, XP e Luz que deixa. Tudo editável no Inspector.
+  - `data/units/sapo.tres` (**Sapo-Cururu**): HP 20, dano 4, velocidade média (3,5 m/s), cubo roxo.
+  - `data/units/morcego.tres` (**Morcego-Vampiro**): HP 10, dano 3, velocidade muito alta (7,0 m/s), voa a 1,4 m, cápsula roxo-rosada.
+- **Configuração da multidão** (`scripts/data/crowd_config.gd` → `data/crowd_config.tres`): limites (80 aliados base, 120 no máximo, 250 inimigos, e valores próprios para a Web), célula da grade 2,5 m, reavaliação de alvo a cada 0,25 s em 15 lotes, aceleração, separação, empurrão dos obstáculos, comportamento provisório dos aliados, cor dos aliados, Luz quando o limite de aliados está cheio (5) e tamanho por nível (+25%).
+- **`CrowdManager`** (`scripts/systems/crowd_manager.gd`), o dono único de todas as unidades comuns, como manda o `CLAUDE.md` seção 6:
+  - dados em arrays fixos (posição, velocidade, HP, tipo, nível, time, alvo, recargas, status, flags), alocados uma vez só; lista de vagas livres; nada é criado durante o jogo;
+  - grade espacial 24×24 refeita a cada tick por contagem (sem `Dictionary`);
+  - movimento: ir até o alvo, separação dos vizinhos da grade e empurrão das pedras e troncos (círculos); unidades voadoras passam por cima dos obstáculos;
+  - alvos reavaliados em lotes (cada unidade a cada 0,25 s, espalhadas em frames diferentes);
+  - combate corpo a corpo dos aliados; inimigos já chegam no alvo e "atacam", mas o dano dos inimigos é da Etapa 3 (fica um gancho vazio);
+  - **conversão**: inimigo derrotado dentro da Aura de Luz vira aliado no **mesmo índice**: muda só o time e a cor, volta ao nível 1 com o HP do `UnitData`, e o `EventBus` avisa `unit_converted(..., &"aura")`. Se o limite de aliados estiver cheio, dá +5 Luz. Fora da aura, a unidade some, libera a vaga, avisa `enemy_killed(..., false)` e dá 1 a 3 Luz direto no contador (as moedas de Luz no chão são da Etapa 4);
+  - consultas para os outros sistemas: `get_units_in_radius`, `get_nearest`, `spawn_unit`, `kill_unit`, `despawn_unit`, `damage_unit`, `convert_unit`;
+  - mede o próprio tempo (simulação + escrita do buffer) a cada tick.
+- **Desenho das unidades**: um `MultiMeshInstance3D` por tipo de unidade, sem sombras, escrito de uma vez por tick em `MultiMesh.buffer`. Cor e time vão nos dados de cada instância; converter só troca esses valores.
+- **Shader** (`assets/shaders/unit.gdshader`): pulinho, balanço e achatamento só no vértice (cada unidade com uma fase diferente), virar para onde anda, **brilho dourado pulsando nos inimigos dentro da aura** e **inimigos acinzentados fora dela**.
+- **Movimento suave com a interpolação de física** (pedido do coordenador): usei a interpolação de física da própria Godot no `MultiMesh`. O buffer é escrito uma vez por tick de física e a Godot desenha cada frame entre a posição anterior e a atual. Unidade que acabou de nascer não "desliza" do lugar antigo (a interpolação é zerada na vaga). Conferi na nuvem, com renderização de verdade: em 12 ticks de física a posição desenhada mudou 26 vezes com interpolação e só 10 sem ela. O custo da escrita do buffer está incluído no tempo da multidão; o custo da interpolação em si fica no tempo de frame (FPS) e vai aparecer no benchmark do PC.
+- **Spawner provisório** (`scripts/systems/spawner_stub.gd` + `data/waves/spawner_stub.tres`): inimigos surgem nas bordas da arena (até 40 vivos), escolhidos por peso, usando a RNG de spawn da semente. Será trocado pelo `WaveManager` na Etapa 4.
+- **Ataque automático do Guardião** (`scripts/gameplay/guardian_auto_attack.gd`): a cada 0,66 s acerta o inimigo mais perto num raio de 8 m (dano 8), com um risco de luz rápido (com pool, sem criar nós durante o jogo). Valores no `ibere.tres`.
+- **Debug**: F1 mostra o tempo da multidão (simulação + desenho), aliados e inimigos com os limites; **F4 cria 100 aliados e 100 inimigos** sem passar dos limites; **F9 abre o benchmark** dentro do jogo e mostra o resultado na tela (Esc volta).
+- **Benchmark** (`scenes/benchmark/benchmark.tscn` + `scripts/debug/benchmark.gd`): 120 aliados + 250 inimigos lutando por 30 s, V-Sync desligado, Guardião invencível e parado, câmera fixa mostrando a arena inteira, semente fixa. Mede FPS médio e mínimo (depois de 2 s de aquecimento), 1% low, tempo de frame médio e máximo, tempo médio e máximo da multidão. Imprime uma linha `BENCHMARK_RESULT`, grava em `benchmark/history.csv` e fecha.
+- **`tools/benchmark.sh`**: roda o benchmark **com janela** e falha se ficar abaixo da meta (60 FPS médio, 50 mínimo, multidão até 6 ms). `--sim-only` confere só a multidão (para máquinas sem placa de vídeo) e `--headless` roda sem janela nenhuma.
+- **Testes novos** (`tests/test_crowd_manager.gd` com 18 testes, mais 1 teste novo e 1 atualizado em outros arquivos): consulta por raio e "mais perto" comparadas com força bruta, conversão no mesmo índice (time, nível, HP, cor no buffer, sinal), morte fora da aura (vaga livre, Luz, sinal), limites respeitados, limite cheio dá Luz, lista de vagas reaproveitada sem crescer (2000 ciclos), mortes durante o tick, inimigos indo atrás do Guardião e preferindo um aliado mais perto, ninguém dentro das pedras, separação, ninguém fora da arena, tamanho por nível, spawner igual com a mesma semente, procura no código por classes proibidas, F4 dentro dos limites e um teste de integração da cena principal (inimigos surgem, o Guardião mata, Luz ou aliados aumentam).
+- **Capturas** em `docs/screenshots/`: `etapa-02_benchmark.png` (370 unidades) e `etapa-02_aura_dourado_cinza.png` (dourado dentro da aura, cinza fora).
+
+### Resultado das validações da Etapa 2 na nuvem
+
+- `tools/validate.sh`: **OK, zero erros e zero avisos** (44 arquivos carregados, cena principal rodada por 300 frames).
+- `tools/test.sh`: **OK, 56 de 56 testes passaram.** Os testes novos acharam e eu corrigi um erro de verdade: a fila de "zerar a interpolação" podia estourar quando muitas unidades nasciam e morriam entre dois ticks.
+- **Procura no código** (critério 4): `CharacterBody3D` só aparece no Guardião (`scripts/gameplay/guardian.gd` e `scenes/main/guardian.tscn`); `RigidBody3D`, `Area3D`, `NavigationAgent3D`, `AnimationPlayer`, `AnimationTree` e `Skeleton3D` não aparecem em lugar nenhum. As unidades comuns não têm nó, `Timer` nem `_process` próprio. Um teste automático repete essa procura.
+- **Critério 5** (conversão dentro, Luz fora): coberto pelos testes e visto nas capturas; falta o Diogo ver na tela (checklist).
 
 ## Anexo: o que foi feito na Etapa 1
 

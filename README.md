@@ -46,21 +46,32 @@ Folkhorde é um roguelite de sobrevivência em 3D low-poly, inspirado no folclor
 
 Por enquanto só o movimento faz algo (o Guardião ataca sozinho); as outras ações já estão mapeadas para as próximas etapas.
 
+## Como jogar (Etapa 3)
+
+- A partida começa com 5 Sapos dourados. Inimigo derrotado **dentro do círculo** (Aura de Luz) vira aliado; fora dele, some e dá Luz.
+- Inimigo roxo com **contorno dourado** está dentro da aura (vai virar aliado se morrer ali). Aliado é **dourado inteiro**.
+- Aliados perto do Guardião (até 3 m) levam os golpes no lugar dele. Sozinho, o Guardião perde vida rápido.
+- Com menos de 10 aliados entra a **Fúria** (círculo vermelho): mais dano, mais velocidade, aura maior e cura a cada conversão.
+- O número grande no alto é a **Força da Legião**; a câmera se afasta conforme ela cresce.
+- Quando o Guardião morre aparece a tela de **Derrota** com **"Tentar de novo"**. A Saída da Godot mostra uma linha `[run]` com os números da partida.
+- Roteiro do playtest: `PLAYTEST.md`.
+
 ## Teclas de debug (só em builds de debug: no editor ou com `export.sh ... debug`)
 
 | Tecla | Função |
 |---|---|
 | F1 | Mostra/esconde o painel: FPS, tempo de frame, tempo da simulação da multidão, aliados/inimigos |
-| F2 | Pula para a próxima onda (por enquanto só avisa na Saída) |
+| F2 | Pula para a próxima onda |
 | F3 | +100 Luz |
 | F4 | Cria 100 aliados + 100 inimigos (sem passar dos limites de 120 aliados e 250 inimigos) |
-| F5 | Guardião invencível (liga/desliga) |
+| F5 | Guardião não morre: leva golpes, mas a vida não cai abaixo de 1 (liga/desliga) |
 | F9 | Abre a cena de benchmark (30 s; mostra o resultado na tela; Esc volta ao jogo) |
 
 ## Organização
 
 - `CLAUDE.md`: regras fixas do projeto (para o Claude Code).
 - `PROGRESSO.md`: andamento de cada etapa e checklist de testes.
+- `PLAYTEST.md`: roteiro e perguntas do playtest.
 - `docs/`: documento de design e prompts das etapas (`docs/prompts/`).
 - `scenes/`, `scripts/`, `data/`, `assets/`, `translations/`, `tests/`: o jogo.
 - `tools/`: scripts de validação, testes, benchmark e exportação.
