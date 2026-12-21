@@ -109,6 +109,8 @@ Added in Etapa 3:
 - `scripts/ui/hud.gd` (minimal HUD) and `scripts/ui/defeat_screen.gd` (placeholder defeat screen).
 - `assets/shaders/unit_common.gdshaderinc` (shared unit vertex code) and `assets/shaders/unit_outline.gdshader` (outline next pass).
 - `PLAYTEST.md` at the project root: playtest script and questions (PT-BR).
+- `scripts/ui/touch_controls.gd` (provisional touch joystick + ability button, only on touch screens; feeds the same Input Map actions).
+- `releases/`: Web zips made by `tools/package_web.sh` for itch.io (`*.zip` is git-ignored because the GitHub repo is public; has a `.gdignore`). `builds/` gets a `.gdignore` from `tools/export.sh`.
 
 ## 10. Autoloads
 
@@ -168,6 +170,8 @@ Working commands (run from the project root):
 - `tools/benchmark.sh` → windowed run of `res://scenes/benchmark/benchmark.tscn` (120 allies + 250 enemies, 30 s, vsync off), prints a `BENCHMARK_RESULT` line, appends to `benchmark/history.csv` and exits non-zero below target (avg ≥ 60 FPS, min ≥ 50 FPS, crowd ≤ 6 ms). `--sim-only` checks only the crowd time (no real GPU, e.g. the cloud; on Linux without a display it uses `xvfb-run`), `--headless` runs with no window at all (implies `--sim-only`), `--duration=S` changes the length. Crowd time = simulation + MultiMesh buffer write.
 - `tools/export.sh windows|web [release|debug]` → `--export-release`/`--export-debug` with the presets; release builds have no debug keys.
 - `tools/install_godot_linux.sh` → downloads Godot 4.8 stable for Linux into `/opt/godot` and checks its SHA-512 (cloud sessions only).
+- `tools/install_export_templates_linux.sh` → downloads the Godot 4.8 stable export templates into `~/.local/share/godot/export_templates/4.8.stable` and checks their SHA-512 (cloud sessions only).
+- `tools/package_web.sh [name.zip]` → `export.sh web release`, then zips `builds/web/` (index.html at the root) into `releases/folkhorde-web-etapaNN.zip` for itch.io.
 - Tests: files `tests/test_*.gd` extending `UnitTest` (`tests/unit_test.gd`); every `test_*` method is a test and may `await`.
 
 - **Validate:** `tools/validate.sh` → imports the project headless (`--headless --editor --quit`, or `--import` if supported), then runs the main scene headless for a few hundred frames (`--headless --quit-after N`), and exits non-zero if the output contains `ERROR`, `SCRIPT ERROR`, `Parse Error` or any `WARNING` not listed in `tools/known_warnings.txt` (which must stay empty unless Diogo approves an entry).

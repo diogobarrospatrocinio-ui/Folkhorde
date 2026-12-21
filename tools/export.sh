@@ -34,6 +34,8 @@ esac
 
 check_godot_version
 mkdir -p "$ROOT_DIR/$(dirname "$OUTPUT")"
+# Keep Godot from importing the exported files (icons, html) back into the project.
+touch "$ROOT_DIR/builds/.gdignore"
 LOG="$(mktemp)"
 trap 'rm -f "$LOG"' EXIT
 rm -f "$ROOT_DIR/$OUTPUT"

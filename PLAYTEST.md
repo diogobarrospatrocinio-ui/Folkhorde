@@ -8,20 +8,26 @@ Este arquivo é para o Diogo (e quem mais testar) responder **depois de jogar 3 
 2. Você é a cápsula clara no meio. Ande com **WASD**, as **setas** ou o **analógico esquerdo**. O Guardião ataca sozinho o inimigo mais perto.
 3. Inimigo derrotado **dentro do círculo** (Aura de Luz) vira aliado dourado. Fora do círculo, ele some e dá Luz.
 4. A partida começa com 5 Sapos dourados. O número grande no alto é a **Força da Legião**.
-5. Com menos de 10 aliados, o círculo fica vermelho: é a **Fúria** (você fica mais rápido e forte).
+5. Depois que a horda chegar a **15 aliados** pela primeira vez, a **Fúria** fica disponível: se cair para menos de 10 aliados, o círculo fica vermelho e você fica mais rápido e forte. No começo da partida ela está bloqueada.
 6. Quando o Guardião morre aparece a tela de **Derrota**. Aperte **"Tentar de novo"** (Enter, A no controle ou o mouse).
 7. Jogue **3 partidas seguidas** sem usar as teclas de debug (F1 pode, só mostra números). Não use F4 nem F5.
 8. No fim de cada partida, o painel **Saída** da Godot (embaixo) mostra uma linha que começa com `[run]`, por exemplo:
    `[run] duration=157.0s wave=6 max_force=80 conversions=509 kills_inside=509 kills_outside=12 ...`
    Copie essa linha de cada partida na tabela abaixo (ou tire uma foto da tela de Derrota).
 
+### Jogando no celular (versão Web)
+
+- Encoste o dedo em qualquer lugar da **metade esquerda** da tela e arraste para andar (joystick). O botão redondo da direita é a habilidade (ainda não faz nada).
+- Jogue com o celular **deitado**. O **FPS** aparece no canto superior esquerdo: anote mais ou menos quanto ficou no começo e no meio da partida.
+- No celular não dá para ver a Saída da Godot: use a **tela de Derrota** (tempo, força máxima, convertidos, mortes, onda) para preencher a tabela.
+
 ## Números das 3 partidas
 
-| Partida | Tempo vivo | Força máxima | Conversões | Mortes dentro / fora da aura | Onda em que morri |
-|---|---|---|---|---|---|
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
+| Partida | Tempo vivo | Força máxima | Conversões | Mortes dentro / fora da aura | Onda em que morri | FPS (começo / meio) |
+|---|---|---|---|---|---|---|
+| 1 | | | | | | |
+| 2 | | | | | | |
+| 3 | | | | | | |
 
 ## Perguntas (responda depois das 3 partidas)
 

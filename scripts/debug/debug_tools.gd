@@ -132,6 +132,6 @@ func _refresh_overlay() -> void:
 	var guardian: Guardian = crowd.guardian if crowd != null else null
 	if guardian != null and guardian.fury != null:
 		lines.append("Guardian HP: %.0f/%.0f   Fury: %s (damage x%.2f, speed x%.2f, aura %.1f m)" % [
-			guardian.hp, guardian.data.max_hp, "ON" if guardian.is_furious() else "off",
+			guardian.hp, guardian.data.max_hp, "ON" if guardian.is_furious() else ("off" if guardian.fury.unlocked else "locked"),
 			guardian.damage_multiplier(), guardian.fury.speed_multiplier(), guardian.aura_radius()])
 	_label.text = "\n".join(lines)

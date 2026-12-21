@@ -30,7 +30,9 @@ Folkhorde é um roguelite de sobrevivência em 3D low-poly, inspirado no folclor
 | `tools/export.sh windows` | Exporta `builds/windows/Folkhorde.exe` (precisa dos modelos de exportação da Godot 4.8). |
 | `tools/export.sh web` | Exporta `builds/web/index.html` (sem threads, para o itch.io). |
 | `tools/export.sh windows debug` | Igual, mas build de debug (com as teclas F1 a F9). |
+| `tools/package_web.sh` | Exporta a versão Web (release) e gera `releases/folkhorde-web-etapaNN.zip`, pronto para o itch.io (o zip não vai para o Git). |
 | `tools/install_godot_linux.sh` | Só na nuvem/Linux: baixa a Godot 4.8 e confere o SHA-512. |
+| `tools/install_export_templates_linux.sh` | Só na nuvem/Linux: baixa os modelos de exportação da Godot 4.8 e confere o SHA-512. |
 
 ## Controles
 
@@ -46,12 +48,14 @@ Folkhorde é um roguelite de sobrevivência em 3D low-poly, inspirado no folclor
 
 Por enquanto só o movimento faz algo (o Guardião ataca sozinho); as outras ações já estão mapeadas para as próximas etapas.
 
+**Celular e tablet (provisório):** quando o jogo detecta tela de toque, aparecem um joystick no lado esquerdo (encoste o dedo em qualquer lugar da metade esquerda e arraste) e um botão redondo de habilidade no canto direito. A interface fica um pouco maior. Sem tela de toque eles não aparecem e não mudam nada no teclado nem no controle. O contador de FPS fica no canto superior esquerdo.
+
 ## Como jogar (Etapa 3)
 
 - A partida começa com 5 Sapos dourados. Inimigo derrotado **dentro do círculo** (Aura de Luz) vira aliado; fora dele, some e dá Luz.
 - Inimigo roxo com **contorno dourado** está dentro da aura (vai virar aliado se morrer ali). Aliado é **dourado inteiro**.
 - Aliados perto do Guardião (até 3 m) levam os golpes no lugar dele. Sozinho, o Guardião perde vida rápido.
-- Com menos de 10 aliados entra a **Fúria** (círculo vermelho): mais dano, mais velocidade, aura maior e cura a cada conversão.
+- Depois que a horda chega a **15 aliados** pela primeira vez, a **Fúria** fica disponível: se os aliados caírem para menos de 10, o círculo fica vermelho e o Guardião ganha mais dano, mais velocidade, aura maior e cura a cada conversão. No começo da partida ela está bloqueada.
 - O número grande no alto é a **Força da Legião**; a câmera se afasta conforme ela cresce.
 - Quando o Guardião morre aparece a tela de **Derrota** com **"Tentar de novo"**. A Saída da Godot mostra uma linha `[run]` com os números da partida.
 - Roteiro do playtest: `PLAYTEST.md`.

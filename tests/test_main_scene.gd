@@ -171,8 +171,9 @@ func test_run_starts_with_five_sapos_and_shows_the_force() -> void:
 	var hud: Hud = _main.get_node("Hud") as Hud
 	hud.refresh()
 	assert_eq(hud.force_text(), "5", "HUD shows the Legion Force")
-	assert_true(_guardian.is_furious(), "5 allies < 10: Fury")
-	assert_true(hud.is_fury_shown() or _guardian.fury.blend < 0.02, "HUD shows Fury once it blends in")
+	assert_false(_guardian.fury.unlocked, "Fury is locked at the start of the run")
+	assert_false(_guardian.is_furious(), "5 allies at the start: no Fury (needs 15 allies once)")
+	assert_false(hud.is_fury_shown(), "HUD does not show Fury at the start")
 	await _teardown()
 
 

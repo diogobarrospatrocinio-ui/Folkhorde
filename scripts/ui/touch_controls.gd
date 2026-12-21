@@ -1,0 +1,192 @@
+class_name TouchControls
+extends CanvasLayer
+## Provisional touch controls (phone playtest): a floating virtual joystick on the left
+## half of the screen for movement and an ability button on the right.
+## Only enabled when the device reports a touch screen. They feed the same Input Map
+## actions as the keyboard and the controller (move_*, ability) and only touch those
+## actions while a finger is on them, so keyboard and controller play is unchanged.
+
+const MOVE_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
+
+@export_group("Joystick")
+## Radius of the joystick base, in canvas pixels (1920×1080 base).
+@export_range(40.0, 400.0, 1.0) var joystick_radius: float = 150.0
+## Where the joystick rests, measured from the bottom-left corner.
+@export var joystick_rest_offset: Vector2 = Vector2(260.0, 330.0)
+## Fraction of the screen width (from the left) that starts the joystick.
+@export_range(0.1, 0.9, 0.01) var joystick_zone_width: float = 0.5
+@export_group("Ability button")
+@export_range(40.0, 300.0, 1.0) var button_radius: float = 110.0
+## Button centre, measured from the bottom-right corner.
+@export var button_offset: Vector2 = Vector2(240.0, 300.0)
+@export_group("Phone screen")
+## UI scale (HUD, menus and these controls) applied while touch controls are on, so the
+## texts stay readable on a small phone screen. 1.0 = same as on the computer.
+@export_range(1.0, 3.0, 0.05) var ui_scale_on_touch: float = 1.4
+@export_group("Look")
+@export var base_color: Color = Color(1.0, 1.0, 1.0, 0.16)
+@export var knob_color: Color = Color(1.0, 0.82, 0.35, 0.55)
+@export var button_color: Color = Color(1.0, 0.82, 0.35, 0.35)
+@export var button_pressed_color: Color = Color(1.0, 0.82, 0.35, 0.7)
+
+## True when the controls are shown and reading touches.
+var enabled: bool = false
+## Joystick output in [-1, 1] (y positive = down on the screen = move_down).
+var stick: Vector2 = Vector2.ZERO
+var ability_held: bool = false
+
+var _canvas: Control
+var _stick_finger: int = -1
+var _button_finger: int = -1
+var _stick_center: Vector2 = Vector2.ZERO
+var _scaled: bool = false
+var _previous_ui_scale: float = 1.0
+
+
+func _ready() -> void:
+	layer = 20
+	_canvas = Control.new()
+	_canvas.name = "TouchCanvas"
+	_canvas.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_canvas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_canvas.draw.connect(_on_canvas_draw)
+	add_child(_canvas)
+	set_enabled(DisplayServer.is_touchscreen_available())
+
+
+## Turns the controls on or off. Turning them off releases anything they were holding.
+func set_enabled(value: bool) -> void:
+	if not value:
+		_release_stick()
+		_release_button()
+	enabled = value
+	visible = value
+	_apply_ui_scale(value)
+	set_process_input(value)
+	_canvas.queue_redraw()
+
+
+func _exit_tree() -> void:
+	_apply_ui_scale(false)
+
+
+## Enlarges the whole UI while touch controls are on; restores it when they turn off.
+func _apply_ui_scale(on: bool) -> void:
+	if not is_inside_tree():
+		return
+	var root_window: Window = get_tree().root
+	if on and not _scaled:
+		_previous_ui_scale = root_window.content_scale_factor
+		root_window.content_scale_factor = ui_scale_on_touch
+		_scaled = true
+	elif not on and _scaled:
+		root_window.content_scale_factor = _previous_ui_scale
+		_scaled = false
+
+
+func _input(event: InputEvent) -> void:
+	if handle_touch_event(event):
+		get_viewport().set_input_as_handled()
+
+
+## Processes a touch or drag event. Returns true if it was used by the controls.
+func handle_touch_event(event: InputEvent) -> bool:
+	if not enabled:
+		return false
+	var touch: InputEventScreenTouch = event as InputEventScreenTouch
+	if touch != null:
+		var pos: Vector2 = _to_canvas(touch.position)
+		if touch.pressed:
+			if _button_finger < 0 and pos.distance_to(button_center()) <= button_radius * 1.2:
+				_button_finger = touch.index
+				_press_button()
+				return true
+			if _stick_finger < 0 and pos.x < _canvas_size().x * joystick_zone_width:
+				_stick_finger = touch.index
+				_stick_center = pos
+				_update_stick(pos)
+				return true
+		else:
+			if touch.index == _button_finger:
+				_release_button()
+				return true
+			if touch.index == _stick_finger:
+				_release_stick()
+				return true
+		return false
+	var drag: InputEventScreenDrag = event as InputEventScreenDrag
+	if drag != null and drag.index == _stick_finger:
+		_update_stick(_to_canvas(drag.position))
+		return true
+	return false
+
+
+func joystick_rest_center() -> Vector2:
+	return Vector2(joystick_rest_offset.x, _canvas_size().y - joystick_rest_offset.y)
+
+
+func button_center() -> Vector2:
+	var size: Vector2 = _canvas_size()
+	return Vector2(size.x - button_offset.x, size.y - button_offset.y)
+
+
+func _update_stick(pos: Vector2) -> void:
+	var delta_norm: Vector2 = (pos - _stick_center) / joystick_radius
+	stick = delta_norm.limit_length(1.0)
+	_apply_move_actions()
+	_canvas.queue_redraw()
+
+
+func _apply_move_actions() -> void:
+	var strengths: Array[float] = [maxf(-stick.x, 0.0), maxf(stick.x, 0.0), maxf(-stick.y, 0.0), maxf(stick.y, 0.0)]
+	for i: int in MOVE_ACTIONS.size():
+		if strengths[i] > 0.0:
+			Input.action_press(MOVE_ACTIONS[i], strengths[i])
+		else:
+			Input.action_release(MOVE_ACTIONS[i])
+
+
+func _release_stick() -> void:
+	if _stick_finger < 0:
+		return
+	_stick_finger = -1
+	stick = Vector2.ZERO
+	for action: StringName in MOVE_ACTIONS:
+		Input.action_release(action)
+	_canvas.queue_redraw()
+
+
+func _press_button() -> void:
+	ability_held = true
+	Input.action_press(&"ability")
+	_canvas.queue_redraw()
+
+
+func _release_button() -> void:
+	if _button_finger < 0:
+		return
+	_button_finger = -1
+	ability_held = false
+	Input.action_release(&"ability")
+	_canvas.queue_redraw()
+
+
+func _canvas_size() -> Vector2:
+	return _canvas.get_viewport_rect().size
+
+
+func _to_canvas(screen_position: Vector2) -> Vector2:
+	# Touch positions arrive in viewport pixels; the canvas may be stretched (canvas_items).
+	return _canvas.get_global_transform_with_canvas().affine_inverse() * screen_position
+
+
+func _on_canvas_draw() -> void:
+	if not enabled:
+		return
+	var center: Vector2 = _stick_center if _stick_finger >= 0 else joystick_rest_center()
+	_canvas.draw_circle(center, joystick_radius, base_color)
+	_canvas.draw_arc(center, joystick_radius, 0.0, TAU, 48, Color(base_color, base_color.a * 2.0), 3.0)
+	_canvas.draw_circle(center + stick * joystick_radius, joystick_radius * 0.42, knob_color)
+	var button_fill: Color = button_pressed_color if ability_held else button_color
+	_canvas.draw_circle(button_center(), button_radius, button_fill)
+	_canvas.draw_arc(button_center(), button_radius, 0.0, TAU, 48, Color(knob_color, 0.8), 4.0)

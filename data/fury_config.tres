@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_sfw25")
+unlock_at_allies = 15
 enter_below_allies = 10
 exit_at_allies = 12
 damage_multiplier = 1.4

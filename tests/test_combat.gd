@@ -219,9 +219,36 @@ func test_guardian_hp_invulnerability_and_death() -> void:
 
 # --- Fury ---------------------------------------------------------------------
 
+func test_fury_locked_until_the_horde_reaches_the_unlock_count() -> void:
+	assert_eq(FURY.unlock_at_allies, 15, "unlock count lives in fury_config.tres")
+	var fury: FuryState = FuryState.new(FURY)
+	assert_false(fury.unlocked, "locked at the start of a run")
+	for count: int in [5, 3, 0, 9, 14, 1]:
+		fury.update(count, DT)
+		assert_false(fury.active, "%d allies before reaching 15: no Fury" % count)
+		assert_false(fury.unlocked, "%d allies: still locked" % count)
+	assert_almost(fury.blend, 0.0, 0.0001, "aura stays gold while locked")
+	assert_almost(fury.aura_bonus(), 0.0, 0.0001, "no aura bonus while locked")
+	assert_almost(fury.heal_per_conversion(), 0.0, 0.0001, "no heal while locked")
+	fury.update(15, DT)
+	assert_true(fury.unlocked, "15 allies once: unlocked")
+	assert_false(fury.active, "unlocking does not turn Fury on")
+	fury.update(9, DT)
+	assert_true(fury.active, "after unlocking, < 10 allies: Fury")
+	fury.update(12, DT)
+	fury.update(30, DT)
+	fury.update(4, DT)
+	assert_true(fury.unlocked and fury.active, "stays unlocked for the rest of the run")
+	var fresh: FuryState = FuryState.new(FURY)
+	fresh.update(14, DT)
+	fresh.update(9, DT)
+	assert_false(fresh.active, "a new run (new state) starts locked again")
+
+
 func test_fury_thresholds_with_hysteresis() -> void:
 	var fury: FuryState = FuryState.new(FURY)
 	assert_false(fury.active, "starts calm")
+	fury.update(FURY.unlock_at_allies, DT)
 	fury.update(10, DT)
 	assert_false(fury.active, "10 allies: calm")
 	fury.update(9, DT)
@@ -240,6 +267,7 @@ func test_fury_thresholds_with_hysteresis() -> void:
 
 func test_fury_bonuses_and_smooth_blend() -> void:
 	var fury: FuryState = FuryState.new(FURY)
+	fury.update(FURY.unlock_at_allies, DT)
 	fury.update(3, 0.25)
 	assert_almost(fury.damage_multiplier(), 1.4, 0.0001, "+40% damage")
 	assert_almost(fury.speed_multiplier(), 1.25, 0.0001, "+25% speed")

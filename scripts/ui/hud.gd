@@ -8,6 +8,7 @@ const PULSE_SCALE: float = 1.35
 const PULSE_SECONDS: float = 0.28
 const FURY_COLOR: Color = Color(1.0, 0.3, 0.22)
 const GOLD: Color = Color(1.0, 0.82, 0.35)
+const FPS_REFRESH_SECONDS: float = 0.5
 
 var guardian: Guardian
 var crowd: CrowdManager
@@ -21,6 +22,8 @@ var _hp_label: Label
 var _wave_label: Label
 var _timer_label: Label
 var _luz_label: Label
+var _fps_label: Label
+var _fps_timer: float = 0.0
 var _shown_force: int = -1
 var _pulse: Tween
 
@@ -36,8 +39,23 @@ func setup(the_guardian: Guardian, the_crowd: CrowdManager, the_spawner: Spawner
 	refresh()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	refresh()
+	_fps_timer -= delta
+	if _fps_timer <= 0.0:
+		_fps_timer = FPS_REFRESH_SECONDS
+		_refresh_fps()
+
+
+## FPS counter (also in release builds, for the phone playtest). Settings.show_fps hides it.
+func _refresh_fps() -> void:
+	_fps_label.visible = Settings.show_fps
+	if _fps_label.visible:
+		_fps_label.text = tr(&"HUD_FPS") % roundi(Engine.get_frames_per_second())
+
+
+func fps_text() -> String:
+	return _fps_label.text if _fps_label.visible else ""
 
 
 func refresh() -> void:
@@ -109,6 +127,15 @@ func _build() -> void:
 	_fury_label.text = tr(&"HUD_FURY")
 	_fury_label.visible = false
 	top.add_child(_fury_label)
+
+	# FPS counter, top left (small, readable on a phone).
+	_fps_label = _label(&"", 34, Color(0.75, 1.0, 0.75))
+	_fps_label.name = "Fps"
+	_fps_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	_fps_label.offset_left = 20.0
+	_fps_label.offset_top = 14.0
+	root.add_child(_fps_label)
+	_refresh_fps()
 
 	# Wave, timer and Luz, top right.
 	var right: VBoxContainer = VBoxContainer.new()

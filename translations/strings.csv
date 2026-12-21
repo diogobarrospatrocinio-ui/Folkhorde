@@ -11,6 +11,7 @@ HUD_WAVE,Onda %d,Wave %d
 HUD_NEXT_WAVE,próxima em %s,next in %s
 HUD_LUZ,Luz: %d,Light: %d
 HUD_FURY,FÚRIA!,FURY!
+HUD_FPS,FPS: %d,FPS: %d
 DEFEAT_TITLE,Derrota,Defeat
 DEFEAT_SUBTITLE,O Guardião caiu.,The Guardian has fallen.
 DEFEAT_TIME,Tempo: %s,Time: %s

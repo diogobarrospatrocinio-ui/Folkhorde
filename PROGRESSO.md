@@ -1,14 +1,14 @@
 # PROGRESSO — Folkhorde
 
-## Etapa atual: 3 — Combate de verdade, a horda como vida e 1º playtest (status: em andamento — aguardando o playtest e o benchmark no PC)
+## Etapa atual: 3 — Combate de verdade, a horda como vida e 1º playtest (status: em andamento — aguardando o playtest no celular e o benchmark no PC)
 
-Tudo o que dá para fazer e medir na nuvem está pronto, testado e no GitHub. **Faltam o playtest (3 partidas + `PLAYTEST.md`) e o benchmark de FPS no computador do Diogo.** Por ordem do coordenador, **nenhuma tag foi criada** (`etapa-01`, `etapa-02` e `etapa-03` ficam para depois) e **a Etapa 4 não foi começada**.
+Tudo o que dá para fazer e medir na nuvem está pronto, testado e no GitHub. **Faltam o playtest (3 partidas + `PLAYTEST.md`, agora pelo celular, com a versão Web) e o benchmark de FPS no computador do Diogo.** Por ordem do coordenador, **nenhuma tag foi criada** (`etapa-01`, `etapa-02` e `etapa-03` ficam para depois) e **a Etapa 4 não foi começada**.
 
 ## Histórico de etapas (uma linha por etapa: data, tag, resumo)
 
 - 2026-12-21, sem tag (pendente): Etapa 1 feita na nuvem, pelo celular. Projeto, Guardião, câmera, debug, scripts, testes e presets prontos; faltam a exportação Windows e o checklist manual.
 - 2026-12-21, sem tag (pendente): Etapa 2 feita na nuvem. Multidão (CrowdManager), conversão pela Aura, ataque automático do Guardião, benchmark e 56 testes prontos; multidão a 3,4–3,7 ms por tick na nuvem (meta: até 6 ms); falta o benchmark de FPS no PC.
-- 2026-12-21, sem tag (pendente): Etapa 3 feita na nuvem. Inimigos causam dano, aliados absorvem golpes, morte do Guardião com tela de Derrota, Fúria, Força da Legião, zoom dinâmico, HUD, valores conferidos com o documento de design e 73 testes; multidão a 2,9–3,0 ms por tick; faltam o playtest e o benchmark no PC.
+- 2026-12-21, sem tag (pendente): Etapa 3 feita na nuvem. Inimigos causam dano, aliados absorvem golpes, morte do Guardião com tela de Derrota, Fúria, Força da Legião, zoom dinâmico, HUD, valores conferidos com o documento de design; ajuste do coordenador (Fúria só depois de 15 aliados), controles de toque, contador de FPS e versão Web em zip para o itch.io; 80 testes; multidão a 2,9–3,0 ms por tick; faltam o playtest e o benchmark no PC.
 
 ## O que foi feito nesta etapa
 
@@ -19,7 +19,7 @@ Trabalho feito numa sessão na nuvem (Linux, sem tela), com a mesma Godot **4.8.
 - **Ondas provisórias** (`spawner_stub`): contador de onda com a duração do documento (onda 1 = 20 s, +5 s por onda, no máximo 60 s) e a tabela de inimigos vivos do documento (20, 30, 45, 50, 40, 60, 75, 90, 100, 80, 120, 135, 150, 170). F2 pula para a próxima onda. Os sinais `wave_started` / `wave_ended` já são avisados. O `WaveManager` de verdade é da Etapa 4.
 - **Os aliados "se jogam na frente"** (absorção): quando um inimigo acerta o Guardião, o aliado vivo **mais perto, a até 3 m**, leva o golpe no lugar dele e pisca branco por 0,3 s. Sem aliado perto, o golpe vai no Guardião. Tudo passa por `CrowdManager.hit_guardian()`, que já serve de gancho para os projéteis inimigos das próximas etapas.
 - **Guardião com vida**: 30 HP, barra de vida no HUD, sinal `guardian_damaged`, 0,5 s de invencibilidade depois de cada golpe (o corpo pisca), e ao chegar em zero: `run_ended(false, stats)`, o jogo pausa e aparece a tela de **Derrota** (provisória) com tempo, força máxima, convertidos, mortes dentro/fora da aura, onda e o botão **"Tentar de novo"** (já focado, funciona com Enter, A no controle ou mouse). **F5 agora deixa a vida no mínimo 1** (o Guardião apanha, mas não morre).
-- **Fúria** (`scripts/data/fury_config.gd` → `data/fury_config.tres` + `scripts/gameplay/fury_state.gd`): com **menos de 10 aliados**: +40% de dano, +25% de velocidade, aura +1 m, cura 1 HP por conversão, círculo vermelho e o texto **FÚRIA!** no HUD. Para não ficar ligando e desligando, ela só desliga com 12 aliados ou mais (histerese), e a mudança de cor e tamanho é suave (0,5 s).
+- **Fúria** (`scripts/data/fury_config.gd` → `data/fury_config.tres` + `scripts/gameplay/fury_state.gd`): **bloqueada no começo da partida** (ajuste do coordenador): só fica disponível depois que a horda chega a **15 aliados pelo menos uma vez** na partida (`unlock_at_allies = 15` no `.tres`). Depois disso, com **menos de 10 aliados**: +40% de dano, +25% de velocidade, aura +1 m, cura 1 HP por conversão, círculo vermelho e o texto **FÚRIA!** no HUD. Para não ficar ligando e desligando, ela só desliga com 12 aliados ou mais (histerese), e a mudança de cor e tamanho é suave (0,5 s). O painel F1 mostra `locked` enquanto ela está bloqueada.
 - **Força da Legião**: cada aliado vale 1 / 3 / 9 conforme o nível (1, 2 e 3), com total por tipo (para as tribos depois). O número grande fica no alto do HUD e **pulsa** quando cresce (fica vermelho na Fúria).
 - **Zoom dinâmico** (`scripts/data/camera_config.gd` → `data/camera_config.tres`): a distância da câmera segue uma `Curve` editável no Inspector, de 15 m (força 0) a 34 m (força 120), sempre suave. Medido: 16,6 m com força 5, 20,3 m com 21, 26,7 m com 44, 29,2 m com 62.
 - **Começo rápido**: a partida começa com **5 Sapos** em anel em volta do Guardião (`ibere.tres`: unidade, quantidade e raio). Parado no meio, a horda chega a ~27 aliados em 15 s.
@@ -27,21 +27,32 @@ Trabalho feito numa sessão na nuvem (Linux, sem tela), com a mesma Godot **4.8.
 - **HUD mínimo** (`scripts/ui/hud.gd`): Força da Legião, onda, tempo para a próxima onda, Luz e vida. Todo texto via `tr()` em `translations/strings.csv` (PT-BR e inglês).
 - **Estatísticas da partida** (`scripts/gameplay/run_stats.gd`): ao morrer, a Saída mostra a linha `[run] duration=… wave=… max_force=… conversions=… kills_inside=… kills_outside=… allies_lost=… damage_taken=… luz=… seed=…`.
 - **Legibilidade (prioridade do coordenador)**: o **inimigo continua roxo** sempre. Dentro da aura ele ganha um **contorno dourado grosso que pulsa** e um brilho dourado na borda (fresnel); fora da aura ganha um **contorno cinza fino** (como diz o documento). O **aliado é dourado por inteiro**, com brilho próprio e sem contorno. O contorno é um segundo passe do material (`assets/shaders/unit_outline.gdshader`, casca invertida), um só material por tipo, sem nó nenhum por unidade; a parte comum dos dois shaders fica em `assets/shaders/unit_common.gdshaderinc`.
+- **Controles de toque provisórios** (`scripts/ui/touch_controls.gd`, nó `TouchControls` na cena principal): só ligam quando a Godot detecta tela de toque (`DisplayServer.is_touchscreen_available()`).
+  - **Joystick**: encostar em qualquer lugar da metade esquerda da tela cria o joystick ali; arrastar move o Guardião.
+  - **Botão de habilidade**: fica no canto direito (a habilidade em si ainda não existe).
+  - Os dois alimentam as **mesmas ações do Input Map** (`move_*`, `ability`) e só mexem nelas enquanto um dedo está em cima, então teclado e controle continuam iguais. Sem tela de toque, nada aparece e nada muda.
+  - Com toque, a interface inteira fica 1,4× maior, para os textos ficarem legíveis no celular.
+  - Tamanhos e posições são editáveis no Inspector.
+- **Contador de FPS** no canto superior esquerdo do HUD, também na versão release (`Settings.show_fps`, ligado por enquanto; o menu de opções é da Etapa 10). Texto via `tr()` (`HUD_FPS`).
+- **Modelos de exportação da Godot 4.8** baixados do GitHub oficial, com SHA-512 conferido (`tools/install_export_templates_linux.sh`).
+- **Exportação Web** feita (`tools/export.sh web release`, threads desligadas) e **zip para o itch.io** (`tools/package_web.sh` → `releases/folkhorde-web-etapa03.zip`, 9,4 MB, com `index.html` na raiz). Testei o zip num celular simulado (Chromium com tela de toque e WebGL 2): o jogo carrega, a Godot 4.8 roda em modo Compatibility (WebGL 2.0, sem threads), o joystick aparece e move o Guardião, e o FPS aparece. O FPS do celular simulado (6) não vale: é placa de vídeo por software.
+- **`tools/export.sh` agora cria `builds/.gdignore`**: sem isso, a Godot importava os ícones da exportação de volta para o projeto e os colocava no `.pck`.
 - **Debug**: o painel F1 agora começa escondido e mostra também onda, Força da Legião, golpes no Guardião / absorvidos, vida e Fúria.
 - **`PLAYTEST.md`**: roteiro do 1º playtest e as perguntas (divertido? entendeu a conversão? sentiu a horda crescer? fácil/difícil? quando ficou chato?) e o veredito.
-- **Testes novos** (`tests/test_combat.gd` com 16 testes, mais 2 novos e 1 atualizado em `tests/test_main_scene.gd`): conta da Força da Legião (1/3/9, totais por tipo, conversão e morte), multiplicador de dificuldade, inimigos ficando mais fortes e convertidos voltando ao normal, tabela e avanço das ondas, inimigos matando aliados, absorção pelo aliado mais perto a até 3 m e golpe no Guardião sem aliado perto, vida/invencibilidade/F5/morte do Guardião, histerese e bônus da Fúria, zoom sempre crescente e suave, partida começando com 5 Sapos, e morte → tela de Derrota → "Tentar de novo" reinicia.
+- **Testes novos** (`tests/test_combat.gd` com 16 testes, mais 2 novos e 1 atualizado em `tests/test_main_scene.gd`): Fúria bloqueada até 15 aliados (e continua disponível depois), conta da Força da Legião (1/3/9, totais por tipo, conversão e morte), multiplicador de dificuldade, inimigos ficando mais fortes e convertidos voltando ao normal, tabela e avanço das ondas, inimigos matando aliados, absorção pelo aliado mais perto a até 3 m e golpe no Guardião sem aliado perto, vida/invencibilidade/F5/morte do Guardião, histerese e bônus da Fúria, zoom sempre crescente e suave, partida começando com 5 Sapos, e morte → tela de Derrota → "Tentar de novo" reinicia. Mais `tests/test_touch_controls.gd` (6 testes): desligado sem tela de toque, joystick → ações de movimento e soltura, botão + dois dedos, escala da interface só com toque, teclado segurado não é afetado, e cena principal com os controles e o FPS visível.
 - **Capturas** em `docs/screenshots/`:
-  - `etapa-03_inicio_furia.png`: começo da partida, 5 Sapos dourados, círculo vermelho da Fúria, inimigos roxos com contorno dourado dentro da aura.
+  - `etapa-03_inicio.png`: começo da partida, 5 Sapos dourados, círculo dourado (a Fúria agora está bloqueada no começo), inimigos roxos com contorno dourado dentro da aura.
+  - `etapa-03_web_celular_toque.png`: a versão Web num celular simulado (deitado), com o joystick sendo arrastado, o botão de habilidade e o FPS.
   - `etapa-03_multidao_legivel.png`: 80 aliados + 87 inimigos misturados. **Dá para separar num relance**: aliado = dourado cheio; convertível = roxo com borda dourada; fora da aura = roxo com borda cinza.
   - `etapa-03_zoom_15s.png` e `etapa-03_zoom_70s.png`: a mesma partida com força 21 (câmera a 20 m) e força 62 (câmera a 29 m): a horda cresce e a câmera se afasta.
 
 ### Resultado das validações na nuvem
 
-- `tools/validate.sh`: **OK, zero erros e zero avisos** (55 arquivos carregados, cena principal rodada por 300 frames).
-- `tools/test.sh`: **OK, 73 de 73 testes passaram.**
+- `tools/validate.sh`: **OK, zero erros e zero avisos** (57 arquivos carregados, cena principal rodada por 300 frames).
+- `tools/test.sh`: **OK, 80 de 80 testes passaram.**
 - **Partidas simuladas** (robô sem tela, 5 Sapos iniciais, aura 5 m):
-  - Robô **parado no meio**: 15 aliados em 10 s, 27 em 15 s, 36 em 20 s, limite de 80 aliados por volta de 65 s; a horda desmorona nas ondas 5–6 e o Guardião morre em ~157 s (509 convertidos, 514 aliados perdidos).
-  - Robô **andando em círculos**: antes da "corrida" dos aliados atrasados morria em 74 s; depois, chegou vivo aos 240 s (onda 7), oscilando perto de 10 aliados, com a Fúria ajudando a voltar.
+  - Robô **parado no meio**: 15 aliados em 10 s, 27 em 15 s, 36 em 20 s, limite de 80 aliados por volta de 65 s; a horda desmorona nas ondas 5–6 e o Guardião morre em ~157 s (509 convertidos, 514 aliados perdidos). Com a Fúria bloqueada no começo: 173 s (a Fúria só liga no fim, quando a horda cai).
+  - Robô **andando em círculos** desde o primeiro segundo: antes da "corrida" dos aliados atrasados morria em 74 s; depois, chegou vivo aos 240 s (onda 7), oscilando perto de 10 aliados, com a Fúria ajudando a voltar. **Com a Fúria bloqueada no começo, morre em 32 s** (onda 2, força máxima 6): os 5 Sapos morrem nos primeiros 15 s e, sem a Fúria, o Guardião não se recupera. Ver "Problemas conhecidos".
   - Isso é só um indicativo: o playtest de verdade é o do Diogo.
 
 ## Comparação com o documento de design (valores provisórios das Etapas 1, 2 e 3)
@@ -55,7 +66,7 @@ Conferi tudo contra `docs/Folkhorde_Design_v3.1.md`. Onde estava diferente, **co
 | Passiva do Iberê | Aura +1 m | não existia | +1 m (aura do Iberê = 5 m; 6 m na Fúria) | **corrigido** |
 | Ataque básico | fraco (Zarabatana: 8 de dano, 1,5/s, 8 m) | 8 / 0,66 s / 8 m | igual | igual |
 | Absorção | aliado a até 3 m leva o golpe | — | 3 m | igual (novo) |
-| Fúria | < 10 aliados: +40% dano, +25% velocidade, aura +1 m, cura 1 por conversão, aura vermelha | — | igual | igual (novo) |
+| Fúria | < 10 aliados: +40% dano, +25% velocidade, aura +1 m, cura 1 por conversão, aura vermelha | — | igual, mas só depois de chegar a 15 aliados uma vez | igual + **regra do coordenador** (desbloqueio aos 15) |
 | Força da Legião | 1 / 3 / 9 por nível | — | 1 / 3 / 9 | igual (novo) |
 | Dificuldade | +8% por onda, multiplicativo | — | 1,08^(onda − 1) | igual (novo) |
 | Limites | 80 aliados (até 120), 250 inimigos | 80 / 120 / 250 | igual | igual |
@@ -103,7 +114,15 @@ Conferi tudo contra `docs/Folkhorde_Design_v3.1.md`. Onde estava diferente, **co
 - [ ] Joguei 3 partidas e respondi as perguntas do PLAYTEST.md.
 - [ ] Veredito: com cubos, já é divertido? (sim / não / mais ou menos): ______
 
-Dica: a partida começa já na Fúria (5 aliados é menos que 10), então o círculo começa vermelho e fica dourado quando a horda passa de 12.
+Dica: a Fúria começa **bloqueada**. O círculo fica dourado no começo, mesmo com só 5 aliados. Ela só pode ligar depois que a horda passar de 15 aliados pelo menos uma vez; aí, se cair para menos de 10, o círculo fica vermelho.
+
+### Checklist extra (versão Web no celular)
+- [ ] Baixei o zip, publiquei no itch.io como **Restricted** e o jogo abriu no navegador do celular.
+- [ ] O joystick aparece à esquerda e move o Guardião; o botão redondo aparece à direita.
+- [ ] O contador de FPS aparece no canto superior esquerdo. Anotei o FPS no começo e no meio da partida: ______ / ______
+- [ ] No começo da partida o círculo é dourado (sem Fúria) e a Fúria só aparece depois de a horda passar de 15.
+- [ ] Na tela de Derrota, tocar em "Tentar de novo" funciona.
+
 
 ## Checklist manual da Etapa 2 (ainda pendente, para o Diogo testar)
 
@@ -148,9 +167,46 @@ Dica: a partida começa já na Fúria (5 aliados é menos que 10), então o cír
 
 Observação: o `.exe` normal (release) não tem as teclas de debug F1 a F5. Para testá-las fora do editor, use `tools/export.sh windows debug`.
 
+## Versão Web no celular e como publicar no itch.io (pelo celular)
+
+O arquivo **`folkhorde-web-etapa03.zip`** (9,4 MB) é a versão Web (release, sem threads, com `index.html` na raiz do zip, que é o que o itch.io pede). Ele **não vai para o GitHub**, porque o repositório é público e isso publicaria o jogo. Ele foi enviado direto na conversa do app do Claude. Para gerar de novo: `tools/package_web.sh` (cria `releases/folkhorde-web-etapaNN.zip`).
+
+### Passo 1: baixar o zip no celular
+1. Na conversa com o Claude, toque no cartão do arquivo **`folkhorde-web-etapa03.zip`**.
+2. Toque em **Baixar** ou **Salvar**. No Android ele vai para a pasta **Downloads**. No iPhone, escolha **Salvar em Arquivos** e guarde em **No meu iPhone**.
+3. **Não descompacte o zip.** O itch.io quer o `.zip` inteiro.
+
+### Passo 2: criar a página privada no itch.io
+O site do itch.io é em inglês. Os nomes dos botões abaixo estão do jeito que aparecem lá.
+1. Abra o navegador do celular (Chrome ou Safari) e entre em **itch.io**. Se não tiver conta, toque em **Register** e crie uma; se tiver, toque em **Log in**.
+2. Toque no menu (☰ ou na sua foto, no alto) → **Dashboard** → **Create new project**.
+3. Preencha:
+   - **Title**: `Folkhorde (teste)`.
+   - **Kind of project**: escolha **HTML** (muito importante: é isso que faz o jogo abrir no navegador).
+   - **Release status**: **Prototype** ou **In development**.
+   - **Pricing**: **No payments**.
+4. Em **Uploads**, toque em **Upload files**, escolha o `folkhorde-web-etapa03.zip` que você baixou e espere a barra terminar.
+5. Logo abaixo do arquivo enviado, marque **This file will be played in the browser**.
+6. Em **Embed options**:
+   - **Viewport dimensions**: `1280` × `720`.
+   - Marque **Mobile friendly** e, em **Orientation**, escolha **Landscape** (deitado).
+   - Marque **Fullscreen button**.
+   - Deixe **SharedArrayBuffer support** **desmarcado** (o jogo não usa threads, não precisa).
+7. Lá embaixo, em **Visibility & access**, escolha **Restricted** (só você e quem você autorizar vê a página). **Não escolha Public.**
+8. Toque em **Save & view page**.
+
+### Passo 3: jogar
+1. Na página que abriu, toque em **Run game**. Depois, toque no botão de tela cheia (o quadradinho com setas) e **deite o celular**.
+2. **O que deve aparecer**: uma barra de carregamento (pode levar alguns segundos, o jogo tem ~32 MB). Depois vem a arena escura, com o Guardião no meio e 5 Sapos dourados. No alto ficam o número da **Força da Legião** e o **FPS** (canto esquerdo). Embaixo à esquerda aparece um círculo claro (o joystick); à direita, um círculo dourado (o botão de habilidade).
+3. Encoste o dedo na metade esquerda da tela e arraste para andar.
+4. Para abrir de novo depois: itch.io → **Dashboard** → clique no projeto → **View page**.
+5. Se aparecer tela preta, erro ou ficar travado no carregamento, tire um print e me mande.
+
 ## Benchmark (últimos resultados: Windows e, a partir da Etapa 4, Web)
 
 **Windows: ainda não medido** (depende do PC do Diogo). Meta: FPS médio ≥ 60, mínimo ≥ 50, multidão ≤ 6 ms.
+
+**Web no celular: ainda não medido.** O contador de FPS na tela serve para o Diogo anotar no playtest. A versão do itch.io é release (sem teclas de debug), então o benchmark F9 não roda nela; o benchmark Web oficial (meta ≥ 45 FPS) é da Etapa 4. O código da multidão não mudou neste ajuste, então os números da nuvem abaixo continuam valendo.
 
 **Nuvem (só vale o tempo da multidão; o FPS é de renderização por software, sem placa de vídeo):** 120 aliados + 250 inimigos, 30 s.
 
@@ -168,17 +224,20 @@ Observação: o `.exe` normal (release) não tem as teclas de debug F1 a F5. Par
 
 ## O que falta / pendências
 
-1. **Playtest do Diogo**: 3 partidas e as respostas no `PLAYTEST.md` (checklist da Etapa 3).
+1. **Playtest do Diogo pelo celular**: publicar o zip no itch.io (página **Restricted**, passos acima), jogar 3 partidas e responder o `PLAYTEST.md` (checklist da Etapa 3 + checklist extra do celular).
 2. **Benchmark no PC do Diogo** (`tools/benchmark.sh`, com janela): é ele que decide **3D aprovado ou proposta de 2D**.
 3. **Checklists manuais** das Etapas 1, 2 e 3.
-4. Pendências da Etapa 1: Godot no Windows, caminho em `tools/godot_path.txt`, modelos de exportação, `Folkhorde.exe`, teste com controle.
+4. Pendências da Etapa 1: Godot no Windows, caminho em `tools/godot_path.txt`, modelos de exportação no Windows, `Folkhorde.exe`, teste com controle. (Na nuvem os modelos já estão instalados, e a exportação Web foi feita.)
 5. **Tags `etapa-01`, `etapa-02` e `etapa-03`**: só depois dos itens 1 a 4, por ordem do coordenador.
 6. **Branch**: o trabalho continua em `claude/eager-ptolemy-c5osbw` (o GitHub ainda não tem `main`).
 
 ## Problemas conhecidos
 
 - **Sem fusão, a horda desmorona por volta das ondas 5–6** (no robô parado): os inimigos ficam 8% mais fortes por onda e os aliados convertidos voltam ao nível 1. É esperado nesta etapa; a fusão e as formações vêm nas próximas e devem resolver. Se no playtest ficar difícil cedo demais, dá para baixar `hp_growth_per_wave`/`damage_growth_per_wave` em `data/difficulty_config.tres` (mudança de design: só com aprovação).
-- **A partida começa na Fúria** (5 aliados < 10): o círculo começa vermelho. É a regra do documento; registrar no playtest se confundir.
+- **Começo da partida mais perigoso com a Fúria bloqueada**: o robô que sai andando desde o primeiro segundo perde os 5 Sapos e morre em 32 s (antes chegava a 240 s). Quem fica perto da luta no começo não sente diferença (robô parado: 173 s). Se no playtest o começo ficar difícil demais, duas opções para o coordenador decidir: baixar `unlock_at_allies` (por exemplo para 10) ou dar uma proteção no começo. Não mudei nada além do pedido.
+- **Controles de toque provisórios**: num notebook com tela de toque eles também aparecem (é a mesma detecção). O botão de habilidade ainda não faz nada, porque as habilidades vêm depois. O FPS aparece também no computador, até existir o menu de opções (Etapa 10).
+- **Interface no celular**: com toque ela fica 1,4× maior, mas ainda foi pensada para tela de computador. Alguns textos (como "próxima em") podem ficar pequenos em celulares menores.
+- **Desempenho no celular desconhecido**: 370 unidades + contorno num celular podem ficar abaixo de 45 FPS. A regra do `CLAUDE.md` permite limites menores só para a Web (`crowd_config.tres`), mas isso se decide com o benchmark Web da Etapa 4.
 - **O morcego é mais rápido que o Guardião** (7,0 contra 6,0 m/s): não dá para fugir dele. O documento diz "muito alta" sem número.
 - **O contorno é uma casca invertida**: nas cápsulas e cubos fica bom, mas em cubos vistos de quina o contorno fica um pouco mais grosso num lado. Bom o bastante para formas simples; revisar quando os modelos de verdade chegarem (Etapa 7).
 - **Picos ocasionais acima de 6 ms** no tempo da multidão na nuvem (a média fica em 2,9–3,0 ms). Provavelmente vêm da máquina; conferir no PC.
@@ -191,10 +250,11 @@ Ainda não se aplica.
 
 ## Próximos passos
 
-1. Diogo, no computador: passos "Antes do checklist" das Etapas 1, 2 e 3, `tools/benchmark.sh`, os três checklists e o `PLAYTEST.md`.
-2. Com o resultado do benchmark do PC: se passar, **3D aprovado**, e o Claude cria as tags `etapa-01`, `etapa-02` e `etapa-03`; se não passar, otimizar dentro da arquitetura e, se mesmo assim não der, propor a migração para 2D (`CLAUDE.md` seção 15).
-3. Com o veredito do playtest, o coordenador decide se ajusta algo antes da Etapa 4.
-4. **Etapa 4 não começada**: só depois do benchmark e do playtest no PC, por ordem do coordenador.
+1. Diogo, pelo celular: publicar o zip no itch.io (Restricted), jogar 3 partidas, responder o `PLAYTEST.md` e mandar o veredito.
+2. Diogo, no computador: passos "Antes do checklist" das Etapas 1, 2 e 3, `tools/benchmark.sh` e os checklists que dependem do PC.
+3. Com o resultado do benchmark do PC: se passar, **3D aprovado**, e o Claude cria as tags `etapa-01`, `etapa-02` e `etapa-03`; se não passar, otimizar dentro da arquitetura e, se mesmo assim não der, propor a migração para 2D (`CLAUDE.md` seção 15).
+4. Com o veredito do playtest, o coordenador decide se ajusta algo antes da Etapa 4 (por exemplo, o `unlock_at_allies` da Fúria).
+5. **Etapa 4 não começada**: o Diogo manda o prompt depois de jogar e dar o veredito.
 
 ## Decisões e desvios do documento de design (com motivo)
 
@@ -254,10 +314,17 @@ Etapa 3:
 44. **O painel de debug (F1) começa escondido**, para o playtest ver só o HUD.
 45. **A tela de Derrota pausa o jogo**; "Tentar de novo" recarrega a cena com uma semente nova.
 46. **Correção do coordenador (Etapa 3) aplicada**: feito na nuvem; documento conferido; legibilidade conferida com capturas; nenhuma tag criada; parei antes da Etapa 4.
+47. **Fúria bloqueada até 15 aliados (ajuste do coordenador, desvio do documento)**: o documento só diz "< 10 aliados". Agora ela fica disponível só depois que a horda chega a 15 aliados pelo menos uma vez na partida (`unlock_at_allies` em `fury_config.tres`). Uma vez desbloqueada, vale até o fim da partida; "Tentar de novo" começa bloqueada outra vez. Os testes antigos da histerese passaram a desbloquear antes.
+48. **Controles de toque**: joystick "flutuante" (nasce onde o dedo encosta, na metade esquerda) em vez de fixo, porque é mais fácil de achar sem olhar. Eles usam `Input.action_press`/`action_release` nas ações do Input Map, então o código do jogo continua lendo só as ações (`CLAUDE.md` seção 12). Só soltam uma ação que eles mesmos apertaram.
+49. **Interface 1,4× maior com tela de toque** (`content_scale_factor` da janela, editável no nó `TouchControls`), para os textos ficarem legíveis num celular deitado.
+50. **FPS na tela também na versão release** (pedido do coordenador para o celular). Fica em `Settings.show_fps`; o menu de opções da Etapa 10 vai poder desligar.
+51. **Zip da Web fora do Git**: o repositório no GitHub é público, e colocar o zip nele seria publicar o jogo. O zip foi enviado direto ao Diogo na conversa; `releases/*.zip` está no `.gitignore`.
+52. **Versão do itch.io = release** (sem teclas de debug), porque no celular não há teclado; o benchmark F9 na Web fica para a Etapa 4, com uma build de debug.
+53. **Correção do coordenador (teste no celular) aplicada**: Fúria, modelos de exportação 4.8, exportação Web sem threads, controles de toque, FPS na tela, zip e passo a passo do itch.io. Não publiquei nada e não comecei a Etapa 4.
 
 ## Resumo para o coordenador (3 a 5 linhas, PT-BR: o que ficou pronto, benchmark, problemas, decisões pendentes)
 
-Etapa 3 feita na nuvem: dano dos inimigos, absorção por aliado a até 3 m, Guardião com 30 HP, i-frames, tela de Derrota e "Tentar de novo", Fúria (< 10 aliados, com histerese), Força da Legião 1/3/9 pulsando no HUD, zoom por `Curve`, dificuldade 1,08^(onda−1), 5 Sapos iniciais e `PLAYTEST.md`; `validate.sh` limpo e **73 testes passando**. Valores conferidos com o documento v3.1: corrigidos a passiva do Iberê (+1 m), o morcego desde a onda 1, a duração das ondas e a tabela de inimigos vivos; legibilidade refeita (inimigo roxo com contorno dourado na aura, aliado dourado cheio) e conferida em capturas. **Multidão a 2,9–3,0 ms com 120 + 250 (meta: 6 ms).** O robô parado morre nas ondas 5–6 (ainda sem fusão). **Pendente: benchmark no PC (3D/2D), playtest do Diogo e as tags; a Etapa 4 não foi começada.**
+Etapa 3 feita na nuvem: dano dos inimigos, absorção por aliado a até 3 m, Guardião com 30 HP, tela de Derrota e "Tentar de novo", Fúria (agora **bloqueada até a horda chegar a 15 aliados uma vez**, `unlock_at_allies` no `.tres`), Força da Legião 1/3/9, zoom por `Curve`, dificuldade 1,08^(onda−1), 5 Sapos iniciais, legibilidade refeita e conferida em capturas; valores conferidos com o documento v3.1. Para o teste no celular: modelos de exportação 4.8, exportação Web sem threads (zip de 9,4 MB, testado num celular simulado), joystick e botão de toque só com tela de toque, FPS na tela; **80 testes passando**, `validate.sh` limpo. **Multidão a 2,9–3,0 ms com 120 + 250 (meta 6 ms)**; FPS no PC e no celular ainda não medidos. **Atenção:** com a Fúria bloqueada, o robô que sai andando desde o começo morre em 32 s (antes 240 s); se o playtest confirmar, avaliar `unlock_at_allies` menor. Pendente: playtest do Diogo, benchmark no PC (3D/2D) e as tags; Etapa 4 não começada.
 
 ## Anexo: o que foi feito na Etapa 2
 

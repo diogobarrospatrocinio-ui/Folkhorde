@@ -7,6 +7,8 @@
 
 # Exports
 builds/
+# Packaged Web zips (tools/package_web.sh): delivered to Diogo directly, not committed (the repo is public)
+releases/*.zip
 
 # Temporary files
 *.tmp

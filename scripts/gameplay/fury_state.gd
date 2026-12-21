@@ -4,6 +4,8 @@ extends RefCounted
 
 var config: FuryConfig
 var active: bool = false
+## False until the horde reaches config.unlock_at_allies once in the run; Fury cannot start before.
+var unlocked: bool = false
 ## 0 = calm, 1 = full Fury. Eases toward the target so the aura never snaps.
 var blend: float = 0.0
 
@@ -15,10 +17,12 @@ func _init(fury_config: FuryConfig) -> void:
 ## Updates the state for the current ally count. Returns true if it changed this call.
 func update(ally_count: int, delta: float) -> bool:
 	var was_active: bool = active
+	if not unlocked and ally_count >= config.unlock_at_allies:
+		unlocked = true
 	if active:
 		if ally_count >= config.exit_at_allies:
 			active = false
-	elif ally_count < config.enter_below_allies:
+	elif unlocked and ally_count < config.enter_below_allies:
 		active = true
 	var target: float = 1.0 if active else 0.0
 	if config.blend_seconds <= 0.0:
