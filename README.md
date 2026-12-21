@@ -25,7 +25,8 @@ Folkhorde é um roguelite de sobrevivência em 3D low-poly, inspirado no folclor
 |---|---|
 | `tools/validate.sh` | Importa o projeto, carrega todos os scripts e recursos e roda a cena principal por 300 frames, sem janela. Falha com qualquer erro ou aviso. |
 | `tools/test.sh` | Roda os testes automáticos (`tests/test_runner.tscn`), sem janela. |
-| `tools/benchmark.sh` | Teste de desempenho (disponível a partir da Etapa 2). |
+| `tools/benchmark.sh` | Teste de desempenho: abre uma janela com 120 aliados e 250 inimigos lutando por 30 s, mostra FPS médio/mínimo e o tempo da multidão, grava uma linha em `benchmark/history.csv`. Falha se ficar abaixo da meta (60 FPS médio, 50 mínimo, multidão até 6 ms). |
+| `tools/benchmark.sh --sim-only` | Igual, mas só confere o tempo da multidão (para máquinas sem placa de vídeo, como a nuvem). `--headless` roda sem janela nenhuma. |
 | `tools/export.sh windows` | Exporta `builds/windows/Folkhorde.exe` (precisa dos modelos de exportação da Godot 4.8). |
 | `tools/export.sh web` | Exporta `builds/web/index.html` (sem threads, para o itch.io). |
 | `tools/export.sh windows debug` | Igual, mas build de debug (com as teclas F1 a F9). |
@@ -43,7 +44,7 @@ Folkhorde é um roguelite de sobrevivência em 3D low-poly, inspirado no folclor
 | Pausa | Esc | Start |
 | Modo foto (só na versão Steam) | F | Select |
 
-Na Etapa 1 só o movimento faz algo; as outras ações já estão mapeadas para as próximas etapas.
+Por enquanto só o movimento faz algo (o Guardião ataca sozinho); as outras ações já estão mapeadas para as próximas etapas.
 
 ## Teclas de debug (só em builds de debug: no editor ou com `export.sh ... debug`)
 
@@ -52,9 +53,9 @@ Na Etapa 1 só o movimento faz algo; as outras ações já estão mapeadas para 
 | F1 | Mostra/esconde o painel: FPS, tempo de frame, tempo da simulação da multidão, aliados/inimigos |
 | F2 | Pula para a próxima onda (por enquanto só avisa na Saída) |
 | F3 | +100 Luz |
-| F4 | Cria 100 aliados + 100 inimigos (a partir da Etapa 2; por enquanto só avisa) |
+| F4 | Cria 100 aliados + 100 inimigos (sem passar dos limites de 120 aliados e 250 inimigos) |
 | F5 | Guardião invencível (liga/desliga) |
-| F9 | Abre a cena de benchmark (a partir da Etapa 2) |
+| F9 | Abre a cena de benchmark (30 s; mostra o resultado na tela; Esc volta ao jogo) |
 
 ## Organização
 

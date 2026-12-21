@@ -1,10 +1,14 @@
 class_name DebugTools
 extends CanvasLayer
-## Debug keys F1–F5 (CLAUDE.md section 13). Removed automatically in release builds.
+## Debug keys F1–F5 and F9 (CLAUDE.md section 13). Removed automatically in release builds.
 ## The overlay text is debug-only and intentionally not translated.
 
 const OVERLAY_REFRESH_SECONDS: float = 0.25
 const LUZ_PER_PRESS: int = 100
+const DEBUG_SPAWN_COUNT: int = 100
+const DEBUG_ALLY_SPAWN_RADIUS: float = 6.0
+const DEBUG_EDGE_INSET: float = 1.0
+const BENCHMARK_SCENE: String = "res://scenes/benchmark/benchmark.tscn"
 
 @onready var _panel: PanelContainer = $Panel
 @onready var _label: Label = $Panel/Label
@@ -13,6 +17,8 @@ var _refresh_timer: float = 0.0
 var _frame_time_accum: float = 0.0
 var _frame_count: int = 0
 var _frame_time_ms: float = 0.0
+## Debug-only randomness (positions of F4 units); never used for gameplay.
+var _debug_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
 func _ready() -> void:
@@ -58,14 +64,45 @@ func handle_debug_key(keycode: Key) -> bool:
 			GameState.add_luz(LUZ_PER_PRESS)
 			print("[debug] F3: +%d Luz -> %d" % [LUZ_PER_PRESS, GameState.luz])
 		KEY_F4:
-			print("[debug] F4: spawn 100+100 (Etapa 2)")
+			var spawned: Vector2i = spawn_debug_units(DEBUG_SPAWN_COUNT, DEBUG_SPAWN_COUNT)
+			print("[debug] F4: spawned %d allies + %d enemies (caps respected)" % [spawned.x, spawned.y])
 		KEY_F5:
 			GameState.set_guardian_invincible(not GameState.guardian_invincible)
 			print("[debug] F5: invincible = %s" % GameState.guardian_invincible)
+		KEY_F9:
+			print("[debug] F9: starting the benchmark scene")
+			Benchmark.interactive = true
+			get_tree().change_scene_to_file.call_deferred(BENCHMARK_SCENE)
 		_:
 			return false
 	_refresh_overlay()
 	return true
+
+
+## Spawns allies around the Guardian and enemies at the arena edges, up to the caps.
+## Returns (allies spawned, enemies spawned).
+func spawn_debug_units(allies: int, enemies: int) -> Vector2i:
+	var crowd: CrowdManager = _crowd()
+	if crowd == null:
+		return Vector2i.ZERO
+	var center: Vector3 = crowd.guardian_position
+	var made: Vector2i = Vector2i.ZERO
+	var types: int = crowd.unit_types.size()
+	for n: int in allies:
+		var angle: float = _debug_rng.randf() * TAU
+		var radius: float = _debug_rng.randf_range(1.5, DEBUG_ALLY_SPAWN_RADIUS)
+		var at: Vector3 = center + Vector3(cos(angle) * radius, 0.0, sin(angle) * radius)
+		if crowd.spawn_unit(_debug_rng.randi_range(0, types - 1), CrowdManager.TEAM_ALLY, at) >= 0:
+			made.x += 1
+	for n: int in enemies:
+		var at: Vector3 = crowd.arena_data.random_edge_point(_debug_rng, DEBUG_EDGE_INSET)
+		if crowd.spawn_unit(_debug_rng.randi_range(0, types - 1), CrowdManager.TEAM_ENEMY, at) >= 0:
+			made.y += 1
+	return made
+
+
+func _crowd() -> CrowdManager:
+	return get_tree().get_first_node_in_group(&"crowd_manager") as CrowdManager
 
 
 func is_overlay_visible() -> bool:
@@ -78,8 +115,13 @@ func overlay_text() -> String:
 
 func _refresh_overlay() -> void:
 	var lines: PackedStringArray = PackedStringArray()
-	lines.append("[DEBUG]  F1 overlay | F2 skip wave | F3 +100 Luz | F4 spawn | F5 invincible")
+	lines.append("[DEBUG]  F1 overlay | F2 skip wave | F3 +100 Luz | F4 spawn | F5 invincible | F9 benchmark")
 	lines.append("FPS: %d   frame: %.2f ms" % [Engine.get_frames_per_second(), _frame_time_ms])
-	lines.append("Crowd sim: -- ms (Etapa 2)   Allies: 0   Enemies: 0")
+	var crowd: CrowdManager = _crowd()
+	if crowd != null:
+		lines.append("Crowd sim: %.2f ms + render %.2f ms   Allies: %d/%d   Enemies: %d/%d" % [
+			crowd.avg_sim_ms, crowd.avg_render_ms, crowd.ally_count, crowd.ally_cap, crowd.enemy_count, crowd.enemy_cap])
+	else:
+		lines.append("Crowd sim: -- ms   Allies: 0   Enemies: 0")
 	lines.append("Luz: %d   Invincible: %s" % [GameState.luz, "ON" if GameState.guardian_invincible else "off"])
 	_label.text = "\n".join(lines)

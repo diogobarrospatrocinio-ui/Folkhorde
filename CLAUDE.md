@@ -97,6 +97,12 @@ Added in Etapa 1:
 - `docs/screenshots/`: screenshots rendered in the cloud session (Xvfb + software OpenGL) for Diogo and the coordinator.
 - `docs/` and `tools/` contain a `.gdignore`, so Godot does not import them.
 
+Added in Etapa 2:
+- `benchmark/`: `history.csv`, one row per benchmark run (has a `.gdignore`, so Godot does not import the CSV as a translation).
+- `data/crowd_config.tres`: the crowd caps and steering values (`CrowdConfig`), including the Web overrides.
+- `data/waves/spawner_stub.tres`: temporary edge spawner data (`SpawnerStubData`), replaced by `WaveData` in Etapa 4.
+- `scripts/debug/benchmark.gd` + `scenes/benchmark/benchmark.tscn`: the benchmark scene (also opened with F9).
+
 ## 10. Autoloads
 
 `GameState` (run state, seed and RNG streams), `EventBus` (global signals), `SaveSystem`, `AudioManager`, `Settings`. Do not add autoloads without recording them here.
@@ -152,7 +158,7 @@ Fill in exact, working commands in Etapa 1 and keep them current. Scripts live i
 Working commands (run from the project root):
 - `tools/validate.sh` → import (`--headless --import`), load every `.gd`/`.tscn`/`.tres` (`tools/check_project.gd`), run the main scene 300 frames (`--headless --quit-after 300`), then scan the output.
 - `tools/test.sh` → `--headless res://tests/test_runner.tscn`; passes only if the runner prints `TESTES OK` and the output has no error/warning.
-- `tools/benchmark.sh` → placeholder until Etapa 2.
+- `tools/benchmark.sh` → windowed run of `res://scenes/benchmark/benchmark.tscn` (120 allies + 250 enemies, 30 s, vsync off), prints a `BENCHMARK_RESULT` line, appends to `benchmark/history.csv` and exits non-zero below target (avg ≥ 60 FPS, min ≥ 50 FPS, crowd ≤ 6 ms). `--sim-only` checks only the crowd time (no real GPU, e.g. the cloud; on Linux without a display it uses `xvfb-run`), `--headless` runs with no window at all (implies `--sim-only`), `--duration=S` changes the length. Crowd time = simulation + MultiMesh buffer write.
 - `tools/export.sh windows|web [release|debug]` → `--export-release`/`--export-debug` with the presets; release builds have no debug keys.
 - `tools/install_godot_linux.sh` → downloads Godot 4.8 stable for Linux into `/opt/godot` and checks its SHA-512 (cloud sessions only).
 - Tests: files `tests/test_*.gd` extending `UnitTest` (`tests/unit_test.gd`); every `test_*` method is a test and may `await`.

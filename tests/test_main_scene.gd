@@ -134,3 +134,21 @@ func test_camera_zoom_eases_toward_target_zoom() -> void:
 	_camera.set_target_zoom(1000.0)
 	assert_almost(_camera.target_zoom, _camera.max_zoom, 0.0001, "zoom not clamped")
 	await _teardown()
+
+
+func test_enemies_spawn_and_the_guardian_fights() -> void:
+	await _setup()
+	GameState.set_guardian_invincible(true)
+	var crowd: CrowdManager = _main.get_node("Arena/CrowdManager") as CrowdManager
+	assert_true(crowd != null, "CrowdManager missing")
+	assert_eq(crowd.guardian, _guardian, "crowd knows the Guardian")
+	var killed: Array[int] = [0]
+	var on_killed: Callable = func(_t: StringName, _p: Vector3, _inside: bool) -> void: killed[0] += 1
+	EventBus.enemy_killed.connect(on_killed)
+	await wait_physics_frames(600)
+	EventBus.enemy_killed.disconnect(on_killed)
+	assert_true(crowd.enemy_count > 0, "the spawner stub creates enemies")
+	assert_true(killed[0] > 0, "the Guardian auto-attack killed enemies")
+	assert_true(crowd.ally_count + GameState.luz > 0, "kills gave allies or Luz")
+	assert_true(crowd.get_multimesh(0).visible_instance_count > 0, "units are drawn")
+	await _teardown()

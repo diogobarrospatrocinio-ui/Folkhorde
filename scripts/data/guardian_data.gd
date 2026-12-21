@@ -28,6 +28,11 @@ extends Resource
 ## Radius of the Aura de Luz (conversion area from Etapa 2).
 @export_range(0.5, 20.0, 0.1, "suffix:m") var aura_radius: float = 4.0
 
+@export_group("Basic attack (temporary, Zarabatana in Etapa 4)")
+@export_range(0.0, 200.0, 0.5) var basic_attack_damage: float = 8.0
+@export_range(0.05, 10.0, 0.01, "suffix:s") var basic_attack_interval: float = 0.66
+@export_range(0.5, 40.0, 0.5, "suffix:m") var basic_attack_range: float = 8.0
+
 @export_group("Passive (placeholders, Etapa 3+)")
 ## Id of the Guardian's passive ability. Empty until the passive system exists.
 @export var passive_id: StringName = &""

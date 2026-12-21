@@ -1,0 +1,67 @@
+class_name CrowdConfig
+extends Resource
+## Caps and tuning of the crowd simulation (CLAUDE.md section 6).
+
+@export_group("Caps")
+## Allies allowed at the start of a run (relics and boons raise it up to ally_cap_hard).
+@export_range(0, 500, 1) var ally_cap_base: int = 80
+@export_range(0, 500, 1) var ally_cap_hard: int = 120
+@export_range(0, 1000, 1) var enemy_cap: int = 250
+## Extra slots beyond ally_cap_hard + enemy_cap (units dying this frame, future summons).
+@export_range(0, 500, 1) var capacity_margin: int = 30
+
+@export_group("Web overrides")
+## Lower caps for the Web build if the Web benchmark (Etapa 4) needs them.
+@export var use_web_overrides: bool = false
+@export_range(0, 500, 1) var web_ally_cap_hard: int = 120
+@export_range(0, 1000, 1) var web_enemy_cap: int = 250
+
+@export_group("Grid and targeting")
+@export_range(0.5, 10.0, 0.1, "suffix:m") var grid_cell_size: float = 2.5
+## Every unit re-evaluates its target once per interval...
+@export_range(0.05, 2.0, 0.01, "suffix:s") var retarget_interval: float = 0.25
+## ...with the units split into this many batches handled on different ticks.
+@export_range(1, 60, 1) var retarget_batches: int = 15
+
+@export_group("Steering")
+## How fast units change velocity (m/s²).
+@export_range(1.0, 200.0, 0.5, "suffix:m/s²") var acceleration: float = 30.0
+## Fraction of the overlap between two units resolved per tick (0..1).
+@export_range(0.0, 1.0, 0.01) var separation_strength: float = 0.35
+## At most this many neighbours are considered for separation (cost cap in dense fights).
+@export_range(1, 64, 1) var max_separation_neighbors: int = 10
+## Fraction of the overlap with a rock or log resolved per tick (1 = never inside).
+@export_range(0.0, 1.0, 0.01) var obstacle_push_strength: float = 1.0
+
+@export_group("Allies (temporary, real formations in Etapa 4)")
+## Allies only chase enemies that are within this distance of the Guardian.
+@export_range(1.0, 60.0, 0.5, "suffix:m") var ally_leash_radius: float = 10.0
+## How far an ally looks for an enemy to chase.
+@export_range(1.0, 60.0, 0.5, "suffix:m") var ally_aggro_radius: float = 8.0
+## Idle allies gather on a loose ring around the Guardian.
+@export_range(0.5, 20.0, 0.1, "suffix:m") var ally_ring_radius: float = 2.5
+## Extra ring depth used as the horde grows.
+@export_range(0.0, 20.0, 0.1, "suffix:m") var ally_ring_spread: float = 3.0
+
+@export_group("Conversion and rewards")
+@export var ally_color: Color = Color(1.0, 0.72, 0.2)
+## Luz given instead of a conversion when the ally cap is full (fusion comes in Etapa 4).
+@export_range(0, 100, 1) var ally_cap_full_luz: int = 5
+## Size bonus per level above 1 (+25%).
+@export_range(0.0, 2.0, 0.01) var size_per_level: float = 0.25
+
+
+func effective_ally_cap_hard() -> int:
+	return web_ally_cap_hard if _web() else ally_cap_hard
+
+
+func effective_enemy_cap() -> int:
+	return web_enemy_cap if _web() else enemy_cap
+
+
+func capacity() -> int:
+	return maxi(ally_cap_hard, web_ally_cap_hard) + maxi(enemy_cap, web_enemy_cap) + capacity_margin
+
+
+func _web() -> bool:
+	return use_web_overrides and OS.has_feature("web")

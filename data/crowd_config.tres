@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="CrowdConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/crowd_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+ally_cap_base = 80
+ally_cap_hard = 120
+enemy_cap = 250
+capacity_margin = 30
+use_web_overrides = false
+web_ally_cap_hard = 120
+web_enemy_cap = 250
+grid_cell_size = 2.5
+retarget_interval = 0.25
+retarget_batches = 15
+acceleration = 30.0
+separation_strength = 0.35
+max_separation_neighbors = 10
+obstacle_push_strength = 1.0
+ally_leash_radius = 10.0
+ally_aggro_radius = 8.0
+ally_ring_radius = 2.5
+ally_ring_spread = 3.0
+ally_color = Color(1, 0.72, 0.2, 1)
+ally_cap_full_luz = 5
+size_per_level = 0.25

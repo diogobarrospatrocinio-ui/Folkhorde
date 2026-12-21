@@ -10,6 +10,7 @@ const WORLD_COLLISION_LAYER: int = 1
 @export var data: ArenaData
 
 @onready var _generated: Node3D = $Generated
+@onready var crowd: CrowdManager = $CrowdManager
 
 
 func _ready() -> void:

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_unit"]
+
+[resource]
+script = ExtResource("1_unit")
+id = &"sapo"
+display_name_key = &"UNIT_SAPO_NAME"
+role = 0
+first_wave = 1
+max_hp = 20.0
+damage = 4.0
+attack_range = 0.6
+attack_interval = 1.0
+move_speed = 3.5
+flies = false
+fly_height = 0.0
+separation_radius = 0.5
+body_radius = 0.45
+body_height = 0.55
+mesh_shape = 0
+base_color = Color(0.55, 0.22, 0.78, 1)
+xp_value = 1
+luz_drop_min = 1
+luz_drop_max = 3

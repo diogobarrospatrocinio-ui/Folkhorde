@@ -1,10 +1,12 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/arena/arena.tscn" id="2_arena"]
 [ext_resource type="PackedScene" path="res://scenes/main/guardian.tscn" id="3_guardian"]
 [ext_resource type="Script" path="res://scripts/gameplay/follow_camera.gd" id="4_camera"]
 [ext_resource type="Script" path="res://scripts/debug/debug_tools.gd" id="5_debug"]
+[ext_resource type="Script" path="res://scripts/systems/spawner_stub.gd" id="6_spawner"]
+[ext_resource type="Resource" path="res://data/waves/spawner_stub.tres" id="7_spawner_data"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -12,6 +14,10 @@ script = ExtResource("1_main")
 [node name="Arena" parent="." instance=ExtResource("2_arena")]
 
 [node name="Guardian" parent="." instance=ExtResource("3_guardian")]
+
+[node name="SpawnerStub" type="Node" parent="."]
+script = ExtResource("6_spawner")
+data = ExtResource("7_spawner_data")
 
 [node name="FollowCamera" type="Camera3D" parent="."]
 current = true

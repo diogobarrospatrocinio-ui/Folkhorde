@@ -45,8 +45,19 @@ func test_debug_keys() -> void:
 	assert_eq(GameState.luz, 200, "Luz after F3 twice")
 	assert_true(debug.overlay_text().contains("Luz: 200"), "overlay does not show Luz")
 
-	# F4 is a placeholder until Etapa 2.
+	# F4 spawns up to 100 allies + 100 enemies, never above the caps.
+	var crowd: CrowdManager = main.get_node("Arena/CrowdManager") as CrowdManager
+	var allies_before: int = crowd.ally_count
+	var enemies_before: int = crowd.enemy_count
 	assert_true(debug.handle_debug_key(KEY_F4), "F4 not handled")
+	assert_eq(crowd.ally_count, mini(allies_before + 100, crowd.ally_cap), "allies after F4")
+	assert_eq(crowd.enemy_count, mini(enemies_before + 100, crowd.enemy_cap), "enemies after F4")
+	debug.handle_debug_key(KEY_F4)
+	debug.handle_debug_key(KEY_F4)
+	assert_true(crowd.ally_count <= crowd.ally_cap, "ally cap respected")
+	assert_true(crowd.enemy_count <= crowd.enemy_cap, "enemy cap respected")
+	assert_true(debug.overlay_text().contains("Allies"), "overlay has no ally count")
+	assert_true(debug.overlay_text().contains("Crowd sim"), "overlay has no crowd time")
 
 	# F5 toggles invincibility.
 	debug.handle_debug_key(KEY_F5)

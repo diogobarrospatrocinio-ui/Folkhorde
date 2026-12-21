@@ -1,0 +1,1102 @@
+class_name CrowdManager
+extends Node3D
+## Single owner of every common unit (allies and common enemies), CLAUDE.md section 6.
+##
+## Units are rows in fixed-capacity structure-of-arrays; there are no nodes, physics
+## bodies or per-unit processing. One MultiMeshInstance3D per unit type draws them.
+## Converting a unit only changes its team and colour at the same index.
+##
+## Rendering: the MultiMesh buffer is written once per physics tick and Godot's
+## MultiMesh physics interpolation smooths it on every rendered frame (the project
+## has physics interpolation on). Newly placed instances are reset so they never
+## slide in from an old position.
+##
+## Gameplay systems use the public methods only; the arrays are private.
+
+const TEAM_ALLY: int = 0
+const TEAM_ENEMY: int = 1
+const TEAM_COUNT: int = 2
+const NO_TARGET: int = -1
+const TARGET_GUARDIAN: int = -2
+
+const FLAG_ELITE: int = 1
+const FLAG_GOLDEN: int = 2
+const FLAG_CONVERTIBLE: int = 4
+
+const FLOATS_PER_INSTANCE: int = 20
+const GOLDEN_ANGLE: float = 2.39996323
+const MIN_FACING_SPEED_SQ: float = 0.04
+const ARRIVE_DISTANCE: float = 0.3
+const ARRIVE_SLOWDOWN: float = 1.5
+const STAT_SMOOTHING: float = 0.05
+const SHADER: Shader = preload("res://assets/shaders/unit.gdshader")
+const PARAM_GUARDIAN_POSITION: StringName = &"guardian_position"
+const PARAM_AURA_RADIUS: StringName = &"aura_radius"
+
+@export var config: CrowdConfig
+@export var arena_data: ArenaData
+@export var unit_types: Array[UnitData] = []
+
+## Set by the scene that owns the Guardian (Main, Benchmark). When null, the
+## guardian_* and aura_* fields below are used as they are (tests set them by hand).
+var guardian: Guardian
+var guardian_active: bool = false
+var guardian_position: Vector3 = Vector3.ZERO
+var guardian_body_radius: float = 0.45
+var aura_center: Vector3 = Vector3.ZERO
+var aura_radius: float = 0.0
+
+var ally_count: int = 0
+var enemy_count: int = 0
+var ally_cap: int = 0
+var enemy_cap: int = 0
+
+## Timing of the last tick, in microseconds: simulation, and buffer writing for rendering.
+var last_sim_usec: int = 0
+var last_render_usec: int = 0
+## Smoothed values in milliseconds (for the F1 overlay).
+var avg_sim_ms: float = 0.0
+var avg_render_ms: float = 0.0
+## Running totals (the benchmark takes differences between two snapshots).
+var total_sim_usec: int = 0
+var total_render_usec: int = 0
+var total_ticks: int = 0
+
+var _is_setup: bool = false
+var _stepping: bool = false
+var _capacity: int = 0
+var _type_count: int = 0
+
+# --- Structure of arrays (index = unit id) ---
+var _alive: PackedByteArray
+var _dying: PackedByteArray
+var _team: PackedByteArray
+var _flags: PackedByteArray
+var _render_dirty: PackedByteArray
+var _type: PackedInt32Array
+var _level: PackedInt32Array
+var _target: PackedInt32Array
+var _render_slot: PackedInt32Array
+var _unit_cell: PackedInt32Array
+var _position: PackedVector3Array
+var _velocity: PackedVector3Array
+var _facing: PackedVector2Array
+var _hp: PackedFloat32Array
+var _max_hp: PackedFloat32Array
+var _attack_cd: PackedFloat32Array
+var _ability_cd: PackedFloat32Array
+var _stun: PackedFloat32Array
+var _root: PackedFloat32Array
+var _confusion: PackedFloat32Array
+var _slow: PackedFloat32Array
+var _phase: PackedFloat32Array
+
+# Free list (stack of unused indices) and compact list of alive indices.
+var _free: PackedInt32Array
+var _free_count: int = 0
+var _alive_list: PackedInt32Array
+var _alive_list_pos: PackedInt32Array
+var _alive_count: int = 0
+
+# Deaths requested while the simulation loop runs are resolved after it.
+var _kill_queue: PackedInt32Array
+var _kill_queue_team: PackedByteArray
+var _kill_queue_count: int = 0
+
+# --- Spatial grid, one per team, rebuilt by counting sort every tick ---
+var _grid_cols: int = 0
+var _grid_cells: int = 0
+var _half_size: float = 30.0
+var _inv_cell: float = 0.4
+var _cell_count: PackedInt32Array
+var _cell_start: PackedInt32Array
+var _cell_items: PackedInt32Array
+
+# --- Static obstacle circles, bucketed per grid cell ---
+var _obstacle_center: PackedVector2Array
+var _obstacle_radius: PackedFloat32Array
+var _cell_obstacle_start: PackedInt32Array
+var _cell_obstacle_items: PackedInt32Array
+
+# --- Per-type values cached from UnitData (index = type index) ---
+var _type_speed: PackedFloat32Array
+var _type_damage: PackedFloat32Array
+var _type_range: PackedFloat32Array
+var _type_interval: PackedFloat32Array
+var _type_separation: PackedFloat32Array
+var _type_body: PackedFloat32Array
+var _type_hp: PackedFloat32Array
+var _type_half_height: PackedFloat32Array
+var _type_fly_height: PackedFloat32Array
+var _type_flies: PackedByteArray
+var _type_color: PackedColorArray
+
+# --- Rendering: one MultiMesh per type; each unit owns a fixed slot in its type's buffer ---
+var _multimeshes: Array[MultiMesh] = []
+var _materials: Array[ShaderMaterial] = []
+var _buffers: Array[PackedFloat32Array] = []
+var _slot_owner: PackedInt32Array
+var _slot_clear: PackedByteArray
+var _slot_free: PackedInt32Array
+var _slot_free_count: PackedInt32Array
+var _slot_high: PackedInt32Array
+var _pending_reset_type: PackedInt32Array
+var _pending_reset_slot: PackedInt32Array
+var _pending_reset_count: int = 0
+var _slot_reset_pending: PackedByteArray
+
+var _retarget_accum: float = 0.0
+var _retarget_next_batch: int = 0
+
+
+func _ready() -> void:
+	add_to_group(&"crowd_manager")
+	# Run after the Guardian so this tick uses its new position.
+	process_physics_priority = 10
+	if not _is_setup and config != null and arena_data != null:
+		setup()
+
+
+## Allocates every array once. Call again only to reset everything (e.g. a new run).
+func setup() -> void:
+	assert(config != null and arena_data != null, "CrowdManager needs a CrowdConfig and an ArenaData")
+	_capacity = config.capacity()
+	_type_count = unit_types.size()
+	ally_cap = mini(config.ally_cap_base, config.effective_ally_cap_hard())
+	enemy_cap = config.effective_enemy_cap()
+	ally_count = 0
+	enemy_count = 0
+	_allocate_units()
+	_setup_grid()
+	_setup_obstacles()
+	_cache_types()
+	_setup_rendering()
+	_is_setup = true
+
+
+func _physics_process(delta: float) -> void:
+	if _is_setup:
+		step(delta)
+
+
+func _process(_delta: float) -> void:
+	if not _is_setup:
+		return
+	var center: Vector3 = aura_center
+	if guardian != null:
+		center = guardian.get_global_transform_interpolated().origin
+	for material: ShaderMaterial in _materials:
+		material.set_shader_parameter(PARAM_GUARDIAN_POSITION, center)
+		material.set_shader_parameter(PARAM_AURA_RADIUS, aura_radius)
+
+
+## One fixed simulation tick plus the render buffer write. Public so tests can drive it.
+func step(delta: float) -> void:
+	var t0: int = Time.get_ticks_usec()
+	_read_guardian()
+	_stepping = true
+	rebuild_grid()
+	_retarget(delta)
+	_simulate(delta)
+	_stepping = false
+	_flush_kills()
+	var t1: int = Time.get_ticks_usec()
+	_write_render_buffers()
+	var t2: int = Time.get_ticks_usec()
+	last_sim_usec = t1 - t0
+	last_render_usec = t2 - t1
+	total_sim_usec += last_sim_usec
+	total_render_usec += last_render_usec
+	total_ticks += 1
+	avg_sim_ms = lerpf(avg_sim_ms, float(last_sim_usec) * 0.001, STAT_SMOOTHING)
+	avg_render_ms = lerpf(avg_render_ms, float(last_render_usec) * 0.001, STAT_SMOOTHING)
+
+
+# ---------------------------------------------------------------------------
+# Public API
+# ---------------------------------------------------------------------------
+
+## Creates a unit and returns its index, or -1 if the team's cap or the capacity is full.
+func spawn_unit(type_index: int, team: int, at: Vector3, level: int = 1) -> int:
+	if not _is_setup or type_index < 0 or type_index >= _type_count:
+		return -1
+	if team == TEAM_ALLY and ally_count >= ally_cap:
+		return -1
+	if team == TEAM_ENEMY and enemy_count >= enemy_cap:
+		return -1
+	if _free_count == 0 or _slot_free_count[type_index] == 0:
+		return -1
+	_free_count -= 1
+	var i: int = _free[_free_count]
+	_alive[i] = 1
+	_dying[i] = 0
+	_team[i] = team
+	_type[i] = type_index
+	_level[i] = maxi(level, 1)
+	_flags[i] = FLAG_CONVERTIBLE if team == TEAM_ENEMY else 0
+	_max_hp[i] = _type_hp[type_index]
+	_hp[i] = _max_hp[i]
+	_target[i] = NO_TARGET
+	_attack_cd[i] = 0.0
+	_ability_cd[i] = 0.0
+	_clear_status(i)
+	_velocity[i] = Vector3.ZERO
+	var start: Vector3 = _clamp_to_arena(Vector3(at.x, 0.0, at.z), _type_body[type_index])
+	start.y = _unit_height(i)
+	_position[i] = start
+	var to_center: Vector2 = Vector2(-start.x, -start.z)
+	_facing[i] = to_center if to_center.length_squared() > 0.0001 else Vector2(0.0, -1.0)
+	_phase[i] = GameState.rng_cosmetic.randf()
+	_render_dirty[i] = 1
+	_alive_list[_alive_count] = i
+	_alive_list_pos[i] = _alive_count
+	_alive_count += 1
+	_take_render_slot(i)
+	if team == TEAM_ALLY:
+		ally_count += 1
+	else:
+		enemy_count += 1
+	return i
+
+
+## Kills a unit. Enemies that die inside the Aura de Luz become allies (if the ally cap
+## allows); outside, they disappear and give Luz. During the simulation loop the death is
+## resolved at the end of the tick.
+func kill_unit(index: int, killer_team: int) -> void:
+	if not is_alive(index):
+		return
+	if _stepping:
+		if _dying[index] == 0:
+			_dying[index] = 1
+			_kill_queue[_kill_queue_count] = index
+			_kill_queue_team[_kill_queue_count] = killer_team
+			_kill_queue_count += 1
+		return
+	_resolve_death(index)
+
+
+## Removes a unit silently: no conversion, no Luz, no signal (cleanup, end of run).
+func despawn_unit(index: int) -> void:
+	if is_alive(index):
+		_free_unit(index)
+
+
+## Applies damage. Returns true if the unit's hp reached zero.
+func damage_unit(index: int, amount: float, attacker_team: int) -> bool:
+	if not is_alive(index) or _dying[index] != 0:
+		return false
+	_hp[index] -= amount
+	if _hp[index] > 0.0:
+		return false
+	_hp[index] = 0.0
+	kill_unit(index, attacker_team)
+	return true
+
+
+## Turns an enemy into an ally at the same index: team, colour, level 1 and full hp from
+## its UnitData (no wave difficulty bonus). Returns false if it cannot convert.
+func convert_unit(index: int, source: StringName = &"aura") -> bool:
+	if not is_alive(index) or _team[index] != TEAM_ENEMY or ally_count >= ally_cap:
+		return false
+	var type_index: int = _type[index]
+	_team[index] = TEAM_ALLY
+	enemy_count -= 1
+	ally_count += 1
+	_dying[index] = 0
+	_level[index] = 1
+	_max_hp[index] = _type_hp[type_index]
+	_hp[index] = _max_hp[index]
+	_flags[index] = _flags[index] & ~FLAG_CONVERTIBLE
+	_target[index] = NO_TARGET
+	_attack_cd[index] = 0.0
+	_ability_cd[index] = 0.0
+	_clear_status(index)
+	var p: Vector3 = _position[index]
+	p.y = _unit_height(index)
+	_position[index] = p
+	_render_dirty[index] = 1
+	EventBus.unit_converted.emit(unit_types[type_index].id, p, source)
+	return true
+
+
+## Writes into [param out] the indices of [param team] units within [param radius] of
+## [param center] (ground plane distance) and returns how many were found. Writes at
+## most out.size() entries, so size out once (e.g. to unit_capacity()) and reuse it.
+## Uses the grid built at the start of the last tick.
+func get_units_in_radius(center: Vector3, radius: float, team: int, out: PackedInt32Array) -> int:
+	var found: int = 0
+	var limit: int = out.size()
+	if limit == 0 or not _is_setup:
+		return 0
+	var r2: float = radius * radius
+	var x0: int = _cell_coord(center.x - radius)
+	var x1: int = _cell_coord(center.x + radius)
+	var z0: int = _cell_coord(center.z - radius)
+	var z1: int = _cell_coord(center.z + radius)
+	var base: int = team * (_grid_cells + 1)
+	for gz: int in range(z0, z1 + 1):
+		for gx: int in range(x0, x1 + 1):
+			var cell: int = base + gz * _grid_cols + gx
+			for s: int in range(_cell_start[cell], _cell_start[cell + 1]):
+				var j: int = _cell_items[s]
+				var q: Vector3 = _position[j]
+				var dx: float = q.x - center.x
+				var dz: float = q.z - center.z
+				if dx * dx + dz * dz <= r2:
+					out[found] = j
+					found += 1
+					if found >= limit:
+						return found
+	return found
+
+
+## Index of the nearest [param team] unit within [param max_radius] of [param center]
+## (ground plane distance), or -1. Searches grid rings outward and stops early.
+func get_nearest(center: Vector3, team: int, max_radius: float) -> int:
+	if not _is_setup:
+		return -1
+	var best: int = -1
+	var best_d2: float = max_radius * max_radius
+	var cx: int = _cell_coord(center.x)
+	var cz: int = _cell_coord(center.z)
+	var cell_size: float = config.grid_cell_size
+	var max_ring: int = mini(int(ceilf(max_radius / cell_size)) + 1, _grid_cols)
+	var base: int = team * (_grid_cells + 1)
+	for ring: int in range(0, max_ring + 1):
+		# Cells in this ring are at least (ring - 1) cells away from the center point.
+		var ring_min: float = maxf(float(ring - 1), 0.0) * cell_size
+		if ring_min * ring_min > best_d2:
+			break
+		var z0: int = cz - ring
+		var z1: int = cz + ring
+		for gz: int in range(maxi(z0, 0), mini(z1, _grid_cols - 1) + 1):
+			var edge_row: bool = gz == z0 or gz == z1
+			var x_step: int = 1 if edge_row else ring * 2
+			var gx: int = cx - ring
+			while gx <= cx + ring:
+				if gx >= 0 and gx < _grid_cols:
+					var cell: int = base + gz * _grid_cols + gx
+					for s: int in range(_cell_start[cell], _cell_start[cell + 1]):
+						var j: int = _cell_items[s]
+						var q: Vector3 = _position[j]
+						var dx: float = q.x - center.x
+						var dz: float = q.z - center.z
+						var d2: float = dx * dx + dz * dz
+						if d2 < best_d2:
+							best_d2 = d2
+							best = j
+				if ring == 0:
+					break
+				gx += x_step
+	return best
+
+
+## Raises (or lowers) the ally cap, never above the hard cap.
+func set_ally_cap(value: int) -> void:
+	ally_cap = clampi(value, 0, config.effective_ally_cap_hard())
+
+
+func type_index_of(unit_id: StringName) -> int:
+	for t: int in _type_count:
+		if unit_types[t].id == unit_id:
+			return t
+	return -1
+
+
+func unit_capacity() -> int:
+	return _capacity
+
+
+func alive_count() -> int:
+	return _alive_count
+
+
+func is_alive(index: int) -> bool:
+	return index >= 0 and index < _capacity and _alive[index] != 0
+
+
+func get_team(index: int) -> int:
+	return _team[index]
+
+
+func get_type_index(index: int) -> int:
+	return _type[index]
+
+
+func get_level(index: int) -> int:
+	return _level[index]
+
+
+func get_hp(index: int) -> float:
+	return _hp[index]
+
+
+func get_max_hp(index: int) -> float:
+	return _max_hp[index]
+
+
+func get_unit_position(index: int) -> Vector3:
+	return _position[index]
+
+
+func get_target(index: int) -> int:
+	return _target[index]
+
+
+func get_flags(index: int) -> int:
+	return _flags[index]
+
+
+## Index of the unit's instance in its type's MultiMesh (for tests and debugging).
+func get_render_slot(index: int) -> int:
+	return _render_slot[index]
+
+
+func get_multimesh(type_index: int) -> MultiMesh:
+	return _multimeshes[type_index]
+
+
+func free_slot_count() -> int:
+	return _free_count
+
+
+## Rebuilds both team grids with a counting sort. Called at the start of every tick.
+func rebuild_grid() -> void:
+	_cell_count.fill(0)
+	var cells: int = _grid_cells
+	for k: int in _alive_count:
+		var i: int = _alive_list[k]
+		var p: Vector3 = _position[i]
+		var cell: int = _cell_coord(p.z) * _grid_cols + _cell_coord(p.x)
+		_unit_cell[i] = cell
+		_cell_count[_team[i] * cells + cell] += 1
+	for t: int in TEAM_COUNT:
+		var running: int = t * _capacity
+		var base: int = t * (cells + 1)
+		for c: int in cells:
+			_cell_start[base + c] = running
+			var n: int = _cell_count[t * cells + c]
+			# Reuse the count array as the write cursor of each cell.
+			_cell_count[t * cells + c] = running
+			running += n
+		_cell_start[base + cells] = running
+	for k: int in _alive_count:
+		var i: int = _alive_list[k]
+		var key: int = _team[i] * cells + _unit_cell[i]
+		var write: int = _cell_count[key]
+		_cell_items[write] = i
+		_cell_count[key] = write + 1
+
+
+# ---------------------------------------------------------------------------
+# Simulation
+# ---------------------------------------------------------------------------
+
+func _read_guardian() -> void:
+	if guardian == null:
+		return
+	guardian_active = true
+	guardian_position = guardian.global_position
+	guardian_body_radius = guardian.data.body_radius
+	aura_center = guardian_position
+	aura_radius = guardian.aura_radius()
+
+
+func _retarget(delta: float) -> void:
+	var batches: int = config.retarget_batches
+	var batch_time: float = config.retarget_interval / float(batches)
+	_retarget_accum += delta
+	var done: int = 0
+	while _retarget_accum >= batch_time and done < batches:
+		_retarget_accum -= batch_time
+		var i: int = _retarget_next_batch
+		while i < _capacity:
+			if _alive[i] != 0:
+				_choose_target(i)
+			i += batches
+		_retarget_next_batch = (_retarget_next_batch + 1) % batches
+		done += 1
+	if done == batches:
+		_retarget_accum = 0.0
+
+
+func _choose_target(i: int) -> void:
+	var p: Vector3 = _position[i]
+	if _team[i] == TEAM_ENEMY:
+		# Nearest of the Guardian and the allies.
+		var limit: float = 1000.0
+		if guardian_active:
+			limit = Vector2(p.x - guardian_position.x, p.z - guardian_position.z).length()
+		var ally: int = get_nearest(p, TEAM_ALLY, limit)
+		if ally >= 0:
+			_target[i] = ally
+		else:
+			_target[i] = TARGET_GUARDIAN if guardian_active else NO_TARGET
+	else:
+		var enemy: int = get_nearest(p, TEAM_ENEMY, config.ally_aggro_radius)
+		if enemy >= 0 and guardian_active:
+			var q: Vector3 = _position[enemy]
+			var dx: float = q.x - guardian_position.x
+			var dz: float = q.z - guardian_position.z
+			var leash: float = config.ally_leash_radius
+			if dx * dx + dz * dz > leash * leash:
+				enemy = NO_TARGET
+		_target[i] = enemy
+
+
+func _simulate(delta: float) -> void:
+	var accel_step: float = config.acceleration * delta
+	var sep_strength: float = config.separation_strength
+	var max_neighbors: int = config.max_separation_neighbors
+	var obstacle_strength: float = config.obstacle_push_strength
+	var cols: int = _grid_cols
+	var cells_plus: int = _grid_cells + 1
+	var inv_cell: float = _inv_cell
+	var half: float = _half_size
+	var ring_radius: float = config.ally_ring_radius
+	var ring_spread: float = config.ally_ring_spread
+	var g_pos: Vector3 = guardian_position
+	var g_body: float = guardian_body_radius
+	var has_guardian: bool = guardian_active
+	for k: int in _alive_count:
+		var i: int = _alive_list[k]
+		var p: Vector3 = _position[i]
+		var ty: int = _type[i]
+		var team: int = _team[i]
+		var body: float = _type_body[ty]
+		var speed: float = _type_speed[ty]
+		var cd: float = _attack_cd[i] - delta
+		var desired: Vector3 = Vector3.ZERO
+		var tgt: int = _target[i]
+		if team == TEAM_ENEMY:
+			if tgt >= 0 and (_alive[tgt] == 0 or _team[tgt] != TEAM_ALLY):
+				tgt = TARGET_GUARDIAN if has_guardian else NO_TARGET
+				_target[i] = tgt
+			if tgt != NO_TARGET:
+				var tp: Vector3 = g_pos
+				var reach: float = body + g_body + _type_range[ty]
+				if tgt >= 0:
+					tp = _position[tgt]
+					reach = body + _type_body[_type[tgt]] + _type_range[ty]
+				var to_x: float = tp.x - p.x
+				var to_z: float = tp.z - p.z
+				var dist: float = sqrt(to_x * to_x + to_z * to_z)
+				if dist > reach:
+					desired = Vector3(to_x / dist * speed, 0.0, to_z / dist * speed)
+				elif cd <= 0.0:
+					cd = _type_interval[ty]
+					_enemy_attack_hook(i, tgt)
+		else:
+			if tgt >= 0 and (_alive[tgt] == 0 or _team[tgt] != TEAM_ENEMY or _dying[tgt] != 0):
+				tgt = NO_TARGET
+				_target[i] = tgt
+			if tgt >= 0:
+				var tp: Vector3 = _position[tgt]
+				var reach: float = body + _type_body[_type[tgt]] + _type_range[ty]
+				var to_x: float = tp.x - p.x
+				var to_z: float = tp.z - p.z
+				var dist: float = sqrt(to_x * to_x + to_z * to_z)
+				if dist > reach:
+					desired = Vector3(to_x / dist * speed, 0.0, to_z / dist * speed)
+				elif cd <= 0.0:
+					cd = _type_interval[ty]
+					damage_unit(tgt, _type_damage[ty], TEAM_ALLY)
+			elif has_guardian:
+				# Loose ring around the Guardian (real formations arrive in Etapa 4).
+				var angle: float = float(i) * GOLDEN_ANGLE
+				var depth: float = fposmod(float(i) * 0.6180339, 1.0)
+				var radius: float = ring_radius + ring_spread * depth
+				var slot_x: float = g_pos.x + cos(angle) * radius
+				var slot_z: float = g_pos.z + sin(angle) * radius
+				var to_x: float = slot_x - p.x
+				var to_z: float = slot_z - p.z
+				var dist: float = sqrt(to_x * to_x + to_z * to_z)
+				if dist > ARRIVE_DISTANCE:
+					var s: float = speed * minf(1.0, dist / ARRIVE_SLOWDOWN) / dist
+					desired = Vector3(to_x * s, 0.0, to_z * s)
+		_attack_cd[i] = maxf(cd, 0.0)
+		var v: Vector3 = _velocity[i].move_toward(desired, accel_step)
+		p.x += v.x * delta
+		p.z += v.z * delta
+
+		# Separation from neighbours of both teams, searching the 2x2 cells nearest
+		# to the unit (separation radii are smaller than half a cell).
+		var flies: int = _type_flies[ty]
+		var sep: float = _type_separation[ty]
+		var fx: float = (p.x + half) * inv_cell
+		var fz: float = (p.z + half) * inv_cell
+		var gx0: int = clampi(int(fx - 0.5), 0, cols - 2)
+		var gz0: int = clampi(int(fz - 0.5), 0, cols - 2)
+		var push_x: float = 0.0
+		var push_z: float = 0.0
+		var checked: int = 0
+		for t2: int in TEAM_COUNT:
+			if checked >= max_neighbors:
+				break
+			for gz: int in range(gz0, gz0 + 2):
+				if checked >= max_neighbors:
+					break
+				var cell: int = t2 * cells_plus + gz * cols + gx0
+				var s_begin: int = _cell_start[cell]
+				var s_end: int = _cell_start[cell + 2]
+				for s: int in range(s_begin, s_end):
+					var j: int = _cell_items[s]
+					if j == i:
+						continue
+					var tj: int = _type[j]
+					if _type_flies[tj] != flies:
+						continue
+					var q: Vector3 = _position[j]
+					var dx: float = p.x - q.x
+					var dz: float = p.z - q.z
+					var rr: float = sep + _type_separation[tj]
+					var d2: float = dx * dx + dz * dz
+					if d2 >= rr * rr:
+						continue
+					checked += 1
+					if d2 < 0.000001:
+						# Exactly on top of each other: split them in a fixed direction.
+						var a: float = float(i) * GOLDEN_ANGLE
+						push_x += cos(a) * rr * 0.5
+						push_z += sin(a) * rr * 0.5
+					else:
+						var d: float = sqrt(d2)
+						var overlap: float = (rr - d) / d
+						push_x += dx * overlap
+						push_z += dz * overlap
+					if checked >= max_neighbors:
+						break
+		p.x += push_x * sep_strength
+		p.z += push_z * sep_strength
+
+		# Keep ground units out of the Guardian's body.
+		if has_guardian and flies == 0:
+			var gdx: float = p.x - g_pos.x
+			var gdz: float = p.z - g_pos.z
+			var grr: float = body + g_body
+			var gd2: float = gdx * gdx + gdz * gdz
+			if gd2 < grr * grr and gd2 > 0.000001:
+				var gd: float = sqrt(gd2)
+				var gpush: float = (grr - gd) / gd
+				p.x += gdx * gpush
+				p.z += gdz * gpush
+
+		# Rocks and logs are circles; flying units pass over them.
+		if flies == 0:
+			var ocell: int = clampi(int(fz), 0, cols - 1) * cols + clampi(int(fx), 0, cols - 1)
+			for o: int in range(_cell_obstacle_start[ocell], _cell_obstacle_start[ocell + 1]):
+				var ob: int = _cell_obstacle_items[o]
+				var oc: Vector2 = _obstacle_center[ob]
+				var odx: float = p.x - oc.x
+				var odz: float = p.z - oc.y
+				var orr: float = _obstacle_radius[ob] + body
+				var od2: float = odx * odx + odz * odz
+				if od2 < orr * orr:
+					if od2 < 0.000001:
+						odx = 1.0
+						odz = 0.0
+						od2 = 1.0
+					var od: float = sqrt(od2)
+					var opush: float = (orr - od) / od * obstacle_strength
+					p.x += odx * opush
+					p.z += odz * opush
+
+		var limit: float = half - body
+		p.x = clampf(p.x, -limit, limit)
+		p.z = clampf(p.z, -limit, limit)
+		_position[i] = p
+		_velocity[i] = v
+		if v.x * v.x + v.z * v.z > MIN_FACING_SPEED_SQ:
+			_facing[i] = Vector2(v.x, v.z)
+
+
+## HOOK (Etapa 3): an enemy is touching its target and its attack is ready. Enemy damage,
+## horde absorption and Guardian death are implemented in Etapa 3; nothing happens yet.
+func _enemy_attack_hook(_enemy: int, _target_index: int) -> void:
+	pass
+
+
+func _flush_kills() -> void:
+	var k: int = 0
+	while k < _kill_queue_count:
+		_resolve_death(_kill_queue[k])
+		k += 1
+	_kill_queue_count = 0
+
+
+func _resolve_death(i: int) -> void:
+	if _alive[i] == 0:
+		return
+	var type_index: int = _type[i]
+	var unit: UnitData = unit_types[type_index]
+	var p: Vector3 = _position[i]
+	if _team[i] == TEAM_ENEMY:
+		var dx: float = p.x - aura_center.x
+		var dz: float = p.z - aura_center.z
+		var inside: bool = aura_radius > 0.0 and dx * dx + dz * dz <= aura_radius * aura_radius
+		EventBus.enemy_killed.emit(unit.id, p, inside)
+		if inside:
+			if convert_unit(i, &"aura"):
+				return
+			# Ally cap full: Luz instead (fusion fallback arrives in Etapa 4).
+			GameState.add_luz(config.ally_cap_full_luz)
+		else:
+			# Luz pickups arrive in Etapa 4; for now the drop goes straight to the counter.
+			GameState.add_luz(GameState.rng_combat.randi_range(unit.luz_drop_min, maxi(unit.luz_drop_min, unit.luz_drop_max)))
+		_free_unit(i)
+	else:
+		_free_unit(i)
+		EventBus.ally_died.emit(unit.id, p)
+
+
+func _free_unit(i: int) -> void:
+	if _alive[i] == 0:
+		return
+	_alive[i] = 0
+	_dying[i] = 0
+	if _team[i] == TEAM_ALLY:
+		ally_count -= 1
+	else:
+		enemy_count -= 1
+	# Swap-remove from the compact alive list.
+	var pos_in_list: int = _alive_list_pos[i]
+	_alive_count -= 1
+	var last: int = _alive_list[_alive_count]
+	_alive_list[pos_in_list] = last
+	_alive_list_pos[last] = pos_in_list
+	_alive_list_pos[i] = -1
+	_release_render_slot(i)
+	_target[i] = NO_TARGET
+	_free[_free_count] = i
+	_free_count += 1
+
+
+func _clear_status(i: int) -> void:
+	_stun[i] = 0.0
+	_root[i] = 0.0
+	_confusion[i] = 0.0
+	_slow[i] = 0.0
+
+
+func _level_scale(i: int) -> float:
+	return 1.0 + config.size_per_level * float(_level[i] - 1)
+
+
+func _unit_height(i: int) -> float:
+	var ty: int = _type[i]
+	return _type_fly_height[ty] + _type_half_height[ty] * _level_scale(i)
+
+
+func _clamp_to_arena(p: Vector3, body: float) -> Vector3:
+	var limit: float = _half_size - body
+	return Vector3(clampf(p.x, -limit, limit), p.y, clampf(p.z, -limit, limit))
+
+
+func _cell_coord(world: float) -> int:
+	return clampi(int((world + _half_size) * _inv_cell), 0, _grid_cols - 1)
+
+
+# ---------------------------------------------------------------------------
+# Rendering
+# ---------------------------------------------------------------------------
+
+func _take_render_slot(i: int) -> void:
+	var ty: int = _type[i]
+	_slot_free_count[ty] -= 1
+	var slot: int = _slot_free[ty * _capacity + _slot_free_count[ty]]
+	_render_slot[i] = slot
+	_slot_owner[ty * _capacity + slot] = i
+	_slot_clear[ty * _capacity + slot] = 0
+	if slot + 1 > _slot_high[ty]:
+		_slot_high[ty] = slot + 1
+	# The instance appears at its spawn point instead of sliding from its previous use.
+	# Each slot is queued once, so the queue never outgrows the number of slots even
+	# when units are spawned and removed many times between two ticks.
+	if _slot_reset_pending[ty * _capacity + slot] == 0:
+		_slot_reset_pending[ty * _capacity + slot] = 1
+		_pending_reset_type[_pending_reset_count] = ty
+		_pending_reset_slot[_pending_reset_count] = slot
+		_pending_reset_count += 1
+
+
+func _release_render_slot(i: int) -> void:
+	var ty: int = _type[i]
+	var slot: int = _render_slot[i]
+	_slot_owner[ty * _capacity + slot] = -1
+	_slot_clear[ty * _capacity + slot] = 1
+	_slot_free[ty * _capacity + _slot_free_count[ty]] = slot
+	_slot_free_count[ty] += 1
+	_render_slot[i] = -1
+
+
+func _write_render_buffers() -> void:
+	var ally_color: Color = config.ally_color
+	for ty: int in _type_count:
+		# Take the buffer out of the array so writes happen in place (no copy-on-write).
+		var buf: PackedFloat32Array = _buffers[ty]
+		_buffers[ty] = PackedFloat32Array()
+		var base: int = ty * _capacity
+		var high: int = _slot_high[ty]
+		for s: int in high:
+			var o: int = s * FLOATS_PER_INSTANCE
+			var unit_owner: int = _slot_owner[base + s]
+			if unit_owner < 0:
+				if _slot_clear[base + s] != 0:
+					# Free slot: zero scale hides the instance.
+					buf[o] = 0.0
+					buf[o + 5] = 0.0
+					buf[o + 10] = 0.0
+					_slot_clear[base + s] = 0
+				continue
+			var p: Vector3 = _position[unit_owner]
+			buf[o + 3] = p.x
+			buf[o + 7] = p.y
+			buf[o + 11] = p.z
+			var f: Vector2 = _facing[unit_owner]
+			buf[o + 18] = f.x
+			buf[o + 19] = f.y
+			if _render_dirty[unit_owner] != 0:
+				_render_dirty[unit_owner] = 0
+				var sc: float = _level_scale(unit_owner)
+				buf[o] = sc
+				buf[o + 1] = 0.0
+				buf[o + 2] = 0.0
+				buf[o + 4] = 0.0
+				buf[o + 5] = sc
+				buf[o + 6] = 0.0
+				buf[o + 8] = 0.0
+				buf[o + 9] = 0.0
+				buf[o + 10] = sc
+				var is_enemy: bool = _team[unit_owner] == TEAM_ENEMY
+				var color: Color = _type_color[ty] if is_enemy else ally_color
+				buf[o + 12] = color.r
+				buf[o + 13] = color.g
+				buf[o + 14] = color.b
+				buf[o + 15] = color.a
+				buf[o + 16] = _phase[unit_owner]
+				buf[o + 17] = 1.0 if is_enemy else 0.0
+		_buffers[ty] = buf
+		var mm: MultiMesh = _multimeshes[ty]
+		mm.visible_instance_count = high
+		mm.buffer = buf
+	for k: int in _pending_reset_count:
+		var reset_type: int = _pending_reset_type[k]
+		var reset_slot: int = _pending_reset_slot[k]
+		_slot_reset_pending[reset_type * _capacity + reset_slot] = 0
+		_multimeshes[reset_type].reset_instance_physics_interpolation(reset_slot)
+	_pending_reset_count = 0
+
+
+# ---------------------------------------------------------------------------
+# Setup helpers
+# ---------------------------------------------------------------------------
+
+func _allocate_units() -> void:
+	var n: int = _capacity
+	_alive = _bytes(n)
+	_dying = _bytes(n)
+	_team = _bytes(n)
+	_flags = _bytes(n)
+	_render_dirty = _bytes(n)
+	_type = _ints(n, 0)
+	_level = _ints(n, 1)
+	_target = _ints(n, NO_TARGET)
+	_render_slot = _ints(n, -1)
+	_unit_cell = _ints(n, 0)
+	_alive_list = _ints(n, 0)
+	_alive_list_pos = _ints(n, -1)
+	_kill_queue = _ints(n, 0)
+	_kill_queue_team = _bytes(n)
+	_position = PackedVector3Array()
+	_position.resize(n)
+	_velocity = PackedVector3Array()
+	_velocity.resize(n)
+	_facing = PackedVector2Array()
+	_facing.resize(n)
+	_hp = _floats(n)
+	_max_hp = _floats(n)
+	_attack_cd = _floats(n)
+	_ability_cd = _floats(n)
+	_stun = _floats(n)
+	_root = _floats(n)
+	_confusion = _floats(n)
+	_slow = _floats(n)
+	_phase = _floats(n)
+	# Free list as a stack: the lowest index is handed out first.
+	_free = _ints(n, 0)
+	for k: int in n:
+		_free[k] = n - 1 - k
+	_free_count = n
+	_alive_count = 0
+	_kill_queue_count = 0
+
+
+func _setup_grid() -> void:
+	_half_size = arena_data.half_size()
+	_grid_cols = maxi(int(ceilf(arena_data.size / config.grid_cell_size)), 2)
+	_grid_cells = _grid_cols * _grid_cols
+	_inv_cell = 1.0 / config.grid_cell_size
+	_cell_count = _ints(TEAM_COUNT * _grid_cells, 0)
+	_cell_start = _ints(TEAM_COUNT * (_grid_cells + 1), 0)
+	for t: int in TEAM_COUNT:
+		for c: int in _grid_cells + 1:
+			_cell_start[t * (_grid_cells + 1) + c] = t * _capacity
+	_cell_items = _ints(TEAM_COUNT * _capacity, 0)
+
+
+func _setup_obstacles() -> void:
+	_obstacle_center = PackedVector2Array()
+	_obstacle_radius = PackedFloat32Array()
+	for obstacle: ArenaObstacle in arena_data.obstacles:
+		if obstacle != null:
+			_obstacle_center.append(obstacle.center)
+			_obstacle_radius.append(obstacle.radius)
+	var margin: float = 0.0
+	for unit: UnitData in unit_types:
+		margin = maxf(margin, unit.body_radius)
+	margin += 0.5
+	# Bucket each obstacle into every cell its circle (grown by the largest body) touches.
+	var cell_size: float = config.grid_cell_size
+	_cell_obstacle_start = _ints(_grid_cells + 1, 0)
+	var items: PackedInt32Array = PackedInt32Array()
+	for c: int in _grid_cells:
+		_cell_obstacle_start[c] = items.size()
+		var gx: int = c % _grid_cols
+		var gz: int = int(float(c) / float(_grid_cols))
+		var min_x: float = -_half_size + float(gx) * cell_size
+		var min_z: float = -_half_size + float(gz) * cell_size
+		for o: int in _obstacle_center.size():
+			var oc: Vector2 = _obstacle_center[o]
+			var nearest_x: float = clampf(oc.x, min_x, min_x + cell_size)
+			var nearest_z: float = clampf(oc.y, min_z, min_z + cell_size)
+			var reach: float = _obstacle_radius[o] + margin
+			if Vector2(oc.x - nearest_x, oc.y - nearest_z).length_squared() <= reach * reach:
+				items.append(o)
+	_cell_obstacle_start[_grid_cells] = items.size()
+	_cell_obstacle_items = items
+
+
+func _cache_types() -> void:
+	var n: int = _type_count
+	_type_speed = _floats(n)
+	_type_damage = _floats(n)
+	_type_range = _floats(n)
+	_type_interval = _floats(n)
+	_type_separation = _floats(n)
+	_type_body = _floats(n)
+	_type_hp = _floats(n)
+	_type_half_height = _floats(n)
+	_type_fly_height = _floats(n)
+	_type_flies = _bytes(n)
+	_type_color = PackedColorArray()
+	_type_color.resize(n)
+	for t: int in n:
+		var unit: UnitData = unit_types[t]
+		_type_speed[t] = unit.move_speed
+		_type_damage[t] = unit.damage
+		_type_range[t] = unit.attack_range
+		_type_interval[t] = unit.attack_interval
+		_type_separation[t] = unit.separation_radius
+		_type_body[t] = unit.body_radius
+		_type_hp[t] = unit.max_hp
+		_type_half_height[t] = _mesh_height(unit) * 0.5
+		_type_fly_height[t] = unit.fly_height if unit.flies else 0.0
+		_type_flies[t] = 1 if unit.flies else 0
+		_type_color[t] = unit.base_color
+
+
+func _setup_rendering() -> void:
+	for child: Node in get_children():
+		if child is MultiMeshInstance3D:
+			remove_child(child)
+			child.queue_free()
+	_multimeshes.clear()
+	_materials.clear()
+	_buffers.clear()
+	var n: int = _capacity
+	_slot_owner = _ints(_type_count * n, -1)
+	_slot_clear = _bytes(_type_count * n)
+	_slot_free = _ints(_type_count * n, 0)
+	_slot_free_count = _ints(_type_count, n)
+	_slot_high = _ints(_type_count, 0)
+	_pending_reset_type = _ints(_type_count * n, 0)
+	_pending_reset_slot = _ints(_type_count * n, 0)
+	_pending_reset_count = 0
+	_slot_reset_pending = _bytes(_type_count * n)
+	var bounds: AABB = AABB(Vector3(-_half_size - 1.0, -1.0, -_half_size - 1.0), Vector3(_half_size * 2.0 + 2.0, 8.0, _half_size * 2.0 + 2.0))
+	for t: int in _type_count:
+		for k: int in n:
+			_slot_free[t * n + k] = n - 1 - k
+		var material: ShaderMaterial = ShaderMaterial.new()
+		material.shader = SHADER
+		var mm: MultiMesh = MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.use_custom_data = true
+		mm.mesh = _build_mesh(unit_types[t], material)
+		mm.instance_count = n
+		mm.visible_instance_count = 0
+		mm.custom_aabb = bounds
+		var buf: PackedFloat32Array = _floats(n * FLOATS_PER_INSTANCE)
+		mm.buffer = buf
+		var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
+		instance.name = "Units_%s" % unit_types[t].id
+		instance.multimesh = mm
+		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(instance)
+		_multimeshes.append(mm)
+		_materials.append(material)
+		_buffers.append(buf)
+
+
+func _build_mesh(unit: UnitData, material: ShaderMaterial) -> Mesh:
+	var height: float = _mesh_height(unit)
+	match unit.mesh_shape:
+		UnitData.MeshShape.CAPSULE:
+			var capsule: CapsuleMesh = CapsuleMesh.new()
+			capsule.radius = unit.body_radius
+			capsule.height = height
+			capsule.radial_segments = 8
+			capsule.rings = 2
+			capsule.material = material
+			return capsule
+		UnitData.MeshShape.CYLINDER:
+			var cylinder: CylinderMesh = CylinderMesh.new()
+			cylinder.top_radius = unit.body_radius
+			cylinder.bottom_radius = unit.body_radius
+			cylinder.height = height
+			cylinder.radial_segments = 8
+			cylinder.rings = 1
+			cylinder.material = material
+			return cylinder
+	var box: BoxMesh = BoxMesh.new()
+	box.size = Vector3(unit.body_radius * 2.0, height, unit.body_radius * 2.0)
+	box.material = material
+	return box
+
+
+func _mesh_height(unit: UnitData) -> float:
+	if unit.mesh_shape == UnitData.MeshShape.CAPSULE:
+		return maxf(unit.body_height, unit.body_radius * 2.0)
+	return unit.body_height
+
+
+static func _bytes(n: int) -> PackedByteArray:
+	var a: PackedByteArray = PackedByteArray()
+	a.resize(n)
+	a.fill(0)
+	return a
+
+
+static func _ints(n: int, value: int) -> PackedInt32Array:
+	var a: PackedInt32Array = PackedInt32Array()
+	a.resize(n)
+	a.fill(value)
+	return a
+
+
+static func _floats(n: int) -> PackedFloat32Array:
+	var a: PackedFloat32Array = PackedFloat32Array()
+	a.resize(n)
+	a.fill(0.0)
+	return a

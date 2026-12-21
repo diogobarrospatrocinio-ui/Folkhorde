@@ -1,6 +1,6 @@
 # PROGRESSO — Folkhorde
 
-## Etapa atual: 1 — Fundação do projeto, Guardião andando, ferramentas de debug (status: em andamento)
+## Etapa atual: 2 — Motor de multidão, conversão e benchmark (status: em andamento)
 
 Tudo o que dá para validar sem tela está pronto e passando. Faltam os itens que precisam do computador do Diogo: instalar a Godot 4.8 no Windows, exportar o `.exe`, testar o controle e seguir o checklist. A tag `etapa-01` **ainda não foi criada**, por ordem do coordenador.
 
