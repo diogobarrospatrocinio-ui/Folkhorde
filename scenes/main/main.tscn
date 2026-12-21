@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=29 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/arena/arena.tscn" id="2_arena"]
@@ -24,6 +24,8 @@
 [ext_resource type="Script" path="res://scripts/ui/toast.gd" id="22_toast"]
 [ext_resource type="Script" path="res://scripts/ui/level_up_screen.gd" id="23_levelup_screen"]
 [ext_resource type="Script" path="res://scripts/ui/shop_screen.gd" id="24_shop_screen"]
+[ext_resource type="PackedScene" path="res://scenes/main/effects.tscn" id="25_effects"]
+[ext_resource type="Script" path="res://scripts/ui/boss_bar.gd" id="26_boss_bar"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -53,6 +55,8 @@ config = ExtResource("19_levelup_config")
 script = ExtResource("20_shop")
 config = ExtResource("21_shop_config")
 
+[node name="Effects" parent="." instance=ExtResource("25_effects")]
+
 [node name="FollowCamera" type="Camera3D" parent="."]
 current = true
 fov = 50.0
@@ -65,6 +69,10 @@ script = ExtResource("11_stats")
 [node name="Hud" type="CanvasLayer" parent="."]
 layer = 10
 script = ExtResource("9_hud")
+
+[node name="BossBar" type="CanvasLayer" parent="."]
+layer = 11
+script = ExtResource("26_boss_bar")
 
 [node name="TouchControls" type="CanvasLayer" parent="."]
 layer = 20

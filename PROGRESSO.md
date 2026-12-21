@@ -1,8 +1,8 @@
 # PROGRESSO — Folkhorde
 
-## Etapa atual: 4 — Ondas, fusão, formações, XP, armas, loja (status: pronta na nuvem, sem tag)
+## Etapa atual: 5 — Elites, Onda de Purificação, juice básico e Lobisomem (status: pronta na nuvem, sem tag)
 
-Tudo o que o prompt da Etapa 4 pede e que dá para fazer e medir na nuvem está pronto, testado e no GitHub, junto com a correção do coordenador: orçamento de desempenho medido e registrado, vídeo do robô de teste em `docs/videos/`, versão Web testada na nuvem. **Faltam o checklist da Etapa 4 (no computador e no celular) e o benchmark de FPS no PC e na Web de verdade.** Por ordem do coordenador, **nenhuma tag foi criada** e **a Etapa 5 não foi começada**.
+Tudo o que o prompt da Etapa 5 pede e que dá para fazer e medir na nuvem está pronto, testado e no GitHub, junto com a correção do coordenador: desempenho medido e otimizado (antes e depois abaixo), Investida em cunha conferida com capturas, fusão só com a horda cheia registrada, vídeos da onda 3 e do Lobisomem em `docs/videos/`. **Faltam o checklist da Etapa 5 (no computador, com som) e o benchmark de FPS no PC e na Web de verdade.** Por ordem do coordenador, **nenhuma tag foi criada** e **a Etapa 6 não foi começada**.
 
 ## Histórico de etapas (uma linha por etapa: data, tag, resumo)
 
@@ -10,58 +10,165 @@ Tudo o que o prompt da Etapa 4 pede e que dá para fazer e medir na nuvem está 
 - 2026-12-21, sem tag (pendente): Etapa 2 feita na nuvem. Multidão (CrowdManager), conversão pela Aura, ataque automático do Guardião, benchmark e 56 testes prontos; multidão a 3,4–3,7 ms por tick na nuvem (meta: até 6 ms); falta o benchmark de FPS no PC.
 - 2026-12-21, sem tag (pendente): Etapa 3 feita na nuvem. Inimigos causam dano, aliados absorvem golpes, morte do Guardião com tela de Derrota, Fúria, Força da Legião, zoom dinâmico, HUD, valores conferidos com o documento de design; ajuste do coordenador (Fúria só depois de 15 aliados), controles de toque, contador de FPS e versão Web em zip para o itch.io; 80 testes; multidão a 2,9–3,0 ms por tick; faltam o playtest e o benchmark no PC.
 - 2026-12-21, sem tag (pendente): Etapa 4 feita na nuvem. 15 ondas em `.tres`, fusão em veteranos, 3 formações, Onça e Saci, habilidades por dados, projéteis do Morcego, XP e cartas, Zarabatana e Borduna, 4 Dons, Luz no chão com ímã, loja com 4 relíquias; robô de teste e vídeo; 116 testes; multidão a 4,2 ms por tick, CPU 7,7 ms, 30 draw calls, 87 mil triângulos (tudo dentro do orçamento); faltam o checklist e o FPS no PC e na Web.
+- 2026-12-21, sem tag (pendente): Etapa 5 feita na nuvem. Desempenho otimizado (custo real de um quadro de 3,8–4,3 para 2,9–3,2 ms; monitor da Godot de 7,7 para 6,7 ms), Investida em cunha, elites com escolta, Onda de Purificação com cadeia e efeito completo, juice básico, sons provisórios, Lobisomem com entrada de cinema, ataques e recrutamento; benchmark com purificação forçada; vídeos da onda 3 e do Lobisomem; 136 testes; faltam o checklist e o FPS no PC e na Web.
 
 ## O que foi feito nesta etapa
 
-Trabalho feito numa sessão na nuvem (Linux, sem tela), com a mesma Godot **4.8.stable.official.6b1d9928d**. Números de jogo conferidos com `docs/Folkhorde_Design_v3.1.md`; o que o documento não dá, eu escolhi e deixei no `.tres` (lista em "Decisões e desvios").
+Trabalho feito numa sessão na nuvem (Linux, sem tela), com a mesma Godot **4.8.stable.official.6b1d9928d**. Números de jogo conferidos com `docs/Folkhorde_Design_v3.1.md` (seções 4, 8, 12 e 16); o que o documento não dá, eu escolhi e deixei num `.tres` (lista em "Decisões e desvios").
 
-- **15 ondas de verdade** (`scripts/data/wave_data.gd` + `data/waves/wave_01.tres` … `wave_15.tres`, juntas em `data/waves/wave_set.tres`; quem roda é o `WaveManager`, que substituiu o `spawner_stub`):
-  - Duração: onda 1 = 20 s, +5 s por onda, no máximo 60 s. **As ondas 5 e 10 (chefes) rodam como ondas normais de 40 s e a 15 como onda normal de 60 s** (marcadas com `is_boss_wave` e `boss_id` nos dados; os chefes vêm nas próximas etapas).
-  - Inimigos vivos ao mesmo tempo: 20, 30, 45, 50, 40, 60, 75, 90, 100, 80, 120, 135, 150, 170, 170.
-  - Mistura: ondas 1–3 Sapo/Morcego (70/30); ondas 4–5 com Onça (50/25/25); da onda 6 em diante com Saci (40/20/20/20). **As ondas 8 e 9 usam só os 4 tipos.** A onda 3 abre com 25 Sapos de uma vez e a 13 tem "horda" (dobro de inimigos por 15 s).
-  - Elites (ondas 3, 7, 9, 12, 14) e a maldição da Cuca (12–14) já estão marcadas nos dados, mas só funcionam nas etapas delas.
-  - **F2 termina a onda atual** (abre a loja e depois começa a próxima).
-  - No fim de cada onda: os inimigos que sobraram vão embora, os projéteis somem, **toda a Luz do chão vem para o Guardião** e abre a **Loja**. Depois da onda 15 aparece a tela provisória de vitória ("Amanhecer!").
-- **Fusão** (`CrowdManager.fuse()`): **3 aliados do mesmo tipo e nível viram 1 veterano** do nível seguinte (máximo nível 3), no ponto médio dos três. O veterano tem **2,5× a vida e o dano** por nível, fica **25% maior** por nível e ganha **faixas claras no corpo** (shader: 1 faixa no nível 2, 2 no nível 3). Avisa `units_merged`.
-  - Quando a horda está cheia e um inimigo vai ser convertido, o jogo funde o tipo mais numeroso para abrir vaga. Se não der para fundir nada, ganha **+5 de Luz**.
-  - Na primeira fusão da partida aparece por 2 s o aviso **"3 iguais = 1 veterano!"**.
-- **Formações** (`scripts/data/formation_data.gd` + `data/formations/*.tres`): **Escudo** (anel apertado em volta, padrão), **Investida** (cunha à frente do Guardião, +20% de dano) e **Caçada** (espalhada, caça até 12 m).
-  - Destravam na **onda 4** com um aviso na tela. **Q / E** (LB / RB no controle; no celular, o botão "Formação") trocam. O HUD mostra a formação atual.
-  - As estatísticas guardam se a partida **usou o Escudo** (`used_escudo`) e o tempo em cada formação.
-- **Habilidades por dados** (`scripts/data/ability_data.gd` e família, instâncias em `data/abilities/`), sem `if tipo == "saci"` no código:
-  - **Sapo**: salto até um inimigo a até 4 m (`LeapAbility`).
-  - **Morcego**: aliado rouba 1 de vida por golpe (`LifestealOnHit`); inimigo **atira projéteis** no Guardião (`ProjectileAttackData`), e **aliados no caminho bloqueiam** o tiro.
-  - **Onça** (nova, `data/units/onca.tres`): HP 45, dano 10, rápida, **bote a cada 4 s com dano ×2** (`DashAbility`); aparece a partir da onda 4.
-  - **Saci** (novo, `data/units/saci.tres`): HP 30, dano 5, rápido, **redemoinho a cada 6 s que puxa inimigos a até 3 m por 1,5 s** (`VortexPullAbility`); aparece a partir da onda 6.
-  - Valem para aliado e para inimigo (o Saci aliado puxa inimigos; o inimigo puxa aliados).
-- **Projéteis** (`scripts/systems/projectile_system.gd`): reaproveitados de um conjunto fixo de 160, desenhados num `MultiMesh` só, sem nó por tiro.
-- **XP e nível** (`scripts/progression/level_up_system.gd`, `data/xp_config.tres`): inimigo comum dá 1, elite 10, chefe 50. O próximo nível pede **10 + 6 × (nível − 1)**. A **barra de XP** fica embaixo da Força da Legião, com o nível.
-- **Subir de nível**: o jogo **pausa** e mostra **3 cartas** (1 / 2 / 3, mouse ou controle). Sempre **pelo menos 1 Arma e pelo menos 1 Dom** quando houver. **1 troca grátis** por nível e **"Pular" dá +10 de Luz**. Espaços: **4 armas + 4 Dons**, níveis 1 a 5. Avisa `level_up`.
-- **Armas** (`scripts/weapons/`, dados em `data/weapons/`):
-  - **Zarabatana** (inicial): 8 de dano, 1,5 por segundo, alcance 8 m. Níveis: +1 dardo, +dano, +velocidade.
-  - **Borduna**: golpe giratório de 12 de dano em raio de 2,5 m a cada 2 s, com um anel visível. Níveis: +raio, +dano, e **empurra os inimigos** nos níveis altos.
-- **Dons** (`data/boons/`): **Aura Ampla** (+0,5 m de aura), **Fileiras Maiores** (+8 no limite da horda), **Sangue Valente** (+8% de dano dos aliados), **Couro Grosso** (+10% de vida dos aliados), por nível.
-- **Modificadores de atributo** (`scripts/systems/stat_modifiers.gd`, em `GameState.stats`): Dons e relíquias são só dados (`StatModifierData`) que somam num lugar só; as próximas armas, totens e evoluções usam o mesmo caminho.
-- **Luz no chão** (`scripts/systems/luz_pickups.gd`): inimigo morto **fora da aura** deixa Luz no chão; ela **vem até o Guardião a 2 m** (ímã) e é recolhida sozinha no fim da onda. Também num `MultiMesh` só, com conjunto fixo.
-- **Loja** (`scripts/shop/`, `data/shop_config.tres`): **4 ofertas**, **trocar ofertas** custa 3 de Luz (+2 a cada troca na mesma loja), **travar** uma oferta (ela continua na próxima loja), **preços +6% por onda** e **cor por raridade**. A oferta é "plugável" (`ShopOffer`): Totens e Treinar entram depois sem mexer na loja.
-  - **4 relíquias** (`data/relics/`): **Dente do Lobisomem** (aliados atacam 10% mais rápido), **Escama da Iara** (aura +1 m), **Casco do Jabuti** (Guardião recebe −20% de dano e +10 de vida), **Olho da Coruja** (ímã de Luz +60%). Cada uma só pode ser comprada uma vez.
-- **HUD**: tempo restante da onda, nível e barra de XP, formação atual, e um aviso curto no meio da tela (`scripts/ui/toast.gd`). Telas novas: cartas (`level_up_screen.gd`) e loja (`shop_screen.gd`), com foco para o controle.
-- **Controles de toque**: botão novo **"Formação"** (troca para a próxima), acima do botão de habilidade.
-- **Robô de teste** (`scripts/debug/autoplay_bot.gd`, só em build de debug, com `-- --autoplay`): anda em círculos, escolhe cartas (às vezes troca), compra e troca ofertas na loja, trava uma oferta, muda de formação a cada 9 s e escreve relatórios `[bot]` na Saída. Comandos no `README.md`.
-- **Benchmark com os monitores da Godot**: além do tempo da multidão, agora grava **CPU por quadro (processo + física), draw calls e triângulos** no `benchmark/history.csv`, e o `tools/benchmark.sh` avisa se algum passar do orçamento do coordenador. O benchmark agora tem a Zarabatana atirando e os projéteis do Morcego.
-- **Vídeo** do robô jogando: `docs/videos/etapa-04_robo.mp4` 37 s, 1280×720, 2,7 MB: onda 4 com as formações destravadas, o robô trocando entre Investida, Caçada e Escudo, a Borduna girando, a Luz no chão vindo até o Guardião, uma tela de cartas e a loja no fim da onda. Gravado com o Movie Maker da Godot numa janela virtual da nuvem e convertido para MP4. **O FPS que aparece no vídeo (13–14) não vale**: é a renderização por software da nuvem; o vídeo em si roda liso a 30 quadros por segundo.
-- **Capturas** em `docs/screenshots/` `etapa-04_cartas.png` (tela de subir de nível), `etapa-04_loja.png` (loja; foi depois desta captura que escondi os botões do espaço vazio), `etapa-04_formacoes.png` (4 quadros: onda 2, Investida, Caçada com a Borduna girando, Escudo), `etapa-04_veteranos.png` (os 4 tipos nos níveis 1, 2 e 3: o veterano é maior e tem 1 ou 2 faixas brancas; Força da Legião 52 = 4 × (1 + 3 + 9)) `etapa-04_web_benchmark_nuvem.png` (o benchmark F9 na versão Web, no Chromium da nuvem) e `etapa-04_web_celular_cartas.png` (a versão release num celular simulado, com a tela de cartas e o botão "Formação").
-- **Testes novos** (`tests/test_progression.gd` e `tests/test_crowd_etapa4.gd`, mais um no `test_touch_controls.gd` e um no `test_main_scene.gd`): fusão (3 → 1 no centro, nível máximo, vida e tamanho do veterano, horda cheia funde o mais numeroso, +5 de Luz quando não dá), curva de XP, regras do sorteio de cartas (1 arma + 1 Dom, espaços cheios, níveis máximos, mesma semente = mesmas cartas), troca grátis e "Pular", preço da loja (+6% por onda) e custo da troca (3, 5, 7…), travar oferta, relíquia única, duração das ondas lida dos dados, soma dos modificadores de atributo, formações (anel, cunha à frente, destravar na onda 4, `used_escudo`), salto do Sapo, bote da Onça, redemoinho do Saci, roubo de vida, projétil bloqueado por aliado, Borduna empurrando, Luz no chão e ímã, e partida da cena principal passando pelas cartas e pela loja.
+### 1. Desempenho primeiro (correção do coordenador)
+
+Medi com um "profiler" próprio (`scripts/debug/perf_probe.gd`): cada sistema marca o tempo que gasta, e o benchmark e o robô escrevem linhas `PERF` no fim. Resultado no benchmark de 120 aliados + 250 inimigos (nuvem, sem janela, 30 s):
+
+| Parte (por tick de física de 1/60 s) | Antes (Etapa 4) | Depois (Etapa 5, já com os efeitos novos) |
+|---|---|---|
+| Multidão: simulação | 3,48 ms | 2,66 ms |
+| Multidão: escrita do buffer do MultiMesh | 0,12 ms | 0,14 ms |
+| Armas (Zarabatana) | 0,010 ms | 0,03 ms |
+| Projéteis | 0,054 ms | 0,006 ms |
+| Sinais / eventos da multidão | 0,018 ms | 0,006 ms |
+| Parâmetros de shader + visuais das armas + reposição do benchmark | 0,05 ms | 0,04 ms |
+| Efeitos da Etapa 5 (partículas, números, barras, juice) | — | 0,03 ms |
+| **Todos os scripts num tick de física** | **3,74 ms** | **2,95 ms** |
+| Scripts do `_process` (interface, câmera, efeitos), por quadro | 0,05 ms | 0,09 ms |
+| **Custo real de 1 quadro a 60 Hz (1 tick + 1 `_process`)** | **3,8–4,3 ms** | **2,9–3,2 ms** |
+| Monitor "CPU por quadro" da Godot (o número de 7,7 ms) | 7,2–8,1 ms | **5,7–6,7 ms** |
+
+- **De onde vinham os "3,5 ms fora da multidão"**: não eram armas, projéteis, Luz, interface nem sinais. Tudo isso somado dava **menos de 0,3 ms**. O monitor da Godot (`TIME_PROCESS + TIME_PHYSICS_PROCESS`) é atualizado uma vez por segundo com o **pior** quadro daquele segundo, e somar os dois piores exagera. O custo médio de verdade de um quadro era 3,8–4,3 ms, quase todo da multidão (a parte de mover e lutar, com a separação entre vizinhos).
+- **O que eu otimizei**, dentro da arquitetura:
+  - A grade espacial agora guarda uma cópia contínua de x, z, raio e "voa ou não" de cada unidade, na ordem das células, então a separação lê memória em sequência em vez de pular de índice em índice.
+  - A separação é calculada para metade das unidades a cada tick, revezando (`separation_stride = 2` no `crowd_config.tres`), com o empurrão compensado (até `max_separation_strength = 0,7`), então a horda se espalha na mesma velocidade.
+- O benchmark agora mostra também o **custo real por quadro** (`PERF cpu_frame_ms`) e os percentis do tick da multidão (p50 / p90 / p99), para não depender só do monitor pessimista.
+- **Os efeitos da Etapa 5 cabem no orçamento**: partículas num conjunto fixo de 600 (no máximo 14 explosões por tick), 40 números de dano reaproveitados, 8 barras de elite, 16 tocadores de som com limite por som. O benchmark normal já roda com todos esses efeitos ligados.
+
+### 2. Formação Investida (correção do coordenador)
+
+- Agora a Investida é uma **cunha à frente do Guardião, na direção do movimento**: ponta a 8,5 m, depois 6 m e 3,5 m, com os aliados escalonados em "V". Antes ela ficava embolada em volta do Guardião porque os aliados não acompanhavam.
+- O lugar de cada aliado na formação agora **adianta pela velocidade do Guardião** (os aliados vão para onde o Guardião vai estar, não para onde ele estava), e a Investida não deixa ninguém ficar atrás (`min_ahead_distance`).
+- Conferido com capturas do Guardião andando: `docs/screenshots/etapa-05_formacoes_andando.png` (Escudo = anel apertado; Investida = cunha à frente; Caçada = espalhada e mais longe).
+
+### 3. Elites e Onda de Purificação
+
+- **Elites** (`data/elite_config.tres`): unidades comuns da multidão com uma marca de elite (sem nó próprio). São **3× maiores, com 6× a vida** (e 2× o dano, 90% da velocidade), têm **aura e contorno roxos** e uma **barra de vida própria** acima delas.
+- **Ondas com elite**:
+  - Onda 3: 1 elite (Sapo) aos 3 s, **escoltada por 25 Sapos colados nela**.
+  - Onda 7: 1 elite com 10 de escolta.
+  - Onda 9: 1 elite com 12 de escolta.
+  - Ondas 12 e 14: 2 elites cada, com 12 e 14 de escolta.
+- **Ao cair, a elite sempre vira aliada** (com a horda cheia, o jogo funde o tipo mais numeroso para abrir vaga) e dispara a **Onda de Purificação** (`scripts/systems/conversion_system.gd`):
+  - converte os **25 inimigos comuns mais próximos num raio de 10 m**, do mais perto para o mais longe;
+  - **toda elite** no raio também cai e solta a própria onda (**cadeia sem limite**, uma onda por tick numa fila fixa);
+  - **respeita o limite da horda** (funde para abrir vaga).
+  - Avisa `purification_wave`.
+- **O efeito**, tudo ajustável em `data/juice_config.tres`:
+  - câmera lenta de **0,4 s** (velocidade 25%);
+  - **flash branco**;
+  - o roxo **"escorre"** de cima para baixo e o corpo fica dourado (shader);
+  - **"+N!"** gigante no meio da tela;
+  - **tremor de tela**;
+  - **câmera se afastando** por 2 s;
+  - explosão de partículas douradas;
+  - **sino com "coral"**.
+- **O tempo sempre volta ao normal**: só um nó (`TimeScaleController`) mexe na velocidade do jogo. Quando nada está pedindo câmera lenta, ela é exatamente 1,0, e também volta a 1,0 ao reiniciar a partida ou trocar de cena. A câmera lenta conta o tempo dos quadros sem a câmera lenta, então dura 0,4 s também no vídeo gravado e com o jogo pausado.
+
+### 4. Juice básico
+
+- **Tremor por "trauma"**: cresce com o golpe e some aos poucos.
+- **Pausa curta no golpe forte** (hit-stop de 0,05 s, no máximo uma a cada 0,35 s), por exemplo no golpe na elite e no bote.
+- **Partículas de morte** reaproveitadas (inimigo: roxo; aliado: dourado), desenhadas num MultiMesh só, animadas no shader.
+- **Números de dano** reaproveitados (40 no máximo), nos golpes do Guardião e no chefe. **Dá para desligar**: botão **"Números de dano: ligados/desligados"** na Loja (lugar provisório até o menu de opções da Etapa 10; fica em `Settings.show_damage_numbers`).
+- O contador da **Força da Legião pula** quando sobe, e o aliado recém-convertido dá um **"squash"** (achata e estica).
+
+### 5. Sons provisórios
+
+- `AudioManager` com 16 tocadores reaproveitados. Cada som tem limite de instâncias ao mesmo tempo, intervalo mínimo e variação de altura (`data/audio/sfx_library.tres`).
+- **11 sons gerados pelo próprio projeto** (`tools/generate_sfx.py`, CC0; lista em `CREDITS.md`): conversão, purificação, golpe, morte, Luz, fusão, elite caindo, rosnado, uivo, "se junta à legião" e loja.
+- Corrigido um vazamento: ao fechar o jogo no meio de um som, a Godot acusava "resources still in use". Agora o robô, o benchmark e os testes calam os sons antes de sair.
+
+### 6. Lobisomem (chefe da onda 5)
+
+- Dados em `data/bosses/lobisomem.tres` (`BossData` + ataques `BossSummonAttack` / `BossLeapAttack`). Cena com formas simples em `scenes/bosses/lobisomem.tscn`. Código em `scripts/bosses/boss.gd`, **reutilizável para Boitatá e Cuca**: o chefe é um nó normal, como o `CLAUDE.md` permite.
+- **A onda 5 dura até ele morrer, no máximo 90 s.** Se o tempo acabar, **ele foge** (corre para fora da arena, não entra na horda) e a onda termina. Avisa `boss_fled`.
+- **Entrada de cinema**:
+  - o jogo pausa, aparecem **faixas pretas** em cima e embaixo;
+  - a **câmera voa até ele**;
+  - aparece o **nome "LOBISOMEM"** e ele **rosna**;
+  - em 2,8 s volta tudo e a luta começa. Avisa `boss_entered`.
+- **Ataques**:
+  - **Uivo**: chama **10 Morcegos** em volta dele.
+  - **Salto**: **marca um círculo vermelho no chão** por 1,1 s, depois pula e causa dano em área (4 m) com empurrão.
+  - **Garras**: dano de contato.
+  - **Fúria abaixo de 30% de vida**: olhos vermelhos, 45% mais rápido, ataca quase 2× mais seguido.
+  - A barra de vida dele fica no alto da tela.
+- **Recrutamento** (quando a vida chega a 0):
+  - a tela **congela**, com flash e tremor;
+  - aparece em letras gigantes **"O LOBISOMEM SE JUNTA À LEGIÃO"** e toca o som;
+  - ele fica **dourado e passa a lutar do nosso lado**, seguindo o Guardião e atacando inimigos;
+  - **a cada 15 s ele uiva: aliados +30% de dano por 4 s**, com um brilho em toda a horda.
+  - Avisa `boss_defeated` e `boss_recruited`.
+  - O mesmo fluxo vale para todo chefe (`Main._on_boss_defeated`).
+- XP: chefe dá 50 e elite dá 10, como no documento.
+
+### 7. Ferramentas, testes, vídeos e capturas
+
+- **Benchmark com purificação forçada** (`tools/benchmark.sh --purify`): a cada 2 s, o inimigo mais perto do Guardião vira elite e morre, disparando o efeito completo. Linha `PERF purification` com o FPS no segundo seguinte a cada onda.
+- **Robô de teste**: desvia do círculo do salto e mantém distância do chefe. Opções novas: `--autoplay-report=S`, `--autoplay-skip-to=N`, `--autoplay-perf`.
+- **19 testes novos** (18 em `tests/test_etapa5.gd` e 1 em `tests/test_progression.gd`), entre eles:
+  - a purificação pega **no máximo 25 inimigos a até 10 m, do mais perto para o mais longe**;
+  - a **cadeia dispara nas elites** (3 ondas seguidas);
+  - a **velocidade do jogo volta a 1,0** (inclusive depois de uma purificação de verdade);
+  - multiplicadores da elite;
+  - a onda 3 com 25 de escolta;
+  - limite da horda;
+  - limite de partículas, números e sons;
+  - o Lobisomem: luta, Fúria, salto marcado, fuga no tempo limite, recrutamento e uivo de +30%;
+  - as cartas de subir de nível esperam o texto do recrutamento sumir.
+- **Vídeos** em `docs/videos/`:
+  - `etapa-05_onda3_uau.mp4`: a elite da onda 3 chegando com a escolta, caindo e convertendo todo mundo, com "+25!".
+  - `etapa-05_lobisomem.mp4` (75 s, robô invencível, semente 5): entrada de cinema, uivo, salto, Fúria, recrutamento, as cartas e a loja só depois do texto, e ele lutando do nosso lado na onda 6.
+- **Capturas** em `docs/screenshots/`:
+  - `etapa-05_elite_barra.png`: elite com a barra de vida;
+  - `etapa-05_purificacao_flash.png` e `etapa-05_purificacao_dourado.png`: o flash com "+25!" e, logo depois, a escolta dourada;
+  - `etapa-05_elite_escolta.png`: a elite chegando com a escolta roxa;
+  - `etapa-05_formacoes_andando.png`;
+  - `etapa-05_lobisomem_entrada.png` (entrada de cinema, com o nome), `etapa-05_lobisomem_salto.png` (o círculo vermelho do salto), `etapa-05_lobisomem_furia.png` (ele vermelho, na Fúria), `etapa-05_lobisomem_recrutado.png` ("O LOBISOMEM SE JUNTA À LEGIÃO", sem cartas por cima) e `etapa-05_lobisomem_aliado.png` (ele dourado, lutando do nosso lado na onda 6).
 
 ### Resultado das validações na nuvem
 
-- `tools/validate.sh`: **OK, zero erros e zero avisos** (137 arquivos carregados, cena principal rodada por 300 frames).
-- `tools/test.sh`: **OK, 116 de 116 testes passaram.**
-- **Robô de teste jogando a partida de verdade** (sem tela, `--fixed-fps 60`, da onda 1 até a 9):
-  - Semente 123, andando em círculos, **sem invencibilidade**: **jogou da onda 1 até a 9 sem nenhum erro** e chegou vivo ao fim da onda 9 com 80 aliados (horda cheia), 22 fusões, nível 20, 19/40 de vida e 484 de Luz.
-  - Semente 123 invencível: ondas 1 a 9 sem erro.
-  - Semente 7: morreu na onda 5 (121 s, força máxima 27). Robô parado no meio: morreu na onda 3 (60 s, força máxima 38).
-  - Nenhuma linha de erro ou aviso em nenhuma das execuções. O robô é burro (não foge, não mira): serve para achar erro, não para medir dificuldade.
+- `tools/validate.sh`: **OK, zero erros e zero avisos** (164 arquivos carregados, cena principal rodada por 300 frames).
+- `tools/test.sh`: **OK, 136 de 136 testes passaram** (rodei 4 vezes seguidas, para conferir que o vazamento de som ao sair não volta).
+- `tools/benchmark.sh` (normal e `--purify`, sem janela e na janela virtual): **OK nas 4 execuções**, sem erro. Números em "Benchmark".
+- **Robô de teste jogando a partida de verdade** (sem tela, `--fixed-fps 60`):
+  - Onda 3 com as sementes 123, 7, 42 e 99: a elite caiu e a Onda de Purificação deu **+25** nas quatro (entre 12 e 22 s depois do começo da onda).
+  - Onda 5, robô invencível, sementes 5 e 123: o Lobisomem entrou, uivou, saltou, entrou em Fúria, foi derrotado e **se juntou à Legião** nas duas.
+  - Onda 5 sem invencibilidade: ver "Problemas conhecidos".
+  - Nenhuma linha de erro ou aviso em nenhuma das execuções.
+- **Vídeos e capturas**: gravados com o Movie Maker da Godot numa janela virtual da nuvem, a 30 quadros por segundo. **O FPS que aparece no canto (10–13) não vale**: é o desenho por software da nuvem. O vídeo em si roda liso.
+
+## Checklist manual da Etapa 5 (para o Diogo testar)
+
+### Antes do checklist (no computador)
+1. Faça antes os passos "Antes do checklist" das Etapas 1 a 4, mais abaixo (Godot 4.8 no Windows, projeto aberto). **Ligue o som do computador.**
+2. Clique em ▶ (**Executar projeto**). Não aperte F5 nem F2 durante o checklist (o F5 deixa o Guardião sem morrer; o F2 pula as ondas e você perde a elite e o Lobisomem).
+3. **Onda 3**: jogue as ondas 1 e 2 normalmente (cerca de 1 minuto). Na onda 3, a elite grande e roxa aparece logo no começo, numa beirada da arena, com os 25 Sapos colados nela. **Ande na direção dela** e deixe a horda e a Zarabatana derrubarem a elite.
+4. **Números de dano**: na Loja (no fim de qualquer onda), o botão **"Números de dano: ligados"** desliga e liga.
+5. **Onda 5 (Lobisomem)**: se ficar difícil chegar até ele, aperte **F5** antes da onda 5 (o Guardião não morre) e anote isso no checklist. **Fique longe do círculo vermelho** quando ele aparecer no chão: é o salto.
+6. **Gravar a tela** (penúltimo item): no Windows, aperte **Windows + Alt + R** para começar e de novo para parar (Xbox Game Bar). O vídeo vai para a pasta **Vídeos → Capturas**. Comece a gravar quando a onda 3 começar.
+7. Os vídeos do robô jogando estão em `docs/videos/` (`etapa-05_onda3_uau.mp4` e `etapa-05_lobisomem.mp4`), se quiser ver antes como deve ficar.
+
+### Checklist da Etapa 5 (o momento "uau")
+- [ ] Na onda 3 apareceu uma elite grande e roxa, com barra de vida, cercada de Sapos.
+- [ ] Quando a elite caiu: câmera lenta, flash branco, os inimigos ficaram dourados, apareceu "+25!" (ou perto disso), a tela tremeu e a câmera se afastou.
+- [ ] O som de sino/coral tocou na conversão em massa.
+- [ ] Depois do efeito o jogo voltou à velocidade normal.
+- [ ] Toda morte tem partícula e som; os números de dano aparecem (e dá para desligar).
+- [ ] Na onda 5 o Lobisomem entrou com apresentação de cinema e o nome dele na tela.
+- [ ] Ele uivou e chamou morcegos, deu um salto com área marcada no chão e ficou mais bravo com pouca vida.
+- [ ] Ao derrotá-lo, apareceu "O LOBISOMEM SE JUNTA À LEGIÃO" e ele passou a lutar do meu lado, uivando para fortalecer a horda.
+- [ ] Gravei a tela do momento "uau" para o vídeo de divulgação.
+- [ ] Veredito: o momento "uau" impressiona? (sim / não / mais ou menos): ______
+
+Dicas: a elite é o cubo roxo **3× maior**, com uma barrinha lilás em cima. Depois da conversão, ela continua grande, agora dourada, do seu lado. O Lobisomem é a cápsula escura com orelhas e olhos amarelos (vermelhos na Fúria). Depois de recrutado, ele fica dourado e brilha quando uiva. Se o tempo da onda 5 (90 s) acabar antes de você derrotá-lo, ele **foge** e não entra na horda: é o comportamento esperado.
 
 ## Checklist manual da Etapa 4 (para o Diogo testar)
 
@@ -166,27 +273,27 @@ Observação: o `.exe` normal (release) não tem as teclas de debug F1 a F5. Par
 
 ## Versão Web: celular e benchmark (F9)
 
-Desta vez há **dois zips** (nenhum vai para o GitHub, porque o repositório é público; os dois foram enviados direto na conversa do app do Claude):
+Há **dois zips** desta etapa (nenhum vai para o GitHub, porque o repositório é público; os dois foram enviados direto na conversa do app do Claude):
 
-- **`folkhorde-web-etapa04.zip`** (release, sem teclas de debug): para jogar no celular e mostrar para outras pessoas.
-- **`folkhorde-web-etapa04-debug.zip`** (debug, com F1 a F9): para o **benchmark Web (F9)**, que precisa de teclado. Use num computador (o seu ou outro qualquer, com Chrome ou Edge).
+- **`folkhorde-web-etapa05.zip`** (release, sem teclas de debug): para jogar no celular.
+- **`folkhorde-web-etapa05-debug.zip`** (debug, com F1 a F9): para o **benchmark Web (F9)**, que precisa de teclado. Use num computador.
 
 Para gerar de novo: `tools/package_web.sh` (release) e `tools/package_web.sh debug`.
 
-### Passo 1: atualizar a página do itch.io com a versão da Etapa 4 (pelo celular)
-1. Na conversa com o Claude, toque no cartão **`folkhorde-web-etapa04.zip`** → **Baixar** (no iPhone: **Salvar em Arquivos**). Não descompacte.
+### Passo 1: atualizar a página do itch.io com a versão da Etapa 5 (pelo celular)
+1. Na conversa com o Claude, toque no cartão **`folkhorde-web-etapa05.zip`** → **Baixar** (no iPhone: **Salvar em Arquivos**). Não descompacte.
 2. Entre em **itch.io** → menu → **Dashboard** → no projeto **Folkhorde (teste)**, toque em **Edit**.
-3. Em **Uploads**, no arquivo antigo (`folkhorde-web-etapa03.zip`), toque no **X** (ou **Delete**) para tirar ele.
-4. Toque em **Upload files** e escolha o `folkhorde-web-etapa04.zip`. Espere a barra terminar e marque **This file will be played in the browser**.
+3. Em **Uploads**, no arquivo antigo (`folkhorde-web-etapa04.zip`), toque no **X** (ou **Delete**).
+4. Toque em **Upload files** e escolha o `folkhorde-web-etapa05.zip`. Espere a barra terminar e marque **This file will be played in the browser**.
 5. Confira que **Visibility & access** continua em **Restricted** e toque em **Save**.
-6. Abra a página (**View page**) → **Run game**. **O que deve aparecer**: o mesmo começo da Etapa 3, agora com a barra azul de XP embaixo da Força da Legião e "faltam 0:20" no canto direito. Quando passar de nível, aparecem 3 cartas: toque numa. No fim da onda aparece a **Loja**: toque em **Próxima onda** para seguir. A partir da onda 4, o botão **Formação** (à direita, acima do botão de habilidade) troca a formação.
+6. Abra a página (**View page**) → **Run game**. **O que deve aparecer**: o mesmo começo da Etapa 4. Na **onda 3** aparece a elite grande e roxa; quando ela cai, a tela fica branca, aparece "+25!" e a escolta fica dourada. Na **onda 5** a tela ganha faixas pretas e aparece "LOBISOMEM".
 7. Se ainda não tem a página, siga primeiro "Como publicar no itch.io (pelo celular)", logo abaixo, com o zip novo.
 
 ### Passo 2: benchmark Web (F9), num computador
-1. No itch.io, crie **outro** projeto, do mesmo jeito do passo a passo abaixo, com o título `Folkhorde (debug)`, **Kind of project: HTML**, visibilidade **Restricted**, e envie o **`folkhorde-web-etapa04-debug.zip`** (marque **This file will be played in the browser**).
-2. No computador, entre no itch.io com a sua conta, abra essa página e clique em **Run game**. Espere o jogo começar e **clique uma vez dentro do jogo** (para o teclado funcionar nele).
+1. No projeto **Folkhorde (debug)** do itch.io (criado na Etapa 4; se não existe, crie do mesmo jeito do passo a passo abaixo, com visibilidade **Restricted**), troque o arquivo pelo **`folkhorde-web-etapa05-debug.zip`** (marque **This file will be played in the browser**).
+2. No computador, abra essa página e clique em **Run game**. Espere o jogo começar e **clique uma vez dentro do jogo**.
 3. Aperte **F9**. **O que deve aparecer**: a arena inteira vista de longe, com muitas unidades lutando, e no alto à esquerda "[DEBUG] Benchmark: aquecendo..." e depois "medindo 30 s...".
-4. Espere uns 35 segundos sem mexer. Aparece o resultado: **"FPS médio: …"**. Anote esse número no último item do checklist (a meta é **45 ou mais**). Se puder, tire um print do quadro todo e me mande.
+4. Espere uns 35 segundos sem mexer. Aparece o resultado: **"FPS médio: …"**. Anote esse número (a meta é **45 ou mais**) e, se puder, tire um print do quadro todo e me mande.
 5. Aperte **Esc** para voltar ao jogo.
 
 ## Como publicar no itch.io (pelo celular)
@@ -212,83 +319,92 @@ O site do itch.io é em inglês. Os nomes dos botões abaixo estão do jeito que
 
 ## Benchmark (últimos resultados: Windows e, a partir da Etapa 4, Web)
 
-**Windows: ainda não medido** (depende do PC do Diogo). Meta: FPS médio ≥ 60, mínimo ≥ 50, multidão ≤ 6 ms.
+**Windows: ainda não medido** (depende do PC do Diogo). Meta: FPS médio ≥ 60, mínimo ≥ 50, multidão ≤ 6 ms. Comandos: `tools/benchmark.sh` (normal) e `tools/benchmark.sh --purify` (com uma Onda de Purificação forçada a cada 2 s).
 
-**Web de verdade: ainda não medido** (passo a passo acima; meta ≥ 45 FPS). O teste na nuvem só prova que a versão Web carrega e roda o benchmark sem erro.
+**Web de verdade: ainda não medido** (passo a passo em "Versão Web"; meta ≥ 45 FPS).
 
-### Orçamento de desempenho do coordenador (nuvem, 120 aliados + 250 inimigos, 30 s)
+### Etapa 5 na nuvem (120 aliados + 250 inimigos, 30 s, todos os efeitos ligados)
 
-Lidos dos monitores de desempenho da Godot (`Performance`) e gravados no `benchmark/history.csv`.
+| Medida | Limite | Normal | Com purificação a cada 2 s | Etapa 4 (antes) |
+|---|---|---|---|---|
+| Multidão (simulação + buffer), média | ≤ 6 ms | **2,94 ms** | **2,56 ms** | 4,24 ms |
+| Multidão, percentis p50 / p90 / p99 | — | 2,90 / 3,81 / 4,67 ms | 2,46 / 3,41 / 4,37 ms | — |
+| Custo real de 1 quadro (1 tick + 1 `_process`) | — | **3,18 ms** | **2,81 ms** | 3,8–4,3 ms |
+| Monitor "CPU por quadro" da Godot | ≤ 8 ms | **6,71 ms** | **5,68 ms** | 7,73 ms |
+| Draw calls (janela virtual) | ≤ 100 | **33** (máx. 36) | **34** (máx. 38) | 30 |
+| Triângulos (janela virtual) | ≤ 500 mil | **96 mil** (máx. 98 mil) | **93 mil** (máx. 96 mil) | 87 mil |
 
-| Medida | Limite | Medido | Resultado |
-|---|---|---|---|
-| CPU por quadro (processo + física) | ≤ 8 ms | **7,73 ms** (sem janela) | ✅ dentro, mas perto do limite |
-| Draw calls | ≤ 100 | **30** (máximo 31) | ✅ |
-| Triângulos | ≤ 500 mil | **87 mil** (máximo 88,5 mil) | ✅ |
-| Multidão (simulação + buffer) | ≤ 6 ms | **4,24 ms** (sem janela) / 4,26 ms (janela virtual) | ✅ |
+- **Durante a purificação** (no segundo depois de cada uma das 13 ondas forçadas, 325 conversões no total): FPS mínimo **145** sem janela (o mesmo de fora do efeito; sem janela a Godot limita o ritmo do laço), multidão 2,46 ms em média e 6,6 ms no pior tick, pior quadro 13,7 ms. Na janela virtual (desenho por software, o FPS não vale): 21 FPS mínimo durante o efeito contra 20 fora dele. Ou seja, **o efeito não derruba o FPS**. O FPS mínimo de verdade durante o efeito só o PC e o navegador medem (o `--purify` mostra na linha `PERF purification`).
+- A multidão ficou **mais rápida que na Etapa 4** (2,9 contra 4,2 ms), mesmo com elites, chefe e efeitos, por causa da otimização da seção 1.
+- Os draw calls subiram de 30 para 33–38 (partículas, números de dano, barras de elite, telegrafia do salto): bem abaixo de 100.
+- Todas as execuções estão em `benchmark/history.csv` (a coluna `machine` termina em `-purify` nas execuções com purificação forçada).
 
-- **Nenhum número passou do limite.** O mais apertado é a CPU: 7,73 ms de 8.
-- **Como ler a CPU**: a Godot atualiza esses monitores uma vez por segundo, com o maior valor daquele segundo, então a média é "do pior quadro de cada segundo" (é pessimista). Na janela virtual a CPU dá 55 ms, mas ali ela inclui o desenho feito por software (sem placa de vídeo), então **a CPU que vale é a do modo sem janela**. Já draw calls e triângulos só existem com janela (sem janela dão 0), então valem os da janela virtual.
-- A multidão subiu de 2,9–3,0 ms (Etapa 3) para 4,2 ms: são as habilidades (salto, bote, redemoinho), os tiros e os 4 tipos. O benchmark agora também tem a Zarabatana atirando e os projéteis do Morcego.
+### Orçamento de desempenho do coordenador na Etapa 4 (para comparar)
+
+| Medida | Limite | Medido na Etapa 4 |
+|---|---|---|
+| CPU por quadro (processo + física) | ≤ 8 ms | 7,73 ms (sem janela) |
+| Draw calls | ≤ 100 | 30 (máximo 31) |
+| Triângulos | ≤ 500 mil | 87 mil (máximo 88,5 mil) |
+| Multidão (simulação + buffer) | ≤ 6 ms | 4,24 ms (sem janela) / 4,26 ms (janela virtual) |
+
+- **Como ler a CPU**: a Godot atualiza esses monitores uma vez por segundo, com o maior valor daquele segundo, então a média é "do pior quadro de cada segundo" (é pessimista). Na janela virtual a CPU inclui o desenho feito por software (sem placa de vídeo), então **a CPU que vale é a do modo sem janela**. Já draw calls e triângulos só existem com janela (sem janela dão 0), então valem os da janela virtual.
 
 ### Tabela completa (nuvem)
 
 | Etapa | Commit | Modo | Multidão (média) | Simulação | Buffer | Pico | CPU | Draw calls | Triângulos | FPS (não vale) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 4 | `8c55b4d`+ | Sem janela (`--headless`) | **4,24 ms** | 4,10 ms | 0,14 ms | 14,0 ms | **7,73 ms** | — | — | — |
-| 4 | `8c55b4d`+ | Janela virtual (`--sim-only`, Xvfb + llvmpipe) | **4,26 ms** | 4,12 ms | 0,13 ms | 10,5 ms | (55 ms, não vale) | **30** | **87.163** | 22,5 médio / 15 mínimo |
+| 5 | `6b339c8`+ | Sem janela (`--headless`) | **2,94 ms** | 2,80 ms | 0,14 ms | 10,3 ms | **6,71 ms** | — | — | — |
+| 5 | `6b339c8`+ | Sem janela, purificação a cada 2 s | **2,56 ms** | 2,42 ms | 0,15 ms | 6,7 ms | **5,68 ms** | — | — | — |
+| 5 | `6b339c8`+ | Janela virtual (`--sim-only`) | **2,70 ms** | 2,57 ms | 0,13 ms | 5,6 ms | (53 ms, não vale) | **33** | **95.786** | 25,8 médio / 19 mínimo |
+| 5 | `6b339c8`+ | Janela virtual, purificação a cada 2 s | **2,47 ms** | 2,34 ms | 0,13 ms | 7,1 ms | (49 ms, não vale) | **34** | **93.312** | 24,1 médio / 20 mínimo |
+| 4 | `8c55b4d`+ | Sem janela (`--headless`) | 4,24 ms | 4,10 ms | 0,14 ms | 14,0 ms | 7,73 ms | — | — | — |
+| 4 | `8c55b4d`+ | Janela virtual (`--sim-only`, Xvfb + llvmpipe) | 4,26 ms | 4,12 ms | 0,13 ms | 10,5 ms | (55 ms, não vale) | 30 | 87.163 | 22,5 médio / 15 mínimo |
 | 4 | `8c55b4d`+ | **Web**, F9 no Chromium da nuvem (SwiftShader) | 5,46 ms | 5,30 ms | 0,16 ms | 8,5 ms | (17 ms, não vale) | 30 | 87.119 | 11,1 médio / 9 mínimo |
 | 3 | `6abca1e` | Sem janela (`--headless`) | 2,98 ms | 2,88 ms | 0,10 ms | 9,3 ms | — | — | — | — |
 | 3 | `6abca1e` | Janela virtual (`--sim-only`) | 2,91 ms | 2,82 ms | 0,10 ms | 7,4 ms | — | — | — | 33,3 / 31 |
 | 2 | `e936037` | Sem janela (`--headless`) | 3,70 ms | 3,57 ms | 0,13 ms | 16,9 ms | — | — | — | — |
 
-(`8c55b4d`+ = o código desta etapa antes do commit final; só textos e a tela da loja mudaram depois.)
-
-- **Web na nuvem**: a versão Web (debug) carregou, rodou a partida e o benchmark F9 até o fim, sem erro (só avisos de desempenho do WebGL do navegador por software). O FPS (11) não vale nada: é placa de vídeo por software. O que vale é a **multidão em WebAssembly: 5,46 ms por tick**, cerca de 30% mais lenta que a versão nativa, e já perto dos 6 ms. Ver "Problemas conhecidos".
-- **Não mudei os limites da Web** (`crowd_config.tres`): a regra é baixar só se o benchmark Web de verdade der menos de 45 FPS, e o número da nuvem não serve para decidir.
+(`6b339c8`+ = o código desta etapa antes do commit final; `8c55b4d`+ = o da Etapa 4.)
 
 ## O que falta / pendências
 
-1. **Checklist da Etapa 4** (no computador e no celular) e o **FPS do benchmark Web (F9)** num navegador de verdade (passos acima).
-2. **Benchmark no PC do Diogo** (`tools/benchmark.sh`, com janela): é ele que decide **3D aprovado ou proposta de 2D**.
-3. **Playtest e checklists** das Etapas 1, 2 e 3 (o coordenador aprovou as etapas sem tag; os checklists ficam para quando o Diogo estiver no computador).
-4. Pendências da Etapa 1: Godot no Windows, caminho em `tools/godot_path.txt`, modelos de exportação no Windows, `Folkhorde.exe`, teste com controle.
+1. **Checklist da Etapa 5** (no computador, com som) e a gravação de tela do momento "uau".
+2. **Benchmark no PC do Diogo** (`tools/benchmark.sh` e `tools/benchmark.sh --purify`, com janela): é ele que decide **3D aprovado ou proposta de 2D**, e mostra o FPS mínimo de verdade durante a purificação.
+3. **FPS da versão Web (F9)** num navegador de verdade, com o zip de debug desta etapa.
+4. Checklists pendentes das Etapas 1 a 4 e as pendências da Etapa 1 (Godot no Windows, `tools/godot_path.txt`, modelos de exportação, `Folkhorde.exe`, controle).
 5. **Tags**: nenhuma criada, por ordem do coordenador.
 6. **Branch**: o trabalho continua em `claude/eager-ptolemy-c5osbw` (o GitHub ainda não tem `main`).
 
 ## Problemas conhecidos
 
-- **Equilíbrio ainda cru**: o robô de teste chegou ao fim da onda 9 com uma semente, mas morreu na onda 5 com outra, e parado no meio morreu na onda 3. O robô não foge nem escolhe bem, então isso não mede a dificuldade de verdade; o ajuste fino é da Etapa 11. Os números estão todos nos `.tres`.
-- **Tiros do Morcego ajustados por mim**: o documento não dá números para o tiro. Com o primeiro chute (um tiro por segundo), o robô parado morria em 13 s só de tiros. Ficou: alcance 6,5 m, um tiro a cada 2,5 s, 60% do dano do Morcego, velocidade 9 m/s (`data/abilities/morcego_shot.tres`). Os tiros **não são absorvidos** pelos aliados perto do Guardião: só bloqueia quem está **no caminho**.
-- **A fusão só aparece com a horda cheia** (80 aliados), como o prompt pede. Numa partida normal isso leva algumas ondas (o robô fez a primeira fusão perto da onda 8). Para o checklist, o F4 enche a horda. Se o coordenador quiser fusão desde o começo (o documento fala em "fusão automática"), basta trocar `fusion_mode` para `ALWAYS` no `crowd_config.tres`: já está pronto e testado.
-- **A loja fica vazia depois de comprar as 4 relíquias**: nesta etapa só existem 4, e cada uma só pode ser comprada uma vez. Depois disso aparecem espaços "Esgotado" e a Luz só acumula (o robô terminou a onda 9 com 484). Totens, Treinar e as outras relíquias vêm nas próximas etapas.
-- **Desempenho no celular é o maior risco**: a multidão em WebAssembly levou 5,5 ms por tick na nuvem (nativo: 4,2 ms). A física roda 60 vezes por segundo; num celular mais lento, cada tick pode passar de 10 ms, e aí não cabem 45 FPS. Se o F9 no celular ou no PC der menos de 45 FPS, o próximo passo é baixar os limites só da Web (ligar `use_web_overrides` e baixar `web_ally_cap_hard`/`web_enemy_cap` no `crowd_config.tres`), como o `CLAUDE.md` permite.
-- **CPU perto do orçamento** (7,7 de 8 ms na nuvem): as próximas etapas (elites, purificação, chefes, juice) vão somar. Já tenho candidatos de otimização dentro da arquitetura (separação com menos vizinhos, mira escalonada mais espaçada) para quando precisar.
-- **O botão de habilidade do toque ainda não faz nada** (a habilidade do Guardião vem depois). O botão "Formação" só troca para a próxima (no teclado e no controle dá para ir e voltar).
-- **Tela de vitória provisória** ("Amanhecer!") depois da onda 15; os chefes das ondas 5, 10 e 15 ainda não existem (são ondas normais).
-- **O aviso "3 iguais = 1 veterano!" aparece uma vez por partida**, não uma vez para sempre: ainda não há save (Etapa 10).
-- **O morcego é mais rápido que o Guardião** (7,0 contra 6,0 m/s): não dá para fugir dele. O documento diz "muito alta" sem número.
-- **O contorno é uma casca invertida**: em cubos vistos de quina fica um pouco mais grosso num lado. Revisar quando os modelos de verdade chegarem (Etapa 7).
-- **Picos ocasionais acima de 6 ms** no tempo da multidão na nuvem (a média fica em 4,2 ms). Provavelmente vêm da máquina; conferir no PC.
+- **A onda 5 é a mais difícil até agora para o robô**: sem invencibilidade, o robô (que só anda em círculos e não mira) perdeu na onda 5 em 3 de 4 sementes (123, 7 e 42; com a 99 ele derrotou o Lobisomem e passou da onda 6). A causa principal **não é o dano do Lobisomem**: testei com o dano dele zerado, e a horda ainda caiu de 71 para 51. Enquanto a horda luta com o chefe, ela deixa o Guardião sozinho, e os 40 inimigos da onda (Onças com bote, tiros de Morcego) chegam nele. Uma pessoa que fica perto da horda e desvia do salto deve se sair bem melhor, mas é o ponto a observar no checklist. Já baixei o dano do Lobisomem uma vez (ver "Decisões e desvios", item 87); o ajuste fino é da Etapa 11, e tudo está em `data/bosses/lobisomem.tres`. **O vídeo do Lobisomem foi gravado com o robô invencível.**
+- **Com `--fixed-fps`, o robô repete exatamente a mesma partida** (conferido: duas execuções com a semente 42 deram o mesmo registro, linha por linha). Sem `--fixed-fps`, a velocidade da máquina muda um pouco a luta; as ondas, as cartas e as ofertas continuam iguais para a mesma semente.
+- **A onda 5 termina logo depois do recrutamento**: o uivo do Lobisomem aliado (+30% a cada 15 s) só aparece de verdade a partir da onda 6. No vídeo, ele aparece na onda 6.
+- **A escolta da elite anda em fila atrás dela** (e não em bolo em volta): ela segue a elite e só é puxada de volta a mais de 5 m. A Onda de Purificação pega os 25 mesmo assim (10 m de raio). Se o coordenador quiser o "enxame colado" mais apertado, basta baixar `escort_leash` em `elite_config.tres`.
+- **Sons gerados por síntese**: são provisórios e simples (sino, coral, rosnado feitos por código). O documento sugere sons gratuitos (Kenney, Freesound), que entram na Etapa 10 com a música.
+- **O botão dos números de dano está na Loja**: não há menu de opções antes da Etapa 10; ele vai para lá depois.
+- **A elite convertida continua grande** (3×) e não entra em fusão. Ver "Decisões e desvios".
+- **Desempenho no celular continua o maior risco** (na Etapa 4, a multidão em WebAssembly levou 5,5 ms na nuvem). A otimização desta etapa ajuda (−30% na multidão), mas o número de verdade é o F9 no celular ou no PC.
+- Problemas que continuam da Etapa 4: loja vazia depois das 4 relíquias; morcego mais rápido que o Guardião; contorno de casca invertida; aviso de fusão uma vez por partida; tela de vitória provisória (os chefes das ondas 10 e 15 ainda são ondas normais).
 - Na nuvem, a janela virtual não consegue desligar o V-Sync nem tem placa de som; o FPS daqui não vale.
 
 ## Avaliação de cortes (a partir da Etapa 4, seção 13; só recomendar, nunca cortar sozinho)
 
-**Recomendação: não cortar nada agora.** A Etapa 4 entregou tudo o que pedia, inclusive a Caçada (item 3 da ordem de cortes), que já está pronta e testada: cortá-la agora não economiza nada.
+**Recomendação: não cortar nada agora.** A Etapa 5 entregou tudo o que pedia, e o fluxo do chefe (entrada, ataques por dados, recrutamento) já serve para o Boitatá e a Cuca, o que barateia as Etapas 6 e 9.
 
 Para o coordenador acompanhar:
-1. **Itens 1 e 2 (desafios 8 a 12 do Caderno e a Jaci)** são os cortes mais baratos e os primeiros a avaliar se alguma etapa atrasar. Sugiro decidir sobre a **Jaci** até a Etapa 6, porque um segundo guardião mexe em arma inicial, habilidade e testes.
-2. **Item 6 (relíquias 9 a 12)**: a loja já é "plugável" e as relíquias são só dados, então manter custa pouco; só vale cortar se faltar tempo para os efeitos com gatilho.
-3. **Itens 7 a 9 (evoluções de tribo, Dons Tribais, evoluções de arma)** são os mais caros que ainda estão na lista. Se a Etapa 8 ou 9 apertar, são os que mais economizam.
-4. **Desempenho na Web** não é corte de conteúdo: se o celular não aguentar, a regra é baixar os limites de unidades só na Web.
+1. **Itens 1 e 2 (desafios 8 a 12 do Caderno e a Jaci)**: continuam os cortes mais baratos. A Jaci é a recompensa por "Derrotar o Lobisomem" (seção 12), que agora já existe; **decidir sobre ela até a Etapa 6**.
+2. **Item 4 (eventos raros)**: a Purificação em cadeia já está pronta (é a única que o corte manteria); a Elite Dourada e a Maldição da Cuca ficam para as etapas delas.
+3. **Itens 7 a 9** (evoluções de tribo, Dons Tribais, evoluções de arma): continuam os que mais economizam se a Etapa 8 ou 9 apertar.
 
 ## Próximos passos
 
-1. Diogo, pelo celular: atualizar o itch.io com o `folkhorde-web-etapa04.zip` e jogar algumas ondas (cartas, loja, formações).
-2. Diogo, num computador: criar a página `Folkhorde (debug)` com o zip de debug, rodar o **F9** e anotar o FPS médio.
-3. Diogo, no seu computador: checklist da Etapa 4 e os pendentes das Etapas 1 a 3, mais o `tools/benchmark.sh`.
-4. Com o FPS da Web: se der menos de 45, baixar os limites só da Web; se der 45 ou mais, manter.
-5. **Etapa 5 não começada**: o Diogo manda o prompt quando quiser.
+1. Diogo, no computador: checklist da Etapa 5 (com som e gravando a tela), `tools/benchmark.sh` e `tools/benchmark.sh --purify`.
+2. Diogo, pelo celular: atualizar o itch.io com o `folkhorde-web-etapa05.zip` e jogar até a onda 5.
+3. Diogo, num computador: o F9 com o `folkhorde-web-etapa05-debug.zip`.
+4. Coordenador: veredito do momento "uau" e da dificuldade do Lobisomem; decisão sobre a Jaci.
+5. **Etapa 6 não começada**: o Diogo manda o prompt quando quiser.
 
 ## Decisões e desvios do documento de design (com motivo)
 
@@ -380,9 +496,101 @@ Etapa 4:
 73. **Zip Web de debug** (`tools/package_web.sh debug`) para o benchmark F9 na Web; o zip release continua sem as teclas de debug.
 74. **Correção do coordenador (Etapa 4 na nuvem) aplicada**: Fúria com 15 aliados (já estava feita), orçamento medido e registrado (nada passou), vídeo do robô em `docs/videos/`, versão Web testada na nuvem, nenhuma tag, commit e push.
 
+Etapa 5:
+
+75. **Fusão só com a horda cheia: aprovada pelo coordenador** ("é melhor que o documento"). O documento fala em "fusão automática"; o jogo funde só quando a horda está cheia e um inimigo vai ser convertido (`fusion_mode = WHEN_FULL`). O modo `ALWAYS` continua pronto no `crowd_config.tres`, sem uso.
+76. **Separação revezada** (`separation_stride = 2`): metade das unidades calcula a separação em cada tick, com o empurrão dobrado (até 0,7). Visualmente igual nas capturas, e a multidão ficou 30% mais barata. Volta ao jeito antigo com `separation_stride = 1`.
+77. **Formações adiantam pela velocidade do Guardião** e a Investida não deixa aliado atrás dele (`min_ahead_distance = 0,5`). A cunha da Investida ficou maior: 8,5 m / 6 m / 3,5 m à frente, com caça até 7 m e coleira de 5 m (eram 4 m). Os números são meus; o documento só diz "cunha à frente".
+78. **Elite com 2× dano e 90% da velocidade**, além do 3× tamanho e 6× vida do documento: sem isso a elite parecia um saco de pancada. Tudo em `elite_config.tres`.
+79. **A elite convertida continua elite** (3× maior, 6× vida, agora dourada) e **não entra em fusão** (seria estranho fundir um gigante com dois comuns). Ela não conta para "3 iguais".
+80. **Escolta passiva**: enquanto a elite está viva, a escolta só a acompanha, sem lutar, e aliados e dardos que mirariam um Sapo da escolta miram a elite. Sem isso, a escolta lutava e morria antes da elite cair, e a purificação dava só +14 em vez de +25. Quando a elite cai, a escolta é convertida pela onda.
+81. **Escolta também nas ondas 7, 9, 12 e 14** (10, 12, 12 e 14 Sapos). O documento só fala da escolta na onda 3; nas outras ondas a elite chega com um grupo menor, para a purificação também acontecer lá. Elite da onda 3 aos 3 s; nas outras, aos 8–10 s, e a segunda elite 20–25 s depois.
+82. **XP da elite**: 10 pela elite (o documento) em vez de 1 + 10; o chefe dá 50.
+83. **Câmera lenta e efeitos contam o tempo dos quadros sem a câmera lenta** (e não o relógio do computador): assim os 0,4 s duram 0,4 s também no vídeo gravado e no robô. Só um nó escreve a velocidade do jogo (`TimeScaleController`), e ela sempre volta a 1,0.
+84. **Hit-stop de 0,05 s** no golpe forte (bote, salto, golpes na elite e no chefe), no máximo um a cada 0,35 s; o documento não dá números.
+85. **Números de dano só nos golpes do Guardião e do chefe** (não em cada golpe dos aliados), para não encher a tela, com 40 no máximo. O botão para desligar fica na Loja até o menu de opções da Etapa 10.
+86. **Sons gerados pelo projeto** (`tools/generate_sfx.py`, CC0) em vez de Kenney ou Freesound: a sessão na nuvem não acessa esses sites, e sons próprios não têm problema de licença. Trocar na Etapa 10.
+87. **Lobisomem, números meus** (o documento só dá os ataques):
+    - vida 3000, velocidade 3,2 m/s;
+    - garras: 6 de dano em até 2 aliados e 4 no Guardião, a cada 1 s;
+    - salto: 8 de dano em até 12 aliados (todos no círculo são empurrados) e 6 no Guardião, raio 4 m, marcado 1,1 s antes;
+    - um ataque a cada 6 s (o primeiro aos 3 s);
+    - Fúria abaixo de 30%: 45% mais rápido e ataques 45% mais seguidos;
+    - como aliado: 30 de dano a cada 0,9 s em 2,6 m.
+    - Comecei com garras de 10 em 3 aliados e salto de 10 em todos no círculo: no vídeo, ele derrubava uma horda de 113 até 0 em 20 s, porque o salto mira o Guardião e pega a horda inteira em volta dele. Com os números novos, o robô invencível termina a luta com cerca de 48 aliados em vez de 22.
+    - O dano no Guardião é separado do dano nos aliados porque, com o mesmo número, o Guardião morria em segundos.
+88. **Tempo limite do Lobisomem**: aos 90 s ele **foge** e não entra na horda (o prompt pede "documentar"; o documento não diz). A onda termina normalmente e a loja abre.
+89. **Nome em inglês "WEREWOLF"** e "THE WEREWOLF JOINS THE LEGION" (o documento não traduz). No jogo em português: "LOBISOMEM" e "O LOBISOMEM SE JUNTA À LEGIÃO".
+90. **Sinais novos no `EventBus`** (registrados no `CLAUDE.md`): `elite_defeated`, `strong_hit`, `luz_collected`, `boss_entered`, `boss_recruited`, `boss_fled`. Todos uma vez por evento (ou no máximo uma vez por tick), nunca por unidade por quadro.
+91. **Barra de vida da elite levantada na direção da câmera**: vista de cima, a barra ficava em cima do próprio cubo e quase não aparecia; agora fica acima da silhueta, maior (2,4 × 0,32 m).
+92. **Benchmark com purificação forçada**: o inimigo mais perto do Guardião vira elite e morre a cada 2 s, o mesmo caminho de uma elite de verdade. O benchmark normal também roda com todos os efeitos da Etapa 5 ligados.
+93. **Cartas e loja esperam o recrutamento**: os 50 de XP do chefe faziam a tela de cartas abrir por cima de "O LOBISOMEM SE JUNTA À LEGIÃO" (vi no vídeo). Agora a tela de cartas e a loja esperam o texto sumir (3,2 s) e abrem em seguida.
+94. **Correção do coordenador (Etapa 5 na nuvem) aplicada**: desempenho medido e otimizado (antes e depois acima), Investida em cunha conferida com capturas, fusão só com a horda cheia registrada, vídeos da onda 3 e do Lobisomem em `docs/videos/`, nenhuma tag, commit e push.
+
 ## Resumo para o coordenador (3 a 5 linhas, PT-BR: o que ficou pronto, benchmark, problemas, decisões pendentes)
 
-Etapa 4 feita na nuvem, sem tag: 15 ondas em `.tres` (5/10/15 como ondas normais de 40/40/60 s), fusão 3→1 até o nível 3 com a horda cheia (+5 de Luz se não der), Escudo/Investida/Caçada na onda 4, Onça e Saci, habilidades e tiro do Morcego por dados, XP 10+6(L−1), cartas com reroll e Pular, Zarabatana e Borduna, 4 Dons, Luz no chão com ímã, loja plugável com 4 relíquias; **116 testes**, `validate.sh` limpo, robô de teste jogou da onda 1 à 9 sem erro e o vídeo está em `docs/videos/etapa-04_robo.mp4`. **Orçamento (nuvem, 120 + 250): CPU 7,73 ms (≤ 8, perto do limite), 30 draw calls, 87 mil triângulos, multidão 4,24 ms: nada passou.** Web exportada e testada na nuvem (F9 roda; multidão em WASM 5,5 ms; FPS só no navegador de verdade). Decisões para o coordenador: fusão só com horda cheia (pronto para `ALWAYS`), números provisórios do tiro do Morcego, formações e preços; cortes: nenhum recomendado agora, Jaci a decidir até a Etapa 6.
+Etapa 5 feita na nuvem, sem tag. Pronto:
+- elites 3× / 6× com barra e escolta (onda 3 com 25 Sapos), Onda de Purificação (25 mais próximos a até 10 m, cadeia nas elites, limite da horda) com o efeito completo;
+- juice básico (trauma, hit-stop, partículas e números de dano em pool, contador pulando, squash), 11 sons provisórios em pool;
+- Lobisomem (90 s, uivo com 10 morcegos, salto marcado, Fúria, entrada de cinema, recrutamento reutilizável com uivo de +30%);
+- 136 testes; vídeos em `docs/videos/`.
+
+**Desempenho**: os "3,5 ms fora da multidão" eram o monitor pessimista da Godot (pior quadro de cada segundo), pois os outros sistemas somam menos de 0,3 ms. Depois de otimizar a separação da multidão, o custo real de um quadro caiu de 3,8–4,3 para 2,9–3,2 ms e o monitor de 7,7 para 6,7 ms (5,7 com purificação a cada 2 s). A multidão ficou em 2,9 ms (era 4,2), com 33–38 draw calls e 96 mil triângulos, e a purificação não derruba o FPS.
+
+Investida virou cunha à frente (capturas), e a fusão só com a horda cheia ficou registrada. Pendente: a onda 5 é dura para o robô sem invencibilidade (a horda vai no chefe e o Guardião fica exposto), a escolta anda em fila (dá para apertar com `escort_leash`) e falta decidir sobre a Jaci até a Etapa 6.
+
+## Anexo: o que foi feito na Etapa 4
+
+
+Trabalho feito numa sessão na nuvem (Linux, sem tela), com a mesma Godot **4.8.stable.official.6b1d9928d**. Números de jogo conferidos com `docs/Folkhorde_Design_v3.1.md`; o que o documento não dá, eu escolhi e deixei no `.tres` (lista em "Decisões e desvios").
+
+- **15 ondas de verdade** (`scripts/data/wave_data.gd` + `data/waves/wave_01.tres` … `wave_15.tres`, juntas em `data/waves/wave_set.tres`; quem roda é o `WaveManager`, que substituiu o `spawner_stub`):
+  - Duração: onda 1 = 20 s, +5 s por onda, no máximo 60 s. **As ondas 5 e 10 (chefes) rodam como ondas normais de 40 s e a 15 como onda normal de 60 s** (marcadas com `is_boss_wave` e `boss_id` nos dados; os chefes vêm nas próximas etapas).
+  - Inimigos vivos ao mesmo tempo: 20, 30, 45, 50, 40, 60, 75, 90, 100, 80, 120, 135, 150, 170, 170.
+  - Mistura: ondas 1–3 Sapo/Morcego (70/30); ondas 4–5 com Onça (50/25/25); da onda 6 em diante com Saci (40/20/20/20). **As ondas 8 e 9 usam só os 4 tipos.** A onda 3 abre com 25 Sapos de uma vez e a 13 tem "horda" (dobro de inimigos por 15 s).
+  - Elites (ondas 3, 7, 9, 12, 14) e a maldição da Cuca (12–14) já estão marcadas nos dados, mas só funcionam nas etapas delas.
+  - **F2 termina a onda atual** (abre a loja e depois começa a próxima).
+  - No fim de cada onda: os inimigos que sobraram vão embora, os projéteis somem, **toda a Luz do chão vem para o Guardião** e abre a **Loja**. Depois da onda 15 aparece a tela provisória de vitória ("Amanhecer!").
+- **Fusão** (`CrowdManager.fuse()`): **3 aliados do mesmo tipo e nível viram 1 veterano** do nível seguinte (máximo nível 3), no ponto médio dos três. O veterano tem **2,5× a vida e o dano** por nível, fica **25% maior** por nível e ganha **faixas claras no corpo** (shader: 1 faixa no nível 2, 2 no nível 3). Avisa `units_merged`.
+  - Quando a horda está cheia e um inimigo vai ser convertido, o jogo funde o tipo mais numeroso para abrir vaga. Se não der para fundir nada, ganha **+5 de Luz**.
+  - Na primeira fusão da partida aparece por 2 s o aviso **"3 iguais = 1 veterano!"**.
+- **Formações** (`scripts/data/formation_data.gd` + `data/formations/*.tres`): **Escudo** (anel apertado em volta, padrão), **Investida** (cunha à frente do Guardião, +20% de dano) e **Caçada** (espalhada, caça até 12 m).
+  - Destravam na **onda 4** com um aviso na tela. **Q / E** (LB / RB no controle; no celular, o botão "Formação") trocam. O HUD mostra a formação atual.
+  - As estatísticas guardam se a partida **usou o Escudo** (`used_escudo`) e o tempo em cada formação.
+- **Habilidades por dados** (`scripts/data/ability_data.gd` e família, instâncias em `data/abilities/`), sem `if tipo == "saci"` no código:
+  - **Sapo**: salto até um inimigo a até 4 m (`LeapAbility`).
+  - **Morcego**: aliado rouba 1 de vida por golpe (`LifestealOnHit`); inimigo **atira projéteis** no Guardião (`ProjectileAttackData`), e **aliados no caminho bloqueiam** o tiro.
+  - **Onça** (nova, `data/units/onca.tres`): HP 45, dano 10, rápida, **bote a cada 4 s com dano ×2** (`DashAbility`); aparece a partir da onda 4.
+  - **Saci** (novo, `data/units/saci.tres`): HP 30, dano 5, rápido, **redemoinho a cada 6 s que puxa inimigos a até 3 m por 1,5 s** (`VortexPullAbility`); aparece a partir da onda 6.
+  - Valem para aliado e para inimigo (o Saci aliado puxa inimigos; o inimigo puxa aliados).
+- **Projéteis** (`scripts/systems/projectile_system.gd`): reaproveitados de um conjunto fixo de 160, desenhados num `MultiMesh` só, sem nó por tiro.
+- **XP e nível** (`scripts/progression/level_up_system.gd`, `data/xp_config.tres`): inimigo comum dá 1, elite 10, chefe 50. O próximo nível pede **10 + 6 × (nível − 1)**. A **barra de XP** fica embaixo da Força da Legião, com o nível.
+- **Subir de nível**: o jogo **pausa** e mostra **3 cartas** (1 / 2 / 3, mouse ou controle). Sempre **pelo menos 1 Arma e pelo menos 1 Dom** quando houver. **1 troca grátis** por nível e **"Pular" dá +10 de Luz**. Espaços: **4 armas + 4 Dons**, níveis 1 a 5. Avisa `level_up`.
+- **Armas** (`scripts/weapons/`, dados em `data/weapons/`):
+  - **Zarabatana** (inicial): 8 de dano, 1,5 por segundo, alcance 8 m. Níveis: +1 dardo, +dano, +velocidade.
+  - **Borduna**: golpe giratório de 12 de dano em raio de 2,5 m a cada 2 s, com um anel visível. Níveis: +raio, +dano, e **empurra os inimigos** nos níveis altos.
+- **Dons** (`data/boons/`): **Aura Ampla** (+0,5 m de aura), **Fileiras Maiores** (+8 no limite da horda), **Sangue Valente** (+8% de dano dos aliados), **Couro Grosso** (+10% de vida dos aliados), por nível.
+- **Modificadores de atributo** (`scripts/systems/stat_modifiers.gd`, em `GameState.stats`): Dons e relíquias são só dados (`StatModifierData`) que somam num lugar só; as próximas armas, totens e evoluções usam o mesmo caminho.
+- **Luz no chão** (`scripts/systems/luz_pickups.gd`): inimigo morto **fora da aura** deixa Luz no chão; ela **vem até o Guardião a 2 m** (ímã) e é recolhida sozinha no fim da onda. Também num `MultiMesh` só, com conjunto fixo.
+- **Loja** (`scripts/shop/`, `data/shop_config.tres`): **4 ofertas**, **trocar ofertas** custa 3 de Luz (+2 a cada troca na mesma loja), **travar** uma oferta (ela continua na próxima loja), **preços +6% por onda** e **cor por raridade**. A oferta é "plugável" (`ShopOffer`): Totens e Treinar entram depois sem mexer na loja.
+  - **4 relíquias** (`data/relics/`): **Dente do Lobisomem** (aliados atacam 10% mais rápido), **Escama da Iara** (aura +1 m), **Casco do Jabuti** (Guardião recebe −20% de dano e +10 de vida), **Olho da Coruja** (ímã de Luz +60%). Cada uma só pode ser comprada uma vez.
+- **HUD**: tempo restante da onda, nível e barra de XP, formação atual, e um aviso curto no meio da tela (`scripts/ui/toast.gd`). Telas novas: cartas (`level_up_screen.gd`) e loja (`shop_screen.gd`), com foco para o controle.
+- **Controles de toque**: botão novo **"Formação"** (troca para a próxima), acima do botão de habilidade.
+- **Robô de teste** (`scripts/debug/autoplay_bot.gd`, só em build de debug, com `-- --autoplay`): anda em círculos, escolhe cartas (às vezes troca), compra e troca ofertas na loja, trava uma oferta, muda de formação a cada 9 s e escreve relatórios `[bot]` na Saída. Comandos no `README.md`.
+- **Benchmark com os monitores da Godot**: além do tempo da multidão, agora grava **CPU por quadro (processo + física), draw calls e triângulos** no `benchmark/history.csv`, e o `tools/benchmark.sh` avisa se algum passar do orçamento do coordenador. O benchmark agora tem a Zarabatana atirando e os projéteis do Morcego.
+- **Vídeo** do robô jogando: `docs/videos/etapa-04_robo.mp4` 37 s, 1280×720, 2,7 MB: onda 4 com as formações destravadas, o robô trocando entre Investida, Caçada e Escudo, a Borduna girando, a Luz no chão vindo até o Guardião, uma tela de cartas e a loja no fim da onda. Gravado com o Movie Maker da Godot numa janela virtual da nuvem e convertido para MP4. **O FPS que aparece no vídeo (13–14) não vale**: é a renderização por software da nuvem; o vídeo em si roda liso a 30 quadros por segundo.
+- **Capturas** em `docs/screenshots/` `etapa-04_cartas.png` (tela de subir de nível), `etapa-04_loja.png` (loja; foi depois desta captura que escondi os botões do espaço vazio), `etapa-04_formacoes.png` (4 quadros: onda 2, Investida, Caçada com a Borduna girando, Escudo), `etapa-04_veteranos.png` (os 4 tipos nos níveis 1, 2 e 3: o veterano é maior e tem 1 ou 2 faixas brancas; Força da Legião 52 = 4 × (1 + 3 + 9)) `etapa-04_web_benchmark_nuvem.png` (o benchmark F9 na versão Web, no Chromium da nuvem) e `etapa-04_web_celular_cartas.png` (a versão release num celular simulado, com a tela de cartas e o botão "Formação").
+- **Testes novos** (`tests/test_progression.gd` e `tests/test_crowd_etapa4.gd`, mais um no `test_touch_controls.gd` e um no `test_main_scene.gd`): fusão (3 → 1 no centro, nível máximo, vida e tamanho do veterano, horda cheia funde o mais numeroso, +5 de Luz quando não dá), curva de XP, regras do sorteio de cartas (1 arma + 1 Dom, espaços cheios, níveis máximos, mesma semente = mesmas cartas), troca grátis e "Pular", preço da loja (+6% por onda) e custo da troca (3, 5, 7…), travar oferta, relíquia única, duração das ondas lida dos dados, soma dos modificadores de atributo, formações (anel, cunha à frente, destravar na onda 4, `used_escudo`), salto do Sapo, bote da Onça, redemoinho do Saci, roubo de vida, projétil bloqueado por aliado, Borduna empurrando, Luz no chão e ímã, e partida da cena principal passando pelas cartas e pela loja.
+
+### Resultado das validações da Etapa 4 na nuvem
+
+- `tools/validate.sh`: **OK, zero erros e zero avisos** (137 arquivos carregados, cena principal rodada por 300 frames).
+- `tools/test.sh`: **OK, 116 de 116 testes passaram.**
+- **Robô de teste jogando a partida de verdade** (sem tela, `--fixed-fps 60`, da onda 1 até a 9):
+  - Semente 123, andando em círculos, **sem invencibilidade**: **jogou da onda 1 até a 9 sem nenhum erro** e chegou vivo ao fim da onda 9 com 80 aliados (horda cheia), 22 fusões, nível 20, 19/40 de vida e 484 de Luz.
+  - Semente 123 invencível: ondas 1 a 9 sem erro.
+  - Semente 7: morreu na onda 5 (121 s, força máxima 27). Robô parado no meio: morreu na onda 3 (60 s, força máxima 38).
+  - Nenhuma linha de erro ou aviso em nenhuma das execuções. O robô é burro (não foge, não mira): serve para achar erro, não para medir dificuldade.
 
 ## Anexo: o que foi feito na Etapa 3
 

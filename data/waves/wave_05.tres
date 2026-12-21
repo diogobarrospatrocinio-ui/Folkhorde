@@ -1,15 +1,16 @@
-[gd_resource type="Resource" script_class="WaveData" load_steps=6 format=3]
+[gd_resource type="Resource" script_class="WaveData" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="1_wave_data"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="2_unit_data"]
 [ext_resource type="Resource" path="res://data/units/sapo.tres" id="3_sapo"]
 [ext_resource type="Resource" path="res://data/units/morcego.tres" id="4_morcego"]
 [ext_resource type="Resource" path="res://data/units/onca.tres" id="5_onca"]
+[ext_resource type="Resource" path="res://data/bosses/lobisomem.tres" id="6_lobisomem"]
 
 [resource]
 script = ExtResource("1_wave_data")
 wave_number = 5
-duration_seconds = 40.0
+duration_seconds = 90.0
 max_alive = 40
 units = Array[ExtResource("2_unit_data")]([ExtResource("3_sapo"), ExtResource("4_morcego"), ExtResource("5_onca")])
 weights = PackedFloat32Array(0.5, 0.25, 0.25)
@@ -20,4 +21,5 @@ burst_count = 0
 elite_count = 0
 is_boss_wave = true
 boss_id = &"lobisomem"
+boss = ExtResource("6_lobisomem")
 cuca_curse_eligible = false

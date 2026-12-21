@@ -26,19 +26,31 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 		_found.resize(crowd.unit_capacity())
 	var shot_range: float = WeaponData.at_level(_dart.shot_range, level)
 	var count: int = crowd.get_units_in_radius(from, shot_range, CrowdManager.TEAM_ENEMY, _found)
-	if count == 0:
+	var boss: Boss = weapons.boss_in_reach(from, shot_range)
+	if count == 0 and boss == null:
 		return
 	cooldown = WeaponData.at_level(_dart.interval, level)
 	var darts: int = maxi(roundi(WeaponData.at_level(_dart.darts, level)), 1)
-	_pick_nearest(crowd, from, count, darts)
 	var damage: float = WeaponData.at_level(_dart.damage, level) * weapons.damage_multiplier()
+	if boss != null:
+		# The first dart always goes to the boss.
+		darts -= 1
+		weapons.hit_boss(boss, damage)
+		weapons.show_tracer(from + Vector3(0.0, SHOT_HEIGHT, 0.0), boss.global_position + Vector3(0.0, SHOT_HEIGHT, 0.0))
+	if count == 0 or darts <= 0:
+		return
+	_pick_nearest(crowd, from, count, darts)
 	var targets: int = mini(darts, count)
 	for d: int in darts:
 		var target: int = _best[d % targets]
+		# A dart aimed at an escort goes to its elite (the swarm shields it).
+		var leader: int = crowd.get_leader(target)
+		if leader >= 0 and crowd.is_elite(leader) and crowd.get_team(leader) == CrowdManager.TEAM_ENEMY:
+			target = leader
 		if not crowd.is_alive(target):
 			continue
 		var hit_at: Vector3 = crowd.get_unit_position(target)
-		crowd.damage_unit(target, damage, CrowdManager.TEAM_ALLY)
+		weapons.hit_enemy(target, damage)
 		weapons.show_tracer(from + Vector3(0.0, SHOT_HEIGHT, 0.0), hit_at)
 
 

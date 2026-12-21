@@ -33,6 +33,11 @@ extends Resource
 ## At most this many nearby units are looked at for separation, overlapping or not
 ## (cost cap when a crowd is packed in a few cells).
 @export_range(4, 256, 1) var max_separation_scan: int = 32
+## Separation is computed for 1 of every N units per tick, in turns (cost cap: it is the
+## most expensive part of the simulation). Each unit's push is scaled by N (up to
+## max_separation_strength), so the crowd spreads at about the same speed.
+@export_range(1, 4, 1) var separation_stride: int = 2
+@export_range(0.0, 1.0, 0.01) var max_separation_strength: float = 0.7
 ## Fraction of the overlap with a rock or log resolved per tick (1 = never inside).
 @export_range(0.0, 1.0, 0.01) var obstacle_push_strength: float = 1.0
 

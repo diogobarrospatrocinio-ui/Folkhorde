@@ -71,3 +71,9 @@ SHOP_NEXT_WAVE,Próxima onda,Next wave
 VICTORY_TITLE,Amanhecer!,Dawn!
 VICTORY_SUBTITLE,A noite acabou. A Legião sobreviveu às 15 ondas.,The night is over. The Legion survived all 15 waves.
 TOUCH_FORMATION,Formação,Formation
+PURIFICATION_COUNT,+%d!,+%d!
+BOSS_LOBISOMEM,LOBISOMEM,WEREWOLF
+BOSS_LOBISOMEM_WITH_ARTICLE,O LOBISOMEM,THE WEREWOLF
+BOSS_JOINS,%s SE JUNTA À LEGIÃO,%s JOINS THE LEGION
+OPTION_DAMAGE_NUMBERS_ON,Números de dano: ligados,Damage numbers: on
+OPTION_DAMAGE_NUMBERS_OFF,Números de dano: desligados,Damage numbers: off

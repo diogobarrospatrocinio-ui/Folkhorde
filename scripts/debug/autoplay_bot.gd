@@ -5,7 +5,10 @@ extends Node
 ## --autoplay (after "--"). Options: --autoplay-invincible, --autoplay-still (does not
 ## walk), --autoplay-menu-delay=S (waits S seconds on each level-up and shop screen, for
 ## videos), --autoplay-waves=N (quit after
-## wave N ends), --autoplay-seconds=S (quit after S seconds of play), --seed=N.
+## wave N ends), --autoplay-seconds=S (quit after S seconds of play), --seed=N,
+## --autoplay-perf (time every system with PerfProbe and print the breakdown at the end),
+## --autoplay-report=S (status line every S seconds, default 10), --autoplay-skip-to=N
+## (skips waves with F2 until wave N, to reach a boss quickly; the horde stays small).
 ##
 ## It walks slow circles around the centre, picks level-up cards (a new weapon first, then
 ## the first card; one reroll every third level-up; "Pular" when there is nothing to take),
@@ -24,6 +27,8 @@ var quit_after_wave: int = 0
 var quit_after_seconds: float = 0.0
 var stand_still: bool = false
 var menu_delay: float = 0.0
+var report_seconds: float = REPORT_SECONDS
+var skip_to_wave: int = 0
 
 var _menu_wait: float = 0.0
 
@@ -32,6 +37,10 @@ var _formation_timer: float = 0.0
 var _report_timer: float = 0.0
 var _choices: int = 0
 var _shops: int = 0
+var _perf: bool = false
+var _elites: PackedInt32Array = PackedInt32Array()
+var _perf_frames_start: int = 0
+var _perf_ticks_start: int = 0
 
 
 func _ready() -> void:
@@ -47,6 +56,19 @@ func _ready() -> void:
 			quit_after_wave = arg.trim_prefix("--autoplay-waves=").to_int()
 		elif arg.begins_with("--autoplay-seconds="):
 			quit_after_seconds = arg.trim_prefix("--autoplay-seconds=").to_float()
+		elif arg == "--autoplay-perf":
+			_perf = true
+		elif arg.begins_with("--autoplay-report="):
+			report_seconds = maxf(arg.trim_prefix("--autoplay-report=").to_float(), 0.5)
+		elif arg.begins_with("--autoplay-skip-to="):
+			skip_to_wave = arg.trim_prefix("--autoplay-skip-to=").to_int()
+	if _perf:
+		PerfProbe.enabled = true
+		PerfProbe.reset()
+		_perf_frames_start = Engine.get_process_frames()
+		_perf_ticks_start = Engine.get_physics_frames()
+		add_child(FrameProbe.new(FrameProbe.Role.START))
+		add_child(FrameProbe.new(FrameProbe.Role.END))
 	EventBus.wave_ended.connect(_on_wave_ended)
 	EventBus.run_ended.connect(_on_run_ended)
 	print("[bot] autoplay on (quit after wave %d, %.0f s; invincible %s)" % [quit_after_wave, quit_after_seconds, GameState.guardian_invincible])
@@ -77,6 +99,11 @@ func _physics_process(delta: float) -> void:
 		else:
 			_use_shop()
 		return
+	if main.is_cinematic():
+		return
+	if skip_to_wave > 0 and main.waves.running and GameState.wave < skip_to_wave:
+		EventBus.debug_skip_wave_requested.emit()
+		return
 	_time += delta
 	_move()
 	if main.formations_unlocked:
@@ -85,13 +112,15 @@ func _physics_process(delta: float) -> void:
 			_formation_timer = 0.0
 			_tap(&"formation_next")
 	_report_timer += delta
-	if _report_timer >= REPORT_SECONDS:
+	if _report_timer >= report_seconds:
 		_report_timer = 0.0
 		_report()
 	if quit_after_seconds > 0.0 and _time >= quit_after_seconds:
 		_report()
 		print("[bot] time limit reached")
-		get_tree().quit(0)
+		_print_perf()
+		quit_after_seconds = 0.0
+		AudioManager.quit_after_silence(0)
 
 
 func _move() -> void:
@@ -102,6 +131,14 @@ func _move() -> void:
 	var goal: Vector3 = Vector3(cos(angle), 0.0, sin(angle)) * ORBIT_RADIUS
 	var to_goal: Vector2 = Vector2(goal.x - g.x, goal.z - g.z)
 	var dir: Vector2 = to_goal.normalized() * MOVE_STRENGTH if to_goal.length() > 0.5 else Vector2.ZERO
+	# Like a player: step out of a telegraphed boss leap and keep some distance from a boss.
+	var boss: Boss = main.boss
+	if boss != null and is_instance_valid(boss):
+		var danger: Vector3 = boss.attack_point if boss.is_telegraph_visible() else boss.global_position
+		var keep: float = 6.5 if boss.is_telegraph_visible() else 5.0
+		var away: Vector2 = Vector2(g.x - danger.x, g.z - danger.z)
+		if (boss.is_hostile() or boss.is_telegraph_visible()) and away.length() < keep:
+			dir = (away.normalized() if away.length() > 0.01 else Vector2.RIGHT) * MOVE_STRENGTH
 	_set_axis(&"move_left", &"move_right", dir.x)
 	_set_axis(&"move_up", &"move_down", dir.y)
 
@@ -176,6 +213,20 @@ func _report() -> void:
 		GameState.run_time, GameState.wave, main.waves.time_left_in_wave(), crowd.ally_count, crowd.enemy_count,
 		crowd.legion_force, crowd.fusions_total, main.guardian.hp, main.guardian.max_hp(), main.level_up.level,
 		GameState.luz, main.luz_pickups.active_count(), main.projectiles.active_count(), main.current_formation().id])
+	var boss: Boss = main.boss
+	if boss != null and is_instance_valid(boss):
+		var b: Vector3 = boss.global_position
+		var g: Vector3 = main.guardian.global_position
+		print("[bot] boss %s state=%s hp=%.0f/%.0f fury=%s distance=%.1f attacks=%d summoned=%d" % [
+			boss.data.id, Boss.State.keys()[boss.state], boss.hp, boss.max_hp, str(boss.fury),
+			Vector2(b.x - g.x, b.z - g.z).length(), boss.attacks_done, boss.summoned_total])
+	if crowd.enemy_elite_count > 0:
+		_elites.resize(8)
+		var count: int = crowd.list_enemy_elites(_elites)
+		for k: int in count:
+			var e: int = _elites[k]
+			var p: Vector3 = crowd.get_unit_position(e)
+			print("[bot] elite #%d at (%.1f, %.1f) hp=%.0f/%.0f target=%d" % [e, p.x, p.z, crowd.get_hp(e), crowd.get_max_hp(e), crowd.get_target(e)])
 
 
 func _on_wave_ended(wave_number: int) -> void:
@@ -183,9 +234,17 @@ func _on_wave_ended(wave_number: int) -> void:
 	print("[bot] wave %d ended" % wave_number)
 	if quit_after_wave > 0 and wave_number >= quit_after_wave:
 		print("[bot] wave limit reached")
-		get_tree().quit.call_deferred(0)
+		_print_perf()
+		AudioManager.quit_after_silence(0)
 
 
 func _on_run_ended(victory: bool, _stats: Dictionary) -> void:
 	print("[bot] run ended, victory=%s" % victory)
-	get_tree().quit.call_deferred(0)
+	_print_perf()
+	AudioManager.quit_after_silence(0)
+
+
+func _print_perf() -> void:
+	if not _perf:
+		return
+	print(PerfProbe.report(Engine.get_process_frames() - _perf_frames_start, Engine.get_physics_frames() - _perf_ticks_start))

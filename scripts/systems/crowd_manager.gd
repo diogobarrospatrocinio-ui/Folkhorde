@@ -23,6 +23,11 @@ extends Node3D
 ## that fire pooled projectiles (ProjectileSystem), and ally stat multipliers from boons and
 ## relics (StatModifiers, applied by Main).
 ##
+## Etapa 5: elites (FLAG_ELITE: bigger, tougher, purple aura; they always convert and set off
+## the Onda de Purificação, see ConversionSystem), the conversion "drain" timer the unit
+## shader reads (purple drains out, then a squash pop), the boss as a target for allies,
+## and strong-hit events for the hit-stop.
+##
 ## Gameplay systems use the public methods only; the arrays are private.
 
 const TEAM_ALLY: int = 0
@@ -30,6 +35,8 @@ const TEAM_ENEMY: int = 1
 const TEAM_COUNT: int = 2
 const NO_TARGET: int = -1
 const TARGET_GUARDIAN: int = -2
+## Allies hitting the boss of the wave (CrowdManager.boss).
+const TARGET_BOSS: int = -3
 
 const FLAG_ELITE: int = 1
 const FLAG_GOLDEN: int = 2
@@ -57,12 +64,20 @@ const MIN_FORWARD_SPEED_SQ: float = 0.25
 const PARAM_GUARDIAN_POSITION: StringName = &"guardian_position"
 const PARAM_AURA_RADIUS: StringName = &"aura_radius"
 const PARAM_BODY_HALF_HEIGHT: StringName = &"body_half_height"
+const PARAM_ENEMY_COLOR: StringName = &"enemy_color"
+const PARAM_ELITE_COLOR: StringName = &"elite_color"
+## Lunges whose next hit is at least this strong count as strong hits (Onça dash: x2).
+const STRONG_HIT_MULTIPLIER: float = 1.95
 
 @export var config: CrowdConfig
 @export var arena_data: ArenaData
 @export var unit_types: Array[UnitData] = []
 ## Enemy hp and damage growth per wave. Without it enemies keep their base stats.
 @export var difficulty: DifficultyConfig
+## Elite multipliers. Without it spawn_elite behaves like spawn_unit (tests).
+@export var elite_config: EliteConfig
+## Conversion drain durations (unit shader). Without it conversions do not animate.
+@export var juice_config: JuiceConfig
 
 ## Set by the scene that owns the Guardian (Main, Benchmark). When null, the
 ## guardian_* and aura_* fields below are used as they are (tests set them by hand).
@@ -74,6 +89,9 @@ var aura_center: Vector3 = Vector3.ZERO
 var aura_radius: float = 0.0
 ## Direction the Guardian is moving in (ground plane, normalised); formations face it.
 var guardian_forward: Vector2 = Vector2(0.0, -1.0)
+## Guardian ground velocity (x, z): idle allies add it to their slot steering, so the
+## formation travels with the Guardian instead of trailing behind it.
+var guardian_velocity: Vector2 = Vector2.ZERO
 ## Active formation (Main sets it). Null = the CrowdConfig fallback ring.
 var formation: FormationData
 ## Ranged enemies fire into it. Null = they hover but do not shoot (tests).
@@ -85,6 +103,12 @@ var ally_attack_speed_multiplier: float = 1.0
 var ally_speed_multiplier: float = 1.0
 ## Fusions since setup() (run stats, tests).
 var fusions_total: int = 0
+## Melee hits landed by any unit (JuiceSystem plays a rate-limited hit sound when it grows).
+var melee_hits_total: int = 0
+## The boss of the current wave (a normal node, see Boss): allies can target it. Null = none.
+var boss: Boss
+## Living enemy elites (EliteBars, tests).
+var enemy_elite_count: int = 0
 
 var ally_count: int = 0
 var enemy_count: int = 0
@@ -150,6 +174,13 @@ var _lunge_arc: PackedFloat32Array
 var _lunge_vel: PackedVector3Array
 ## Multiplier of the unit's next melee hit (lunges set it, the hit resets it to 1).
 var _hit_mult: PackedFloat32Array
+## Body size multiplier (1, or EliteConfig.size_multiplier for elites).
+var _size_mult: PackedFloat32Array
+## Conversion drain: seconds left and total (0 = none). The shader reads time / total.
+var _drain_time: PackedFloat32Array
+var _drain_total: PackedFloat32Array
+## Escort: index of the enemy elite this unit sticks to, or -1.
+var _leader: PackedInt32Array
 # Vortex pull: seconds left, centre and speed.
 var _pull_time: PackedFloat32Array
 var _pull_speed: PackedFloat32Array
@@ -161,6 +192,10 @@ var _level_slots: int = 4
 var _enemy_hp_mult: float = 1.0
 var _enemy_damage_mult: float = 1.0
 var _guardian_pending_damage: float = 0.0
+var _boss_pending_damage: float = 0.0
+## Strongest hit of the tick (EventBus.strong_hit, emitted once after the loop).
+var _strong_hit_strength: float = 0.0
+var _strong_hit_position: Vector3 = Vector3.ZERO
 var _absorb_buffer: PackedInt32Array
 var _pull_buffer: PackedInt32Array
 var _fusion_buffer: PackedInt32Array
@@ -186,6 +221,13 @@ var _inv_cell: float = 0.4
 var _cell_count: PackedInt32Array
 var _cell_start: PackedInt32Array
 var _cell_items: PackedInt32Array
+## Per grid slot (same order as _cell_items), written by rebuild_grid: snapshot of the unit's
+## x / z, separation radius and flying flag, so the separation scan reads contiguous data
+## instead of following index -> type -> type table for every neighbour.
+var _slot_x: PackedFloat32Array
+var _slot_z: PackedFloat32Array
+var _slot_sep: PackedFloat32Array
+var _slot_flies: PackedByteArray
 
 # --- Static obstacle circles, bucketed per grid cell ---
 var _obstacle_center: PackedVector2Array
@@ -272,6 +314,7 @@ func _physics_process(delta: float) -> void:
 func _process(_delta: float) -> void:
 	if not _is_setup:
 		return
+	var tp: int = PerfProbe.begin()
 	var center: Vector3 = aura_center
 	if guardian != null:
 		center = guardian.get_global_transform_interpolated().origin
@@ -282,6 +325,7 @@ func _process(_delta: float) -> void:
 		if outline != null:
 			outline.set_shader_parameter(PARAM_GUARDIAN_POSITION, center)
 			outline.set_shader_parameter(PARAM_AURA_RADIUS, aura_radius)
+	PerfProbe.finish(PerfProbe.Slot.CROWD_SHADER_PARAMS, tp)
 
 
 ## One fixed simulation tick plus the render buffer write. Public so tests can drive it.
@@ -290,14 +334,25 @@ func step(delta: float) -> void:
 	_read_guardian()
 	_stepping = true
 	rebuild_grid()
+	var tg: int = Time.get_ticks_usec()
 	_retarget(delta)
+	var tt: int = Time.get_ticks_usec()
 	_simulate(delta)
 	_stepping = false
+	var te: int = Time.get_ticks_usec()
 	_flush_kills()
 	_flush_guardian_damage()
+	_flush_boss_damage()
+	_flush_strong_hit()
 	var t1: int = Time.get_ticks_usec()
+	PerfProbe.add(PerfProbe.Slot.CROWD_SIM, te - t0)
+	PerfProbe.add(PerfProbe.Slot.CROWD_GRID, tg - t0)
+	PerfProbe.add(PerfProbe.Slot.CROWD_RETARGET, tt - tg)
+	PerfProbe.add(PerfProbe.Slot.CROWD_MOVE_FIGHT, te - tt)
+	PerfProbe.add(PerfProbe.Slot.CROWD_EVENTS, t1 - te)
 	_write_render_buffers()
 	var t2: int = Time.get_ticks_usec()
+	PerfProbe.add(PerfProbe.Slot.CROWD_RENDER, t2 - t1)
 	last_sim_usec = t1 - t0
 	last_render_usec = t2 - t1
 	total_sim_usec += last_sim_usec
@@ -339,6 +394,10 @@ func spawn_unit(type_index: int, team: int, at: Vector3, level: int = 1) -> int:
 		_damage[i] = _type_damage[type_index] * level_damage
 	_hp[i] = _max_hp[i]
 	_flash[i] = 0.0
+	_size_mult[i] = 1.0
+	_drain_time[i] = 0.0
+	_drain_total[i] = 0.0
+	_leader[i] = -1
 	_clear_motion(i)
 	_target[i] = NO_TARGET
 	_attack_cd[i] = 0.0
@@ -362,6 +421,162 @@ func spawn_unit(type_index: int, team: int, at: Vector3, level: int = 1) -> int:
 	else:
 		enemy_count += 1
 	return i
+
+
+## Creates an enemy elite (design section 8): EliteConfig size, hp and damage. Returns its
+## index or -1. An elite always converts when it falls (source &"elite") and emits
+## EventBus.elite_defeated, which sets off the Onda de Purificação (ConversionSystem).
+func spawn_elite(type_index: int, at: Vector3) -> int:
+	var i: int = spawn_unit(type_index, TEAM_ENEMY, at)
+	if i < 0:
+		return -1
+	_flags[i] = _flags[i] | FLAG_ELITE
+	enemy_elite_count += 1
+	if elite_config != null:
+		_size_mult[i] = elite_config.size_multiplier
+		_max_hp[i] *= elite_config.hp_multiplier
+		_hp[i] = _max_hp[i]
+		_damage[i] *= elite_config.damage_multiplier
+	var p: Vector3 = _clamp_to_arena(_position[i], _type_body[type_index] * _size_mult[i])
+	p.y = _unit_height(i)
+	_position[i] = p
+	_render_dirty[i] = 1
+	return i
+
+
+## Spawns an enemy of [param type_index] that escorts the elite [param leader]: it keeps
+## close to it (EliteConfig.escort_leash) and never outruns it while the elite lives.
+func spawn_escort(type_index: int, leader: int, at: Vector3) -> int:
+	var i: int = spawn_unit(type_index, TEAM_ENEMY, at)
+	if i >= 0 and is_elite(leader):
+		_leader[i] = leader
+	return i
+
+
+func get_leader(index: int) -> int:
+	return _leader[index]
+
+
+## Body radius of a unit (elite size included).
+func get_body_radius(index: int) -> float:
+	return _type_body[_type[index]] * _size_mult[index]
+
+
+## Writes the indices of the living enemy elites into [param out] (up to its size).
+func list_enemy_elites(out: PackedInt32Array) -> int:
+	var found: int = 0
+	if enemy_elite_count <= 0:
+		return 0
+	for k: int in _alive_count:
+		var i: int = _alive_list[k]
+		if _team[i] == TEAM_ENEMY and (_flags[i] & FLAG_ELITE) != 0:
+			out[found] = i
+			found += 1
+			if found >= out.size():
+				break
+	return found
+
+
+## Height of the top of a unit's body (world y), for bars and numbers above it.
+func get_unit_top(index: int) -> float:
+	var ty: int = _type[index]
+	return _position[index].y + _type_half_height[ty] * _level_scale(index)
+
+
+func is_elite(index: int) -> bool:
+	return is_alive(index) and (_flags[index] & FLAG_ELITE) != 0
+
+
+## Onda de Purificação targets around [param center]: the [param max_common] nearest common
+## enemies within [param radius] (nearest first), followed by every enemy elite in it.
+## Writes indices into [param out] and returns how many. [param scratch] must be at least as
+## long as [param out]. No allocation.
+func purification_targets(center: Vector3, radius: float, max_common: int, out: PackedInt32Array, scratch: PackedInt32Array) -> int:
+	var found: int = get_units_in_radius(center, radius, TEAM_ENEMY, scratch)
+	var commons: int = 0
+	# Keep living, non-dying enemies only (the grid is a snapshot from the last tick).
+	var kept: int = 0
+	for k: int in found:
+		var j: int = scratch[k]
+		if _alive[j] != 0 and _dying[j] == 0 and _team[j] == TEAM_ENEMY:
+			scratch[kept] = j
+			kept += 1
+	# Partial selection sort of the commons by distance (n is small, at most a few hundred).
+	var limit: int = mini(max_common, out.size())
+	for k: int in kept:
+		var j: int = scratch[k]
+		if (_flags[j] & FLAG_ELITE) != 0:
+			continue
+		var d2: float = _ground_d2(j, center)
+		if commons < limit:
+			out[commons] = j
+			commons += 1
+		else:
+			var worst: int = 0
+			var worst_d2: float = -1.0
+			for w: int in commons:
+				var wd2: float = _ground_d2(out[w], center)
+				if wd2 > worst_d2:
+					worst_d2 = wd2
+					worst = w
+			if d2 < worst_d2:
+				out[worst] = j
+	# Order the kept commons nearest first (insertion sort, at most max_common items).
+	for a: int in range(1, commons):
+		var item: int = out[a]
+		var item_d2: float = _ground_d2(item, center)
+		var b: int = a - 1
+		while b >= 0 and _ground_d2(out[b], center) > item_d2:
+			out[b + 1] = out[b]
+			b -= 1
+		out[b + 1] = item
+	var total: int = commons
+	for k: int in kept:
+		var j: int = scratch[k]
+		if (_flags[j] & FLAG_ELITE) != 0 and total < out.size():
+			out[total] = j
+			total += 1
+	return total
+
+
+## Onda de Purificação on one enemy: a common enemy converts (source &"purification"; with
+## the horde full, a fusion makes room or it becomes Luz); an elite falls (and converts with
+## its own wave). Returns true if the unit became an ally. Not during the simulation loop.
+func purify_unit(index: int) -> bool:
+	if not is_alive(index) or _team[index] != TEAM_ENEMY or _stepping:
+		return false
+	if (_flags[index] & FLAG_ELITE) != 0:
+		_resolve_death(index)
+		return is_alive(index) and _team[index] == TEAM_ALLY
+	if _convert_with_room(index, &"purification"):
+		return true
+	GameState.add_luz(config.ally_cap_full_luz)
+	_free_unit(index)
+	return false
+
+
+## Makes every living ally flash (the Lobisomem's howl "lights the whole army").
+func flash_allies(seconds: float) -> void:
+	for k: int in _alive_count:
+		var i: int = _alive_list[k]
+		if _team[i] == TEAM_ALLY:
+			_flash[i] = maxf(_flash[i], seconds)
+			_render_dirty[i] = 1
+
+
+func get_drain(index: int) -> float:
+	return _drain_time[index] / _drain_total[index] if _drain_total[index] > 0.0 else 0.0
+
+
+func get_size_multiplier(index: int) -> float:
+	return _size_mult[index]
+
+
+func _ground_d2(i: int, center: Vector3) -> float:
+	var q: Vector3 = _position[i]
+	var dx: float = q.x - center.x
+	var dz: float = q.z - center.z
+	return dx * dx + dz * dz
 
 
 ## Kills a unit. Enemies that die inside the Aura de Luz become allies (if the ally cap
@@ -410,9 +625,20 @@ func convert_unit(index: int, source: StringName = &"aura") -> bool:
 	_dying[index] = 0
 	_level[index] = 1
 	_max_hp[index] = _type_hp[type_index] * ally_hp_multiplier
-	_hp[index] = _max_hp[index]
 	_damage[index] = _type_damage[type_index]
+	if (_flags[index] & FLAG_ELITE) != 0:
+		# A converted elite stays big and tough on our side (no wave bonus).
+		enemy_elite_count -= 1
+		if elite_config != null:
+			_max_hp[index] *= elite_config.hp_multiplier
+			_damage[index] *= elite_config.damage_multiplier
+	_hp[index] = _max_hp[index]
+	if juice_config != null:
+		var mass: bool = source == &"purification" or source == &"elite"
+		_drain_total[index] = juice_config.purification_drain_seconds if mass else juice_config.conversion_drain_seconds
+		_drain_time[index] = _drain_total[index]
 	_clear_motion(index)
+	_leader[index] = -1
 	_flags[index] = _flags[index] & ~FLAG_CONVERTIBLE
 	_target[index] = NO_TARGET
 	_attack_cd[index] = 0.0
@@ -445,7 +671,7 @@ func fuse(type_index: int, level: int) -> int:
 	var centroid: Vector3 = Vector3.ZERO
 	for k: int in _alive_count:
 		var i: int = _alive_list[k]
-		if _team[i] == TEAM_ALLY and _type[i] == type_index and _level[i] == level and _dying[i] == 0:
+		if _team[i] == TEAM_ALLY and _type[i] == type_index and _level[i] == level and _dying[i] == 0 and (_flags[i] & FLAG_ELITE) == 0:
 			_fusion_buffer[picked] = i
 			centroid += _position[i]
 			picked += 1
@@ -842,6 +1068,12 @@ func rebuild_grid() -> void:
 		var key: int = _team[i] * cells + _unit_cell[i]
 		var write: int = _cell_count[key]
 		_cell_items[write] = i
+		var p: Vector3 = _position[i]
+		_slot_x[write] = p.x
+		_slot_z[write] = p.z
+		var ty: int = _type[i]
+		_slot_sep[write] = _type_separation[ty] * _size_mult[i]
+		_slot_flies[write] = _type_flies[ty]
 		_cell_count[key] = write + 1
 
 
@@ -858,6 +1090,7 @@ func _read_guardian() -> void:
 	aura_center = guardian_position
 	aura_radius = guardian.aura_radius()
 	var hv: Vector2 = Vector2(guardian.velocity.x, guardian.velocity.z)
+	guardian_velocity = hv
 	if hv.length_squared() > MIN_FORWARD_SPEED_SQ:
 		guardian_forward = hv.normalized()
 
@@ -883,6 +1116,11 @@ func _retarget(delta: float) -> void:
 func _choose_target(i: int) -> void:
 	var p: Vector3 = _position[i]
 	if _team[i] == TEAM_ENEMY:
+		# Escorts follow their living elite and do not pick targets (see _simulate).
+		var leader: int = _leader[i]
+		if leader >= 0 and _alive[leader] != 0 and _team[leader] == TEAM_ENEMY and (_flags[leader] & FLAG_ELITE) != 0:
+			_target[i] = NO_TARGET
+			return
 		# Ranged enemies (Morcego) always shoot at the Guardian.
 		if _type_projectile[_type[i]] != null:
 			_target[i] = TARGET_GUARDIAN if guardian_active else NO_TARGET
@@ -899,6 +1137,11 @@ func _choose_target(i: int) -> void:
 	else:
 		var f: FormationData = active_formation()
 		var enemy: int = get_nearest(p, TEAM_ENEMY, f.aggro_radius)
+		if enemy >= 0:
+			# Allies that find an escort go for its elite instead (the swarm is its shield).
+			var escorted: int = _leader[enemy]
+			if escorted >= 0 and _alive[escorted] != 0 and _team[escorted] == TEAM_ENEMY and (_flags[escorted] & FLAG_ELITE) != 0:
+				enemy = escorted
 		if enemy >= 0 and guardian_active:
 			var q: Vector3 = _position[enemy]
 			var dx: float = q.x - (guardian_position.x + guardian_forward.x * f.leash_forward_offset)
@@ -906,12 +1149,30 @@ func _choose_target(i: int) -> void:
 			var leash: float = f.leash_radius
 			if dx * dx + dz * dz > leash * leash:
 				enemy = NO_TARGET
+			elif f.min_ahead_distance > -100.0:
+				var ahead: float = (q.x - guardian_position.x) * guardian_forward.x + (q.z - guardian_position.z) * guardian_forward.y
+				if ahead < f.min_ahead_distance:
+					enemy = NO_TARGET
+		if boss != null and boss.is_hostile():
+			# The boss is a target like any enemy: the nearest of the two wins.
+			var b: Vector3 = boss.global_position
+			var bd: float = Vector2(b.x - p.x, b.z - p.z).length() - boss.body_radius
+			var within: bool = bd <= f.aggro_radius + boss.ally_aggro_bonus
+			if within and guardian_active:
+				var lx: float = b.x - (guardian_position.x + guardian_forward.x * f.leash_forward_offset)
+				var lz: float = b.z - (guardian_position.z + guardian_forward.y * f.leash_forward_offset)
+				var reach_leash: float = f.leash_radius + boss.body_radius
+				within = lx * lx + lz * lz <= reach_leash * reach_leash
+			if within and (enemy < 0 or bd < Vector2(_position[enemy].x - p.x, _position[enemy].z - p.z).length()):
+				enemy = TARGET_BOSS
 		_target[i] = enemy
 
 
 func _simulate(delta: float) -> void:
 	var accel_step: float = config.acceleration * delta
-	var sep_strength: float = config.separation_strength
+	var sep_stride: int = maxi(config.separation_stride, 1)
+	var sep_turn: int = total_ticks % sep_stride
+	var sep_strength: float = minf(config.separation_strength * float(sep_stride), maxf(config.max_separation_strength, config.separation_strength))
 	var max_neighbors: int = config.max_separation_neighbors
 	var max_scan: int = config.max_separation_scan
 	var obstacle_strength: float = config.obstacle_push_strength
@@ -924,6 +1185,7 @@ func _simulate(delta: float) -> void:
 	var ring_radius: float = f.ring_radius
 	var ring_spread: float = f.ring_spread
 	var fwd: Vector2 = guardian_forward
+	var gvel: Vector2 = guardian_velocity if guardian_active else Vector2.ZERO
 	var right: Vector2 = Vector2(-fwd.y, fwd.x)
 	var catchup_distance: float = config.ally_catchup_distance
 	var catchup_mult: float = config.ally_catchup_speed_multiplier
@@ -932,22 +1194,39 @@ func _simulate(delta: float) -> void:
 	var g_pos: Vector3 = guardian_position
 	var g_body: float = guardian_body_radius
 	var has_guardian: bool = guardian_active
+	var boss_hostile: bool = boss != null and boss.is_hostile()
+	var boss_pos: Vector3 = boss.global_position if boss_hostile else Vector3.ZERO
+	var boss_body: float = boss.body_radius if boss_hostile else 0.0
+	var elite_speed: float = elite_config.speed_multiplier if elite_config != null else 1.0
+	var escort_leash: float = elite_config.escort_leash if elite_config != null else 4.0
 	for k: int in _alive_count:
 		var i: int = _alive_list[k]
 		var p: Vector3 = _position[i]
 		var ty: int = _type[i]
 		var team: int = _team[i]
-		var body: float = _type_body[ty]
+		var body: float = _type_body[ty] * _size_mult[i]
 		var speed: float = _type_speed[ty]
 		var interval: float = _type_interval[ty]
 		if team == TEAM_ALLY:
 			speed *= ally_speed
 			interval *= ally_interval
+		if (_flags[i] & FLAG_ELITE) != 0:
+			speed *= elite_speed
+		var leader: int = _leader[i]
+		var escorting: bool = false
+		if leader >= 0:
+			if _alive[leader] != 0 and _team[leader] == TEAM_ENEMY and (_flags[leader] & FLAG_ELITE) != 0:
+				escorting = true
+			else:
+				_leader[i] = -1
 		var cd: float = _attack_cd[i] - delta
 		var acd: float = _ability_cd[i] - delta
 		var desired: Vector3 = Vector3.ZERO
 		if _flash[i] > 0.0:
 			_flash[i] = maxf(_flash[i] - delta, 0.0)
+			_render_dirty[i] = 1
+		if _drain_time[i] > 0.0:
+			_drain_time[i] = maxf(_drain_time[i] - delta, 0.0)
 			_render_dirty[i] = 1
 		var tgt: int = _target[i]
 		# Drop targets that died or changed team.
@@ -960,12 +1239,36 @@ func _simulate(delta: float) -> void:
 			_target[i] = tgt
 		if tgt == TARGET_GUARDIAN and not has_guardian:
 			tgt = NO_TARGET
+		if tgt == TARGET_BOSS and not boss_hostile:
+			tgt = NO_TARGET
+			_target[i] = tgt
 		# Target position and melee reach (edge to edge).
 		var tp: Vector3 = g_pos
 		var reach: float = body + g_body + _type_range[ty]
-		if tgt >= 0:
+		if escorting:
+			# Escort swarm: glued to its elite while it lives (moves with it, pulled back in
+			# when it drifts past the leash), never attacks. When the elite falls the
+			# swarm is still there for the Onda de Purificação.
+			tp = _position[leader]
+			reach = 1000000.0
+			tgt = NO_TARGET
+			_target[i] = NO_TARGET
+			var lv: Vector3 = _velocity[leader]
+			desired = Vector3(lv.x, 0.0, lv.z)
+			var fx0: float = tp.x - p.x
+			var fz0: float = tp.z - p.z
+			var fd: float = sqrt(fx0 * fx0 + fz0 * fz0)
+			var slack: float = fd - escort_leash
+			if slack > 0.0 and fd > 0.001:
+				var pull: float = speed * minf(slack, 1.0) / fd
+				desired.x += fx0 * pull
+				desired.z += fz0 * pull
+		elif tgt == TARGET_BOSS:
+			tp = boss_pos
+			reach = body + boss_body + _type_range[ty]
+		elif tgt >= 0:
 			tp = _position[tgt]
-			reach = body + _type_body[_type[tgt]] + _type_range[ty]
+			reach = body + _type_body[_type[tgt]] * _size_mult[tgt] + _type_range[ty]
 		var to_x: float = tp.x - p.x
 		var to_z: float = tp.z - p.z
 		var dist: float = sqrt(to_x * to_x + to_z * to_z)
@@ -1041,10 +1344,13 @@ func _simulate(delta: float) -> void:
 				var sx: float = slot_x - p.x
 				var sz: float = slot_z - p.z
 				var sdist: float = sqrt(sx * sx + sz * sz)
+				# The slot moves with the Guardian: follow its velocity, plus a correction.
+				desired = Vector3(gvel.x, 0.0, gvel.y)
 				if sdist > ARRIVE_DISTANCE:
 					var slot_speed: float = speed * catchup_mult if sdist > catchup_distance else speed
 					var s: float = slot_speed * minf(1.0, sdist / ARRIVE_SLOWDOWN) / sdist
-					desired = Vector3(sx * s, 0.0, sz * s)
+					desired.x += sx * s
+					desired.z += sz * s
 			v = _velocity[i].move_toward(desired, accel_step)
 		_attack_cd[i] = maxf(cd, 0.0)
 		_ability_cd[i] = maxf(acd, 0.0)
@@ -1054,7 +1360,7 @@ func _simulate(delta: float) -> void:
 		# Separation from neighbours of both teams, searching the 2x2 cells nearest
 		# to the unit (separation radii are smaller than half a cell).
 		var flies: int = _type_flies[ty]
-		var sep: float = _type_separation[ty]
+		var sep: float = _type_separation[ty] * _size_mult[i]
 		var fx: float = (p.x + half) * inv_cell
 		var fz: float = (p.z + half) * inv_cell
 		var gx0: int = clampi(int(fx - 0.5), 0, cols - 2)
@@ -1063,6 +1369,9 @@ func _simulate(delta: float) -> void:
 		var push_z: float = 0.0
 		var checked: int = 0
 		var scanned: int = 0
+		if i % sep_stride != sep_turn:
+			# Not this unit's separation turn (see CrowdConfig.separation_stride).
+			scanned = max_scan
 		for t2: int in TEAM_COUNT:
 			if checked >= max_neighbors or scanned >= max_scan:
 				break
@@ -1073,19 +1382,14 @@ func _simulate(delta: float) -> void:
 				var s_begin: int = _cell_start[cell]
 				var s_end: int = _cell_start[cell + 2]
 				for s: int in range(s_begin, s_end):
-					var j: int = _cell_items[s]
-					if j == i:
-						continue
-					var tj: int = _type[j]
-					if _type_flies[tj] != flies:
+					if _slot_flies[s] != flies or _cell_items[s] == i:
 						continue
 					scanned += 1
 					if scanned > max_scan:
 						break
-					var q: Vector3 = _position[j]
-					var dx: float = p.x - q.x
-					var dz: float = p.z - q.z
-					var rr: float = sep + _type_separation[tj]
+					var dx: float = p.x - _slot_x[s]
+					var dz: float = p.z - _slot_z[s]
+					var rr: float = sep + _slot_sep[s]
 					var d2: float = dx * dx + dz * dz
 					if d2 >= rr * rr:
 						continue
@@ -1116,6 +1420,18 @@ func _simulate(delta: float) -> void:
 				var gpush: float = (grr - gd) / gd
 				p.x += gdx * gpush
 				p.z += gdz * gpush
+
+		# Keep ground units out of the hostile boss's body too.
+		if boss_hostile and flies == 0:
+			var bdx: float = p.x - boss_pos.x
+			var bdz: float = p.z - boss_pos.z
+			var brr: float = body + boss_body
+			var bd2: float = bdx * bdx + bdz * bdz
+			if bd2 < brr * brr and bd2 > 0.000001:
+				var bd: float = sqrt(bd2)
+				var bpush: float = (brr - bd) / bd
+				p.x += bdx * bpush
+				p.z += bdz * bpush
 
 		# Rocks and logs are circles; flying units pass over them.
 		if flies == 0:
@@ -1149,13 +1465,22 @@ func _simulate(delta: float) -> void:
 ## A unit is touching its target and its attack is ready: one melee hit (lunge
 ## multiplier, ally multipliers and formation bonus included), plus lifesteal.
 func _melee_hit(i: int, target_index: int) -> void:
-	var amount: float = _damage[i] * _hit_mult[i]
+	var mult: float = _hit_mult[i]
+	var amount: float = _damage[i] * mult
 	_hit_mult[i] = 1.0
+	melee_hits_total += 1
 	var ty: int = _type[i]
+	if mult >= STRONG_HIT_MULTIPLIER:
+		# Onça dash and other strong lunges: hit-stop and shake (JuiceSystem).
+		_note_strong_hit(_position[i], 1.0)
 	if _team[i] == TEAM_ALLY:
 		amount *= ally_damage_multiplier * active_formation().ally_damage_multiplier
 		if target_index >= 0:
+			if (_flags[target_index] & FLAG_ELITE) != 0:
+				_note_strong_hit(_position[target_index], 0.6)
 			damage_unit(target_index, amount, TEAM_ALLY)
+		elif target_index == TARGET_BOSS:
+			_boss_pending_damage += amount
 	elif target_index >= 0:
 		damage_unit(target_index, amount, TEAM_ENEMY)
 	elif target_index == TARGET_GUARDIAN:
@@ -1186,6 +1511,28 @@ func _absorbing_ally() -> int:
 	return best
 
 
+func _flush_boss_damage() -> void:
+	if _boss_pending_damage <= 0.0:
+		return
+	var amount: float = _boss_pending_damage
+	_boss_pending_damage = 0.0
+	if boss != null and boss.is_hostile():
+		boss.take_damage(amount)
+
+
+func _flush_strong_hit() -> void:
+	if _strong_hit_strength <= 0.0:
+		return
+	EventBus.strong_hit.emit(_strong_hit_position, _strong_hit_strength)
+	_strong_hit_strength = 0.0
+
+
+func _note_strong_hit(at: Vector3, strength: float) -> void:
+	if strength > _strong_hit_strength:
+		_strong_hit_strength = strength
+		_strong_hit_position = at
+
+
 func _flush_guardian_damage() -> void:
 	if _guardian_pending_damage <= 0.0:
 		return
@@ -1200,7 +1547,9 @@ func _add_force(i: int, sign_value: int) -> void:
 	var f: int = force_for_level(_level[i]) * sign_value
 	legion_force += f
 	_force_by_type[_type[i]] += f
-	_count_by_type_level[_type[i] * _level_slots + clampi(_level[i], 1, _level_slots - 1)] += sign_value
+	# Elite allies never fuse (they would lose their size), so they are not counted here.
+	if (_flags[i] & FLAG_ELITE) == 0:
+		_count_by_type_level[_type[i] * _level_slots + clampi(_level[i], 1, _level_slots - 1)] += sign_value
 
 
 ## Lowest level of [param type_index] with enough allies to fuse, or -1.
@@ -1237,15 +1586,21 @@ func _resolve_death(i: int) -> void:
 	var unit: UnitData = unit_types[type_index]
 	var p: Vector3 = _position[i]
 	if _team[i] == TEAM_ENEMY:
+		if (_flags[i] & FLAG_ELITE) != 0:
+			# Elites always convert, wherever they fall (design section 4); counts as inside.
+			EventBus.enemy_killed.emit(unit.id, p, true)
+			EventBus.elite_defeated.emit(unit.id, p)
+			if _convert_with_room(i, &"elite"):
+				return
+			GameState.add_luz(config.ally_cap_full_luz)
+			_free_unit(i)
+			return
 		var dx: float = p.x - aura_center.x
 		var dz: float = p.z - aura_center.z
 		var inside: bool = aura_radius > 0.0 and dx * dx + dz * dz <= aura_radius * aura_radius
 		EventBus.enemy_killed.emit(unit.id, p, inside)
 		if inside:
-			if convert_unit(i, &"aura"):
-				return
-			# Horde full: fuse the most numerous type to make room; if impossible, Luz.
-			if ally_count >= ally_cap and ally_cap > 0 and fuse_most_numerous() and convert_unit(i, &"aura"):
+			if _convert_with_room(i, &"aura"):
 				return
 			GameState.add_luz(config.ally_cap_full_luz)
 		# Outside the aura the Luz drop is a pickup on the ground (LuzPickups listens to
@@ -1256,9 +1611,18 @@ func _resolve_death(i: int) -> void:
 		EventBus.ally_died.emit(unit.id, p)
 
 
+## Converts, or with the horde full fuses the most numerous type to make room first.
+func _convert_with_room(i: int, source: StringName) -> bool:
+	if convert_unit(i, source):
+		return true
+	return ally_count >= ally_cap and ally_cap > 0 and fuse_most_numerous() and convert_unit(i, source)
+
+
 func _free_unit(i: int) -> void:
 	if _alive[i] == 0:
 		return
+	if _team[i] == TEAM_ENEMY and (_flags[i] & FLAG_ELITE) != 0:
+		enemy_elite_count -= 1
 	_alive[i] = 0
 	_dying[i] = 0
 	if _team[i] == TEAM_ALLY:
@@ -1296,7 +1660,7 @@ func _clear_status(i: int) -> void:
 
 
 func _level_scale(i: int) -> float:
-	return 1.0 + config.size_per_level * float(_level[i] - 1)
+	return (1.0 + config.size_per_level * float(_level[i] - 1)) * _size_mult[i]
 
 
 func _unit_height(i: int) -> float:
@@ -1392,8 +1756,15 @@ func _write_render_buffers() -> void:
 				buf[o + 14] = color.b
 				buf[o + 15] = _flash[unit_owner] * flash_scale
 				buf[o + 16] = _phase[unit_owner]
-				# Team + 2 * (level - 1): the shader draws the veteran level marker.
-				buf[o + 17] = (1.0 if is_enemy else 0.0) + 2.0 * float(_level[unit_owner] - 1)
+				# Code = team + 2 * (level - 1) + 8 * elite (veteran marker, elite aura), plus
+				# the conversion drain (0..1) in the fractional part.
+				var code: float = (1.0 if is_enemy else 0.0) + 2.0 * float(_level[unit_owner] - 1)
+				if (_flags[unit_owner] & FLAG_ELITE) != 0:
+					code += 8.0
+				var drain_total: float = _drain_total[unit_owner]
+				if drain_total > 0.0:
+					code += clampf(_drain_time[unit_owner] / drain_total, 0.0, 1.0) * 0.98
+				buf[o + 17] = code
 		_buffers[ty] = buf
 		var mm: MultiMesh = _multimeshes[ty]
 		mm.visible_instance_count = high
@@ -1450,6 +1821,13 @@ func _allocate_units() -> void:
 	_lunge_vel.resize(n)
 	_hit_mult = _floats(n)
 	_hit_mult.fill(1.0)
+	_size_mult = _floats(n)
+	_size_mult.fill(1.0)
+	_drain_time = _floats(n)
+	_drain_total = _floats(n)
+	_leader = PackedInt32Array()
+	_leader.resize(n)
+	_leader.fill(-1)
 	_pull_time = _floats(n)
 	_pull_speed = _floats(n)
 	_pull_center = PackedVector3Array()
@@ -1477,6 +1855,10 @@ func _setup_grid() -> void:
 		for c: int in _grid_cells + 1:
 			_cell_start[t * (_grid_cells + 1) + c] = t * _capacity
 	_cell_items = _ints(TEAM_COUNT * _capacity, 0)
+	_slot_x = _floats(TEAM_COUNT * _capacity)
+	_slot_z = _floats(TEAM_COUNT * _capacity)
+	_slot_sep = _floats(TEAM_COUNT * _capacity)
+	_slot_flies = _bytes(TEAM_COUNT * _capacity)
 
 
 func _setup_obstacles() -> void:
@@ -1585,8 +1967,12 @@ func _setup_rendering() -> void:
 		var material: ShaderMaterial = ShaderMaterial.new()
 		material.shader = SHADER
 		material.set_shader_parameter(PARAM_BODY_HALF_HEIGHT, _type_half_height[t])
+		material.set_shader_parameter(PARAM_ENEMY_COLOR, _type_color[t])
 		var outline: ShaderMaterial = ShaderMaterial.new()
 		outline.shader = OUTLINE_SHADER
+		if elite_config != null:
+			material.set_shader_parameter(PARAM_ELITE_COLOR, elite_config.aura_color)
+			outline.set_shader_parameter(PARAM_ELITE_COLOR, elite_config.aura_color)
 		material.next_pass = outline
 		var mm: MultiMesh = MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D

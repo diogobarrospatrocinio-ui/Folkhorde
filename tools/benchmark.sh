@@ -5,6 +5,8 @@
 #   tools/benchmark.sh --sim-only   only checks the crowd time (machines without a
 #                                   real GPU, e.g. the cloud: FPS there is meaningless)
 #   tools/benchmark.sh --headless   no window at all (implies --sim-only)
+#   tools/benchmark.sh --purify     also forces an Onda de Purificação every 2 s and
+#                                   reports the FPS in the second after each one
 # Extra: --duration=SECONDS (default 30). Thresholds can be overridden with the
 # environment variables BENCH_MIN_AVG_FPS, BENCH_MIN_MIN_FPS and BENCH_MAX_CROWD_MS.
 # Appends one row to benchmark/history.csv and exits non-zero below target.
@@ -18,11 +20,13 @@ MAX_CROWD_MS="${BENCH_MAX_CROWD_MS:-6}"
 SIM_ONLY=0
 HEADLESS=0
 DURATION=30
+PURIFY=0
 for arg in "$@"; do
 	case "$arg" in
 		--sim-only) SIM_ONLY=1 ;;
 		--headless) HEADLESS=1; SIM_ONLY=1 ;;
 		--duration=*) DURATION="${arg#--duration=}" ;;
+		--purify) PURIFY=1 ;;
 		*) echo "Opção desconhecida: $arg" >&2; exit 2 ;;
 	esac
 done
@@ -58,11 +62,17 @@ elif [[ "$(uname -s)" == "Linux" && -z "${DISPLAY:-}" ]]; then
 	fi
 fi
 
+EXTRA_ARGS=()
+if [[ $PURIFY -eq 1 ]]; then
+	EXTRA_ARGS+=(--purify-every=2)
+	MACHINE="$MACHINE-purify"
+fi
+
 LOG="$(mktemp)"
 trap 'rm -f "$LOG"' EXIT
 echo "Benchmark: Etapa $STAGE, commit $COMMIT, máquina $MACHINE, ${DURATION}s..."
 timeout $((DURATION + 120)) "${PREFIX[@]}" "$GODOT" "${GODOT_ARGS[@]}" res://scenes/benchmark/benchmark.tscn -- \
-	--benchmark-quit --stage="$STAGE" --commit="$COMMIT" --machine="$MACHINE" --duration="$DURATION" 2>&1 | strip_ansi >> "$LOG"
+	--benchmark-quit --stage="$STAGE" --commit="$COMMIT" --machine="$MACHINE" --duration="$DURATION" "${EXTRA_ARGS[@]}" 2>&1 | strip_ansi >> "$LOG"
 code=${PIPESTATUS[0]}
 
 RESULT="$(grep -m1 '^BENCHMARK_RESULT' "$LOG" || true)"
@@ -93,6 +103,8 @@ AVG_FPS="$(value avg_fps)"
 MIN_FPS="$(value min_fps)"
 CROWD_MS="$(value crowd_ms)"
 echo "$RESULT"
+# Time breakdown per system (PerfProbe), for the profiling notes in PROGRESSO.md.
+grep '^PERF ' "$LOG" || true
 echo "FPS médio: $AVG_FPS | FPS mínimo: $MIN_FPS | 1% low: $(value low1_fps) | multidão: $CROWD_MS ms (simulação $(value sim_ms) + render $(value render_ms)), pico $(value max_crowd_ms) ms"
 
 CPU_MS="$(value cpu_ms)"

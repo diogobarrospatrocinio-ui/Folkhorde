@@ -4,9 +4,17 @@ extends Node3D
 ## wave -> (level-up choices whenever XP fills) -> wave ends: enemies leave, Luz on the
 ## ground is collected -> shop -> next wave ... -> after the last wave, the "Amanhecer"
 ## victory placeholder. The game is paused while a level-up choice or the shop is open.
+## Etapa 5: elites and the Onda de Purificação (Effects), and boss waves: cinematic
+## entrance (paused, letterbox, camera on the boss, name card), the fight, then the
+## recruitment (freeze frame, giant text, the boss joins the legion) or, on timeout, the
+## boss flees. The boss flow is the same for every BossData.
 
 const FUSION_TOAST_SECONDS: float = 2.0
 const FORMATION_TOAST_SECONDS: float = 3.0
+const RECRUIT_TEXT_COLOR: Color = Color(1.0, 0.85, 0.35)
+const RECRUIT_FONT_SIZE: int = 92
+const RECRUIT_FLASH_ALPHA: float = 0.7
+const RECRUIT_TRAUMA: float = 0.6
 
 @export var formation_config: FormationConfig
 
@@ -24,12 +32,19 @@ const FORMATION_TOAST_SECONDS: float = 3.0
 @onready var shop_screen: ShopScreen = $ShopScreen
 @onready var defeat_screen: DefeatScreen = $DefeatScreen
 @onready var stats: RunStats = $RunStats
+@onready var effects: Effects = $Effects
+@onready var boss_bar: BossBar = $BossBar
 
 var formations_unlocked: bool = false
 var formation_index: int = 0
 var _run_over: bool = false
 var _shop_pending: bool = false
 var _fusion_hint_shown: bool = false
+## The boss of the current boss wave (fighting, recruiting or fleeing), or null.
+var boss: Boss
+## Bosses that joined the legion (they stay for the rest of the run).
+var legendary_allies: Array[Boss] = []
+var _cinematic: bool = false
 
 
 func _ready() -> void:
@@ -50,6 +65,9 @@ func _ready() -> void:
 	luz_pickups.crowd = crowd
 	luz_pickups.guardian = guardian
 	guardian.weapons.crowd = crowd
+	effects.setup(crowd, camera)
+	guardian.weapons.damage_numbers = effects.damage_numbers
+	waves.boss_timed_out.connect(_on_boss_timed_out)
 	waves.crowd = crowd
 	waves.arena_data = arena.data
 	waves.wave_finished.connect(_on_wave_finished)
@@ -145,6 +163,8 @@ func start_next_wave() -> void:
 	var number: int = waves.wave_number + 1
 	if not waves.start_wave(number):
 		return
+	if waves.current.is_boss_wave and waves.current.boss != null and waves.current.boss.scene != null:
+		start_boss(waves.current.boss)
 	if not formations_unlocked and formation_config != null and number >= formation_config.unlock_wave:
 		formations_unlocked = true
 		hud.formation_key = current_formation().name_key
@@ -157,6 +177,98 @@ func is_run_over() -> bool:
 
 func is_paused_for_menu() -> bool:
 	return level_up.choosing or shop.is_open
+
+
+func is_cinematic() -> bool:
+	return _cinematic
+
+
+## A boss wave begins: the boss appears on the far side of the arena and the cinematic
+## entrance plays (the game is paused meanwhile). Returns the boss node.
+func start_boss(data: BossData) -> Boss:
+	var node: Boss = data.scene.instantiate() as Boss
+	if node == null:
+		push_error("Main: the scene of boss %s has no Boss script" % data.id)
+		return null
+	node.data = data
+	node.name = "Boss_%s" % data.id
+	add_child(node)
+	var g: Vector3 = guardian.global_position
+	var away: Vector3 = Vector3(-g.x, 0.0, -g.z)
+	away = away.normalized() if away.length() > 1.0 else Vector3(0.0, 0.0, -1.0)
+	node.setup(arena.crowd, guardian, arena.half_size(), effects.damage_numbers)
+	node.global_position = node.clamp_to_arena(away * data.spawn_distance)
+	node.reset_physics_interpolation()
+	node.defeated.connect(_on_boss_defeated)
+	node.fled.connect(_on_boss_fled)
+	boss = node
+	arena.crowd.boss = node
+	waves.boss = node
+	boss_bar.show_boss(node)
+	print("[boss] %s enters (wave %d)" % [data.id, waves.wave_number])
+	_play_boss_entrance(node)
+	return node
+
+
+## Cinematic entrance: pause, letterbox, the camera flies to the boss, name card, growl.
+func _play_boss_entrance(node: Boss) -> void:
+	_cinematic = true
+	_update_pause()
+	effects.overlay.set_letterbox(true)
+	effects.overlay.name_card(tr(node.data.name_key), maxf(node.data.entrance_seconds - 0.3, 0.5))
+	camera.target = node
+	AudioManager.play_sfx(node.data.entrance_sfx)
+	await get_tree().create_timer(node.data.entrance_seconds, true, false, true).timeout
+	camera.target = guardian
+	effects.overlay.set_letterbox(false)
+	_cinematic = false
+	_update_pause()
+	if is_instance_valid(node) and not _run_over:
+		node.start_fight()
+		EventBus.boss_entered.emit(node.data.id)
+
+
+## The boss fell: freeze frame, giant "X SE JUNTA À LEGIÃO", then it becomes a legendary
+## ally (howl that lights the army) and the wave ends.
+func _on_boss_defeated(node: Boss) -> void:
+	var data: BossData = node.data
+	# The boss XP (and kills during the freeze) would open the cards over the big text.
+	level_up.hold()
+	effects.time_scale.freeze(data.recruit_freeze_seconds)
+	effects.overlay.flash(RECRUIT_FLASH_ALPHA, data.recruit_freeze_seconds)
+	camera.add_trauma(RECRUIT_TRAUMA)
+	effects.overlay.big_text(tr(&"BOSS_JOINS") % tr(data.joins_name_key), data.recruit_text_seconds, RECRUIT_TEXT_COLOR, RECRUIT_FONT_SIZE)
+	AudioManager.play_sfx(data.recruit_sfx)
+	arena.crowd.boss = null
+	await get_tree().create_timer(data.recruit_freeze_seconds, true, false, true).timeout
+	if not is_instance_valid(node) or _run_over:
+		level_up.release()
+		return
+	node.become_ally()
+	legendary_allies.append(node)
+	if boss == node:
+		boss = null
+	if waves.running:
+		waves.end_wave()
+	# The cards wait until the big text is gone.
+	var text_left: float = maxf(data.recruit_text_seconds - data.recruit_freeze_seconds, 0.0)
+	if text_left > 0.0:
+		await get_tree().create_timer(text_left, true, false, true).timeout
+	if not _run_over:
+		level_up.release()
+		if _shop_pending and not level_up.choosing:
+			_open_shop()
+
+
+func _on_boss_timed_out(node: Boss) -> void:
+	node.flee()
+	arena.crowd.boss = null
+
+
+func _on_boss_fled(node: Boss) -> void:
+	if boss == node:
+		boss = null
+	node.queue_free()
 
 
 ## Starts a fresh run with a new seed: the game scene is loaded again.
@@ -175,7 +287,7 @@ func restart_run() -> void:
 
 
 func _update_pause() -> void:
-	get_tree().paused = _run_over or is_paused_for_menu()
+	get_tree().paused = _run_over or is_paused_for_menu() or _cinematic
 
 
 func _on_choice_needed(_cards: Array[LevelUpCard]) -> void:
@@ -194,6 +306,7 @@ func _on_wave_finished(wave_number: int) -> void:
 	if _run_over:
 		return
 	arena.crowd.despawn_team(CrowdManager.TEAM_ENEMY)
+	effects.conversion.clear_queue()
 	projectiles.clear()
 	var collected: int = luz_pickups.collect_all()
 	print("[wave] %d ended, Luz collected at the end: %d, total Luz: %d" % [wave_number, collected, GameState.luz])
@@ -201,7 +314,7 @@ func _on_wave_finished(wave_number: int) -> void:
 		_on_victory()
 		return
 	_shop_pending = true
-	if not level_up.choosing:
+	if not level_up.choosing and not level_up.is_held():
 		_open_shop()
 
 

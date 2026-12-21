@@ -1,0 +1,501 @@
+class_name Boss
+extends Node3D
+## A boss (design section 8): a normal node, unlike common units. Every number comes from
+## its BossData. The life cycle is the same for every boss (Lobisomem now, Boitatá and Cuca
+## later): ENTERING (cinematic, Main pauses the game) -> FIGHTING (walks at the Guardian,
+## claws what it touches, special attacks from data, Fury below a hp fraction) ->
+## DEFEATED (Main freezes the frame and shows "X SE JUNTA À LEGIÃO") -> ALLY (legendary
+## ally that follows the Guardian, fights and howls to buff the horde). If the boss wave
+## times out it goes FLEEING to the border and then GONE (no recruitment).
+## Placeholder look: a big dark capsule with glowing eyes (scenes/bosses/).
+
+signal defeated(boss: Boss)
+signal fled(boss: Boss)
+
+enum State { ENTERING, FIGHTING, DEFEATED, FLEEING, GONE, ALLY }
+
+const TELEGRAPH_HEIGHT: float = 0.04
+const HIT_FLASH_SECONDS: float = 0.12
+const ALLY_BODY_COLOR: Color = Color(1.0, 0.82, 0.35)
+const ALLY_EYE_COLOR: Color = Color(1.0, 1.0, 0.8)
+
+@export var data: BossData
+
+var crowd: CrowdManager
+var guardian: Guardian
+var damage_numbers: DamageNumbers
+var arena_half_size: float = 30.0
+var state: State = State.ENTERING
+var hp: float = 1.0
+var max_hp: float = 1.0
+var body_radius: float = 1.2
+var ally_aggro_bonus: float = 4.0
+var fury: bool = false
+## Totals (tests, run log).
+var damage_taken_total: float = 0.0
+var attacks_done: int = 0
+var summoned_total: int = 0
+var howls_total: int = 0
+
+## Per-attack state, used by the BossAttackData kinds.
+var attack_time: float = 0.0
+var attack_stage: int = 0
+var attack_point: Vector3 = Vector3.ZERO
+var attack_origin: Vector3 = Vector3.ZERO
+
+var _attack: BossAttackData
+var _attack_cooldown: float = 0.0
+var _contact_cooldown: float = 0.0
+var _ally_attack_cooldown: float = 0.0
+var _howl_timer: float = 0.0
+var _howl_buff_left: float = 0.0
+var _hit_flash: float = 0.0
+var _found: PackedInt32Array = PackedInt32Array()
+var _body_material: StandardMaterial3D
+var _eye_material: StandardMaterial3D
+var _telegraph: MeshInstance3D
+var _telegraph_material: StandardMaterial3D
+var _telegraph_radius: float = 1.0
+var _flee_target: Vector3 = Vector3.ZERO
+
+@onready var _visual: Node3D = get_node_or_null("Visual") as Node3D
+
+
+func _ready() -> void:
+	if data == null:
+		push_error("Boss: no BossData assigned")
+		set_physics_process(false)
+		return
+	max_hp = data.max_hp
+	hp = max_hp
+	body_radius = data.body_radius
+	ally_aggro_bonus = data.ally_aggro_bonus
+	_attack_cooldown = data.first_attack_delay
+	_make_materials_unique()
+	_build_telegraph()
+
+
+## Wires the boss into the run (Main, tests).
+func setup(crowd_manager: CrowdManager, guardian_node: Guardian, half_size: float, numbers: DamageNumbers) -> void:
+	crowd = crowd_manager
+	guardian = guardian_node
+	arena_half_size = half_size
+	damage_numbers = numbers
+	if crowd != null and _found.size() != crowd.unit_capacity():
+		_found.resize(crowd.unit_capacity())
+
+
+## End of the cinematic entrance: the fight begins.
+func start_fight() -> void:
+	if state == State.ENTERING:
+		state = State.FIGHTING
+
+
+func is_hostile() -> bool:
+	return state == State.FIGHTING
+
+
+func is_ally() -> bool:
+	return state == State.ALLY
+
+
+func hp_fraction() -> float:
+	return clampf(hp / maxf(max_hp, 1.0), 0.0, 1.0)
+
+
+## Damage from allies (CrowdManager, once per tick) and from the Guardian's weapons.
+func take_damage(amount: float) -> void:
+	if state != State.FIGHTING or amount <= 0.0:
+		return
+	hp -= amount
+	damage_taken_total += amount
+	_hit_flash = HIT_FLASH_SECONDS
+	if damage_numbers != null:
+		damage_numbers.show_number(global_position + Vector3(0.0, _top_height(), 0.0), amount)
+	if not fury and hp_fraction() <= data.fury_threshold:
+		_enter_fury()
+	if hp <= 0.0:
+		hp = 0.0
+		_defeat()
+
+
+## The wave timed out: run to the nearest border and leave (no recruitment).
+func flee() -> void:
+	if state != State.FIGHTING and state != State.ENTERING:
+		return
+	_end_attack()
+	state = State.FLEEING
+	var p: Vector3 = global_position
+	var edge: float = arena_half_size + 4.0
+	if absf(p.x) > absf(p.z):
+		_flee_target = Vector3(signf(p.x) * edge if p.x != 0.0 else edge, 0.0, p.z)
+	else:
+		_flee_target = Vector3(p.x, 0.0, signf(p.z) * edge if p.z != 0.0 else edge)
+	print("[boss] %s fled (the wave timed out)" % data.id)
+	EventBus.boss_fled.emit(data.id)
+
+
+## After the recruitment text: the boss joins the legion as a legendary ally and howls.
+func become_ally() -> void:
+	if state != State.DEFEATED:
+		return
+	state = State.ALLY
+	hp = max_hp
+	fury = false
+	_body_material.albedo_color = ALLY_BODY_COLOR
+	_body_material.emission = ALLY_BODY_COLOR * 0.4
+	_eye_material.albedo_color = ALLY_EYE_COLOR
+	_eye_material.emission = ALLY_EYE_COLOR
+	_howl_timer = data.ally_howl_interval
+	print("[boss] %s joined the legion" % data.id)
+	EventBus.boss_recruited.emit(data.id)
+	howl()
+
+
+## Ally howl: the whole army flashes and gets the howl modifiers for a while.
+func howl() -> void:
+	howls_total += 1
+	_howl_buff_left = data.ally_howl_seconds
+	if not data.ally_howl_modifiers.is_empty():
+		GameState.stats.set_source(_howl_source(), data.ally_howl_modifiers)
+	if crowd != null:
+		crowd.flash_allies(data.ally_howl_flash_seconds)
+	AudioManager.play_sfx(data.ally_howl_sfx)
+
+
+func is_howl_buff_active() -> bool:
+	return _howl_buff_left > 0.0
+
+
+func _physics_process(delta: float) -> void:
+	if crowd == null or guardian == null:
+		return
+	match state:
+		State.FIGHTING:
+			_fight(delta)
+		State.FLEEING:
+			_flee(delta)
+		State.ALLY:
+			_ally(delta)
+	if _howl_buff_left > 0.0:
+		_howl_buff_left -= delta
+		if _howl_buff_left <= 0.0:
+			GameState.stats.remove_source(_howl_source())
+
+
+func _process(delta: float) -> void:
+	if _hit_flash > 0.0:
+		_hit_flash = maxf(_hit_flash - delta, 0.0)
+		_body_material.emission_energy_multiplier = 1.0 + 4.0 * _hit_flash / HIT_FLASH_SECONDS
+	elif _body_material != null:
+		_body_material.emission_energy_multiplier = 1.0
+
+
+func _exit_tree() -> void:
+	if GameState.stats.has_source(_howl_source()):
+		GameState.stats.remove_source(_howl_source())
+
+
+# ---------------------------------------------------------------------------
+# Helpers for the attack kinds (BossAttackData)
+# ---------------------------------------------------------------------------
+
+func guardian_ground_position() -> Vector3:
+	var g: Vector3 = guardian.global_position
+	return Vector3(g.x, 0.0, g.z)
+
+
+func clamp_to_arena(p: Vector3) -> Vector3:
+	var limit: float = arena_half_size - body_radius
+	return Vector3(clampf(p.x, -limit, limit), p.y, clampf(p.z, -limit, limit))
+
+
+## Visual pose (wind-up / crouch): scales the placeholder body.
+func set_pose_scale(value: float) -> void:
+	if _visual != null:
+		_visual.scale = Vector3(1.0 / sqrt(maxf(value, 0.01)), value, 1.0 / sqrt(maxf(value, 0.01)))
+
+
+## Spawns [param count] enemies of [param unit] around the boss (they join the crowd).
+func summon(unit: UnitData, count: int, radius: float) -> int:
+	if unit == null or crowd == null:
+		return 0
+	var type_index: int = crowd.type_index_of(unit.id)
+	if type_index < 0:
+		return 0
+	var made: int = 0
+	var center: Vector3 = global_position
+	for k: int in count:
+		var a: float = TAU * float(k) / float(maxi(count, 1))
+		var at: Vector3 = center + Vector3(cos(a), 0.0, sin(a)) * radius
+		if crowd.spawn_unit(type_index, CrowdManager.TEAM_ENEMY, at) >= 0:
+			made += 1
+	summoned_total += made
+	return made
+
+
+## Area hit: allies inside are knocked back and up to [param max_damaged] of them (0 = all)
+## take [param damage]; the Guardian takes [param to_guardian] if inside.
+func area_hit(center: Vector3, radius: float, damage: float, to_guardian: float, knockback: float, max_damaged: int = 0) -> int:
+	var count: int = crowd.get_units_in_radius(center, radius, CrowdManager.TEAM_ALLY, _found)
+	var hit: int = 0
+	for k: int in count:
+		var j: int = _found[k]
+		if not crowd.is_alive(j) or crowd.get_team(j) != CrowdManager.TEAM_ALLY:
+			continue
+		crowd.push_unit(j, center, knockback)
+		if max_damaged <= 0 or hit < max_damaged:
+			crowd.damage_unit(j, damage, CrowdManager.TEAM_ENEMY)
+			hit += 1
+	var g: Vector3 = guardian.global_position
+	if Vector2(g.x - center.x, g.z - center.z).length() <= radius + guardian.data.body_radius:
+		guardian.take_damage(to_guardian)
+	EventBus.strong_hit.emit(center, 1.0)
+	return hit
+
+
+func show_telegraph(at: Vector3, radius: float) -> void:
+	_telegraph_radius = radius
+	_telegraph.global_position = Vector3(at.x, TELEGRAPH_HEIGHT, at.z)
+	_telegraph.scale = Vector3(radius * 0.2, 1.0, radius * 0.2)
+	_telegraph.visible = true
+
+
+## [param progress] 0..1 over the telegraph time: the circle grows to its full size and
+## pulses faster.
+func update_telegraph(progress: float) -> void:
+	var r: float = _telegraph_radius * lerpf(0.2, 1.0, minf(progress * 1.6, 1.0))
+	_telegraph.scale = Vector3(r, 1.0, r)
+	var pulse: float = 0.5 + 0.5 * sin(progress * (8.0 + 20.0 * progress))
+	_telegraph_material.albedo_color.a = lerpf(0.25, 0.6, pulse)
+
+
+func hide_telegraph() -> void:
+	_telegraph.visible = false
+
+
+func is_telegraph_visible() -> bool:
+	return _telegraph.visible
+
+
+func current_attack_id() -> StringName:
+	return _attack.id if _attack != null else &""
+
+
+# ---------------------------------------------------------------------------
+# States
+# ---------------------------------------------------------------------------
+
+func _fight(delta: float) -> void:
+	if _attack != null:
+		attack_time += delta
+		if _attack.tick(self, delta):
+			_end_attack()
+		return
+	var speed: float = data.move_speed * (data.fury_speed_multiplier if fury else 1.0)
+	var g: Vector3 = guardian_ground_position()
+	var p: Vector3 = global_position
+	var to: Vector3 = Vector3(g.x - p.x, 0.0, g.z - p.z)
+	var dist: float = to.length()
+	var stop: float = body_radius + guardian.data.body_radius + data.contact_reach * 0.5
+	if dist > stop:
+		p += to / dist * minf(speed * delta, dist - stop)
+	elif dist > 0.01:
+		# Landed on top of the Guardian: step back out of it.
+		p -= to / dist * minf(speed * delta, stop - dist)
+	p.y = 0.0
+	global_position = clamp_to_arena(p)
+	_face(to)
+	_contact_cooldown -= delta
+	if _contact_cooldown <= 0.0:
+		_contact_cooldown = data.contact_interval
+		_claw()
+	_attack_cooldown -= delta
+	if _attack_cooldown <= 0.0 and not data.attacks.is_empty():
+		_start_attack(_pick_attack())
+
+
+func _flee(delta: float) -> void:
+	var p: Vector3 = global_position
+	var to: Vector3 = _flee_target - p
+	to.y = 0.0
+	var step: float = data.flee_speed * delta
+	if to.length() <= step:
+		state = State.GONE
+		visible = false
+		fled.emit(self)
+		return
+	global_position = p + to.normalized() * step
+	_face(to)
+
+
+func _ally(delta: float) -> void:
+	var g: Vector3 = guardian_ground_position()
+	var p: Vector3 = global_position
+	var target: Vector3
+	var enemy: int = crowd.get_nearest(g, CrowdManager.TEAM_ENEMY, data.ally_hunt_radius)
+	if enemy >= 0:
+		target = crowd.get_unit_position(enemy)
+	else:
+		var fwd: Vector2 = crowd.guardian_forward
+		target = g - Vector3(fwd.x, 0.0, fwd.y) * data.ally_follow_distance
+	var to: Vector3 = Vector3(target.x - p.x, 0.0, target.z - p.z)
+	var dist: float = to.length()
+	var stop: float = body_radius * 0.8 if enemy >= 0 else 0.3
+	if dist > stop:
+		p += to / dist * minf(data.ally_speed * delta, dist - stop)
+	p.y = 0.0
+	global_position = clamp_to_arena(p)
+	if dist > 0.05:
+		_face(to)
+	_ally_attack_cooldown -= delta
+	if _ally_attack_cooldown <= 0.0 and enemy >= 0:
+		_ally_attack_cooldown = data.ally_attack_interval
+		_swipe()
+	_howl_timer -= delta
+	if _howl_timer <= 0.0:
+		_howl_timer = data.ally_howl_interval
+		howl()
+
+
+## Melee: allies touching the boss take its claw (at most contact_max_targets), and the
+## Guardian if it is in reach (allies next to it may absorb that hit).
+func _claw() -> void:
+	var reach: float = body_radius + data.contact_reach
+	var count: int = crowd.get_units_in_radius(global_position, reach + 0.6, CrowdManager.TEAM_ALLY, _found)
+	var hit: int = 0
+	for k: int in count:
+		if hit >= data.contact_max_targets:
+			break
+		var j: int = _found[k]
+		if not crowd.is_alive(j) or crowd.get_team(j) != CrowdManager.TEAM_ALLY:
+			continue
+		var q: Vector3 = crowd.get_unit_position(j)
+		if Vector2(q.x - global_position.x, q.z - global_position.z).length() > reach + crowd.get_body_radius(j):
+			continue
+		crowd.damage_unit(j, data.contact_damage, CrowdManager.TEAM_ENEMY)
+		hit += 1
+	var g: Vector3 = guardian.global_position
+	if Vector2(g.x - global_position.x, g.z - global_position.z).length() <= reach + guardian.data.body_radius:
+		crowd.hit_guardian(data.guardian_contact_damage)
+		hit += 1
+	if hit > 0:
+		EventBus.strong_hit.emit(global_position, 0.6)
+
+
+## Legendary ally swipe: every enemy within ally_attack_radius takes damage (kills inside
+## the aura convert as usual).
+func _swipe() -> void:
+	var count: int = crowd.get_units_in_radius(global_position, data.ally_attack_radius, CrowdManager.TEAM_ENEMY, _found)
+	for k: int in count:
+		var j: int = _found[k]
+		if crowd.is_alive(j) and crowd.get_team(j) == CrowdManager.TEAM_ENEMY:
+			crowd.damage_unit(j, data.ally_attack_damage, CrowdManager.TEAM_ALLY)
+
+
+func _pick_attack() -> BossAttackData:
+	var total: float = 0.0
+	for attack: BossAttackData in data.attacks:
+		total += attack.weight
+	var roll: float = GameState.rng_combat.randf() * total
+	for attack: BossAttackData in data.attacks:
+		roll -= attack.weight
+		if roll <= 0.0:
+			return attack
+	return data.attacks[data.attacks.size() - 1]
+
+
+func _start_attack(attack: BossAttackData) -> void:
+	_attack = attack
+	attack_time = 0.0
+	attack_stage = 0
+	attacks_done += 1
+	print("[boss] %s attack: %s" % [data.id, attack.id])
+	attack.begin(self)
+
+
+func _end_attack() -> void:
+	_attack = null
+	hide_telegraph()
+	set_pose_scale(1.0)
+	var p: Vector3 = global_position
+	global_position = Vector3(p.x, 0.0, p.z)
+	_attack_cooldown = data.attack_gap_seconds * (data.fury_gap_multiplier if fury else 1.0)
+
+
+func _enter_fury() -> void:
+	fury = true
+	_eye_material.albedo_color = data.fury_eye_color
+	_eye_material.emission = data.fury_eye_color
+	_eye_material.emission_energy_multiplier = 3.0
+	_body_material.emission = data.fury_eye_color * 0.25
+	print("[boss] %s Fury" % data.id)
+	AudioManager.play_sfx(data.entrance_sfx)
+	EventBus.strong_hit.emit(global_position, 1.0)
+
+
+func _defeat() -> void:
+	_end_attack()
+	state = State.DEFEATED
+	print("[boss] %s defeated" % data.id)
+	# Local signal first: Main holds the level-up screen before the boss XP arrives.
+	defeated.emit(self)
+	EventBus.boss_defeated.emit(data.id)
+
+
+func _face(direction: Vector3) -> void:
+	if _visual != null and Vector2(direction.x, direction.z).length_squared() > 0.0001:
+		_visual.rotation.y = atan2(-direction.x, -direction.z)
+
+
+func _top_height() -> float:
+	return body_radius * 2.6
+
+
+func _howl_source() -> StringName:
+	return StringName("boss_howl_%s" % data.id) if data != null else &"boss_howl"
+
+
+## The scene's materials are shared resources: copy them so fury and the ally colours
+## change this boss only.
+func _make_materials_unique() -> void:
+	var body: MeshInstance3D = get_node_or_null("Visual/Body") as MeshInstance3D
+	if body != null and body.mesh != null and body.mesh.surface_get_material(0) is StandardMaterial3D:
+		_body_material = (body.mesh.surface_get_material(0) as StandardMaterial3D).duplicate() as StandardMaterial3D
+		body.material_override = _body_material
+	else:
+		_body_material = StandardMaterial3D.new()
+	_body_material.emission_enabled = true
+	var eye_left: MeshInstance3D = get_node_or_null("Visual/EyeLeft") as MeshInstance3D
+	var eye_right: MeshInstance3D = get_node_or_null("Visual/EyeRight") as MeshInstance3D
+	if eye_left != null and eye_left.mesh != null and eye_left.mesh.surface_get_material(0) is StandardMaterial3D:
+		_eye_material = (eye_left.mesh.surface_get_material(0) as StandardMaterial3D).duplicate() as StandardMaterial3D
+	else:
+		_eye_material = StandardMaterial3D.new()
+	_eye_material.emission_enabled = true
+	if eye_left != null:
+		eye_left.material_override = _eye_material
+	if eye_right != null:
+		eye_right.material_override = _eye_material
+
+
+func _build_telegraph() -> void:
+	_telegraph_material = StandardMaterial3D.new()
+	_telegraph_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_telegraph_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_telegraph_material.albedo_color = Color(1.0, 0.2, 0.1, 0.4)
+	_telegraph_material.no_depth_test = false
+	var disc: CylinderMesh = CylinderMesh.new()
+	disc.top_radius = 1.0
+	disc.bottom_radius = 1.0
+	disc.height = 0.02
+	disc.radial_segments = 40
+	disc.rings = 1
+	disc.material = _telegraph_material
+	_telegraph = MeshInstance3D.new()
+	_telegraph.name = "Telegraph"
+	_telegraph.mesh = disc
+	_telegraph.top_level = true
+	_telegraph.visible = false
+	_telegraph.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_telegraph)

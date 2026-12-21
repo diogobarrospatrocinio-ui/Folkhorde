@@ -10,6 +10,8 @@ const SPIN_SECONDS: float = 0.28
 const SPIN_HEIGHT: float = 0.6
 
 var crowd: CrowdManager
+## Pooled floating numbers for the weapons' hits (Main sets it; null = no numbers).
+var damage_numbers: DamageNumbers
 var runtimes: Array[WeaponRuntime] = []
 
 var _tracers: Array[MeshInstance3D] = []
@@ -61,11 +63,14 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if crowd == null or _guardian == null or _guardian.is_dead():
 		return
+	var tp: int = PerfProbe.begin()
 	for runtime: WeaponRuntime in runtimes:
 		runtime.tick(delta, self)
+	PerfProbe.finish(PerfProbe.Slot.WEAPONS, tp)
 
 
 func _process(delta: float) -> void:
+	var tp: int = PerfProbe.begin()
 	for k: int in TRACER_POOL_SIZE:
 		if _tracer_time[k] > 0.0:
 			_tracer_time[k] -= delta
@@ -75,6 +80,7 @@ func _process(delta: float) -> void:
 		_spin_time -= delta
 		_spin_ring.rotation.y += delta * 18.0
 		_spin_ring.visible = _spin_time > 0.0
+	PerfProbe.finish(PerfProbe.Slot.WEAPON_VISUALS, tp)
 
 
 ## Adds the weapon (if there is room is checked by the caller) or changes its level.
@@ -112,6 +118,30 @@ func guardian_position() -> Vector3:
 ## The Guardian's own damage multiplier (Fury).
 func damage_multiplier() -> float:
 	return _guardian.damage_multiplier()
+
+
+## A weapon hit on a common enemy: damage plus a floating number.
+func hit_enemy(target: int, amount: float) -> void:
+	if damage_numbers != null and crowd.is_alive(target):
+		var p: Vector3 = crowd.get_unit_position(target)
+		damage_numbers.show_number(Vector3(p.x, crowd.get_unit_top(target) + 0.3, p.z), amount)
+	crowd.damage_unit(target, amount, CrowdManager.TEAM_ALLY)
+
+
+## The hostile boss if its body is within [param reach] of [param from], else null.
+func boss_in_reach(from: Vector3, reach: float) -> Boss:
+	var boss: Boss = crowd.boss if crowd != null else null
+	if boss == null or not boss.is_hostile():
+		return null
+	var b: Vector3 = boss.global_position
+	if Vector2(b.x - from.x, b.z - from.z).length() - boss.body_radius > reach:
+		return null
+	return boss
+
+
+## A weapon hit on the boss (Boss.take_damage shows its own number).
+func hit_boss(boss: Boss, amount: float) -> void:
+	boss.take_damage(amount)
 
 
 func show_tracer(from: Vector3, to: Vector3) -> void:

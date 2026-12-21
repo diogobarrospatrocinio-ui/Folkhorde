@@ -25,8 +25,11 @@ func test_wave_durations_come_from_data() -> void:
 		var expected: float = minf(20.0 + 5.0 * float(n - 1), 60.0)
 		if n == 10:
 			expected = 40.0
+		if n == 5:
+			# Etapa 5: the Lobisomem wave lasts until he falls, at most 90 s (design table).
+			expected = 90.0
 		assert_almost(wave.duration_seconds, expected, 0.001, "wave %d duration" % n)
-	assert_almost(WAVES.wave(5).duration_seconds, 40.0, 0.001, "wave 5: normal 40 s wave")
+	assert_true(WAVES.wave(5).boss != null and WAVES.wave(5).boss.id == &"lobisomem", "wave 5 has the Lobisomem")
 	assert_almost(WAVES.wave(15).duration_seconds, 60.0, 0.001, "wave 15: normal 60 s wave")
 	for n: int in [5, 10, 15]:
 		assert_true(WAVES.wave(n).is_boss_wave, "wave %d is marked as a boss wave in data" % n)
@@ -334,6 +337,19 @@ func test_fileiras_maiores_never_passes_the_hard_cap() -> void:
 	crowd.set_ally_cap(crowd.config.ally_cap_base + roundi(stats.value(StatModifierData.Stat.ALLY_CAP)))
 	assert_eq(crowd.ally_cap, 120, "never above the hard cap")
 	crowd.free()
+
+
+func test_level_up_screen_waits_while_held() -> void:
+	# Boss recruitment: the cards wait until the big "SE JUNTA À LEGIÃO" text is gone.
+	var system: LevelUpSystem = _make_system()
+	system.hold()
+	system.add_xp(XP.xp_boss)
+	assert_true(system.pending > 0, "the level still counts while held")
+	assert_false(system.choosing, "no cards while held")
+	system.release()
+	assert_true(system.choosing, "the cards open on release")
+	assert_false(system.is_held(), "released")
+	system.free()
 
 
 func _make_system() -> LevelUpSystem:

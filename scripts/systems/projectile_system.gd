@@ -109,7 +109,9 @@ func clear() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	var tp: int = PerfProbe.begin()
 	step(delta)
+	PerfProbe.finish(PerfProbe.Slot.PROJECTILES, tp)
 
 
 ## One tick: move, collide, write the render buffer. Public so tests can drive it.

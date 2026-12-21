@@ -160,8 +160,8 @@ func test_formations_change_where_idle_allies_stand() -> void:
 	var investida: Dictionary = _idle_ally_spread(INVESTIDA)
 	var cacada: Dictionary = _idle_ally_spread(CACADA)
 	assert_true(float(escudo["far"]) < 5.0, "Escudo: a tight ring (max %.1f m)" % float(escudo["far"]))
-	assert_true(int(investida["ahead"]) >= 36, "Investida: the wedge is ahead (%d of 40)" % int(investida["ahead"]))
-	assert_true(float(investida["mean_z"]) < -2.5, "Investida: on average %.1f m ahead" % -float(investida["mean_z"]))
+	assert_eq(int(investida["ahead"]), 40, "Investida: the whole wedge is ahead of the Guardian")
+	assert_true(float(investida["mean_z"]) < -4.0, "Investida: on average %.1f m ahead" % -float(investida["mean_z"]))
 	assert_true(absf(float(escudo["mean_z"])) < 1.0, "Escudo: centred on the Guardian")
 	assert_true(float(cacada["avg"]) > float(escudo["avg"]) + 1.5, "Caçada: spread out (%.1f vs %.1f m)" % [float(cacada["avg"]), float(escudo["avg"])])
 
@@ -181,6 +181,26 @@ func test_cacada_hunts_farther_than_escudo() -> void:
 		else:
 			assert_eq(crowd.get_target(ally), CrowdManager.NO_TARGET, "Escudo stays near the Guardian")
 		crowd.free()
+
+
+func test_investida_only_chases_enemies_ahead() -> void:
+	var crowd: CrowdManager = _make_crowd()
+	crowd.guardian_active = true
+	crowd.guardian_position = Vector3.ZERO
+	crowd.guardian_forward = Vector2(0.0, -1.0)
+	crowd.set_formation(INVESTIDA)
+	var ally: int = crowd.spawn_unit(T_SAPO, ALLY, Vector3(0.0, 0.0, 0.5))
+	var behind: int = crowd.spawn_unit(T_SAPO, ENEMY, Vector3(0.0, 0.0, 3.0))
+	crowd.step(DT)
+	for k: int in 20:
+		crowd.step(DT)
+	assert_eq(crowd.get_target(ally), CrowdManager.NO_TARGET, "Investida ignores an enemy behind the Guardian")
+	crowd.despawn_unit(behind)
+	var ahead: int = crowd.spawn_unit(T_SAPO, ENEMY, Vector3(0.0, 0.0, -5.0))
+	for k: int in 20:
+		crowd.step(DT)
+	assert_eq(crowd.get_target(ally), ahead, "Investida charges an enemy ahead")
+	crowd.free()
 
 
 func test_formation_data_values() -> void:

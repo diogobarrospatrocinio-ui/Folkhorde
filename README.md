@@ -27,11 +27,13 @@ Folkhorde é um roguelite de sobrevivência em 3D low-poly, inspirado no folclor
 | `tools/test.sh` | Roda os testes automáticos (`tests/test_runner.tscn`), sem janela. |
 | `tools/benchmark.sh` | Teste de desempenho: abre uma janela com 120 aliados e 250 inimigos lutando por 30 s, mostra FPS médio/mínimo e o tempo da multidão, grava uma linha em `benchmark/history.csv`. Falha se ficar abaixo da meta (60 FPS médio, 50 mínimo, multidão até 6 ms). |
 | `tools/benchmark.sh --sim-only` | Igual, mas só confere o tempo da multidão (para máquinas sem placa de vídeo, como a nuvem). `--headless` roda sem janela nenhuma. |
+| `tools/benchmark.sh --purify` | Igual, mas a cada 2 s uma elite cai e dispara a Onda de Purificação completa (câmera lenta, flash, partículas, som). Mostra o FPS no segundo depois de cada onda (linha `PERF purification`). Junta com `--sim-only` ou `--headless`. |
 | `tools/export.sh windows` | Exporta `builds/windows/Folkhorde.exe` (precisa dos modelos de exportação da Godot 4.8). |
 | `tools/export.sh web` | Exporta `builds/web/index.html` (sem threads, para o itch.io). |
 | `tools/export.sh windows debug` | Igual, mas build de debug (com as teclas F1 a F9). |
 | `tools/package_web.sh` | Exporta a versão Web (release) e gera `releases/folkhorde-web-etapaNN.zip`, pronto para o itch.io (o zip não vai para o Git). `tools/package_web.sh debug` gera `folkhorde-web-etapaNN-debug.zip`, com as teclas de debug (F9 = benchmark Web). |
-| `godot --path . res://scenes/main/main.tscn -- --autoplay` | Robô de teste (só build de debug): joga sozinho, escolhe cartas, compra na loja e troca de formação. Opções: `--autoplay-waves=9` (para depois da onda 9), `--autoplay-seconds=S`, `--autoplay-invincible`, `--autoplay-still` (fica parado), `--autoplay-menu-delay=S` (espera nas telas, para vídeo), `--seed=N`. Some `--headless --fixed-fps 60` antes de `--path` para rodar rápido sem janela. |
+| `godot --path . res://scenes/main/main.tscn -- --autoplay` | Robô de teste (só build de debug): joga sozinho, escolhe cartas, compra na loja e troca de formação. Opções: `--autoplay-waves=9` (para depois da onda 9), `--autoplay-seconds=S`, `--autoplay-invincible`, `--autoplay-still` (fica parado), `--autoplay-menu-delay=S` (espera nas telas, para vídeo), `--autoplay-report=S` (relatório a cada S segundos), `--autoplay-skip-to=N` (pula até a onda N), `--autoplay-perf` (tempos por sistema no fim), `--seed=N`. Some `--headless --fixed-fps 60` antes de `--path` para rodar rápido sem janela. |
+| `python3 tools/generate_sfx.py` | Gera de novo os sons provisórios em `assets/audio/sfx/` (precisa do numpy; sai sempre igual). |
 | `tools/install_godot_linux.sh` | Só na nuvem/Linux: baixa a Godot 4.8 e confere o SHA-512. |
 | `tools/install_export_templates_linux.sh` | Só na nuvem/Linux: baixa os modelos de exportação da Godot 4.8 e confere o SHA-512. |
 
@@ -51,7 +53,7 @@ Movimento, formações (Q / E, a partir da onda 4) e as escolhas de carta (1 / 2
 
 **Celular e tablet (provisório):** quando o jogo detecta tela de toque, aparecem um joystick no lado esquerdo (encoste o dedo em qualquer lugar da metade esquerda e arraste) e um botão redondo de habilidade no canto direito. A interface fica um pouco maior. Sem tela de toque eles não aparecem e não mudam nada no teclado nem no controle. O contador de FPS fica no canto superior esquerdo.
 
-## Como jogar (Etapa 4)
+## Como jogar (Etapa 5)
 
 - A partida tem **15 ondas** (a onda 1 dura 20 s, cada uma dura 5 s a mais, até 60 s). Entre uma onda e outra os inimigos que sobraram vão embora, a Luz do chão vem toda para você e abre a **Loja**.
 - Inimigo derrotado **dentro do círculo** (Aura de Luz) vira aliado; **fora dele**, deixa **Luz no chão**. Passe perto (2 m) e ela vem até você.
@@ -61,6 +63,9 @@ Movimento, formações (Q / E, a partir da onda 4) e as escolhas de carta (1 / 2
 - Armas: **Zarabatana** (a inicial, dardos nos mais próximos) e **Borduna** (golpe giratório em volta). Dons: Aura Ampla, Fileiras Maiores, Sangue Valente e Couro Grosso.
 - Na **Loja**: 4 ofertas de relíquias, **Comprar**, **Travar** (a oferta fica para a próxima loja) e **Trocar ofertas** (o preço da troca sobe a cada uso). Os preços sobem 6% por onda.
 - A partir da **onda 4**: **formações** (Q / E ou LB / RB; no celular, o botão "Formação"): Escudo (anel, padrão), Investida (cunha à frente, mais dano) e Caçada (espalhada, caça até 12 m). Também chegam as **Onças** (dão bote). Na onda 6 chegam os **Sacis** (puxam inimigos com um redemoinho). Os **Morcegos** inimigos atiram no Guardião; aliados no caminho bloqueiam.
+- **Elites** (ondas 3, 7, 9, 12 e 14): unidades roxas **3× maiores**, com barra de vida, que chegam com uma escolta. Quando uma elite cai, ela vira aliada e solta a **Onda de Purificação**: os 25 inimigos mais perto (até 10 m) viram aliados de uma vez ("+25!"), com câmera lenta, flash e sino. Se a onda pegar outra elite, ela também explode (cadeia).
+- **Onda 5: o Lobisomem.** Ele entra com apresentação de cinema, uiva chamando 10 morcegos, salta numa área marcada em vermelho no chão (saia dela!) e fica mais bravo com pouca vida. Derrote-o em até 90 s e ele **se junta à Legião**, uivando a cada 15 s para dar +30% de dano à horda. Se o tempo acabar, ele foge.
+- **Números de dano** aparecem nos golpes das armas e no chefe; o botão na Loja liga e desliga.
 - Aliados perto do Guardião (até 3 m) levam os golpes corpo a corpo no lugar dele. A **Fúria** funciona como na Etapa 3.
 - Depois da onda 15 aparece a tela provisória **"Amanhecer!"** (vitória). Quando o Guardião morre, a tela de **Derrota** com **"Tentar de novo"**. A Saída da Godot mostra uma linha `[run]` com os números da partida.
 - Roteiro do playtest: `PLAYTEST.md`.
@@ -81,6 +86,7 @@ Movimento, formações (Q / E, a partir da onda 4) e as escolhas de carta (1 / 2
 - `CLAUDE.md`: regras fixas do projeto (para o Claude Code).
 - `PROGRESSO.md`: andamento de cada etapa e checklist de testes.
 - `PLAYTEST.md`: roteiro e perguntas do playtest.
+- `CREDITS.md`: créditos e licenças (sons, motor).
 - `docs/`: documento de design e prompts das etapas (`docs/prompts/`).
 - `scenes/`, `scripts/`, `data/`, `assets/`, `translations/`, `tests/`: o jogo.
 - `tools/`: scripts de validação, testes, benchmark e exportação.

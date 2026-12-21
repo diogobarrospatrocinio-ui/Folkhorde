@@ -48,11 +48,13 @@ func setup(the_guardian: Guardian, the_crowd: CrowdManager, the_waves: WaveManag
 
 
 func _process(delta: float) -> void:
+	var tp: int = PerfProbe.begin()
 	refresh()
 	_fps_timer -= delta
 	if _fps_timer <= 0.0:
 		_fps_timer = FPS_REFRESH_SECONDS
 		_refresh_fps()
+	PerfProbe.finish(PerfProbe.Slot.HUD, tp)
 
 
 ## FPS counter (also in release builds, for the phone playtest). Settings.show_fps hides it.

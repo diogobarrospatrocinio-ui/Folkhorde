@@ -42,10 +42,10 @@ func _run_all() -> void:
 	print("Resultado: %d passaram, %d falharam" % [passed, failed])
 	if failed == 0 and passed > 0:
 		print("TESTES OK")
-		get_tree().quit(0)
+		AudioManager.quit_after_silence(0)
 	else:
 		print("TESTES FALHARAM")
-		get_tree().quit(1)
+		AudioManager.quit_after_silence(1)
 
 
 func _test_files() -> PackedStringArray:

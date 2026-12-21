@@ -1,0 +1,39 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/juice/effects.gd" id="1_effects"]
+[ext_resource type="Script" path="res://scripts/systems/conversion_system.gd" id="2_conversion"]
+[ext_resource type="Script" path="res://scripts/juice/time_scale_controller.gd" id="3_time"]
+[ext_resource type="Script" path="res://scripts/juice/juice_system.gd" id="4_juice"]
+[ext_resource type="Script" path="res://scripts/juice/particle_pool.gd" id="5_particles"]
+[ext_resource type="Script" path="res://scripts/juice/damage_numbers.gd" id="6_numbers"]
+[ext_resource type="Script" path="res://scripts/juice/elite_bars.gd" id="7_bars"]
+[ext_resource type="Script" path="res://scripts/ui/juice_overlay.gd" id="8_overlay"]
+[ext_resource type="Resource" path="res://data/juice_config.tres" id="9_config"]
+
+[node name="Effects" type="Node3D"]
+script = ExtResource("1_effects")
+
+[node name="ConversionSystem" type="Node" parent="."]
+script = ExtResource("2_conversion")
+
+[node name="TimeScale" type="Node" parent="."]
+script = ExtResource("3_time")
+
+[node name="Juice" type="Node" parent="."]
+script = ExtResource("4_juice")
+config = ExtResource("9_config")
+
+[node name="Particles" type="Node3D" parent="."]
+script = ExtResource("5_particles")
+config = ExtResource("9_config")
+
+[node name="DamageNumbers" type="Node3D" parent="."]
+script = ExtResource("6_numbers")
+config = ExtResource("9_config")
+
+[node name="EliteBars" type="Node3D" parent="."]
+script = ExtResource("7_bars")
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+layer = 25
+script = ExtResource("8_overlay")

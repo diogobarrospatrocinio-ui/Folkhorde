@@ -1,0 +1,53 @@
+class_name BossBar
+extends CanvasLayer
+## The boss's name and hp bar at the top of the screen while it fights.
+
+var boss: Boss
+
+var _box: VBoxContainer
+var _name: Label
+var _bar: ProgressBar
+
+
+func _ready() -> void:
+	_box = VBoxContainer.new()
+	_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_box.offset_left = -360.0
+	_box.offset_right = 360.0
+	_box.offset_top = 150.0
+	_box.offset_bottom = 230.0
+	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_box)
+	_name = UiStyle.label("", 30, Color(1.0, 0.45, 0.35))
+	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_box.add_child(_name)
+	_bar = ProgressBar.new()
+	_bar.custom_minimum_size = Vector2(720.0, 22.0)
+	_bar.show_percentage = false
+	_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fill: StyleBoxFlat = StyleBoxFlat.new()
+	fill.bg_color = Color(0.85, 0.2, 0.15)
+	var back: StyleBoxFlat = StyleBoxFlat.new()
+	back.bg_color = Color(0.1, 0.03, 0.05, 0.85)
+	_bar.add_theme_stylebox_override(&"fill", fill)
+	_bar.add_theme_stylebox_override(&"background", back)
+	_box.add_child(_bar)
+	_box.visible = false
+
+
+func show_boss(value: Boss) -> void:
+	boss = value
+	_name.text = tr(boss.data.name_key) if boss != null and boss.data != null else ""
+
+
+func _process(_delta: float) -> void:
+	var shown: bool = boss != null and is_instance_valid(boss) and boss.is_hostile()
+	_box.visible = shown
+	if shown:
+		_bar.max_value = boss.max_hp
+		_bar.value = boss.hp
+		_name.modulate = Color(1.0, 0.6, 0.5) if boss.fury else Color.WHITE
+
+
+func is_bar_visible() -> bool:
+	return _box.visible

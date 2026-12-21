@@ -1,0 +1,62 @@
+class_name JuiceConfig
+extends Resource
+## Game-feel parameters (design section 12.5): the Onda de Purificação effect, camera
+## shake, hit-stop, death particles, floating numbers and the conversion "drain".
+## Every effect is pooled and capped; the numbers here are cosmetic, never gameplay.
+
+@export_group("Onda de Purificação")
+## Real-time seconds of slow motion and the time scale during it.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var purification_slow_seconds: float = 0.4
+@export_range(0.05, 1.0, 0.01) var purification_time_scale: float = 0.25
+## Full-screen white flash: starting opacity and fade time (real seconds).
+@export_range(0.0, 1.0, 0.01) var flash_alpha: float = 0.8
+@export_range(0.05, 3.0, 0.05, "suffix:s") var flash_seconds: float = 0.45
+## Camera shake (trauma 0..1) and extra camera pull-back.
+@export_range(0.0, 1.0, 0.01) var purification_trauma: float = 0.7
+@export_range(0.0, 30.0, 0.5, "suffix:m") var purification_pull_back: float = 7.0
+@export_range(0.1, 10.0, 0.1, "suffix:s") var pull_back_seconds: float = 2.0
+## Giant "+N!" text.
+@export_range(8, 400, 1) var big_text_font_size: int = 150
+@export_range(0.2, 5.0, 0.05, "suffix:s") var big_text_seconds: float = 1.6
+@export var big_text_color: Color = Color(1.0, 0.85, 0.3)
+
+@export_group("Conversion drain (unit shader)")
+## Purple "drains" out of a converted unit from the top down, then a squash pop.
+@export_range(0.05, 3.0, 0.05, "suffix:s") var conversion_drain_seconds: float = 0.4
+@export_range(0.05, 3.0, 0.05, "suffix:s") var purification_drain_seconds: float = 0.9
+
+@export_group("Camera shake")
+## Offset at full trauma (shake = trauma squared).
+@export_range(0.0, 3.0, 0.01, "suffix:m") var shake_max_offset: float = 0.7
+@export_range(0.0, 20.0, 0.1, "suffix:°") var shake_max_roll: float = 2.5
+## Trauma lost per second.
+@export_range(0.1, 10.0, 0.05) var shake_decay: float = 1.4
+@export_range(1.0, 60.0, 0.5, "suffix:Hz") var shake_frequency: float = 22.0
+@export_range(0.0, 1.0, 0.01) var elite_fall_trauma: float = 0.5
+@export_range(0.0, 1.0, 0.01) var boss_hit_trauma: float = 0.35
+@export_range(0.0, 1.0, 0.01) var guardian_hit_trauma: float = 0.15
+
+@export_group("Hit-stop")
+## Strong hits (elite and boss hits, Onça dash) freeze the game for a moment.
+@export_range(0.0, 0.5, 0.005, "suffix:s") var hit_stop_seconds: float = 0.05
+@export_range(0.0, 1.0, 0.01) var hit_stop_time_scale: float = 0.05
+## No new hit-stop for this long after one (real seconds), so fights never stutter.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var hit_stop_cooldown: float = 0.35
+
+@export_group("Death particles")
+@export_range(16, 4096, 1) var particle_pool: int = 600
+@export_range(1, 32, 1) var particles_per_death: int = 6
+## Most bursts started per physics tick (the rest are skipped: a cap for mass deaths).
+@export_range(1, 200, 1) var max_bursts_per_tick: int = 14
+@export_range(0.05, 3.0, 0.05, "suffix:s") var particle_life: float = 0.55
+@export_range(0.0, 30.0, 0.1, "suffix:m/s") var particle_speed: float = 4.0
+@export_range(0.0, 60.0, 0.5, "suffix:m/s²") var particle_gravity: float = 14.0
+@export_range(0.01, 1.0, 0.01, "suffix:m") var particle_size: float = 0.14
+@export var conversion_particle_color: Color = Color(1.0, 0.9, 0.5)
+
+@export_group("Floating numbers")
+@export_range(4, 256, 1) var damage_number_pool: int = 40
+@export_range(0.1, 3.0, 0.05, "suffix:s") var damage_number_seconds: float = 0.7
+@export_range(0.0, 5.0, 0.05, "suffix:m") var damage_number_rise: float = 1.4
+@export_range(6, 96, 1) var damage_number_font_size: int = 26
+@export var damage_number_color: Color = Color(1.0, 1.0, 0.9)

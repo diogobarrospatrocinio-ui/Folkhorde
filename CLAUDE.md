@@ -121,6 +121,15 @@ Added in Etapa 4:
 - `data/abilities/` (`AbilityData` family: leap, dash, vortex pull, lifesteal, enemy projectile), `data/formations/` (`FormationData` + `FormationConfig`), `data/waves/wave_NN.tres` + `wave_set.tres`, `data/weapons/`, `data/boons/`, `data/relics/`, `data/xp_config.tres`, `data/level_up_config.tres`, `data/shop_config.tres`, `data/luz_pickup_config.tres`.
 - `docs/videos/`: short MP4 videos of the test robot playing (Movie Maker), for Diogo and the coordinator.
 
+Added in Etapa 5:
+- `scripts/bosses/`: `Boss` (the unique boss node: states, attacks, recruitment as an ally). `scenes/bosses/`: one scene per boss (`lobisomem.tscn`, simple shapes). `data/bosses/`: `BossData` (+ `BossAttackData` family: `BossSummonAttack`, `BossLeapAttack`).
+- `scripts/juice/`: `Effects` (scene `scenes/main/effects.tscn`, shared by the game and the benchmark), `TimeScaleController` (the only writer of `Engine.time_scale`), `JuiceSystem`, `ParticlePool`, `DamageNumbers`, `EliteBars`. `scripts/systems/conversion_system.gd`: `ConversionSystem` (Onda de Purificação and its chain).
+- `scripts/ui/juice_overlay.gd` (flash, big text, letterbox, name card) and `scripts/ui/boss_bar.gd`.
+- `data/elite_config.tres` (`EliteConfig`: elite multipliers, purification radius/limit, escort), `data/juice_config.tres` (`JuiceConfig`: slow motion, shake, hit-stop, particles, damage numbers).
+- `data/audio/sfx_library.tres` (`SfxLibrary` of `SfxData`) and `assets/audio/sfx/` (placeholder sounds made by `tools/generate_sfx.py`, CC0, listed in `CREDITS.md`).
+- `scripts/debug/perf_probe.gd` + `frame_probe.gd`: per-system timing for the benchmark and the robot (`PERF` lines).
+- `CREDITS.md` at the project root.
+
 ## 10. Autoloads
 
 `GameState` (run state, seed and RNG streams), `EventBus` (global signals), `SaveSystem`, `AudioManager`, `Settings`. Do not add autoloads without recording them here.
@@ -141,6 +150,12 @@ Added in Etapa 4:
 | `boss_defeated` | `boss_id: StringName` |
 | `run_ended` | `victory: bool, stats: Dictionary` |
 | `debug_skip_wave_requested` | none (debug F2; WaveManager listens from Etapa 4) |
+| `elite_defeated` | `unit_type: StringName, position: Vector3` (an enemy elite died; ConversionSystem starts the Onda de Purificação there) |
+| `strong_hit` | `position: Vector3, strength: float` (once per tick at most: hit-stop and shake) |
+| `luz_collected` | `amount: int, position: Vector3` (once per tick at most, summed) |
+| `boss_entered` | `boss_id: StringName` (after the cinematic entrance) |
+| `boss_recruited` | `boss_id: StringName` (the boss became an ally, after `boss_defeated`) |
+| `boss_fled` | `boss_id: StringName` (boss wave timed out) |
 
 New signals are allowed; add them to this table in the same commit. Never emit signals per unit per frame; emit on events (kill, conversion, merge…).
 
@@ -180,8 +195,10 @@ Working commands (run from the project root):
 - `tools/export.sh windows|web [release|debug]` → `--export-release`/`--export-debug` with the presets; release builds have no debug keys.
 - `tools/install_godot_linux.sh` → downloads Godot 4.8 stable for Linux into `/opt/godot` and checks its SHA-512 (cloud sessions only).
 - `tools/install_export_templates_linux.sh` → downloads the Godot 4.8 stable export templates into `~/.local/share/godot/export_templates/4.8.stable` and checks their SHA-512 (cloud sessions only).
-- Test robot: `"$GODOT" --headless --fixed-fps 60 --path . res://scenes/main/main.tscn -- --autoplay --autoplay-waves=9 --seed=123` (also `--autoplay-invincible`, `--autoplay-still`, `--autoplay-seconds=S`, `--autoplay-menu-delay=S`). Video: add `--write-movie file.avi --fixed-fps 30` under `xvfb-run` with `--rendering-driver opengl3 --audio-driver Dummy`, then convert with ffmpeg.
+- Test robot: `"$GODOT" --headless --fixed-fps 60 --path . res://scenes/main/main.tscn -- --autoplay --autoplay-waves=9 --seed=123` (also `--autoplay-invincible`, `--autoplay-still`, `--autoplay-seconds=S`, `--autoplay-menu-delay=S`, `--autoplay-report=S` (status line every S seconds), `--autoplay-skip-to=N` (F2 until wave N), `--autoplay-perf` (`PERF` lines at the end)). Video: add `--write-movie file.avi --fixed-fps 30` under `xvfb-run` with `--rendering-driver opengl3 --audio-driver Dummy`, then convert with ffmpeg.
 - `tools/benchmark.sh` also records the Godot performance monitors (CPU per frame = TIME_PROCESS + TIME_PHYSICS_PROCESS, draw calls, primitives) and reports the coordinator's budget (CPU ≤ 8 ms, draw calls ≤ 100, triangles ≤ 500 k). In the cloud, read the CPU from `--headless` (under Xvfb it includes software rendering) and draw calls / triangles from `--sim-only` (they are 0 headless).
+- `tools/benchmark.sh --purify` → also forces an Onda de Purificação every 2 s (benchmark option `--purify-every=S`: the enemy nearest to the Guardian becomes an elite and dies) and prints `PERF purification … min_fps=…` for the second after each wave. Combine with `--headless` / `--sim-only`.
+- `python3 tools/generate_sfx.py` → regenerates the placeholder sounds in `assets/audio/sfx/` (needs numpy; deterministic).
 - `tools/package_web.sh [release|debug] [name.zip]` → `export.sh web release` (or `debug`, which keeps F1–F9 for the Web benchmark and adds `-debug` to the default name), then zips `builds/web/` (index.html at the root) into `releases/folkhorde-web-etapaNN.zip` for itch.io.
 - Tests: files `tests/test_*.gd` extending `UnitTest` (`tests/unit_test.gd`); every `test_*` method is a test and may `await`.
 

@@ -50,6 +50,8 @@ func start_run(seed_value: int) -> void:
 	luz = 0
 	wave = 1
 	run_time = 0.0
+	# A slow motion or hit-stop never survives into a new run (TimeScaleController).
+	Engine.time_scale = 1.0
 	stats.clear()
 	for stream_name: StringName in STREAM_NAMES:
 		var rng: RandomNumberGenerator = get_stream(stream_name)

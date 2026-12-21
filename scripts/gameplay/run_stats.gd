@@ -15,6 +15,12 @@ var waves_cleared: int = 0
 var victory: bool = false
 ## Escudo was used after the formations unlocked (past the grace time): design 6.3.
 var used_escudo: bool = false
+## Etapa 5: Ondas de Purificação, the biggest one ("+N!"), elites and bosses.
+var purification_waves: int = 0
+var biggest_purification: int = 0
+var elites_defeated: int = 0
+var bosses_recruited: int = 0
+var bosses_fled: int = 0
 ## Seconds in each formation after the unlock (id -> seconds).
 var formation_seconds: Dictionary[StringName, float] = {}
 
@@ -26,6 +32,10 @@ func _ready() -> void:
 	EventBus.guardian_damaged.connect(_on_guardian_damaged)
 	EventBus.units_merged.connect(_on_units_merged)
 	EventBus.wave_ended.connect(_on_wave_ended)
+	EventBus.purification_wave.connect(_on_purification_wave)
+	EventBus.elite_defeated.connect(_on_elite_defeated)
+	EventBus.boss_recruited.connect(_on_boss_recruited)
+	EventBus.boss_fled.connect(_on_boss_fled)
 
 
 func track_force(force: int) -> void:
@@ -57,16 +67,22 @@ func snapshot() -> Dictionary:
 		"waves_cleared": waves_cleared,
 		"victory": victory,
 		"used_escudo": used_escudo,
+		"purification_waves": purification_waves,
+		"biggest_purification": biggest_purification,
+		"elites": elites_defeated,
+		"bosses_recruited": bosses_recruited,
+		"bosses_fled": bosses_fled,
 	}
 
 
 ## One console line per run, for Diogo's playtest notes.
 static func format_line(stats: Dictionary) -> String:
-	return "[run] victory=%s duration=%ss wave=%d max_force=%d conversions=%d kills_inside=%d kills_outside=%d allies_lost=%d damage_taken=%s luz=%d fusions=%d level=%d used_escudo=%s seed=%d" % [
+	return "[run] victory=%s duration=%ss wave=%d max_force=%d conversions=%d kills_inside=%d kills_outside=%d allies_lost=%d damage_taken=%s luz=%d fusions=%d level=%d used_escudo=%s purifications=%d biggest_purification=%d elites=%d bosses_recruited=%d bosses_fled=%d seed=%d" % [
 		str(stats.get("victory", false)), str(stats["duration_s"]), stats["wave"], stats["max_force"], stats["conversions"],
 		stats["kills_inside"], stats["kills_outside"], stats["allies_lost"],
 		str(stats["damage_taken"]), stats["luz"], stats.get("fusions", 0), stats.get("level", 1),
-		str(stats.get("used_escudo", false)), stats["seed"]]
+		str(stats.get("used_escudo", false)), stats.get("purification_waves", 0), stats.get("biggest_purification", 0),
+		stats.get("elites", 0), stats.get("bosses_recruited", 0), stats.get("bosses_fled", 0), stats["seed"]]
 
 
 static func format_time(seconds: float) -> String:
@@ -99,3 +115,20 @@ func _on_units_merged(_unit_type: StringName, _new_level: int) -> void:
 
 func _on_wave_ended(_wave_number: int) -> void:
 	waves_cleared += 1
+
+
+func _on_purification_wave(_position: Vector3, count: int) -> void:
+	purification_waves += 1
+	biggest_purification = maxi(biggest_purification, count)
+
+
+func _on_elite_defeated(_unit_type: StringName, _position: Vector3) -> void:
+	elites_defeated += 1
+
+
+func _on_boss_recruited(_boss_id: StringName) -> void:
+	bosses_recruited += 1
+
+
+func _on_boss_fled(_boss_id: StringName) -> void:
+	bosses_fled += 1

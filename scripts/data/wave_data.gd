@@ -5,8 +5,8 @@ extends Resource
 
 @export_group("Timing")
 @export_range(1, 99, 1) var wave_number: int = 1
-## How long the wave lasts. Boss waves (5, 10, 15) last until the boss dies from Etapa 5/6;
-## until then they run as normal waves of this length.
+## How long the wave lasts. In a boss wave with a boss: the most it can last (design: "até
+## 90s"); it ends earlier when the boss joins the legion.
 @export_range(1.0, 600.0, 1.0, "suffix:s") var duration_seconds: float = 20.0
 
 @export_group("Spawning")
@@ -32,13 +32,25 @@ extends Resource
 @export_range(1.0, 5.0, 0.05) var horde_multiplier: float = 1.0
 @export_range(0.0, 600.0, 1.0, "suffix:s") var horde_seconds: float = 0.0
 
-@export_group("Special (later stages)")
-## Elites spawned in this wave (elites arrive in Etapa 5; recorded now).
+@export_group("Elites")
+## Elites spawned in this wave (design section 8: waves 3, 7, 9, 12 and 14).
 @export_range(0, 10, 1) var elite_count: int = 0
-## Boss wave (Lobisomem 5, Boitatá 10, Cuca 15). Bosses arrive in Etapas 5 and 6; until
-## then the wave plays as a normal wave of duration_seconds.
+## Unit type of the elites; empty = picked from this wave's units (spawn RNG stream).
+@export var elite_unit: UnitData
+## Seconds into the wave when the first elite appears, and between the next ones.
+@export_range(0.0, 600.0, 0.5, "suffix:s") var elite_first_seconds: float = 4.0
+@export_range(0.0, 600.0, 0.5, "suffix:s") var elite_spacing_seconds: float = 15.0
+## Escort swarm spawned glued to each elite (wave 3: 25 Sapos, the "uau" moment).
+@export var elite_escort_unit: UnitData
+@export_range(0, 100, 1) var elite_escort_count: int = 0
+
+@export_group("Special (later stages)")
+## Boss wave (Lobisomem 5, Boitatá 10, Cuca 15). With a [member boss] the wave lasts until
+## the boss is defeated, at most duration_seconds (then the boss flees, no recruitment).
+## Without one (Boitatá and Cuca until Etapa 6) it plays as a normal wave.
 @export var is_boss_wave: bool = false
 @export var boss_id: StringName = &""
+@export var boss: BossData
 ## The Cuca's curse (Etapa 6) may happen in this wave.
 @export var cuca_curse_eligible: bool = false
 

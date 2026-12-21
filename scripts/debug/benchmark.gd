@@ -8,7 +8,14 @@ extends Node3D
 ## are shown on screen instead. The on-screen text is debug-only and not translated.
 ##
 ## Command-line options (after "--"): --benchmark-quit, --stage=NN, --commit=HASH,
-## --machine=NAME, --duration=SECONDS, --warmup=SECONDS.
+## --machine=NAME, --duration=SECONDS, --warmup=SECONDS, --purify-every=SECONDS.
+##
+## Etapa 5: the effects scene (particles, damage numbers, sounds, elite bars, the
+## purification effect) runs too, so the juice is part of the measured budget. With
+## --purify-every an elite is spawned on the enemy nearest to the Guardian and killed
+## every N seconds, which triggers the full Onda de Purificação (conversion, slow motion,
+## flash, big text, particles, sound). The frames in the second after each one are
+## measured apart ("PERF purification ...").
 ##
 ## Etapa 4: every unit type fights (Sapo, Morcego, Onça, Saci, with their abilities and the
 ## enemy Morcego projectiles), the Guardian uses its starting weapon, and the Godot
@@ -21,6 +28,9 @@ const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 const MAX_RECORDED_FRAMES: int = 200000
 const EDGE_INSET: float = 1.0
 const BENCHMARK_SEED: int = 20260202
+const EFFECTS_SCENE: PackedScene = preload("res://scenes/main/effects.tscn")
+## Real-time window measured after each forced purification.
+const PURIFY_WINDOW_USEC: int = 1000000
 
 ## Set by the F9 debug key: show the results on screen instead of quitting.
 static var interactive: bool = false
@@ -56,6 +66,22 @@ var _draw_sum: float = 0.0
 var _draw_max: float = 0.0
 var _prim_sum: float = 0.0
 var _prim_max: float = 0.0
+var _tick_usec: PackedInt32Array = PackedInt32Array()
+var _ticks_recorded: int = 0
+var _effects: Effects
+var _purify_every: float = 0.0
+var _purify_timer: float = 0.0
+var _purify_count: int = 0
+var _purify_window_end_usec: int = 0
+var _purify_window_start_usec: int = 0
+var _purify_window_frames: int = 0
+var _purify_frames: int = 0
+var _purify_usec: int = 0
+var _purify_max_frame: int = 0
+var _purify_min_window_fps: float = -1.0
+var _purify_converted: int = 0
+var _purify_crowd_sum: int = 0
+var _purify_crowd_max: int = 0
 
 @onready var _arena: Arena = $Arena
 @onready var _guardian: Guardian = $Guardian
@@ -81,17 +107,36 @@ func _ready() -> void:
 	_projectiles.crowd = _crowd
 	_projectiles.guardian = _guardian
 	_crowd.set_ally_cap(allies)
+	_effects = EFFECTS_SCENE.instantiate() as Effects
+	add_child(_effects)
+	# The benchmark camera is fixed (not a FollowCamera): no shake or pull-back here.
+	_effects.setup(_crowd, null)
+	_guardian.weapons.damage_numbers = _effects.damage_numbers
 	_top_up_types = _crowd.unit_types.size()
 	_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_frame_usec.resize(MAX_RECORDED_FRAMES)
+	_tick_usec.resize(MAX_RECORDED_FRAMES)
+	add_child(FrameProbe.new(FrameProbe.Role.START))
+	add_child(FrameProbe.new(FrameProbe.Role.END))
 	_top_up()
 	_label.text = "[DEBUG] Benchmark: aquecendo..."
-	print("[benchmark] %d allies + %d enemies, %.0f s (+%.0f s warm-up)" % [allies, enemies, duration, warmup])
+	print("[benchmark] %d allies + %d enemies, %.0f s (+%.0f s warm-up)%s" % [allies, enemies, duration, warmup,
+		(", forced purification every %.1f s" % _purify_every) if _purify_every > 0.0 else ""])
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if not _finished:
+		var tp: int = PerfProbe.begin()
 		_top_up()
+		PerfProbe.finish(PerfProbe.Slot.BENCH_TOP_UP, tp)
+		if _measuring and _purify_every > 0.0:
+			_purify_timer -= delta
+			if _purify_timer <= 0.0:
+				_purify_timer = _purify_every
+				_force_purification()
+		if _measuring and _ticks_recorded < _tick_usec.size():
+			_tick_usec[_ticks_recorded] = _crowd.last_sim_usec + _crowd.last_render_usec
+			_ticks_recorded += 1
 
 
 func _process(delta: float) -> void:
@@ -119,6 +164,16 @@ func _process(delta: float) -> void:
 	_draw_max = maxf(_draw_max, draws)
 	_prim_sum += prims
 	_prim_max = maxf(_prim_max, prims)
+	if now < _purify_window_end_usec:
+		_purify_window_frames += 1
+		_purify_frames += 1
+		_purify_usec += frame
+		_purify_max_frame = maxi(_purify_max_frame, frame)
+		var crowd_usec: int = _crowd.last_sim_usec + _crowd.last_render_usec
+		_purify_crowd_sum += crowd_usec
+		_purify_crowd_max = maxi(_purify_crowd_max, crowd_usec)
+	elif _purify_window_frames > 0:
+		_close_purify_window(now)
 	_second_frames += 1
 	if now - _second_start_usec >= 1000000:
 		if _min_second_frames < 0 or _second_frames < _min_second_frames:
@@ -142,7 +197,44 @@ func _start_measuring(now: int) -> void:
 	_sim_start_usec = _crowd.total_sim_usec
 	_render_start_usec = _crowd.total_render_usec
 	_ticks_start = _crowd.total_ticks
+	PerfProbe.enabled = true
+	PerfProbe.reset()
 	_label.text = "[DEBUG] Benchmark: medindo %.0f s..." % duration
+
+
+## Turns the enemy nearest to the Guardian (inside the fight) into an elite and kills it:
+## the same path as a real elite falling (elite_defeated -> ConversionSystem -> juice).
+func _force_purification() -> void:
+	var nearest: int = _crowd.get_nearest(_guardian.global_position, CrowdManager.TEAM_ENEMY, 100.0)
+	if nearest < 0:
+		return
+	var at: Vector3 = _crowd.get_unit_position(nearest)
+	var type_index: int = _crowd.get_type_index(nearest)
+	# The enemy cap is full: the elite takes that enemy's place.
+	_crowd.despawn_unit(nearest)
+	var elite: int = _crowd.spawn_elite(type_index, at)
+	if elite < 0:
+		return
+	var before: int = _effects.conversion.converted_total
+	_crowd.kill_unit(elite, CrowdManager.TEAM_ALLY)
+	_effects.conversion.process_queue()
+	_purify_converted += _effects.conversion.converted_total - before
+	_purify_count += 1
+	var now: int = Time.get_ticks_usec()
+	if _purify_window_frames > 0:
+		_close_purify_window(now)
+	_purify_window_start_usec = now
+	_purify_window_end_usec = now + PURIFY_WINDOW_USEC
+
+
+func _close_purify_window(now: int) -> void:
+	var seconds: float = float(mini(now, _purify_window_end_usec) - _purify_window_start_usec) / 1000000.0
+	if seconds > 0.25:
+		var fps: float = float(_purify_window_frames) / seconds
+		if _purify_min_window_fps < 0.0 or fps < _purify_min_window_fps:
+			_purify_min_window_fps = fps
+	_purify_window_frames = 0
+	_purify_window_end_usec = 0
 
 
 ## Keeps the load constant: refills allies around the Guardian and enemies at the edges.
@@ -163,6 +255,7 @@ func _top_up() -> void:
 
 func _finish(now: int) -> void:
 	_finished = true
+	PerfProbe.enabled = false
 	var elapsed_s: float = float(now - _measure_start_usec) / 1000000.0
 	var recorded: int = mini(_frames, MAX_RECORDED_FRAMES)
 	var times: PackedInt32Array = _frame_usec.slice(0, recorded)
@@ -194,6 +287,8 @@ func _finish(now: int) -> void:
 		"max_draw_calls": _draw_max,
 		"primitives": _prim_sum / float(maxi(_frames, 1)),
 		"max_primitives": _prim_max,
+		# Real average cost of one 60 Hz frame: one physics tick of scripts + one _process.
+		"cpu_frame_ms": _per_call_ms(PerfProbe.Slot.PHYSICS_SCRIPTS) + _per_call_ms(PerfProbe.Slot.PROCESS_SCRIPTS),
 	}
 	var line: String = "BENCHMARK_RESULT avg_fps=%.1f min_fps=%.1f low1_fps=%.1f avg_frame_ms=%.2f max_frame_ms=%.2f crowd_ms=%.3f sim_ms=%.3f render_ms=%.3f max_crowd_ms=%.3f physics_ticks=%d allies=%d enemies=%d cpu_ms=%.3f max_cpu_ms=%.3f draw_calls=%.1f max_draw_calls=%.0f primitives=%.0f max_primitives=%.0f" % [
 		results["avg_fps"], results["min_fps"], results["low1_fps"], results["avg_frame_ms"], results["max_frame_ms"],
@@ -201,13 +296,40 @@ func _finish(now: int) -> void:
 		results["allies"], results["enemies"], results["cpu_ms"], results["max_cpu_ms"], results["draw_calls"],
 		results["max_draw_calls"], results["primitives"], results["max_primitives"]]
 	print(line)
+	print(PerfProbe.report(_frames, ticks))
+	var ticks_sorted: PackedInt32Array = _tick_usec.slice(0, _ticks_recorded)
+	ticks_sorted.sort()
+	if _ticks_recorded > 0:
+		print("PERF crowd_tick_percentiles p50=%.3f p90=%.3f p99=%.3f max=%.3f ms" % [
+			_percentile_ms(ticks_sorted, 0.5), _percentile_ms(ticks_sorted, 0.9),
+			_percentile_ms(ticks_sorted, 0.99), _percentile_ms(ticks_sorted, 1.0)])
+	if _purify_count > 0:
+		if _purify_window_frames > 0:
+			_close_purify_window(now)
+		print("PERF purification waves=%d converted=%d window_frames=%d avg_fps=%.1f min_fps=%.1f max_frame_ms=%.2f crowd_ms=%.3f max_crowd_ms=%.3f (1 s real time after each forced wave)" % [
+			_purify_count, _purify_converted, _purify_frames,
+			float(_purify_frames) * 1000000.0 / float(maxi(_purify_usec, 1)), maxf(_purify_min_window_fps, 0.0),
+			float(_purify_max_frame) / 1000.0, float(_purify_crowd_sum) / float(maxi(_purify_frames, 1)) / 1000.0,
+			float(_purify_crowd_max) / 1000.0])
+	print("PERF effects particles_live=%d particles_pool=%d sounds_played=%d" % [
+		_effects.particles.live_count(), _effects.particles.pool_size(), AudioManager.played_total])
+	print("PERF cpu_frame_ms=%.3f (one physics tick of scripts + one _process of scripts, averaged; the CPU monitor above is the sum of the per-second maxima)" % results["cpu_frame_ms"])
 	_label.text = "[DEBUG] Benchmark (%d aliados + %d inimigos, %.0f s)\nFPS médio: %.1f   FPS mínimo: %.1f   1%% low: %.1f\nFrame: médio %.2f ms, máximo %.2f ms\nMultidão: %.2f ms por tick (simulação %.2f + render %.2f)\nCPU (processo + física): %.2f ms   Draw calls: %.0f   Triângulos: %.0f\nEsc / Start: voltar" % [
 		allies, enemies, duration, results["avg_fps"], results["min_fps"], results["low1_fps"],
 		results["avg_frame_ms"], results["max_frame_ms"], results["crowd_ms"], results["sim_ms"], results["render_ms"],
 		results["cpu_ms"], results["draw_calls"], results["primitives"]]
 	if _quit_when_done and not interactive:
 		_append_history(results)
-		get_tree().quit(0)
+		AudioManager.quit_after_silence(0)
+
+
+static func _percentile_ms(sorted_usec: PackedInt32Array, q: float) -> float:
+	var k: int = clampi(int(floor(q * float(sorted_usec.size() - 1))), 0, sorted_usec.size() - 1)
+	return float(sorted_usec[k]) / 1000.0
+
+
+func _per_call_ms(slot: PerfProbe.Slot) -> float:
+	return float(PerfProbe.total_usec(slot)) / float(maxi(PerfProbe.calls(slot), 1)) / 1000.0
 
 
 func _append_history(results: Dictionary) -> void:
@@ -274,6 +396,8 @@ func _read_args() -> void:
 			_machine = arg.trim_prefix("--machine=")
 		elif arg.begins_with("--duration="):
 			duration = maxf(arg.trim_prefix("--duration=").to_float(), 1.0)
+		elif arg.begins_with("--purify-every="):
+			_purify_every = maxf(arg.trim_prefix("--purify-every=").to_float(), 0.0)
 		elif arg.begins_with("--warmup="):
 			warmup = maxf(arg.trim_prefix("--warmup=").to_float(), 0.0)
 	if interactive:

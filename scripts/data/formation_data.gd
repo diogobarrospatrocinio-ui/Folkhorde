@@ -27,6 +27,10 @@ enum Shape { RING, WEDGE }
 @export_range(-20.0, 20.0, 0.5, "suffix:m") var leash_forward_offset: float = 0.0
 ## How far an ally looks for an enemy to chase.
 @export_range(0.5, 60.0, 0.5, "suffix:m") var aggro_radius: float = 6.0
+## Only chase enemies at least this far ahead of the Guardian, along the movement direction
+## (Investida: the wedge charges forward and ignores what is behind). -INF-like values
+## (the default) disable the check.
+@export_range(-100.0, 30.0, 0.5, "suffix:m") var min_ahead_distance: float = -100.0
 
 @export_group("Bonus")
 ## Ally damage multiplier while this formation is active (Investida: more damage).

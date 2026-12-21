@@ -120,7 +120,9 @@ func collect_all() -> int:
 
 
 func _physics_process(delta: float) -> void:
+	var tp: int = PerfProbe.begin()
 	step(delta)
+	PerfProbe.finish(PerfProbe.Slot.LUZ, tp)
 
 
 ## One tick: magnet, flight, collection, render buffer. Public so tests can drive it.
@@ -131,6 +133,7 @@ func step(delta: float) -> void:
 		var m2: float = magnet * magnet
 		var c2: float = config.collect_radius * config.collect_radius
 		var move: float = config.fly_speed * delta
+		var picked: int = 0
 		for k: int in _high:
 			if _active[k] == 0:
 				continue
@@ -143,12 +146,16 @@ func step(delta: float) -> void:
 			if _flying[k] == 0:
 				continue
 			if d2 <= c2 or d2 <= move * move:
-				_collect(_value[k])
+				picked += _value[k]
 				_release(k)
 				continue
 			var d: float = sqrt(d2)
 			_position[k] = Vector3(p.x + dx / d * move, HEIGHT, p.z + dz / d * move)
 			_dirty = true
+		if picked > 0:
+			# One event per tick, not per pickup (sound, HUD).
+			_collect(picked)
+			EventBus.luz_collected.emit(picked, g)
 	if _dirty:
 		_write_buffer()
 

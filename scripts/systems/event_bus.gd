@@ -19,6 +19,18 @@ signal wave_started(wave_number: int)
 signal wave_ended(wave_number: int)
 signal boss_defeated(boss_id: StringName)
 signal run_ended(victory: bool, stats: Dictionary)
+## Etapa 5: an enemy elite fell (it converts; ConversionSystem starts its Onda de Purificação).
+signal elite_defeated(unit_type: StringName, position: Vector3)
+## Etapa 5: a strong hit landed (Onça dash, hits on elites, boss hits): hit-stop and shake.
+signal strong_hit(position: Vector3, strength: float)
+## Etapa 5: the Guardian picked up Luz from the ground.
+signal luz_collected(amount: int, position: Vector3)
+## Etapa 5: a boss entered the arena (after its cinematic entrance).
+signal boss_entered(boss_id: StringName)
+## Etapa 5: a defeated boss joined the legion (after boss_defeated).
+signal boss_recruited(boss_id: StringName)
+## Etapa 5: the boss wave timed out; the boss fled without being recruited.
+signal boss_fled(boss_id: StringName)
 
 ## Debug only (F2). WaveManager will listen to it from Etapa 4.
 signal debug_skip_wave_requested()

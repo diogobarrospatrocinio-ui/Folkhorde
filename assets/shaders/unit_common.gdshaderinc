@@ -3,8 +3,13 @@
 //   COLOR            rgb = team colour (enemy base colour or ally gold),
 //                    a   = absorption flash (0 = none, 1 = full), set by CrowdManager
 //   INSTANCE_CUSTOM  x = animation phase (0..1),
-//                    y = team + 2 * (level - 1): team 1 = enemy, 0 = ally; level 1..3,
+//                    y = code + drain: code (integer part) = team + 2 * (level - 1) + 8 * elite
+//                        (team 1 = enemy, 0 = ally; level 1..3; elite 0 or 1),
+//                        drain (fractional part, 0..0.98) = time left of the conversion
+//                        "purple drains into gold" effect (Etapa 5), 0 = none,
 //                    zw = facing direction on the ground plane (x, z), not normalised
+// The Compatibility renderer stores custom data as half floats: the integer code stays
+// exact and the drain keeps about 1/128 of precision, plenty for a 0.4–0.9 s effect.
 // The instance transform holds position and level scale only; facing is applied here.
 
 uniform vec3 guardian_position = vec3(0.0);
@@ -12,14 +17,30 @@ uniform float aura_radius = 4.0;
 uniform float hop_height = 0.08;
 uniform float hop_speed = 9.0;
 uniform float squash_amount = 0.06;
+// Conversion pop (squash and stretch while the drain runs).
+uniform float conversion_pop = 0.35;
+
+float unit_code(vec4 custom) {
+	return floor(custom.y + 0.001);
+}
+
+// 1 = the conversion just happened, falling to 0 when the effect ends.
+float unit_drain(vec4 custom) {
+	return clamp((custom.y - unit_code(custom)) / 0.98, 0.0, 1.0);
+}
 
 float unit_is_enemy(vec4 custom) {
-	return mod(floor(custom.y + 0.5), 2.0);
+	return mod(unit_code(custom), 2.0);
 }
 
 // 1, 2 or 3 (veterans made by fusion, design section 6.2).
 float unit_level(vec4 custom) {
-	return floor((custom.y + 0.5) * 0.5) + 1.0;
+	return floor(mod(unit_code(custom), 8.0) * 0.5) + 1.0;
+}
+
+// Elites (design section 8): 3x size, purple aura.
+float unit_is_elite(vec4 custom) {
+	return step(7.5, unit_code(custom));
 }
 
 // 0 = ally, 1 = enemy inside the aura (convertible), 2 = enemy outside the aura.
@@ -40,9 +61,12 @@ vec3 unit_animate(vec3 vertex, vec4 custom, float time) {
 	float s = -dir.x;
 	float c = -dir.y;
 	float wave = sin(time * hop_speed + phase);
+	float drain = unit_drain(custom);
+	// Stretch, then squash, fading out as the drain ends.
+	float pop = sin((1.0 - drain) * 6.2831853) * drain * conversion_pop;
 	vec3 v = vertex;
-	v.y *= 1.0 + squash_amount * wave;
-	v.xz *= 1.0 - squash_amount * 0.5 * wave;
+	v.y *= (1.0 + squash_amount * wave) * (1.0 + pop);
+	v.xz *= (1.0 - squash_amount * 0.5 * wave) * (1.0 - 0.5 * pop);
 	return vec3(c * v.x + s * v.z, v.y + hop_height * max(wave, 0.0), -s * v.x + c * v.z);
 }
 

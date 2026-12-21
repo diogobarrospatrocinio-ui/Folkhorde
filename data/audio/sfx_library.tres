@@ -1,0 +1,130 @@
+[gd_resource type="Resource" script_class="SfxLibrary" load_steps=25 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/sfx_library.gd" id="1_lib"]
+[ext_resource type="Script" path="res://scripts/data/sfx_data.gd" id="2_sfx"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/conversion_bell.wav" id="s0"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/purification_choir.wav" id="s1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hit.wav" id="s2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/death.wav" id="s3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/luz_pickup.wav" id="s4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/fusion.wav" id="s5"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/elite_fall.wav" id="s6"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/boss_growl.wav" id="s7"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/boss_howl.wav" id="s8"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/boss_joins.wav" id="s9"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/shop.wav" id="s10"]
+
+[sub_resource type="Resource" id="sfx_conversion"]
+script = ExtResource("2_sfx")
+id = &"conversion"
+stream = ExtResource("s0")
+volume_db = -8.0
+max_instances = 3
+min_interval = 0.06
+pitch_variation = 0.12
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_purification"]
+script = ExtResource("2_sfx")
+id = &"purification"
+stream = ExtResource("s1")
+volume_db = 0.0
+max_instances = 1
+min_interval = 0.30
+pitch_variation = 0.03
+plays_when_paused = true
+
+[sub_resource type="Resource" id="sfx_hit"]
+script = ExtResource("2_sfx")
+id = &"hit"
+stream = ExtResource("s2")
+volume_db = -12.0
+max_instances = 3
+min_interval = 0.07
+pitch_variation = 0.15
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_death"]
+script = ExtResource("2_sfx")
+id = &"death"
+stream = ExtResource("s3")
+volume_db = -12.0
+max_instances = 3
+min_interval = 0.06
+pitch_variation = 0.15
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_luz_pickup"]
+script = ExtResource("2_sfx")
+id = &"luz_pickup"
+stream = ExtResource("s4")
+volume_db = -12.0
+max_instances = 2
+min_interval = 0.08
+pitch_variation = 0.10
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_fusion"]
+script = ExtResource("2_sfx")
+id = &"fusion"
+stream = ExtResource("s5")
+volume_db = -4.0
+max_instances = 2
+min_interval = 0.15
+pitch_variation = 0.04
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_elite_fall"]
+script = ExtResource("2_sfx")
+id = &"elite_fall"
+stream = ExtResource("s6")
+volume_db = -1.0
+max_instances = 2
+min_interval = 0.10
+pitch_variation = 0.05
+plays_when_paused = true
+
+[sub_resource type="Resource" id="sfx_boss_growl"]
+script = ExtResource("2_sfx")
+id = &"boss_growl"
+stream = ExtResource("s7")
+volume_db = -2.0
+max_instances = 1
+min_interval = 0.50
+pitch_variation = 0.03
+plays_when_paused = true
+
+[sub_resource type="Resource" id="sfx_boss_howl"]
+script = ExtResource("2_sfx")
+id = &"boss_howl"
+stream = ExtResource("s8")
+volume_db = -4.0
+max_instances = 1
+min_interval = 0.50
+pitch_variation = 0.04
+plays_when_paused = true
+
+[sub_resource type="Resource" id="sfx_boss_joins"]
+script = ExtResource("2_sfx")
+id = &"boss_joins"
+stream = ExtResource("s9")
+volume_db = -2.0
+max_instances = 1
+min_interval = 0.50
+pitch_variation = 0.00
+plays_when_paused = true
+
+[sub_resource type="Resource" id="sfx_shop"]
+script = ExtResource("2_sfx")
+id = &"shop"
+stream = ExtResource("s10")
+volume_db = -6.0
+max_instances = 1
+min_interval = 0.20
+pitch_variation = 0.03
+plays_when_paused = true
+
+[resource]
+script = ExtResource("1_lib")
+sounds = Array[ExtResource("2_sfx")]([SubResource("sfx_conversion"), SubResource("sfx_purification"), SubResource("sfx_hit"), SubResource("sfx_death"), SubResource("sfx_luz_pickup"), SubResource("sfx_fusion"), SubResource("sfx_elite_fall"), SubResource("sfx_boss_growl"), SubResource("sfx_boss_howl"), SubResource("sfx_boss_joins"), SubResource("sfx_shop")])
+pool_size = 16

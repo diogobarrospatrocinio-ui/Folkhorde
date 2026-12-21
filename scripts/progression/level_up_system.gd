@@ -23,6 +23,7 @@ var cards: Array[LevelUpCard] = []
 var rerolls_left: int = 0
 ## True while a choice is on screen.
 var choosing: bool = false
+var _held: bool = false
 ## Counters (tests, run log).
 var skips: int = 0
 var rerolls_used: int = 0
@@ -32,6 +33,8 @@ var _crowd: CrowdManager
 
 func _ready() -> void:
 	EventBus.enemy_killed.connect(_on_enemy_killed)
+	EventBus.elite_defeated.connect(_on_elite_defeated)
+	EventBus.boss_defeated.connect(_on_boss_defeated)
 
 
 ## Starts the run's build with the Guardian's starting weapon.
@@ -43,6 +46,7 @@ func setup(weapon_system: WeaponSystem, crowd: CrowdManager, starting_weapon: We
 	xp = 0
 	pending = 0
 	choosing = false
+	_held = false
 	if starting_weapon != null:
 		_apply_weapon(starting_weapon)
 
@@ -64,8 +68,24 @@ func add_xp(amount: int) -> void:
 		xp -= xp_to_next()
 		level += 1
 		pending += 1
+	if pending > 0 and not choosing and not _held:
+		_open_choice()
+
+
+## Holds the level-up screen (levels still count) while a boss recruitment plays, so the
+## cards do not cover "O LOBISOMEM SE JUNTA À LEGIÃO". release() opens what is pending.
+func hold() -> void:
+	_held = true
+
+
+func release() -> void:
+	_held = false
 	if pending > 0 and not choosing:
 		_open_choice()
+
+
+func is_held() -> bool:
+	return _held
 
 
 ## Picks card [param index] of the current choice. Returns false if there is no such card.
@@ -133,9 +153,22 @@ func _apply_boon(boon: BoonData) -> void:
 
 
 func _on_enemy_killed(unit_type: StringName, _position: Vector3, _inside_aura: bool) -> void:
+	add_xp(_kill_xp(unit_type))
+
+
+## An elite gives XpConfig.xp_elite in all (its enemy_killed already gave the common XP).
+func _on_elite_defeated(unit_type: StringName, _position: Vector3) -> void:
+	add_xp(maxi(xp_config.xp_elite - _kill_xp(unit_type), 0))
+
+
+func _on_boss_defeated(_boss_id: StringName) -> void:
+	add_xp(xp_config.xp_boss)
+
+
+func _kill_xp(unit_type: StringName) -> int:
 	var amount: int = xp_config.xp_common
 	if _crowd != null:
 		var type_index: int = _crowd.type_index_of(unit_type)
 		if type_index >= 0 and _crowd.unit_types[type_index].xp_value > 0:
 			amount = _crowd.unit_types[type_index].xp_value
-	add_xp(amount)
+	return amount

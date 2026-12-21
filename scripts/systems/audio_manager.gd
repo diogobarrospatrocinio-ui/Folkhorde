@@ -1,7 +1,123 @@
 extends Node
-## Central audio playback (pooled players, buses). Stub until Etapa 10.
+## Central audio playback (autoload). Etapa 5: pooled placeholder sound effects from
+## data/audio/sfx_library.tres. A fixed pool of AudioStreamPlayers is created once; each
+## SfxData limits its simultaneous instances and its rate and varies its pitch a little
+## (cosmetic RNG stream). Buses, music and volume options arrive in Etapa 10.
+
+const LIBRARY_PATH: String = "res://data/audio/sfx_library.tres"
+## Real-time wait between stopping every sound and quitting (quit_after_silence()).
+const QUIT_SILENCE_SECONDS: float = 0.3
+
+var library: SfxLibrary
+## Plays started and skipped by the limits (tests, debugging).
+var played_total: int = 0
+var skipped_total: int = 0
+
+var _by_id: Dictionary[StringName, SfxData] = {}
+var _players: Array[AudioStreamPlayer] = []
+var _player_sound: Array[StringName] = []
+var _last_play_usec: Dictionary[StringName, int] = {}
+var _next_player: int = 0
+## Set by quit_after_silence(): no new sound starts while the game is closing.
+var _closing: bool = false
 
 
-## Plays a sound effect by id. Stub: no audio files exist yet.
-func play_sfx(_sfx_id: StringName) -> void:
-	pass
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	if ResourceLoader.exists(LIBRARY_PATH):
+		library = load(LIBRARY_PATH) as SfxLibrary
+	if library == null:
+		library = SfxLibrary.new()
+	for sound: SfxData in library.sounds:
+		if sound != null and sound.id != &"":
+			_by_id[sound.id] = sound
+	for k: int in library.pool_size:
+		var player: AudioStreamPlayer = AudioStreamPlayer.new()
+		player.name = "Sfx%d" % k
+		add_child(player)
+		_players.append(player)
+		_player_sound.append(&"")
+
+
+## At quit: stop every player and drop the streams, so no playback outlives the engine.
+func _exit_tree() -> void:
+	for player: AudioStreamPlayer in _players:
+		player.stop()
+		player.stream = null
+	_by_id.clear()
+	library = null
+
+
+## Stops every sound, waits a few real-time frames so the audio server lets go of the
+## playbacks, then quits (debug tools quitting mid-fight would leak them otherwise).
+func quit_after_silence(exit_code: int) -> void:
+	if _closing:
+		return
+	_closing = true
+	for player: AudioStreamPlayer in _players:
+		player.stop()
+		player.stream = null
+	# The audio thread drops stopped playbacks on its next mix: give it a moment of wall
+	# clock time (a timer would count fixed frames with --fixed-fps, far too fast).
+	var until: int = Time.get_ticks_msec() + int(QUIT_SILENCE_SECONDS * 1000.0)
+	while Time.get_ticks_msec() < until:
+		await get_tree().process_frame
+	get_tree().quit(exit_code)
+
+
+func has_sfx(sfx_id: StringName) -> bool:
+	return _by_id.has(sfx_id)
+
+
+## Plays a sound effect by id. Returns false if it is unknown or a limit skipped it.
+func play_sfx(sfx_id: StringName, pitch_scale: float = 1.0) -> bool:
+	var sound: SfxData = _by_id.get(sfx_id, null) as SfxData
+	if _closing or sound == null or sound.stream == null or _players.is_empty():
+		return false
+	var now: int = Time.get_ticks_usec()
+	var last: int = _last_play_usec.get(sfx_id, -10000000) as int
+	if float(now - last) < sound.min_interval * 1000000.0 or playing_count(sfx_id) >= sound.max_instances:
+		skipped_total += 1
+		return false
+	var player: AudioStreamPlayer = _free_player()
+	if player == null:
+		skipped_total += 1
+		return false
+	_last_play_usec[sfx_id] = now
+	var index: int = _players.find(player)
+	_player_sound[index] = sfx_id
+	player.stream = sound.stream
+	player.volume_db = sound.volume_db
+	var spread: float = sound.pitch_variation
+	player.pitch_scale = maxf(pitch_scale * (1.0 + GameState.rng_cosmetic.randf_range(-spread, spread)), 0.05)
+	player.process_mode = Node.PROCESS_MODE_ALWAYS if sound.plays_when_paused else Node.PROCESS_MODE_PAUSABLE
+	player.play()
+	played_total += 1
+	return true
+
+
+## Instances of [param sfx_id] playing right now.
+func playing_count(sfx_id: StringName) -> int:
+	var count: int = 0
+	for k: int in _players.size():
+		if _player_sound[k] == sfx_id and _players[k].playing:
+			count += 1
+	return count
+
+
+func stop_all() -> void:
+	for player: AudioStreamPlayer in _players:
+		player.stop()
+
+
+## A player that is not playing, or else the oldest one (round robin).
+func _free_player() -> AudioStreamPlayer:
+	for k: int in _players.size():
+		var index: int = (_next_player + k) % _players.size()
+		if not _players[index].playing:
+			_next_player = (index + 1) % _players.size()
+			return _players[index]
+	var oldest: AudioStreamPlayer = _players[_next_player]
+	_next_player = (_next_player + 1) % _players.size()
+	oldest.stop()
+	return oldest

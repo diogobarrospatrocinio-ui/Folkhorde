@@ -7,6 +7,8 @@ extends Node
 
 ## The wave's time is up (or F2). Main collects the Luz, clears the field and opens the shop.
 signal wave_finished(wave_number: int)
+## A boss wave ran out of time while its boss still fought (Main makes the boss flee).
+signal boss_timed_out(boss: Boss)
 
 @export var wave_set: WaveSet
 
@@ -17,9 +19,12 @@ var wave_number: int = 0
 var time_in_wave: float = 0.0
 var running: bool = false
 var current: WaveData
+## The boss of the current boss wave (Main sets it); the wave waits for it.
+var boss: Boss
 
 var _type_indices: PackedInt32Array = PackedInt32Array()
 var _spawn_timer: float = 0.0
+var _elites_spawned: int = 0
 
 
 func _ready() -> void:
@@ -31,10 +36,18 @@ func _physics_process(delta: float) -> void:
 		return
 	time_in_wave += delta
 	if time_in_wave >= current.duration_seconds:
+		if boss != null and is_instance_valid(boss) and boss.state == Boss.State.DEFEATED:
+			# The boss fell right at the end: Main ends the wave after the recruitment.
+			return
+		if boss != null and is_instance_valid(boss) and (boss.is_hostile() or boss.state == Boss.State.ENTERING):
+			boss_timed_out.emit(boss)
 		end_wave()
 		return
 	if crowd == null:
 		return
+	if _elites_spawned < current.elite_count and time_in_wave >= next_elite_time():
+		_elites_spawned += 1
+		spawn_elite_group()
 	_spawn_timer -= delta
 	if _spawn_timer > 0.0:
 		return
@@ -55,6 +68,7 @@ func start_wave(number: int) -> bool:
 	wave_number = number
 	time_in_wave = 0.0
 	_spawn_timer = 0.0
+	_elites_spawned = 0
 	running = true
 	GameState.wave = number
 	if crowd != null:
@@ -70,6 +84,7 @@ func end_wave() -> void:
 	if not running:
 		return
 	running = false
+	boss = null
 	EventBus.wave_ended.emit(wave_number)
 	wave_finished.emit(wave_number)
 
@@ -106,6 +121,50 @@ func spawn_one() -> int:
 		return -1
 	var at: Vector3 = arena_data.random_edge_point(rng, current.edge_inset)
 	return crowd.spawn_unit(type_index, CrowdManager.TEAM_ENEMY, at)
+
+
+## Seconds into the wave when the next elite appears.
+func next_elite_time() -> float:
+	if current == null:
+		return 0.0
+	return current.elite_first_seconds + current.elite_spacing_seconds * float(_elites_spawned)
+
+
+func elites_spawned() -> int:
+	return _elites_spawned
+
+
+## Spawns one elite of the current wave at an edge point, with its escort swarm glued to
+## it (wave 3: 25 Sapos). Returns the elite's index or -1. Spawn RNG stream only.
+func spawn_elite_group() -> int:
+	if crowd == null or arena_data == null or current == null:
+		return -1
+	var rng: RandomNumberGenerator = GameState.rng_spawn
+	var type_index: int = crowd.type_index_of(current.elite_unit.id) if current.elite_unit != null else _pick_type(rng)
+	if type_index < 0:
+		return -1
+	var center: Vector3 = arena_data.random_edge_point(rng, current.edge_inset + 3.0)
+	var elite: int = crowd.spawn_elite(type_index, center)
+	if elite < 0:
+		return -1
+	print("[elite] wave %d: %s elite at (%.1f, %.1f)" % [wave_number, crowd.unit_types[type_index].id, center.x, center.z])
+	if current.elite_escort_unit == null or current.elite_escort_count <= 0:
+		return elite
+	var escort_type: int = crowd.type_index_of(current.elite_escort_unit.id)
+	if escort_type < 0:
+		return elite
+	var ec: EliteConfig = crowd.elite_config
+	var inner: float = crowd.get_body_radius(elite) + (ec.escort_inner_gap if ec != null else 0.4)
+	var spread: float = ec.escort_spread if ec != null else 2.6
+	var n: int = current.elite_escort_count
+	# Even disc (golden angle spiral) around the elite: no randomness needed.
+	var origin: Vector3 = crowd.get_unit_position(elite)
+	for k: int in n:
+		var r: float = inner + spread * sqrt((float(k) + 0.5) / float(n))
+		var a: float = float(k) * CrowdManager.GOLDEN_ANGLE
+		if crowd.spawn_escort(escort_type, elite, origin + Vector3(cos(a) * r, 0.0, sin(a) * r)) < 0:
+			break
+	return elite
 
 
 func _spawn_burst() -> void:

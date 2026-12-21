@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="BossData" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boss_data.gd" id="1_boss"]
+[ext_resource type="Script" path="res://scripts/data/boss_attack_data.gd" id="2_attack"]
+[ext_resource type="Script" path="res://scripts/data/boss_summon_attack.gd" id="3_summon"]
+[ext_resource type="Script" path="res://scripts/data/boss_leap_attack.gd" id="4_leap"]
+[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="5_mod"]
+[ext_resource type="Resource" path="res://data/units/morcego.tres" id="6_morcego"]
+[ext_resource type="PackedScene" path="res://scenes/bosses/lobisomem.tscn" id="7_scene"]
+
+[sub_resource type="Resource" id="Attack_howl"]
+script = ExtResource("3_summon")
+unit = ExtResource("6_morcego")
+count = 10
+radius = 3.5
+windup_seconds = 0.7
+recover_seconds = 0.5
+id = &"howl"
+weight = 0.6
+sfx = &"boss_howl"
+
+[sub_resource type="Resource" id="Attack_leap"]
+script = ExtResource("4_leap")
+telegraph_seconds = 1.1
+leap_seconds = 0.55
+arc_height = 4.0
+radius = 4.0
+max_range = 14.0
+damage = 8.0
+max_allies_hit = 12
+guardian_damage = 6.0
+knockback = 7.0
+recover_seconds = 0.6
+land_sfx = &"elite_fall"
+id = &"leap"
+weight = 1.4
+sfx = &"boss_growl"
+
+[sub_resource type="Resource" id="Howl_damage"]
+script = ExtResource("5_mod")
+stat = 2
+value = 0.3
+
+[resource]
+script = ExtResource("1_boss")
+id = &"lobisomem"
+name_key = &"BOSS_LOBISOMEM"
+joins_name_key = &"BOSS_LOBISOMEM_WITH_ARTICLE"
+scene = ExtResource("7_scene")
+max_hp = 3000.0
+body_radius = 1.2
+move_speed = 3.2
+contact_damage = 6.0
+guardian_contact_damage = 4.0
+contact_interval = 1.0
+contact_reach = 0.9
+contact_max_targets = 2
+ally_aggro_bonus = 4.0
+attacks = Array[ExtResource("2_attack")]([SubResource("Attack_howl"), SubResource("Attack_leap")])
+first_attack_delay = 3.0
+attack_gap_seconds = 6.0
+fury_threshold = 0.3
+fury_speed_multiplier = 1.45
+fury_gap_multiplier = 0.55
+fury_eye_color = Color(1, 0.15, 0.05, 1)
+entrance_seconds = 2.8
+spawn_distance = 16.0
+entrance_sfx = &"boss_growl"
+flee_speed = 10.0
+recruit_freeze_seconds = 1.2
+recruit_text_seconds = 3.2
+recruit_sfx = &"boss_joins"
+ally_follow_distance = 4.0
+ally_speed = 6.5
+ally_hunt_radius = 9.0
+ally_attack_damage = 30.0
+ally_attack_radius = 2.6
+ally_attack_interval = 0.9
+ally_howl_interval = 15.0
+ally_howl_seconds = 4.0
+ally_howl_modifiers = Array[ExtResource("5_mod")]([SubResource("Howl_damage")])
+ally_howl_flash_seconds = 0.35
+ally_howl_sfx = &"boss_howl"

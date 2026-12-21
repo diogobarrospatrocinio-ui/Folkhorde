@@ -31,6 +31,9 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 		var j: int = _found[k]
 		if knockback > 0.0:
 			crowd.push_unit(j, from, knockback)
-		crowd.damage_unit(j, damage, CrowdManager.TEAM_ALLY)
+		weapons.hit_enemy(j, damage)
+	var boss: Boss = weapons.boss_in_reach(from, radius)
+	if boss != null:
+		weapons.hit_boss(boss, damage)
 	spins += 1
 	weapons.show_spin(radius)
