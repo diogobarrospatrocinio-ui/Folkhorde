@@ -45,6 +45,19 @@ extends Resource
 @export_range(0.5, 20.0, 0.1, "suffix:m") var ally_ring_radius: float = 1.5
 ## Extra ring depth used as the horde grows.
 @export_range(0.0, 20.0, 0.1, "suffix:m") var ally_ring_spread: float = 2.5
+## Idle allies farther than this from their place around the Guardian run to catch up.
+@export_range(0.0, 60.0, 0.5, "suffix:m") var ally_catchup_distance: float = 5.0
+## Speed multiplier of an ally catching up with the Guardian.
+@export_range(1.0, 5.0, 0.05) var ally_catchup_speed_multiplier: float = 2.2
+
+@export_group("Combat")
+## A melee hit aimed at the Guardian is taken by the closest ally within this distance
+## of the Guardian (design section 6.1).
+@export_range(0.0, 20.0, 0.1, "suffix:m") var absorb_radius: float = 3.0
+## How long the ally that took the hit flashes.
+@export_range(0.0, 2.0, 0.01, "suffix:s") var absorb_flash_seconds: float = 0.3
+## Legion Force of one unit per level: level 1, 2, 3 (design section 6.2).
+@export var legion_force_by_level: PackedInt32Array = PackedInt32Array([1, 3, 9])
 
 @export_group("Conversion and rewards")
 @export var ally_color: Color = Color(1.0, 0.72, 0.2)

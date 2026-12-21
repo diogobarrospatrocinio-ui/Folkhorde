@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FuryConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/fury_config.gd" id="1_sfw25"]
+
+[resource]
+script = ExtResource("1_sfw25")
+enter_below_allies = 10
+exit_at_allies = 12
+damage_multiplier = 1.4
+speed_multiplier = 1.25
+aura_bonus = 1.0
+heal_per_conversion = 1.0
+blend_seconds = 0.5
+aura_color = Color(1, 0.22, 0.15, 1)

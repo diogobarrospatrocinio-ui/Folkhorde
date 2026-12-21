@@ -26,6 +26,8 @@ func _ready() -> void:
 		queue_free()
 		return
 	_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	# Hidden at start so the playtest shows only the real HUD; F1 shows it.
+	_panel.visible = false
 	_refresh_overlay()
 
 
@@ -58,7 +60,7 @@ func handle_debug_key(keycode: Key) -> bool:
 			if _panel.visible:
 				_refresh_overlay()
 		KEY_F2:
-			print("[debug] F2: skip wave requested (WaveManager arrives in Etapa 4)")
+			print("[debug] F2: skip to the next wave")
 			EventBus.debug_skip_wave_requested.emit()
 		KEY_F3:
 			GameState.add_luz(LUZ_PER_PRESS)
@@ -115,7 +117,7 @@ func overlay_text() -> String:
 
 func _refresh_overlay() -> void:
 	var lines: PackedStringArray = PackedStringArray()
-	lines.append("[DEBUG]  F1 overlay | F2 skip wave | F3 +100 Luz | F4 spawn | F5 invincible | F9 benchmark")
+	lines.append("[DEBUG]  F1 overlay | F2 next wave | F3 +100 Luz | F4 spawn | F5 no death | F9 benchmark")
 	lines.append("FPS: %d   frame: %.2f ms" % [Engine.get_frames_per_second(), _frame_time_ms])
 	var crowd: CrowdManager = _crowd()
 	if crowd != null:
@@ -123,5 +125,13 @@ func _refresh_overlay() -> void:
 			crowd.avg_sim_ms, crowd.avg_render_ms, crowd.ally_count, crowd.ally_cap, crowd.enemy_count, crowd.enemy_cap])
 	else:
 		lines.append("Crowd sim: -- ms   Allies: 0   Enemies: 0")
-	lines.append("Luz: %d   Invincible: %s" % [GameState.luz, "ON" if GameState.guardian_invincible else "off"])
+	lines.append("Luz: %d   Invincible: %s   Wave: %d" % [GameState.luz, "ON" if GameState.guardian_invincible else "off", GameState.wave])
+	if crowd != null:
+		lines.append("Legion Force: %d   Hits on Guardian: %d   Absorbed by allies: %d" % [
+			crowd.legion_force, crowd.guardian_hits_total, crowd.absorbed_hits_total])
+	var guardian: Guardian = crowd.guardian if crowd != null else null
+	if guardian != null and guardian.fury != null:
+		lines.append("Guardian HP: %.0f/%.0f   Fury: %s (damage x%.2f, speed x%.2f, aura %.1f m)" % [
+			guardian.hp, guardian.data.max_hp, "ON" if guardian.is_furious() else "off",
+			guardian.damage_multiplier(), guardian.fury.speed_multiplier(), guardian.aura_radius()])
 	_label.text = "\n".join(lines)

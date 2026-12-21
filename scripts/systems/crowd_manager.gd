@@ -11,6 +11,12 @@ extends Node3D
 ## has physics interpolation on). Newly placed instances are reset so they never
 ## slide in from an old position.
 ##
+## Combat (Etapa 3): allies and enemies hit each other with the damage and interval of
+## their UnitData. Enemy hp and damage grow with the wave (DifficultyConfig); allies never
+## inherit it. A melee hit aimed at the Guardian is taken by the closest ally within
+## CrowdConfig.absorb_radius of the Guardian ("ele se joga na frente"); with no ally there,
+## the Guardian takes it after the tick (Guardian.take_damage).
+##
 ## Gameplay systems use the public methods only; the arrays are private.
 
 const TEAM_ALLY: int = 0
@@ -30,12 +36,17 @@ const ARRIVE_DISTANCE: float = 0.3
 const ARRIVE_SLOWDOWN: float = 1.5
 const STAT_SMOOTHING: float = 0.05
 const SHADER: Shader = preload("res://assets/shaders/unit.gdshader")
+const OUTLINE_SHADER: Shader = preload("res://assets/shaders/unit_outline.gdshader")
+## Most allies looked at when choosing who absorbs a hit aimed at the Guardian.
+const ABSORB_CANDIDATES: int = 64
 const PARAM_GUARDIAN_POSITION: StringName = &"guardian_position"
 const PARAM_AURA_RADIUS: StringName = &"aura_radius"
 
 @export var config: CrowdConfig
 @export var arena_data: ArenaData
 @export var unit_types: Array[UnitData] = []
+## Enemy hp and damage growth per wave. Without it enemies keep their base stats.
+@export var difficulty: DifficultyConfig
 
 ## Set by the scene that owns the Guardian (Main, Benchmark). When null, the
 ## guardian_* and aura_* fields below are used as they are (tests set them by hand).
@@ -50,6 +61,15 @@ var ally_count: int = 0
 var enemy_count: int = 0
 var ally_cap: int = 0
 var enemy_cap: int = 0
+## Current wave for difficulty scaling (set_wave). Enemies spawned from now on use it.
+var wave: int = 1
+## Sum of the Legion Force of every ally (level 1 = 1, level 2 = 3, level 3 = 9).
+var legion_force: int = 0
+## Combat counters since setup(), for the HUD, the run stats and tests.
+var guardian_hits_total: int = 0
+var absorbed_hits_total: int = 0
+## Damage passed to the Guardian at the end of the last tick that had a hit (0 if none yet).
+var last_guardian_damage: float = 0.0
 
 ## Timing of the last tick, in microseconds: simulation, and buffer writing for rendering.
 var last_sim_usec: int = 0
@@ -90,6 +110,15 @@ var _root: PackedFloat32Array
 var _confusion: PackedFloat32Array
 var _slow: PackedFloat32Array
 var _phase: PackedFloat32Array
+## Per-unit damage per hit (UnitData damage, times the wave multiplier for enemies).
+var _damage: PackedFloat32Array
+## Seconds left of the absorption flash ("threw itself in front of the Guardian").
+var _flash: PackedFloat32Array
+var _force_by_type: PackedInt32Array
+var _enemy_hp_mult: float = 1.0
+var _enemy_damage_mult: float = 1.0
+var _guardian_pending_damage: float = 0.0
+var _absorb_buffer: PackedInt32Array
 
 # Free list (stack of unused indices) and compact list of alive indices.
 var _free: PackedInt32Array
@@ -166,12 +195,18 @@ func setup() -> void:
 	enemy_cap = config.effective_enemy_cap()
 	ally_count = 0
 	enemy_count = 0
+	legion_force = 0
+	guardian_hits_total = 0
+	absorbed_hits_total = 0
+	last_guardian_damage = 0.0
+	_guardian_pending_damage = 0.0
 	_allocate_units()
 	_setup_grid()
 	_setup_obstacles()
 	_cache_types()
 	_setup_rendering()
 	_is_setup = true
+	set_wave(1)
 
 
 func _physics_process(delta: float) -> void:
@@ -188,6 +223,10 @@ func _process(_delta: float) -> void:
 	for material: ShaderMaterial in _materials:
 		material.set_shader_parameter(PARAM_GUARDIAN_POSITION, center)
 		material.set_shader_parameter(PARAM_AURA_RADIUS, aura_radius)
+		var outline: ShaderMaterial = material.next_pass as ShaderMaterial
+		if outline != null:
+			outline.set_shader_parameter(PARAM_GUARDIAN_POSITION, center)
+			outline.set_shader_parameter(PARAM_AURA_RADIUS, aura_radius)
 
 
 ## One fixed simulation tick plus the render buffer write. Public so tests can drive it.
@@ -200,6 +239,7 @@ func step(delta: float) -> void:
 	_simulate(delta)
 	_stepping = false
 	_flush_kills()
+	_flush_guardian_damage()
 	var t1: int = Time.get_ticks_usec()
 	_write_render_buffers()
 	var t2: int = Time.get_ticks_usec()
@@ -234,8 +274,14 @@ func spawn_unit(type_index: int, team: int, at: Vector3, level: int = 1) -> int:
 	_type[i] = type_index
 	_level[i] = maxi(level, 1)
 	_flags[i] = FLAG_CONVERTIBLE if team == TEAM_ENEMY else 0
-	_max_hp[i] = _type_hp[type_index]
+	if team == TEAM_ENEMY:
+		_max_hp[i] = _type_hp[type_index] * _enemy_hp_mult
+		_damage[i] = _type_damage[type_index] * _enemy_damage_mult
+	else:
+		_max_hp[i] = _type_hp[type_index]
+		_damage[i] = _type_damage[type_index]
 	_hp[i] = _max_hp[i]
+	_flash[i] = 0.0
 	_target[i] = NO_TARGET
 	_attack_cd[i] = 0.0
 	_ability_cd[i] = 0.0
@@ -254,6 +300,7 @@ func spawn_unit(type_index: int, team: int, at: Vector3, level: int = 1) -> int:
 	_take_render_slot(i)
 	if team == TEAM_ALLY:
 		ally_count += 1
+		_add_force(i, 1)
 	else:
 		enemy_count += 1
 	return i
@@ -306,6 +353,7 @@ func convert_unit(index: int, source: StringName = &"aura") -> bool:
 	_level[index] = 1
 	_max_hp[index] = _type_hp[type_index]
 	_hp[index] = _max_hp[index]
+	_damage[index] = _type_damage[type_index]
 	_flags[index] = _flags[index] & ~FLAG_CONVERTIBLE
 	_target[index] = NO_TARGET
 	_attack_cd[index] = 0.0
@@ -315,6 +363,7 @@ func convert_unit(index: int, source: StringName = &"aura") -> bool:
 	p.y = _unit_height(index)
 	_position[index] = p
 	_render_dirty[index] = 1
+	_add_force(index, 1)
 	EventBus.unit_converted.emit(unit_types[type_index].id, p, source)
 	return true
 
@@ -396,6 +445,74 @@ func set_ally_cap(value: int) -> void:
 	ally_cap = clampi(value, 0, config.effective_ally_cap_hard())
 
 
+## Sets the wave used for enemy scaling. Units already alive keep their stats.
+func set_wave(value: int) -> void:
+	wave = maxi(value, 1)
+	if difficulty != null:
+		_enemy_hp_mult = difficulty.hp_multiplier(wave)
+		_enemy_damage_mult = difficulty.damage_multiplier(wave)
+	else:
+		_enemy_hp_mult = 1.0
+		_enemy_damage_mult = 1.0
+
+
+## Legion Force of one unit of [param level] (CrowdConfig.legion_force_by_level; each level
+## past the end of the table is worth 3 times the previous one).
+func force_for_level(level: int) -> int:
+	var table: PackedInt32Array = config.legion_force_by_level
+	if table.is_empty():
+		return maxi(level, 1)
+	var k: int = clampi(level, 1, 1000) - 1
+	if k < table.size():
+		return table[k]
+	var value: int = table[table.size() - 1]
+	for extra: int in k - table.size() + 1:
+		value *= 3
+	return value
+
+
+## Legion Force of the allies of one unit type (needed for tribes in Etapa 6).
+func legion_force_of_type(type_index: int) -> int:
+	if type_index < 0 or type_index >= _type_count:
+		return 0
+	return _force_by_type[type_index]
+
+
+## Recomputes the Legion Force from the level array (tests and debugging; the running
+## total legion_force is kept up to date on every spawn, conversion and death).
+func recompute_legion_force() -> int:
+	var total: int = 0
+	for k: int in _alive_count:
+		var i: int = _alive_list[k]
+		if _team[i] == TEAM_ALLY:
+			total += force_for_level(_level[i])
+	return total
+
+
+## Damage per hit of a unit (wave scaling included for enemies).
+func get_damage(index: int) -> float:
+	return _damage[index]
+
+
+## A melee hit of [param amount] aimed at the Guardian. The closest ally within
+## CrowdConfig.absorb_radius of the Guardian takes it instead and flashes. Returns that
+## ally's index, or -1 when the Guardian takes the hit (applied at the end of the tick, or
+## right away outside the tick). Projectiles will use the same entry point later.
+func hit_guardian(amount: float) -> int:
+	var ally: int = _absorbing_ally()
+	if ally >= 0:
+		absorbed_hits_total += 1
+		_flash[ally] = config.absorb_flash_seconds
+		_render_dirty[ally] = 1
+		damage_unit(ally, amount, TEAM_ENEMY)
+		return ally
+	guardian_hits_total += 1
+	_guardian_pending_damage = maxf(_guardian_pending_damage, amount)
+	if not _stepping:
+		_flush_guardian_damage()
+	return -1
+
+
 func type_index_of(unit_id: StringName) -> int:
 	for t: int in _type_count:
 		if unit_types[t].id == unit_id:
@@ -441,6 +558,11 @@ func get_unit_position(index: int) -> Vector3:
 
 func get_target(index: int) -> int:
 	return _target[index]
+
+
+## Seconds left of the absorption flash of a unit.
+func get_flash(index: int) -> float:
+	return _flash[index]
 
 
 func get_flags(index: int) -> int:
@@ -556,6 +678,8 @@ func _simulate(delta: float) -> void:
 	var half: float = _half_size
 	var ring_radius: float = config.ally_ring_radius
 	var ring_spread: float = config.ally_ring_spread
+	var catchup_distance: float = config.ally_catchup_distance
+	var catchup_mult: float = config.ally_catchup_speed_multiplier
 	var g_pos: Vector3 = guardian_position
 	var g_body: float = guardian_body_radius
 	var has_guardian: bool = guardian_active
@@ -568,6 +692,9 @@ func _simulate(delta: float) -> void:
 		var speed: float = _type_speed[ty]
 		var cd: float = _attack_cd[i] - delta
 		var desired: Vector3 = Vector3.ZERO
+		if _flash[i] > 0.0:
+			_flash[i] = maxf(_flash[i] - delta, 0.0)
+			_render_dirty[i] = 1
 		var tgt: int = _target[i]
 		if team == TEAM_ENEMY:
 			if tgt >= 0 and (_alive[tgt] == 0 or _team[tgt] != TEAM_ALLY):
@@ -586,7 +713,7 @@ func _simulate(delta: float) -> void:
 					desired = Vector3(to_x / dist * speed, 0.0, to_z / dist * speed)
 				elif cd <= 0.0:
 					cd = _type_interval[ty]
-					_enemy_attack_hook(i, tgt)
+					_enemy_attack(i, tgt)
 		else:
 			if tgt >= 0 and (_alive[tgt] == 0 or _team[tgt] != TEAM_ENEMY or _dying[tgt] != 0):
 				tgt = NO_TARGET
@@ -613,7 +740,8 @@ func _simulate(delta: float) -> void:
 				var to_z: float = slot_z - p.z
 				var dist: float = sqrt(to_x * to_x + to_z * to_z)
 				if dist > ARRIVE_DISTANCE:
-					var s: float = speed * minf(1.0, dist / ARRIVE_SLOWDOWN) / dist
+					var slot_speed: float = speed * catchup_mult if dist > catchup_distance else speed
+					var s: float = slot_speed * minf(1.0, dist / ARRIVE_SLOWDOWN) / dist
 					desired = Vector3(to_x * s, 0.0, to_z * s)
 		_attack_cd[i] = maxf(cd, 0.0)
 		var v: Vector3 = _velocity[i].move_toward(desired, accel_step)
@@ -715,10 +843,48 @@ func _simulate(delta: float) -> void:
 			_facing[i] = Vector2(v.x, v.z)
 
 
-## HOOK (Etapa 3): an enemy is touching its target and its attack is ready. Enemy damage,
-## horde absorption and Guardian death are implemented in Etapa 3; nothing happens yet.
-func _enemy_attack_hook(_enemy: int, _target_index: int) -> void:
-	pass
+## An enemy is touching its target and its attack is ready.
+func _enemy_attack(enemy: int, target_index: int) -> void:
+	if target_index >= 0:
+		damage_unit(target_index, _damage[enemy], TEAM_ENEMY)
+	elif target_index == TARGET_GUARDIAN:
+		hit_guardian(_damage[enemy])
+
+
+## Closest living ally (not already dying) within absorb_radius of the Guardian, or -1.
+func _absorbing_ally() -> int:
+	if not guardian_active:
+		return -1
+	var found: int = get_units_in_radius(guardian_position, config.absorb_radius, TEAM_ALLY, _absorb_buffer)
+	var best: int = -1
+	var best_d2: float = INF
+	for k: int in found:
+		var j: int = _absorb_buffer[k]
+		if _alive[j] == 0 or _dying[j] != 0:
+			continue
+		var q: Vector3 = _position[j]
+		var dx: float = q.x - guardian_position.x
+		var dz: float = q.z - guardian_position.z
+		var d2: float = dx * dx + dz * dz
+		if d2 < best_d2:
+			best_d2 = d2
+			best = j
+	return best
+
+
+func _flush_guardian_damage() -> void:
+	if _guardian_pending_damage <= 0.0:
+		return
+	last_guardian_damage = _guardian_pending_damage
+	_guardian_pending_damage = 0.0
+	if guardian != null:
+		guardian.take_damage(last_guardian_damage)
+
+
+func _add_force(i: int, sign_value: int) -> void:
+	var f: int = force_for_level(_level[i]) * sign_value
+	legion_force += f
+	_force_by_type[_type[i]] += f
 
 
 func _flush_kills() -> void:
@@ -761,6 +927,7 @@ func _free_unit(i: int) -> void:
 	_dying[i] = 0
 	if _team[i] == TEAM_ALLY:
 		ally_count -= 1
+		_add_force(i, -1)
 	else:
 		enemy_count -= 1
 	# Swap-remove from the compact alive list.
@@ -836,6 +1003,7 @@ func _release_render_slot(i: int) -> void:
 
 func _write_render_buffers() -> void:
 	var ally_color: Color = config.ally_color
+	var flash_scale: float = 1.0 / maxf(config.absorb_flash_seconds, 0.001)
 	for ty: int in _type_count:
 		# Take the buffer out of the array so writes happen in place (no copy-on-write).
 		var buf: PackedFloat32Array = _buffers[ty]
@@ -877,7 +1045,7 @@ func _write_render_buffers() -> void:
 				buf[o + 12] = color.r
 				buf[o + 13] = color.g
 				buf[o + 14] = color.b
-				buf[o + 15] = color.a
+				buf[o + 15] = _flash[unit_owner] * flash_scale
 				buf[o + 16] = _phase[unit_owner]
 				buf[o + 17] = 1.0 if is_enemy else 0.0
 		_buffers[ty] = buf
@@ -927,6 +1095,9 @@ func _allocate_units() -> void:
 	_confusion = _floats(n)
 	_slow = _floats(n)
 	_phase = _floats(n)
+	_damage = _floats(n)
+	_flash = _floats(n)
+	_absorb_buffer = _ints(ABSORB_CANDIDATES, 0)
 	# Free list as a stack: the lowest index is handed out first.
 	_free = _ints(n, 0)
 	for k: int in n:
@@ -995,6 +1166,7 @@ func _cache_types() -> void:
 	_type_flies = _bytes(n)
 	_type_color = PackedColorArray()
 	_type_color.resize(n)
+	_force_by_type = _ints(n, 0)
 	for t: int in n:
 		var unit: UnitData = unit_types[t]
 		_type_speed[t] = unit.move_speed
@@ -1034,6 +1206,9 @@ func _setup_rendering() -> void:
 			_slot_free[t * n + k] = n - 1 - k
 		var material: ShaderMaterial = ShaderMaterial.new()
 		material.shader = SHADER
+		var outline: ShaderMaterial = ShaderMaterial.new()
+		outline.shader = OUTLINE_SHADER
+		material.next_pass = outline
 		var mm: MultiMesh = MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true

@@ -1,14 +1,33 @@
 class_name Guardian
 extends CharacterBody3D
-## The player's Guardian. Placeholder capsule; all numbers come from GuardianData.
+## The player's Guardian. Placeholder capsule; all numbers come from GuardianData and
+## FuryConfig. Takes melee damage through CrowdManager (allies within 3 m take it first),
+## blinks while briefly invulnerable after a hit, and enters the Fúria do Último Guardião
+## while the horde is small.
+
+signal died()
 
 const MIN_FACING_SPEED: float = 0.15
+const BLINK_PERIOD: float = 0.1
+const AURA_GOLD: Color = Color(1.0, 0.85, 0.4)
 
 @export var data: GuardianData
+@export var fury_config: FuryConfig
 
 ## Half the arena side, set by Main from the ArenaData. INF means "no limit".
 var arena_half_size: float = INF
 var hp: float = 0.0
+## Set by Main; Fury reads its ally count.
+var crowd: CrowdManager
+var fury: FuryState
+
+var _invulnerable_time: float = 0.0
+var _dead: bool = false
+var _applied_aura_radius: float = -1.0
+var _aura_material: StandardMaterial3D
+var _ring_material: StandardMaterial3D
+var _aura_alpha: float = 0.18
+var _ring_alpha: float = 0.75
 
 @onready var _visual: Node3D = $Visual
 @onready var _aura: MeshInstance3D = $Aura
@@ -21,12 +40,21 @@ func _ready() -> void:
 		set_physics_process(false)
 		return
 	hp = data.max_hp
-	_apply_aura_radius(data.aura_radius)
+	if fury_config == null:
+		fury_config = FuryConfig.new()
+	fury = FuryState.new(fury_config)
+	_make_aura_unique()
+	_apply_aura(0.0)
+	EventBus.unit_converted.connect(_on_unit_converted)
 
 
 func _physics_process(delta: float) -> void:
+	if crowd != null:
+		fury.update(crowd.ally_count, delta)
 	var input: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
-	velocity = GuardianMotor.step_velocity(velocity, input, data, delta)
+	if _dead:
+		input = Vector2.ZERO
+	velocity = GuardianMotor.step_velocity(velocity, input, data, delta, fury.speed_multiplier())
 	move_and_slide()
 	if is_finite(arena_half_size):
 		global_position = GuardianMotor.clamp_to_arena(global_position, arena_half_size, data.body_radius)
@@ -34,23 +62,103 @@ func _physics_process(delta: float) -> void:
 	if horizontal.length() > MIN_FACING_SPEED:
 		var target_yaw: float = GuardianMotor.yaw_for_direction(horizontal)
 		_visual.rotation.y = rotate_toward(_visual.rotation.y, target_yaw, data.turn_speed * delta)
+	if _invulnerable_time > 0.0:
+		_invulnerable_time = maxf(_invulnerable_time - delta, 0.0)
+
+
+func _process(_delta: float) -> void:
+	if fury == null:
+		return
+	_apply_aura(fury.blend)
+	# Blink while invulnerable after a hit.
+	_visual.visible = _invulnerable_time <= 0.0 or fmod(_invulnerable_time, BLINK_PERIOD) > BLINK_PERIOD * 0.5
+
+
+## Applies one hit. Ignored while invulnerable or dead. With F5 (invincible) the hp never
+## drops below 1, so the hit is still shown but the run cannot end.
+func take_damage(amount: float) -> void:
+	if _dead or amount <= 0.0 or _invulnerable_time > 0.0:
+		return
+	hp -= amount
+	if GameState.guardian_invincible:
+		hp = maxf(hp, 1.0)
+	hp = maxf(hp, 0.0)
+	_invulnerable_time = data.hit_invulnerability
+	EventBus.guardian_damaged.emit(amount, hp)
+	if hp <= 0.0:
+		_dead = true
+		died.emit()
+
+
+func heal(amount: float) -> void:
+	if _dead or amount <= 0.0:
+		return
+	hp = minf(hp + amount, data.max_hp)
+
+
+func is_dead() -> bool:
+	return _dead
+
+
+func is_invulnerable() -> bool:
+	return _invulnerable_time > 0.0
+
+
+func is_furious() -> bool:
+	return fury != null and fury.active
+
+
+## Multiplier for the Guardian's own attacks (Fury).
+func damage_multiplier() -> float:
+	return fury.damage_multiplier() if fury != null else 1.0
 
 
 func facing_yaw() -> float:
 	return _visual.rotation.y
 
 
+## Current Aura de Luz radius: base + passive, plus Fury (which grows in smoothly).
 func aura_radius() -> float:
-	return data.aura_radius
+	var radius: float = data.aura_radius + data.passive_aura_bonus
+	if fury != null:
+		radius += fury.aura_bonus()
+	return radius
 
 
-func _apply_aura_radius(radius: float) -> void:
+func _on_unit_converted(_unit_type: StringName, _position: Vector3, _source: StringName) -> void:
+	if fury != null:
+		heal(fury.heal_per_conversion())
+
+
+## The aura meshes and materials come from the scene file; copy them so changing the
+## radius or the colour never leaks into another instance or into the next run.
+func _make_aura_unique() -> void:
+	_aura.mesh = _aura.mesh.duplicate() as Mesh
+	_aura_ring.mesh = _aura_ring.mesh.duplicate() as Mesh
+	var disc: PrimitiveMesh = _aura.mesh as PrimitiveMesh
+	var ring: PrimitiveMesh = _aura_ring.mesh as PrimitiveMesh
+	_aura_material = disc.material.duplicate() as StandardMaterial3D
+	_ring_material = ring.material.duplicate() as StandardMaterial3D
+	disc.material = _aura_material
+	ring.material = _ring_material
+	_aura_alpha = _aura_material.albedo_color.a
+	_ring_alpha = _ring_material.albedo_color.a
+
+
+func _apply_aura(blend: float) -> void:
+	var color: Color = AURA_GOLD.lerp(fury_config.aura_color, blend)
+	_aura_material.albedo_color = Color(color, _aura_alpha)
+	_ring_material.albedo_color = Color(color, _ring_alpha)
+	var radius: float = aura_radius()
+	if is_equal_approx(radius, _applied_aura_radius):
+		return
+	_applied_aura_radius = radius
 	var disc: CylinderMesh = _aura.mesh as CylinderMesh
 	if disc != null:
 		disc.top_radius = radius
 		disc.bottom_radius = radius
-	var ring: TorusMesh = _aura_ring.mesh as TorusMesh
-	if ring != null:
-		var thickness: float = ring.outer_radius - ring.inner_radius
-		ring.outer_radius = radius
-		ring.inner_radius = maxf(radius - thickness, 0.0)
+	var torus: TorusMesh = _aura_ring.mesh as TorusMesh
+	if torus != null:
+		var thickness: float = torus.outer_radius - torus.inner_radius
+		torus.outer_radius = radius
+		torus.inner_radius = maxf(radius - thickness, 0.0)

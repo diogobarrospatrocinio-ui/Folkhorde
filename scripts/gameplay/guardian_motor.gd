@@ -5,12 +5,13 @@ extends RefCounted
 
 ## Returns the new horizontal velocity after one step.
 ## [param input] is the move vector from Input.get_vector (length 0..1).
-static func step_velocity(velocity: Vector3, input: Vector2, data: GuardianData, delta: float) -> Vector3:
+## [param speed_multiplier] scales the top speed (Fúria do Último Guardião).
+static func step_velocity(velocity: Vector3, input: Vector2, data: GuardianData, delta: float, speed_multiplier: float = 1.0) -> Vector3:
 	var current: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
 	var clamped_input: Vector2 = input.limit_length(1.0)
 	if clamped_input.is_zero_approx():
 		return current.move_toward(Vector3.ZERO, data.deceleration * delta)
-	var desired: Vector3 = Vector3(clamped_input.x, 0.0, clamped_input.y) * data.move_speed
+	var desired: Vector3 = Vector3(clamped_input.x, 0.0, clamped_input.y) * data.move_speed * speed_multiplier
 	return current.move_toward(desired, data.acceleration * delta)
 
 

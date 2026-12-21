@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="GuardianData" format=3]
+[gd_resource type="Resource" script_class="GuardianData" load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/guardian_data.gd" id="1_guardian"]
+[ext_resource type="Resource" path="res://data/units/sapo.tres" id="2_sapo"]
 
 [resource]
 script = ExtResource("1_guardian")
@@ -8,6 +9,7 @@ id = &"ibere"
 display_name_key = &"GUARDIAN_IBERE_NAME"
 description_key = &"GUARDIAN_IBERE_DESC"
 max_hp = 30.0
+hit_invulnerability = 0.5
 move_speed = 6.0
 acceleration = 40.0
 deceleration = 50.0
@@ -17,5 +19,9 @@ aura_radius = 4.0
 basic_attack_damage = 8.0
 basic_attack_interval = 0.66
 basic_attack_range = 8.0
-passive_id = &""
+starting_unit = ExtResource("2_sapo")
+starting_count = 5
+starting_radius = 2.0
+passive_id = &"ibere_wide_aura"
 passive_value = 0.0
+passive_aura_bonus = 1.0

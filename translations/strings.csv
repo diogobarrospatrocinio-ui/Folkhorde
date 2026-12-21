@@ -5,3 +5,17 @@ GUARDIAN_IBERE_DESC,Guardião da floresta cuja Aura de Luz converte inimigos em 
 AURA_OF_LIGHT,Aura de Luz,Aura of Light
 UNIT_SAPO_NAME,Sapo-Cururu,Cane Toad
 UNIT_MORCEGO_NAME,Morcego-Vampiro,Vampire Bat
+HUD_LEGION_FORCE,FORÇA DA LEGIÃO,LEGION FORCE
+HUD_HP,Vida %d / %d,Life %d / %d
+HUD_WAVE,Onda %d,Wave %d
+HUD_NEXT_WAVE,próxima em %s,next in %s
+HUD_LUZ,Luz: %d,Light: %d
+HUD_FURY,FÚRIA!,FURY!
+DEFEAT_TITLE,Derrota,Defeat
+DEFEAT_SUBTITLE,O Guardião caiu.,The Guardian has fallen.
+DEFEAT_TIME,Tempo: %s,Time: %s
+DEFEAT_MAX_FORCE,Força da Legião máxima: %d,Highest Legion Force: %d
+DEFEAT_CONVERSIONS,Inimigos convertidos: %d,Enemies converted: %d
+DEFEAT_KILLS,"Inimigos derrotados: %d (dentro da aura: %d, fora: %d)","Enemies defeated: %d (inside the aura: %d, outside: %d)"
+DEFEAT_WAVE,Onda alcançada: %d,Wave reached: %d
+DEFEAT_RETRY,Tentar de novo,Try again

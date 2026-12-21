@@ -9,7 +9,10 @@
 script = ExtResource("1_stub")
 unit_types = Array[ExtResource("4_unit")]([ExtResource("2_sapo"), ExtResource("3_morcego")])
 weights = PackedFloat32Array(0.7, 0.3)
-max_alive = 40
+max_alive_by_wave = PackedInt32Array(20, 30, 45, 50, 40, 60, 75, 90, 100, 80, 120, 135, 150, 170)
+wave_seconds_first = 20.0
+wave_seconds_step = 5.0
+wave_seconds_max = 60.0
 spawn_interval = 0.35
 spawn_batch = 2
 edge_inset = 1.0

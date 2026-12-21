@@ -1,9 +1,12 @@
 class_name FollowCamera
 extends Camera3D
 ## Top-down camera tilted ~55°, following a target with exponential smoothing.
-## target_zoom will be driven by Legion Force in Etapa 3; zoom_distance eases toward it.
+## With a CameraConfig, set_legion_force() moves target_zoom along the config's curve
+## (dynamic zoom, design section 3); zoom_distance always eases toward target_zoom.
 
 @export var target: Node3D
+## Dynamic zoom settings. Overrides min_zoom, max_zoom and zoom_sharpness when set.
+@export var config: CameraConfig
 @export_range(30.0, 89.0, 0.5, "suffix:°") var tilt_degrees: float = 55.0
 ## Current distance from the focus point along the view direction (metres).
 @export_range(4.0, 80.0, 0.1, "suffix:m") var zoom_distance: float = 18.0
@@ -21,6 +24,11 @@ var _focus: Vector3 = Vector3.ZERO
 func _ready() -> void:
 	# Moved every rendered frame from the target's interpolated transform.
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	if config != null:
+		min_zoom = minf(config.near_distance, config.far_distance)
+		max_zoom = maxf(config.near_distance, config.far_distance)
+		zoom_sharpness = config.zoom_sharpness
+		target_zoom = config.distance_for_force(0)
 	rotation = Vector3(-deg_to_rad(tilt_degrees), 0.0, 0.0)
 	snap_to_target()
 
@@ -47,6 +55,12 @@ func snap_to_target() -> void:
 
 func set_target_zoom(distance: float) -> void:
 	target_zoom = clampf(distance, min_zoom, max_zoom)
+
+
+## Dynamic zoom: the camera eases toward the distance for this Legion Force.
+func set_legion_force(force: int) -> void:
+	if config != null:
+		set_target_zoom(config.distance_for_force(force))
 
 
 func focus_point() -> Vector3:

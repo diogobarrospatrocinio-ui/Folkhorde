@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/arena/arena.tscn" id="2_arena"]
@@ -7,6 +7,10 @@
 [ext_resource type="Script" path="res://scripts/debug/debug_tools.gd" id="5_debug"]
 [ext_resource type="Script" path="res://scripts/systems/spawner_stub.gd" id="6_spawner"]
 [ext_resource type="Resource" path="res://data/waves/spawner_stub.tres" id="7_spawner_data"]
+[ext_resource type="Resource" path="res://data/camera_config.tres" id="8_camera_config"]
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="9_hud"]
+[ext_resource type="Script" path="res://scripts/ui/defeat_screen.gd" id="10_defeat"]
+[ext_resource type="Script" path="res://scripts/gameplay/run_stats.gd" id="11_stats"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -23,6 +27,18 @@ data = ExtResource("7_spawner_data")
 current = true
 fov = 50.0
 script = ExtResource("4_camera")
+config = ExtResource("8_camera_config")
+
+[node name="RunStats" type="Node" parent="."]
+script = ExtResource("11_stats")
+
+[node name="Hud" type="CanvasLayer" parent="."]
+layer = 10
+script = ExtResource("9_hud")
+
+[node name="DefeatScreen" type="CanvasLayer" parent="."]
+layer = 50
+script = ExtResource("10_defeat")
 
 [node name="DebugTools" type="CanvasLayer" parent="."]
 layer = 100

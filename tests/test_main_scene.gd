@@ -11,6 +11,8 @@ var _camera: FollowCamera
 
 
 func _setup() -> void:
+	# Enemies now fight back: keep the Guardian alive unless a test wants it to die.
+	GameState.set_guardian_invincible(true)
 	var scene: PackedScene = load(MAIN_SCENE) as PackedScene
 	_main = scene.instantiate() as Node3D
 	runner.add_child(_main)
@@ -22,6 +24,7 @@ func _setup() -> void:
 func _teardown() -> void:
 	for action: StringName in MOVE_ACTIONS:
 		Input.action_release(action)
+	tree().paused = false
 	_main.queue_free()
 	await tree().process_frame
 	GameState.start_run(0)
@@ -48,7 +51,9 @@ func test_scene_structure() -> void:
 	assert_eq(obstacles.get_child_count(), (_main.get_node("Arena") as Arena).data.obstacles.size(), "obstacle count")
 	var aura: MeshInstance3D = _guardian.get_node("Aura") as MeshInstance3D
 	var disc: CylinderMesh = aura.mesh as CylinderMesh
-	assert_almost(disc.top_radius, _guardian.data.aura_radius, 0.0001, "aura disc radius")
+	# Base aura + passive; Fury (5 starting allies < 10) is still blending in.
+	assert_almost(disc.top_radius, _guardian.aura_radius(), 0.1, "aura disc radius")
+	assert_true(disc.top_radius >= _guardian.data.aura_radius + _guardian.data.passive_aura_bonus - 0.001, "passive aura bonus applied")
 	assert_eq(_guardian.hp, _guardian.data.max_hp, "hp from data")
 	await _teardown()
 
@@ -151,4 +156,57 @@ func test_enemies_spawn_and_the_guardian_fights() -> void:
 	assert_true(killed[0] > 0, "the Guardian auto-attack killed enemies")
 	assert_true(crowd.ally_count + GameState.luz > 0, "kills gave allies or Luz")
 	assert_true(crowd.get_multimesh(0).visible_instance_count > 0, "units are drawn")
+	await _teardown()
+
+
+func test_run_starts_with_five_sapos_and_shows_the_force() -> void:
+	await _setup()
+	var crowd: CrowdManager = _main.get_node("Arena/CrowdManager") as CrowdManager
+	assert_eq(crowd.ally_count, 5, "5 starting allies")
+	assert_eq(crowd.legion_force, 5, "force 5")
+	var sapo: int = crowd.type_index_of(&"sapo")
+	for i: int in crowd.unit_capacity():
+		if crowd.is_alive(i) and crowd.get_team(i) == CrowdManager.TEAM_ALLY:
+			assert_eq(crowd.get_type_index(i), sapo, "starting allies are Sapos")
+	var hud: Hud = _main.get_node("Hud") as Hud
+	hud.refresh()
+	assert_eq(hud.force_text(), "5", "HUD shows the Legion Force")
+	assert_true(_guardian.is_furious(), "5 allies < 10: Fury")
+	assert_true(hud.is_fury_shown() or _guardian.fury.blend < 0.02, "HUD shows Fury once it blends in")
+	await _teardown()
+
+
+func test_guardian_death_shows_defeat_and_retry_restarts() -> void:
+	await _setup()
+	GameState.set_guardian_invincible(false)
+	var ended: Array[Dictionary] = []
+	var on_end: Callable = func(victory: bool, stats: Dictionary) -> void:
+		assert_false(victory, "defeat")
+		ended.append(stats)
+	EventBus.run_ended.connect(on_end)
+	_guardian.take_damage(1000.0)
+	EventBus.run_ended.disconnect(on_end)
+	assert_eq(ended.size(), 1, "run_ended emitted once")
+	if ended.size() == 1:
+		for key: String in ["duration_s", "max_force", "conversions", "kills_inside", "kills_outside"]:
+			assert_true(ended[0].has(key), "stats has %s" % key)
+	var defeat: DefeatScreen = _main.get_node("DefeatScreen") as DefeatScreen
+	assert_true(defeat.visible, "defeat screen shown")
+	assert_true(tree().paused, "game paused")
+	assert_true(defeat.stats_text().length() > 0, "summary shown")
+	var parent: Node = _main.get_parent()
+	defeat.press_retry()
+	await tree().process_frame
+	assert_false(tree().paused, "unpaused")
+	var fresh: Main = null
+	for child: Node in parent.get_children():
+		if child is Main and child != _main and not child.is_queued_for_deletion():
+			fresh = child as Main
+	assert_true(fresh != null, "a new run started")
+	if fresh != null:
+		await wait_physics_frames(2)
+		var crowd: CrowdManager = fresh.get_node("Arena/CrowdManager") as CrowdManager
+		assert_eq(crowd.ally_count, 5, "new run starts with 5 Sapos")
+		assert_false(fresh.is_run_over(), "new run is running")
+		_main = fresh
 	await _teardown()

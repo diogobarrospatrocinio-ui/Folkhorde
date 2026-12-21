@@ -52,7 +52,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_cooldown = data.basic_attack_interval
 	var hit_at: Vector3 = crowd.get_unit_position(target)
-	crowd.damage_unit(target, data.basic_attack_damage, CrowdManager.TEAM_ALLY)
+	crowd.damage_unit(target, data.basic_attack_damage * _guardian.damage_multiplier(), CrowdManager.TEAM_ALLY)
 	_show_tracer(from + Vector3(0.0, SHOT_HEIGHT, 0.0), hit_at)
 
 

@@ -23,6 +23,10 @@ const STREAM_NAMES: Array[StringName] = [
 
 var run_seed: int = 0
 var luz: int = 0
+## Current wave (the spawner stub advances it until WaveManager exists in Etapa 4).
+var wave: int = 1
+## Seconds since the run started (counts only while the game is running).
+var run_time: float = 0.0
 var guardian_invincible: bool = false
 
 var rng_spawn: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -42,6 +46,8 @@ func _ready() -> void:
 func start_run(seed_value: int) -> void:
 	run_seed = seed_value
 	luz = 0
+	wave = 1
+	run_time = 0.0
 	for stream_name: StringName in STREAM_NAMES:
 		var rng: RandomNumberGenerator = get_stream(stream_name)
 		# Assigning the seed also resets the generator state.
@@ -73,6 +79,12 @@ func derive_stream_seed(seed_value: int, stream_name: StringName) -> int:
 	var text: String = "folkhorde:%d:%s" % [seed_value, stream_name]
 	var digest: PackedByteArray = text.sha256_buffer()
 	return digest.decode_s64(0)
+
+
+## A seed for a new run that was not asked for a specific seed (Daily Challenge and
+## Challenge Codes will pass their own). Not gameplay randomness: it only picks the seed.
+func new_run_seed() -> int:
+	return int(Time.get_unix_time_from_system() * 1000.0) ^ Time.get_ticks_usec()
 
 
 func add_luz(amount: int) -> void:

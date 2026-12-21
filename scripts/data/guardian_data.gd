@@ -11,6 +11,8 @@ extends Resource
 
 @export_group("Survival")
 @export_range(1.0, 500.0, 1.0) var max_hp: float = 30.0
+## After a hit the Guardian ignores damage for this long (and blinks).
+@export_range(0.0, 5.0, 0.05, "suffix:s") var hit_invulnerability: float = 0.5
 
 @export_group("Movement")
 ## Top speed in metres per second.
@@ -33,8 +35,16 @@ extends Resource
 @export_range(0.05, 10.0, 0.01, "suffix:s") var basic_attack_interval: float = 0.66
 @export_range(0.5, 40.0, 0.5, "suffix:m") var basic_attack_range: float = 8.0
 
-@export_group("Passive (placeholders, Etapa 3+)")
-## Id of the Guardian's passive ability. Empty until the passive system exists.
+@export_group("Quick start")
+## Allies the run starts with, placed around the Guardian (design section 2).
+@export var starting_unit: UnitData
+@export_range(0, 120, 1) var starting_count: int = 5
+@export_range(0.5, 10.0, 0.1, "suffix:m") var starting_radius: float = 2.0
+
+@export_group("Passive")
+## Id of the Guardian's passive (for its name and description in the UI later).
 @export var passive_id: StringName = &""
-## Generic tuning value for the passive. Meaning depends on passive_id.
+## Generic tuning value for future passives. Meaning depends on passive_id.
 @export var passive_value: float = 0.0
+## Passive stat bonus: extra Aura de Luz radius (Iberê: +1 m, design section 5).
+@export_range(0.0, 10.0, 0.1, "suffix:m") var passive_aura_bonus: float = 0.0
