@@ -91,8 +91,12 @@ func _show_models(models: Array[Array], gap: float, look_height: float) -> void:
 			node.mesh = load("res://assets/models/%s.res" % models[k][0]) as Mesh
 			node.material_override = load("res://assets/models/%s_material.tres" % models[k][1]) as ShaderMaterial
 			node.position = Vector3((float(k) - float(models.size() - 1) * 0.5) * gap, 0.0, (float(row) - 0.5) * gap)
+			if models.size() == 1:
+				# A single model: front and three-quarter views side by side.
+				node.position = Vector3((float(row) - 0.5) * gap * 1.3, 0.0, 0.0)
 			node.rotation_degrees.y = 180.0 if row == 0 else 235.0
 			add_child(node)
 	var away: float = gap * (1.0 + 0.55 * float(models.size()))
-	_camera.position = Vector3(0.0, away * 0.75 + look_height, away * 0.75)
+	var height: float = 0.75 if models.size() > 1 else 0.35
+	_camera.position = Vector3(0.0, away * height + look_height, away * 0.75 if models.size() > 1 else away * 1.1)
 	_camera.look_at(Vector3(0.0, look_height * 0.6, 0.0))

@@ -59,8 +59,10 @@ const FLAG_STOLEN: int = 64
 const FLOATS_PER_INSTANCE: int = 20
 const GOLDEN_ANGLE: float = 2.39996323
 const MIN_FACING_SPEED_SQ: float = 0.04
-## Per tick, for a unit that stopped (see the facing in _move).
-const STOPPED_FACING_DECAY: float = 0.8
+## Per tick, for a unit that stopped (see the facing in _move). A power of two on purpose: the
+## halving is exact, so the direction read by the confusion keeps every bit and the look of
+## the units never changes a fight.
+const STOPPED_FACING_DECAY: float = 0.5
 const ARRIVE_DISTANCE: float = 0.3
 const ARRIVE_SLOWDOWN: float = 1.5
 const STAT_SMOOTHING: float = 0.05

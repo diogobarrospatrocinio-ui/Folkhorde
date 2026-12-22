@@ -41,7 +41,7 @@ Este arquivo é para o Diogo (e quem mais testar) responder **depois de jogar 3 
 ## Como jogar o 1º playtest (Etapa 3)
 
 1. Abra o projeto na Godot 4.8 e clique em ▶ (**Executar projeto**).
-2. Você é a cápsula clara no meio. Ande com **WASD**, as **setas** ou o **analógico esquerdo**. O Guardião ataca sozinho o inimigo mais perto.
+2. Você é o **Iberê**, o Guardião de cocar azul no meio. Ande com **WASD**, as **setas** ou o **analógico esquerdo**. O Guardião ataca sozinho o inimigo mais perto.
 3. Inimigo derrotado **dentro do círculo** (Aura de Luz) vira aliado dourado. Fora do círculo, ele some e dá Luz.
 4. A partida começa com 5 Sapos dourados. O número grande no alto é a **Força da Legião**.
 5. Depois que a horda chegar a **15 aliados** pela primeira vez, a **Fúria** fica disponível: se cair para menos de 10 aliados, o círculo fica vermelho e você fica mais rápido e forte. No começo da partida ela está bloqueada.
@@ -84,6 +84,6 @@ Este arquivo é para o Diogo (e quem mais testar) responder **depois de jogar 3 
 
 ### Veredito do 1º playtest
 
-**Com cubos, já é divertido?** (sim / não / mais ou menos): ______
+**Do jeito que está, já é divertido?** (sim / não / mais ou menos): ______
 
 Comentário livre:
