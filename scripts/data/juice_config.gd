@@ -41,6 +41,9 @@ extends Resource
 @export_range(0.0, 1.0, 0.01) var boss_hit_trauma: float = 0.35
 @export_range(0.0, 1.0, 0.01) var guardian_hit_trauma: float = 0.15
 
+## Option "reduced shake" (Settings.reduced_shake): what is left of every shake.
+@export_range(0.0, 1.0, 0.01) var reduced_shake_factor: float = 0.2
+
 @export_group("Hit-stop")
 ## Strong hits (elite and boss hits, Onça dash) freeze the game for a moment.
 @export_range(0.0, 0.5, 0.005, "suffix:s") var hit_stop_seconds: float = 0.05
@@ -58,6 +61,44 @@ extends Resource
 @export_range(0.0, 60.0, 0.5, "suffix:m/s²") var particle_gravity: float = 14.0
 @export_range(0.01, 1.0, 0.01, "suffix:m") var particle_size: float = 0.14
 @export var conversion_particle_color: Color = Color(1.0, 0.9, 0.5)
+
+@export_group("Moments (Etapa 9)")
+## Fusion: a golden ring opens under the new veteran.
+@export_range(0, 64, 1) var fusion_particles: int = 14
+@export_range(0.0, 20.0, 0.1, "suffix:m/s") var fusion_ring_speed: float = 4.5
+## Level-up: a column of light and a ring around the Guardian, behind the cards.
+@export var level_up_color: Color = Color(0.55, 0.9, 1.0)
+@export_range(0.1, 3.0, 0.05, "suffix:s") var light_burst_seconds: float = 0.9
+@export_range(0.5, 20.0, 0.1, "suffix:m") var light_burst_radius: float = 6.0
+@export_range(0.0, 1.0, 0.01) var level_up_trauma: float = 0.2
+@export_range(0.0, 1.0, 0.01) var level_up_flash_alpha: float = 0.16
+@export_range(0.0, 1.0, 0.01) var altar_trauma: float = 0.3
+## Her cauldrons: an ally taken back, a cauldron broken.
+@export var curse_color: Color = Color(0.75, 0.2, 1.0)
+@export_range(0.0, 1.0, 0.01) var cauldron_trauma: float = 0.55
+## The mirror army comes: a purple flash, slow motion and the camera pulls back.
+@export_range(0.0, 3.0, 0.05, "suffix:s") var mirror_slow_seconds: float = 1.1
+@export_range(0.05, 1.0, 0.01) var mirror_time_scale: float = 0.3
+@export_range(0.0, 1.0, 0.01) var mirror_flash_alpha: float = 0.45
+@export_range(0.0, 1.0, 0.01) var mirror_trauma: float = 0.8
+@export_range(0.0, 30.0, 0.5, "suffix:m") var mirror_pull_back: float = 8.0
+## Purple bursts out of the ground while the army rises.
+@export_range(0.0, 10.0, 0.1, "suffix:s") var mirror_rise_seconds: float = 1.6
+## A boss lands in the arena or joins the legion.
+@export_range(0.0, 1.0, 0.01) var boss_entrance_trauma: float = 0.45
+## Defeat: a red flash and a last shake; the screen only opens after this (real seconds).
+@export var defeat_flash_color: Color = Color(0.7, 0.05, 0.1)
+@export_range(0.0, 1.0, 0.01) var defeat_flash_alpha: float = 0.55
+@export_range(0.0, 5.0, 0.05, "suffix:s") var end_screen_delay: float = 0.9
+
+@export_group("Saci's prank")
+## Now and then an allied Saci steals the cap of an enemy, laughs and vanishes in a vortex.
+@export_range(1.0, 300.0, 1.0, "suffix:s") var prank_first_seconds: float = 6.0
+@export_range(1.0, 300.0, 1.0, "suffix:s") var prank_min_seconds: float = 16.0
+@export_range(1.0, 300.0, 1.0, "suffix:s") var prank_max_seconds: float = 34.0
+@export_range(0.5, 20.0, 0.1, "suffix:m") var prank_reach: float = 4.0
+@export_range(0.1, 5.0, 0.05, "suffix:s") var prank_theft_seconds: float = 0.5
+@export_range(0.1, 5.0, 0.05, "suffix:s") var prank_vortex_seconds: float = 1.3
 
 @export_group("Floating numbers")
 @export_range(4, 256, 1) var damage_number_pool: int = 40

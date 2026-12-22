@@ -12,6 +12,8 @@ const POP_SECONDS: float = 0.18
 ## Band of the screen where the giant text is centred.
 const BIG_TEXT_TOP: float = 0.52
 const BIG_TEXT_BOTTOM: float = 0.88
+const SUN_SHADER: Shader = preload("res://assets/shaders/sun_rays.gdshader")
+const SUN_SECONDS: float = 2.4
 
 var _flash: ColorRect
 var _big: Label
@@ -26,10 +28,23 @@ var _big_total: float = 1.0
 var _letterbox: float = 0.0
 var _letterbox_target: float = 0.0
 var _name_left: float = 0.0
+var _sun: ColorRect
+var _sun_material: ShaderMaterial
+var _sun_amount: float = 0.0
+var _sun_target: float = 0.0
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_sun_material = ShaderMaterial.new()
+	_sun_material.shader = SUN_SHADER
+	_sun = ColorRect.new()
+	_sun.name = "Sun"
+	_sun.material = _sun_material
+	_sun.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sun.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_sun.visible = false
+	add_child(_sun)
 	_top_bar = _bar()
 	_bottom_bar = _bar()
 	_flash = ColorRect.new()
@@ -85,6 +100,11 @@ func advance(dt: float) -> void:
 		_big.scale = Vector2(s, s)
 		_big.modulate.a = clampf(_big_left / 0.35, 0.0, 1.0)
 		_big.visible = _big_left > 0.0
+	if not is_equal_approx(_sun_amount, _sun_target):
+		_sun_amount = move_toward(_sun_amount, _sun_target, dt / SUN_SECONDS)
+		_sun.visible = _sun_amount > 0.0
+		_sun_material.set_shader_parameter(&"amount", _sun_amount)
+		_sun_material.set_shader_parameter(&"aspect", _sun.size.x / maxf(_sun.size.y, 1.0))
 	if not is_equal_approx(_letterbox, _letterbox_target):
 		_letterbox = move_toward(_letterbox, _letterbox_target, dt / LETTERBOX_SECONDS)
 		_layout_letterbox()
@@ -128,6 +148,15 @@ func is_busy() -> bool:
 	return _big.visible or _name_card.visible or _letterbox > 0.01
 
 
+## The rays of the rising sun (victory), until clear().
+func show_sun(on: bool) -> void:
+	_sun_target = 1.0 if on else 0.0
+
+
+func sun_amount() -> float:
+	return _sun_amount
+
+
 func is_flashing() -> bool:
 	return _flash.visible
 
@@ -166,6 +195,9 @@ func clear() -> void:
 	_letterbox = 0.0
 	_letterbox_target = 0.0
 	_layout_letterbox()
+	_sun_amount = 0.0
+	_sun_target = 0.0
+	_sun.visible = false
 
 
 func _bar() -> ColorRect:

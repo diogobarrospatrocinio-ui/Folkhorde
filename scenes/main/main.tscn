@@ -46,6 +46,11 @@
 [ext_resource type="Script" path="res://scripts/ui/altar_markers.gd" id="44_markers"]
 [ext_resource type="Script" path="res://scripts/progression/challenge_tracker.gd" id="45_challenges"]
 [ext_resource type="Script" path="res://scripts/ui/legends_screen.gd" id="46_legends"]
+[ext_resource type="Script" path="res://scripts/systems/cuca_voice.gd" id="47_voice"]
+[ext_resource type="Resource" path="res://data/cuca_voice.tres" id="48_voice_config"]
+[ext_resource type="Script" path="res://scripts/ui/cuca_balloon.gd" id="49_balloon"]
+[ext_resource type="Script" path="res://scripts/gameplay/saci_prank.gd" id="50_prank"]
+[ext_resource type="Script" path="res://scripts/juice/sun_sweep.gd" id="51_sweep"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -117,6 +122,16 @@ config = ExtResource("21_shop_config")
 
 [node name="Effects" parent="." instance=ExtResource("25_effects")]
 
+[node name="SaciPrank" type="Node3D" parent="."]
+script = ExtResource("50_prank")
+
+[node name="SunSweep" type="Node3D" parent="."]
+script = ExtResource("51_sweep")
+
+[node name="CucaVoice" type="Node" parent="."]
+script = ExtResource("47_voice")
+config = ExtResource("48_voice_config")
+
 [node name="FollowCamera" type="Camera3D" parent="."]
 current = true
 fov = 50.0
@@ -137,6 +152,11 @@ script = ExtResource("9_hud")
 [node name="BossBar" type="CanvasLayer" parent="."]
 layer = 11
 script = ExtResource("26_boss_bar")
+
+[node name="CucaBalloon" type="CanvasLayer" parent="."]
+layer = 12
+script = ExtResource("49_balloon")
+config = ExtResource("48_voice_config")
 
 [node name="TouchControls" type="CanvasLayer" parent="."]
 layer = 20

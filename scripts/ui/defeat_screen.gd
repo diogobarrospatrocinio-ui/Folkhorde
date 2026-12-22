@@ -13,6 +13,9 @@ const VICTORY_DIM: Color = Color(0.32, 0.13, 0.02, 0.5)
 const RECORD_LINES: Dictionary[StringName, String] = {
 	&"END_WAVE": "best_wave", &"END_MAX_FORCE": "max_force", &"END_BIGGEST_PURIFICATION": "biggest_purification"}
 
+const FADE_SECONDS: float = 0.5
+
+var _root: Control
 var _names_label: Label
 var _values_label: Label
 var _records_label: Label
@@ -31,7 +34,8 @@ func _ready() -> void:
 
 
 ## [param broken] = records broken by this run; [param done] = challenges completed in it.
-func show_stats(stats: Dictionary, victory: bool = false, broken: Array[String] = [], done: Array[ChallengeData] = []) -> void:
+## [param delay]: the screen only appears (and takes the buttons) after so many real seconds.
+func show_stats(stats: Dictionary, victory: bool = false, broken: Array[String] = [], done: Array[ChallengeData] = [], delay: float = 0.0) -> void:
 	_title.text = tr(&"VICTORY_TITLE") if victory else tr(&"DEFEAT_TITLE")
 	_title.add_theme_color_override(&"font_color", Color(1.0, 0.85, 0.4) if victory else Color(1.0, 0.35, 0.3))
 	_subtitle.text = tr(&"VICTORY_SUBTITLE") if victory else tr(&"DEFEAT_SUBTITLE")
@@ -53,6 +57,26 @@ func show_stats(stats: Dictionary, victory: bool = false, broken: Array[String] 
 	_names_label.text = "\n".join(names)
 	_values_label.text = "\n".join(values)
 	visible = true
+	_open(delay)
+
+
+## Fades in after [param delay]; until then no button can be pressed by accident.
+func _open(delay: float) -> void:
+	if delay <= 0.0:
+		_root.modulate.a = 1.0
+		take_focus()
+		return
+	_root.modulate.a = 0.0
+	_root.process_mode = Node.PROCESS_MODE_DISABLED
+	var fade: Tween = create_tween()
+	fade.set_ignore_time_scale(true)
+	fade.tween_interval(delay)
+	fade.tween_callback(_unlock)
+	fade.tween_property(_root, ^"modulate:a", 1.0, FADE_SECONDS)
+
+
+func _unlock() -> void:
+	_root.process_mode = Node.PROCESS_MODE_INHERIT
 	take_focus()
 
 
@@ -87,13 +111,17 @@ func press_retry() -> void:
 
 
 func _build() -> void:
+	_root = Control.new()
+	_root.name = "Root"
+	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_root)
 	_dim = ColorRect.new()
 	_dim.color = DEFEAT_DIM
 	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(_dim)
+	_root.add_child(_dim)
 	var center: CenterContainer = CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
+	_root.add_child(center)
 	var box: VBoxContainer = VBoxContainer.new()
 	box.add_theme_constant_override(&"separation", 18)
 	center.add_child(box)

@@ -6,6 +6,13 @@ extends CanvasLayer
 
 var system: LevelUpSystem
 
+## The light of the level-up shows for a moment before the background gets dark.
+const DIM_SECONDS: float = 0.55
+const CARD_POP_SECONDS: float = 0.28
+
+var _dim: ColorRect
+var _sparks: UiSparks
+var _open_tween: Tween
 var _title: Label
 var _cards_box: HBoxContainer
 var _card_buttons: Array[Button] = []
@@ -57,9 +64,28 @@ func show_cards(cards: Array[LevelUpCard]) -> void:
 	_reroll.text = tr(&"LEVELUP_REROLL") % system.rerolls_left
 	_reroll.disabled = system.rerolls_left <= 0
 	_skip.text = tr(&"LEVELUP_SKIP") % system.config.skip_luz
+	_play_opening(not visible)
 	visible = true
 	if not _card_buttons.is_empty():
 		_card_buttons[0].grab_focus.call_deferred()
+
+
+## The background darkens (only when the screen opens) and the cards jump in, one by one.
+func _play_opening(first: bool) -> void:
+	if _open_tween != null:
+		_open_tween.kill()
+	_open_tween = create_tween().set_parallel(true)
+	_open_tween.set_ignore_time_scale(true)
+	if first:
+		_dim.modulate.a = 0.0
+		_open_tween.tween_property(_dim, ^"modulate:a", 1.0, DIM_SECONDS)
+	else:
+		_dim.modulate.a = 1.0
+	for k: int in _card_buttons.size():
+		var card: Button = _card_buttons[k]
+		card.pivot_offset = card.custom_minimum_size * 0.5
+		card.scale = Vector2(0.7, 0.7)
+		_open_tween.tween_property(card, ^"scale", Vector2.ONE, CARD_POP_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(0.05 * float(k))
 
 
 func hide_screen() -> void:
@@ -68,6 +94,9 @@ func hide_screen() -> void:
 
 func choose(index: int) -> void:
 	if system != null and visible:
+		if index < _card_buttons.size():
+			AudioManager.play_sfx(&"shop", 1.15)
+			_sparks.burst_on(_card_buttons[index], Color(0.6, 0.95, 1.0), 20)
 		system.choose(index)
 
 
@@ -96,7 +125,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _build() -> void:
-	add_child(UiStyle.dim())
+	_dim = UiStyle.dim()
+	add_child(_dim)
 	var center: CenterContainer = CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
@@ -125,3 +155,6 @@ func _build() -> void:
 	_skip.name = "Skip"
 	_skip.pressed.connect(press_skip)
 	row.add_child(_skip)
+	_sparks = UiSparks.new()
+	_sparks.name = "Sparks"
+	add_child(_sparks)

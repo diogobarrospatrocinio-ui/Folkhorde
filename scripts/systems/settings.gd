@@ -31,6 +31,8 @@ var master_volume: float = 1.0
 var fullscreen: bool = false
 var locale: String = DEFAULT_LOCALE
 var show_damage_numbers: bool = true
+## Weaker camera shake (JuiceConfig.reduced_shake_factor). The switch arrives in Etapa 10.
+var reduced_shake: bool = false
 ## On-screen FPS counter (provisional, on by default for the phone playtest; the options menu comes in Etapa 10).
 var show_fps: bool = true
 var quality: Quality = Quality.HIGH
@@ -46,6 +48,7 @@ func load_from_save() -> void:
 	var kept: int = SaveSystem.setting("quality", int(default_quality()))
 	quality = Quality.LOW if kept == Quality.LOW else Quality.HIGH
 	show_damage_numbers = SaveSystem.setting("damage_numbers", true)
+	reduced_shake = SaveSystem.setting("reduced_shake", false)
 
 
 func default_quality() -> Quality:
@@ -97,6 +100,11 @@ func set_quality(value: Quality, keep: bool = true) -> void:
 func set_damage_numbers(on: bool) -> void:
 	show_damage_numbers = on
 	SaveSystem.set_setting("damage_numbers", on)
+
+
+func set_reduced_shake(on: bool) -> void:
+	reduced_shake = on
+	SaveSystem.set_setting("reduced_shake", on)
 
 
 func is_low_quality() -> bool:

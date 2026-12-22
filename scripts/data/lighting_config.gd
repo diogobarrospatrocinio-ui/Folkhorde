@@ -28,6 +28,11 @@ extends Resource
 @export var sunrise_flash_color: Color = Color(1.0, 0.85, 0.45)
 @export_range(0.0, 1.0, 0.01) var sunrise_flash_alpha: float = 0.45
 @export_range(0.05, 5.0, 0.05, "suffix:s") var sunrise_flash_seconds: float = 1.4
+## The light crosses the arena in this time, in this direction (x, z).
+@export_range(0.2, 20.0, 0.1, "suffix:s") var sweep_seconds: float = 2.6
+@export var sweep_direction: Vector2 = Vector2(0.3, 1.0)
+## The Cuca melts away in the light in this time.
+@export_range(0.0, 10.0, 0.1, "suffix:s") var cuca_melt_seconds: float = 1.4
 ## From the fall of the Cuca to the victory screen.
 @export_range(0.5, 30.0, 0.1, "suffix:s") var victory_scene_seconds: float = 6.0
 @export_range(0.5, 30.0, 0.1, "suffix:s") var victory_text_seconds: float = 4.5

@@ -408,6 +408,22 @@ func _hide_visuals() -> void:
 		node.visible = false
 
 
+## The swirling cone (also the small vortex of the Saci's prank).
+static func tornado_mesh() -> CylinderMesh:
+	var cone: CylinderMesh = CylinderMesh.new()
+	cone.top_radius = 1.0
+	cone.bottom_radius = 0.18
+	cone.height = TORNADO_HEIGHT
+	cone.radial_segments = 20
+	cone.rings = 6
+	cone.cap_bottom = false
+	cone.cap_top = false
+	var material: ShaderMaterial = ShaderMaterial.new()
+	material.shader = TORNADO_SHADER
+	cone.material = material
+	return cone
+
+
 func _build_visuals() -> void:
 	for node: MultiMeshInstance3D in _ghost_nodes:
 		node.queue_free()
@@ -437,17 +453,7 @@ func _build_visuals() -> void:
 		add_child(node)
 		_ghosts.append(mm)
 		_ghost_nodes.append(node)
-	var cone: CylinderMesh = CylinderMesh.new()
-	cone.top_radius = 1.0
-	cone.bottom_radius = 0.18
-	cone.height = TORNADO_HEIGHT
-	cone.radial_segments = 20
-	cone.rings = 6
-	cone.cap_bottom = false
-	cone.cap_top = false
-	var tornado_material: ShaderMaterial = ShaderMaterial.new()
-	tornado_material.shader = TORNADO_SHADER
-	cone.material = tornado_material
+	var cone: CylinderMesh = tornado_mesh()
 	for k: int in MAX_TORNADOS:
 		var node: MeshInstance3D = MeshInstance3D.new()
 		node.name = "Tornado%d" % k

@@ -75,10 +75,17 @@ func pull_back_amount() -> float:
 	return _pull_extra * smoothstep(0.0, 0.2, u) * (1.0 - smoothstep(0.55, 1.0, u))
 
 
+## 1, or what the option "reduced shake" leaves of it.
+func shake_factor() -> float:
+	if not Settings.reduced_shake:
+		return 1.0
+	return juice.reduced_shake_factor if juice != null else 0.2
+
+
 func shake_offset() -> Vector3:
 	if trauma <= 0.0:
 		return Vector3.ZERO
-	var amount: float = trauma * trauma * (juice.shake_max_offset if juice != null else 0.7)
+	var amount: float = trauma * trauma * (juice.shake_max_offset if juice != null else 0.7) * shake_factor()
 	var f: float = (juice.shake_frequency if juice != null else 22.0) * _shake_time
 	var x: float = sin(f * 1.0 + _shake_seed.x) * 0.6 + sin(f * 2.3 + _shake_seed.y) * 0.4
 	var y: float = sin(f * 1.3 + _shake_seed.y) * 0.6 + sin(f * 2.9 + _shake_seed.z) * 0.4
@@ -130,6 +137,7 @@ func _apply_transform() -> void:
 	var roll: float = 0.0
 	if trauma > 0.0:
 		var max_roll: float = deg_to_rad(juice.shake_max_roll if juice != null else 2.5)
+		max_roll *= shake_factor()
 		roll = sin((juice.shake_frequency if juice != null else 22.0) * _shake_time * 0.9 + _shake_seed.z) * max_roll * trauma * trauma
 	rotation = Vector3(-tilt, 0.0, roll)
 	var distance: float = zoom_distance + pull_back_amount()

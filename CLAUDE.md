@@ -161,6 +161,11 @@ Added in Etapa 8 (the coordinator's correction of Etapa 8 replaces the balance g
 - `scripts/ui/pause_screen.gd` (`PauseScreen`, placeholder pause menu). `scripts/ui/toast.gd` is a queue: every short message goes through it.
 - `assets/shaders/guardian.gdshader`, `guardian_outline.gdshader`, `guardian_marker.gdshader`: the Guardian is drawn over the horde and the marks (`IN_FRONT` in the shared `prop_look.gdshaderinc` / `prop_outline_look.gdshaderinc`). The units ignore the colour of the light of the wave (`light()` in `unit.gdshader`).
 
+Added in Etapa 9 (the last stage with new features; feature freeze after it):
+- The voice of the Cuca: `data/cuca_voice.tres` (`CucaVoiceConfig`, lines as `VoiceLineData`: moment, threshold, urgent, once), `scripts/systems/cuca_voice.gd` (`CucaVoice`, decides), `scripts/ui/cuca_balloon.gd` + `cuca_portrait.gd` (the balloon: beside her head in the entrance and in her fall, at the left of the screen while the game runs, so that it never hides an attack).
+- `scripts/juice/sun_sweep.gd` (`SunSweep`, the morning light that crosses the arena and turns the enemies: `CrowdManager.purify_lit()`), `scripts/juice/light_burst.gd` (`LightBurst`: column of light and ring, runs behind the paused menus), `scripts/ui/ui_sparks.gd` (`UiSparks`, sparks over the menus), `scripts/gameplay/saci_prank.gd` (`SaciPrank`, a Saci steals a cap; only looks, cosmetic RNG, `CrowdManager.hide_unit()`).
+- `Settings.reduced_shake` (saved; `JuiceConfig.reduced_shake_factor`): the switch in the interface arrives in Etapa 10.
+
 ## 10. Autoloads
 
 `GameState` (run state, seed and RNG streams), `EventBus` (global signals), `SaveSystem`, `AudioManager`, `Settings`. Do not add autoloads without recording them here.
@@ -188,6 +193,7 @@ Added in Etapa 8 (the coordinator's correction of Etapa 8 replaces the balance g
 | `boss_recruited` | `boss_id: StringName` (the boss became an ally, after `boss_defeated`) |
 | `boss_fled` | `boss_id: StringName` (boss wave timed out) |
 | `boss_phase_changed` | `boss_id: StringName, phase: int, mirror_bodies: int` (the Cuca's second phase) |
+| `cauldron_broken` | `position: Vector3, phase: int, left: int` (a cauldron of the Cuca was destroyed) |
 | `ally_corrupted` | `unit_type: StringName, position: Vector3` (a cauldron turned an ally back into an enemy) |
 | `offering_used` | `unit_type: StringName, force: int` |
 | `guardian_ability_used` | `ability_id: StringName` |

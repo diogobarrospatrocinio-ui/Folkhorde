@@ -85,29 +85,52 @@ func burst(at: Vector3, color: Color, count: int, upward: float = 0.0, size_scal
 	var rng: RandomNumberGenerator = GameState.rng_cosmetic
 	var speed: float = config.particle_speed
 	for n: int in mini(count, _count):
-		var o: int = _next * FLOATS_PER_INSTANCE
-		_next = (_next + 1) % _count
 		var a: float = rng.randf() * TAU
 		var s: float = speed * rng.randf_range(0.4, 1.0)
-		# Buffer row layout (TRANSFORM_3D): basis rows with the origin in column 3.
-		_buffer[o + 0] = cos(a) * s
-		_buffer[o + 1] = clock
-		_buffer[o + 2] = 0.0
-		_buffer[o + 3] = at.x
-		_buffer[o + 4] = speed * rng.randf_range(0.6, 1.3) + upward
-		_buffer[o + 5] = size_scale * rng.randf_range(0.7, 1.3)
-		_buffer[o + 6] = 0.0
-		_buffer[o + 7] = at.y
-		_buffer[o + 8] = sin(a) * s
-		_buffer[o + 9] = 0.0
-		_buffer[o + 10] = 1.0
-		_buffer[o + 11] = at.z
-		_buffer[o + 12] = color.r
-		_buffer[o + 13] = color.g
-		_buffer[o + 14] = color.b
-		_buffer[o + 15] = 1.0
+		var lift: float = speed * rng.randf_range(0.6, 1.3) + upward
+		_write(at, Vector3(cos(a) * s, lift, sin(a) * s), color, size_scale * rng.randf_range(0.7, 1.3))
 	_dirty = true
 	return true
+
+
+## A ring of particles that opens on the ground from [param at]: fusions, blessings, a broken
+## cauldron. It counts as one burst.
+func ring(at: Vector3, color: Color, count: int, speed: float, upward: float = 1.5, size_scale: float = 1.0) -> bool:
+	if _bursts_this_tick >= config.max_bursts_per_tick:
+		bursts_skipped += 1
+		return false
+	_bursts_this_tick += 1
+	bursts_total += 1
+	var rng: RandomNumberGenerator = GameState.rng_cosmetic
+	var turn: float = rng.randf() * TAU
+	for n: int in mini(count, _count):
+		var a: float = turn + TAU * float(n) / float(maxi(count, 1))
+		var out: Vector3 = Vector3(cos(a) * speed, upward * rng.randf_range(0.7, 1.3), sin(a) * speed)
+		_write(at + Vector3(cos(a), 0.0, sin(a)) * 0.3, out, color, size_scale * rng.randf_range(0.8, 1.2))
+	_dirty = true
+	return true
+
+
+## Buffer row layout (TRANSFORM_3D): basis rows with the origin in column 3.
+func _write(at: Vector3, velocity: Vector3, color: Color, size: float) -> void:
+	var o: int = _next * FLOATS_PER_INSTANCE
+	_next = (_next + 1) % _count
+	_buffer[o + 0] = velocity.x
+	_buffer[o + 1] = clock
+	_buffer[o + 2] = 0.0
+	_buffer[o + 3] = at.x
+	_buffer[o + 4] = velocity.y
+	_buffer[o + 5] = size
+	_buffer[o + 6] = 0.0
+	_buffer[o + 7] = at.y
+	_buffer[o + 8] = velocity.z
+	_buffer[o + 9] = 0.0
+	_buffer[o + 10] = 1.0
+	_buffer[o + 11] = at.z
+	_buffer[o + 12] = color.r
+	_buffer[o + 13] = color.g
+	_buffer[o + 14] = color.b
+	_buffer[o + 15] = 1.0
 
 
 ## Particles that are still alive (tests, the F1 overlay). Scans the pool: debug use only.

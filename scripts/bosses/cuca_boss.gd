@@ -1,6 +1,6 @@
 class_name CucaBoss
 extends Boss
-## The Cuca, simple version (design section 8). Part 0 is her; parts 1..n are the cauldrons,
+## The Cuca (design section 8). Part 0 is her; parts 1..n are the cauldrons,
 ## each with its own hp. A lit cauldron takes the nearest allies back every few seconds
 ## (CrowdManager.corrupt_unit: same index). At half of her hp the cauldrons light up again
 ## and the mirror army comes; each cauldron destroyed then purifies its share of it.
@@ -121,6 +121,7 @@ func _tick_cauldrons(delta: float) -> void:
 		if not _cauldrons[k].lit:
 			continue
 		_corrupt_timer[k] -= delta
+		_cauldrons[k].set_charge(1.0 - _corrupt_timer[k] / maxf(cuca.corrupt_warning, 0.01))
 		if _warned[k] == 0 and _corrupt_timer[k] <= cuca.corrupt_warning:
 			_warned[k] = 1
 			if crowd.ground_effects != null and cuca.corrupt_ring != null:
@@ -130,6 +131,7 @@ func _tick_cauldrons(delta: float) -> void:
 		if _corrupt_timer[k] <= 0.0:
 			_corrupt_timer[k] = cuca.corrupt_interval
 			_warned[k] = 0
+			_cauldrons[k].pulse()
 			corrupt_around(parts[k + 1])
 
 
@@ -170,6 +172,7 @@ func _break_cauldron(k: int) -> void:
 	print("[boss] cauldron destroyed (%d left)" % (lit_before - 1))
 	AudioManager.play_sfx(cuca.break_sfx)
 	EventBus.strong_hit.emit(parts[k + 1], 1.0)
+	EventBus.cauldron_broken.emit(parts[k + 1], phase, lit_before - 1)
 	if phase < 2:
 		return
 	# Its share of the mirror army, counting the copies that have not appeared yet.
@@ -191,6 +194,10 @@ func _enter_fury() -> void:
 	light_cauldrons(cuca.relight_hp_fraction)
 	_plan_mirror_army()
 	print("[boss] mirror army: %d bodies, legion force %d" % [_mirror_total, crowd.legion_force])
+	if crowd.ground_effects != null and cuca.corrupt_ring != null:
+		# The ground where the army is about to come out of.
+		var ring: GroundEffectData = cuca.corrupt_ring
+		crowd.ground_effects.spawn(ring, global_position, CrowdManager.TEAM_ENEMY, 1.0, (cuca.mirror_spread + body_radius) / maxf(ring.radius, 0.01))
 	EventBus.boss_phase_changed.emit(data.id, phase, _mirror_total)
 
 
@@ -263,9 +270,16 @@ func _defeat() -> void:
 	super()
 
 
-## After the sunrise (Main): she and her cauldrons are gone.
-func vanish() -> void:
+## The sunrise (Main): she shrinks into the ground in [param seconds], then she and her
+## cauldrons are gone.
+func vanish(seconds: float = 0.0) -> void:
 	state = State.GONE
+	if seconds > 0.0:
+		var melt: Tween = create_tween().set_parallel(true)
+		melt.tween_property(_visual, ^"scale", _visual.scale * Vector3(1.5, 0.02, 1.5), seconds).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		for cauldron: Cauldron in _cauldrons:
+			melt.tween_property(cauldron, ^"scale", Vector3.ONE * 0.01, seconds)
+		await melt.finished
 	visible = false
 	for cauldron: Cauldron in _cauldrons:
 		cauldron.visible = false

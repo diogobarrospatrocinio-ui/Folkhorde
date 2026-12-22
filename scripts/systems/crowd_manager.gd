@@ -160,6 +160,11 @@ var ally_attack_speed_multiplier: float = 1.0
 var ally_speed_multiplier: float = 1.0
 ## Fusions since setup() (run stats, tests).
 var fusions_total: int = 0
+## Where the last fusion happened (JuiceSystem reads it when units_merged arrives).
+var last_fusion_position: Vector3 = Vector3.ZERO
+## Damage dealt and enemies defeated by the allies of each type (the MVP of the run).
+var damage_by_type: PackedFloat32Array = PackedFloat32Array()
+var kills_by_type: PackedInt32Array = PackedInt32Array()
 ## Melee hits landed by any unit (JuiceSystem plays a rate-limited hit sound when it grows).
 var melee_hits_total: int = 0
 ## The boss of the current wave (a normal node, see Boss): allies can target it. Null = none.
@@ -377,6 +382,8 @@ var _charge_buffer: PackedInt32Array
 var _multimeshes: Array[MultiMesh] = []
 var _materials: Array[ShaderMaterial] = []
 var _outlines: Array[ShaderMaterial] = []
+## Unit that is not drawn right now (the Saci's prank), or -1. It stays in the simulation.
+var _hidden: int = -1
 var _buffers: Array[PackedFloat32Array] = []
 var _slot_owner: PackedInt32Array
 var _slot_clear: PackedByteArray
@@ -456,13 +463,13 @@ func set_outline_enabled(enabled: bool) -> void:
 		_materials[t].set_shader_parameter(PARAM_NO_OUTLINE, 0.0 if enabled else 1.0)
 
 
-## High: full models with their outline. Low: light models without it. Nothing else changes.
 ## Look "Horda Encantada" (challenge 10): lines of light run over the golden allies.
 func set_ally_look(on: bool) -> void:
 	for material: ShaderMaterial in _materials:
 		material.set_shader_parameter(PARAM_ALLY_LOOK, 1.0 if on else 0.0)
 
 
+## High: full models with their outline. Low: light models without it. Nothing else changes.
 func apply_quality(quality: Settings.Quality) -> void:
 	var low: bool = quality == Settings.Quality.LOW
 	for t: int in _multimeshes.size():
@@ -675,6 +682,7 @@ func spawn_mirror(type_index: int, level: int, at: Vector3, hp: float, damage: f
 	if i < 0:
 		return -1
 	_flags[i] = _flags[i] | FLAG_MIRROR
+	_flash[i] = config.corruption_flash_seconds
 	_max_hp[i] = _type_hp[type_index] * CrowdConfig.level_multiplier(config.level_hp_multiplier, _level[i]) * hp
 	_hp[i] = _max_hp[i]
 	_damage[i] = _type_damage[type_index] * CrowdConfig.level_multiplier(config.level_damage_multiplier, _level[i]) * damage
@@ -719,19 +727,58 @@ func purify_mirror(center: Vector3, count: int) -> int:
 	return made
 
 
-## The sunrise: every enemy on the field turns golden, whatever the ally cap says (the run
-## is over). Returns how many turned.
-func purify_everyone() -> int:
+## The sunrise: every enemy that the light has already reached turns golden, whatever the ally
+## cap says (the run is over). The light runs along [param direction] and its front is
+## [param front] metres past the centre of the arena. Returns how many turned.
+func purify_lit(direction: Vector2, front: float) -> int:
 	if _stepping:
 		return 0
 	var cap: int = ally_cap
 	ally_cap = _capacity
 	var made: int = 0
 	for i: int in _alive_list.slice(0, _alive_count):
+		if _team[i] != TEAM_ENEMY or _position[i].x * direction.x + _position[i].z * direction.y > front:
+			continue
 		if convert_unit(i, &"sunrise"):
+			_flash[i] = config.absorb_flash_seconds
 			made += 1
 	ally_cap = cap
 	return made
+
+
+## Every enemy on the field turns golden. Returns how many.
+func purify_everyone() -> int:
+	return purify_lit(Vector2.ZERO, 1.0)
+
+
+## Leaves one unit out of the picture (-1 = nobody). Only looks: it goes on fighting.
+func hide_unit(index: int) -> void:
+	if _hidden >= 0:
+		_render_dirty[_hidden] = 1
+	_hidden = index if is_alive(index) else -1
+
+
+func hidden_unit() -> int:
+	return _hidden
+
+
+## Everything the replay of the best moment needs (ReplayRecorder): one row of
+## ReplayFormat.UNIT_BYTES per living unit, written from [param offset] on. Returns the rows.
+func write_snapshot(out: PackedByteArray, offset: int, max_units: int) -> int:
+	var rows: int = mini(_alive_count, max_units)
+	var o: int = offset
+	for k: int in rows:
+		var i: int = _alive_list[k]
+		var p: Vector3 = _position[i]
+		out.encode_u16(o, i)
+		out.encode_u16(o + 2, ReplayFormat.pack_place(p.x))
+		out.encode_u16(o + 4, ReplayFormat.pack_place(p.z))
+		out[o + 6] = ReplayFormat.pack_height(p.y)
+		out[o + 7] = _type[i] | ((_level[i] - 1) << 3) | (32 if _team[i] == TEAM_ENEMY else 0) | (64 if (_flags[i] & FLAG_ELITE) != 0 else 0) | (128 if (_flags[i] & FLAG_HUNTER) != 0 else 0)
+		out[o + 8] = ReplayFormat.pack_facing(_facing[i])
+		out[o + 9] = ReplayFormat.pack_size(_level_scale(i))
+		o += ReplayFormat.UNIT_BYTES
+	return rows
 
 
 ## A cauldron of the Cuca takes an ally back: at the same index only the team, the colour
@@ -1149,6 +1196,8 @@ func fuse(type_index: int, level: int) -> int:
 	var veteran: int = spawn_unit(type_index, TEAM_ALLY, centroid, level + 1)
 	if veteran >= 0:
 		fusions_total += 1
+		_flash[veteran] = config.absorb_flash_seconds
+		last_fusion_position = _position[veteran]
 		EventBus.units_merged.emit(unit_types[type_index].id, level + 1)
 	return veteran
 
@@ -2511,12 +2560,15 @@ func _charge_hit(i: int, p: Vector3) -> float:
 	for k: int in count:
 		var j: int = _charge_buffer[k]
 		if _alive[j] != 0 and _dying[j] == 0:
-			damage_unit(j, amount, _team[i])
+			var killed: bool = damage_unit(j, amount, _team[i])
+			if ally:
+				_credit(ty, amount, killed)
 	if ally:
 		if boss != null and boss.is_hostile():
 			var part: int = boss.nearest_part(p)
 			if boss.part_distance(part, p) <= reach:
 				_note_boss_damage(part, amount)
+				_credit(ty, amount, false)
 	elif guardian_active and ability.hazard == null and _ground_d2(i, guardian_position) <= (reach + guardian_body_radius) * (reach + guardian_body_radius):
 		hit_guardian(amount)
 	if ability.trail != null and ground_effects != null:
@@ -2561,9 +2613,10 @@ func _melee_hit(i: int, target_index: int) -> void:
 					apply_status(target_index, Status.STUN, stun)
 			if (_flags[target_index] & FLAG_HUNTER) != 0 and hunter_config != null:
 				amount *= hunter_config.damage_from_allies
-			damage_unit(target_index, amount, TEAM_ALLY)
+			_credit(ty, amount, damage_unit(target_index, amount, TEAM_ALLY))
 		elif target_index == TARGET_BOSS:
 			_note_boss_damage(_boss_part[i], amount)
+			_credit(ty, amount, false)
 	elif target_index >= 0:
 		damage_unit(target_index, amount, TEAM_ENEMY)
 	elif target_index == TARGET_GUARDIAN:
@@ -2601,6 +2654,12 @@ func _absorbing_ally() -> int:
 			best_d2 = d2
 			best = j
 	return best
+
+
+func _credit(type_index: int, amount: float, killed: bool) -> void:
+	damage_by_type[type_index] += amount
+	if killed:
+		kills_by_type[type_index] += 1
 
 
 func _note_boss_damage(part: int, amount: float) -> void:
@@ -2759,6 +2818,8 @@ func _free_unit(i: int) -> void:
 	_alive_list_pos[last] = pos_in_list
 	_alive_list_pos[i] = -1
 	_release_render_slot(i)
+	if _hidden == i:
+		_hidden = -1
 	_guard_seat[i] = -1
 	_target[i] = NO_TARGET
 	_free[_free_count] = i
@@ -2907,6 +2968,12 @@ func _write_render_buffers() -> void:
 				if drain_total > 0.0:
 					code += clampf(_drain_time[unit_owner] / drain_total, 0.0, 1.0) * 0.98
 				buf[o + 17] = code
+		if _hidden >= 0 and _type[_hidden] == ty:
+			var h: int = _render_slot[_hidden] * FLOATS_PER_INSTANCE
+			buf[h] = 0.0
+			buf[h + 5] = 0.0
+			buf[h + 10] = 0.0
+			_render_dirty[_hidden] = 1
 		_buffers[ty] = buf
 		var mm: MultiMesh = _multimeshes[ty]
 		mm.visible_instance_count = high
@@ -2925,6 +2992,9 @@ func _write_render_buffers() -> void:
 
 func _allocate_units() -> void:
 	var n: int = _capacity
+	damage_by_type = _floats(_type_count)
+	kills_by_type = _ints(_type_count, 0)
+	_hidden = -1
 	_alive = _bytes(n)
 	_dying = _bytes(n)
 	_team = _bytes(n)

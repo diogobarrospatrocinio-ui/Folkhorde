@@ -19,6 +19,8 @@ var _luz: Label
 var _offers_box: HBoxContainer
 var _buy_buttons: Array[Button] = []
 var _lock_buttons: Array[Button] = []
+var _sparks: UiSparks
+var _bounce_tween: Tween
 var _reroll: Button
 var _next: Button
 
@@ -118,8 +120,11 @@ func refresh() -> void:
 
 
 func press_buy(slot: int) -> void:
+	var offer: ShopOffer = shop.offers[slot] if slot < shop.offers.size() else null
 	if shop.buy(slot):
 		AudioManager.play_sfx(&"shop")
+		_sparks.burst_on(_buy_buttons[slot].get_parent() as Control, shop.rarity_color(offer))
+		_bounce(_luz)
 		if shop.config.vendor != null:
 			say(shop.config.vendor.bought)
 		refresh()
@@ -133,6 +138,9 @@ func press_lock(slot: int) -> void:
 
 func press_reroll() -> void:
 	if shop.reroll():
+		AudioManager.play_sfx(&"luz_pickup", 0.8)
+		_sparks.burst_on(_reroll, Color(1.0, 0.9, 0.5), 12)
+		_bounce(_luz)
 		if shop.config.vendor != null:
 			say(shop.config.vendor.rerolled)
 		refresh()
@@ -148,6 +156,16 @@ func say(lines: Array[StringName]) -> void:
 	_last_line = key
 	_line.text = "\u201c%s\u201d" % tr(key)
 	_portrait.speak()
+
+
+## The Luz counter jumps when it changes.
+func _bounce(label: Label) -> void:
+	if _bounce_tween != null:
+		_bounce_tween.kill()
+	label.pivot_offset = Vector2(0.0, label.size.y * 0.5)
+	label.scale = Vector2.ONE * 1.35
+	_bounce_tween = create_tween()
+	_bounce_tween.tween_property(label, ^"scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## The last line said (translation key; tests).
@@ -198,3 +216,6 @@ func _build() -> void:
 	_next.name = "NextWave"
 	_next.pressed.connect(close_screen)
 	row.add_child(_next)
+	_sparks = UiSparks.new()
+	_sparks.name = "Sparks"
+	add_child(_sparks)

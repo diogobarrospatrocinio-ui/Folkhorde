@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/juice/effects.gd" id="1_effects"]
 [ext_resource type="Script" path="res://scripts/systems/conversion_system.gd" id="2_conversion"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/juice/elite_bars.gd" id="7_bars"]
 [ext_resource type="Script" path="res://scripts/ui/juice_overlay.gd" id="8_overlay"]
 [ext_resource type="Resource" path="res://data/juice_config.tres" id="9_config"]
+[ext_resource type="Script" path="res://scripts/juice/light_burst.gd" id="10_light"]
 
 [node name="Effects" type="Node3D"]
 script = ExtResource("1_effects")
@@ -33,6 +34,9 @@ config = ExtResource("9_config")
 
 [node name="EliteBars" type="Node3D" parent="."]
 script = ExtResource("7_bars")
+
+[node name="LightBurst" type="Node3D" parent="."]
+script = ExtResource("10_light")
 
 [node name="Overlay" type="CanvasLayer" parent="."]
 layer = 25

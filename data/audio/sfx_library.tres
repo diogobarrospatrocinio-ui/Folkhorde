@@ -14,6 +14,15 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/boss_joins.wav" id="s9"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/shop.wav" id="s10"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/warning.wav" id="s11"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/level_up.wav" id="s12"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/guardian_hurt.wav" id="s13"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/corrupt.wav" id="s14"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cauldron_break.wav" id="s15"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/mirror_rise.wav" id="s16"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cuca_voice.wav" id="s17"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/saci_laugh.wav" id="s18"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/victory.wav" id="s19"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/defeat.wav" id="s20"]
 
 [sub_resource type="Resource" id="sfx_conversion"]
 script = ExtResource("2_sfx")
@@ -135,7 +144,97 @@ min_interval = 0.12
 pitch_variation = 0.04
 plays_when_paused = false
 
+[sub_resource type="Resource" id="sfx_level_up"]
+script = ExtResource("2_sfx")
+id = &"level_up"
+stream = ExtResource("s12")
+volume_db = -4.0
+max_instances = 1
+min_interval = 0.20
+pitch_variation = 0.02
+plays_when_paused = true
+
+[sub_resource type="Resource" id="sfx_guardian_hurt"]
+script = ExtResource("2_sfx")
+id = &"guardian_hurt"
+stream = ExtResource("s13")
+volume_db = -3.0
+max_instances = 2
+min_interval = 0.12
+pitch_variation = 0.06
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_corrupt"]
+script = ExtResource("2_sfx")
+id = &"corrupt"
+stream = ExtResource("s14")
+volume_db = -8.0
+max_instances = 2
+min_interval = 0.12
+pitch_variation = 0.10
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_cauldron_break"]
+script = ExtResource("2_sfx")
+id = &"cauldron_break"
+stream = ExtResource("s15")
+volume_db = -1.0
+max_instances = 1
+min_interval = 0.30
+pitch_variation = 0.03
+plays_when_paused = true
+
+[sub_resource type="Resource" id="sfx_mirror_rise"]
+script = ExtResource("2_sfx")
+id = &"mirror_rise"
+stream = ExtResource("s16")
+volume_db = 0.0
+max_instances = 1
+min_interval = 1.00
+pitch_variation = 0.00
+plays_when_paused = true
+
+[sub_resource type="Resource" id="sfx_cuca_voice"]
+script = ExtResource("2_sfx")
+id = &"cuca_voice"
+stream = ExtResource("s17")
+volume_db = -5.0
+max_instances = 1
+min_interval = 0.50
+pitch_variation = 0.06
+plays_when_paused = true
+
+[sub_resource type="Resource" id="sfx_saci_laugh"]
+script = ExtResource("2_sfx")
+id = &"saci_laugh"
+stream = ExtResource("s18")
+volume_db = -6.0
+max_instances = 1
+min_interval = 0.50
+pitch_variation = 0.08
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_victory"]
+script = ExtResource("2_sfx")
+id = &"victory"
+stream = ExtResource("s19")
+volume_db = 0.0
+max_instances = 1
+min_interval = 1.00
+pitch_variation = 0.00
+plays_when_paused = true
+
+[sub_resource type="Resource" id="sfx_defeat"]
+script = ExtResource("2_sfx")
+id = &"defeat"
+stream = ExtResource("s20")
+volume_db = -1.0
+max_instances = 1
+min_interval = 1.00
+pitch_variation = 0.00
+plays_when_paused = true
+
 [resource]
 script = ExtResource("1_lib")
-sounds = Array[ExtResource("2_sfx")]([SubResource("sfx_conversion"), SubResource("sfx_purification"), SubResource("sfx_hit"), SubResource("sfx_death"), SubResource("sfx_luz_pickup"), SubResource("sfx_fusion"), SubResource("sfx_elite_fall"), SubResource("sfx_boss_growl"), SubResource("sfx_boss_howl"), SubResource("sfx_boss_joins"), SubResource("sfx_shop"), SubResource("sfx_warning")])
+sounds = Array[ExtResource("2_sfx")]([SubResource("sfx_conversion"), SubResource("sfx_purification"), SubResource("sfx_hit"), SubResource("sfx_death"), SubResource("sfx_luz_pickup"), SubResource("sfx_fusion"), SubResource("sfx_elite_fall"), SubResource("sfx_boss_growl"), SubResource("sfx_boss_howl"), SubResource("sfx_boss_joins"), SubResource("sfx_shop"), SubResource("sfx_warning"), SubResource("sfx_level_up"), SubResource("sfx_guardian_hurt"), SubResource("sfx_corrupt"), SubResource("sfx_cauldron_break"), SubResource("sfx_mirror_rise"), SubResource("sfx_cuca_voice"), SubResource("sfx_saci_laugh"), SubResource("sfx_victory"), SubResource("sfx_defeat")])
 pool_size = 16

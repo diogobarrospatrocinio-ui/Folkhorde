@@ -24,6 +24,15 @@ Todos os efeitos sonoros em `assets/audio/sfx/` foram **gerados pelo próprio pr
 | `boss_joins.wav` | "O LOBISOMEM SE JUNTA À LEGIÃO" |
 | `shop.wav` | Compra na loja |
 | `warning.wav` | Aviso de ataque marcado no chão |
+| `level_up.wav` | Subir de nível |
+| `guardian_hurt.wav` | O Guardião leva um golpe |
+| `corrupt.wav` | Caldeirão rouba um aliado |
+| `cauldron_break.wav` | Caldeirão destruído |
+| `mirror_rise.wav` | O exército espelho aparece |
+| `cuca_voice.wav` | A Cuca fala (balão) |
+| `saci_laugh.wav` | Risada do Saci que roubou o gorro |
+| `victory.wav` | O amanhecer |
+| `defeat.wav` | Derrota |
 
 Para gerar de novo (resultado sempre igual): `python3 tools/generate_sfx.py` na raiz do projeto.
 

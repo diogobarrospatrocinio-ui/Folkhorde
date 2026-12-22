@@ -294,8 +294,9 @@ func test_final_wave_waits_for_the_cuca_and_her_fall_ends_the_run_in_victory() -
 	data.entrance_seconds = 0.05
 	data.recruit_freeze_seconds = 0.05
 	var light: LightingConfig = main.arena.lighting.duplicate() as LightingConfig
-	light.victory_scene_seconds = 0.2
+	light.victory_scene_seconds = 0.6
 	light.sunrise_seconds = 0.1
+	light.sweep_seconds = 0.05
 	main.arena.lighting = light
 	main.waves.wave_number = 14
 	main.waves.start_wave(15)
@@ -313,9 +314,9 @@ func test_final_wave_waits_for_the_cuca_and_her_fall_ends_the_run_in_victory() -
 	var on_end: Callable = func(victory: bool, _stats: Dictionary) -> void: ended.append(victory)
 	EventBus.run_ended.connect(on_end)
 	main.boss.take_damage(CUCA.max_hp * 3.0)
-	await tree().create_timer(0.15, true, false, true).timeout
-	assert_eq(main.arena.crowd.enemy_count, 0, "every enemy turned golden")
 	await tree().create_timer(0.4, true, false, true).timeout
+	assert_eq(main.arena.crowd.enemy_count, 0, "every enemy turned golden")
+	await tree().create_timer(0.5, true, false, true).timeout
 	EventBus.run_ended.disconnect(on_end)
 	assert_eq(ended, [true] as Array[bool], "run_ended(victory)")
 	assert_true(main.defeat_screen.visible, "victory screen")

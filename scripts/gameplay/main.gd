@@ -61,6 +61,10 @@ const LOOK_GUARDIAN: StringName = &"guardiao_dourado"
 @onready var altar_markers: AltarMarkers = $AltarMarkers
 @onready var challenges: ChallengeTracker = $Challenges
 @onready var legends: LegendsScreen = $Legends
+@onready var cuca_voice: CucaVoice = $CucaVoice
+@onready var cuca_balloon: CucaBalloon = $CucaBalloon
+@onready var saci_prank: SaciPrank = $SaciPrank
+@onready var sun_sweep: SunSweep = $SunSweep
 
 var formations_unlocked: bool = false
 var formation_index: int = 0
@@ -111,6 +115,10 @@ func _ready() -> void:
 	guardian.weapons.crowd = crowd
 	effects.setup(crowd, camera)
 	guardian.weapons.damage_numbers = effects.damage_numbers
+	cuca_balloon.camera = camera
+	cuca_voice.setup(crowd, cuca_balloon)
+	saci_prank.setup(crowd, effects.juice.config, effects.particles)
+	sun_sweep.finished.connect(_on_sun_swept)
 	waves.boss_timed_out.connect(_on_boss_timed_out)
 	waves.crowd = crowd
 	waves.arena_data = arena.data
@@ -322,6 +330,9 @@ func _play_boss_entrance(node: Boss) -> void:
 	effects.overlay.name_card(tr(node.data.name_key), maxf(node.data.entrance_seconds - 0.3, 0.5))
 	camera.target = node
 	AudioManager.play_sfx(node.data.entrance_sfx)
+	if node is CucaBoss:
+		cuca_balloon.speaker = node
+		cuca_voice.speak(VoiceLineData.Moment.CUCA_ENTERS)
 	await get_tree().create_timer(node.data.entrance_seconds, true, false, true).timeout
 	camera.target = guardian
 	effects.overlay.set_letterbox(false)
@@ -338,6 +349,7 @@ func _show_interface(shown: bool) -> void:
 	hud.visible = shown
 	altar_markers.visible = shown
 	boss_bar.visible = shown
+	cuca_balloon.in_fight = shown and boss != null
 	touch_controls.visible = shown and touch_controls.enabled
 
 
@@ -381,12 +393,13 @@ func _on_boss_defeated(node: Boss) -> void:
 			_open_shop()
 
 
-## The Cuca fell: freeze frame, a golden flash, every enemy left turns golden, the light
-## warms up, and after a while the victory screen opens.
+## The Cuca fell: freeze frame, she melts away in a golden flash, the sun rises and its first
+## light sweeps the arena, turning every enemy left into gold; then the victory screen opens.
 func _play_sunrise(node: Boss) -> void:
 	var data: BossData = node.data
 	var light: LightingConfig = arena.lighting
 	_victory_scene = true
+	cuca_balloon.in_fight = false
 	stats.tribe_force_at_end = tribes.strongest_force()
 	level_up.hold()
 	waves.running = false
@@ -404,22 +417,30 @@ func _play_sunrise(node: Boss) -> void:
 	await get_tree().create_timer(data.recruit_freeze_seconds, true, false, true).timeout
 	if not is_instance_valid(node) or _run_over:
 		return
+	# Nothing but the light on the screen (and her last words).
+	_show_interface(false)
 	if node is CucaBoss:
-		(node as CucaBoss).vanish()
+		(node as CucaBoss).vanish(light.cuca_melt_seconds)
+		effects.particles.burst(node.global_position + Vector3(0.0, 1.5, 0.0), effects.juice.config.curse_color, 24, 4.0, 1.6)
 	boss = null
 	waves.boss = null
 	effects.overlay.flash(light.sunrise_flash_alpha, light.sunrise_flash_seconds, light.sunrise_flash_color)
 	effects.overlay.big_text(tr(&"VICTORY_SUNRISE"), light.victory_text_seconds, RECRUIT_TEXT_COLOR, RECRUIT_FONT_SIZE)
 	arena.sunrise()
 	stats.count_purifications = false
-	var turned: int = arena.crowd.purify_everyone()
-	arena.crowd.flash_allies(light.sunrise_flash_seconds)
-	print("[run] sunrise: %d enemies turned golden" % turned)
-	EventBus.purification_wave.emit(guardian.global_position, turned)
+	effects.juice.play_victory()
+	sun_sweep.start(arena.crowd, light, arena.half_size())
 	await get_tree().create_timer(light.victory_scene_seconds, true, false, true).timeout
 	if not _run_over:
 		EventBus.wave_ended.emit(waves.wave_number)
 		_on_victory()
+
+
+## The light has crossed the whole arena.
+func _on_sun_swept(turned: int) -> void:
+	print("[run] sunrise: %d enemies turned golden" % turned)
+	arena.crowd.flash_allies(arena.lighting.sunrise_flash_seconds)
+	EventBus.purification_wave.emit(guardian.global_position, turned)
 
 
 func _on_boss_phase_changed(_boss_id: StringName, _phase: int, _mirror_bodies: int) -> void:
@@ -562,7 +583,10 @@ func _end_run(victory: bool) -> void:
 	print(RunStats.format_line(summary))
 	challenges.finish(summary)
 	EventBus.run_ended.emit(victory, summary)
-	defeat_screen.show_stats(summary, victory, challenges.broken_records, challenges.completed_now)
+	if not victory:
+		effects.juice.play_defeat()
+		cuca_voice.speak(VoiceLineData.Moment.GUARDIAN_DIED)
+	defeat_screen.show_stats(summary, victory, challenges.broken_records, challenges.completed_now, 0.0 if victory else effects.juice.config.end_screen_delay)
 	get_tree().paused = true
 
 

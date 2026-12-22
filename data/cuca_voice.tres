@@ -1,0 +1,158 @@
+[gd_resource type="Resource" script_class="CucaVoiceConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/cuca_voice_config.gd" id="1_config"]
+[ext_resource type="Script" path="res://scripts/data/voice_line_data.gd" id="2_line"]
+
+[sub_resource type="Resource" id="line_1"]
+script = ExtResource("2_line")
+text_key = &"CUCA_LINE_HORDE_1"
+moment = 0
+threshold = 40
+boss_id = &""
+urgent = false
+once = true
+
+[sub_resource type="Resource" id="line_2"]
+script = ExtResource("2_line")
+text_key = &"CUCA_LINE_HORDE_2"
+moment = 0
+threshold = 110
+boss_id = &""
+urgent = false
+once = true
+
+[sub_resource type="Resource" id="line_3"]
+script = ExtResource("2_line")
+text_key = &"CUCA_LINE_HORDE_3"
+moment = 0
+threshold = 220
+boss_id = &""
+urgent = false
+once = true
+
+[sub_resource type="Resource" id="line_4"]
+script = ExtResource("2_line")
+text_key = &"CUCA_LINE_HORDE_4"
+moment = 0
+threshold = 380
+boss_id = &""
+urgent = false
+once = true
+
+[sub_resource type="Resource" id="line_5"]
+script = ExtResource("2_line")
+text_key = &"CUCA_LINE_HORDE_5"
+moment = 0
+threshold = 560
+boss_id = &""
+urgent = false
+once = true
+
+[sub_resource type="Resource" id="line_6"]
+script = ExtResource("2_line")
+text_key = &"CUCA_LINE_LOBISOMEM"
+moment = 1
+threshold = 0
+boss_id = &"lobisomem"
+urgent = true
+once = true
+
+[sub_resource type="Resource" id="line_7"]
+script = ExtResource("2_line")
+text_key = &"CUCA_LINE_BOITATA"
+moment = 1
+threshold = 0
+boss_id = &"boitata"
+urgent = true
+once = true
+
+[sub_resource type="Resource" id="line_8"]
+script = ExtResource("2_line")
+text_key = &"CUCA_LINE_ENTERS"
+moment = 2
+threshold = 0
+boss_id = &""
+urgent = true
+once = true
+
+[sub_resource type="Resource" id="line_9"]
+script = ExtResource("2_line")
+text_key = &"CUCA_LINE_MIRROR"
+moment = 3
+threshold = 0
+boss_id = &""
+urgent = true
+once = true
+
+[sub_resource type="Resource" id="line_10"]
+script = ExtResource("2_line")
+text_key = &"CUCA_LINE_STOLEN_1"
+moment = 4
+threshold = 0
+boss_id = &""
+urgent = false
+once = false
+
+[sub_resource type="Resource" id="line_11"]
+script = ExtResource("2_line")
+text_key = &"CUCA_LINE_STOLEN_2"
+moment = 4
+threshold = 0
+boss_id = &""
+urgent = false
+once = false
+
+[sub_resource type="Resource" id="line_12"]
+script = ExtResource("2_line")
+text_key = &"CUCA_LINE_CAULDRON_1"
+moment = 5
+threshold = 1
+boss_id = &""
+urgent = true
+once = true
+
+[sub_resource type="Resource" id="line_13"]
+script = ExtResource("2_line")
+text_key = &"CUCA_LINE_CAULDRON_2"
+moment = 5
+threshold = 2
+boss_id = &""
+urgent = true
+once = true
+
+[sub_resource type="Resource" id="line_14"]
+script = ExtResource("2_line")
+text_key = &"CUCA_LINE_CAULDRON_3"
+moment = 5
+threshold = 2
+boss_id = &""
+urgent = false
+once = false
+
+[sub_resource type="Resource" id="line_15"]
+script = ExtResource("2_line")
+text_key = &"CUCA_LINE_DEFEAT"
+moment = 6
+threshold = 0
+boss_id = &""
+urgent = true
+once = true
+
+[sub_resource type="Resource" id="line_16"]
+script = ExtResource("2_line")
+text_key = &"CUCA_LINE_WINS"
+moment = 7
+threshold = 0
+boss_id = &""
+urgent = true
+once = true
+
+[resource]
+script = ExtResource("1_config")
+lines = Array[ExtResource("2_line")]([SubResource("line_1"), SubResource("line_2"), SubResource("line_3"), SubResource("line_4"), SubResource("line_5"), SubResource("line_6"), SubResource("line_7"), SubResource("line_8"), SubResource("line_9"), SubResource("line_10"), SubResource("line_11"), SubResource("line_12"), SubResource("line_13"), SubResource("line_14"), SubResource("line_15"), SubResource("line_16")])
+seconds = 3.6
+cooldown_seconds = 14.0
+pop_seconds = 0.22
+sfx = &"cuca_voice"
+font_size = 28
+width = 400.0

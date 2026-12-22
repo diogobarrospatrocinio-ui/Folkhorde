@@ -151,6 +151,74 @@ def main():
     x += (t > 0.11) * np.sin(2 * np.pi * 930.0 * late) * env(late, 0.003, 0.06)
     write("warning", lowpass(x, 3500.0), 0.5)
 
+    # --- Etapa 9 ---
+    # Level-up: a bright rising run with a shimmer.
+    t = t_axis(0.9)
+    x = np.zeros_like(t)
+    for k, f in enumerate((587.33, 739.99, 880.0, 1174.66, 1479.98)):
+        tk = np.maximum(t - k * 0.06, 0)
+        x += (t >= k * 0.06) * (np.sin(2 * np.pi * f * tk) + 0.3 * np.sin(4 * np.pi * f * tk)) * env(tk, 0.004, 0.22)
+    write("level_up", x, 0.6)
+
+    # The Guardian takes a hit: a dull punch with a falling tone.
+    t = t_axis(0.28)
+    phase = np.cumsum(300.0 * np.exp(-t * 7.0) + 60.0) / RATE
+    x = np.sin(2 * np.pi * phase) * env(t, 0.002, 0.09) + 0.7 * lowpass(rng.uniform(-1, 1, t.size), 1100.0) * env(t, 0.001, 0.04)
+    write("guardian_hurt", x, 0.75)
+
+    # A cauldron takes an ally back: a bell turned upside down.
+    t = t_axis(0.55)
+    phase = np.cumsum(520.0 * np.exp(-t * 2.6) + 90.0 + 14.0 * np.sin(2 * np.pi * 19.0 * t)) / RATE
+    write("corrupt", (np.sin(2 * np.pi * phase) + 0.4 * saw(phase * 0.5)) * env(t, 0.03, 0.18), 0.6)
+
+    # A cauldron breaks: iron, glass and a splash.
+    t = t_axis(1.1)
+    iron = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / d) for f, a, d in ((187.0, 1.0, 0.3), (311.0, 0.7, 0.22), (523.0, 0.5, 0.16), (1240.0, 0.3, 0.08)))
+    splash = lowpass(rng.uniform(-1, 1, t.size), 1500.0) * env(np.maximum(t - 0.06, 0), 0.02, 0.24)
+    write("cauldron_break", iron * env(t, 0.001, 10.0) + 1.4 * splash, 0.95)
+
+    # The mirror army rises: a deep swell with a dissonant choir.
+    t = t_axis(2.4)
+    x = 0.8 * np.sin(2 * np.pi * np.cumsum(38.0 + 24.0 * t / 2.4) / RATE)
+    for f in (146.83, 155.56, 220.0, 233.08):
+        x += 0.35 * np.sin(2 * np.pi * f * (1.0 + 0.003 * np.sin(2 * np.pi * 4.0 * t + f)) * t)
+    x *= np.clip(t / 1.1, 0, 1) ** 1.5 * np.exp(-np.maximum(t - 1.5, 0) / 0.3)
+    write("mirror_rise", x + 0.3 * lowpass(rng.uniform(-1, 1, t.size), 300.0) * np.clip(t / 1.2, 0, 1) * np.exp(-np.maximum(t - 1.4, 0) / 0.2), 0.9)
+
+    # The Cuca talks: a croaky babble of five syllables.
+    t = t_axis(1.0)
+    x = np.zeros_like(t)
+    for k, f in enumerate((168.0, 214.0, 150.0, 236.0, 132.0)):
+        tk = np.maximum(t - k * 0.17, 0)
+        phase = np.cumsum(f * (1.0 + 0.05 * np.sin(2 * np.pi * 27.0 * t))) / RATE
+        x += (t >= k * 0.17) * lowpass(saw(phase), 900.0 + 260.0 * (k % 3)) * env(tk, 0.015, 0.055)
+    write("cuca_voice", x, 0.7)
+
+    # The Saci laughs: four quick high chirps going down.
+    t = t_axis(0.7)
+    x = np.zeros_like(t)
+    for k in range(4):
+        tk = np.maximum(t - k * 0.13, 0)
+        f = (1250.0 - 130.0 * k) * (1.0 + 0.35 * np.exp(-tk * 26.0))
+        x += (t >= k * 0.13) * np.sin(2 * np.pi * np.cumsum(f) / RATE) * env(tk, 0.006, 0.035)
+    write("saci_laugh", x, 0.5)
+
+    # Victory: a short fanfare that opens into a chord.
+    t = t_axis(3.2)
+    x = np.zeros_like(t)
+    for start, f, d in ((0.0, 392.0, 0.16), (0.18, 392.0, 0.16), (0.36, 523.25, 0.3), (0.72, 659.25, 1.3), (0.72, 523.25, 1.3), (0.72, 783.99, 1.3), (0.72, 1046.5, 1.0)):
+        tk = np.maximum(t - start, 0)
+        x += (t >= start) * lowpass(saw(f * tk), 2600.0) * env(tk, 0.02, d)
+    write("victory", x + 0.4 * bell(np.maximum(t - 0.72, 0), 1567.98, 1.6) * (t > 0.72), 0.85)
+
+    # Defeat: three notes that fall into the dark.
+    t = t_axis(2.2)
+    x = np.zeros_like(t)
+    for start, f, d in ((0.0, 293.66, 0.3), (0.34, 246.94, 0.35), (0.72, 174.61, 0.8)):
+        tk = np.maximum(t - start, 0)
+        x += (t >= start) * (np.sin(2 * np.pi * f * tk) + 0.35 * lowpass(saw(f * 0.5 * tk), 700.0)) * env(tk, 0.02, d)
+    write("defeat", x, 0.8)
+
 
 if __name__ == "__main__":
     main()

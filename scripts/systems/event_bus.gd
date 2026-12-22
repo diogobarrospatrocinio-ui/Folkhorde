@@ -44,6 +44,9 @@ signal guardian_ability_used(ability_id: StringName)
 ## Etapa 6: an ally became an enemy again (Cuca's cauldrons).
 signal ally_corrupted(unit_type: StringName, position: Vector3)
 
+## Etapa 9: a cauldron of the Cuca was destroyed ([param left] are still lit).
+signal cauldron_broken(position: Vector3, phase: int, left: int)
+
 ## Etapa 8: an Altar da Mata was used.
 signal altar_activated(altar_id: StringName, position: Vector3)
 ## Etapa 8: an Elite Dourada walked into the arena.

@@ -10,6 +10,8 @@ extends Node
 ## --legends=N opens the Caderno de Lendas with N challenges done, --title takes the title menu,
 ## --looks wears the looks of the Caderno, --end shows the end screen,
 ## --curse the Maldição da Cuca and --shop opens the shop.
+## --say=N shows the line N of the Cuca, --sunrise makes the Cuca fall (with --boss), --prank
+## lets a Saci steal a cap, --cards opens a level-up.
 ## --touch turns the phone layout on, --toast shows a message, --pause opens the pause menu.
 
 const MAIN: PackedScene = preload("res://scenes/main/main.tscn")
@@ -35,6 +37,10 @@ var _legends: int = -1
 var _title: bool = false
 var _end: bool = false
 var _toast: String = ""
+var _say: int = -1
+var _sunrise: bool = false
+var _prank: bool = false
+var _cards: bool = false
 var _offering: String = ""
 var _at: Vector3 = Vector3.INF
 var _times: PackedFloat64Array = PackedFloat64Array([1.0, 3.0])
@@ -87,6 +93,14 @@ func _ready() -> void:
 				_pause = true
 			"--toast":
 				_toast = value
+			"--say":
+				_say = value.to_int()
+			"--sunrise":
+				_sunrise = true
+			"--prank":
+				_prank = true
+			"--cards":
+				_cards = true
 			"--clean":
 				_clean = true
 			"--at":
@@ -189,6 +203,20 @@ func _take_pictures() -> void:
 	var done: float = 0.0
 	if _toast != "":
 		_main.toast.show_message(tr(StringName(_toast)), 30.0)
+	if _say >= 0:
+		_main.cuca_balloon.say(tr(_main.cuca_voice.config.lines[_say].text_key))
+	if _sunrise:
+		_main.boss.take_damage(_main.boss.data.max_hp * 3.0)
+	if _prank:
+		var crowd: CrowdManager = _main.arena.crowd
+		var at: Vector3 = _main.guardian.global_position + Vector3(-2.5, 0.0, 2.5)
+		crowd.spawn_unit(crowd.type_index_of(SaciPrank.SACI), CrowdManager.TEAM_ALLY, at)
+		crowd.spawn_unit(0, CrowdManager.TEAM_ENEMY, at + Vector3(-2.0, 0.0, 0.5))
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		print("[shots] prank: %s" % _main.saci_prank.try_prank())
+	if _cards:
+		_main.level_up.add_xp(_main.level_up.xp_to_next())
 	if _curse:
 		_main.curse.start()
 	if _legends >= 0:
