@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="TotemData" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/totem_data.gd" id="1_totem"]
+[ext_resource type="Resource" path="res://data/units/sapo.tres" id="2_tribe"]
+
+[resource]
+script = ExtResource("1_totem")
+id = &"sapo"
+name_key = &"TOTEM_SAPO_NAME"
+tribe = ExtResource("2_tribe")
+rarity = 0
+base_price = 18
+copy_price_step = 10
+max_copies = 0
+spawn_weight_multiplier = 2.0
+blessed_chance = 0.34

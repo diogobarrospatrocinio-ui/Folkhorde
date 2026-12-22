@@ -1,6 +1,9 @@
 class_name BossBar
 extends CanvasLayer
-## The boss's name and hp bar at the top of the screen while it fights.
+## The boss's name and hp bar at the top of the screen while it fights, below the Legion
+## Force block of the HUD (level, XP bar and Fury label included).
+
+const TOP: float = 214.0
 
 var boss: Boss
 
@@ -14,8 +17,8 @@ func _ready() -> void:
 	_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_box.offset_left = -360.0
 	_box.offset_right = 360.0
-	_box.offset_top = 150.0
-	_box.offset_bottom = 230.0
+	_box.offset_top = TOP
+	_box.offset_bottom = TOP + 74.0
 	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_box)
 	_name = UiStyle.label("", 30, Color(1.0, 0.45, 0.35))
@@ -47,6 +50,10 @@ func _process(_delta: float) -> void:
 		_bar.max_value = boss.max_hp
 		_bar.value = boss.hp
 		_name.modulate = Color(1.0, 0.6, 0.5) if boss.fury else Color.WHITE
+
+
+func bar_rect() -> Rect2:
+	return _box.get_global_rect()
 
 
 func is_bar_visible() -> bool:

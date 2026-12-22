@@ -21,6 +21,8 @@ var running: bool = false
 var current: WaveData
 ## The boss of the current boss wave (Main sets it); the wave waits for it.
 var boss: Boss
+## The run's build (Main sets it): Totens change the spawn weights and bless enemies.
+var build: RunBuild
 
 var _type_indices: PackedInt32Array = PackedInt32Array()
 var _spawn_timer: float = 0.0
@@ -120,7 +122,20 @@ func spawn_one() -> int:
 	if type_index < 0 or arena_data == null:
 		return -1
 	var at: Vector3 = arena_data.random_edge_point(rng, current.edge_inset)
-	return crowd.spawn_unit(type_index, CrowdManager.TEAM_ENEMY, at)
+	var made: int = crowd.spawn_unit(type_index, CrowdManager.TEAM_ENEMY, at)
+	if made >= 0 and build != null:
+		var chance: float = build.blessed_chance(crowd.unit_types[type_index].id)
+		if chance > 0.0 and rng.randf() < chance:
+			crowd.bless_unit(made)
+	return made
+
+
+## Spawn weight of the wave's unit [param k], with the Totens bought.
+func weight_of(k: int) -> float:
+	var weight: float = current.weight_of(k)
+	if build != null and current.units[k] != null:
+		weight *= build.spawn_multiplier(current.units[k].id)
+	return weight
 
 
 ## Seconds into the wave when the next elite appears.
@@ -196,14 +211,14 @@ func _pick_type(rng: RandomNumberGenerator) -> int:
 	var total: float = 0.0
 	for k: int in _type_indices.size():
 		if _type_indices[k] >= 0:
-			total += current.weight_of(k)
+			total += weight_of(k)
 	if total <= 0.0:
 		return -1
 	var roll: float = rng.randf() * total
 	for k: int in _type_indices.size():
 		if _type_indices[k] < 0:
 			continue
-		roll -= current.weight_of(k)
+		roll -= weight_of(k)
 		if roll <= 0.0:
 			return _type_indices[k]
 	return _type_indices[_type_indices.size() - 1]

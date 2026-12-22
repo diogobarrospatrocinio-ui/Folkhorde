@@ -1,6 +1,8 @@
 # PROGRESSO — Folkhorde
 
-## Etapa atual: 5 — Elites, Onda de Purificação, juice básico e Lobisomem (status: pronta na nuvem, sem tag)
+## Etapa atual: 6 — Conteúdo principal e luta contra a Cuca simples (status: em andamento)
+
+**Andamento da Etapa 6 (para retomar se a sessão cair):** correções do coordenador antes da etapa: prontas (decisões 95 a 101). Próximo: bloco 1 (Curupira e Mula sem Cabeça).
 
 Tudo o que o prompt da Etapa 5 pede e que dá para fazer e medir na nuvem está pronto, testado e no GitHub, junto com a correção do coordenador: desempenho medido e otimizado (antes e depois abaixo), Investida em cunha conferida com capturas, fusão só com a horda cheia registrada, vídeos da onda 3 e do Lobisomem em `docs/videos/`. **Faltam o checklist da Etapa 5 (no computador, com som) e o benchmark de FPS no PC e na Web de verdade.** Por ordem do coordenador, **nenhuma tag foi criada** e **a Etapa 6 não foi começada**.
 
@@ -526,6 +528,14 @@ Etapa 5:
 92. **Benchmark com purificação forçada**: o inimigo mais perto do Guardião vira elite e morre a cada 2 s, o mesmo caminho de uma elite de verdade. O benchmark normal também roda com todos os efeitos da Etapa 5 ligados.
 93. **Cartas e loja esperam o recrutamento**: os 50 de XP do chefe faziam a tela de cartas abrir por cima de "O LOBISOMEM SE JUNTA À LEGIÃO" (vi no vídeo). Agora a tela de cartas e a loja esperam o texto sumir (3,2 s) e abrem em seguida.
 94. **Correção do coordenador (Etapa 5 na nuvem) aplicada**: desempenho medido e otimizado (antes e depois acima), Investida em cunha conferida com capturas, fusão só com a horda cheia registrada, vídeos da onda 3 e do Lobisomem em `docs/videos/`, nenhuma tag, commit e push.
+
+95. **Escudo mantém o anel (correção do coordenador)**: cada aliado fica no lugar dele no anel e só luta com o que chega a 2,4 m desse lugar, chefe incluído. Com uma horda pequena o anel seria fino demais, então o alcance vai de 5,5 m (até 10 aliados) a 2,4 m (45 ou mais), e nunca passa de 5,5 m do Guardião (longe disso a morte não converteria). Tudo em `data/formations/escudo.tres`.
+96. **Guarda do Guardião na Investida e na Caçada (correção do coordenador)**: 12 aliados ficam num anel de 1,8 m em volta do Guardião e só lutam com o que chega a 3,2 m dele. São 12, e não 8, para ainda haver pelo menos 8 a até 3 m enquanto um guarda que caiu é substituído (o teste mede isso com 24 inimigos atacando de todos os lados).
+97. **DESVIO DO DESIGN: o Guardião recupera 25% da vida máxima ao fim de cada onda** (pedido do coordenador; o documento não tem cura entre ondas). Valor em `data/guardians/ibere.tres` (`wave_end_heal_fraction`).
+98. **Robô sem invencibilidade, antes e depois** (`tools/seeds.sh`): nas 10 sementes oficiais (1 a 10), passar da onda 5 foi de **3 de 10 para 8 de 10**. Como 10 sementes variam muito, medi também 30: de **7 de 30 para 22 de 30**. Quem ainda perde é quem chega à onda 4 com menos de uns 40 aliados.
+99. **A loja nunca fica toda "Esgotado"**: os Totens (que são da Etapa 6) entraram já aqui, não acabam (cada cópia custa 10 de Luz a mais) e, se a última oferta for comprada, chegam 4 novas de graça.
+100. **Nome do chefe separado do nível**: o nível foi para o lado da barra de XP e o nome do chefe começa abaixo do bloco da Força da Legião (com a Fúria ligada também); um teste mede os retângulos na tela.
+101. **Clarão da purificação dourado, mais curto e transparente**: de branco 80% em 0,45 s para dourado 32% em 0,25 s; o do recrutamento do chefe também (era 70% durante 1,2 s congelado, por isso parecia cinza; agora 30% em 0,4 s). Valores em `data/juice_config.tres`.
 
 ## Resumo para o coordenador (3 a 5 linhas, PT-BR: o que ficou pronto, benchmark, problemas, decisões pendentes)
 

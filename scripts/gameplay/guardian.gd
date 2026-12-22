@@ -102,6 +102,11 @@ func heal(amount: float) -> void:
 	hp = minf(hp + amount, max_hp())
 
 
+## End of a wave: part of the max hp comes back (GuardianData.wave_end_heal_fraction).
+func heal_after_wave() -> void:
+	heal(max_hp() * data.wave_end_heal_fraction)
+
+
 func max_hp() -> float:
 	return data.max_hp + bonus_max_hp
 

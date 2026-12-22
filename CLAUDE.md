@@ -190,8 +190,9 @@ Fill in exact, working commands in Etapa 1 and keep them current. Scripts live i
 
 Working commands (run from the project root):
 - `tools/validate.sh` → import (`--headless --import`), load every `.gd`/`.tscn`/`.tres` (`tools/check_project.gd`), run the main scene 300 frames (`--headless --quit-after 300`), then scan the output.
-- `tools/test.sh` → `--headless res://tests/test_runner.tscn`; passes only if the runner prints `TESTES OK` and the output has no error/warning.
+- `tools/test.sh [--jobs=N] [test_file.gd ...]` → `--headless --fixed-fps 60 res://tests/test_runner.tscn -- --files=...`, one process per test file, several at a time; passes only if the runner prints `TESTES OK` and the output has no error/warning.
 - `tools/benchmark.sh` → windowed run of `res://scenes/benchmark/benchmark.tscn` (120 allies + 250 enemies, 30 s, vsync off), prints a `BENCHMARK_RESULT` line, appends to `benchmark/history.csv` and exits non-zero below target (avg ≥ 60 FPS, min ≥ 50 FPS, crowd ≤ 6 ms). `--sim-only` checks only the crowd time (no real GPU, e.g. the cloud; on Linux without a display it uses `xvfb-run`), `--headless` runs with no window at all (implies `--sim-only`), `--duration=S` changes the length. Crowd time = simulation + MultiMesh buffer write.
+- `tools/seeds.sh [--waves=N] [--jobs=N] [--out=DIR] [seed ...]` → runs the test robot without invincibility on several seeds in parallel (default 1–10) and prints how many passed wave 5.
 - `tools/export.sh windows|web [release|debug]` → `--export-release`/`--export-debug` with the presets; release builds have no debug keys.
 - `tools/install_godot_linux.sh` → downloads Godot 4.8 stable for Linux into `/opt/godot` and checks its SHA-512 (cloud sessions only).
 - `tools/install_export_templates_linux.sh` → downloads the Godot 4.8 stable export templates into `~/.local/share/godot/export_templates/4.8.stable` and checks their SHA-512 (cloud sessions only).

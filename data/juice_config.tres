@@ -6,8 +6,11 @@
 script = ExtResource("1_juice")
 purification_slow_seconds = 0.4
 purification_time_scale = 0.25
-flash_alpha = 0.8
-flash_seconds = 0.45
+flash_color = Color(1, 0.8, 0.3, 1)
+flash_alpha = 0.32
+flash_seconds = 0.25
+recruit_flash_alpha = 0.3
+recruit_flash_seconds = 0.4
 purification_trauma = 0.7
 purification_pull_back = 7.0
 pull_back_seconds = 2.0

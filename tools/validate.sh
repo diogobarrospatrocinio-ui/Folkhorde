@@ -21,17 +21,23 @@ if ! run_godot "$LOG" --headless --path "$ROOT_DIR" --import; then
 	failed=1
 fi
 
+# Steps 2 and 3 only read the project, so they run at the same time.
 echo "[2/3] Carregando todos os scripts e recursos..."
-if ! run_godot "$LOG" --headless --path "$ROOT_DIR" --script "$TOOLS_DIR/check_project.gd"; then
+echo "[3/3] Rodando a cena principal por $FRAMES frames (headless)..."
+run_godot "$LOG.check" --headless --path "$ROOT_DIR" --script "$TOOLS_DIR/check_project.gd" &
+check_pid=$!
+run_godot "$LOG.main" --headless --path "$ROOT_DIR" --quit-after "$FRAMES" &
+main_pid=$!
+if ! wait "$check_pid"; then
 	echo "Falha: algum script ou recurso não carregou."
 	failed=1
 fi
-
-echo "[3/3] Rodando a cena principal por $FRAMES frames (headless)..."
-if ! run_godot "$LOG" --headless --path "$ROOT_DIR" --quit-after "$FRAMES"; then
+if ! wait "$main_pid"; then
 	echo "Falha: a cena principal terminou com erro."
 	failed=1
 fi
+cat "$LOG.check" "$LOG.main" >> "$LOG"
+rm -f "$LOG.check" "$LOG.main"
 
 grep -E '^check_project:' "$LOG" || true
 if ! scan_log "$LOG"; then

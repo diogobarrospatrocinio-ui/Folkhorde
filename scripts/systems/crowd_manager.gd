@@ -41,6 +41,8 @@ const TARGET_BOSS: int = -3
 const FLAG_ELITE: int = 1
 const FLAG_GOLDEN: int = 2
 const FLAG_CONVERTIBLE: int = 4
+## Arrived with the gold glow (Totem): converts wherever it falls.
+const FLAG_BLESSED: int = 8
 
 const FLOATS_PER_INSTANCE: int = 20
 const GOLDEN_ANGLE: float = 2.39996323
@@ -61,6 +63,8 @@ const MIN_LUNGE_SECONDS: float = 0.1
 const PULL_STOP_DISTANCE: float = 0.6
 ## The Guardian's movement direction follows its velocity above this speed.
 const MIN_FORWARD_SPEED_SQ: float = 0.25
+## Most bodyguard seats of a formation (FormationData.guard_count).
+const MAX_GUARDS: int = 32
 const PARAM_GUARDIAN_POSITION: StringName = &"guardian_position"
 const PARAM_AURA_RADIUS: StringName = &"aura_radius"
 const PARAM_BODY_HALF_HEIGHT: StringName = &"body_half_height"
@@ -181,6 +185,10 @@ var _drain_time: PackedFloat32Array
 var _drain_total: PackedFloat32Array
 ## Escort: index of the enemy elite this unit sticks to, or -1.
 var _leader: PackedInt32Array
+## Bodyguard seat of an ally (FormationData.guard_count), or -1; and seat -> ally index.
+var _guard_seat: PackedInt32Array
+var _guard_owner: PackedInt32Array
+var _guard_timer: float = 0.0
 # Vortex pull: seconds left, centre and speed.
 var _pull_time: PackedFloat32Array
 var _pull_speed: PackedFloat32Array
@@ -398,6 +406,7 @@ func spawn_unit(type_index: int, team: int, at: Vector3, level: int = 1) -> int:
 	_drain_time[i] = 0.0
 	_drain_total[i] = 0.0
 	_leader[i] = -1
+	_guard_seat[i] = -1
 	_clear_motion(i)
 	_target[i] = NO_TARGET
 	_attack_cd[i] = 0.0
@@ -451,6 +460,13 @@ func spawn_escort(type_index: int, leader: int, at: Vector3) -> int:
 	if i >= 0 and is_elite(leader):
 		_leader[i] = leader
 	return i
+
+
+## The enemy glows gold and converts wherever it falls (Totens, design section 9).
+func bless_unit(index: int) -> void:
+	if is_alive(index) and _team[index] == TEAM_ENEMY:
+		_flags[index] = _flags[index] | FLAG_BLESSED
+		_render_dirty[index] = 1
 
 
 func get_leader(index: int) -> int:
@@ -639,7 +655,7 @@ func convert_unit(index: int, source: StringName = &"aura") -> bool:
 		_drain_time[index] = _drain_total[index]
 	_clear_motion(index)
 	_leader[index] = -1
-	_flags[index] = _flags[index] & ~FLAG_CONVERTIBLE
+	_flags[index] = _flags[index] & ~(FLAG_CONVERTIBLE | FLAG_BLESSED)
 	_target[index] = NO_TARGET
 	_attack_cd[index] = 0.0
 	_ability_cd[index] = 0.0
@@ -792,6 +808,8 @@ func despawn_team(team: int) -> int:
 
 func set_formation(value: FormationData) -> void:
 	formation = value
+	if _is_setup:
+		_update_guards()
 
 
 ## The formation in use (the CrowdConfig fallback ring when none was set).
@@ -1095,7 +1113,73 @@ func _read_guardian() -> void:
 		guardian_forward = hv.normalized()
 
 
+## Keeps the formation's bodyguard seats filled: a seat whose ally died goes to the free
+## ally nearest to the Guardian. Runs once per retarget interval.
+func _update_guards() -> void:
+	var seats: int = mini(active_formation().guard_count, MAX_GUARDS) if guardian_active else 0
+	for seat: int in MAX_GUARDS:
+		var holder: int = _guard_owner[seat]
+		if holder >= 0 and (seat >= seats or _alive[holder] == 0 or _team[holder] != TEAM_ALLY or _guard_seat[holder] != seat):
+			if _guard_seat[holder] == seat:
+				_guard_seat[holder] = -1
+			_guard_owner[seat] = -1
+	for seat: int in seats:
+		if _guard_owner[seat] >= 0:
+			continue
+		var best: int = -1
+		var best_d2: float = INF
+		for k: int in _alive_count:
+			var i: int = _alive_list[k]
+			if _team[i] != TEAM_ALLY or _guard_seat[i] >= 0 or _dying[i] != 0:
+				continue
+			var d2: float = _ground_d2(i, guardian_position)
+			if d2 < best_d2:
+				best_d2 = d2
+				best = i
+		if best < 0:
+			return
+		_guard_owner[seat] = best
+		_guard_seat[best] = seat
+		_target[best] = NO_TARGET
+
+
+## Place of ally [param i] in formation [param f] (ground plane): its bodyguard seat, or its
+## slot of the ring or wedge.
+func _formation_slot(i: int, f: FormationData) -> Vector2:
+	var g: Vector2 = Vector2(guardian_position.x, guardian_position.z)
+	var seat: int = _guard_seat[i]
+	if seat >= 0:
+		var a: float = TAU * float(seat) / float(maxi(f.guard_count, 1))
+		return g + Vector2(cos(a), sin(a)) * f.guard_ring_radius
+	if f.shape == FormationData.Shape.WEDGE:
+		var u: float = fposmod(float(i) * 0.6180339, 1.0)
+		var w: float = fposmod(float(i) * 0.7548777, 1.0) * 2.0 - 1.0
+		var along: float = f.wedge_tip_distance - u * f.wedge_length
+		var across: float = w * f.wedge_half_width * (0.2 + 0.8 * u)
+		return g + guardian_forward * along + Vector2(-guardian_forward.y, guardian_forward.x) * across
+	var angle: float = float(i) * GOLDEN_ANGLE
+	var depth: float = fposmod(float(i) * 0.6180339, 1.0)
+	return g + Vector2(cos(angle), sin(angle)) * (f.ring_radius + f.ring_spread * depth)
+
+
+## Bodyguards on duty (tests, debugging).
+func guard_total() -> int:
+	var total: int = 0
+	for seat: int in MAX_GUARDS:
+		if _guard_owner[seat] >= 0:
+			total += 1
+	return total
+
+
+func is_guard(index: int) -> bool:
+	return is_alive(index) and _guard_seat[index] >= 0
+
+
 func _retarget(delta: float) -> void:
+	_guard_timer -= delta
+	if _guard_timer <= 0.0:
+		_guard_timer = config.retarget_interval
+		_update_guards()
 	var batches: int = config.retarget_batches
 	var batch_time: float = config.retarget_interval / float(batches)
 	_retarget_accum += delta
@@ -1135,37 +1219,73 @@ func _choose_target(i: int) -> void:
 		else:
 			_target[i] = TARGET_GUARDIAN if guardian_active else NO_TARGET
 	else:
-		var f: FormationData = active_formation()
-		var enemy: int = get_nearest(p, TEAM_ENEMY, f.aggro_radius)
-		if enemy >= 0:
-			# Allies that find an escort go for its elite instead (the swarm is its shield).
-			var escorted: int = _leader[enemy]
-			if escorted >= 0 and _alive[escorted] != 0 and _team[escorted] == TEAM_ENEMY and (_flags[escorted] & FLAG_ELITE) != 0:
-				enemy = escorted
-		if enemy >= 0 and guardian_active:
-			var q: Vector3 = _position[enemy]
-			var dx: float = q.x - (guardian_position.x + guardian_forward.x * f.leash_forward_offset)
-			var dz: float = q.z - (guardian_position.z + guardian_forward.y * f.leash_forward_offset)
-			var leash: float = f.leash_radius
-			if dx * dx + dz * dz > leash * leash:
+		_choose_ally_target(i, p)
+
+
+## Allies: the nearest enemy (or the boss) their formation lets them chase. Bodyguards and
+## formations that hold (Escudo) only fight what comes close to their place; the others
+## hunt within the leash.
+func _choose_ally_target(i: int, p: Vector3) -> void:
+	var f: FormationData = active_formation()
+	var boss_near: bool = boss != null and boss.is_hostile()
+	if guardian_active and (_guard_seat[i] >= 0 or f.holds()):
+		var center: Vector3 = guardian_position
+		var reach: float = f.guard_engage_radius
+		if _guard_seat[i] < 0:
+			var slot: Vector2 = _formation_slot(i, f)
+			center = Vector3(slot.x, 0.0, slot.y)
+			reach = f.hold_radius_for(ally_count)
+		var found: int = _escorted_elite(get_nearest(p if _guard_seat[i] >= 0 else center, TEAM_ENEMY, reach))
+		if found >= 0:
+			# An elite's big body counts from its edge.
+			var extra: float = _type_body[_type[found]] * (_size_mult[found] - 1.0)
+			if sqrt(_ground_d2(found, center)) - extra > reach:
+				found = NO_TARGET
+			elif _guard_seat[i] < 0 and sqrt(_ground_d2(found, guardian_position)) - extra > f.leash_radius:
+				# Never leaves to fight far from the Guardian (kills there would not convert).
+				found = NO_TARGET
+		if boss_near:
+			var at: Vector3 = boss.global_position
+			var edge: float = Vector2(at.x - center.x, at.z - center.z).length() - boss.body_radius
+			if edge <= reach and (found < 0 or edge < sqrt(_ground_d2(found, center))):
+				found = TARGET_BOSS
+		_target[i] = found
+		return
+	var enemy: int = _escorted_elite(get_nearest(p, TEAM_ENEMY, f.aggro_radius))
+	if enemy >= 0 and guardian_active:
+		var q: Vector3 = _position[enemy]
+		var dx: float = q.x - (guardian_position.x + guardian_forward.x * f.leash_forward_offset)
+		var dz: float = q.z - (guardian_position.z + guardian_forward.y * f.leash_forward_offset)
+		var leash: float = f.leash_radius
+		if dx * dx + dz * dz > leash * leash:
+			enemy = NO_TARGET
+		elif f.min_ahead_distance > -100.0:
+			var ahead: float = (q.x - guardian_position.x) * guardian_forward.x + (q.z - guardian_position.z) * guardian_forward.y
+			if ahead < f.min_ahead_distance:
 				enemy = NO_TARGET
-			elif f.min_ahead_distance > -100.0:
-				var ahead: float = (q.x - guardian_position.x) * guardian_forward.x + (q.z - guardian_position.z) * guardian_forward.y
-				if ahead < f.min_ahead_distance:
-					enemy = NO_TARGET
-		if boss != null and boss.is_hostile():
-			# The boss is a target like any enemy: the nearest of the two wins.
-			var b: Vector3 = boss.global_position
-			var bd: float = Vector2(b.x - p.x, b.z - p.z).length() - boss.body_radius
-			var within: bool = bd <= f.aggro_radius + boss.ally_aggro_bonus
-			if within and guardian_active:
-				var lx: float = b.x - (guardian_position.x + guardian_forward.x * f.leash_forward_offset)
-				var lz: float = b.z - (guardian_position.z + guardian_forward.y * f.leash_forward_offset)
-				var reach_leash: float = f.leash_radius + boss.body_radius
-				within = lx * lx + lz * lz <= reach_leash * reach_leash
-			if within and (enemy < 0 or bd < Vector2(_position[enemy].x - p.x, _position[enemy].z - p.z).length()):
-				enemy = TARGET_BOSS
-		_target[i] = enemy
+	if boss_near:
+		# The boss is a target like any enemy: the nearest of the two wins.
+		var b: Vector3 = boss.global_position
+		var bd: float = Vector2(b.x - p.x, b.z - p.z).length() - boss.body_radius
+		var within: bool = bd <= f.aggro_radius + boss.ally_aggro_bonus
+		if within and guardian_active:
+			var lx: float = b.x - (guardian_position.x + guardian_forward.x * f.leash_forward_offset)
+			var lz: float = b.z - (guardian_position.z + guardian_forward.y * f.leash_forward_offset)
+			var reach_leash: float = f.leash_radius + boss.body_radius
+			within = lx * lx + lz * lz <= reach_leash * reach_leash
+		if within and (enemy < 0 or bd < Vector2(_position[enemy].x - p.x, _position[enemy].z - p.z).length()):
+			enemy = TARGET_BOSS
+	_target[i] = enemy
+
+
+## Allies that find an escort go for its elite instead (the swarm is its shield).
+func _escorted_elite(enemy: int) -> int:
+	if enemy < 0:
+		return NO_TARGET
+	var escorted: int = _leader[enemy]
+	if escorted >= 0 and _alive[escorted] != 0 and _team[escorted] == TEAM_ENEMY and (_flags[escorted] & FLAG_ELITE) != 0:
+		return escorted
+	return enemy
 
 
 func _simulate(delta: float) -> void:
@@ -1181,12 +1301,7 @@ func _simulate(delta: float) -> void:
 	var inv_cell: float = _inv_cell
 	var half: float = _half_size
 	var f: FormationData = active_formation()
-	var wedge: bool = f.shape == FormationData.Shape.WEDGE
-	var ring_radius: float = f.ring_radius
-	var ring_spread: float = f.ring_spread
-	var fwd: Vector2 = guardian_forward
 	var gvel: Vector2 = guardian_velocity if guardian_active else Vector2.ZERO
-	var right: Vector2 = Vector2(-fwd.y, fwd.x)
 	var catchup_distance: float = config.ally_catchup_distance
 	var catchup_mult: float = config.ally_catchup_speed_multiplier
 	var ally_speed: float = ally_speed_multiplier
@@ -1325,24 +1440,10 @@ func _simulate(delta: float) -> void:
 					if ability.activate(self, i, tp):
 						acd = ability.cooldown
 			elif team == TEAM_ALLY and has_guardian:
-				# Idle: go to this ally's slot of the formation.
-				var slot_x: float
-				var slot_z: float
-				if wedge:
-					var u: float = fposmod(float(i) * 0.6180339, 1.0)
-					var w: float = fposmod(float(i) * 0.7548777, 1.0) * 2.0 - 1.0
-					var along: float = f.wedge_tip_distance - u * f.wedge_length
-					var across: float = w * f.wedge_half_width * (0.2 + 0.8 * u)
-					slot_x = g_pos.x + fwd.x * along + right.x * across
-					slot_z = g_pos.z + fwd.y * along + right.y * across
-				else:
-					var angle: float = float(i) * GOLDEN_ANGLE
-					var depth: float = fposmod(float(i) * 0.6180339, 1.0)
-					var radius: float = ring_radius + ring_spread * depth
-					slot_x = g_pos.x + cos(angle) * radius
-					slot_z = g_pos.z + sin(angle) * radius
-				var sx: float = slot_x - p.x
-				var sz: float = slot_z - p.z
+				# Idle: go to this ally's slot of the formation (or its bodyguard seat).
+				var slot: Vector2 = _formation_slot(i, f)
+				var sx: float = slot.x - p.x
+				var sz: float = slot.y - p.z
 				var sdist: float = sqrt(sx * sx + sz * sz)
 				# The slot moves with the Guardian: follow its velocity, plus a correction.
 				desired = Vector3(gvel.x, 0.0, gvel.y)
@@ -1598,9 +1699,10 @@ func _resolve_death(i: int) -> void:
 		var dx: float = p.x - aura_center.x
 		var dz: float = p.z - aura_center.z
 		var inside: bool = aura_radius > 0.0 and dx * dx + dz * dz <= aura_radius * aura_radius
-		EventBus.enemy_killed.emit(unit.id, p, inside)
-		if inside:
-			if _convert_with_room(i, &"aura"):
+		var blessed: bool = (_flags[i] & FLAG_BLESSED) != 0
+		EventBus.enemy_killed.emit(unit.id, p, inside or blessed)
+		if inside or blessed:
+			if _convert_with_room(i, &"aura" if inside else &"totem"):
 				return
 			GameState.add_luz(config.ally_cap_full_luz)
 		# Outside the aura the Luz drop is a pickup on the ground (LuzPickups listens to
@@ -1638,6 +1740,7 @@ func _free_unit(i: int) -> void:
 	_alive_list_pos[last] = pos_in_list
 	_alive_list_pos[i] = -1
 	_release_render_slot(i)
+	_guard_seat[i] = -1
 	_target[i] = NO_TARGET
 	_free[_free_count] = i
 	_free_count += 1
@@ -1756,11 +1859,13 @@ func _write_render_buffers() -> void:
 				buf[o + 14] = color.b
 				buf[o + 15] = _flash[unit_owner] * flash_scale
 				buf[o + 16] = _phase[unit_owner]
-				# Code = team + 2 * (level - 1) + 8 * elite (veteran marker, elite aura), plus
-				# the conversion drain (0..1) in the fractional part.
+				# Code = team + 2 * (level - 1) + 8 * elite + 16 * blessed (Totem glow), plus the
+				# conversion drain (0..1) in the fractional part.
 				var code: float = (1.0 if is_enemy else 0.0) + 2.0 * float(_level[unit_owner] - 1)
 				if (_flags[unit_owner] & FLAG_ELITE) != 0:
 					code += 8.0
+				if (_flags[unit_owner] & FLAG_BLESSED) != 0:
+					code += 16.0
 				var drain_total: float = _drain_total[unit_owner]
 				if drain_total > 0.0:
 					code += clampf(_drain_time[unit_owner] / drain_total, 0.0, 1.0) * 0.98
@@ -1828,6 +1933,9 @@ func _allocate_units() -> void:
 	_leader = PackedInt32Array()
 	_leader.resize(n)
 	_leader.fill(-1)
+	_guard_seat = _ints(n, -1)
+	_guard_owner = _ints(MAX_GUARDS, -1)
+	_guard_timer = 0.0
 	_pull_time = _floats(n)
 	_pull_speed = _floats(n)
 	_pull_center = PackedVector3Array()

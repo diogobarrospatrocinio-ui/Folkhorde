@@ -29,5 +29,5 @@ func apply(build: RunBuild) -> void:
 	GameState.stats.set_source(StringName(SOURCE_PREFIX + String(relic.id)), relic.modifiers)
 
 
-func update_price(config: ShopConfig, wave: int) -> void:
+func update_price(config: ShopConfig, wave: int, _build: RunBuild) -> void:
 	price = config.price_at_wave(relic.base_price, wave)

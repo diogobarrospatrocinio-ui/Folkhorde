@@ -3,7 +3,9 @@ extends Node
 ## Shop between waves (design section 9): offer_count offers from the shop RNG stream,
 ## reroll for reroll_base + reroll_step × rerolls in this shop, lockable offers (kept for
 ## the next shop), prices +price_growth_per_wave per wave. Relics are unique: an owned relic
-## is never offered again. Main pauses the game while ShopScreen is open.
+## is never offered again; Totens never run out (they get more expensive). The shop is never all
+## "Esgotado": when the last offer is bought, four new ones arrive for free. Main pauses the
+## game while ShopScreen is open.
 
 signal offers_changed()
 
@@ -67,7 +69,17 @@ func buy(slot: int) -> bool:
 	offer.apply(build)
 	offers[slot] = null
 	purchases += 1
-	offers_changed.emit()
+	if is_sold_out():
+		_roll(false)
+	else:
+		offers_changed.emit()
+	return true
+
+
+func is_sold_out() -> bool:
+	for offer: ShopOffer in offers:
+		if offer != null:
+			return false
 	return true
 
 
@@ -78,44 +90,84 @@ func rarity_color(offer: ShopOffer) -> Color:
 ## Locked offers stay (even into the next shop); the other slots are drawn again.
 func _roll(new_shop: bool) -> void:
 	var kept: Array[ShopOffer] = []
+	var shown: Array[StringName] = []
 	for offer: ShopOffer in offers:
 		if offer != null and offer.locked:
 			kept.append(offer)
-	var pool: Array[RelicData] = []
-	for relic: RelicData in config.relics:
-		if relic == null or (build != null and build.has_relic(relic.id)):
-			continue
-		var shown: bool = false
-		for offer: ShopOffer in kept:
-			if offer.offer_id() == relic.id:
-				shown = true
-		if not shown:
-			pool.append(relic)
+			shown.append(offer.offer_id())
+	var pools: Array[Array] = []
+	var weights: PackedFloat32Array = PackedFloat32Array()
+	for kind: Array in [[_relic_pool(shown), config.relic_weight], [_totem_pool(shown), config.totem_weight]]:
+		pools.append(kind[0])
+		weights.append(kind[1])
 	var rng: RandomNumberGenerator = GameState.rng_shop
 	offers = []
 	for k: int in config.offer_count:
 		if not kept.is_empty():
 			offers.append(kept.pop_front())
 			continue
+		var pool: Array = _pick_pool(pools, weights, rng)
 		if pool.is_empty():
 			offers.append(null)
 			continue
-		var relic: RelicData = _pick_weighted(pool, rng)
-		pool.erase(relic)
-		offers.append(RelicOffer.new(relic))
+		var offer: ShopOffer = _pick_weighted(pool, rng)
+		pool.erase(offer)
+		offers.append(offer)
 	for offer: ShopOffer in offers:
 		if offer != null and (new_shop or not offer.locked):
-			offer.update_price(config, wave)
+			offer.update_price(config, wave, build)
 	offers_changed.emit()
 
 
-func _pick_weighted(pool: Array[RelicData], rng: RandomNumberGenerator) -> RelicData:
+func _relic_pool(shown: Array[StringName]) -> Array[ShopOffer]:
+	var pool: Array[ShopOffer] = []
+	for relic: RelicData in config.relics:
+		if relic != null and not shown.has(relic.id) and (build == null or not build.has_relic(relic.id)):
+			pool.append(RelicOffer.new(relic))
+	return pool
+
+
+## Totens of tribes that can already appear in the next wave, below their copy limit.
+func _totem_pool(shown: Array[StringName]) -> Array[ShopOffer]:
+	var pool: Array[ShopOffer] = []
+	for totem: TotemData in config.totems:
+		if totem == null or totem.tribe == null or totem.tribe.first_wave > wave:
+			continue
+		if build != null and not totem.can_sell(build.totem_count(totem.id)):
+			continue
+		var offer: TotemOffer = TotemOffer.new(totem)
+		if not shown.has(offer.offer_id()):
+			pool.append(offer)
+	return pool
+
+
+## A kind of offer by weight, among the kinds that still have items (empty = nothing left).
+func _pick_pool(pools: Array[Array], weights: PackedFloat32Array, rng: RandomNumberGenerator) -> Array:
 	var total: float = 0.0
-	for relic: RelicData in pool:
-		total += config.rarity_weight(relic.rarity)
+	for k: int in pools.size():
+		if not pools[k].is_empty():
+			total += weights[k]
+	if total <= 0.0:
+		return []
 	var roll: float = rng.randf() * total
-	for relic: RelicData in pool:
-		roll -= config.rarity_weight(relic.rarity)
+	var last: Array = []
+	for k: int in pools.size():
+		if pools[k].is_empty():
+			continue
+		last = pools[k]
+		roll -= weights[k]
 		if roll <= 0.0:
-			return relic
-	return pool[pool.size() - 1]
+			break
+	return last
+
+
+func _pick_weighted(pool: Array, rng: RandomNumberGenerator) -> ShopOffer:
+	var total: float = 0.0
+	for item: Variant in pool:
+		total += config.rarity_weight((item as ShopOffer).rarity, wave)
+	var roll: float = rng.randf() * total
+	for item: Variant in pool:
+		roll -= config.rarity_weight((item as ShopOffer).rarity, wave)
+		if roll <= 0.0:
+			return item as ShopOffer
+	return pool[pool.size() - 1] as ShopOffer

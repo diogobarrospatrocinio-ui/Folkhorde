@@ -155,10 +155,17 @@ func _idle_ally_spread(formation: FormationData) -> Dictionary:
 	return {"ahead": ahead, "far": far, "avg": avg, "mean_z": mean_z}
 
 
+## A copy of the formation without its bodyguards (those have their own tests).
+func _without_guards(formation: FormationData) -> FormationData:
+	var copy: FormationData = formation.duplicate() as FormationData
+	copy.guard_count = 0
+	return copy
+
+
 func test_formations_change_where_idle_allies_stand() -> void:
 	var escudo: Dictionary = _idle_ally_spread(ESCUDO)
-	var investida: Dictionary = _idle_ally_spread(INVESTIDA)
-	var cacada: Dictionary = _idle_ally_spread(CACADA)
+	var investida: Dictionary = _idle_ally_spread(_without_guards(INVESTIDA))
+	var cacada: Dictionary = _idle_ally_spread(_without_guards(CACADA))
 	assert_true(float(escudo["far"]) < 5.0, "Escudo: a tight ring (max %.1f m)" % float(escudo["far"]))
 	assert_eq(int(investida["ahead"]), 40, "Investida: the whole wedge is ahead of the Guardian")
 	assert_true(float(investida["mean_z"]) < -4.0, "Investida: on average %.1f m ahead" % -float(investida["mean_z"]))
@@ -167,7 +174,8 @@ func test_formations_change_where_idle_allies_stand() -> void:
 
 
 func test_cacada_hunts_farther_than_escudo() -> void:
-	for formation: FormationData in [ESCUDO, CACADA]:
+	var cacada: FormationData = _without_guards(CACADA)
+	for formation: FormationData in [ESCUDO, cacada]:
 		var crowd: CrowdManager = _make_crowd()
 		crowd.guardian_active = true
 		crowd.guardian_position = Vector3.ZERO
@@ -176,7 +184,7 @@ func test_cacada_hunts_farther_than_escudo() -> void:
 		var enemy: int = crowd.spawn_unit(T_SAPO, ENEMY, Vector3(10.0, 0.0, 0.0))
 		for k: int in 20:
 			crowd.step(DT)
-		if formation == CACADA:
+		if formation == cacada:
 			assert_eq(crowd.get_target(ally), enemy, "Caçada chases an enemy 10 m away")
 		else:
 			assert_eq(crowd.get_target(ally), CrowdManager.NO_TARGET, "Escudo stays near the Guardian")
@@ -188,7 +196,7 @@ func test_investida_only_chases_enemies_ahead() -> void:
 	crowd.guardian_active = true
 	crowd.guardian_position = Vector3.ZERO
 	crowd.guardian_forward = Vector2(0.0, -1.0)
-	crowd.set_formation(INVESTIDA)
+	crowd.set_formation(_without_guards(INVESTIDA))
 	var ally: int = crowd.spawn_unit(T_SAPO, ALLY, Vector3(0.0, 0.0, 0.5))
 	var behind: int = crowd.spawn_unit(T_SAPO, ENEMY, Vector3(0.0, 0.0, 3.0))
 	crowd.step(DT)

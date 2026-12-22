@@ -229,8 +229,9 @@ func test_shop_buy_reroll_and_lock() -> void:
 	for offer: ShopOffer in shop.offers:
 		if offer != null:
 			shown += 1
-			assert_eq(offer.price, SHOP.price_at_wave((offer as RelicOffer).relic.base_price, 2), "price at wave 2")
-	assert_eq(shown, 4, "the 4 relics are offered")
+			var base: int = (offer as RelicOffer).relic.base_price if offer is RelicOffer else (offer as TotemOffer).totem.base_price
+			assert_eq(offer.price, SHOP.price_at_wave(base, 2), "price at wave 2")
+	assert_eq(shown, 4, "4 offers")
 	GameState.luz = 0
 	assert_false(shop.reroll(), "no Luz, no reroll")
 	assert_false(shop.buy(0), "no Luz, no purchase")
@@ -246,14 +247,17 @@ func test_shop_buy_reroll_and_lock() -> void:
 	assert_true(shop.buy(0), "buy")
 	assert_eq(GameState.luz, 97 - price, "paid")
 	assert_true(shop.offers[0] == null, "slot emptied")
-	assert_true(build.has_relic(bought_id), "relic owned")
-	assert_true(GameState.stats.has_source(StringName("relic:" + String(bought_id))), "relic modifiers applied")
+	if String(bought_id).begins_with(TotemOffer.ID_PREFIX):
+		assert_eq(build.totem_count(StringName(String(bought_id).trim_prefix(TotemOffer.ID_PREFIX))), 1, "Totem owned")
+	else:
+		assert_true(build.has_relic(bought_id), "relic owned")
+		assert_true(GameState.stats.has_source(StringName("relic:" + String(bought_id))), "relic modifiers applied")
 	# Next shop: the reroll price resets and the owned relic is never offered again.
 	shop.open_shop(3, build)
 	assert_eq(shop.reroll_cost(), 3, "reroll cost resets in a new shop")
 	for offer: ShopOffer in shop.offers:
-		if offer != null:
-			assert_ne(offer.offer_id(), bought_id, "owned relic not offered")
+		if offer is RelicOffer:
+			assert_false(build.has_relic(offer.offer_id()), "owned relic not offered")
 	shop.free()
 	GameState.start_run(0)
 

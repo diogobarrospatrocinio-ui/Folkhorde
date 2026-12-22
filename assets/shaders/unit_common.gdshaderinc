@@ -4,7 +4,8 @@
 //                    a   = absorption flash (0 = none, 1 = full), set by CrowdManager
 //   INSTANCE_CUSTOM  x = animation phase (0..1),
 //                    y = code + drain: code (integer part) = team + 2 * (level - 1) + 8 * elite
-//                        (team 1 = enemy, 0 = ally; level 1..3; elite 0 or 1),
+//                        + 16 * blessed (team 1 = enemy, 0 = ally; level 1..3; elite 0 or 1;
+//                        blessed 1 = a Totem's enemy, convertible anywhere),
 //                        drain (fractional part, 0..0.98) = time left of the conversion
 //                        "purple drains into gold" effect (Etapa 5), 0 = none,
 //                    zw = facing direction on the ground plane (x, z), not normalised
@@ -40,7 +41,11 @@ float unit_level(vec4 custom) {
 
 // Elites (design section 8): 3x size, purple aura.
 float unit_is_elite(vec4 custom) {
-	return step(7.5, unit_code(custom));
+	return mod(floor(unit_code(custom) / 8.0), 2.0);
+}
+
+float unit_is_blessed(vec4 custom) {
+	return mod(floor(unit_code(custom) / 16.0), 2.0);
 }
 
 // 0 = ally, 1 = enemy inside the aura (convertible), 2 = enemy outside the aura.
@@ -48,7 +53,8 @@ float unit_state(vec4 custom, vec3 world_origin) {
 	if (unit_is_enemy(custom) < 0.5) {
 		return 0.0;
 	}
-	return distance(world_origin.xz, guardian_position.xz) <= aura_radius ? 1.0 : 2.0;
+	bool inside = distance(world_origin.xz, guardian_position.xz) <= aura_radius;
+	return (inside || unit_is_blessed(custom) > 0.5) ? 1.0 : 2.0;
 }
 
 // Facing rotation and hop / squash animation, in model space.

@@ -1,6 +1,6 @@
 class_name JuiceOverlay
 extends CanvasLayer
-## Full-screen effects (design sections 4 and 12.5): white flash, the giant "+N!" of the
+## Full-screen effects (design sections 4 and 12.5): golden flash, the giant "+N!" of the
 ## Onda de Purificação, the boss cinematic (letterbox bars and name card) and the giant
 ## "X SE JUNTA À LEGIÃO" text. Everything runs on real time (it keeps going during slow
 ## motion, freeze frames and while the tree is paused).

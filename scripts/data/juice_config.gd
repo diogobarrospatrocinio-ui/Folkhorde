@@ -8,9 +8,14 @@ extends Resource
 ## Real-time seconds of slow motion and the time scale during it.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var purification_slow_seconds: float = 0.4
 @export_range(0.05, 1.0, 0.01) var purification_time_scale: float = 0.25
-## Full-screen white flash: starting opacity and fade time (real seconds).
-@export_range(0.0, 1.0, 0.01) var flash_alpha: float = 0.8
-@export_range(0.05, 3.0, 0.05, "suffix:s") var flash_seconds: float = 0.45
+## Full-screen golden flash: colour, starting opacity and fade time (real seconds). Soft
+## and short on purpose: the crowd turning gold must stay visible.
+@export var flash_color: Color = Color(1.0, 0.8, 0.3)
+@export_range(0.0, 1.0, 0.01) var flash_alpha: float = 0.32
+@export_range(0.05, 3.0, 0.05, "suffix:s") var flash_seconds: float = 0.25
+## Same flash when a boss joins the legion.
+@export_range(0.0, 1.0, 0.01) var recruit_flash_alpha: float = 0.3
+@export_range(0.05, 3.0, 0.05, "suffix:s") var recruit_flash_seconds: float = 0.4
 ## Camera shake (trauma 0..1) and extra camera pull-back.
 @export_range(0.0, 1.0, 0.01) var purification_trauma: float = 0.7
 @export_range(0.0, 30.0, 0.5, "suffix:m") var purification_pull_back: float = 7.0

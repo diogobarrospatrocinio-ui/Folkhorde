@@ -1,7 +1,7 @@
 class_name JuiceSystem
 extends Node
 ## Basic juice (design section 12.5) wired to EventBus: the Onda de Purificação effect
-## (slow motion, white flash, giant "+N!", shake, camera pull-back, bell/choir), shake on
+## (slow motion, golden flash, giant "+N!", shake, camera pull-back, bell/choir), shake on
 ## strong hits and on Guardian hits, hit-stop, death and conversion particles, and the
 ## placeholder sounds. Purely cosmetic: it never changes gameplay results (cosmetic RNG).
 ## All parameters come from JuiceConfig.
@@ -74,7 +74,7 @@ func play_purification(at: Vector3, count: int) -> void:
 	if time_scale != null:
 		time_scale.slow_motion(config.purification_slow_seconds, config.purification_time_scale)
 	if overlay != null:
-		overlay.flash(config.flash_alpha, config.flash_seconds)
+		overlay.flash(config.flash_alpha, config.flash_seconds, config.flash_color)
 		overlay.big_text(tr(&"PURIFICATION_COUNT") % count, config.big_text_seconds, config.big_text_color, config.big_text_font_size)
 	if camera != null:
 		camera.add_trauma(config.purification_trauma)

@@ -8,6 +8,8 @@ var weapon_levels: Dictionary[StringName, int] = {}
 var boons: Array[BoonData] = []
 var boon_levels: Dictionary[StringName, int] = {}
 var relics: Array[RelicData] = []
+var totems: Array[TotemData] = []
+var totem_counts: Dictionary[StringName, int] = {}
 
 
 func weapon_level(weapon_id: StringName) -> int:
@@ -23,6 +25,39 @@ func has_relic(relic_id: StringName) -> bool:
 		if relic.id == relic_id:
 			return true
 	return false
+
+
+func totem_count(totem_id: StringName) -> int:
+	return totem_counts.get(totem_id, 0)
+
+
+## Adds one copy. Returns how many copies are owned now.
+func add_totem(totem: TotemData) -> int:
+	var copies: int = totem_count(totem.id)
+	if not totem.can_sell(copies):
+		return copies
+	if copies == 0:
+		totems.append(totem)
+	totem_counts[totem.id] = copies + 1
+	return copies + 1
+
+
+## Spawn weight multiplier of a tribe: 1 + (multiplier - 1) for every Totem copy.
+func spawn_multiplier(unit_id: StringName) -> float:
+	var total: float = 1.0
+	for totem: TotemData in totems:
+		if totem.tribe != null and totem.tribe.id == unit_id:
+			total += (totem.spawn_weight_multiplier - 1.0) * float(totem_count(totem.id))
+	return total
+
+
+## Chance that an enemy of the tribe arrives already convertible (Totens).
+func blessed_chance(unit_id: StringName) -> float:
+	var total: float = 0.0
+	for totem: TotemData in totems:
+		if totem.tribe != null and totem.tribe.id == unit_id:
+			total += totem.blessed_chance * float(totem_count(totem.id))
+	return clampf(total, 0.0, 1.0)
 
 
 ## Adds the weapon at level 1 or raises its level. Returns the new level (0 if refused:

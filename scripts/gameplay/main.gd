@@ -13,7 +13,6 @@ const FUSION_TOAST_SECONDS: float = 2.0
 const FORMATION_TOAST_SECONDS: float = 3.0
 const RECRUIT_TEXT_COLOR: Color = Color(1.0, 0.85, 0.35)
 const RECRUIT_FONT_SIZE: int = 92
-const RECRUIT_FLASH_ALPHA: float = 0.7
 const RECRUIT_TRAUMA: float = 0.6
 
 @export var formation_config: FormationConfig
@@ -75,6 +74,7 @@ func _ready() -> void:
 	level_up.choice_needed.connect(_on_choice_needed)
 	level_up.choices_done.connect(_on_choices_done)
 	level_up_screen.setup(level_up)
+	waves.build = level_up.build
 	shop_screen.setup(shop)
 	shop_screen.closed.connect(_on_shop_closed)
 	GameState.stats.changed.connect(apply_stats)
@@ -235,7 +235,8 @@ func _on_boss_defeated(node: Boss) -> void:
 	# The boss XP (and kills during the freeze) would open the cards over the big text.
 	level_up.hold()
 	effects.time_scale.freeze(data.recruit_freeze_seconds)
-	effects.overlay.flash(RECRUIT_FLASH_ALPHA, data.recruit_freeze_seconds)
+	var juice: JuiceConfig = effects.juice.config
+	effects.overlay.flash(juice.recruit_flash_alpha, juice.recruit_flash_seconds, juice.flash_color)
 	camera.add_trauma(RECRUIT_TRAUMA)
 	effects.overlay.big_text(tr(&"BOSS_JOINS") % tr(data.joins_name_key), data.recruit_text_seconds, RECRUIT_TEXT_COLOR, RECRUIT_FONT_SIZE)
 	AudioManager.play_sfx(data.recruit_sfx)
@@ -308,6 +309,7 @@ func _on_wave_finished(wave_number: int) -> void:
 	arena.crowd.despawn_team(CrowdManager.TEAM_ENEMY)
 	effects.conversion.clear_queue()
 	projectiles.clear()
+	guardian.heal_after_wave()
 	var collected: int = luz_pickups.collect_all()
 	print("[wave] %d ended, Luz collected at the end: %d, total Luz: %d" % [wave_number, collected, GameState.luz])
 	if not waves.has_next_wave():

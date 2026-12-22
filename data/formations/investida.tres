@@ -14,4 +14,7 @@ leash_radius = 5.0
 leash_forward_offset = 5.0
 aggro_radius = 7.0
 min_ahead_distance = 0.5
+guard_count = 12
+guard_ring_radius = 1.8
+guard_engage_radius = 3.2
 ally_damage_multiplier = 1.2

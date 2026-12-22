@@ -18,6 +18,7 @@ var level_up: LevelUpSystem
 ## Formation name key shown at the bottom (empty = hidden, before the unlock).
 var formation_key: StringName = &""
 
+var _top: VBoxContainer
 var _force_label: Label
 var _force_caption: Label
 var _fury_label: Label
@@ -104,6 +105,11 @@ func formation_text() -> String:
 	return _formation_label.text if _formation_label.visible else ""
 
 
+## Screen area of the Legion Force block, Fury label included (the boss bar stays below it).
+func top_block_rect() -> Rect2:
+	return Rect2(_top.global_position, Vector2(_top.size.x, _top.get_combined_minimum_size().y))
+
+
 func level_text() -> String:
 	return _level_label.text
 
@@ -131,6 +137,7 @@ func _build() -> void:
 	# Legion Force, top centre.
 	var top: VBoxContainer = VBoxContainer.new()
 	top.name = "LegionForce"
+	_top = top
 	top.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	top.offset_left = -220.0
 	top.offset_right = 220.0
@@ -146,10 +153,20 @@ func _build() -> void:
 	_force_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_force_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	top.add_child(_force_label)
-	# XP bar and Guardian level, right under the Legion Force.
+	# Guardian level and XP bar side by side, right under the Legion Force.
+	var xp_row: HBoxContainer = HBoxContainer.new()
+	xp_row.name = "Xp"
+	xp_row.add_theme_constant_override(&"separation", 10)
+	xp_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(xp_row)
+	_level_label = _label(&"", 20, Color(0.6, 0.9, 1.0))
+	_level_label.name = "Level"
+	xp_row.add_child(_level_label)
 	_xp_bar = ProgressBar.new()
 	_xp_bar.name = "XpBar"
-	_xp_bar.custom_minimum_size = Vector2(440.0, 14.0)
+	_xp_bar.custom_minimum_size = Vector2(300.0, 14.0)
+	_xp_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_xp_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_xp_bar.max_value = 1.0
 	_xp_bar.step = 0.0
 	_xp_bar.show_percentage = false
@@ -160,11 +177,7 @@ func _build() -> void:
 	_xp_bar.add_theme_stylebox_override(&"fill", xp_fill)
 	_xp_bar.add_theme_stylebox_override(&"background", xp_back)
 	_xp_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	top.add_child(_xp_bar)
-	_level_label = _label(&"", 20, Color(0.6, 0.9, 1.0))
-	_level_label.name = "Level"
-	_level_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	top.add_child(_level_label)
+	xp_row.add_child(_xp_bar)
 	_fury_label = _label(&"HUD_FURY", 30, FURY_COLOR)
 	_fury_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_fury_label.text = tr(&"HUD_FURY")

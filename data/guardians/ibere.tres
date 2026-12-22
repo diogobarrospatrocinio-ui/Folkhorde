@@ -12,6 +12,7 @@ display_name_key = &"GUARDIAN_IBERE_NAME"
 description_key = &"GUARDIAN_IBERE_DESC"
 max_hp = 30.0
 hit_invulnerability = 0.5
+wave_end_heal_fraction = 0.25
 move_speed = 6.0
 acceleration = 40.0
 deceleration = 50.0

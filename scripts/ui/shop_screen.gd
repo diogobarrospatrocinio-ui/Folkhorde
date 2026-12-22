@@ -79,11 +79,11 @@ func refresh() -> void:
 		else:
 			var color: Color = shop.rarity_color(offer)
 			panel.add_theme_stylebox_override(&"panel", UiStyle.panel_style(color))
-			var name_label: Label = UiStyle.label(tr(offer.name_key()), 28, color)
+			var name_label: Label = UiStyle.label(offer.title(), 28, color)
 			name_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			col.add_child(name_label)
 			col.add_child(UiStyle.label(tr(StringName("RARITY_%d" % offer.rarity)), 18, color))
-			var desc: Label = UiStyle.label(tr(offer.description_key()), 20, Color(0.9, 0.9, 0.95))
+			var desc: Label = UiStyle.label(offer.description(), 20, Color(0.9, 0.9, 0.95))
 			desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			desc.custom_minimum_size = Vector2(250.0, 110.0)
 			col.add_child(desc)
