@@ -16,6 +16,9 @@ enum State { ENTERING, FIGHTING, DEFEATED, FLEEING, GONE, ALLY }
 
 const TELEGRAPH_HEIGHT: float = 0.04
 const HIT_FLASH_SECONDS: float = 0.12
+## The horde hits at every step: without a rest between flashes the boss would stay white.
+const HIT_FLASH_REST_SECONDS: float = 0.35
+const HIT_FLASH_STRENGTH: float = 0.7
 const ALLY_BODY_COLOR: Color = Color(1.0, 0.82, 0.35)
 const ALLY_EYE_COLOR: Color = Color(1.0, 1.0, 0.8)
 const ALLY_OUTLINE_COLOR: Color = Color(0.25, 0.1, 0.02)
@@ -62,7 +65,8 @@ var _contact_cooldown: float = 0.0
 var _ally_attack_cooldown: float = 0.0
 var _howl_timer: float = 0.0
 var _howl_buff_left: float = 0.0
-var _hit_flash: float = 0.0
+## Above 0 = flashing; below 0 = resting until -HIT_FLASH_REST_SECONDS.
+var _hit_flash: float = -HIT_FLASH_REST_SECONDS
 var _found: PackedInt32Array = PackedInt32Array()
 ## Materials of the model and its walk.
 var _look: ModelLook
@@ -192,7 +196,8 @@ func take_damage(amount: float) -> void:
 		return
 	hp -= amount
 	damage_taken_total += amount
-	_hit_flash = HIT_FLASH_SECONDS
+	if _hit_flash <= -HIT_FLASH_REST_SECONDS:
+		_hit_flash = HIT_FLASH_SECONDS
 	if damage_numbers != null:
 		damage_numbers.show_number(global_position + Vector3(0.0, _top_height(), 0.0), amount)
 	if not fury and hp_fraction() <= data.fury_threshold:
@@ -272,9 +277,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	if _hit_flash > 0.0:
-		_hit_flash = maxf(_hit_flash - delta, 0.0)
-		_look.set_flash(_hit_flash / HIT_FLASH_SECONDS)
+	if _hit_flash > -HIT_FLASH_REST_SECONDS:
+		_hit_flash -= delta
+		_look.set_flash(maxf(_hit_flash, 0.0) / HIT_FLASH_SECONDS * HIT_FLASH_STRENGTH)
 	if _look != null:
 		_look.walk(global_position, delta, body_radius * STRIDE_PER_RADIUS, data.move_speed)
 

@@ -9,13 +9,15 @@ const MATERIAL: ShaderMaterial = preload("res://assets/models/bosses/cauldron_ma
 const LIT_OUTLINE: Color = Color(0.75, 0.25, 0.9)
 const BROKEN_OUTLINE: Color = Color(0.05, 0.04, 0.07)
 const HIT_FLASH_SECONDS: float = 0.12
+## Rest between two flashes, so that a cauldron under attack does not stay white.
+const HIT_FLASH_REST_SECONDS: float = 0.35
 
 var lit: bool = false
 
 var _look: ModelLook
 var _pot: Node3D
 var _brew: MeshInstance3D
-var _flash: float = 0.0
+var _flash: float = -HIT_FLASH_REST_SECONDS
 var _time: float = 0.0
 
 
@@ -43,13 +45,14 @@ func set_lit(value: bool) -> void:
 
 
 func hit() -> void:
-	_flash = HIT_FLASH_SECONDS
+	if _flash <= -HIT_FLASH_REST_SECONDS:
+		_flash = HIT_FLASH_SECONDS
 
 
 func _process(delta: float) -> void:
 	_time += delta
-	if _flash > 0.0:
-		_flash = maxf(_flash - delta, 0.0)
-		_look.set_flash(_flash / HIT_FLASH_SECONDS)
+	if _flash > -HIT_FLASH_REST_SECONDS:
+		_flash -= delta
+		_look.set_flash(maxf(_flash, 0.0) / HIT_FLASH_SECONDS * 0.7)
 	if lit:
 		_brew.scale = Vector3(1.0, 1.0 + 0.04 * sin(_time * 7.0), 1.0)

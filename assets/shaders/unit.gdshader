@@ -143,8 +143,10 @@ void fragment() {
 		if (v_status > 0.5) {
 			vec3 tint = v_status < 1.5 ? held_color.rgb : (v_status < 2.5 ? confused_color.rgb : slowed_color.rgb);
 			// A moving stripe up the body, so it does not depend on the colour alone.
-			float stripe = step(0.6, fract(v_height * 1.2 - TIME * 1.5));
-			emission += tint * (0.12 + 0.55 * stripe);
+			// Mixed, not added: gold plus blue would turn white and hide the team.
+			float stripe = 0.65 * step(0.68, fract(v_height * 1.2 - TIME * 1.5));
+			albedo = mix(albedo, tint, stripe);
+			emission = mix(emission, tint * 0.45, stripe);
 		}
 		float flash = clamp(v_color.a, 0.0, 1.0);
 		ALBEDO = mix(albedo, flash_color.rgb, flash);
