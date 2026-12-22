@@ -2,7 +2,7 @@ extends Node
 ## Readability pictures (Etapa 7): the real game at a given wave, with a set number of allies
 ## and enemies, saved as PNG. Run it with tools/screenshots.sh, or:
 ##   res://scenes/art/scene_shots.tscn -- --wave=8 --allies=100 --enemies=150 --out=/dir
-##   [--boss] [--mirror] [--times=1,3] [--force=N] [--seed=N] [--clean] [--at=x,z]
+##   [--boss] [--mirror] [--offering=onca] [--times=1,3] [--force=N] [--seed=N] [--clean] [--at=x,z]
 ## --boss starts the wave's boss, --mirror also brings the Cuca's second phase, --clean hides
 ## the interface.
 
@@ -18,6 +18,7 @@ var _out: String = "user://"
 var _with_boss: bool = false
 var _mirror: bool = false
 var _clean: bool = false
+var _offering: String = ""
 var _at: Vector3 = Vector3.INF
 var _times: PackedFloat64Array = PackedFloat64Array([1.0, 3.0])
 var _main: Main
@@ -46,6 +47,8 @@ func _ready() -> void:
 			"--at":
 				var xz: PackedFloat64Array = value.split_floats(",")
 				_at = Vector3(xz[0], 0.0, xz[1])
+			"--offering":
+				_offering = value
 			"--mirror":
 				_with_boss = true
 				_mirror = true
@@ -104,6 +107,10 @@ func _take_pictures() -> void:
 		if _clean:
 			(layer as CanvasLayer).visible = false
 	var done: float = 0.0
+	if _offering != "":
+		for offering: OfferingData in _main.offering.config.offerings:
+			if String(offering.unit.id) == _offering:
+				offering.action.run(_main.actions, _main.guardian.global_position, offering.unit.id)
 	for t: float in _times:
 		await get_tree().create_timer(t - done).timeout
 		done = t

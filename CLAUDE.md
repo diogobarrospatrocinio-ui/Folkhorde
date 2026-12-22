@@ -136,6 +136,14 @@ Added in Etapa 6:
 - `data/ground/` (`GroundEffectData`), `data/offerings/` (`OfferingConfig`, `OfferingData`), `data/totems/` (`TotemData`), `data/lighting_config.tres` (`LightingConfig`).
 - `scripts/bosses/`: `SerpentBoss` (Boitatá), `CucaBoss`, `Cauldron`, `MirrorArmy`; `scenes/bosses/boitata.tscn`, `cuca.tscn`.
 
+Added in Etapa 7:
+- `scripts/art/`: tools that build and check the art, never used by the game itself. `MeshKit` (primitives merged into one mesh; vertex format explained in `assets/shaders/model_common.gdshaderinc`), `UnitModels`, `CharacterModels`, `PropModels`, `build_models.gd`, `model_viewer.gd` (model sheet), `scene_shots.gd` (readability pictures). Scenes in `scenes/art/`.
+- `assets/models/units|guardian|bosses|props/`: the meshes (`.res`, made by `tools/build_models.sh`; never edited by hand) and the materials (`*_material.tres`, editable in the Inspector).
+- `assets/shaders/`: `model_common.gdshaderinc` (vertex data), `prop_common.gdshaderinc` + `prop.gdshader` + `prop_outline.gdshader` (Guardian, bosses, scenery), `unit_ghost.gdshader` (ghosts of the Oferendas). The Compatibility renderer shades in sRGB: colours are used as painted, never converted to linear.
+- `scripts/gameplay/`: `ArenaScenery` (floor, forest, models of the obstacles), `ModelLook` (own material and shader walk of one Guardian/boss/cauldron). `scripts/data/decor_layer.gd` (`DecorLayer`, the scenery layers listed in `ArenaData`).
+- `UnitData.mesh` and `UnitData.material` are required. `CrowdConfig.unit_outline` turns the outline of the common units off (emergency switch).
+- `docs/screenshots/etapa-07/`: readability pictures.
+
 ## 10. Autoloads
 
 `GameState` (run state, seed and RNG streams), `EventBus` (global signals), `SaveSystem`, `AudioManager`, `Settings`. Do not add autoloads without recording them here.
@@ -211,6 +219,9 @@ Working commands (run from the project root):
 - `tools/benchmark.sh` also records the Godot performance monitors (CPU per frame = TIME_PROCESS + TIME_PHYSICS_PROCESS, draw calls, primitives) and reports the coordinator's budget (CPU ≤ 8 ms, draw calls ≤ 100, triangles ≤ 500 k). In the cloud, read the CPU from `--headless` (under Xvfb it includes software rendering) and draw calls / triangles from `--sim-only` (they are 0 headless).
 - `tools/benchmark.sh --purify` → also forces an Onda de Purificação every 2 s (benchmark option `--purify-every=S`: the enemy nearest to the Guardian becomes an elite and dies) and prints `PERF purification … min_fps=…` for the second after each wave. Combine with `--headless` / `--sim-only`.
 - `tools/benchmark.sh --final` → final battle: the Cuca fighting with 150 bodies of mirror army inside the 250 enemies, and one of the six Oferendas every 2 s. Combine with `--headless` / `--sim-only`.
+- `tools/benchmark.sh --no-outline` → the units without their outline, to measure what the outline costs.
+- `tools/build_models.sh` → rebuilds every mesh in `assets/models/` from primitives (deterministic; run it after changing `scripts/art/`, then commit the `.res` files).
+- `tools/screenshots.sh DIR [--wave=8 --allies=100 --enemies=150 --force=N --boss --mirror --offering=onca --times=1,3 --at=x,z --clean]` → pictures of the real game (Xvfb in the cloud); without options, waves 1, 8 and 15 in parallel.
 - `python3 tools/generate_sfx.py` → regenerates the placeholder sounds in `assets/audio/sfx/` (needs numpy; deterministic).
 - `tools/package_web.sh [release|debug] [name.zip]` → `export.sh web release` (or `debug`, which keeps F1–F9 for the Web benchmark and adds `-debug` to the default name), then zips `builds/web/` (index.html at the root) into `releases/folkhorde-web-etapaNN.zip` for itch.io.
 - Tests: files `tests/test_*.gd` extending `UnitTest` (`tests/unit_test.gd`); every `test_*` method is a test and may `await`.

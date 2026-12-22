@@ -95,6 +95,9 @@ enum FusionMode { WHEN_FULL, ALWAYS }
 @export_range(0, 100, 1) var ally_cap_full_luz: int = 5
 ## Size bonus per level above 1 (+25%).
 @export_range(0.0, 2.0, 0.01) var size_per_level: float = 0.25
+## Outline of the common units (a second pass: twice the triangles). Turn it off only if a
+## slow computer needs it: the golden outline of the convertible enemies goes with it.
+@export var unit_outline: bool = true
 
 
 ## Multiplier of [param level] in [param table] (the last entry repeats past the end).

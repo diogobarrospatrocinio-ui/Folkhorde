@@ -330,6 +330,7 @@ var _charge_buffer: PackedInt32Array
 # --- Rendering: one MultiMesh per type; each unit owns a fixed slot in its type's buffer ---
 var _multimeshes: Array[MultiMesh] = []
 var _materials: Array[ShaderMaterial] = []
+var _outlines: Array[ShaderMaterial] = []
 var _buffers: Array[PackedFloat32Array] = []
 var _slot_owner: PackedInt32Array
 var _slot_clear: PackedByteArray
@@ -399,6 +400,13 @@ func _process(_delta: float) -> void:
 			outline.set_shader_parameter(PARAM_GUARDIAN_POSITION, center)
 			outline.set_shader_parameter(PARAM_AURA_RADIUS, aura_radius)
 	PerfProbe.finish(PerfProbe.Slot.CROWD_SHADER_PARAMS, tp)
+
+
+## Turns the outline of the common units on or off (CrowdConfig.unit_outline; the benchmark
+## uses it to measure what the outline costs).
+func set_outline_enabled(enabled: bool) -> void:
+	for t: int in _materials.size():
+		_materials[t].next_pass = _outlines[t] if enabled else null
 
 
 ## One fixed simulation tick plus the render buffer write. Public so tests can drive it.
@@ -2749,6 +2757,7 @@ func _setup_rendering() -> void:
 			child.queue_free()
 	_multimeshes.clear()
 	_materials.clear()
+	_outlines.clear()
 	_buffers.clear()
 	var n: int = _capacity
 	_slot_owner = _ints(_type_count * n, -1)
@@ -2778,7 +2787,8 @@ func _setup_rendering() -> void:
 			if elite_config != null:
 				pass_material.set_shader_parameter(PARAM_ELITE_COLOR, elite_config.aura_color)
 		material.set_shader_parameter(PARAM_ENEMY_COLOR, _type_color[t])
-		material.next_pass = outline
+		material.next_pass = outline if config.unit_outline else null
+		_outlines.append(outline)
 		var mm: MultiMesh = MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true

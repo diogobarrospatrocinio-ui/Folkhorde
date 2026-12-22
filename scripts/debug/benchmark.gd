@@ -76,6 +76,8 @@ var _tick_usec: PackedInt32Array = PackedInt32Array()
 var _ticks_recorded: int = 0
 var _effects: Effects
 var _final_battle: bool = false
+## Measures what the outline of the units costs (tools/benchmark.sh --no-outline).
+var _no_unit_outline: bool = false
 var _actions: ActionSystem
 var _cuca: CucaBoss
 var _offering_timer: float = 0.0
@@ -129,6 +131,8 @@ func _ready() -> void:
 	_guardian.weapons.ground_effects = _ground_effects
 	if _final_battle:
 		_start_final_battle()
+	if _no_unit_outline:
+		_crowd.set_outline_enabled(false)
 	_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_frame_usec.resize(MAX_RECORDED_FRAMES)
 	_tick_usec.resize(MAX_RECORDED_FRAMES)
@@ -457,6 +461,8 @@ func _read_args() -> void:
 			duration = maxf(arg.trim_prefix("--duration=").to_float(), 1.0)
 		elif arg == "--final-battle":
 			_final_battle = true
+		elif arg == "--no-unit-outline":
+			_no_unit_outline = true
 		elif arg.begins_with("--purify-every="):
 			_purify_every = maxf(arg.trim_prefix("--purify-every=").to_float(), 0.0)
 		elif arg.begins_with("--warmup="):

@@ -26,6 +26,21 @@ Todos os efeitos sonoros em `assets/audio/sfx/` foram **gerados pelo próprio pr
 
 Para gerar de novo (resultado sempre igual): `python3 tools/generate_sfx.py` na raiz do projeto.
 
-## Fontes, músicas e modelos
+## Modelos 3D, materiais e shaders (Etapa 7)
 
-Ainda não há fontes, músicas nem modelos de terceiros (até a Etapa 7 o jogo usa só formas simples, e a música vem na Etapa 10). Todo recurso de terceiros que entrar no projeto precisa ser listado aqui, com autor, licença e link.
+Nenhum pacote de terceiros foi usado. Todos os modelos em `assets/models/` foram **construídos pelo próprio projeto** a partir de formas simples (esferas, tubos, cones, caixas), por código, com `tools/build_models.sh` (scripts em `scripts/art/`). Eles são **CC0 (domínio público)**. Os shaders em `assets/shaders/` também foram escritos para o projeto e têm a mesma licença. Não há texturas: as cores estão nos vértices.
+
+| Arquivos | O que são |
+|---|---|
+| `units/sapo.res`, `morcego.res`, `onca.res`, `saci.res`, `curupira.res`, `mula.res` | As 6 criaturas da horda, com a coroa de folhas (nível 2) e a flor (nível 3) |
+| `guardian/ibere.res` | Iberê, com o cocar e o cajado de luz |
+| `bosses/lobisomem.res` | Lobisomem |
+| `bosses/boitata_head.res`, `boitata_segment.res` | Cabeça e corpo do Boitatá |
+| `bosses/cuca.res`, `cauldron_pot.res`, `cauldron_brew.res` | Cuca, caldeirão e a poção acesa |
+| `props/tree_broad.res`, `tree_tall.res`, `palm.res`, `bush.res`, `grass.res`, `fern.res`, `mushrooms.res`, `pebble.res` | Mata em volta e plantas da clareira |
+| `props/rock_a.res`, `rock_b.res`, `log.res` | Pedras e troncos (obstáculos) |
+| `*/*_material.tres` | Materiais (cores, brilho, contorno e movimento) |
+
+## Fontes e músicas
+
+Ainda não há fontes nem músicas de terceiros (a música vem na Etapa 10). Todo recurso de terceiros que entrar no projeto precisa ser listado aqui, com autor, licença e link.

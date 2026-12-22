@@ -1,6 +1,6 @@
 # PROGRESSO — Folkhorde
 
-## Etapa atual: 6 — Unidades, tribos, Oferenda, relíquias, Boitatá e Cuca (status: pronta na nuvem; faltam o checklist e o FPS no PC)
+## Etapa atual: 7 — Arte: parece um jogo de verdade (status: em andamento)
 
 **MARCO: o jogo inteiro, da onda 1 à 15, funciona e termina em vitória ou derrota.** Tudo o que o prompt da Etapa 6 pede e que dá para fazer e medir na nuvem está pronto, testado e no GitHub, com as correções do coordenador (itens 5 a 10). Por ordem do coordenador, **nenhuma tag foi criada** e a Etapa 7 vem em seguida, na mesma sessão. **Faltam** os checklists do Diogo, o 2º playtest (`PLAYTEST.md`) e o FPS no PC e na Web de verdade.
 

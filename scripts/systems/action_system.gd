@@ -9,6 +9,7 @@ const MAX_SWEEPS: int = 6
 const MAX_TORNADOS: int = 4
 const MAX_SCATTERS: int = 4
 const MAX_GHOSTS: int = 96
+const GHOST_SHADER: Shader = preload("res://assets/shaders/unit_ghost.gdshader")
 const GHOST_COLOR: Color = Color(1.0, 0.82, 0.35, 0.55)
 const TORNADO_SHADER: Shader = preload("res://assets/shaders/tornado.gdshader")
 const TORNADO_HEIGHT: float = 4.5
@@ -369,10 +370,9 @@ func _build_visuals() -> void:
 	_ghosts.clear()
 	_ghost_nodes.clear()
 	_tornado_nodes.clear()
-	var ghost_material: StandardMaterial3D = StandardMaterial3D.new()
-	ghost_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	ghost_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	ghost_material.albedo_color = GHOST_COLOR
+	var ghost_material: ShaderMaterial = ShaderMaterial.new()
+	ghost_material.shader = GHOST_SHADER
+	ghost_material.set_shader_parameter(&"ghost_color", GHOST_COLOR)
 	for t: int in crowd.unit_types.size():
 		var mm: MultiMesh = MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D

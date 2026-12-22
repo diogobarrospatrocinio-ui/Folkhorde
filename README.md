@@ -29,6 +29,9 @@ Folkhorde é um roguelite de sobrevivência em 3D low-poly, inspirado no folclor
 | `tools/benchmark.sh --sim-only` | Igual, mas só confere o tempo da multidão (para máquinas sem placa de vídeo, como a nuvem). `--headless` roda sem janela nenhuma. |
 | `tools/benchmark.sh --purify` | Igual, mas a cada 2 s uma elite cai e dispara a Onda de Purificação completa (câmera lenta, flash, partículas, som). Mostra o FPS no segundo depois de cada onda (linha `PERF purification`). Junta com `--sim-only` ou `--headless`. |
 | `tools/benchmark.sh --final` | A batalha final: a Cuca, 150 corpos do exército espelho dentro dos 250 inimigos e uma Oferenda a cada 2 s. Junta com `--sim-only` ou `--headless`. |
+| `tools/benchmark.sh --no-outline` | Igual, mas com as unidades sem contorno: serve para medir quanto o contorno custa no seu computador. |
+| `tools/build_models.sh` | Constrói de novo todos os modelos 3D em `assets/models/` a partir de formas simples (sai sempre igual). |
+| `tools/screenshots.sh PASTA` | Tira fotos do jogo de verdade nas ondas 1, 8 e 15 (para conferir a legibilidade). |
 | `tools/seeds.sh` | Robô sem invencibilidade em 10 sementes (várias ao mesmo tempo); mostra quantas passam da onda 5. `--waves=15` joga a partida inteira. |
 | `tools/export.sh windows` | Exporta `builds/windows/Folkhorde.exe` (precisa dos modelos de exportação da Godot 4.8). |
 | `tools/export.sh web` | Exporta `builds/web/index.html` (sem threads, para o itch.io). |
@@ -55,11 +58,11 @@ Movimento, formações (Q / E, a partir da onda 4) e as escolhas de carta (1 / 2
 
 **Celular e tablet (provisório):** quando o jogo detecta tela de toque, aparecem um joystick no lado esquerdo (encoste o dedo em qualquer lugar da metade esquerda e arraste) e botões no canto direito: habilidade, Oferenda e Formação. A interface fica um pouco maior. Sem tela de toque eles não aparecem e não mudam nada no teclado nem no controle. O contador de FPS fica no canto superior esquerdo.
 
-## Como jogar (Etapa 6)
+## Como jogar (Etapa 7)
 
 - A partida tem **15 ondas** (a onda 1 dura 20 s, cada uma dura 5 s a mais, até 60 s). Entre uma onda e outra os inimigos que sobraram vão embora, a Luz do chão vem toda para você e abre a **Loja**.
 - Inimigo derrotado **dentro do círculo** (Aura de Luz) vira aliado; **fora dele**, deixa **Luz no chão**. Passe perto (2 m) e ela vem até você.
-- Inimigo roxo com **contorno dourado** está dentro da aura (vai virar aliado se morrer ali). Aliado é **dourado inteiro**. Veterano (fusão) é maior e tem **faixas claras** no corpo (1 faixa = nível 2, 2 faixas = nível 3).
+- Inimigo é **roxo com olhos brilhando** e contorno cinza; com **contorno dourado** ele está dentro da aura (vai virar aliado se morrer ali). Aliado é **dourado inteiro**, com contorno escuro. Veterano (fusão) é maior e usa uma **coroa de folhas** (nível 2) e também uma **flor branca** (nível 3).
 - Com a horda cheia (80 aliados), cada nova conversão junta **3 aliados iguais do mesmo nível em 1 veterano** do nível seguinte (até o nível 3). Se não der, ganha +5 de Luz.
 - Ao matar inimigos você ganha **XP** (barra azul embaixo da Força da Legião). A cada nível o jogo pausa e mostra **3 cartas** (Armas e Dons): escolha com 1 / 2 / 3, o mouse ou o controle. Uma troca grátis por nível; **"Pular"** dá +10 de Luz.
 - Armas: **Zarabatana** (a inicial, dardos nos mais próximos), **Borduna** (golpe giratório), **Fogo de Tocha** (rastro de fogo), **Maracá** (atordoa e acelera a horda), **Boleadeira** (prende inimigos) e **Tambor de Guerra** (+dano da horda). São 8 Dons para a horda e o Guardião.
@@ -74,6 +77,7 @@ Movimento, formações (Q / E, a partir da onda 4) e as escolhas de carta (1 / 2
 - **Números de dano** aparecem nos golpes das armas e no chefe; o botão na Loja liga e desliga.
 - Aliados perto do Guardião (até 3 m) levam os golpes corpo a corpo no lugar dele. A **Fúria** funciona como na Etapa 3.
 - No fim aparece a tela de **vitória** ou de **derrota**, com os números da partida e **"Jogar de novo"**. A Saída da Godot mostra uma linha `[run]` com os mesmos números.
+- A luz acompanha a partida: **noite roxa** na onda 1, **amanhecer laranja** na onda 15.
 - Roteiro do playtest: `PLAYTEST.md`.
 
 ## Teclas de debug (só em builds de debug: no editor ou com `export.sh ... debug`)
@@ -92,7 +96,7 @@ Movimento, formações (Q / E, a partir da onda 4) e as escolhas de carta (1 / 2
 - `CLAUDE.md`: regras fixas do projeto (para o Claude Code).
 - `PROGRESSO.md`: andamento de cada etapa e checklist de testes.
 - `PLAYTEST.md`: roteiro e perguntas do playtest.
-- `CREDITS.md`: créditos e licenças (sons, motor).
+- `CREDITS.md`: créditos e licenças (modelos, sons, motor).
 - `docs/`: documento de design e prompts das etapas (`docs/prompts/`).
 - `scenes/`, `scripts/`, `data/`, `assets/`, `translations/`, `tests/`: o jogo.
 - `tools/`: scripts de validação, testes, benchmark e exportação.

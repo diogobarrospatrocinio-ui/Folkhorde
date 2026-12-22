@@ -9,6 +9,7 @@
 #                                   reports the FPS in the second after each one
 #   tools/benchmark.sh --final      final battle: the Cuca with 150 bodies of mirror army
 #                                   (inside the 250 enemies) and an Oferenda every 2 s
+#   tools/benchmark.sh --no-outline the units without their outline: what the outline costs
 # Extra: --duration=SECONDS (default 30). Thresholds can be overridden with the
 # environment variables BENCH_MIN_AVG_FPS, BENCH_MIN_MIN_FPS and BENCH_MAX_CROWD_MS.
 # Appends one row to benchmark/history.csv and exits non-zero below target.
@@ -24,6 +25,7 @@ HEADLESS=0
 DURATION=30
 PURIFY=0
 FINAL=0
+NO_OUTLINE=0
 for arg in "$@"; do
 	case "$arg" in
 		--sim-only) SIM_ONLY=1 ;;
@@ -31,6 +33,7 @@ for arg in "$@"; do
 		--duration=*) DURATION="${arg#--duration=}" ;;
 		--purify) PURIFY=1 ;;
 		--final) FINAL=1 ;;
+		--no-outline) NO_OUTLINE=1 ;;
 		*) echo "Opção desconhecida: $arg" >&2; exit 2 ;;
 	esac
 done
@@ -74,6 +77,10 @@ fi
 if [[ $FINAL -eq 1 ]]; then
 	EXTRA_ARGS+=(--final-battle)
 	MACHINE="$MACHINE-final"
+fi
+if [[ $NO_OUTLINE -eq 1 ]]; then
+	EXTRA_ARGS+=(--no-unit-outline)
+	MACHINE="$MACHINE-no-outline"
 fi
 
 LOG="$(mktemp)"
