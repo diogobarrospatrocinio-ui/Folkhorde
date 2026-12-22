@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ChallengeCodeConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/challenge_code_config.gd" id="1_config"]
+[ext_resource type="Resource" path="res://data/guardians/ibere.tres" id="2_ibere"]
+[ext_resource type="Resource" path="res://data/guardians/jaci.tres" id="3_jaci"]
+[ext_resource type="Resource" path="res://data/modes/noite_eterna.tres" id="4_mode"]
+[ext_resource type="Script" path="res://scripts/data/guardian_data.gd" id="5_guardian"]
+[ext_resource type="Script" path="res://scripts/data/run_mode_data.gd" id="6_mode"]
+
+[resource]
+script = ExtResource("1_config")
+words = PackedStringArray("SACI", "CUCA", "IARA", "BOTO", "MULA", "ONCA", "SAPO", "MORCEGO", "JACI", "IBERE", "CURUPIRA", "CAIPORA", "BOITATA", "LOBISOMEM", "MAPINGUARI", "MATINTA", "PISADEIRA", "BOIUNA", "TUPA", "GUARACI", "JURUPARI", "ANHANGA", "IPUPIARA", "NEGRINHO", "BUMBA", "NORATO", "CARRANCA", "MATA", "LUA", "FOGO", "CIPO", "PAJE", "OCA", "MARACA", "TAMBOR", "BORDUNA", "COCAR", "REDE", "FLECHA", "CANOA", "TUCANO", "ARARA", "JABUTI", "TATU", "CAPIVARA", "QUATI", "JACARE", "TAMANDUA", "SUCURI", "PIRANHA", "GUARANA", "ACAI", "MANDIOCA", "PITANGA", "JABUTICABA", "BURITI", "IPE", "JATOBA", "SERTAO", "PANTANAL", "VAGALUME", "CORUJA", "CHIMARRAO", "RIACHO")
+numbers_per_word = 10000
+multiplier = 246913
+offset = 88117
+guardian_slots = 4
+guardians = Array[ExtResource("5_guardian")]([ExtResource("2_ibere"), ExtResource("3_jaci")])
+mode_slots = 2
+modes = Array[ExtResource("6_mode")]([null, ExtResource("4_mode")])

@@ -33,6 +33,14 @@ var guardian_invincible: bool = false
 ## Chosen in the title screen and kept for "Jogar de novo" (null = the default ones).
 var chosen_guardian: GuardianData
 var chosen_mode: RunModeData
+## How this run was started (title screen). "Jogar de novo" keeps it: the daily and a code
+## start the same seed again, a free run draws a new one.
+enum RunKind { FREE, DAILY, CODE }
+var run_kind: RunKind = RunKind.FREE
+## Seed asked for by the daily or by a code, or -1.
+var chosen_seed: int = -1
+## Date of the Desafio Diário being played ("2026-12-22").
+var daily_date: String = ""
 
 var rng_spawn: RandomNumberGenerator = RandomNumberGenerator.new()
 var rng_shop: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -89,10 +97,21 @@ func derive_stream_seed(seed_value: int, stream_name: StringName) -> int:
 	return digest.decode_s64(0)
 
 
-## A seed for a new run that was not asked for a specific seed (Daily Challenge and
-## Challenge Codes will pass their own). Not gameplay randomness: it only picks the seed.
+## What the next run will be. [param seed_value] is ignored by a free run.
+func choose_run(kind: RunKind, seed_value: int = -1, date: String = "") -> void:
+	run_kind = kind
+	chosen_seed = seed_value if kind != RunKind.FREE else -1
+	daily_date = date if kind == RunKind.DAILY else ""
+
+
+## The seed of the next run: the one that was asked for, or a new one. Not gameplay
+## randomness: it only picks a seed that fits in a Código de Desafio.
 func new_run_seed() -> int:
-	return int(Time.get_unix_time_from_system() * 1000.0) ^ Time.get_ticks_usec()
+	if chosen_seed >= 0:
+		return chosen_seed
+	var picker: RandomNumberGenerator = RandomNumberGenerator.new()
+	picker.randomize()
+	return picker.randi_range(0, ChallengeCode.seed_count() - 1)
 
 
 func add_luz(amount: int) -> void:

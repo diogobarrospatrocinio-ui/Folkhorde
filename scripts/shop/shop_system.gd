@@ -107,14 +107,17 @@ func _roll(new_shop: bool) -> void:
 	var rng: RandomNumberGenerator = GameState.rng_shop
 	offers = []
 	for k: int in config.offer_count:
+		# Two rolls per slot, whatever happens in it (StableDraw).
+		var kind_roll: float = rng.randf()
+		var item_roll: int = rng.randi()
 		if not kept.is_empty():
 			offers.append(kept.pop_front())
 			continue
-		var pool: Array = _pick_pool(pools, weights, rng)
+		var pool: Array = _pick_pool(pools, weights, kind_roll)
 		if pool.is_empty():
 			offers.append(null)
 			continue
-		var offer: ShopOffer = _pick_weighted(pool, rng)
+		var offer: ShopOffer = _pick_weighted(pool, item_roll)
 		pool.erase(offer)
 		offers.append(offer)
 	for offer: ShopOffer in offers:
@@ -133,7 +136,7 @@ func _wrap_gifts(kept: Array[ShopOffer], shown: Array[StringName]) -> void:
 		if pool.is_empty():
 			GameState.add_luz(config.gift_luz)
 			continue
-		var offer: ShopOffer = _pick_weighted(pool, GameState.rng_shop)
+		var offer: ShopOffer = _pick_weighted(pool, GameState.rng_shop.randi())
 		offer.gift = true
 		offer.locked = true
 		kept.push_front(offer)
@@ -180,14 +183,14 @@ func _training_pool(shown: Array[StringName]) -> Array[ShopOffer]:
 
 
 ## A kind of offer by weight, among the kinds that still have items (empty = nothing left).
-func _pick_pool(pools: Array[Array], weights: PackedFloat32Array, rng: RandomNumberGenerator) -> Array:
+func _pick_pool(pools: Array[Array], weights: PackedFloat32Array, unit_roll: float) -> Array:
 	var total: float = 0.0
 	for k: int in pools.size():
 		if not pools[k].is_empty():
 			total += weights[k]
 	if total <= 0.0:
 		return []
-	var roll: float = rng.randf() * total
+	var roll: float = unit_roll * total
 	var last: Array = []
 	for k: int in pools.size():
 		if pools[k].is_empty():
@@ -199,13 +202,10 @@ func _pick_pool(pools: Array[Array], weights: PackedFloat32Array, rng: RandomNum
 	return last
 
 
-func _pick_weighted(pool: Array, rng: RandomNumberGenerator) -> ShopOffer:
-	var total: float = 0.0
+func _pick_weighted(pool: Array, roll: int) -> ShopOffer:
+	var ids: Array[StringName] = []
+	var item_weights: PackedFloat32Array = PackedFloat32Array()
 	for item: Variant in pool:
-		total += config.rarity_weight((item as ShopOffer).rarity, wave)
-	var roll: float = rng.randf() * total
-	for item: Variant in pool:
-		roll -= config.rarity_weight((item as ShopOffer).rarity, wave)
-		if roll <= 0.0:
-			return item as ShopOffer
-	return pool[pool.size() - 1] as ShopOffer
+		ids.append((item as ShopOffer).offer_id())
+		item_weights.append(maxf(config.rarity_weight((item as ShopOffer).rarity, wave), 0.0001))
+	return pool[StableDraw.pick(ids, item_weights, roll)] as ShopOffer

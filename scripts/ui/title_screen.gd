@@ -1,10 +1,11 @@
 class_name TitleScreen
 extends CanvasLayer
 ## Title menu (placeholder look, the final one comes in Etapa 10): play, choose the guardian
-## and the mode, Caderno de Lendas, quality. The first scene of the game.
+## and the mode, Desafio Diário, Código de Desafio, Caderno de Lendas, quality. The first
+## scene of the game.
 
 const GAME_SCENE: String = "res://scenes/main/main.tscn"
-const BUTTON_SIZE: Vector2 = Vector2(560.0, 66.0)
+const BUTTON_SIZE: Vector2 = Vector2(640.0, 62.0)
 const CARD_SIZE: Vector2 = Vector2(430.0, 400.0)
 
 ## The playable guardians, the first one free from the start.
@@ -13,10 +14,15 @@ const CARD_SIZE: Vector2 = Vector2(430.0, 400.0)
 @export var modes: Array[RunModeData] = []
 
 var legends: LegendsScreen
+var code_screen: CodeScreen
 
 var _menu: VBoxContainer
 var _play: Button
 var _mode: Button
+var _daily: Button
+var _code: Button
+## The guardian being chosen is for the Desafio Diário.
+var _choosing_daily: bool = false
 var _legends_button: Button
 var _quality: Button
 var _choice: Control
@@ -29,11 +35,20 @@ func _ready() -> void:
 	Engine.time_scale = 1.0
 	if GameState.chosen_mode != null and not SaveSystem.is_unlocked(GameState.chosen_mode.id):
 		GameState.chosen_mode = null
+	if GameState.chosen_guardian != null and not SaveSystem.is_unlocked(GameState.chosen_guardian.id):
+		# A code can bring a guardian that is still locked here; only for its own run.
+		GameState.chosen_guardian = null
+	GameState.choose_run(GameState.RunKind.FREE)
 	_build()
 	legends = LegendsScreen.new()
 	legends.name = "Legends"
 	add_child(legends)
 	legends.closed.connect(_play.grab_focus)
+	code_screen = CodeScreen.new()
+	code_screen.name = "Code"
+	add_child(code_screen)
+	code_screen.closed.connect(_code.grab_focus)
+	code_screen.chosen.connect(start_code)
 	SaveSystem.changed.connect(refresh)
 	refresh()
 	_play.grab_focus.call_deferred()
@@ -43,6 +58,8 @@ func refresh() -> void:
 	_mode.visible = not unlocked_modes().is_empty()
 	_mode.text = tr(&"MENU_MODE") % tr(GameState.chosen_mode.name_key if GameState.chosen_mode != null else &"MODE_NORMAL")
 	_mode.tooltip_text = tr(GameState.chosen_mode.description_key) if GameState.chosen_mode != null else ""
+	_daily.visible = SaveSystem.is_unlocked(DailyChallenge.CONTENT_ID)
+	_daily.text = daily_text(DailyChallenge.today())
 	_legends_button.text = tr(&"MENU_LEGENDS") % [SaveSystem.done_count(), SaveSystem.CHALLENGES.challenges.size()]
 	_quality.text = tr(&"OPTION_QUALITY_LOW") if Settings.is_low_quality() else tr(&"OPTION_QUALITY_HIGH")
 	if _choice.visible:
@@ -55,6 +72,13 @@ func unlocked_modes() -> Array[RunModeData]:
 		if mode != null and SaveSystem.is_unlocked(mode.id):
 			out.append(mode)
 	return out
+
+
+## "Desafio Diário 22/12 · recorde: 512 de Força".
+static func daily_text(date: String) -> String:
+	var record: int = SaveSystem.daily_record(date)
+	var day: String = DailyChallenge.short_date(date)
+	return TranslationServer.translate(&"MENU_DAILY_RECORD") % [day, record] if record > 0 else TranslationServer.translate(&"MENU_DAILY") % day
 
 
 ## Next mode: Normal, then each one unlocked.
@@ -74,8 +98,17 @@ func press_legends() -> void:
 	legends.open_screen()
 
 
+func press_daily() -> void:
+	press_play(true)
+
+
+func press_code() -> void:
+	code_screen.open_screen()
+
+
 ## Straight to the game while there is only one guardian to choose.
-func press_play() -> void:
+func press_play(daily: bool = false) -> void:
+	_choosing_daily = daily
 	if guardians.size() < 2:
 		start_game(guardians[0] if not guardians.is_empty() else null)
 		return
@@ -88,6 +121,24 @@ func start_game(guardian: GuardianData) -> void:
 	if guardian != null and not SaveSystem.is_unlocked(guardian.id):
 		return
 	GameState.chosen_guardian = guardian
+	if _choosing_daily:
+		var date: String = DailyChallenge.today()
+		GameState.chosen_mode = null
+		GameState.choose_run(GameState.RunKind.DAILY, DailyChallenge.seed_for(date), date)
+	else:
+		GameState.choose_run(GameState.RunKind.FREE)
+	open_game()
+
+
+## The run of a code: its seed, its guardian (even one that is still locked here) and mode.
+func start_code(run: ChallengeCode.Run) -> void:
+	GameState.chosen_guardian = run.guardian
+	GameState.chosen_mode = run.mode
+	GameState.choose_run(GameState.RunKind.CODE, run.seed_value)
+	open_game()
+
+
+func open_game() -> void:
 	get_tree().change_scene_to_file.call_deferred(GAME_SCENE)
 
 
@@ -171,8 +222,10 @@ func _build() -> void:
 	_menu.add_theme_constant_override(&"separation", 14)
 	_menu.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	column.add_child(_menu)
-	_play = _add_button("Play", tr(&"MENU_PLAY"), press_play)
+	_play = _add_button("Play", tr(&"MENU_PLAY"), press_play.bind(false))
 	_mode = _add_button("Mode", "", press_mode)
+	_daily = _add_button("Daily", "", press_daily)
+	_code = _add_button("Code", tr(&"CODE_TITLE"), press_code)
 	_legends_button = _add_button("Legends", "", press_legends)
 	_quality = _add_button("Quality", "", press_quality)
 	if not OS.has_feature("web") and not Settings.is_mobile():

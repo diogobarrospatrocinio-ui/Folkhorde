@@ -581,6 +581,8 @@ func _end_run(victory: bool) -> void:
 	stats.level = level_up.level
 	var summary: Dictionary = stats.snapshot()
 	print(RunStats.format_line(summary))
+	if GameState.run_kind == GameState.RunKind.DAILY:
+		summary["daily_record"] = SaveSystem.set_daily_record(GameState.daily_date, stats.max_force)
 	challenges.finish(summary)
 	EventBus.run_ended.emit(victory, summary)
 	if not victory:
