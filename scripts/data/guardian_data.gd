@@ -9,6 +9,9 @@ extends Resource
 ## Translation key for the short description shown to the player.
 @export var description_key: StringName = &""
 
+## Colour of the card in the guardian choice.
+@export var color: Color = Color(0.45, 0.95, 1.0)
+
 @export_group("Survival")
 @export_range(1.0, 500.0, 1.0) var max_hp: float = 30.0
 ## After a hit the Guardian ignores damage for this long (and blinks).

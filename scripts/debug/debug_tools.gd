@@ -1,6 +1,6 @@
 class_name DebugTools
 extends CanvasLayer
-## Debug keys F1–F5 and F9 (CLAUDE.md section 13). Removed automatically in release builds.
+## Debug keys F1–F9 (CLAUDE.md section 13). Removed automatically in release builds.
 ## The overlay text is debug-only and intentionally not translated.
 
 const OVERLAY_REFRESH_SECONDS: float = 0.25
@@ -71,6 +71,14 @@ func handle_debug_key(keycode: Key) -> bool:
 		KEY_F5:
 			GameState.set_guardian_invincible(not GameState.guardian_invincible)
 			print("[debug] F5: invincible = %s" % GameState.guardian_invincible)
+		KEY_F6:
+			print("[debug] F6: save reset")
+			SaveSystem.reset_progress()
+		KEY_F7:
+			print("[debug] F7: everything unlocked (counts from the next run on)")
+			SaveSystem.unlock_everything()
+		KEY_F8:
+			print("[debug] F8: Elite Dourada %s" % ("here it comes" if spawn_golden_elite() else "refused"))
 		KEY_F9:
 			print("[debug] F9: starting the benchmark scene")
 			Benchmark.interactive = true
@@ -103,6 +111,17 @@ func spawn_debug_units(allies: int, enemies: int) -> Vector2i:
 	return made
 
 
+## An Elite Dourada at the edge of the arena.
+func spawn_golden_elite() -> bool:
+	var crowd: CrowdManager = _crowd()
+	if crowd == null:
+		return false
+	var elite: int = crowd.spawn_elite(0, crowd.arena_data.random_edge_point(_debug_rng, DEBUG_EDGE_INSET + 3.0))
+	if elite >= 0:
+		crowd.make_golden(elite)
+	return elite >= 0
+
+
 func _crowd() -> CrowdManager:
 	return get_tree().get_first_node_in_group(&"crowd_manager") as CrowdManager
 
@@ -117,7 +136,7 @@ func overlay_text() -> String:
 
 func _refresh_overlay() -> void:
 	var lines: PackedStringArray = PackedStringArray()
-	lines.append("[DEBUG]  F1 overlay | F2 next wave | F3 +100 Luz | F4 spawn | F5 no death | F9 benchmark")
+	lines.append("[DEBUG]  F1 overlay | F2 next wave | F3 +100 Luz | F4 spawn | F5 no death | F6 reset save | F7 unlock all | F8 golden elite | F9 benchmark")
 	lines.append("FPS: %d   frame: %.2f ms" % [Engine.get_frames_per_second(), _frame_time_ms])
 	var crowd: CrowdManager = _crowd()
 	if crowd != null:

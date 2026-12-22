@@ -44,6 +44,8 @@
 [ext_resource type="Resource" path="res://data/curse_config.tres" id="42_curse_config"]
 [ext_resource type="Script" path="res://scripts/gameplay/golden_elite.gd" id="43_golden"]
 [ext_resource type="Script" path="res://scripts/ui/altar_markers.gd" id="44_markers"]
+[ext_resource type="Script" path="res://scripts/progression/challenge_tracker.gd" id="45_challenges"]
+[ext_resource type="Script" path="res://scripts/ui/legends_screen.gd" id="46_legends"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -159,6 +161,13 @@ script = ExtResource("38_pause")
 [node name="DefeatScreen" type="CanvasLayer" parent="."]
 layer = 50
 script = ExtResource("10_defeat")
+
+[node name="Challenges" type="Node" parent="."]
+script = ExtResource("45_challenges")
+
+[node name="Legends" type="CanvasLayer" parent="."]
+layer = 60
+script = ExtResource("46_legends")
 
 [node name="DebugTools" type="CanvasLayer" parent="."]
 layer = 100

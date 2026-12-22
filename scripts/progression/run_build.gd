@@ -19,10 +19,17 @@ var totems: Array[TotemData] = []
 var totem_counts: Dictionary[StringName, int] = {}
 ## Levels of Treinar per unit id (+3 of Force each for the tribe thresholds).
 var training: Dictionary[StringName, int] = {}
+## Content the Caderno de Lendas still locks (relic and weapon ids). Set once when the run
+## starts, so a challenge completed half way does not change the offers of the seed.
+var locked: Dictionary[StringName, bool] = {}
 
 
 func weapon_level(weapon_id: StringName) -> int:
 	return weapon_levels.get(weapon_id, 0)
+
+
+func is_locked(content_id: StringName) -> bool:
+	return locked.has(content_id)
 
 
 func has_evolved(evolution_id: StringName) -> bool:

@@ -9,6 +9,9 @@ const RUNNER_FILE: String = "test_runner.gd"
 
 
 func _ready() -> void:
+	# The tests never touch the player's save.
+	SaveSystem.use_memory()
+	Settings.load_from_save()
 	_run_all.call_deferred()
 
 

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ChallengeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/challenge_data.gd" id="1_challenge"]
+
+[resource]
+script = ExtResource("1_challenge")
+id = &"elite_dourada"
+number = 12
+goal_key = &"CHALLENGE_ELITE_DOURADA"
+stat = &"saw_golden_elite"
+target = 1
+needs_victory = false
+forbidden_stat = &""
+reward_kind = 4
+reward_ids = Array[StringName]([&"guardiao_dourado"])
+reward_name_key = &"LOOK_GUARDIAO_DOURADO"

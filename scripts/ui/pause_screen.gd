@@ -5,6 +5,8 @@ extends CanvasLayer
 
 signal closed()
 signal restart_requested()
+signal legends_requested()
+signal menu_requested()
 
 const BUTTON_SIZE: Vector2 = Vector2(520.0, 62.0)
 
@@ -50,13 +52,23 @@ func press_quality() -> void:
 
 
 func press_damage_numbers() -> void:
-	Settings.show_damage_numbers = not Settings.show_damage_numbers
+	Settings.set_damage_numbers(not Settings.show_damage_numbers)
 	refresh()
 
 
 func press_restart() -> void:
 	visible = false
 	restart_requested.emit()
+
+
+func press_menu() -> void:
+	visible = false
+	menu_requested.emit()
+
+
+## The focus comes back from the Caderno.
+func take_focus() -> void:
+	_continue.grab_focus.call_deferred()
 
 
 func quality_text() -> String:
@@ -77,7 +89,9 @@ func _build() -> void:
 	_continue = _add_button("Continue", tr(&"PAUSE_CONTINUE"), close_screen)
 	_quality = _add_button("Quality", "", press_quality)
 	_damage_numbers = _add_button("DamageNumbers", "", press_damage_numbers)
+	_add_button("Legends", tr(&"LEGENDS_TITLE"), legends_requested.emit)
 	_add_button("Restart", tr(&"PAUSE_RESTART"), press_restart)
+	_add_button("Menu", tr(&"MENU_BACK_TO_TITLE"), press_menu)
 
 
 func _add_button(node_name: String, text: String, action: Callable) -> Button:

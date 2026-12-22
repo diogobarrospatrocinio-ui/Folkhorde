@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/title_screen.gd" id="1_title"]
+[ext_resource type="Script" path="res://scripts/data/guardian_data.gd" id="2_guardian_data"]
+[ext_resource type="Resource" path="res://data/guardians/ibere.tres" id="3_ibere"]
+[ext_resource type="Script" path="res://scripts/data/run_mode_data.gd" id="4_mode_data"]
+[ext_resource type="Resource" path="res://data/modes/noite_eterna.tres" id="5_noite_eterna"]
+[ext_resource type="Script" path="res://scripts/debug/debug_tools.gd" id="6_debug"]
+
+[node name="Title" type="CanvasLayer"]
+script = ExtResource("1_title")
+guardians = Array[ExtResource("2_guardian_data")]([ExtResource("3_ibere")])
+modes = Array[ExtResource("4_mode_data")]([ExtResource("5_noite_eterna")])
+
+[node name="DebugTools" type="CanvasLayer" parent="."]
+layer = 100
+script = ExtResource("6_debug")
+
+[node name="Panel" type="PanelContainer" parent="DebugTools"]
+offset_left = 12.0
+offset_top = 12.0
+
+[node name="Label" type="Label" parent="DebugTools/Panel"]
+auto_translate_mode = 2
+theme_override_font_sizes/font_size = 18

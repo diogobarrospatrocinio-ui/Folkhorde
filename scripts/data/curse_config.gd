@@ -1,10 +1,8 @@
 class_name CurseConfig
 extends Resource
-## Maldição da Cuca (design section 8): from wave 12 on, some waves the Cuca shows up laughing
-## in the sky and takes part of the horde back. Not in the wave where she fights.
+## Maldição da Cuca (design section 8): in some of the late waves (WaveData.cuca_curse_eligible)
+## the Cuca shows up laughing in the sky and takes part of the horde back.
 
-@export_range(1, 99, 1) var first_wave: int = 12
-@export_range(1, 99, 1) var last_wave: int = 14
 @export_range(0.0, 1.0, 0.01) var chance_per_wave: float = 0.15
 @export_range(0.0, 1.0, 0.01) var horde_fraction: float = 0.25
 ## When it happens, in seconds into the wave.

@@ -31,7 +31,7 @@ func test_window_and_physics() -> void:
 
 func test_main_scene_and_name() -> void:
 	assert_eq(str(ProjectSettings.get_setting("application/config/name")), "Folkhorde", "project name")
-	assert_eq(str(ProjectSettings.get_setting("application/run/main_scene")), "res://scenes/main/main.tscn", "main scene")
+	assert_eq(str(ProjectSettings.get_setting("application/run/main_scene")), "res://scenes/main/title.tscn", "main scene")
 
 
 func test_autoloads_exist() -> void:
@@ -51,6 +51,7 @@ func test_event_bus_declares_every_signal() -> void:
 		"ally_died": 2, "guardian_damaged": 2, "level_up": 2, "weapon_evolved": 2,
 		"wave_started": 1, "wave_ended": 1, "boss_defeated": 1, "run_ended": 2,
 		"vortices_merged": 1, "offering_used": 2, "guardian_ability_used": 1, "ally_corrupted": 2, "boss_phase_changed": 3,
+		"altar_activated": 2, "golden_elite_appeared": 2, "horde_cursed": 1, "challenge_completed": 1,
 	}
 	for signal_name: String in expected:
 		assert_true(EventBus.has_signal(signal_name), "EventBus.%s missing" % signal_name)

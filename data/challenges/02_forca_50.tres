@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ChallengeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/challenge_data.gd" id="1_challenge"]
+
+[resource]
+script = ExtResource("1_challenge")
+id = &"forca_50"
+number = 2
+goal_key = &"CHALLENGE_FORCA_50"
+stat = &"max_force"
+target = 50
+needs_victory = false
+forbidden_stat = &""
+reward_kind = 1
+reward_ids = Array[StringName]([&"tambor_de_guerra"])
+reward_name_key = &"WEAPON_TAMBOR_DE_GUERRA_NAME"

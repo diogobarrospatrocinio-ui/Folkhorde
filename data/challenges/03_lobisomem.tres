@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ChallengeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/challenge_data.gd" id="1_challenge"]
+
+[resource]
+script = ExtResource("1_challenge")
+id = &"lobisomem"
+number = 3
+goal_key = &"CHALLENGE_LOBISOMEM"
+stat = &"defeated_lobisomem"
+target = 1
+needs_victory = false
+forbidden_stat = &""
+reward_kind = 2
+reward_ids = Array[StringName]([&"jaci"])
+reward_name_key = &"GUARDIAN_JACI_NAME"

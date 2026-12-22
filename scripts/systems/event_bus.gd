@@ -51,6 +51,9 @@ signal golden_elite_appeared(unit_type: StringName, position: Vector3)
 ## Etapa 8: the Maldição da Cuca falls on [param count] allies.
 signal horde_cursed(count: int)
 
+## Etapa 8: a challenge of the Caderno de Lendas was completed.
+signal challenge_completed(challenge_id: StringName)
+
 ## Debug only (F2). WaveManager will listen to it from Etapa 4.
 signal debug_skip_wave_requested()
 

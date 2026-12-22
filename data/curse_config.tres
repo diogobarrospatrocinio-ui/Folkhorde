@@ -4,8 +4,6 @@
 
 [resource]
 script = ExtResource("1_curse_config")
-first_wave = 12
-last_wave = 14
 chance_per_wave = 0.15
 horde_fraction = 0.25
 earliest_seconds = 14.0

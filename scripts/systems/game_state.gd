@@ -30,6 +30,9 @@ var stats: StatModifiers = StatModifiers.new()
 ## Seconds since the run started (counts only while the game is running).
 var run_time: float = 0.0
 var guardian_invincible: bool = false
+## Chosen in the title screen and kept for "Jogar de novo" (null = the default ones).
+var chosen_guardian: GuardianData
+var chosen_mode: RunModeData
 
 var rng_spawn: RandomNumberGenerator = RandomNumberGenerator.new()
 var rng_shop: RandomNumberGenerator = RandomNumberGenerator.new()

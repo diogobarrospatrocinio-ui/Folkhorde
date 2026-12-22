@@ -462,7 +462,7 @@ func _read_args() -> void:
 		elif arg == "--final-battle":
 			_final_battle = true
 		elif arg.begins_with("--quality="):
-			Settings.set_quality(Settings.Quality.LOW if arg.trim_prefix("--quality=") == "low" else Settings.Quality.HIGH)
+			Settings.set_quality(Settings.Quality.LOW if arg.trim_prefix("--quality=") == "low" else Settings.Quality.HIGH, false)
 		elif arg == "--no-unit-outline":
 			_no_unit_outline = true
 		elif arg.begins_with("--purify-every="):

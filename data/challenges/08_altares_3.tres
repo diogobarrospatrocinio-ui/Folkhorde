@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ChallengeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/challenge_data.gd" id="1_challenge"]
+
+[resource]
+script = ExtResource("1_challenge")
+id = &"altares_3"
+number = 8
+goal_key = &"CHALLENGE_ALTARES_3"
+stat = &"altars"
+target = 3
+needs_victory = false
+forbidden_stat = &""
+reward_kind = 0
+reward_ids = Array[StringName]([&"pena_do_uirapuru"])
+reward_name_key = &"RELIC_PENA_DO_UIRAPURU_NAME"

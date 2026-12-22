@@ -23,6 +23,8 @@ var current: WaveData
 var boss: Boss
 ## The run's build (Main sets it): Totens change the spawn weights and bless enemies.
 var build: RunBuild
+## Noite Eterna (RunModeData): more enemies alive and more per second.
+var enemy_multiplier: float = 1.0
 
 var _type_indices: PackedInt32Array = PackedInt32Array()
 var _spawn_timer: float = 0.0
@@ -61,7 +63,7 @@ func _physics_process(delta: float) -> void:
 	_spawn_timer -= delta
 	if _spawn_timer > 0.0:
 		return
-	_spawn_timer = current.spawn_interval
+	_spawn_timer = current.spawn_interval / enemy_multiplier
 	var limit: int = max_alive()
 	for n: int in current.spawn_batch:
 		if crowd.enemy_count >= limit:
@@ -122,7 +124,7 @@ func max_alive() -> int:
 	if current == null:
 		return 0
 	var cap: int = crowd.enemy_cap if crowd != null else 250
-	return mini(current.max_alive_at(time_in_wave), cap)
+	return mini(roundi(float(current.max_alive_at(time_in_wave)) * enemy_multiplier), cap)
 
 
 ## The final boss wave has no time limit.

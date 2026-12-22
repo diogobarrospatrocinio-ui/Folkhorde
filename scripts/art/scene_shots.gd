@@ -3,10 +3,12 @@ extends Node
 ## and enemies, saved as PNG. Run it with tools/screenshots.sh, or:
 ##   res://scenes/art/scene_shots.tscn -- --wave=8 --allies=100 --enemies=150 --out=/dir
 ##   [--boss] [--mirror] [--offering=onca] [--times=1,3] [--force=N] [--seed=N] [--clean] [--at=x,z]
-##   [--threats] [--altars] [--golden] [--curse] [--shop] [--quality=low] [--touch] [--toast=KEY] [--pause]
+##   [--threats] [--altars] [--golden] [--curse] [--shop] [--legends=N] [--title] [--looks] [--end] [--quality=low] [--touch] [--toast=KEY] [--pause]
 ## --boss starts the wave's boss, --mirror also brings the Cuca's second phase, --clean hides
 ## the interface, --threats starts the marked attacks, hunters and first event of the wave.
 ## --altars raises the four altars around the Guardian, --golden brings an Elite Dourada,
+## --legends=N opens the Caderno de Lendas with N challenges done, --title takes the title menu,
+## --looks wears the looks of the Caderno, --end shows the end screen,
 ## --curse the Maldição da Cuca and --shop opens the shop.
 ## --touch turns the phone layout on, --toast shows a message, --pause opens the pause menu.
 
@@ -29,6 +31,9 @@ var _altars: bool = false
 var _golden: bool = false
 var _curse: bool = false
 var _shop: bool = false
+var _legends: int = -1
+var _title: bool = false
+var _end: bool = false
 var _toast: String = ""
 var _offering: String = ""
 var _at: Vector3 = Vector3.INF
@@ -37,6 +42,7 @@ var _main: Main
 
 
 func _ready() -> void:
+	SaveSystem.use_memory()
 	for arg: String in OS.get_cmdline_user_args():
 		var value: String = arg.get_slice("=", 1)
 		match arg.get_slice("=", 0):
@@ -64,8 +70,17 @@ func _ready() -> void:
 				_curse = true
 			"--shop":
 				_shop = true
+			"--legends":
+				_legends = value.to_int()
+			"--title":
+				_title = true
+			"--end":
+				_end = true
+			"--looks":
+				for id: StringName in [&"tribo_27", &"elite_dourada"]:
+					SaveSystem.complete(SaveSystem.CHALLENGES.find(id))
 			"--quality":
-				Settings.set_quality(Settings.Quality.LOW if value == "low" else Settings.Quality.HIGH)
+				Settings.set_quality(Settings.Quality.LOW if value == "low" else Settings.Quality.HIGH, false)
 			"--touch":
 				_touch = true
 			"--pause":
@@ -83,6 +98,10 @@ func _ready() -> void:
 				_with_boss = true
 				_mirror = true
 	GameState.guardian_invincible = true
+	if _title:
+		await _picture_of_the_title()
+		get_tree().quit()
+		return
 	_main = MAIN.instantiate() as Main
 	add_child(_main)
 	await _set_the_scene()
@@ -172,6 +191,14 @@ func _take_pictures() -> void:
 		_main.toast.show_message(tr(StringName(_toast)), 30.0)
 	if _curse:
 		_main.curse.start()
+	if _legends >= 0:
+		_fill_save(_legends)
+		_main.legends.open_screen()
+	if _end:
+		_fill_save(2)
+		_main.stats.max_force = 88
+		_main.stats.biggest_purification = 26
+		_main._on_guardian_died()
 	if _shop:
 		GameState.luz = 40
 		_main.altars.shop.gifts = 1
@@ -188,6 +215,29 @@ func _take_pictures() -> void:
 		await get_tree().create_timer(t - done).timeout
 		done = t
 		await _picture("%02ds" % roundi(t) if is_equal_approx(t, roundf(t)) else "%.1fs" % t)
+
+
+## A save with the first [param done] challenges and something in the others.
+func _fill_save(done: int) -> void:
+	for k: int in SaveSystem.CHALLENGES.challenges.size():
+		var challenge: ChallengeData = SaveSystem.CHALLENGES.challenges[k]
+		if k < done or (done > 2 and challenge.is_look()):
+			SaveSystem.complete(challenge)
+		else:
+			SaveSystem.set_progress(challenge, floori(float(challenge.target) * 0.6))
+	SaveSystem.record_run({"max_force": 64, "biggest_purification": 19, "wave": 8})
+	SaveSystem.find_evolution(&"rede_da_iara")
+
+
+func _picture_of_the_title() -> void:
+	_fill_save(4)
+	var title: TitleScreen = (load("res://scenes/main/title.tscn") as PackedScene).instantiate() as TitleScreen
+	add_child(title)
+	await get_tree().create_timer(0.5).timeout
+	await _picture("titulo")
+	title.press_play()
+	await get_tree().create_timer(0.5).timeout
+	await _picture("guardioes")
 
 
 func _picture(tag: String) -> void:

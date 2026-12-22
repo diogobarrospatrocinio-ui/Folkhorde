@@ -66,6 +66,10 @@ uniform float elite_rim_strength = 2.2;
 // Elite Dourada: polished gold with a white-hot rim (allies are matt gold and never glow so).
 uniform vec4 golden_color : source_color = vec4(1.0, 0.8, 0.18, 1.0);
 uniform float golden_rim_strength = 1.1;
+// Look "Horda Encantada" (Etapa 8, challenge 10): body paint of moonlight that flows over the
+// allies. The body stays gold, so the team still reads.
+uniform float ally_look = 0.0;
+uniform vec4 look_color : source_color = vec4(0.1, 0.85, 0.75, 1.0);
 // Etapa 6: colour of the status a unit is under (held, confused, slowed).
 uniform vec4 held_color : source_color = vec4(0.5, 1.0, 0.45, 1.0);
 uniform vec4 confused_color : source_color = vec4(1.0, 0.45, 0.85, 1.0);
@@ -77,6 +81,7 @@ varying flat float v_kind;
 varying flat float v_state;
 varying flat float v_level;
 varying float v_height;
+varying vec3 v_model;
 varying flat float v_drain;
 varying flat float v_elite;
 varying flat float v_status;
@@ -87,6 +92,7 @@ void vertex() {
 	v_kind = floor(UV.x + 0.5);
 	v_paint = CUSTOM0;
 	v_height = VERTEX.y / max(body_half_height, 0.001);
+	v_model = VERTEX;
 	v_level = unit_level(INSTANCE_CUSTOM);
 	v_drain = unit_drain(INSTANCE_CUSTOM);
 	v_elite = unit_is_elite(INSTANCE_CUSTOM);
@@ -153,6 +159,13 @@ void fragment() {
 		} else {
 			if (v_level > 1.5) {
 				emission += v_color.rgb * veteran_glow * (v_level - 1.0) * (0.75 + 0.25 * sin(TIME * 3.0));
+			}
+			if (ally_look > 0.5) {
+				vec3 at = v_model * 5.0;
+				float wave = sin(at.y * 2.2 + sin(at.x * 1.7 + TIME * 1.3) * 1.4 + sin(at.z * 1.9 - TIME) * 1.2 - TIME * 2.0);
+				float line = smoothstep(0.62, 0.82, wave);
+				albedo = mix(albedo, look_color.rgb, line * 0.9);
+				emission = mix(emission, look_color.rgb * 0.45, line);
 			}
 			if (v_drain > 0.0) {
 				// The gold line moves from the top (drain 1) to the feet (drain 0).

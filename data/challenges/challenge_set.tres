@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ChallengeSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/challenge_set.gd" id="1_set"]
+[ext_resource type="Script" path="res://scripts/data/challenge_data.gd" id="2_challenge"]
+[ext_resource type="Script" path="res://scripts/data/evolution_data.gd" id="3_evolution"]
+[ext_resource type="Resource" path="res://data/challenges/01_onda_5.tres" id="c_onda_5"]
+[ext_resource type="Resource" path="res://data/challenges/02_forca_50.tres" id="c_forca_50"]
+[ext_resource type="Resource" path="res://data/challenges/03_lobisomem.tres" id="c_lobisomem"]
+[ext_resource type="Resource" path="res://data/challenges/04_purificar_25.tres" id="c_purificar_25"]
+[ext_resource type="Resource" path="res://data/challenges/05_veterano.tres" id="c_veterano"]
+[ext_resource type="Resource" path="res://data/challenges/06_oferendas_5.tres" id="c_oferendas_5"]
+[ext_resource type="Resource" path="res://data/challenges/07_boitata.tres" id="c_boitata"]
+[ext_resource type="Resource" path="res://data/challenges/08_altares_3.tres" id="c_altares_3"]
+[ext_resource type="Resource" path="res://data/challenges/09_vitoria.tres" id="c_vitoria"]
+[ext_resource type="Resource" path="res://data/challenges/10_tribo_27.tres" id="c_tribo_27"]
+[ext_resource type="Resource" path="res://data/challenges/11_sem_escudo.tres" id="c_sem_escudo"]
+[ext_resource type="Resource" path="res://data/challenges/12_elite_dourada.tres" id="c_elite_dourada"]
+[ext_resource type="Resource" path="res://data/evolutions/canto_do_uirapuru.tres" id="e_canto_do_uirapuru"]
+[ext_resource type="Resource" path="res://data/evolutions/tambor_do_lobisomem.tres" id="e_tambor_do_lobisomem"]
+[ext_resource type="Resource" path="res://data/evolutions/rede_da_iara.tres" id="e_rede_da_iara"]
+[ext_resource type="Resource" path="res://data/evolutions/trilha_do_boitata.tres" id="e_trilha_do_boitata"]
+[ext_resource type="Resource" path="res://data/evolutions/dardo_da_coruja.tres" id="e_dardo_da_coruja"]
+
+[resource]
+script = ExtResource("1_set")
+challenges = Array[ExtResource("2_challenge")]([ExtResource("c_onda_5"), ExtResource("c_forca_50"), ExtResource("c_lobisomem"), ExtResource("c_purificar_25"), ExtResource("c_veterano"), ExtResource("c_oferendas_5"), ExtResource("c_boitata"), ExtResource("c_altares_3"), ExtResource("c_vitoria"), ExtResource("c_tribo_27"), ExtResource("c_sem_escudo"), ExtResource("c_elite_dourada")])
+evolutions = Array[ExtResource("3_evolution")]([ExtResource("e_canto_do_uirapuru"), ExtResource("e_tambor_do_lobisomem"), ExtResource("e_rede_da_iara"), ExtResource("e_trilha_do_boitata"), ExtResource("e_dardo_da_coruja")])

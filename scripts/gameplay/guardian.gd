@@ -13,6 +13,11 @@ const STEP_LENGTH: float = 1.1
 const FURY_GLOW: float = 1.2
 const MIN_FACING_SPEED: float = 0.15
 const BLINK_PERIOD: float = 0.1
+## Look "Guardião Dourado".
+const GOLDEN_TINT: Color = Color(1.0, 0.76, 0.2)
+const GOLDEN_TINT_AMOUNT: float = 0.8
+const GOLDEN_FEATHERS: Color = Color(1.0, 0.7, 0.1)
+const GOLDEN_FEATHERS_AMOUNT: float = 0.92
 ## Seconds for the aura of an Altar de Luz to open or close.
 const AURA_BOOST_EASE: float = 0.35
 const AURA_GOLD: Color = Color(1.0, 0.85, 0.4)
@@ -90,6 +95,12 @@ func _physics_process(delta: float) -> void:
 	if _invulnerable_time > 0.0:
 		_invulnerable_time = maxf(_invulnerable_time - delta, 0.0)
 	step_aura_boost(delta)
+
+
+## Look "Guardião Dourado" (challenge 12): gold paint with light edges.
+func set_golden(on: bool) -> void:
+	_look.set_tint(GOLDEN_TINT, GOLDEN_TINT_AMOUNT if on else 0.0)
+	_look.set_fire(GOLDEN_FEATHERS, GOLDEN_FEATHERS_AMOUNT if on else 0.0)
 
 
 ## Altar de Luz: [param multiplier] times the radius for [param seconds].

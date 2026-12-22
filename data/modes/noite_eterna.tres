@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RunModeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/run_mode_data.gd" id="1_mode"]
+
+[resource]
+script = ExtResource("1_mode")
+id = &"noite_eterna"
+name_key = &"MODE_NOITE_ETERNA"
+description_key = &"MODE_NOITE_ETERNA_DESC"
+enemy_count_multiplier = 1.3

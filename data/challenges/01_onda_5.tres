@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ChallengeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/challenge_data.gd" id="1_challenge"]
+
+[resource]
+script = ExtResource("1_challenge")
+id = &"onda_5"
+number = 1
+goal_key = &"CHALLENGE_ONDA_5"
+stat = &"wave"
+target = 5
+needs_victory = false
+forbidden_stat = &""
+reward_kind = 0
+reward_ids = Array[StringName]([&"olho_da_coruja"])
+reward_name_key = &"RELIC_OLHO_DA_CORUJA_NAME"

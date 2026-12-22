@@ -233,3 +233,55 @@ VENDOR_BROKE_1,"Volte sempre, freguês sem dinheiro!","Come again, penniless cus
 VENDOR_BROKE_2,Fiado só amanhã.,Credit? Only tomorrow.
 VENDOR_BROKE_3,Pode olhar. Olhar ainda é de graça.,You may look. Looking is still free.
 VENDOR_GIFT_1,Essa é de graça. Nem acredito que eu disse isso.,This one is free. I cannot believe I said that.
+CHALLENGE_ONDA_5,Chegar à onda 5,Reach wave 5
+CHALLENGE_FORCA_50,Ter 50 de Força da Legião,Reach 50 Legion Force
+CHALLENGE_LOBISOMEM,Derrotar o Lobisomem,Defeat the Werewolf
+CHALLENGE_PURIFICAR_25,Converter 25 de uma vez numa Onda de Purificação,Convert 25 at once in a Purification Wave
+CHALLENGE_VETERANO,Ter uma unidade nível 3,Own a level 3 unit
+CHALLENGE_OFERENDAS_5,Usar a Oferenda 5 vezes numa partida,Use the Offering 5 times in one run
+CHALLENGE_BOITATA,Derrotar o Boitatá,Defeat the Boitatá
+CHALLENGE_ALTARES_3,Ativar 3 Altares numa partida,Use 3 Altars in one run
+CHALLENGE_VITORIA,Vencer a partida,Win the run
+CHALLENGE_TRIBO_27,Vencer com 27 de Força de uma mesma tribo,Win with 27 Force of a single tribe
+CHALLENGE_SEM_ESCUDO,Vencer sem nunca usar a formação Escudo,Win without ever using the Shield formation
+CHALLENGE_ELITE_DOURADA,Ver uma Elite Dourada,See a Golden Elite
+UNLOCK_NOITE_ETERNA,Noite Eterna e Desafio Diário,Eternal Night and Daily Challenge
+LOOK_HORDA_ENCANTADA,Horda Encantada,Enchanted Horde
+LOOK_GUARDIAO_DOURADO,Guardião Dourado,Golden Guardian
+MODE_NORMAL,Normal,Normal
+MODE_NOITE_ETERNA,Noite Eterna,Eternal Night
+MODE_NOITE_ETERNA_DESC,30% mais inimigos em todas as ondas,30% more enemies in every wave
+KIND_RELIC,Relíquia,Relic
+KIND_WEAPON,Arma,Weapon
+KIND_GUARDIAN,Guardião,Guardian
+KIND_MODE,Modo de jogo,Game mode
+KIND_LOOK,Visual,Look
+LEGENDS_TITLE,Caderno de Lendas,Book of Legends
+LEGENDS_LOCKED,%s: ???,%s: ???
+LEGENDS_UNLOCKED,%s: %s,%s: %s
+LEGENDS_DAILY_SOON,(o Desafio Diário chega na próxima etapa),(the Daily Challenge comes in the next stage)
+LEGENDS_LOOK_ON,Usando,On
+LEGENDS_LOOK_OFF,Guardado,Off
+LEGENDS_EVOLUTIONS,Evoluções de arma,Weapon evolutions
+LEGENDS_RECORDS,Maior Força: %d   ·   Maior Purificação: +%d   ·   Melhor onda: %d   ·   Vitórias: %d   ·   Partidas: %d,Best Force: %d   ·   Biggest Purification: +%d   ·   Best wave: %d   ·   Wins: %d   ·   Runs: %d
+LEGENDS_COUNT,%d de %d desafios,%d of %d challenges
+LEGENDS_BACK,Voltar,Back
+EVO_HINT_CANTO_DO_UIRAPURU,Um Maracá no máximo e a pena do pássaro que encanta a mata,A maxed Maracá and the feather of the bird that charms the woods
+EVO_HINT_TAMBOR_DO_LOBISOMEM,Um Tambor no máximo e o dente de quem uiva para a lua,A maxed War Drum and the tooth of the one who howls at the moon
+EVO_HINT_REDE_DA_IARA,Uma Boleadeira no máximo e a escama da mãe das águas,A maxed Bolas and the scale of the mother of waters
+EVO_HINT_TRILHA_DO_BOITATA,Um Fogo de Tocha no máximo e a chama que anda sozinha,A maxed Torch Fire and the flame that walks alone
+EVO_HINT_DARDO_DA_CORUJA,Uma Zarabatana no máximo e os olhos que veem no escuro,A maxed Blowgun and the eyes that see in the dark
+TOAST_CHALLENGE,Desafio cumprido! Liberou: %s,Challenge done! Unlocked: %s
+END_UNLOCKED,Liberado para a próxima partida: %s,Unlocked for the next run: %s
+END_NEW_RECORD,novo recorde!,new record!
+MENU_PLAY,Jogar,Play
+MENU_SUBTITLE,A Noite da Cuca,The Night of the Cuca
+MENU_MODE,Modo: %s,Mode: %s
+MENU_LEGENDS,Caderno de Lendas (%d de %d),Book of Legends (%d of %d)
+MENU_BACK_TO_TITLE,Voltar ao menu,Back to the menu
+MENU_QUIT,Sair,Quit
+MENU_CHOOSE_GUARDIAN,Escolha o guardião,Choose the guardian
+MENU_DEBUG_RESET,[teste] Zerar progresso,[test] Reset progress
+MENU_DEBUG_UNLOCK,[teste] Liberar tudo,[test] Unlock everything
+GUARDIAN_JACI_NAME,"Jaci, a Caçadora","Jaci, the Huntress"
+GUARDIAN_JACI_DESC,"Ninguém escapa da lua. Arco que atravessa inimigos, aliados com +15% de dano e o Chamado, que lança a horda à frente.","No one escapes the moon. A bow that pierces enemies, allies with +15% damage and the Call, which hurls the horde ahead."

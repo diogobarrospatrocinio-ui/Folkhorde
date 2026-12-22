@@ -20,6 +20,10 @@ const PHASE2_FONT_SIZE: int = 72
 const GOLDEN_FONT_SIZE: int = 84
 const GOLDEN_TEXT_SECONDS: float = 1.8
 const ALTAR_TOAST_SECONDS: float = 3.2
+const CHALLENGE_TOAST_SECONDS: float = 4.0
+const TITLE_SCENE: String = "res://scenes/main/title.tscn"
+const LOOK_HORDE: StringName = &"horda_encantada"
+const LOOK_GUARDIAN: StringName = &"guardiao_dourado"
 
 @export var formation_config: FormationConfig
 
@@ -54,6 +58,8 @@ const ALTAR_TOAST_SECONDS: float = 3.2
 @onready var curse: CurseSystem = $Curse
 @onready var golden_elite: GoldenElite = $GoldenElite
 @onready var altar_markers: AltarMarkers = $AltarMarkers
+@onready var challenges: ChallengeTracker = $Challenges
+@onready var legends: LegendsScreen = $Legends
 
 var formations_unlocked: bool = false
 var formation_index: int = 0
@@ -67,6 +73,12 @@ var legendary_allies: Array[Boss] = []
 var _cinematic: bool = false
 ## The Cuca fell: the sunrise plays, nothing else can happen.
 var _victory_scene: bool = false
+
+
+## Before the children start: the guardian chosen in the title screen.
+func _enter_tree() -> void:
+	if GameState.chosen_guardian != null:
+		(get_node(^"Guardian") as Guardian).data = GameState.chosen_guardian
 
 
 func _ready() -> void:
@@ -101,7 +113,10 @@ func _ready() -> void:
 	level_up.choice_needed.connect(_on_choice_needed)
 	level_up.choices_done.connect(_on_choices_done)
 	level_up_screen.setup(level_up)
+	level_up.build.locked = SaveSystem.locked_content()
 	waves.build = level_up.build
+	if GameState.chosen_mode != null:
+		waves.enemy_multiplier = GameState.chosen_mode.enemy_count_multiplier
 	actions.setup(crowd, guardian, ground_effects, effects.particles)
 	actions.conversion = effects.conversion
 	triggers.setup(actions)
@@ -117,6 +132,14 @@ func _ready() -> void:
 	golden_elite.setup(crowd)
 	EventBus.golden_elite_appeared.connect(_on_golden_elite)
 	altar_markers.setup(guardian, camera, altars, golden_elite)
+	challenges.stats = stats
+	challenges.completed.connect(_on_challenge_completed)
+	legends.closed.connect(_on_legends_closed)
+	pause_screen.legends_requested.connect(legends.open_screen)
+	defeat_screen.legends_requested.connect(legends.open_screen)
+	pause_screen.menu_requested.connect(back_to_title)
+	defeat_screen.menu_requested.connect(back_to_title)
+	apply_looks()
 	shop_screen.setup(shop)
 	shop_screen.closed.connect(_on_shop_closed)
 	GameState.stats.changed.connect(apply_stats)
@@ -137,7 +160,8 @@ func _ready() -> void:
 	hud.set_touch_layout(touch_controls.enabled)
 	toast.overlay = effects.overlay
 	spawn_starting_allies()
-	print("[run] started, seed=%d" % GameState.run_seed)
+	print("[run] started, seed=%d guardian=%s mode=%s locked=%d" % [GameState.run_seed, guardian.data.id,
+		GameState.chosen_mode.id if GameState.chosen_mode != null else &"normal", level_up.build.locked.size()])
 	start_next_wave()
 
 
@@ -374,6 +398,7 @@ func _play_sunrise(node: Boss) -> void:
 	effects.overlay.flash(light.sunrise_flash_alpha, light.sunrise_flash_seconds, light.sunrise_flash_color)
 	effects.overlay.big_text(tr(&"VICTORY_SUNRISE"), light.victory_text_seconds, RECRUIT_TEXT_COLOR, RECRUIT_FONT_SIZE)
 	arena.sunrise()
+	stats.count_purifications = false
 	var turned: int = arena.crowd.purify_everyone()
 	arena.crowd.flash_allies(light.sunrise_flash_seconds)
 	print("[run] sunrise: %d enemies turned golden" % turned)
@@ -409,6 +434,30 @@ func _on_golden_elite(_unit_type: StringName, _position: Vector3) -> void:
 func _on_cursed(text_key: StringName, seconds: float, color: Color) -> void:
 	effects.overlay.big_text(tr(text_key), seconds, color, GOLDEN_FONT_SIZE)
 	camera.add_trauma(RECRUIT_TRAUMA)
+
+
+## Looks unlocked in the Caderno and switched on.
+func apply_looks() -> void:
+	arena.crowd.set_ally_look(SaveSystem.is_look_on(LOOK_HORDE))
+	guardian.set_golden(SaveSystem.is_look_on(LOOK_GUARDIAN))
+
+
+func _on_challenge_completed(challenge: ChallengeData) -> void:
+	if not _run_over:
+		toast.show_message(tr(&"TOAST_CHALLENGE") % tr(challenge.reward_name_key), CHALLENGE_TOAST_SECONDS, true)
+
+
+func _on_legends_closed() -> void:
+	apply_looks()
+	if _run_over:
+		defeat_screen.take_focus()
+	else:
+		pause_screen.take_focus()
+
+
+func back_to_title() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file.call_deferred(TITLE_SCENE)
 
 
 func _on_boss_timed_out(node: Boss) -> void:
@@ -498,8 +547,9 @@ func _end_run(victory: bool) -> void:
 	stats.level = level_up.level
 	var summary: Dictionary = stats.snapshot()
 	print(RunStats.format_line(summary))
+	challenges.finish(summary)
 	EventBus.run_ended.emit(victory, summary)
-	defeat_screen.show_stats(summary, victory)
+	defeat_screen.show_stats(summary, victory, challenges.broken_records, challenges.completed_now)
 	get_tree().paused = true
 
 

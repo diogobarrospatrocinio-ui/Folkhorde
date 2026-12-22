@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ChallengeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/challenge_data.gd" id="1_challenge"]
+
+[resource]
+script = ExtResource("1_challenge")
+id = &"tribo_27"
+number = 10
+goal_key = &"CHALLENGE_TRIBO_27"
+stat = &"tribe_force_at_end"
+target = 27
+needs_victory = true
+forbidden_stat = &""
+reward_kind = 4
+reward_ids = Array[StringName]([&"horda_encantada"])
+reward_name_key = &"LOOK_HORDA_ENCANTADA"

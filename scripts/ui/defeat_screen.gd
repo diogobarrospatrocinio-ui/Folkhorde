@@ -4,12 +4,19 @@ extends CanvasLayer
 ## novo". Works while the game is paused and with a controller (the button takes focus).
 
 signal retry_requested()
+signal legends_requested()
+signal menu_requested()
 
 const DEFEAT_DIM: Color = Color(0.02, 0.0, 0.03, 0.72)
 const VICTORY_DIM: Color = Color(0.32, 0.13, 0.02, 0.5)
+## Lines of the summary that can be a record (SaveSystem.RECORD_KEYS).
+const RECORD_LINES: Dictionary[StringName, String] = {
+	&"END_WAVE": "best_wave", &"END_MAX_FORCE": "max_force", &"END_BIGGEST_PURIFICATION": "biggest_purification"}
 
 var _names_label: Label
 var _values_label: Label
+var _records_label: Label
+var _unlocked: Label
 var _dim: ColorRect
 var _title: Label
 var _subtitle: Label
@@ -23,19 +30,33 @@ func _ready() -> void:
 	visible = false
 
 
-func show_stats(stats: Dictionary, victory: bool = false) -> void:
+## [param broken] = records broken by this run; [param done] = challenges completed in it.
+func show_stats(stats: Dictionary, victory: bool = false, broken: Array[String] = [], done: Array[ChallengeData] = []) -> void:
 	_title.text = tr(&"VICTORY_TITLE") if victory else tr(&"DEFEAT_TITLE")
 	_title.add_theme_color_override(&"font_color", Color(1.0, 0.85, 0.4) if victory else Color(1.0, 0.35, 0.3))
 	_subtitle.text = tr(&"VICTORY_SUBTITLE") if victory else tr(&"DEFEAT_SUBTITLE")
 	_dim.color = VICTORY_DIM if victory else DEFEAT_DIM
 	var names: PackedStringArray = PackedStringArray()
 	var values: PackedStringArray = PackedStringArray()
+	var records: PackedStringArray = PackedStringArray()
 	for line: Array in summary_lines(stats):
 		names.append(tr(line[0] as StringName))
 		values.append(line[1] as String)
+		records.append(tr(&"END_NEW_RECORD") if broken.has(RECORD_LINES.get(line[0], "")) else " ")
+	_records_label.text = "\n".join(records)
+	_records_label.visible = not broken.is_empty()
+	var unlocked: PackedStringArray = PackedStringArray()
+	for challenge: ChallengeData in done:
+		unlocked.append(tr(challenge.reward_name_key))
+	_unlocked.visible = not done.is_empty()
+	_unlocked.text = tr(&"END_UNLOCKED") % ", ".join(unlocked)
 	_names_label.text = "\n".join(names)
 	_values_label.text = "\n".join(values)
 	visible = true
+	take_focus()
+
+
+func take_focus() -> void:
 	_retry.grab_focus()
 
 
@@ -90,15 +111,31 @@ func _build() -> void:
 	_values_label = _label("", 28, Color(1.0, 0.85, 0.45))
 	_values_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	row.add_child(_values_label)
+	_records_label = _label("", 28, Color(0.55, 1.0, 0.75))
+	_records_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	row.add_child(_records_label)
+	_unlocked = _label("", 26, Color(1.0, 0.85, 0.4))
+	_unlocked.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_unlocked.custom_minimum_size = Vector2(900.0, 0.0)
+	box.add_child(_unlocked)
+	var buttons: HBoxContainer = HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override(&"separation", 20)
+	box.add_child(buttons)
 	_retry = Button.new()
 	_retry.name = "Retry"
 	_retry.text = tr(&"DEFEAT_RETRY")
 	_retry.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_retry.add_theme_font_size_override(&"font_size", 32)
 	_retry.custom_minimum_size = Vector2(360.0, 64.0)
-	_retry.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_retry.pressed.connect(press_retry)
-	box.add_child(_retry)
+	buttons.add_child(_retry)
+	for extra: Array in [["Legends", tr(&"LEGENDS_TITLE"), legends_requested], ["Menu", tr(&"MENU_BACK_TO_TITLE"), menu_requested]]:
+		var button: Button = UiStyle.button(extra[1] as String, 26, Vector2(320.0, 64.0))
+		button.name = extra[0] as String
+		var request: Signal = extra[2] as Signal
+		button.pressed.connect(request.emit)
+		buttons.add_child(button)
 
 
 func _label(text: String, size: int, color: Color) -> Label:

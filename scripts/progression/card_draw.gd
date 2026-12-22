@@ -11,7 +11,7 @@ extends RefCounted
 static func candidates(config: LevelUpConfig, build: RunBuild) -> Array[LevelUpCard]:
 	var out: Array[LevelUpCard] = []
 	for weapon: WeaponData in config.weapons:
-		if weapon == null:
+		if weapon == null or build.is_locked(weapon.id):
 			continue
 		var level: int = build.weapon_level(weapon.id)
 		if level == 0 and build.weapons.size() >= config.weapon_slots:

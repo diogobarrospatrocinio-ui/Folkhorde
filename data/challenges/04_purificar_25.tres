@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ChallengeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/challenge_data.gd" id="1_challenge"]
+
+[resource]
+script = ExtResource("1_challenge")
+id = &"purificar_25"
+number = 4
+goal_key = &"CHALLENGE_PURIFICAR_25"
+stat = &"biggest_purification"
+target = 25
+needs_victory = false
+forbidden_stat = &""
+reward_kind = 0
+reward_ids = Array[StringName]([&"coracao_da_mata"])
+reward_name_key = &"RELIC_CORACAO_DA_MATA_NAME"

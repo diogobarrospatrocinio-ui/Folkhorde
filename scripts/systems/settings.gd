@@ -1,5 +1,5 @@
 extends Node
-## Player options. Stub in Etapa 1: persistence and the options menu arrive in Etapa 10.
+## Player options, kept in the save file (SaveSystem). The options menu arrives in Etapa 10.
 
 ## Etapa 8: LOW has no outline on the creatures, light meshes and less scenery; it is the
 ## default on phones and tablets.
@@ -19,8 +19,15 @@ var quality: Quality = Quality.HIGH
 
 
 func _ready() -> void:
-	quality = default_quality()
+	load_from_save()
 	apply_locale()
+
+
+## Reads the options kept in the save (the defaults of this device if there are none).
+func load_from_save() -> void:
+	var kept: int = SaveSystem.setting("quality", int(default_quality()))
+	quality = Quality.LOW if kept == Quality.LOW else Quality.HIGH
+	show_damage_numbers = SaveSystem.setting("damage_numbers", true)
 
 
 func default_quality() -> Quality:
@@ -32,12 +39,20 @@ func is_mobile() -> bool:
 	return OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
 
 
-func set_quality(value: Quality) -> void:
+## [param keep] = false for the tools and the benchmark, which must not change the option.
+func set_quality(value: Quality, keep: bool = true) -> void:
+	if keep:
+		SaveSystem.set_setting("quality", int(value))
 	if value == quality:
 		return
 	quality = value
 	print("[settings] quality: %s" % ("high" if quality == Quality.HIGH else "low"))
 	quality_changed.emit(quality)
+
+
+func set_damage_numbers(on: bool) -> void:
+	show_damage_numbers = on
+	SaveSystem.set_setting("damage_numbers", on)
 
 
 func is_low_quality() -> bool:

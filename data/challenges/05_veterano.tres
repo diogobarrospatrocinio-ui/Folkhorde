@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ChallengeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/challenge_data.gd" id="1_challenge"]
+
+[resource]
+script = ExtResource("1_challenge")
+id = &"veterano"
+number = 5
+goal_key = &"CHALLENGE_VETERANO"
+stat = &"max_unit_level"
+target = 3
+needs_victory = false
+forbidden_stat = &""
+reward_kind = 1
+reward_ids = Array[StringName]([&"fogo_de_tocha"])
+reward_name_key = &"WEAPON_FOGO_DE_TOCHA_NAME"

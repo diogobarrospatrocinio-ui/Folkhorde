@@ -59,8 +59,14 @@ func plan_wave(wave: int) -> void:
 		return
 	var roll: float = GameState.rng_events.randf()
 	var at: float = GameState.rng_events.randf_range(config.earliest_seconds, config.latest_seconds)
-	if wave >= config.first_wave and wave <= config.last_wave and roll < config.chance_per_wave:
+	if is_cursed_wave(wave) and roll < config.chance_per_wave:
 		due_at = at
+
+
+## WaveData.cuca_curse_eligible: waves 12 to 14.
+func is_cursed_wave(wave: int) -> bool:
+	var data: WaveData = waves.wave_set.wave(wave) if waves != null and waves.wave_set != null else null
+	return data != null and data.cuca_curse_eligible
 
 
 func is_active() -> bool:

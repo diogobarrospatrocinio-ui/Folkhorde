@@ -32,6 +32,9 @@ var saw_golden_elite: bool = false
 var max_level: int = 1
 var tribe_force_at_end: int = 0
 var evolutions: int = 0
+var bosses_defeated: Array[StringName] = []
+## The sunrise purifies everyone; that one is not a record.
+var count_purifications: bool = true
 ## Seconds in each formation after the unlock (id -> seconds).
 var formation_seconds: Dictionary[StringName, float] = {}
 
@@ -45,6 +48,7 @@ func _ready() -> void:
 	EventBus.wave_ended.connect(_on_wave_ended)
 	EventBus.purification_wave.connect(_on_purification_wave)
 	EventBus.elite_defeated.connect(_on_elite_defeated)
+	EventBus.boss_defeated.connect(_on_boss_defeated)
 	EventBus.boss_recruited.connect(_on_boss_recruited)
 	EventBus.boss_fled.connect(_on_boss_fled)
 	EventBus.offering_used.connect(_on_offering_used)
@@ -67,6 +71,13 @@ func track_formation(formation_id: StringName, delta: float, escudo_grace: float
 
 
 func snapshot() -> Dictionary:
+	var out: Dictionary = _numbers()
+	for boss_id: StringName in bosses_defeated:
+		out["defeated_%s" % boss_id] = true
+	return out
+
+
+func _numbers() -> Dictionary:
 	return {
 		"seed": GameState.run_seed,
 		"duration_s": snappedf(GameState.run_time, 0.1),
@@ -152,12 +163,18 @@ func _on_wave_ended(_wave_number: int) -> void:
 
 
 func _on_purification_wave(_position: Vector3, count: int) -> void:
+	if not count_purifications:
+		return
 	purification_waves += 1
 	biggest_purification = maxi(biggest_purification, count)
 
 
 func _on_elite_defeated(_unit_type: StringName, _position: Vector3) -> void:
 	elites_defeated += 1
+
+
+func _on_boss_defeated(boss_id: StringName) -> void:
+	bosses_defeated.append(boss_id)
 
 
 func _on_boss_recruited(_boss_id: StringName) -> void:

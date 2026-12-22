@@ -91,6 +91,7 @@ const PULL_STOP_DISTANCE: float = 0.6
 const MIN_FORWARD_SPEED_SQ: float = 0.25
 ## Most bodyguard seats of a formation (FormationData.guard_count).
 const MAX_GUARDS: int = 32
+const PARAM_ALLY_LOOK: StringName = &"ally_look"
 const PARAM_GUARDIAN_POSITION: StringName = &"guardian_position"
 const PARAM_AURA_RADIUS: StringName = &"aura_radius"
 const PARAM_BODY_HALF_HEIGHT: StringName = &"body_half_height"
@@ -449,6 +450,12 @@ func set_outline_enabled(enabled: bool) -> void:
 
 
 ## High: full models with their outline. Low: light models without it. Nothing else changes.
+## Look "Horda Encantada" (challenge 10): lines of light run over the golden allies.
+func set_ally_look(on: bool) -> void:
+	for material: ShaderMaterial in _materials:
+		material.set_shader_parameter(PARAM_ALLY_LOOK, 1.0 if on else 0.0)
+
+
 func apply_quality(quality: Settings.Quality) -> void:
 	var low: bool = quality == Settings.Quality.LOW
 	for t: int in _multimeshes.size():

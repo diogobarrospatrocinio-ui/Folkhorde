@@ -143,7 +143,7 @@ func _wrap_gifts(kept: Array[ShopOffer], shown: Array[StringName]) -> void:
 func _relic_pool(shown: Array[StringName]) -> Array[ShopOffer]:
 	var pool: Array[ShopOffer] = []
 	for relic: RelicData in config.relics:
-		if relic != null and not shown.has(relic.id) and (build == null or not build.has_relic(relic.id)):
+		if relic != null and not shown.has(relic.id) and (build == null or not (build.has_relic(relic.id) or build.is_locked(relic.id))):
 			pool.append(RelicOffer.new(relic))
 	return pool
 

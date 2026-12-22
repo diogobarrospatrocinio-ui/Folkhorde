@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ChallengeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/challenge_data.gd" id="1_challenge"]
+
+[resource]
+script = ExtResource("1_challenge")
+id = &"vitoria"
+number = 9
+goal_key = &"CHALLENGE_VITORIA"
+stat = &"victory"
+target = 1
+needs_victory = true
+forbidden_stat = &""
+reward_kind = 3
+reward_ids = Array[StringName]([&"desafio_diario", &"noite_eterna"])
+reward_name_key = &"UNLOCK_NOITE_ETERNA"
