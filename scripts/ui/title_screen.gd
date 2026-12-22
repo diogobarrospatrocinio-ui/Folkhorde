@@ -52,6 +52,9 @@ func _ready() -> void:
 	SaveSystem.changed.connect(refresh)
 	refresh()
 	_play.grab_focus.call_deferred()
+	if AutoplayBot.requested():
+		# The Web build always starts here (debug builds only).
+		open_game()
 
 
 func refresh() -> void:

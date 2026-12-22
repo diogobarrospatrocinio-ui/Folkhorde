@@ -10,7 +10,8 @@ extends Node
 ## --autoplay-report=S (status line every S seconds, default 10), --autoplay-skip-to=N
 ## (skips waves with F2 until wave N, to reach a boss quickly; the horde stays small),
 ## --autoplay-force=N (once there, adds a mixed horde up to N of Legion Force),
-## --autoplay-dodge (reads the marks on the ground and gets out of them, DodgePilot).
+## --autoplay-dodge (reads the marks on the ground and gets out of them, DodgePilot),
+## --autoplay-end=S (after the run, S seconds of the end screen and then the Card, for videos).
 ##
 ## It walks slow circles around the centre, picks level-up cards (a new weapon first, then
 ## the first card; one reroll every third level-up; "Pular" when there is nothing to take),
@@ -29,8 +30,12 @@ const OFFERING_MIN_FORCE: int = 40
 const OFFERING_MIN_ENEMIES: int = 25
 ## Against the Cuca the robot fights at this distance from a cauldron.
 const CAULDRON_DISTANCE: float = 4.0
+## How long the Card da Partida stays open with --autoplay-end.
+const CARD_SECONDS: float = 6.0
 
 var main: Main
+## After the run: seconds on the end screen (replay) before the Card da Partida (videos).
+var end_seconds: float = 0.0
 var quit_after_wave: int = 0
 var quit_after_seconds: float = 0.0
 var stand_still: bool = false
@@ -79,6 +84,8 @@ func _ready() -> void:
 			skip_to_wave = arg.trim_prefix("--autoplay-skip-to=").to_int()
 		elif arg.begins_with("--autoplay-force="):
 			wanted_force = arg.trim_prefix("--autoplay-force=").to_int()
+		elif arg.begins_with("--autoplay-end="):
+			end_seconds = arg.trim_prefix("--autoplay-end=").to_float()
 	if _perf:
 		PerfProbe.enabled = true
 		PerfProbe.reset()
@@ -360,6 +367,18 @@ func _on_run_ended(victory: bool, _stats: Dictionary) -> void:
 	_report_hits()
 	print("[bot] run ended, victory=%s" % victory)
 	_print_perf()
+	if end_seconds > 0.0:
+		_show_the_end()
+		return
+	AudioManager.quit_after_silence(0)
+
+
+## The end screen with its replay, then the Card da Partida.
+func _show_the_end() -> void:
+	set_physics_process(false)
+	await get_tree().create_timer(end_seconds, true, false, true).timeout
+	main.defeat_screen.press_card()
+	await get_tree().create_timer(CARD_SECONDS, true, false, true).timeout
 	AudioManager.quit_after_silence(0)
 
 

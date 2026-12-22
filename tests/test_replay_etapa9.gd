@@ -196,6 +196,7 @@ func test_the_result_screen_has_the_replay_the_code_and_the_card() -> void:
 		var texts: PackedStringArray = card.texts()
 		for text: String in ["FOLKHORDE", "+73!", "321", code, "Saci", main.guardian.data.id.capitalize().replace("Ibere", "Iberê")]:
 			assert_true(texts.has(text), "'%s' on the card %s" % [text, card.suffix()])
+	assert_eq(panel._save_buttons[0].find_valid_focus_neighbor(SIDE_RIGHT), panel._save_buttons[1], "controller: from one format to the other")
 	assert_eq(CardPanel.file_name(panel.cards[0].info, panel.cards[0]), "folkhorde-%s-16x9.png" % code, "name of the file")
 	panel.close()
 	assert_true(screen.preview.stage.playing, "back: the replay goes on")

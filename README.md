@@ -29,6 +29,7 @@ Folkhorde é um roguelite de sobrevivência em 3D low-poly, inspirado no folclor
 | `tools/benchmark.sh --sim-only` | Igual, mas só confere o tempo da multidão (para máquinas sem placa de vídeo, como a nuvem). `--headless` roda sem janela nenhuma. |
 | `tools/benchmark.sh --purify` | Igual, mas a cada 2 s uma elite cai e dispara a Onda de Purificação completa (câmera lenta, flash, partículas, som). Mostra o FPS no segundo depois de cada onda (linha `PERF purification`). Junta com `--sim-only` ou `--headless`. |
 | `tools/benchmark.sh --final` | A batalha final: a Cuca, 150 corpos do exército espelho dentro dos 250 inimigos e uma Oferenda a cada 2 s. Junta com `--sim-only` ou `--headless`. |
+| `tools/benchmark.sh --replay` | Grava o melhor momento na primeira metade e passa o replay na segunda, como na tela de resultado (linha `PERF replay`: memória, tempo e triângulos). |
 | `tools/benchmark.sh --no-outline` | Igual, mas com as unidades sem contorno: serve para medir quanto o contorno custa no seu computador. |
 | `tools/benchmark.sh --quality=low` | Igual, na qualidade Baixa (a do celular). |
 | `tools/build_models.sh` | Constrói de novo todos os modelos 3D em `assets/models/` a partir de formas simples (sai sempre igual). |
@@ -60,9 +61,13 @@ Movimento, formações (Q / E, a partir da onda 4) e as escolhas de carta (1 / 2
 
 **Celular e tablet (provisório):** quando o jogo detecta tela de toque, aparecem um joystick no lado esquerdo (encoste o dedo em qualquer lugar da metade esquerda e arraste) e botões no canto direito: habilidade, Oferenda, Formação e Pausa. A interface fica um pouco maior. Sem tela de toque eles não aparecem e não mudam nada no teclado nem no controle. O contador de FPS fica no canto superior esquerdo.
 
-## Como jogar (Etapa 8)
+## Como jogar (Etapa 9)
 
-- O jogo abre no **menu inicial** (provisório): Jogar, Caderno de Lendas e Qualidade.
+- O jogo abre no **menu inicial** (provisório): Jogar, Desafio Diário, Código de Desafio, Caderno de Lendas e Qualidade.
+- **A Cuca fala com você** em balões, durante a partida inteira. Na onda 15, quebre os caldeirões para purificar o exército espelho e ver o sol nascer.
+- **No fim da partida** passa o replay do melhor momento. O **Card da Partida** salva uma imagem em 16:9 ou 9:16 (no computador, em `user://cards/`, com o botão **Abrir pasta**; na Web, o navegador baixa).
+- **Código de Desafio** (como `SACI-4821`): está no Card e na tela de resultado. Digite no menu para jogar a mesma partida, com as mesmas ondas, cartas e ofertas.
+- **Desafio Diário**: a mesma partida para todo mundo no dia. É liberado ao vencer uma vez.
 - **Marcas vermelhas no chão são golpes que a horda não segura.** Saia de cima antes de encherem. Começam na onda 3.
 - A partir da onda 4, os **caçadores** (vermelhos) passam pela horda e perseguem só você. A partir da onda 6, cada onda tem uma surpresa: matilha, emboscada, chuva de feitiços, estouro da boiada.
 - **Altares da Mata**: 1 ou 2 por onda, com feixe de luz e seta na borda da tela. Fique dentro do círculo para ativar.

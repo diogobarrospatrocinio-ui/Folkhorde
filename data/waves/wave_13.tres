@@ -14,8 +14,8 @@
 
 [sub_resource type="Resource" id="Event_1"]
 script = ExtResource("t1_ambush_event")
-at_seconds = 20.0
-repeat_seconds = 16.0
+at_seconds = 14.0
+repeat_seconds = 13.0
 announce_key = &"TOAST_AMBUSH"
 unit = ExtResource("5_onca")
 count = 14
@@ -24,8 +24,8 @@ opening = 0.25
 
 [sub_resource type="Resource" id="Event_2"]
 script = ExtResource("t2_hunter_pack_event")
-at_seconds = 36.0
-repeat_seconds = 0.0
+at_seconds = 21.0
+repeat_seconds = 20.0
 announce_key = &"TOAST_HUNTER_PACK"
 unit = ExtResource("5_onca")
 count = 5
@@ -48,12 +48,12 @@ elite_count = 0
 is_boss_wave = false
 boss_id = &""
 cuca_curse_eligible = true
-line_interval = 1.7
+line_interval = 1.5
 line_volley = 3
 aim_ahead = 0.4
 hunter_unit = ExtResource("5_onca")
 hunter_first_seconds = 8.0
-hunter_interval = 9.0
+hunter_interval = 8.0
 hunter_batch = 2
 hunter_max_alive = 6
 events = Array[ExtResource("t3_wave_event_data")]([SubResource("Event_1"), SubResource("Event_2")])

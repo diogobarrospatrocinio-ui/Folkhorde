@@ -142,7 +142,7 @@ func _guardian_caption() -> String:
 
 ## The "+73!" of the biggest purification.
 func _peak(rect: Rect2, font_size: int, alignment: HorizontalAlignment) -> void:
-	var label: Label = _text("+%d!" % (_biggest() if _biggest() > 0 else int(info.get("conversions", 0))), font_size, GOLD, rect, alignment, true)
+	var label: Label = _text(_peak_text(), font_size, GOLD, rect, alignment, true)
 	label.add_theme_color_override(&"font_outline_color", Color(0.3, 0.1, 0.02))
 	label.add_theme_constant_override(&"outline_size", 34)
 
@@ -151,9 +151,22 @@ func _biggest() -> int:
 	return int(info.get("biggest_purification", 0))
 
 
-## A run without any Onda de Purificação shows all the creatures it purified.
+## The biggest Onda de Purificação; a run without one shows all the creatures it purified, or
+## the enemies it beat if there were none.
+func _peak_text() -> String:
+	if _biggest() > 0:
+		return "+%d!" % _biggest()
+	return "+%d!" % _purified() if _purified() > 0 else str(int(info.get("kills_inside", 0)) + int(info.get("kills_outside", 0)))
+
+
 func _peak_caption() -> String:
-	return tr(&"CARD_BIGGEST") if _biggest() > 0 else tr(&"CARD_ALL_PURIFIED")
+	if _biggest() > 0:
+		return tr(&"CARD_BIGGEST")
+	return tr(&"CARD_ALL_PURIFIED") if _purified() > 0 else tr(&"CARD_ALL_BEATEN")
+
+
+func _purified() -> int:
+	return int(info.get("conversions", 0))
 
 
 func _number(value: String, caption: String, rect: Rect2, alignment: HorizontalAlignment) -> void:
@@ -173,6 +186,7 @@ func _mvp(portrait: Texture2D, rect: Rect2) -> void:
 	box.border_color = GOLD
 	box.set_border_width_all(6)
 	box.set_corner_radius_all(int(side * 0.5))
+	box.corner_detail = 20
 	disc.add_theme_stylebox_override(&"panel", box)
 	disc.position = rect.position
 	disc.size = Vector2(side, side)

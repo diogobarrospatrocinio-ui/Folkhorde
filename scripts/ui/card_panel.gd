@@ -152,3 +152,15 @@ func _build(summary: Dictionary, preview: ReplayPreview, portrait: UnitPortrait)
 	_back.name = "Back"
 	_back.pressed.connect(close)
 	buttons.add_child(_back)
+	_link_focus()
+
+
+## Controller and keyboard: the two "Salvar" buttons side by side, the others below them.
+func _link_focus() -> void:
+	var below: Button = _open_folder if _open_folder.visible else _back
+	_save_buttons[0].focus_neighbor_right = _save_buttons[0].get_path_to(_save_buttons[1])
+	_save_buttons[1].focus_neighbor_left = _save_buttons[1].get_path_to(_save_buttons[0])
+	_save_buttons[0].focus_neighbor_bottom = _save_buttons[0].get_path_to(below)
+	_save_buttons[1].focus_neighbor_bottom = _save_buttons[1].get_path_to(_back)
+	below.focus_neighbor_top = below.get_path_to(_save_buttons[0])
+	_back.focus_neighbor_top = _back.get_path_to(_save_buttons[1])

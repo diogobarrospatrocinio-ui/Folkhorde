@@ -2,7 +2,7 @@
 
 Este arquivo é para o Diogo (e quem mais testar) responder **depois de jogar 3 partidas seguidas**. Não existe resposta certa: o que importa é a sua impressão sincera. O playtest atual é o **2º**; o 1º está no fim do arquivo.
 
-## 2º playtest: o jogo completo, da onda 1 à 15 (Etapas 6 a 8)
+## 2º playtest: o jogo completo, da onda 1 à 15 (Etapas 6 a 9)
 
 1. Abra o projeto na Godot 4.8 e clique em ▶ (**Executar projeto**), com som. No celular, use a versão Web.
 2. Jogue **3 partidas** sem teclas de debug (F1 pode, só mostra números). Cada uma leva até uns 13 a 15 minutos.
@@ -35,7 +35,11 @@ Este arquivo é para o Diogo (e quem mais testar) responder **depois de jogar 3 
    - Resposta:
 9. **Você foi atrás dos altares e dos desafios** do Caderno? Qual recompensa deu mais vontade de jogar de novo?
    - Resposta:
-10. Algum travamento, erro ou coisa estranha? Em que onda?
+10. **As falas da Cuca** deram vontade de provocá-la ou atrapalharam?
+   - Resposta:
+11. **Replay e Card da Partida**: você mandaria essa imagem para um amigo? O que falta nela?
+   - Resposta:
+12. Algum travamento, erro ou coisa estranha? Em que onda?
    - Resposta:
 
 **Veredito do 2º playtest** (sim / não / mais ou menos): ______
