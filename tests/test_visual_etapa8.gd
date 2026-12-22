@@ -240,3 +240,29 @@ func test_altar_arrows_stay_clear_of_messages_buttons_and_each_other() -> void:
 	assert_eq(together, 0, "never over a button or another arrow")
 	main.queue_free()
 	await tree().process_frame
+
+
+func test_projectiles_draw_only_the_used_places() -> void:
+	var projectiles: ProjectileSystem = ProjectileSystem.new()
+	runner.add_child(projectiles)
+	projectiles.set_physics_process(false)
+	var mm: MultiMesh = (projectiles.get_child(0) as MultiMeshInstance3D).multimesh
+	var attack: ProjectileAttackData = ProjectileAttackData.new()
+	attack.speed = 4.0
+	attack.lifetime = 0.5
+	for k: int in 3:
+		projectiles.fire(Vector3(float(k), 0.0, 0.0), Vector3(float(k), 0.0, 9.0), attack, 1.0)
+	projectiles.step(0.1)
+	assert_eq(mm.visible_instance_count, 3, "three in the air, three drawn")
+	for k: int in 3:
+		assert_almost(projectiles._buffer[k * ProjectileSystem.FLOATS_PER_INSTANCE + 3], float(k), 0.001, "each at its place")
+	for n: int in 6:
+		projectiles.step(0.1)
+	assert_eq(projectiles.active_count(), 0, "they ran out of time")
+	projectiles.step(0.1)
+	assert_eq(mm.visible_instance_count, 0, "none drawn")
+	projectiles.fire(Vector3(7.0, 0.0, 0.0), Vector3(7.0, 0.0, 9.0), attack, 1.0)
+	projectiles.step(0.1)
+	assert_eq(mm.visible_instance_count, 1, "the first place is used again")
+	assert_almost(projectiles._buffer[3], 7.0, 0.001, "with the new projectile")
+	projectiles.free()

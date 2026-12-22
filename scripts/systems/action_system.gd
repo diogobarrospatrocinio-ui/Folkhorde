@@ -422,7 +422,8 @@ func _build_visuals() -> void:
 	for t: int in crowd.unit_types.size():
 		var mm: MultiMesh = MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = crowd.unit_mesh(t)
+		# See-through and gone in a second: the simple mesh is enough (triangle peak).
+		mm.mesh = crowd.unit_types[t].mesh_simple if crowd.unit_types[t].mesh_simple != null else crowd.unit_types[t].mesh
 		mm.instance_count = MAX_GHOSTS
 		mm.visible_instance_count = 0
 		mm.custom_aabb = AABB(Vector3(-60.0, -1.0, -60.0), Vector3(120.0, 10.0, 120.0))

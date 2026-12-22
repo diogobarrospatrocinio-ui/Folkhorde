@@ -58,7 +58,7 @@ func _ready() -> void:
 	mesh.radius = config.size * 0.5
 	mesh.height = config.size
 	mesh.radial_segments = 6
-	mesh.rings = 3
+	mesh.rings = 1
 	mesh.material = material
 	_multimesh = MultiMesh.new()
 	_multimesh.transform_format = MultiMesh.TRANSFORM_3D

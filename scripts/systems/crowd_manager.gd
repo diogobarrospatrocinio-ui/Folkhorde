@@ -892,11 +892,6 @@ func arena_half_size() -> float:
 	return _half_size
 
 
-## Mesh drawn for a unit type (ghosts of the Oferenda reuse it).
-func unit_mesh(type_index: int) -> Mesh:
-	return _multimeshes[type_index].mesh
-
-
 ## The enemy glows gold and converts wherever it falls (Totens, design section 9).
 func bless_unit(index: int) -> void:
 	if is_alive(index) and _team[index] == TEAM_ENEMY:

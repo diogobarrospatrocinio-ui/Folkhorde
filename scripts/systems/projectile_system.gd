@@ -30,6 +30,12 @@ var _reset: PackedByteArray
 var _color: PackedColorArray
 var _scale: PackedFloat32Array
 var _next: int = 0
+## Place of each projectile in the MultiMesh: the lowest free one, so only the first few
+## instances are drawn (the hidden ones cost triangles too).
+var _draw_slot: PackedInt32Array
+var _slot_used: PackedByteArray
+## Instances drawn: the highest used place + 1.
+var _drawn: int = 0
 var _active_count: int = 0
 var _dirty: bool = false
 var _buffer: PackedFloat32Array
@@ -39,6 +45,10 @@ var _multimesh: MultiMesh
 func _ready() -> void:
 	_active = PackedByteArray()
 	_active.resize(pool_size)
+	_draw_slot = PackedInt32Array()
+	_draw_slot.resize(pool_size)
+	_slot_used = PackedByteArray()
+	_slot_used.resize(pool_size)
 	_active.fill(0)
 	_reset = _active.duplicate()
 	_position = PackedVector3Array()
@@ -61,8 +71,8 @@ func _ready() -> void:
 	var mesh: SphereMesh = SphereMesh.new()
 	mesh.radius = visual_size * 0.5
 	mesh.height = visual_size
-	mesh.radial_segments = 8
-	mesh.rings = 4
+	mesh.radial_segments = 6
+	mesh.rings = 2
 	mesh.material = material
 	_multimesh = MultiMesh.new()
 	_multimesh.transform_format = MultiMesh.TRANSFORM_3D
@@ -90,6 +100,10 @@ func fire(from: Vector3, at: Vector3, attack: ProjectileAttackData, amount: floa
 	_next = (_next + 1) % pool_size
 	if _active[k] == 0:
 		_active_count += 1
+		var slot: int = _slot_used.find(0)
+		_draw_slot[k] = slot
+		_slot_used[slot] = 1
+		_drawn = maxi(_drawn, slot + 1)
 	_active[k] = 1
 	_reset[k] = 1
 	_position[k] = Vector3(from.x, FLIGHT_HEIGHT, from.z)
@@ -111,6 +125,7 @@ func active_count() -> int:
 func clear() -> void:
 	_active.fill(0)
 	_active_count = 0
+	_slot_used.fill(0)
 	_dirty = true
 
 
@@ -150,15 +165,24 @@ func step(delta: float) -> void:
 		if done:
 			_active[k] = 0
 			_active_count -= 1
+			_slot_used[_draw_slot[k]] = 0
 	_write_buffer()
 
 
 func _write_buffer() -> void:
 	var buf: PackedFloat32Array = _buffer
 	_buffer = PackedFloat32Array()
+	for slot: int in _drawn:
+		if _slot_used[slot] == 0:
+			var hidden: int = slot * FLOATS_PER_INSTANCE
+			buf[hidden] = 0.0
+			buf[hidden + 5] = 0.0
+			buf[hidden + 10] = 0.0
 	for k: int in pool_size:
-		var o: int = k * FLOATS_PER_INSTANCE
-		var sc: float = _scale[k] if _active[k] != 0 else 0.0
+		if _active[k] == 0:
+			continue
+		var o: int = _draw_slot[k] * FLOATS_PER_INSTANCE
+		var sc: float = _scale[k]
 		var color: Color = _color[k]
 		var p: Vector3 = _position[k]
 		buf[o] = sc
@@ -173,10 +197,15 @@ func _write_buffer() -> void:
 		buf[o + 15] = 1.0
 	_buffer = buf
 	_multimesh.buffer = buf
-	_multimesh.visible_instance_count = pool_size
+	_multimesh.visible_instance_count = _drawn
+	var shown: int = _drawn
+	# The places at the end that are free now stay drawn (empty) this once.
+	while _drawn > 0 and _slot_used[_drawn - 1] == 0:
+		_drawn -= 1
 	# One more write after the last projectile is gone hides it; then idle ticks are free.
-	_dirty = _active_count > 0
+	_dirty = _active_count > 0 or _drawn < shown
 	for k: int in pool_size:
 		if _reset[k] != 0:
 			_reset[k] = 0
-			_multimesh.reset_instance_physics_interpolation(k)
+			if _active[k] != 0:
+				_multimesh.reset_instance_physics_interpolation(_draw_slot[k])
