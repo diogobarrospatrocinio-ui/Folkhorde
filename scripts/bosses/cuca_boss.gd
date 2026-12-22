@@ -100,7 +100,7 @@ func hit_part(part: int, amount: float) -> void:
 	_cauldron_hp[k] -= amount
 	_cauldrons[k].hit()
 	if damage_numbers != null:
-		damage_numbers.show_number(parts[part] + Vector3(0.0, cuca.cauldron_radius * 2.4, 0.0), amount)
+		damage_numbers.show_number(parts[part] + Vector3(0.0, cuca.cauldron_radius * 2.4, 0.0), amount, Color(0, 0, 0, 0), true)
 	if _cauldron_hp[k] <= 0.0:
 		_break_cauldron(k)
 

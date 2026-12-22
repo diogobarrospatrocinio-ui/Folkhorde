@@ -161,3 +161,43 @@ func test_a_recruited_boss_turns_gold_alone() -> void:
 	assert_almost(phase, PI * 0.5, 0.01, "half a step")
 	look.walk(Vector3(30.0, 0.0, 0.0), 0.1, 1.0, 5.0)
 	assert_almost(look.material.get_shader_parameter(ModelLook.PARAM_WALK_PHASE) as float, phase, 0.001, "a teleport is not a step")
+
+
+func test_boss_damage_numbers_add_up() -> void:
+	var numbers: DamageNumbers = DamageNumbers.new()
+	numbers.config = load("res://data/juice_config.tres") as JuiceConfig
+	runner.add_child(numbers)
+	Settings.show_damage_numbers = true
+	for _k: int in 6:
+		numbers.show_number(Vector3.ZERO, 8.0, Color(0, 0, 0, 0), true)
+	assert_eq(numbers.active_count(), 1, "hits on a boss at the same moment share one number")
+	numbers.show_number(Vector3(12.0, 0.0, 0.0), 8.0, Color(0, 0, 0, 0), true)
+	assert_eq(numbers.active_count(), 2, "another target far away has its own")
+	numbers.show_number(Vector3.ZERO, 8.0)
+	assert_eq(numbers.active_count(), 3, "common enemies side by side keep separate numbers")
+	numbers.queue_free()
+
+
+func test_outline_switch() -> void:
+	var crowd: CrowdManager = CrowdManager.new()
+	crowd.config = load("res://data/crowd_config.tres") as CrowdConfig
+	assert_true(crowd.config.unit_outline, "the outline is on by default")
+	crowd.arena_data = ARENA
+	for id: String in UNIT_FILES:
+		crowd.unit_types.append(load("res://data/units/%s.tres" % id) as UnitData)
+	crowd.setup()
+	var looks: Array[ShaderMaterial] = []
+	for child: Node in crowd.get_children():
+		var body: MultiMeshInstance3D = child as MultiMeshInstance3D
+		if body != null and body.material_override is ShaderMaterial:
+			var material: ShaderMaterial = body.material_override as ShaderMaterial
+			if material.next_pass != null:
+				looks.append(material)
+	assert_true(looks.size() >= UNIT_FILES.size(), "one outlined material per unit type (%d)" % looks.size())
+	crowd.set_outline_enabled(false)
+	for material: ShaderMaterial in looks:
+		assert_true(material.next_pass == null, "outline off")
+	crowd.set_outline_enabled(true)
+	for material: ShaderMaterial in looks:
+		assert_true(material.next_pass != null, "outline on again")
+	crowd.free()

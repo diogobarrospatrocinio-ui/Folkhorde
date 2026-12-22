@@ -12,6 +12,8 @@ var shown_total: int = 0
 var _labels: Array[Label3D] = []
 var _time: PackedFloat32Array = PackedFloat32Array()
 var _origin: PackedVector3Array = PackedVector3Array()
+## Damage added up in each label (hits that arrive together share one number).
+var _amount: PackedFloat32Array = PackedFloat32Array()
 var _next: int = 0
 var _active: int = 0
 
@@ -23,6 +25,7 @@ func _ready() -> void:
 	_time.resize(n)
 	_time.fill(0.0)
 	_origin.resize(n)
+	_amount.resize(n)
 	for k: int in n:
 		var label: Label3D = Label3D.new()
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -43,10 +46,18 @@ func _ready() -> void:
 		_labels.append(label)
 
 
-## Shows [param amount] rising from [param at]. Returns false when numbers are off.
-func show_number(at: Vector3, amount: float, color: Color = Color(0, 0, 0, 0)) -> bool:
+## Shows [param amount] rising from [param at]. Returns false when numbers are off. With
+## [param add_up] (bosses and cauldrons, hit many times per second) a hit just after another
+## one on the same spot adds to its number.
+func show_number(at: Vector3, amount: float, color: Color = Color(0, 0, 0, 0), add_up: bool = false) -> bool:
 	if not Settings.show_damage_numbers or _labels.is_empty() or amount <= 0.0:
 		return false
+	var tint: Color = color if color.a > 0.0 else config.damage_number_color
+	var shared: int = _find_shared(at, tint) if add_up else -1
+	if shared >= 0:
+		_amount[shared] += amount
+		_labels[shared].text = _text(_amount[shared])
+		return true
 	var k: int = _next
 	_next = (_next + 1) % _labels.size()
 	if _time[k] <= 0.0:
@@ -55,8 +66,9 @@ func show_number(at: Vector3, amount: float, color: Color = Color(0, 0, 0, 0)) -
 	var jitter: Vector3 = Vector3(GameState.rng_cosmetic.randf_range(-0.3, 0.3), 0.0, GameState.rng_cosmetic.randf_range(-0.3, 0.3))
 	_origin[k] = at + jitter
 	_time[k] = config.damage_number_seconds
-	label.text = str(roundi(amount)) if amount >= 1.0 else "%.1f" % amount
-	label.modulate = color if color.a > 0.0 else config.damage_number_color
+	_amount[k] = amount
+	label.text = _text(amount)
+	label.modulate = tint
 	label.global_position = _origin[k]
 	label.visible = true
 	shown_total += 1
@@ -65,6 +77,25 @@ func show_number(at: Vector3, amount: float, color: Color = Color(0, 0, 0, 0)) -
 
 func active_count() -> int:
 	return _active
+
+
+## The label of a hit on the same spot moments ago, or -1.
+func _find_shared(at: Vector3, tint: Color) -> int:
+	if _active == 0 or config.damage_number_merge_seconds <= 0.0:
+		return -1
+	var newest: float = config.damage_number_seconds - config.damage_number_merge_seconds
+	var reach: float = config.damage_number_merge_distance * config.damage_number_merge_distance
+	for k: int in _labels.size():
+		if _time[k] <= maxf(newest, 0.0) or _origin[k].distance_squared_to(at) > reach:
+			continue
+		var c: Color = _labels[k].modulate
+		if is_equal_approx(c.r, tint.r) and is_equal_approx(c.g, tint.g) and is_equal_approx(c.b, tint.b):
+			return k
+	return -1
+
+
+func _text(amount: float) -> String:
+	return str(roundi(amount)) if amount >= 1.0 else "%.1f" % amount
 
 
 func _process(delta: float) -> void:

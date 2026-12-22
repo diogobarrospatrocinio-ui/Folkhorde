@@ -63,5 +63,9 @@ extends Resource
 @export_range(4, 256, 1) var damage_number_pool: int = 40
 @export_range(0.1, 3.0, 0.05, "suffix:s") var damage_number_seconds: float = 0.7
 @export_range(0.0, 5.0, 0.05, "suffix:m") var damage_number_rise: float = 1.4
+## Bosses and cauldrons: a hit this soon after another one on the same spot adds to its
+## number instead of piling a second one on top (they are hit many times per second).
+@export_range(0.0, 1.0, 0.01, "suffix:s") var damage_number_merge_seconds: float = 0.35
+@export_range(0.0, 6.0, 0.1, "suffix:m") var damage_number_merge_distance: float = 2.5
 @export_range(6, 96, 1) var damage_number_font_size: int = 26
 @export var damage_number_color: Color = Color(1.0, 1.0, 0.9)

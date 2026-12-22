@@ -199,7 +199,7 @@ func take_damage(amount: float) -> void:
 	if _hit_flash <= -HIT_FLASH_REST_SECONDS:
 		_hit_flash = HIT_FLASH_SECONDS
 	if damage_numbers != null:
-		damage_numbers.show_number(global_position + Vector3(0.0, _top_height(), 0.0), amount)
+		damage_numbers.show_number(global_position + Vector3(0.0, _top_height(), 0.0), amount, Color(0, 0, 0, 0), true)
 	if not fury and hp_fraction() <= data.fury_threshold:
 		_enter_fury()
 	if hp <= 0.0:
