@@ -9,8 +9,6 @@ extends BossData
 @export_range(0.2, 3.0, 0.05, "suffix:m") var segment_radius: float = 0.75
 ## Size of the last segment compared with the first.
 @export_range(0.1, 1.0, 0.05) var tail_scale: float = 0.4
-@export var enemy_color: Color = Color(0.85, 0.15, 0.75)
-@export var ally_color: Color = Color(1.0, 0.72, 0.2)
 
 @export_group("Circling the Guardian")
 ## Between two attacks the head circles the Guardian at this distance (speed: move_speed).

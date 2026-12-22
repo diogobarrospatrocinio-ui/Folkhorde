@@ -1,0 +1,36 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/art/model_viewer.gd" id="1_viewer"]
+
+[sub_resource type="Environment" id="env"]
+background_mode = 1
+background_color = Color(0.03, 0.05, 0.09, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.42, 0.42, 0.75, 1)
+ambient_light_energy = 1.0
+
+[sub_resource type="StandardMaterial3D" id="ground"]
+albedo_color = Color(0.07, 0.2, 0.18, 1)
+roughness = 1.0
+
+[sub_resource type="PlaneMesh" id="plane"]
+material = SubResource("ground")
+size = Vector2(60, 60)
+
+[node name="ModelViewer" type="Node3D"]
+script = ExtResource("1_viewer")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("env")
+
+[node name="Light" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, 0.451984, -0.353129, 0.000000, 0.615661, 0.788011, 0.573576, -0.645501, 0.504320, 0, 20, 0)
+light_color = Color(0.78, 0.8, 1, 1)
+light_energy = 0.9
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("plane")
+
+[node name="Camera" type="Camera3D" parent="."]
+fov = 50.0
+current = true

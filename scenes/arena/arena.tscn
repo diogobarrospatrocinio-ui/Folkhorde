@@ -23,6 +23,13 @@ background_color = Color(0.012, 0.016, 0.04, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.35, 0.45, 0.75, 1)
 ambient_light_energy = 1.0
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.03, 0.02, 0.09, 1)
+fog_sky_affect = 0.0
+fog_density = 0.85
+fog_depth_begin = 30.0
+fog_depth_end = 75.0
 
 [node name="Arena" type="Node3D"]
 script = ExtResource("1_arena")
@@ -33,7 +40,7 @@ lighting = ExtResource("15_light")
 environment = SubResource("Environment_night")
 
 [node name="MoonLight" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.866025, 0.000000, -0.500000, -0.383022, 0.642788, -0.663414, 0.321394, 0.766044, 0.556670, 0, 20, 0)
+transform = Transform3D(0.819152, 0.451984, -0.353129, 0.000000, 0.615661, 0.788011, 0.573576, -0.645501, 0.504320, 0, 20, 0)
 light_color = Color(0.72, 0.8, 1, 1)
 light_energy = 0.8
 shadow_enabled = false

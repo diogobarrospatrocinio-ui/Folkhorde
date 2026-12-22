@@ -4,7 +4,6 @@ extends Resource
 ## CrowdManager, never nodes; this resource is shared by every unit of the type.
 
 enum Role { MELEE, RANGED, TANK, SUPPORT }
-enum MeshShape { BOX, CAPSULE, CYLINDER }
 
 @export_group("Identity")
 @export var id: StringName = &""
@@ -37,7 +36,11 @@ enum MeshShape { BOX, CAPSULE, CYLINDER }
 @export_group("Body and look")
 @export_range(0.05, 3.0, 0.05, "suffix:m") var body_radius: float = 0.4
 @export_range(0.05, 5.0, 0.05, "suffix:m") var body_height: float = 0.6
-@export var mesh_shape: MeshShape = MeshShape.BOX
+## Model of the type (tools/build_models.sh), centred on the middle of the body.
+@export var mesh: Mesh
+## unit.gdshader with the outline as next pass; the animation of the type (hop, sway, legs,
+## wings) is tuned in its shader parameters.
+@export var material: ShaderMaterial
 ## Colour as an enemy. Allies use CrowdConfig.ally_color.
 @export var base_color: Color = Color(0.55, 0.2, 0.75)
 

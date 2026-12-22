@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" load_steps=4 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/prop.gdshader" id="1_prop"]
+[ext_resource type="Shader" path="res://assets/shaders/prop_outline.gdshader" id="2_outline"]
+
+[sub_resource type="ShaderMaterial" id="outline"]
+render_priority = 0
+shader = ExtResource("2_outline")
+shader_parameter/flame_sway = 0.12
+shader_parameter/outline_width = 0.06
+shader_parameter/outline_color = Color(0.75, 0.25, 0.9, 1)
+
+[resource]
+render_priority = 0
+next_pass = SubResource("outline")
+shader = ExtResource("1_prop")
+shader_parameter/flame_sway = 0.12
+shader_parameter/emission_amount = 0.2
+shader_parameter/fire_glow = 1.2
+shader_parameter/shade_height = 1.4

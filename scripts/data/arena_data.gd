@@ -5,12 +5,23 @@ extends Resource
 ## Side of the square arena in metres (centred on the origin).
 @export_range(10.0, 200.0, 1.0, "suffix:m") var size: float = 60.0
 @export var ground_color: Color = Color(0.1, 0.27, 0.2)
-## Low visible curb along the border, so the player can see where the arena ends.
-@export var border_color: Color = Color(0.2, 0.36, 0.3)
-@export_range(0.0, 2.0, 0.05, "suffix:m") var border_height: float = 0.25
-@export var rock_color: Color = Color(0.36, 0.38, 0.42)
-@export var log_color: Color = Color(0.33, 0.22, 0.13)
 @export var obstacles: Array[ArenaObstacle] = []
+
+@export_group("Look")
+## Second colour of the ground: every triangle of the floor takes a mix of the two.
+@export var ground_color_b: Color = Color(0.07, 0.22, 0.2)
+## Forest floor outside the clearing: darker, so the player sees where the arena ends.
+@export var outside_color: Color = Color(0.03, 0.1, 0.11)
+## Line of light moss along the border.
+@export var border_color: Color = Color(0.2, 0.42, 0.34)
+@export_range(0.0, 3.0, 0.05, "suffix:m") var border_width: float = 0.5
+## How far the floor goes on outside the clearing.
+@export_range(0.0, 100.0, 0.5, "suffix:m") var outside_margin: float = 30.0
+## Side of the triangles of the floor.
+@export_range(0.5, 10.0, 0.1, "suffix:m") var ground_cell: float = 2.5
+@export var decor: Array[DecorLayer] = []
+## The scenery is always the same, whatever the run seed.
+@export var decor_seed: int = 7
 
 
 func half_size() -> float:

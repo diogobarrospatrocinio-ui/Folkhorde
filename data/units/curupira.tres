@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_unit_data"]
 [ext_resource type="Resource" path="res://data/abilities/curupira_pegadas.tres" id="2_ability"]
 [ext_resource type="Script" path="res://scripts/data/ability_data.gd" id="3_ability_data"]
+[ext_resource type="ArrayMesh" path="res://assets/models/units/curupira.res" id="m_mesh"]
+[ext_resource type="ShaderMaterial" path="res://assets/models/units/curupira_material.tres" id="m_material"]
 
 [resource]
 script = ExtResource("1_unit_data")
@@ -20,7 +22,8 @@ fly_height = 0.0
 separation_radius = 0.45
 body_radius = 0.32
 body_height = 0.95
-mesh_shape = 2
+mesh = ExtResource("m_mesh")
+material = ExtResource("m_material")
 base_color = Color(0.62, 0.16, 0.62, 1)
 xp_value = 1
 luz_drop_min = 1

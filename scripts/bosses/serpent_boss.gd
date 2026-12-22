@@ -4,6 +4,7 @@ extends Boss
 ## drawn by one MultiMesh. Every segment is a part that can be hit, and closes while it is
 ## under the ground (dive). As an ally it orbits the horde and burns what comes close.
 
+const SEGMENT_MESH: Mesh = preload("res://assets/models/bosses/boitata_segment.res")
 const FLOATS_PER_INSTANCE: int = 16
 const PATH_STEP: float = 0.2
 ## Parts deeper than this cannot be hit and do not burn.
@@ -20,7 +21,6 @@ var _path: PackedVector3Array = PackedVector3Array()
 var _path_head: int = 0
 var _buffer: PackedFloat32Array = PackedFloat32Array()
 var _multimesh: MultiMesh
-var _segment_material: StandardMaterial3D
 var _burn_timer: float = 0.0
 var _needs_reset: bool = true
 
@@ -41,7 +41,6 @@ func _ready() -> void:
 		part_radius[k] = serpent.segment_radius * segment_scale(k)
 	_path.resize(int(ceilf(float(n) * serpent.segment_spacing / PATH_STEP)) + 4)
 	_build_segments()
-	_paint(serpent.enemy_color)
 
 
 ## Size of segment [param k] (1 = next to the head): thinner towards the tail.
@@ -157,11 +156,6 @@ func _flee(delta: float) -> void:
 		_heading = Vector2(to.x, to.z).normalized()
 
 
-func become_ally() -> void:
-	super()
-	_paint(serpent.ally_color)
-
-
 ## Legendary ally: a ring of fire around the horde.
 func _ally(delta: float) -> void:
 	var g: Vector3 = guardian_ground_position()
@@ -247,28 +241,11 @@ func _write_segments() -> void:
 			_multimesh.reset_instance_physics_interpolation(k)
 
 
-func _process(delta: float) -> void:
-	super(delta)
-	if _segment_material != null and _body_material != null:
-		_segment_material.emission_energy_multiplier = _body_material.emission_energy_multiplier
-
-
-func _paint(color: Color) -> void:
-	_body_material.albedo_color = color
-	_body_material.emission = color * 0.7
-	_segment_material.albedo_color = color
-	_segment_material.emission = color * 0.7
-
-
 func _build_segments() -> void:
-	_segment_material = StandardMaterial3D.new()
-	_segment_material.emission_enabled = true
-	_segment_material.roughness = 0.6
-	var mesh: Mesh = _segment_mesh()
 	_multimesh = MultiMesh.new()
 	_multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	_multimesh.use_colors = true
-	_multimesh.mesh = mesh
+	_multimesh.mesh = SEGMENT_MESH
 	_multimesh.instance_count = serpent.segment_count
 	_multimesh.custom_aabb = AABB(Vector3(-45.0, -6.0, -45.0), Vector3(90.0, 16.0, 90.0))
 	_buffer.resize(serpent.segment_count * FLOATS_PER_INSTANCE)
@@ -276,17 +253,8 @@ func _build_segments() -> void:
 	var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	instance.name = "Segments"
 	instance.multimesh = _multimesh
-	instance.material_override = _segment_material
+	# Same look as the head: flashes, fury and the legion's gold cover the whole serpent.
+	instance.material_override = _look.material
 	instance.top_level = true
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(instance)
-
-
-## Mesh of one segment with radius 1, looking along -Z.
-func _segment_mesh() -> Mesh:
-	var sphere: SphereMesh = SphereMesh.new()
-	sphere.radius = 1.0
-	sphere.height = 2.0
-	sphere.radial_segments = 12
-	sphere.rings = 6
-	return sphere

@@ -225,6 +225,7 @@ func start_boss(data: BossData) -> Boss:
 	away = away.normalized() if away.length() > 1.0 else Vector3(0.0, 0.0, -1.0)
 	node.setup(arena.crowd, guardian, arena.half_size(), effects.damage_numbers)
 	node.global_position = node.clamp_to_arena(away * data.spawn_distance)
+	node.look_to(guardian.global_position)
 	node.reset_physics_interpolation()
 	node.defeated.connect(_on_boss_defeated)
 	node.fled.connect(_on_boss_fled)

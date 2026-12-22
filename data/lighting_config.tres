@@ -1,9 +1,40 @@
-[gd_resource type="Resource" script_class="LightingConfig" format=3]
+[gd_resource type="Resource" script_class="LightingConfig" load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/lighting_config.gd" id="1_lighting_config"]
 
+[sub_resource type="Gradient" id="light"]
+offsets = PackedFloat32Array(0, 0.45, 0.75, 1)
+colors = PackedColorArray(0.74, 0.72, 1, 1, 0.78, 0.68, 1, 1, 1, 0.68, 0.7, 1, 1, 0.72, 0.42, 1)
+
+[sub_resource type="Curve" id="light_e"]
+_limits = [0.0, 2.0, 0.0, 1.0]
+_data = [Vector2(0, 1.05), 0.0, 0.0, 1, 1, Vector2(0.5, 1.05), 0.0, 0.0, 1, 1, Vector2(1, 1.25), 0.0, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Gradient" id="ambient"]
+offsets = PackedFloat32Array(0, 0.45, 0.75, 1)
+colors = PackedColorArray(0.5, 0.5, 0.86, 1, 0.54, 0.46, 0.84, 1, 0.7, 0.5, 0.7, 1, 0.84, 0.58, 0.5, 1)
+
+[sub_resource type="Curve" id="ambient_e"]
+_limits = [0.0, 2.0, 0.0, 1.0]
+_data = [Vector2(0, 1.1), 0.0, 0.0, 1, 1, Vector2(0.5, 1.1), 0.0, 0.0, 1, 1, Vector2(1, 1.05), 0.0, 0.0, 1, 1]
+point_count = 3
+
+[sub_resource type="Gradient" id="sky"]
+offsets = PackedFloat32Array(0, 0.45, 0.75, 1)
+colors = PackedColorArray(0.03, 0.02, 0.09, 1, 0.07, 0.035, 0.15, 1, 0.25, 0.09, 0.17, 1, 0.62, 0.27, 0.13, 1)
+
 [resource]
 script = ExtResource("1_lighting_config")
+last_wave = 15
+transition_seconds = 5.0
+light_color = SubResource("light")
+light_energy = SubResource("light_e")
+ambient_color = SubResource("ambient")
+ambient_energy = SubResource("ambient_e")
+sky_color = SubResource("sky")
+sun_yaw_degrees = 40.0
+sun_drop_degrees = 12.0
 sunrise_seconds = 3.0
 sunrise_light_color = Color(1.0, 0.8, 0.45, 1.0)
 sunrise_light_energy = 1.5

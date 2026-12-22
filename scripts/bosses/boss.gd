@@ -18,6 +18,10 @@ const TELEGRAPH_HEIGHT: float = 0.04
 const HIT_FLASH_SECONDS: float = 0.12
 const ALLY_BODY_COLOR: Color = Color(1.0, 0.82, 0.35)
 const ALLY_EYE_COLOR: Color = Color(1.0, 1.0, 0.8)
+const ALLY_OUTLINE_COLOR: Color = Color(0.25, 0.1, 0.02)
+## How much of the legion's gold covers a recruited boss.
+const ALLY_TINT: float = 0.8
+const STRIDE_PER_RADIUS: float = 1.1
 
 @export var data: BossData
 
@@ -60,8 +64,8 @@ var _howl_timer: float = 0.0
 var _howl_buff_left: float = 0.0
 var _hit_flash: float = 0.0
 var _found: PackedInt32Array = PackedInt32Array()
-var _body_material: StandardMaterial3D
-var _eye_material: StandardMaterial3D
+## Materials of the model and its walk.
+var _look: ModelLook
 var _telegraph: MeshInstance3D
 var _telegraph_line: MeshInstance3D
 var _telegraph_material: StandardMaterial3D
@@ -82,7 +86,7 @@ func _ready() -> void:
 	part_radius[0] = body_radius
 	ally_aggro_bonus = data.ally_aggro_bonus
 	_attack_cooldown = data.first_attack_delay
-	_make_materials_unique()
+	_dress()
 	_build_telegraph()
 
 
@@ -221,10 +225,11 @@ func become_ally() -> void:
 	state = State.ALLY
 	hp = max_hp
 	fury = false
-	_body_material.albedo_color = ALLY_BODY_COLOR
-	_body_material.emission = ALLY_BODY_COLOR * 0.4
-	_eye_material.albedo_color = ALLY_EYE_COLOR
-	_eye_material.emission = ALLY_EYE_COLOR
+	_look.set_aura(ALLY_BODY_COLOR, 0.0)
+	_look.set_tint(ALLY_BODY_COLOR, ALLY_TINT)
+	_look.set_fire(ALLY_BODY_COLOR, ALLY_TINT)
+	_look.set_eyes(ALLY_EYE_COLOR, 0.6)
+	_look.set_outline_color(ALLY_OUTLINE_COLOR)
 	_howl_timer = data.ally_howl_interval
 	for k: int in part_open.size():
 		part_open[k] = 1
@@ -269,9 +274,9 @@ func _physics_process(delta: float) -> void:
 func _process(delta: float) -> void:
 	if _hit_flash > 0.0:
 		_hit_flash = maxf(_hit_flash - delta, 0.0)
-		_body_material.emission_energy_multiplier = 1.0 + 4.0 * _hit_flash / HIT_FLASH_SECONDS
-	elif _body_material != null:
-		_body_material.emission_energy_multiplier = 1.0
+		_look.set_flash(_hit_flash / HIT_FLASH_SECONDS)
+	if _look != null:
+		_look.walk(global_position, delta, body_radius * STRIDE_PER_RADIUS, data.move_speed)
 
 
 func _exit_tree() -> void:
@@ -560,10 +565,8 @@ func _end_attack() -> void:
 
 func _enter_fury() -> void:
 	fury = true
-	_eye_material.albedo_color = data.fury_eye_color
-	_eye_material.emission = data.fury_eye_color
-	_eye_material.emission_energy_multiplier = 3.0
-	_body_material.emission = data.fury_eye_color * 0.25
+	_look.set_eyes(data.fury_eye_color, 3.0)
+	_look.set_aura(data.fury_eye_color, 0.9)
 	print("[boss] %s Fury" % data.id)
 	AudioManager.play_sfx(data.entrance_sfx)
 	EventBus.strong_hit.emit(global_position, 1.0)
@@ -583,6 +586,11 @@ func _face(direction: Vector3) -> void:
 		_visual.rotation.y = atan2(-direction.x, -direction.z)
 
 
+## Turns at once towards a point (the entrance: the boss looks at the Guardian).
+func look_to(at: Vector3) -> void:
+	_face(at - global_position)
+
+
 func _top_height() -> float:
 	return body_radius * 2.6
 
@@ -591,27 +599,16 @@ func _howl_source() -> StringName:
 	return StringName("boss_howl_%s" % data.id) if data != null else &"boss_howl"
 
 
-## The scene's materials are shared resources: copy them so fury and the ally colours
+## The boss gets its own copy of the scene's material, so fury, flashes and the ally colours
 ## change this boss only.
-func _make_materials_unique() -> void:
+func _dress() -> void:
 	var body: MeshInstance3D = get_node_or_null("Visual/Body") as MeshInstance3D
-	if body != null and body.mesh != null and body.mesh.surface_get_material(0) is StandardMaterial3D:
-		_body_material = (body.mesh.surface_get_material(0) as StandardMaterial3D).duplicate() as StandardMaterial3D
-		body.material_override = _body_material
-	else:
-		_body_material = StandardMaterial3D.new()
-	_body_material.emission_enabled = true
-	var eye_left: MeshInstance3D = get_node_or_null("Visual/EyeLeft") as MeshInstance3D
-	var eye_right: MeshInstance3D = get_node_or_null("Visual/EyeRight") as MeshInstance3D
-	if eye_left != null and eye_left.mesh != null and eye_left.mesh.surface_get_material(0) is StandardMaterial3D:
-		_eye_material = (eye_left.mesh.surface_get_material(0) as StandardMaterial3D).duplicate() as StandardMaterial3D
-	else:
-		_eye_material = StandardMaterial3D.new()
-	_eye_material.emission_enabled = true
-	if eye_left != null:
-		eye_left.material_override = _eye_material
-	if eye_right != null:
-		eye_right.material_override = _eye_material
+	if body == null or not body.material_override is ShaderMaterial:
+		push_error("Boss: the scene of %s needs a Visual/Body mesh with a prop material" % data.id)
+		return
+	_look = ModelLook.new(body.material_override as ShaderMaterial)
+	var nodes: Array[GeometryInstance3D] = [body]
+	_look.wear(nodes)
 
 
 func _build_telegraph() -> void:

@@ -7,6 +7,10 @@ extends CharacterBody3D
 
 signal died()
 
+## Metres covered by one step of the walk.
+const STEP_LENGTH: float = 1.1
+## Rim light of the body during the Fury.
+const FURY_GLOW: float = 1.2
 const MIN_FACING_SPEED: float = 0.15
 const BLINK_PERIOD: float = 0.1
 const AURA_GOLD: Color = Color(1.0, 0.85, 0.4)
@@ -30,6 +34,7 @@ var aura_bonus: float = 0.0
 var _invulnerable_time: float = 0.0
 var _dead: bool = false
 var _applied_aura_radius: float = -1.0
+var _look: ModelLook
 var _aura_material: StandardMaterial3D
 var _ring_material: StandardMaterial3D
 var _aura_alpha: float = 0.18
@@ -37,6 +42,7 @@ var _ring_alpha: float = 0.75
 
 @onready var weapons: WeaponSystem = get_node_or_null("Weapons") as WeaponSystem
 @onready var _visual: Node3D = $Visual
+@onready var _body: MeshInstance3D = $Visual/Body
 @onready var _aura: MeshInstance3D = $Aura
 @onready var _aura_ring: MeshInstance3D = $AuraRing
 
@@ -50,6 +56,9 @@ func _ready() -> void:
 	if fury_config == null:
 		fury_config = FuryConfig.new()
 	fury = FuryState.new(fury_config)
+	_look = ModelLook.new(_body.material_override as ShaderMaterial)
+	var nodes: Array[GeometryInstance3D] = [_body]
+	_look.wear(nodes)
 	_make_aura_unique()
 	_apply_aura(0.0)
 	EventBus.unit_converted.connect(_on_unit_converted)
@@ -73,10 +82,12 @@ func _physics_process(delta: float) -> void:
 		_invulnerable_time = maxf(_invulnerable_time - delta, 0.0)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if fury == null:
 		return
 	_apply_aura(fury.blend)
+	_look.walk(get_global_transform_interpolated().origin, delta, STEP_LENGTH, data.move_speed)
+	_look.set_aura(fury_config.aura_color, fury.blend * FURY_GLOW)
 	# Blink while invulnerable after a hit.
 	_visual.visible = _invulnerable_time <= 0.0 or fmod(_invulnerable_time, BLINK_PERIOD) > BLINK_PERIOD * 0.5
 

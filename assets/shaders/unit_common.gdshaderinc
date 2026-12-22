@@ -9,16 +9,34 @@
 //                        blessed 1 = a Totem's enemy, convertible anywhere),
 //                        drain (fractional part, 0..0.98) = time left of the conversion
 //                        "purple drains into gold" effect (Etapa 5), 0 = none,
-//                    zw = facing direction on the ground plane (x, z), not normalised
+//                    zw = velocity on the ground plane (x, z) while it moves; a unit that
+//                         stopped keeps only a short vector with its facing direction
 // The Compatibility renderer stores custom data as half floats: the integer code stays
 // exact and the drain keeps about 1/128 of precision, plenty for a 0.4–0.9 s effect.
 // The instance transform holds position and level scale only; facing is applied here.
+// All animation of the units is here: no skeletons, no AnimationPlayer.
+
+#include "res://assets/shaders/model_common.gdshaderinc"
 
 uniform vec3 guardian_position = vec3(0.0);
 uniform float aura_radius = 4.0;
-uniform float hop_height = 0.08;
-uniform float hop_speed = 9.0;
-uniform float squash_amount = 0.06;
+// Half of the body height: the model is centred on it (set per type by CrowdManager).
+uniform float body_half_height = 0.3;
+group_uniforms movement;
+uniform float hop_height = 0.12;
+uniform float hop_speed = 7.0;
+uniform float squash_amount = 0.09;
+// Side to side roll and forward lean while it walks (tangent of the angle).
+uniform float sway_amount = 0.1;
+uniform float lean_amount = 0.12;
+// Breathing of a unit that stands still.
+uniform float breathe_amount = 0.035;
+uniform float leg_swing = 0.14;
+uniform float tail_swing = 0.12;
+uniform float wing_flap = 0.28;
+uniform float wing_speed = 13.0;
+uniform float flame_sway = 0.07;
+group_uniforms;
 // Conversion pop (squash and stretch while the drain runs).
 uniform float conversion_pop = 0.35;
 
@@ -63,40 +81,59 @@ float unit_state(vec4 custom, vec3 world_origin) {
 	return (inside || unit_is_blessed(custom) > 0.5) ? 1.0 : 2.0;
 }
 
-// Facing rotation and hop / squash animation, in model space.
-vec3 unit_animate(vec3 vertex, vec4 custom, float time) {
-	float phase = custom.x * 6.2831853;
-	vec2 dir = custom.zw;
-	float len = length(dir);
-	dir = len > 0.0001 ? dir / len : vec2(0.0, -1.0);
-	// Rotation around Y that makes local -Z point along dir.
-	float s = -dir.x;
-	float c = -dir.y;
-	float wave = sin(time * hop_speed + phase);
-	float drain = unit_drain(custom);
-	// Stretch, then squash, fading out as the drain ends.
-	float pop = sin((1.0 - drain) * 6.2831853) * drain * conversion_pop;
-	vec3 v = vertex;
-	float status = unit_status(custom);
-	if (status > 0.5 && status < 1.5) {
-		// Held: no hop, a small shiver.
-		wave = 0.0;
-		v.x += 0.03 * sin(time * 40.0 + phase);
-	} else if (status > 1.5 && status < 2.5) {
-		// Confused: rocks from side to side.
-		float a = 0.35 * sin(time * 8.0 + phase);
-		v.xy = vec2(cos(a) * v.x - sin(a) * v.y, sin(a) * v.x + cos(a) * v.y);
-	}
-	v.y *= (1.0 + squash_amount * wave) * (1.0 + pop);
-	v.xz *= (1.0 - squash_amount * 0.5 * wave) * (1.0 - 0.5 * pop);
-	return vec3(c * v.x + s * v.z, v.y + hop_height * max(wave, 0.0), -s * v.x + c * v.z);
+// Parts that only veterans show (leaf crown at level 2, flower at level 3).
+bool unit_part_hidden(float kind, float level) {
+	return (is_kind(kind, KIND_CROWN) && level < 1.5) || (is_kind(kind, KIND_BLOOM) && level < 2.5);
 }
 
-vec3 unit_rotate_normal(vec3 normal, vec4 custom) {
-	vec2 dir = custom.zw;
-	float len = length(dir);
-	dir = len > 0.0001 ? dir / len : vec2(0.0, -1.0);
-	float s = -dir.x;
-	float c = -dir.y;
-	return vec3(c * normal.x + s * normal.z, normal.y, -s * normal.x + c * normal.z);
+vec2 unit_facing(vec4 custom) {
+	float len = length(custom.zw);
+	return len > 0.0001 ? custom.zw / len : vec2(0.0, -1.0);
+}
+
+// Rotation around Y that makes local -Z point along the facing direction.
+vec3 unit_turn(vec3 v, vec4 custom) {
+	vec2 dir = unit_facing(custom);
+	return vec3(-dir.y * v.x - dir.x * v.z, v.y, dir.x * v.x - dir.y * v.z);
+}
+
+// Walk (hop, roll, lean, legs), breathing, wings, tail, flames and statuses, in model space.
+vec3 unit_animate(vec3 v, float kind, float weight, vec4 custom, float time) {
+	float phase = custom.x * 6.2831853;
+	float moving = smoothstep(0.4, 1.8, length(custom.zw));
+	float t = time * hop_speed + phase;
+	float status = unit_status(custom);
+	if (status > 0.5 && status < 1.5) {
+		// Held: no walk, a small shiver.
+		moving = 0.0;
+		v.x += 0.03 * sin(time * 40.0 + phase);
+	}
+	if (is_kind(kind, KIND_LEG)) {
+		v.z += weight * leg_swing * sin(t) * moving;
+		v.y += max(weight * cos(t), 0.0) * leg_swing * 0.4 * moving;
+	} else if (is_kind(kind, KIND_WING)) {
+		float flap = sin(time * wing_speed + phase);
+		v.y += weight * weight * flap * wing_flap;
+		v.x *= 1.0 - 0.14 * weight * abs(flap);
+	} else if (is_kind(kind, KIND_TAIL)) {
+		v.x += weight * tail_swing * sin(time * 3.0 + phase);
+	} else if (is_kind(kind, KIND_FLAME)) {
+		v = flame_wind(v, weight, phase, time, flame_sway);
+		v.z += weight * 0.16 * moving;
+	}
+	float hop = abs(sin(t)) * moving;
+	float feet = v.y + body_half_height;
+	v.x += feet * sway_amount * sin(t) * moving;
+	v.z -= feet * lean_amount * moving;
+	if (status > 1.5 && status < 2.5) {
+		// Confused: rocks from side to side.
+		v.x += feet * 0.4 * sin(time * 8.0 + phase);
+	}
+	// Stretch, then squash, fading out as the conversion drain ends.
+	float drain = unit_drain(custom);
+	float pop = sin((1.0 - drain) * 6.2831853) * drain * conversion_pop;
+	float tall = 1.0 + squash_amount * (2.0 * hop - 1.0) * moving + breathe_amount * sin(time * 2.4 + phase) * (1.0 - moving) + pop;
+	v.y = feet * tall - body_half_height + hop * hop_height;
+	v.xz *= 1.0 - 0.5 * (tall - 1.0);
+	return unit_turn(v, custom);
 }

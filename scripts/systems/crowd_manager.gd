@@ -59,11 +59,11 @@ const FLAG_STOLEN: int = 64
 const FLOATS_PER_INSTANCE: int = 20
 const GOLDEN_ANGLE: float = 2.39996323
 const MIN_FACING_SPEED_SQ: float = 0.04
+## Per tick, for a unit that stopped (see the facing in _move).
+const STOPPED_FACING_DECAY: float = 0.8
 const ARRIVE_DISTANCE: float = 0.3
 const ARRIVE_SLOWDOWN: float = 1.5
 const STAT_SMOOTHING: float = 0.05
-const SHADER: Shader = preload("res://assets/shaders/unit.gdshader")
-const OUTLINE_SHADER: Shader = preload("res://assets/shaders/unit_outline.gdshader")
 ## Most allies looked at when choosing who absorbs a hit aimed at the Guardian.
 const ABSORB_CANDIDATES: int = 64
 ## Most units pulled by one vortex.
@@ -2137,6 +2137,12 @@ func _simulate(delta: float) -> void:
 		if v.x * v.x + v.z * v.z > MIN_FACING_SPEED_SQ:
 			# A confused unit walks backwards: it keeps looking where it came from.
 			_facing[i] = Vector2(-v.x, -v.z) if (st & ST_CONFUSION) != 0 else Vector2(v.x, v.z)
+		else:
+			# Its length is the walking speed for the shader: a unit that stopped keeps only the
+			# direction, so it stops hopping.
+			var look: Vector2 = _facing[i]
+			if look.x * look.x + look.y * look.y > MIN_FACING_SPEED_SQ:
+				_facing[i] = look * STOPPED_FACING_DECAY
 
 
 ## Cooldown of a unit's ability with the tribe bonuses (Onças: dash every 2.5 s).
@@ -2716,7 +2722,7 @@ func _cache_types() -> void:
 		_type_separation[t] = unit.separation_radius
 		_type_body[t] = unit.body_radius
 		_type_hp[t] = unit.max_hp
-		_type_half_height[t] = _mesh_height(unit) * 0.5
+		_type_half_height[t] = unit.body_height * 0.5
 		_type_fly_height[t] = unit.fly_height if unit.flies else 0.0
 		_type_flies[t] = 1 if unit.flies else 0
 		_type_color[t] = unit.base_color
@@ -2758,21 +2764,26 @@ func _setup_rendering() -> void:
 	for t: int in _type_count:
 		for k: int in n:
 			_slot_free[t * n + k] = n - 1 - k
+		var unit: UnitData = unit_types[t]
+		# Copies: every crowd writes its own aura position and colours.
 		var material: ShaderMaterial = ShaderMaterial.new()
-		material.shader = SHADER
-		material.set_shader_parameter(PARAM_BODY_HALF_HEIGHT, _type_half_height[t])
-		material.set_shader_parameter(PARAM_ENEMY_COLOR, _type_color[t])
 		var outline: ShaderMaterial = ShaderMaterial.new()
-		outline.shader = OUTLINE_SHADER
-		if elite_config != null:
-			material.set_shader_parameter(PARAM_ELITE_COLOR, elite_config.aura_color)
-			outline.set_shader_parameter(PARAM_ELITE_COLOR, elite_config.aura_color)
+		if unit.material != null and unit.mesh != null:
+			material = unit.material.duplicate() as ShaderMaterial
+			outline = material.next_pass.duplicate() as ShaderMaterial
+		else:
+			push_error("CrowdManager: unit type %s has no mesh or material" % unit.id)
+		for pass_material: ShaderMaterial in [material, outline]:
+			pass_material.set_shader_parameter(PARAM_BODY_HALF_HEIGHT, _type_half_height[t])
+			if elite_config != null:
+				pass_material.set_shader_parameter(PARAM_ELITE_COLOR, elite_config.aura_color)
+		material.set_shader_parameter(PARAM_ENEMY_COLOR, _type_color[t])
 		material.next_pass = outline
 		var mm: MultiMesh = MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
 		mm.use_custom_data = true
-		mm.mesh = _build_mesh(unit_types[t], material)
+		mm.mesh = unit.mesh
 		mm.instance_count = n
 		mm.visible_instance_count = 0
 		mm.custom_aabb = bounds
@@ -2781,43 +2792,12 @@ func _setup_rendering() -> void:
 		var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
 		instance.name = "Units_%s" % unit_types[t].id
 		instance.multimesh = mm
+		instance.material_override = material
 		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(instance)
 		_multimeshes.append(mm)
 		_materials.append(material)
 		_buffers.append(buf)
-
-
-func _build_mesh(unit: UnitData, material: ShaderMaterial) -> Mesh:
-	var height: float = _mesh_height(unit)
-	match unit.mesh_shape:
-		UnitData.MeshShape.CAPSULE:
-			var capsule: CapsuleMesh = CapsuleMesh.new()
-			capsule.radius = unit.body_radius
-			capsule.height = height
-			capsule.radial_segments = 8
-			capsule.rings = 2
-			capsule.material = material
-			return capsule
-		UnitData.MeshShape.CYLINDER:
-			var cylinder: CylinderMesh = CylinderMesh.new()
-			cylinder.top_radius = unit.body_radius
-			cylinder.bottom_radius = unit.body_radius
-			cylinder.height = height
-			cylinder.radial_segments = 8
-			cylinder.rings = 1
-			cylinder.material = material
-			return cylinder
-	var box: BoxMesh = BoxMesh.new()
-	box.size = Vector3(unit.body_radius * 2.0, height, unit.body_radius * 2.0)
-	box.material = material
-	return box
-
-
-func _mesh_height(unit: UnitData) -> float:
-	if unit.mesh_shape == UnitData.MeshShape.CAPSULE:
-		return maxf(unit.body_height, unit.body_radius * 2.0)
-	return unit.body_height
 
 
 static func _bytes(n: int) -> PackedByteArray:

@@ -1,0 +1,117 @@
+extends Node
+## Readability pictures (Etapa 7): the real game at a given wave, with a set number of allies
+## and enemies, saved as PNG. Run it with tools/screenshots.sh, or:
+##   res://scenes/art/scene_shots.tscn -- --wave=8 --allies=100 --enemies=150 --out=/dir
+##   [--boss] [--mirror] [--times=1,3] [--force=N] [--seed=N] [--clean] [--at=x,z]
+## --boss starts the wave's boss, --mirror also brings the Cuca's second phase, --clean hides
+## the interface.
+
+const MAIN: PackedScene = preload("res://scenes/main/main.tscn")
+const RING_NEAR: float = 6.5
+const RING_FAR: float = 19.0
+
+var _wave: int = 1
+var _allies: int = 5
+var _enemies: int = 25
+var _force: int = 0
+var _out: String = "user://"
+var _with_boss: bool = false
+var _mirror: bool = false
+var _clean: bool = false
+var _at: Vector3 = Vector3.INF
+var _times: PackedFloat64Array = PackedFloat64Array([1.0, 3.0])
+var _main: Main
+
+
+func _ready() -> void:
+	for arg: String in OS.get_cmdline_user_args():
+		var value: String = arg.get_slice("=", 1)
+		match arg.get_slice("=", 0):
+			"--wave":
+				_wave = value.to_int()
+			"--allies":
+				_allies = value.to_int()
+			"--enemies":
+				_enemies = value.to_int()
+			"--force":
+				_force = value.to_int()
+			"--out":
+				_out = value
+			"--times":
+				_times = value.split_floats(",")
+			"--boss":
+				_with_boss = true
+			"--clean":
+				_clean = true
+			"--at":
+				var xz: PackedFloat64Array = value.split_floats(",")
+				_at = Vector3(xz[0], 0.0, xz[1])
+			"--mirror":
+				_with_boss = true
+				_mirror = true
+	GameState.guardian_invincible = true
+	_main = MAIN.instantiate() as Main
+	add_child(_main)
+	await _set_the_scene()
+	await _take_pictures()
+	get_tree().quit()
+
+
+func _set_the_scene() -> void:
+	var crowd: CrowdManager = _main.arena.crowd
+	# No menus and no extra enemies while the pictures are taken.
+	EventBus.enemy_killed.disconnect(_main.level_up._on_enemy_killed)
+	_main.waves.set_physics_process(false)
+	_main.arena.light_wave(_wave, 0.0)
+	_main.waves.wave_number = _wave
+	GameState.wave = _wave
+	if _at.is_finite():
+		_main.guardian.global_position = _at
+		_main.guardian.reset_physics_interpolation()
+		_main.camera.snap_to_target()
+	var center: Vector3 = _main.guardian.global_position
+	crowd.set_ally_cap(maxi(_allies, crowd.ally_cap))
+	var types: int = crowd.unit_types.size() if _wave > 5 else 2
+	var wanted_force: int = maxi(_force, _allies)
+	for k: int in _allies - crowd.ally_count:
+		var level: int = 1
+		var each: float = float(wanted_force - crowd.legion_force) / float(maxi(_allies - crowd.ally_count, 1))
+		while level < crowd.config.max_level and float(crowd.force_for_level(level)) < each * 0.9:
+			level += 1
+		var a: float = float(k) * CrowdManager.GOLDEN_ANGLE
+		crowd.spawn_unit(k % types, CrowdManager.TEAM_ALLY, center + Vector3(cos(a), 0.0, sin(a)) * (1.5 + 0.55 * sqrt(float(k))), level)
+	if _with_boss:
+		var boss: Boss = _main.start_boss(_main.waves.wave_set.wave(_wave).boss)
+		await get_tree().create_timer(boss.data.entrance_seconds * 0.6, true, false, true).timeout
+		await _picture("entrada")
+		await EventBus.boss_entered
+		if _mirror:
+			boss.take_damage(boss.hp - boss.data.max_hp * boss.data.fury_threshold * 0.98)
+	var limit: float = _main.arena.half_size() - 1.0
+	var tries: int = 0
+	while crowd.enemy_count < _enemies and tries < _enemies * 4:
+		var a: float = float(tries) * CrowdManager.GOLDEN_ANGLE
+		var r: float = lerpf(RING_NEAR, RING_FAR, fmod(float(tries) * 0.618, 1.0))
+		var at: Vector3 = center + Vector3(cos(a), 0.0, sin(a)) * r
+		at = Vector3(clampf(at.x, -limit, limit), 0.0, clampf(at.z, -limit, limit))
+		crowd.spawn_unit(tries % types, CrowdManager.TEAM_ENEMY, at)
+		tries += 1
+	print("[shots] wave %d: %d allies, %d enemies, force %d" % [_wave, crowd.ally_count, crowd.enemy_count, crowd.legion_force])
+
+
+func _take_pictures() -> void:
+	for layer: Node in _main.find_children("*", "CanvasLayer", true, false):
+		if _clean:
+			(layer as CanvasLayer).visible = false
+	var done: float = 0.0
+	for t: float in _times:
+		await get_tree().create_timer(t - done).timeout
+		done = t
+		await _picture("%02ds" % roundi(t))
+
+
+func _picture(tag: String) -> void:
+	await RenderingServer.frame_post_draw
+	var path: String = "%s/onda-%02d_%s.png" % [_out, _wave, tag]
+	get_viewport().get_texture().get_image().save_png(path)
+	print("[shots] %s" % path)

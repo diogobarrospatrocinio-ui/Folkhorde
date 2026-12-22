@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/art/build_models.gd" id="1_build"]
+
+[node name="BuildModels" type="Node"]
+script = ExtResource("1_build")
