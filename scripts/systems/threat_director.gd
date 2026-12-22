@@ -67,6 +67,8 @@ func guardian_ground() -> Vector2:
 ## Starts the threats of [param wave] (also used by tests).
 func begin(wave: WaveData) -> void:
 	_wave = wave
+	if hazards != null:
+		hazards.wave_power = wave.mark_power
 	_time = 0.0
 	_line_timer = wave.line_interval
 	_slam_timer = wave.elite_slam_interval * 0.5

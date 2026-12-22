@@ -26,4 +26,5 @@ is_boss_wave = false
 boss_id = &""
 cuca_curse_eligible = false
 elite_slam_interval = 4.0
+mark_power = 0.8
 aim_ahead = 0.0

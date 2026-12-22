@@ -53,6 +53,8 @@ extends Resource
 @export_range(1, 12, 1) var line_volley: int = 1
 ## Seconds between two jumps of each elite; 0 = none.
 @export_range(0.0, 60.0, 0.1, "suffix:s") var elite_slam_interval: float = 0.0
+## Damage of every marked attack to the Guardian in this wave (waves 3 to 5 teach to dodge).
+@export_range(0.0, 3.0, 0.05) var mark_power: float = 1.0
 ## Part of the attacks aimed where the Guardian is walking to, not where it is.
 @export_range(0.0, 1.0, 0.05) var aim_ahead: float = 0.0
 

@@ -23,6 +23,8 @@ var crowd: CrowdManager
 var guardian: Guardian
 var ground_effects: GroundEffects
 var particles: ParticlePool
+## Multiplies the damage to the Guardian (WaveData.mark_power of the running wave).
+var wave_power: float = 1.0
 ## Totals (tests, run log, robots).
 var marked_total: int = 0
 var guardian_hits_total: int = 0
@@ -280,7 +282,7 @@ func _tick_blow(z: int, data: HazardData, delta: float) -> bool:
 			_covered[z] = 0
 			if data.guardian_damage > 0.0:
 				guardian_hits_total += 1
-				guardian.take_damage(data.damage_in_wave(GameState.wave) * _power[z], data.id)
+				guardian.take_damage(data.damage_in_wave(GameState.wave) * _power[z] * wave_power, data.id)
 				EventBus.strong_hit.emit(guardian.global_position, 0.8)
 	if over and _struck[z] == 0:
 		_struck[z] = 1
