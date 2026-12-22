@@ -22,7 +22,7 @@ Deliver all user-facing responses in natural, fluent Brazilian Portuguese (PT-BR
 
 - Design document: `docs/Folkhorde_Design_v3.1.pdf` or `docs/Folkhorde_Design_v3.1.md` (version 3.1, final; same content, use whichever exists, and if both exist the PDF wins). Section numbers in prompts refer to it. Sections 19 and 20 are context only and never create tasks. If the file is missing, ask Diogo to place it there before continuing.
 - The work is split into 12 stages: **Etapa 1 … Etapa 12**. Wherever the design document says "dia N", read "Etapa N". Stages are milestones, not dates: Diogo moves to the next stage as soon as the current stage's done criteria are met.
-- Work only on the stage you were given. Do not start the next stage in the same session, even if you finish early. Report and stop.
+- Work only on the stage you were given. Do not start the next stage in the same session, even if you finish early. Report and stop. (Exception recorded from the coordinator, 2026-12-22: Etapas 6 and 7 are done in sequence in the same session, without tags. It does not apply to later stages.)
 - Everything listed for the competition version (section 13) is in scope across the stages. Everything marked "Versão Steam" is out of scope, but the architecture must not block it.
 
 ## 4. Engine (fixed)
@@ -130,6 +130,12 @@ Added in Etapa 5:
 - `scripts/debug/perf_probe.gd` + `frame_probe.gd`: per-system timing for the benchmark and the robot (`PERF` lines).
 - `CREDITS.md` at the project root.
 
+Added in Etapa 6:
+- `scripts/data/effects/`: reusable effect resources (`EffectActionData` family: area damage, sweep, tornado, scatter, status…; `TriggerEffectData`: when an action runs). `scripts/data/tribes/` + `data/tribes/`: `TribeBonusData`, `TribeConfig`, `TrainingConfig`.
+- `scripts/systems/`: `ActionSystem` (runs every `EffectActionData`), `GroundEffects` (pooled ground zones, one MultiMesh per look), `TribeSystem`, `OfferingSystem`, `RelicSystem`, `TriggerSystem`. `scripts/gameplay/guardian_ability.gd`: the Guardian ability.
+- `data/ground/` (`GroundEffectData`), `data/offerings/` (`OfferingConfig`, `OfferingData`), `data/totems/` (`TotemData`), `data/lighting_config.tres` (`LightingConfig`).
+- `scripts/bosses/`: `SerpentBoss` (Boitatá), `CucaBoss`, `Cauldron`, `MirrorArmy`; `scenes/bosses/boitata.tscn`, `cuca.tscn`.
+
 ## 10. Autoloads
 
 `GameState` (run state, seed and RNG streams), `EventBus` (global signals), `SaveSystem`, `AudioManager`, `Settings`. Do not add autoloads without recording them here.
@@ -156,6 +162,11 @@ Added in Etapa 5:
 | `boss_entered` | `boss_id: StringName` (after the cinematic entrance) |
 | `boss_recruited` | `boss_id: StringName` (the boss became an ally, after `boss_defeated`) |
 | `boss_fled` | `boss_id: StringName` (boss wave timed out) |
+| `boss_phase_changed` | `boss_id: StringName, phase: int, mirror_bodies: int` (the Cuca's second phase) |
+| `ally_corrupted` | `unit_type: StringName, position: Vector3` (a cauldron turned an ally back into an enemy) |
+| `offering_used` | `unit_type: StringName, force: int` |
+| `guardian_ability_used` | `ability_id: StringName` |
+| `vortices_merged` | `position: Vector3` (two Saci vortices met: Sacis 27 tornado) |
 
 New signals are allowed; add them to this table in the same commit. Never emit signals per unit per frame; emit on events (kill, conversion, merge…).
 
@@ -196,9 +207,10 @@ Working commands (run from the project root):
 - `tools/export.sh windows|web [release|debug]` → `--export-release`/`--export-debug` with the presets; release builds have no debug keys.
 - `tools/install_godot_linux.sh` → downloads Godot 4.8 stable for Linux into `/opt/godot` and checks its SHA-512 (cloud sessions only).
 - `tools/install_export_templates_linux.sh` → downloads the Godot 4.8 stable export templates into `~/.local/share/godot/export_templates/4.8.stable` and checks their SHA-512 (cloud sessions only).
-- Test robot: `"$GODOT" --headless --fixed-fps 60 --path . res://scenes/main/main.tscn -- --autoplay --autoplay-waves=9 --seed=123` (also `--autoplay-invincible`, `--autoplay-still`, `--autoplay-seconds=S`, `--autoplay-menu-delay=S`, `--autoplay-report=S` (status line every S seconds), `--autoplay-skip-to=N` (F2 until wave N), `--autoplay-perf` (`PERF` lines at the end)). Video: add `--write-movie file.avi --fixed-fps 30` under `xvfb-run` with `--rendering-driver opengl3 --audio-driver Dummy`, then convert with ffmpeg.
+- Test robot: `"$GODOT" --headless --fixed-fps 60 --path . res://scenes/main/main.tscn -- --autoplay --autoplay-waves=9 --seed=123` (also `--autoplay-invincible`, `--autoplay-still`, `--autoplay-seconds=S`, `--autoplay-menu-delay=S`, `--autoplay-report=S` (status line every S seconds), `--autoplay-skip-to=N` (F2 until wave N), `--autoplay-force=N` (after the skip, adds a mixed horde up to N Legion Force), `--autoplay-perf` (`PERF` lines at the end)). Video: add `--write-movie file.avi --fixed-fps 30` under `xvfb-run` with `--rendering-driver opengl3 --audio-driver Dummy`, then convert with ffmpeg.
 - `tools/benchmark.sh` also records the Godot performance monitors (CPU per frame = TIME_PROCESS + TIME_PHYSICS_PROCESS, draw calls, primitives) and reports the coordinator's budget (CPU ≤ 8 ms, draw calls ≤ 100, triangles ≤ 500 k). In the cloud, read the CPU from `--headless` (under Xvfb it includes software rendering) and draw calls / triangles from `--sim-only` (they are 0 headless).
 - `tools/benchmark.sh --purify` → also forces an Onda de Purificação every 2 s (benchmark option `--purify-every=S`: the enemy nearest to the Guardian becomes an elite and dies) and prints `PERF purification … min_fps=…` for the second after each wave. Combine with `--headless` / `--sim-only`.
+- `tools/benchmark.sh --final` → final battle: the Cuca fighting with 150 bodies of mirror army inside the 250 enemies, and one of the six Oferendas every 2 s. Combine with `--headless` / `--sim-only`.
 - `python3 tools/generate_sfx.py` → regenerates the placeholder sounds in `assets/audio/sfx/` (needs numpy; deterministic).
 - `tools/package_web.sh [release|debug] [name.zip]` → `export.sh web release` (or `debug`, which keeps F1–F9 for the Web benchmark and adds `-debug` to the default name), then zips `builds/web/` (index.html at the root) into `releases/folkhorde-web-etapaNN.zip` for itch.io.
 - Tests: files `tests/test_*.gd` extending `UnitTest` (`tests/unit_test.gd`); every `test_*` method is a test and may `await`.

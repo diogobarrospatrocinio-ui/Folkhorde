@@ -1,6 +1,42 @@
 # PLAYTEST — Folkhorde
 
-Este arquivo é para o Diogo (e quem mais testar) responder **depois de jogar 3 partidas seguidas**. Não existe resposta certa: o que importa é a sua impressão sincera. Ainda é tudo cubo e cápsula, de propósito: a pergunta é se a mecânica já diverte sem arte.
+Este arquivo é para o Diogo (e quem mais testar) responder **depois de jogar 3 partidas seguidas**. Não existe resposta certa: o que importa é a sua impressão sincera. O playtest atual é o **2º**; o 1º está no fim do arquivo.
+
+## 2º playtest: o jogo completo, da onda 1 à 15 (Etapas 6 e 7)
+
+1. Abra o projeto na Godot 4.8 e clique em ▶ (**Executar projeto**), com som. No celular, use a versão Web.
+2. Jogue **3 partidas** sem teclas de debug (F1 pode, só mostra números). Cada uma leva até uns 13 a 15 minutos.
+3. Lembre: **Espaço** = Grito da Mata, **Shift** = Oferenda (a partir da onda 6), **Q / E** = formação (a partir da onda 4). No celular são os botões da direita.
+4. No fim de cada partida, copie os números da tela de vitória ou derrota.
+
+| Partida | Venceu? | Onda final | Tempo | Maior Força | Maior purificação | Oferendas | Lobisomem / Boitatá entraram na horda? |
+|---|---|---|---|---|---|---|---|
+| 1 | | | | | | | |
+| 2 | | | | | | | |
+| 3 | | | | | | | |
+
+### Perguntas do 2º playtest
+
+1. **Você sentiu dificuldade?** Marque onde: ondas 1 a 4 / Lobisomem / ondas 6 a 9 / Boitatá / ondas 11 a 14 / Cuca. Alguma parte ficou fácil demais?
+   - Resposta:
+2. **Você quis jogar de novo** assim que a partida acabou? Por quê?
+   - Resposta:
+3. **Quais efeitos você gostou mais?** (Oferenda de cada tribo, Grito da Mata, armas, relíquias, bônus de tribo, purificação)
+   - Resposta:
+4. **Entendeu as tribos?** Alguma compra na loja (Totem, Treinar) mudou o jeito de você jogar?
+   - Resposta:
+5. **Cuca**: entendeu que os caldeirões roubam aliados e que destruir um purifica o exército espelho? A luta teve um bom tamanho?
+   - Resposta:
+6. **Onde ficou confuso ou poluído na tela?** Deu para ver sempre quem era aliado, quem era inimigo e onde estava o Guardião?
+   - Resposta:
+7. **Quando ficou chato** (se ficou)?
+   - Resposta:
+8. Algum travamento, erro ou coisa estranha? Em que onda?
+   - Resposta:
+
+**Veredito do 2º playtest** (sim / não / mais ou menos): ______
+
+---
 
 ## Como jogar o 1º playtest (Etapa 3)
 
@@ -17,11 +53,11 @@ Este arquivo é para o Diogo (e quem mais testar) responder **depois de jogar 3 
 
 ### Jogando no celular (versão Web)
 
-- Encoste o dedo em qualquer lugar da **metade esquerda** da tela e arraste para andar (joystick). O botão redondo da direita é a habilidade (ainda não faz nada).
+- Encoste o dedo em qualquer lugar da **metade esquerda** da tela e arraste para andar (joystick). Os botões da direita são a habilidade, a Oferenda e a formação.
 - Jogue com o celular **deitado**. O **FPS** aparece no canto superior esquerdo: anote mais ou menos quanto ficou no começo e no meio da partida.
 - No celular não dá para ver a Saída da Godot: use a **tela de Derrota** (tempo, força máxima, convertidos, mortes, onda) para preencher a tabela.
 
-## Números das 3 partidas
+### Números das 3 partidas (1º playtest)
 
 | Partida | Tempo vivo | Força máxima | Conversões | Mortes dentro / fora da aura | Onda em que morri | FPS (começo / meio) |
 |---|---|---|---|---|---|---|
@@ -29,7 +65,7 @@ Este arquivo é para o Diogo (e quem mais testar) responder **depois de jogar 3 
 | 2 | | | | | | |
 | 3 | | | | | | |
 
-## Perguntas (responda depois das 3 partidas)
+### Perguntas do 1º playtest
 
 1. **Foi divertido?** De 0 a 10, quanto? O que foi mais legal?
    - Resposta:
@@ -46,7 +82,7 @@ Este arquivo é para o Diogo (e quem mais testar) responder **depois de jogar 3 
 7. Alguma coisa estranha, travada ou confusa? (unidades presas, câmera ruim, texto errado…)
    - Resposta:
 
-## Veredito
+### Veredito do 1º playtest
 
 **Com cubos, já é divertido?** (sim / não / mais ou menos): ______
 

@@ -38,7 +38,7 @@ func _ready() -> void:
 	_bar.add_theme_stylebox_override(&"fill", fill)
 	_bar.add_theme_stylebox_override(&"background", back)
 	_box.add_child(_bar)
-	_status = UiStyle.label("", 20, Color(0.9, 0.7, 1.0))
+	_status = UiStyle.label("", 27, Color(0.95, 0.8, 1.0))
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_box.add_child(_status)
 	_box.visible = false

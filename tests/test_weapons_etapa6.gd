@@ -162,3 +162,14 @@ func test_grito_da_mata() -> void:
 	assert_almost(GameState.stats.value(StatModifierData.Stat.GUARDIAN_MAX_HP), 30.0, 0.001, "+6 hp per level")
 	ability.free()
 	_end()
+
+
+func test_tribal_boons_are_likelier_in_the_late_waves() -> void:
+	var tribal: BoonData = BoonData.new()
+	tribal.id = &"test_tribal"
+	tribal.tribal = true
+	var card: LevelUpCard = LevelUpCard.for_boon(tribal, 1)
+	assert_almost(LEVEL_UP.card_weight(card, 1), LEVEL_UP.tribal_weight_early, 0.001, "rare early")
+	assert_almost(LEVEL_UP.card_weight(card, 15), LEVEL_UP.tribal_weight_late, 0.001, "common late")
+	assert_true(LEVEL_UP.card_weight(card, 9) > LEVEL_UP.card_weight(card, 6), "grows in between")
+	assert_almost(LEVEL_UP.card_weight(LevelUpCard.for_weapon(LEVEL_UP.weapons[0], 1), 15), 1.0, 0.001, "the others stay the same")

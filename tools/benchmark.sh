@@ -7,6 +7,8 @@
 #   tools/benchmark.sh --headless   no window at all (implies --sim-only)
 #   tools/benchmark.sh --purify     also forces an Onda de Purificação every 2 s and
 #                                   reports the FPS in the second after each one
+#   tools/benchmark.sh --final      final battle: the Cuca with 150 bodies of mirror army
+#                                   (inside the 250 enemies) and an Oferenda every 2 s
 # Extra: --duration=SECONDS (default 30). Thresholds can be overridden with the
 # environment variables BENCH_MIN_AVG_FPS, BENCH_MIN_MIN_FPS and BENCH_MAX_CROWD_MS.
 # Appends one row to benchmark/history.csv and exits non-zero below target.
@@ -21,12 +23,14 @@ SIM_ONLY=0
 HEADLESS=0
 DURATION=30
 PURIFY=0
+FINAL=0
 for arg in "$@"; do
 	case "$arg" in
 		--sim-only) SIM_ONLY=1 ;;
 		--headless) HEADLESS=1; SIM_ONLY=1 ;;
 		--duration=*) DURATION="${arg#--duration=}" ;;
 		--purify) PURIFY=1 ;;
+		--final) FINAL=1 ;;
 		*) echo "Opção desconhecida: $arg" >&2; exit 2 ;;
 	esac
 done
@@ -66,6 +70,10 @@ EXTRA_ARGS=()
 if [[ $PURIFY -eq 1 ]]; then
 	EXTRA_ARGS+=(--purify-every=2)
 	MACHINE="$MACHINE-purify"
+fi
+if [[ $FINAL -eq 1 ]]; then
+	EXTRA_ARGS+=(--final-battle)
+	MACHINE="$MACHINE-final"
 fi
 
 LOG="$(mktemp)"

@@ -8,7 +8,9 @@ extends Node3D
 ## are shown on screen instead. The on-screen text is debug-only and not translated.
 ##
 ## Command-line options (after "--"): --benchmark-quit, --stage=NN, --commit=HASH,
-## --machine=NAME, --duration=SECONDS, --warmup=SECONDS, --purify-every=SECONDS.
+## --machine=NAME, --duration=SECONDS, --warmup=SECONDS, --purify-every=SECONDS, --final-battle
+## (the Cuca fights with 150 bodies of mirror army inside the 250 enemies, and one of the six
+## Oferendas goes off every 2 s).
 ##
 ## Etapa 5: the effects scene (particles, damage numbers, sounds, elite bars, the
 ## purification effect) runs too, so the juice is part of the measured budget. With
@@ -27,6 +29,10 @@ const HISTORY_HEADER: String = "date,stage,commit,machine,video_adapter,duration
 const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 const MAX_RECORDED_FRAMES: int = 200000
 const EDGE_INSET: float = 1.0
+const CUCA: CucaBossData = preload("res://data/bosses/cuca.tres")
+const OFFERINGS: OfferingConfig = preload("res://data/offerings/offering_config.tres")
+const MIRROR_BODIES: int = 150
+const OFFERING_SECONDS: float = 2.0
 const BENCHMARK_SEED: int = 20260202
 const EFFECTS_SCENE: PackedScene = preload("res://scenes/main/effects.tscn")
 ## Real-time window measured after each forced purification.
@@ -69,6 +75,11 @@ var _prim_max: float = 0.0
 var _tick_usec: PackedInt32Array = PackedInt32Array()
 var _ticks_recorded: int = 0
 var _effects: Effects
+var _final_battle: bool = false
+var _actions: ActionSystem
+var _cuca: CucaBoss
+var _offering_timer: float = 0.0
+var _offerings_done: int = 0
 var _purify_every: float = 0.0
 var _purify_timer: float = 0.0
 var _purify_count: int = 0
@@ -115,6 +126,9 @@ func _ready() -> void:
 	_effects.setup(_crowd, null)
 	_guardian.weapons.damage_numbers = _effects.damage_numbers
 	_top_up_types = _crowd.unit_types.size()
+	_guardian.weapons.ground_effects = _ground_effects
+	if _final_battle:
+		_start_final_battle()
 	_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_frame_usec.resize(MAX_RECORDED_FRAMES)
 	_tick_usec.resize(MAX_RECORDED_FRAMES)
@@ -131,6 +145,8 @@ func _physics_process(delta: float) -> void:
 		var tp: int = PerfProbe.begin()
 		_top_up()
 		PerfProbe.finish(PerfProbe.Slot.BENCH_TOP_UP, tp)
+		if _final_battle:
+			_step_final_battle(delta)
 		if _measuring and _purify_every > 0.0:
 			_purify_timer -= delta
 			if _purify_timer <= 0.0:
@@ -202,6 +218,44 @@ func _start_measuring(now: int) -> void:
 	PerfProbe.enabled = true
 	PerfProbe.reset()
 	_label.text = "[DEBUG] Benchmark: medindo %.0f s..." % duration
+
+
+func _start_final_battle() -> void:
+	_actions = ActionSystem.new()
+	add_child(_actions)
+	_actions.setup(_crowd, _guardian, _ground_effects, _effects.particles)
+	var data: CucaBossData = CUCA.duplicate() as CucaBossData
+	# She must last the whole measurement.
+	data.max_hp = 100000000.0
+	data.cauldron_hp = 100000000.0
+	_cuca = data.scene.instantiate() as CucaBoss
+	_cuca.data = data
+	add_child(_cuca)
+	_cuca.setup(_crowd, _guardian, _arena.half_size(), _effects.damage_numbers)
+	_cuca.global_position = Vector3(0.0, 0.0, -10.0)
+	_crowd.boss = _cuca
+	_cuca.start_fight()
+
+
+## Keeps MIRROR_BODIES copies on the field and gives the six Oferendas in turn.
+func _step_final_battle(delta: float) -> void:
+	var rng: RandomNumberGenerator = GameState.rng_spawn
+	for k: int in MIRROR_BODIES - _crowd.mirror_count():
+		if _crowd.enemy_count >= enemies:
+			# Common enemies leave to make room for the copies.
+			var common: int = _crowd.get_nearest(Vector3(rng.randf_range(-28.0, 28.0), 0.0, rng.randf_range(-28.0, 28.0)), CrowdManager.TEAM_ENEMY, 60.0)
+			if common < 0 or _crowd.is_mirror(common):
+				continue
+			_crowd.despawn_unit(common)
+		var a: float = rng.randf() * TAU
+		_crowd.spawn_mirror(rng.randi_range(0, _top_up_types - 1), rng.randi_range(1, 3),
+			_cuca.global_position + Vector3(cos(a), 0.0, sin(a)) * rng.randf_range(2.0, 9.0), _cuca.cuca.mirror_hp, _cuca.cuca.mirror_damage)
+	_offering_timer -= delta
+	if _offering_timer <= 0.0:
+		_offering_timer = OFFERING_SECONDS
+		var offering: OfferingData = OFFERINGS.offerings[_offerings_done % OFFERINGS.offerings.size()]
+		offering.action.run(_actions, _guardian.global_position, offering.unit.id)
+		_offerings_done += 1
 
 
 ## Turns the enemy nearest to the Guardian (inside the fight) into an elite and kills it:
@@ -313,6 +367,9 @@ func _finish(now: int) -> void:
 			float(_purify_frames) * 1000000.0 / float(maxi(_purify_usec, 1)), maxf(_purify_min_window_fps, 0.0),
 			float(_purify_max_frame) / 1000.0, float(_purify_crowd_sum) / float(maxi(_purify_frames, 1)) / 1000.0,
 			float(_purify_crowd_max) / 1000.0])
+	if _final_battle:
+		print("PERF final_battle offerings=%d mirror=%d corrupted=%d ground_zones=%d" % [
+			_offerings_done, _crowd.mirror_count(), _cuca.corrupted_total, _ground_effects.active_count()])
 	print("PERF effects particles_live=%d particles_pool=%d sounds_played=%d" % [
 		_effects.particles.live_count(), _effects.particles.pool_size(), AudioManager.played_total])
 	print("PERF cpu_frame_ms=%.3f (one physics tick of scripts + one _process of scripts, averaged; the CPU monitor above is the sum of the per-second maxima)" % results["cpu_frame_ms"])
@@ -398,6 +455,8 @@ func _read_args() -> void:
 			_machine = arg.trim_prefix("--machine=")
 		elif arg.begins_with("--duration="):
 			duration = maxf(arg.trim_prefix("--duration=").to_float(), 1.0)
+		elif arg == "--final-battle":
+			_final_battle = true
 		elif arg.begins_with("--purify-every="):
 			_purify_every = maxf(arg.trim_prefix("--purify-every=").to_float(), 0.0)
 		elif arg.begins_with("--warmup="):

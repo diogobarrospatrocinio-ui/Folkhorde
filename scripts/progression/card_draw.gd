@@ -43,13 +43,13 @@ static func draw(config: LevelUpConfig, build: RunBuild, rng: RandomNumberGenera
 			if card.kind == kind:
 				of_kind.append(card)
 		if not of_kind.is_empty():
-			var chosen: LevelUpCard = of_kind[rng.randi_range(0, of_kind.size() - 1)]
+			var chosen: LevelUpCard = _pick(of_kind, config, rng)
 			picked.append(chosen)
 			pool.erase(chosen)
 	while picked.size() < wanted and not pool.is_empty():
-		var k: int = rng.randi_range(0, pool.size() - 1)
-		picked.append(pool[k])
-		pool.remove_at(k)
+		var chosen: LevelUpCard = _pick(pool, config, rng)
+		picked.append(chosen)
+		pool.erase(chosen)
 	# Shuffle the order with the same stream (Fisher–Yates), so the Weapon is not always first.
 	for k: int in range(picked.size() - 1, 0, -1):
 		var j: int = rng.randi_range(0, k)
@@ -57,3 +57,16 @@ static func draw(config: LevelUpConfig, build: RunBuild, rng: RandomNumberGenera
 		picked[k] = picked[j]
 		picked[j] = tmp
 	return picked
+
+
+## Weighted pick (tribal Dons are likelier in the late waves).
+static func _pick(cards: Array[LevelUpCard], config: LevelUpConfig, rng: RandomNumberGenerator) -> LevelUpCard:
+	var total: float = 0.0
+	for card: LevelUpCard in cards:
+		total += config.card_weight(card, GameState.wave)
+	var roll: float = rng.randf() * total
+	for card: LevelUpCard in cards:
+		roll -= config.card_weight(card, GameState.wave)
+		if roll < 0.0:
+			return card
+	return cards[cards.size() - 1]
