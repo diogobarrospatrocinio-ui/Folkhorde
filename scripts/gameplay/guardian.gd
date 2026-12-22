@@ -13,6 +13,8 @@ const STEP_LENGTH: float = 1.1
 const FURY_GLOW: float = 1.2
 const MIN_FACING_SPEED: float = 0.15
 const BLINK_PERIOD: float = 0.1
+## Seconds for the aura of an Altar de Luz to open or close.
+const AURA_BOOST_EASE: float = 0.35
 const AURA_GOLD: Color = Color(1.0, 0.85, 0.4)
 
 @export var data: GuardianData
@@ -30,6 +32,11 @@ var fury: FuryState
 var bonus_max_hp: float = 0.0
 var damage_taken_multiplier: float = 1.0
 var aura_bonus: float = 0.0
+## Altar de Luz: the aura is this many times bigger, for this long.
+var aura_boost: float = 1.0
+var _aura_boost_left: float = 0.0
+## Eases in and out (0..1).
+var _aura_boost_blend: float = 0.0
 ## What hit it last (run log, robots).
 var last_hit_source: StringName = &""
 
@@ -82,6 +89,22 @@ func _physics_process(delta: float) -> void:
 		_visual.rotation.y = rotate_toward(_visual.rotation.y, target_yaw, data.turn_speed * delta)
 	if _invulnerable_time > 0.0:
 		_invulnerable_time = maxf(_invulnerable_time - delta, 0.0)
+	step_aura_boost(delta)
+
+
+## Altar de Luz: [param multiplier] times the radius for [param seconds].
+func boost_aura(multiplier: float, seconds: float) -> void:
+	aura_boost = multiplier
+	_aura_boost_left = seconds
+
+
+func aura_boost_left() -> float:
+	return _aura_boost_left
+
+
+func step_aura_boost(delta: float) -> void:
+	_aura_boost_left = maxf(_aura_boost_left - delta, 0.0)
+	_aura_boost_blend = move_toward(_aura_boost_blend, 1.0 if _aura_boost_left > 0.0 else 0.0, delta / AURA_BOOST_EASE)
 
 
 func _process(delta: float) -> void:
@@ -169,7 +192,7 @@ func aura_radius() -> float:
 	var radius: float = minf(data.aura_radius + data.passive_aura_bonus + aura_bonus, maxf(data.aura_radius_max, data.aura_radius + data.passive_aura_bonus))
 	if fury != null:
 		radius += fury.aura_bonus()
-	return radius
+	return radius * lerpf(1.0, aura_boost, smoothstep(0.0, 1.0, _aura_boost_blend))
 
 
 func _on_unit_converted(_unit_type: StringName, _position: Vector3, _source: StringName) -> void:

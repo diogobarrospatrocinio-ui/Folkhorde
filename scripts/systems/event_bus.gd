@@ -44,6 +44,13 @@ signal guardian_ability_used(ability_id: StringName)
 ## Etapa 6: an ally became an enemy again (Cuca's cauldrons).
 signal ally_corrupted(unit_type: StringName, position: Vector3)
 
+## Etapa 8: an Altar da Mata was used.
+signal altar_activated(altar_id: StringName, position: Vector3)
+## Etapa 8: an Elite Dourada walked into the arena.
+signal golden_elite_appeared(unit_type: StringName, position: Vector3)
+## Etapa 8: the Maldição da Cuca falls on [param count] allies.
+signal horde_cursed(count: int)
+
 ## Debug only (F2). WaveManager will listen to it from Etapa 4.
 signal debug_skip_wave_requested()
 

@@ -27,6 +27,10 @@ var build: RunBuild
 var _type_indices: PackedInt32Array = PackedInt32Array()
 var _spawn_timer: float = 0.0
 var _elites_spawned: int = 0
+## Extra enemies of an Altar Corrompido: seconds left, per second and what is due.
+var _burst_left: float = 0.0
+var _burst_rate: float = 0.0
+var _burst_due: float = 0.0
 
 
 func _ready() -> void:
@@ -48,7 +52,12 @@ func _physics_process(delta: float) -> void:
 		return
 	if _elites_spawned < current.elite_count and time_in_wave >= next_elite_time():
 		_elites_spawned += 1
-		spawn_elite_group()
+		var elite: int = spawn_elite_group()
+		var ec: EliteConfig = crowd.elite_config
+		# Always one draw per elite of the wave.
+		if ec != null and GameState.rng_events.randf() < ec.golden_chance and elite >= 0:
+			crowd.make_golden(elite)
+	_tick_burst(delta)
 	_spawn_timer -= delta
 	if _spawn_timer > 0.0:
 		return
@@ -70,6 +79,7 @@ func start_wave(number: int) -> bool:
 	time_in_wave = 0.0
 	_spawn_timer = 0.0
 	_elites_spawned = 0
+	_burst_left = 0.0
 	running = true
 	GameState.wave = number
 	if crowd != null:
@@ -192,6 +202,39 @@ func spawn_elite_group() -> int:
 		if crowd.spawn_escort(escort_type, elite, origin + Vector3(cos(a) * r, 0.0, sin(a) * r)) < 0:
 			break
 	return elite
+
+
+## Altar do Desafio: one more elite of a kind of this wave, without an escort.
+## [param roll] (0..1, drawn when the altar was planned) decides if it is golden.
+func spawn_challenge_elite(roll: float) -> int:
+	if crowd == null or arena_data == null or current == null or crowd.enemy_count >= crowd.enemy_cap:
+		return -1
+	var rng: RandomNumberGenerator = GameState.rng_spawn
+	var type_index: int = crowd.type_index_of(current.elite_unit.id) if current.elite_unit != null else _pick_type(rng)
+	if type_index < 0:
+		return -1
+	var elite: int = crowd.spawn_elite(type_index, arena_data.random_edge_point(rng, current.edge_inset + 3.0))
+	if elite >= 0 and crowd.elite_config != null and roll < crowd.elite_config.golden_chance:
+		crowd.make_golden(elite)
+	return elite
+
+
+## Altar Corrompido: [param per_second] more enemies for [param seconds], over the limit of
+## the wave (never over the cap of the crowd).
+func start_extra_burst(seconds: float, per_second: float) -> void:
+	_burst_left = maxf(_burst_left, seconds)
+	_burst_rate = per_second
+
+
+func _tick_burst(delta: float) -> void:
+	if _burst_left <= 0.0:
+		return
+	_burst_left -= delta
+	_burst_due += _burst_rate * delta
+	while _burst_due >= 1.0:
+		_burst_due -= 1.0
+		if crowd.enemy_count < crowd.enemy_cap:
+			spawn_one()
 
 
 func _spawn_burst() -> void:

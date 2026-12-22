@@ -25,6 +25,13 @@ var bosses_fled: int = 0
 var offerings: int = 0
 var abilities: int = 0
 var allies_corrupted: int = 0
+## Etapa 8: altars used, whether an Elite Dourada came, the best veteran, and the Force of the
+## strongest tribe when the Cuca fell (Main sets it before the sunrise purifies everyone).
+var altars: int = 0
+var saw_golden_elite: bool = false
+var max_level: int = 1
+var tribe_force_at_end: int = 0
+var evolutions: int = 0
 ## Seconds in each formation after the unlock (id -> seconds).
 var formation_seconds: Dictionary[StringName, float] = {}
 
@@ -43,6 +50,8 @@ func _ready() -> void:
 	EventBus.offering_used.connect(_on_offering_used)
 	EventBus.guardian_ability_used.connect(_on_ability_used)
 	EventBus.ally_corrupted.connect(_on_ally_corrupted)
+	EventBus.altar_activated.connect(_on_altar_activated)
+	EventBus.weapon_evolved.connect(_on_weapon_evolved)
 
 
 func track_force(force: int) -> void:
@@ -82,18 +91,23 @@ func snapshot() -> Dictionary:
 		"offerings": offerings,
 		"abilities": abilities,
 		"allies_corrupted": allies_corrupted,
+		"altars": altars,
+		"evolutions": evolutions,
+		"saw_golden_elite": saw_golden_elite,
+		"max_unit_level": max_level,
+		"tribe_force_at_end": tribe_force_at_end,
 	}
 
 
 ## One console line per run, for Diogo's playtest notes.
 static func format_line(stats: Dictionary) -> String:
-	return "[run] victory=%s duration=%ss wave=%d max_force=%d conversions=%d kills_inside=%d kills_outside=%d allies_lost=%d damage_taken=%s luz=%d fusions=%d level=%d used_escudo=%s purifications=%d biggest_purification=%d elites=%d bosses_recruited=%d bosses_fled=%d offerings=%d abilities=%d corrupted=%d seed=%d" % [
+	return "[run] victory=%s duration=%ss wave=%d max_force=%d conversions=%d kills_inside=%d kills_outside=%d allies_lost=%d damage_taken=%s luz=%d fusions=%d level=%d used_escudo=%s purifications=%d biggest_purification=%d elites=%d bosses_recruited=%d bosses_fled=%d offerings=%d abilities=%d corrupted=%d altars=%d evolutions=%d seed=%d" % [
 		str(stats.get("victory", false)), str(stats["duration_s"]), stats["wave"], stats["max_force"], stats["conversions"],
 		stats["kills_inside"], stats["kills_outside"], stats["allies_lost"],
 		str(stats["damage_taken"]), stats["luz"], stats.get("fusions", 0), stats.get("level", 1),
 		str(stats.get("used_escudo", false)), stats.get("purification_waves", 0), stats.get("biggest_purification", 0),
 		stats.get("elites", 0), stats.get("bosses_recruited", 0), stats.get("bosses_fled", 0),
-		stats.get("offerings", 0), stats.get("abilities", 0), stats.get("allies_corrupted", 0), stats["seed"]]
+		stats.get("offerings", 0), stats.get("abilities", 0), stats.get("allies_corrupted", 0), stats.get("altars", 0), stats.get("evolutions", 0), stats["seed"]]
 
 
 static func format_time(seconds: float) -> String:
@@ -112,6 +126,14 @@ func _on_unit_converted(_unit_type: StringName, _position: Vector3, _source: Str
 	conversions += 1
 
 
+func _on_altar_activated(_altar_id: StringName, _position: Vector3) -> void:
+	altars += 1
+
+
+func _on_weapon_evolved(_weapon_id: StringName, _evolution_id: StringName) -> void:
+	evolutions += 1
+
+
 func _on_ally_died(_unit_type: StringName, _position: Vector3) -> void:
 	allies_lost += 1
 
@@ -120,8 +142,9 @@ func _on_guardian_damaged(amount: float, _hp_left: float) -> void:
 	damage_taken += amount
 
 
-func _on_units_merged(_unit_type: StringName, _new_level: int) -> void:
+func _on_units_merged(_unit_type: StringName, new_level: int) -> void:
 	fusions += 1
+	max_level = maxi(max_level, new_level)
 
 
 func _on_wave_ended(_wave_number: int) -> void:

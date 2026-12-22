@@ -1,13 +1,19 @@
 class_name ShopScreen
 extends CanvasLayer
-## Shop between waves (placeholder UI; the vendor is just the word "Loja"). Buy, lock and
-## reroll with the mouse or the controller (focus + A); "Próxima onda" closes it. Runs
-## while the game is paused (PROCESS_MODE_ALWAYS).
+## Shop between waves (placeholder UI). Pedro Malasartes keeps it and mocks the player on every
+## purchase, reroll and empty wallet (VendorConfig). Buy, lock and reroll with the mouse or
+## the controller (focus + A); "Próxima onda" closes it. Runs while the game is paused
+## (PROCESS_MODE_ALWAYS).
 
 signal closed()
 
 var shop: ShopSystem
 
+const POOR_TINT: Color = Color(1.0, 1.0, 1.0, 0.5)
+
+var _portrait: VendorPortrait
+var _line: Label
+var _last_line: StringName = &""
 var _title: Label
 var _luz: Label
 var _offers_box: HBoxContainer
@@ -31,7 +37,13 @@ func setup(shop_system: ShopSystem) -> void:
 func open_screen() -> void:
 	visible = true
 	refresh()
-	if not _buy_buttons.is_empty() and not _buy_buttons[0].disabled:
+	_portrait.config = shop.config.vendor
+	var gifts: bool = false
+	for offer: ShopOffer in shop.offers:
+		gifts = gifts or (offer != null and offer.gift)
+	if shop.config.vendor != null:
+		say(shop.config.vendor.gift if gifts else shop.config.vendor.greetings)
+	if not _buy_buttons.is_empty() and shop.can_buy(0):
 		_buy_buttons[0].grab_focus.call_deferred()
 	else:
 		_next.grab_focus.call_deferred()
@@ -47,7 +59,7 @@ func close_screen() -> void:
 func refresh() -> void:
 	if shop == null:
 		return
-	_title.text = tr(&"SHOP_TITLE")
+	_title.text = tr(&"SHOP_TITLE") if shop.config.vendor == null else tr(&"SHOP_TITLE_OF") % tr(shop.config.vendor.name_key)
 	_luz.text = tr(&"HUD_LUZ") % GameState.luz
 	var focused: Control = get_viewport().gui_get_focus_owner() if visible else null
 	var focus_slot: int = _buy_buttons.find(focused as Button)
@@ -85,8 +97,9 @@ func refresh() -> void:
 			desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			desc.custom_minimum_size = Vector2(250.0, 110.0)
 			col.add_child(desc)
-			buy = UiStyle.button(tr(&"SHOP_BUY") % offer.price, 22, Vector2(250.0, 52.0))
-			buy.disabled = not shop.can_buy(k)
+			buy = UiStyle.button(tr(&"SHOP_FREE") if offer.price == 0 else tr(&"SHOP_BUY") % offer.price, 22, Vector2(250.0, 52.0))
+			# Too dear: still pressable, the vendor has something to say about it.
+			buy.modulate = Color.WHITE if shop.can_buy(k) else POOR_TINT
 			buy.pressed.connect(press_buy.bind(k))
 			lock = UiStyle.button(tr(&"SHOP_UNLOCK") if offer.locked else tr(&"SHOP_LOCK"), 20, Vector2(250.0, 44.0))
 			lock.pressed.connect(press_lock.bind(k))
@@ -98,16 +111,20 @@ func refresh() -> void:
 		_buy_buttons.append(buy)
 		_lock_buttons.append(lock)
 	_reroll.text = tr(&"SHOP_REROLL") % shop.reroll_cost()
-	_reroll.disabled = GameState.luz < shop.reroll_cost()
+	_reroll.modulate = Color.WHITE if GameState.luz >= shop.reroll_cost() else POOR_TINT
 	if visible and focus_slot >= 0:
-		var target: Button = _buy_buttons[focus_slot] if not _buy_buttons[focus_slot].disabled else _next
+		var target: Button = _buy_buttons[focus_slot] if shop.can_buy(focus_slot) else _next
 		target.grab_focus.call_deferred()
 
 
 func press_buy(slot: int) -> void:
 	if shop.buy(slot):
 		AudioManager.play_sfx(&"shop")
+		if shop.config.vendor != null:
+			say(shop.config.vendor.bought)
 		refresh()
+	elif shop.config.vendor != null and slot < shop.offers.size() and shop.offers[slot] != null:
+		say(shop.config.vendor.broke)
 
 
 func press_lock(slot: int) -> void:
@@ -116,7 +133,26 @@ func press_lock(slot: int) -> void:
 
 func press_reroll() -> void:
 	if shop.reroll():
+		if shop.config.vendor != null:
+			say(shop.config.vendor.rerolled)
 		refresh()
+	elif shop.config.vendor != null:
+		say(shop.config.vendor.broke)
+
+
+## One line of the vendor.
+func say(lines: Array[StringName]) -> void:
+	var key: StringName = shop.config.vendor.pick(lines, _last_line)
+	if key == &"":
+		return
+	_last_line = key
+	_line.text = "\u201c%s\u201d" % tr(key)
+	_portrait.speak()
+
+
+## The last line said (translation key; tests).
+func last_line() -> StringName:
+	return _last_line
 
 
 func _build() -> void:
@@ -127,12 +163,25 @@ func _build() -> void:
 	var box: VBoxContainer = VBoxContainer.new()
 	box.add_theme_constant_override(&"separation", 20)
 	center.add_child(box)
-	_title = UiStyle.label("", 64, Color(1.0, 0.85, 0.4))
-	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(_title)
-	_luz = UiStyle.label("", 30, Color(1.0, 0.9, 0.5))
-	_luz.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(_luz)
+	var head: HBoxContainer = HBoxContainer.new()
+	head.alignment = BoxContainer.ALIGNMENT_CENTER
+	head.add_theme_constant_override(&"separation", 24)
+	box.add_child(head)
+	_portrait = VendorPortrait.new()
+	_portrait.name = "Vendor"
+	head.add_child(_portrait)
+	var words: VBoxContainer = VBoxContainer.new()
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.custom_minimum_size = Vector2(820.0, 0.0)
+	head.add_child(words)
+	_title = UiStyle.label("", 44, Color(1.0, 0.85, 0.4))
+	words.add_child(_title)
+	_line = UiStyle.label("", 26, Color(0.95, 0.93, 1.0))
+	_line.name = "Line"
+	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.add_child(_line)
+	_luz = UiStyle.label("", 28, Color(1.0, 0.9, 0.5))
+	words.add_child(_luz)
 	_offers_box = HBoxContainer.new()
 	_offers_box.alignment = BoxContainer.ALIGNMENT_CENTER
 	_offers_box.add_theme_constant_override(&"separation", 20)

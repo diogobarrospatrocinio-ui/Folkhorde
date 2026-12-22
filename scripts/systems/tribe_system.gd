@@ -53,6 +53,16 @@ func effective_force(unit_id: StringName) -> int:
 	return raw + training_level(unit_id) * config.training.force_per_level + roundi(GameState.stats.value(StatModifierData.Stat.TRIBE_FORCE))
 
 
+## Effective Force of the strongest tribe right now.
+func strongest_force() -> int:
+	var best: int = 0
+	if config != null:
+		for bonus: TribeBonusData in config.bonuses:
+			if bonus != null and bonus.unit != null:
+				best = maxi(best, effective_force(bonus.unit.id))
+	return best
+
+
 func bonus_of(unit_id: StringName) -> TribeBonusData:
 	for bonus: TribeBonusData in config.bonuses:
 		if bonus.unit != null and bonus.unit.id == unit_id:

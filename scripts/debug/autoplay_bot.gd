@@ -270,7 +270,10 @@ func _choose_card() -> void:
 		return
 	var pick: int = 0
 	for k: int in cards.size():
-		if cards[k].kind == LevelUpCard.Kind.WEAPON and cards[k].new_level == 1:
+		if cards[k].kind == LevelUpCard.Kind.EVOLUTION:
+			pick = k
+			break
+		if cards[k].kind == LevelUpCard.Kind.WEAPON and cards[k].new_level == 1 and cards[pick].kind != LevelUpCard.Kind.EVOLUTION:
 			pick = k
 			break
 	print("[bot] level %d: picked %s (level %d)" % [system.level - system.pending + 1, cards[pick].item_id(), cards[pick].new_level])

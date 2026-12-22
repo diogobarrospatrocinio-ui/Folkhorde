@@ -27,12 +27,14 @@ uniform float outline_pulse = 0.3;
 varying flat float v_state;
 varying flat float v_elite;
 varying flat float v_hunter;
+varying flat float v_golden;
 
 void vertex() {
 	float kind = floor(UV.x + 0.5);
 	v_state = unit_state(INSTANCE_CUSTOM, MODEL_MATRIX[3].xyz);
 	v_elite = unit_is_elite(INSTANCE_CUSTOM);
 	v_hunter = unit_is_hunter(INSTANCE_CUSTOM);
+	v_golden = unit_is_golden(INSTANCE_CUSTOM);
 	if (is_kind(kind, KIND_SHADOW) || is_kind(kind, KIND_EYE) || is_kind(kind, KIND_CROWN) || is_kind(kind, KIND_BLOOM)) {
 		VERTEX = vec3(0.0);
 	} else {
@@ -53,5 +55,8 @@ void vertex() {
 
 void fragment() {
 	vec3 outside = v_elite > 0.5 ? elite_color.rgb : (v_hunter > 0.5 ? hunter_color.rgb : outside_outline_color.rgb);
+	if (v_golden > 0.5) {
+		outside = vec3(1.0, 0.97, 0.75);
+	}
 	ALBEDO = v_state < 0.5 ? ally_outline_color.rgb : (v_state < 1.5 ? convertible_outline_color.rgb : outside);
 }

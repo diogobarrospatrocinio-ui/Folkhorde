@@ -358,6 +358,8 @@ var _vortex_merged: Vector3 = Vector3.ZERO
 var _vortex_merge_pending: bool = false
 ## True while ally_died is emitted for a minion.
 var dying_is_minion: bool = false
+## Index of the enemy whose enemy_killed / elite_defeated is being emitted, or -1.
+var dying_index: int = -1
 ## Set by convert_dying() while enemy_killed is emitted.
 var _rescue_source: StringName = &""
 var _resolving_enemy: bool = false
@@ -577,6 +579,27 @@ func spawn_elite(type_index: int, at: Vector3) -> int:
 	_position[i] = p
 	_render_dirty[i] = 1
 	return i
+
+
+## Turns an elite into an Elite Dourada: a gold glow, and falling it purifies the whole
+## screen (ConversionSystem).
+func make_golden(index: int) -> void:
+	if is_alive(index) and is_elite(index) and _team[index] == TEAM_ENEMY:
+		_flags[index] = _flags[index] | FLAG_GOLDEN
+		_render_dirty[index] = 1
+		EventBus.golden_elite_appeared.emit(unit_types[_type[index]].id, _position[index])
+
+
+func is_golden(index: int) -> bool:
+	return is_alive(index) and _team[index] == TEAM_ENEMY and (_flags[index] & FLAG_GOLDEN) != 0
+
+
+## Index of the living Elite Dourada that came last, or -1.
+func find_golden() -> int:
+	for k: int in range(_alive_count - 1, -1, -1):
+		if is_golden(_alive_list[k]):
+			return _alive_list[k]
+	return -1
 
 
 ## Spawns an enemy of [param type_index] that escorts the elite [param leader]: it keeps
@@ -1071,7 +1094,7 @@ func convert_unit(index: int, source: StringName = &"aura") -> bool:
 		_drain_time[index] = _drain_total[index]
 	_clear_motion(index)
 	_leader[index] = -1
-	_flags[index] = _flags[index] & ~(FLAG_CONVERTIBLE | FLAG_BLESSED | FLAG_MIRROR | FLAG_STOLEN | FLAG_HUNTER)
+	_flags[index] = _flags[index] & ~(FLAG_CONVERTIBLE | FLAG_BLESSED | FLAG_MIRROR | FLAG_STOLEN | FLAG_HUNTER | FLAG_GOLDEN)
 	_target[index] = NO_TARGET
 	_attack_cd[index] = 0.0
 	_ability_cd[index] = 0.0
@@ -2632,8 +2655,11 @@ func _resolve_death(i: int) -> void:
 	if _team[i] == TEAM_ENEMY:
 		if (_flags[i] & FLAG_ELITE) != 0:
 			# Elites always convert, wherever they fall (design section 4); counts as inside.
+			var outer_dying: int = dying_index
+			dying_index = i
 			EventBus.enemy_killed.emit(unit.id, p, true)
 			EventBus.elite_defeated.emit(unit.id, p)
+			dying_index = outer_dying
 			if _convert_with_room(i, &"elite"):
 				return
 			GameState.add_luz(config.ally_cap_full_luz)
@@ -2831,7 +2857,8 @@ func _write_render_buffers() -> void:
 				buf[o + 15] = _flash[unit_owner] * flash_scale
 				buf[o + 16] = _phase[unit_owner]
 				# Code = team + 2 * (level - 1) + 8 * elite + 16 * blessed (Totem glow)
-				# + 32 * status shown (1 held, 2 confused, 3 slowed) + 128 * hunter, plus the
+				# + 32 * status shown (1 held, 2 confused, 3 slowed) + 128 * hunter + 256 *
+				# golden elite, plus the
 				# conversion drain (0..1) in the fractional part.
 				var code: float = (1.0 if is_enemy else 0.0) + 2.0 * float(_level[unit_owner] - 1)
 				if (_flags[unit_owner] & FLAG_ELITE) != 0:
@@ -2840,6 +2867,8 @@ func _write_render_buffers() -> void:
 					code += 16.0
 				if hunting:
 					code += 128.0
+				if (_flags[unit_owner] & FLAG_GOLDEN) != 0:
+					code += 256.0
 				code += 32.0 * float(_status_shown[unit_owner])
 				var drain_total: float = _drain_total[unit_owner]
 				if drain_total > 0.0:

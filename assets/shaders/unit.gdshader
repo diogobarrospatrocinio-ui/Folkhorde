@@ -63,6 +63,9 @@ uniform float drain_line_width = 0.18;
 // Elites: a pulsing purple aura (fresnel rim) on the body, plus a purple outline.
 uniform vec4 elite_color : source_color = vec4(0.75, 0.25, 1.0, 1.0);
 uniform float elite_rim_strength = 2.2;
+// Elite Dourada: polished gold with a white-hot rim (allies are matt gold and never glow so).
+uniform vec4 golden_color : source_color = vec4(1.0, 0.8, 0.18, 1.0);
+uniform float golden_rim_strength = 1.1;
 // Etapa 6: colour of the status a unit is under (held, confused, slowed).
 uniform vec4 held_color : source_color = vec4(0.5, 1.0, 0.45, 1.0);
 uniform vec4 confused_color : source_color = vec4(1.0, 0.45, 0.85, 1.0);
@@ -78,6 +81,7 @@ varying flat float v_drain;
 varying flat float v_elite;
 varying flat float v_status;
 varying flat float v_hunter;
+varying flat float v_golden;
 
 void vertex() {
 	v_kind = floor(UV.x + 0.5);
@@ -88,6 +92,7 @@ void vertex() {
 	v_elite = unit_is_elite(INSTANCE_CUSTOM);
 	v_status = unit_status(INSTANCE_CUSTOM);
 	v_hunter = unit_is_hunter(INSTANCE_CUSTOM);
+	v_golden = unit_is_golden(INSTANCE_CUSTOM);
 	v_color = COLOR;
 	v_state = unit_state(INSTANCE_CUSTOM, MODEL_MATRIX[3].xyz);
 	if (is_kind(v_kind, KIND_SHADOW)) {
@@ -169,7 +174,14 @@ void fragment() {
 			albedo = enemy_eye_color.rgb;
 			emission = enemy_eye_color.rgb * enemy_eye_glow;
 		}
-		if (v_elite > 0.5 && enemy) {
+		if (v_golden > 0.5 && enemy) {
+			float rim = pow(1.0 - clamp(dot(smooth_normal, VIEW), 0.0, 1.0), 1.6);
+			float shine = 0.7 + 0.3 * sin(TIME * 7.0 + v_height * 3.0);
+			if (!is_kind(v_kind, KIND_EYE)) {
+				albedo = mix(albedo, golden_color.rgb, 0.85);
+			}
+			emission += golden_color.rgb * 0.12 * shine + vec3(1.0, 0.95, 0.7) * rim * golden_rim_strength * shine;
+		} else if (v_elite > 0.5 && enemy) {
 			float rim = pow(1.0 - clamp(dot(smooth_normal, VIEW), 0.0, 1.0), 2.0);
 			float pulse = 0.75 + 0.25 * sin(TIME * 4.0);
 			emission += elite_color.rgb * rim * elite_rim_strength * pulse;

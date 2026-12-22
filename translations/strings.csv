@@ -193,3 +193,43 @@ EVOLUTION_TRILHA_DO_BOITATA_NAME,Trilha do Boitatá,Boitatá's Trail
 EVOLUTION_TRILHA_DO_BOITATA_DESC,O rastro vira uma serpente de fogo que caça os inimigos.,The trail becomes a serpent of fire that hunts enemies.
 EVOLUTION_DARDO_DA_CORUJA_NAME,Dardo da Coruja,Owl Dart
 EVOLUTION_DARDO_DA_CORUJA_DESC,Cada dardo ricocheteia entre 3 inimigos.,Each dart ricochets between 3 enemies.
+ALTAR_LUZ_NAME,Altar de Luz,Altar of Light
+ALTAR_LUZ_HINT,fique aqui: a aura dobra por 10 s,stay here: the aura doubles for 10 s
+ALTAR_LUZ_DONE,A Aura de Luz dobrou de tamanho!,The Aura of Light doubled in size!
+ALTAR_DESAFIO_NAME,Altar do Desafio,Altar of Challenge
+ALTAR_DESAFIO_HINT,chama uma elite: vença e ganhe uma relíquia,calls an elite: win and earn a relic
+ALTAR_DESAFIO_DONE,Uma elite aceitou o desafio! Derrote-a nesta onda,An elite took the challenge! Defeat it this wave
+ALTAR_CHALLENGE_WON,Desafio vencido! Relíquia grátis na próxima loja,Challenge won! Free relic in the next shop
+ALTAR_BAU_NAME,Baú do Malasartes,Malasartes' Chest
+ALTAR_BAU_HINT,o que será que tem dentro?,what could be inside?
+ALTAR_CORROMPIDO_NAME,Altar Corrompido,Corrupted Altar
+ALTAR_CORROMPIDO_HINT,"destrua com a horda: 20 de Luz, mas eles vêm","tear it down with the horde: 20 Light, but they come"
+ALTAR_CORROMPIDO_DONE,Altar destruído: +20 de Luz! Aí vêm eles...,Altar destroyed: +20 Light! Here they come...
+ALTAR_PRICE,%d de Luz: %s,%d Light: %s
+ALTAR_MISSING_LUZ,faltam %d de Luz,%d Light missing
+TOAST_ALTAR,Um altar surgiu na mata! Siga a seta na borda da tela,An altar rose in the woods! Follow the arrow on the edge of the screen
+CHEST_LUZ,O baú estava cheio de Luz: +45!,The chest was full of Light: +45!
+CHEST_HEAL,Água fresca da Iara: você se curou,Iara's fresh water: you are healed
+CHEST_ALLIES,Tinha gente morando no baú! Novos aliados,Someone was living in the chest! New allies
+CHEST_RELIC,Um vale-relíquia: grátis na próxima loja,A relic voucher: free in the next shop
+CHEST_STONE,Era só uma pedra. Valeu!,It was only a stone. Thanks!
+GOLDEN_ELITE_TITLE,ELITE DOURADA!,GOLDEN ELITE!
+GOLDEN_ELITE_SHORT,Elite Dourada,Golden Elite
+CURSE_TITLE,MALDIÇÃO DA CUCA!,CUCA'S CURSE!
+VENDOR_NAME,Pedro Malasartes,Pedro Malasartes
+SHOP_TITLE_OF,Loja do %s,%s's Shop
+SHOP_FREE,De graça!,Free!
+VENDOR_HELLO_1,"Chega mais, freguês! Tudo legítimo. Quase tudo.","Come closer, friend! All genuine. Almost all."
+VENDOR_HELLO_2,Cansou de apanhar? Eu vendo coragem em potinho.,Tired of getting beaten? I sell courage by the jar.
+VENDOR_HELLO_3,Olha só quem sobreviveu! Perdi a aposta.,Look who survived! I lost the bet.
+VENDOR_BOUGHT_1,"Valeu, otário!","Thanks, sucker!"
+VENDOR_BOUGHT_2,Essa relíquia era da minha avó... juro.,That relic was my grandma's... I swear.
+VENDOR_BOUGHT_3,"Sem troca, sem devolução e sem garantia.","No exchanges, no returns and no warranty."
+VENDOR_BOUGHT_4,Ótima escolha! Eu teria pago a metade.,Great choice! I would have paid half.
+VENDOR_REROLL_1,Quer ver mais? Então paga o ingresso.,Want to see more? Then pay the ticket.
+VENDOR_REROLL_2,Embaralhei tudo. O bom ficou no meu bolso.,All shuffled. The good one stayed in my pocket.
+VENDOR_REROLL_3,Mudei as coisas de lugar. Isso dá trabalho!,I moved things around. That is hard work!
+VENDOR_BROKE_1,"Volte sempre, freguês sem dinheiro!","Come again, penniless customer!"
+VENDOR_BROKE_2,Fiado só amanhã.,Credit? Only tomorrow.
+VENDOR_BROKE_3,Pode olhar. Olhar ainda é de graça.,You may look. Looking is still free.
+VENDOR_GIFT_1,Essa é de graça. Nem acredito que eu disse isso.,This one is free. I cannot believe I said that.

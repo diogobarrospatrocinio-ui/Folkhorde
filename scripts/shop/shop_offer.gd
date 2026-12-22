@@ -6,6 +6,8 @@ extends RefCounted
 var price: int = 0
 var rarity: int = 0
 var locked: bool = false
+## A present (Altar do Desafio, baú): it costs nothing.
+var gift: bool = false
 
 
 ## Stable id (the same item is never offered twice at once).

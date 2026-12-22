@@ -1,0 +1,82 @@
+[gd_resource type="Resource" script_class="AltarData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/altars/altar_data.gd" id="1_altar_data"]
+[ext_resource type="ArrayMesh" path="res://assets/models/altars/bau.res" id="2_mesh"]
+[ext_resource type="Script" path="res://scripts/data/altars/chest_effect.gd" id="3_chest"]
+[ext_resource type="Script" path="res://scripts/data/altars/chest_prize_data.gd" id="4_prize"]
+[ext_resource type="Script" path="res://scripts/data/altars/luz_effect.gd" id="5_luz"]
+[ext_resource type="Script" path="res://scripts/data/altars/heal_effect.gd" id="6_heal"]
+[ext_resource type="Script" path="res://scripts/data/altars/allies_effect.gd" id="7_allies"]
+[ext_resource type="Script" path="res://scripts/data/altars/free_relic_effect.gd" id="8_relic"]
+
+[sub_resource type="Resource" id="EL"]
+script = ExtResource("5_luz")
+luz = 45
+
+[sub_resource type="Resource" id="EH"]
+script = ExtResource("6_heal")
+fraction = 0.4
+
+[sub_resource type="Resource" id="EA"]
+script = ExtResource("7_allies")
+count = 6
+
+[sub_resource type="Resource" id="ER"]
+script = ExtResource("8_relic")
+
+[sub_resource type="Resource" id="P1"]
+script = ExtResource("4_prize")
+id = &"luz"
+weight = 25.0
+message_key = &"CHEST_LUZ"
+effect = SubResource("EL")
+
+[sub_resource type="Resource" id="P2"]
+script = ExtResource("4_prize")
+id = &"heal"
+weight = 20.0
+message_key = &"CHEST_HEAL"
+effect = SubResource("EH")
+
+[sub_resource type="Resource" id="P3"]
+script = ExtResource("4_prize")
+id = &"allies"
+weight = 20.0
+message_key = &"CHEST_ALLIES"
+effect = SubResource("EA")
+
+[sub_resource type="Resource" id="P4"]
+script = ExtResource("4_prize")
+id = &"relic"
+weight = 12.0
+message_key = &"CHEST_RELIC"
+effect = SubResource("ER")
+
+[sub_resource type="Resource" id="P5"]
+script = ExtResource("4_prize")
+id = &"stone"
+weight = 23.0
+message_key = &"CHEST_STONE"
+
+[sub_resource type="Resource" id="E"]
+script = ExtResource("3_chest")
+prizes = Array[ExtResource("4_prize")]([SubResource("P1"), SubResource("P2"), SubResource("P3"), SubResource("P4"), SubResource("P5")])
+
+[resource]
+script = ExtResource("1_altar_data")
+id = &"bau"
+name_key = &"ALTAR_BAU_NAME"
+hint_key = &"ALTAR_BAU_HINT"
+done_key = &""
+first_wave = 2
+weight = 0.8
+radius = 2.2
+work_seconds = 1.2
+work_per_ally = 0.0
+decay = 0.6
+cost = 12
+cost_step = 8
+effect = SubResource("E")
+mesh = ExtResource("2_mesh")
+color = Color(0.55, 0.9, 1.0, 1)
+sfx = &"shop"

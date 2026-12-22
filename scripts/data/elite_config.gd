@@ -23,6 +23,16 @@ extends Resource
 ## long chain is spread over frames instead of making one frame spike.
 @export_range(1, 10, 1) var waves_per_tick: int = 1
 
+@export_group("Elite Dourada")
+## Chance of each elite to be golden (events RNG stream).
+@export_range(0.0, 1.0, 0.001) var golden_chance: float = 0.01
+## When it falls, every enemy this close to the Guardian converts (the whole screen), a few
+## per tick, and the Luz comes at once.
+@export_range(1.0, 60.0, 0.5, "suffix:m") var golden_radius: float = 24.0
+@export_range(1, 250, 1) var golden_per_tick: int = 30
+@export_range(0, 1000, 1) var golden_luz: int = 50
+@export var golden_color: Color = Color(1.0, 0.86, 0.3)
+
 @export_group("Escort")
 ## Escort units spawned with an elite (WaveData.elite_escort_count) stand on a tight disc
 ## around it: from the elite's edge plus escort_inner_gap, out to escort_spread more.

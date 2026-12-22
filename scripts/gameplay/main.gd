@@ -17,6 +17,9 @@ const RECRUIT_FONT_SIZE: int = 92
 const RECRUIT_TRAUMA: float = 0.6
 const PHASE2_TEXT_COLOR: Color = Color(0.9, 0.45, 1.0)
 const PHASE2_FONT_SIZE: int = 72
+const GOLDEN_FONT_SIZE: int = 84
+const GOLDEN_TEXT_SECONDS: float = 1.8
+const ALTAR_TOAST_SECONDS: float = 3.2
 
 @export var formation_config: FormationConfig
 
@@ -47,6 +50,10 @@ const PHASE2_FONT_SIZE: int = 72
 @onready var stats: RunStats = $RunStats
 @onready var effects: Effects = $Effects
 @onready var boss_bar: BossBar = $BossBar
+@onready var altars: AltarSystem = $Altars
+@onready var curse: CurseSystem = $Curse
+@onready var golden_elite: GoldenElite = $GoldenElite
+@onready var altar_markers: AltarMarkers = $AltarMarkers
 
 var formations_unlocked: bool = false
 var formation_index: int = 0
@@ -103,6 +110,13 @@ func _ready() -> void:
 	offering.setup(crowd, guardian, actions, effects)
 	ability.setup(guardian, crowd, ground_effects)
 	guardian.weapons.ground_effects = ground_effects
+	altars.setup(crowd, guardian, waves, shop, effects.particles)
+	altars.message.connect(_on_altar_message)
+	curse.setup(crowd, waves, camera)
+	curse.cursed.connect(_on_cursed)
+	golden_elite.setup(crowd)
+	EventBus.golden_elite_appeared.connect(_on_golden_elite)
+	altar_markers.setup(guardian, camera, altars, golden_elite)
 	shop_screen.setup(shop)
 	shop_screen.closed.connect(_on_shop_closed)
 	GameState.stats.changed.connect(apply_stats)
@@ -288,6 +302,7 @@ func _play_boss_entrance(node: Boss) -> void:
 ## The bars and buttons leave the screen during a cinematic.
 func _show_interface(shown: bool) -> void:
 	hud.visible = shown
+	altar_markers.visible = shown
 	boss_bar.visible = shown
 	touch_controls.visible = shown and touch_controls.enabled
 
@@ -335,6 +350,7 @@ func _play_sunrise(node: Boss) -> void:
 	var data: BossData = node.data
 	var light: LightingConfig = arena.lighting
 	_victory_scene = true
+	stats.tribe_force_at_end = tribes.strongest_force()
 	level_up.hold()
 	waves.running = false
 	guardian.safe = true
@@ -343,6 +359,8 @@ func _play_sunrise(node: Boss) -> void:
 	ground_effects.clear(CrowdManager.TEAM_ENEMY)
 	hazards.clear()
 	threats.stop()
+	altars.clear()
+	curse.stop()
 	effects.time_scale.freeze(data.recruit_freeze_seconds)
 	camera.add_trauma(RECRUIT_TRAUMA)
 	AudioManager.play_sfx(data.recruit_sfx)
@@ -376,6 +394,21 @@ func _on_boss_phase_changed(_boss_id: StringName, _phase: int, _mirror_bodies: i
 ## A new threat or a wave event: a short message (translation key).
 func _on_threat_announced(key: StringName) -> void:
 	toast.show_message(tr(key), THREAT_TOAST_SECONDS, true)
+
+
+func _on_altar_message(text: String, urgent: bool) -> void:
+	toast.show_message(text, ALTAR_TOAST_SECONDS, urgent)
+
+
+func _on_golden_elite(_unit_type: StringName, _position: Vector3) -> void:
+	stats.saw_golden_elite = true
+	effects.overlay.big_text(tr(&"GOLDEN_ELITE_TITLE"), GOLDEN_TEXT_SECONDS, RECRUIT_TEXT_COLOR, GOLDEN_FONT_SIZE)
+	AudioManager.play_sfx(&"boss_joins")
+
+
+func _on_cursed(text_key: StringName, seconds: float, color: Color) -> void:
+	effects.overlay.big_text(tr(text_key), seconds, color, GOLDEN_FONT_SIZE)
+	camera.add_trauma(RECRUIT_TRAUMA)
 
 
 func _on_boss_timed_out(node: Boss) -> void:

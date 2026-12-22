@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="AltarData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/altars/altar_data.gd" id="1_altar_data"]
+[ext_resource type="ArrayMesh" path="res://assets/models/altars/altar_desafio.res" id="2_mesh"]
+[ext_resource type="Script" path="res://scripts/data/altars/challenge_elite_effect.gd" id="3_e"]
+
+[sub_resource type="Resource" id="E"]
+script = ExtResource("3_e")
+
+[resource]
+script = ExtResource("1_altar_data")
+id = &"desafio"
+name_key = &"ALTAR_DESAFIO_NAME"
+hint_key = &"ALTAR_DESAFIO_HINT"
+done_key = &"ALTAR_DESAFIO_DONE"
+first_wave = 3
+weight = 0.8
+radius = 2.4
+work_seconds = 1.5
+work_per_ally = 0.0
+decay = 0.6
+cost = 0
+cost_step = 0
+effect = SubResource("E")
+mesh = ExtResource("2_mesh")
+color = Color(1.0, 0.4, 0.25, 1)
+sfx = &"boss_growl"

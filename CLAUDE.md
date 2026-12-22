@@ -151,6 +151,9 @@ Added in Etapa 8 (the coordinator's correction of Etapa 8 replaces the balance g
 - `scripts/data/boss_mark_attack.gd` (`BossMarkAttack`: fans and crosses of marked lines). `assets/shaders/hazard.gdshader`.
 - `scripts/debug/dodge_pilot.gd` (`DodgePilot`, steering of the robot that dodges).
 - Quality: `Settings.quality` (HIGH / LOW, `quality_changed`; LOW by default on phones). LOW = no outline on the units, `UnitData.mesh_simple` (`assets/models/units/*_simple.res`) and `DecorLayer.low_quality_share` of the scenery. Triangle peak: 400 k in High, 200 k in Low.
+- `scripts/data/altars/` (`AltarData`, the `AltarEffectData` family, `ChestPrizeData`) + `data/altars/`, `data/altar_config.tres` (`AltarConfig`): Altares da Mata. `scripts/systems/altar_system.gd` (`AltarSystem`: plans the altars of a wave with the events stream, always the same number of draws), `scripts/gameplay/altar.gd` (one normal node per altar), `scripts/gameplay/light_beam.gd`, `scripts/ui/altar_markers.gd` (arrows on the edge of the screen), `scripts/art/altar_models.gd` → `assets/models/altars/`.
+- Rare events: `scripts/gameplay/golden_elite.gd` (beam over the Elite Dourada; chance and effect in `EliteConfig`), `scripts/systems/curse_system.gd` + `data/curse_config.tres` (`CurseConfig`, Maldição da Cuca).
+- `data/vendor_config.tres` (`VendorConfig`, lines of Pedro Malasartes) and `scripts/ui/vendor_portrait.gd`.
 - `scripts/ui/pause_screen.gd` (`PauseScreen`, placeholder pause menu). `scripts/ui/toast.gd` is a queue: every short message goes through it.
 - `assets/shaders/guardian.gdshader`, `guardian_outline.gdshader`, `guardian_marker.gdshader`: the Guardian is drawn over the horde and the marks (`IN_FRONT` in the shared `prop_look.gdshaderinc` / `prop_outline_look.gdshaderinc`). The units ignore the colour of the light of the wave (`light()` in `unit.gdshader`).
 
@@ -185,6 +188,9 @@ Added in Etapa 8 (the coordinator's correction of Etapa 8 replaces the balance g
 | `offering_used` | `unit_type: StringName, force: int` |
 | `guardian_ability_used` | `ability_id: StringName` |
 | `vortices_merged` | `position: Vector3` (two Saci vortices met: Sacis 27 tornado) |
+| `altar_activated` | `altar_id: StringName, position: Vector3` |
+| `golden_elite_appeared` | `unit_type: StringName, position: Vector3` |
+| `horde_cursed` | `count: int` (the Maldição da Cuca falls on this many allies) |
 
 New signals are allowed; add them to this table in the same commit. Never emit signals per unit per frame; emit on events (kill, conversion, merge…).
 
@@ -233,7 +239,7 @@ Working commands (run from the project root):
 - `tools/benchmark.sh --quality=low` → the Low quality (the default of the tool is High). Checks the peak of triangles of each one.
 - `tools/benchmark.sh --no-outline` → the units without their outline, to measure what the outline costs.
 - `tools/build_models.sh` → rebuilds every mesh in `assets/models/` from primitives (deterministic; run it after changing `scripts/art/`, then commit the `.res` files).
-- `tools/screenshots.sh DIR [--wave=8 --allies=100 --enemies=150 --force=N --boss --mirror --offering=onca --times=1,3 --at=x,z --clean]` → pictures of the real game (Xvfb in the cloud); without options, waves 1, 8 and 15 in parallel. `--threats` starts the marked attacks, hunters and first event of the wave; `--touch`, `--quality=low`, `--toast=KEY`, `--pause` show the phone layout, the Low quality, a message and the pause menu (`SHOT_SIZE=1600x740` for a phone).
+- `tools/screenshots.sh DIR [--wave=8 --allies=100 --enemies=150 --force=N --boss --mirror --offering=onca --times=1,3 --at=x,z --clean]` → pictures of the real game (Xvfb in the cloud); without options, waves 1, 8 and 15 in parallel. `--threats` starts the marked attacks, hunters and first event of the wave; `--touch`, `--quality=low`, `--toast=KEY`, `--pause` show the phone layout, the Low quality, a message and the pause menu; `--altars`, `--golden`, `--curse`, `--shop` show the altars, an Elite Dourada, the Maldição da Cuca and the shop (`SHOT_SIZE=1600x740` for a phone).
 - `python3 tools/generate_sfx.py` → regenerates the placeholder sounds in `assets/audio/sfx/` (needs numpy; deterministic).
 - `tools/package_web.sh [release|debug] [name.zip]` → `export.sh web release` (or `debug`, which keeps F1–F9 for the Web benchmark and adds `-debug` to the default name), then zips `builds/web/` (index.html at the root) into `releases/folkhorde-web-etapaNN.zip` for itch.io.
 - Tests: files `tests/test_*.gd` extending `UnitTest` (`tests/unit_test.gd`); every `test_*` method is a test and may `await`.

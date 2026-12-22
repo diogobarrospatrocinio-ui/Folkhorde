@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="AltarConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/altar_config.gd" id="1_altar_config"]
+[ext_resource type="Script" path="res://scripts/data/altars/altar_data.gd" id="2_altar_data"]
+[ext_resource type="Resource" path="res://data/altars/luz.tres" id="a_luz"]
+[ext_resource type="Resource" path="res://data/altars/desafio.tres" id="a_desafio"]
+[ext_resource type="Resource" path="res://data/altars/bau.tres" id="a_bau"]
+[ext_resource type="Resource" path="res://data/altars/corrompido.tres" id="a_corrompido"]
+
+[resource]
+script = ExtResource("1_altar_config")
+altars = Array[ExtResource("2_altar_data")]([ExtResource("a_luz"), ExtResource("a_desafio"), ExtResource("a_bau"), ExtResource("a_corrompido")])
+min_per_wave = 1
+max_per_wave = 2
+first_seconds = 6.0
+spacing_seconds = 14.0
+inset = 7.0
+obstacle_gap = 3.2
+separation = 16.0
+center_gap = 8.0

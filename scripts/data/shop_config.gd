@@ -8,12 +8,16 @@ extends Resource
 @export_range(0, 1000, 1) var reroll_step: int = 2
 ## Prices grow by this fraction per wave (0.06 = +6% per wave, compounded).
 @export_range(0.0, 1.0, 0.01) var price_growth_per_wave: float = 0.06
+## Luz given for a free relic when the player already has them all.
+@export_range(0, 1000, 1) var gift_luz: int = 40
 ## Relics and Totens that can be offered (a Totem only once its tribe can appear in the
 ## next wave).
 @export var relics: Array[RelicData] = []
 @export var totems: Array[TotemData] = []
 ## Treinar: the tribes and the rules (TribeConfig.training).
 @export var tribes: TribeConfig
+## Who keeps the shop.
+@export var vendor: VendorConfig
 ## Chance weight of each kind of offer (each slot picks a kind, then an item).
 @export_range(0.0, 100.0, 0.1) var relic_weight: float = 1.0
 @export_range(0.0, 100.0, 0.1) var totem_weight: float = 0.8

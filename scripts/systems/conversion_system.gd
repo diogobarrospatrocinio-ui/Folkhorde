@@ -20,6 +20,12 @@ var chain_total: int = 0
 var _queue: PackedVector3Array
 var _queue_head: int = 0
 var _queue_count: int = 0
+## Enemies still to convert after an Elite Dourada fell, where it fell and how many joined.
+var _golden: PackedInt32Array = PackedInt32Array()
+var _golden_next: int = 0
+var _golden_at: Vector3 = Vector3.ZERO
+var _golden_count: int = 0
+var golden_total: int = 0
 var _targets: PackedInt32Array
 var _scratch: PackedInt32Array
 
@@ -41,7 +47,45 @@ func setup(value: CrowdManager) -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	process_golden()
 	process_queue()
+
+
+## An Elite Dourada fell: every enemy on the screen (EliteConfig.golden_radius around the
+## Guardian) changes sides, nearest to the elite first, and the Luz comes at once.
+func start_golden_wave(at: Vector3) -> void:
+	var ec: EliteConfig = crowd.elite_config
+	var around: Vector3 = crowd.guardian.global_position if crowd.guardian != null else at
+	var count: int = crowd.get_units_in_radius(around, ec.golden_radius, CrowdManager.TEAM_ENEMY, _scratch)
+	var order: Array[Vector2] = []
+	for k: int in count:
+		order.append(Vector2(crowd.get_unit_position(_scratch[k]).distance_squared_to(at), float(_scratch[k])))
+	order.sort()
+	_golden = PackedInt32Array()
+	for entry: Vector2 in order:
+		_golden.append(int(entry.y))
+	_golden_next = 0
+	_golden_at = at
+	_golden_count = 0
+	golden_total += 1
+	GameState.add_luz(ec.golden_luz)
+	print("[golden] Elite Dourada fell: %d enemies on the screen, +%d Luz" % [count, ec.golden_luz])
+
+
+## EliteConfig.golden_per_tick conversions per tick, then one purification_wave for all.
+func process_golden() -> void:
+	if crowd == null or _golden_next >= _golden.size():
+		return
+	var last: int = mini(_golden_next + crowd.elite_config.golden_per_tick, _golden.size())
+	while _golden_next < last:
+		if crowd.purify_unit(_golden[_golden_next]):
+			_golden_count += 1
+		_golden_next += 1
+	if _golden_next >= _golden.size():
+		waves_total += 1
+		converted_total += _golden_count
+		biggest_wave = maxi(biggest_wave, _golden_count)
+		EventBus.purification_wave.emit(_golden_at, _golden_count)
 
 
 ## Processes up to EliteConfig.waves_per_tick queued waves. Public so tests can drive it.
@@ -102,7 +146,12 @@ func purify_at(at: Vector3) -> int:
 func clear_queue() -> void:
 	_queue_head = 0
 	_queue_count = 0
+	_golden = PackedInt32Array()
+	_golden_next = 0
 
 
 func _on_elite_defeated(_unit_type: StringName, position: Vector3) -> void:
-	queue_wave(position)
+	if crowd != null and crowd.is_golden(crowd.dying_index):
+		start_golden_wave(position)
+	else:
+		queue_wave(position)

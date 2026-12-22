@@ -1,4 +1,4 @@
-[gd_scene load_steps=29 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/arena/arena.tscn" id="2_arena"]
@@ -38,6 +38,12 @@
 [ext_resource type="Script" path="res://scripts/systems/hazard_system.gd" id="36_hazards"]
 [ext_resource type="Script" path="res://scripts/systems/threat_director.gd" id="37_threats"]
 [ext_resource type="Script" path="res://scripts/ui/pause_screen.gd" id="38_pause"]
+[ext_resource type="Script" path="res://scripts/systems/altar_system.gd" id="39_altars"]
+[ext_resource type="Resource" path="res://data/altar_config.tres" id="40_altar_config"]
+[ext_resource type="Script" path="res://scripts/systems/curse_system.gd" id="41_curse"]
+[ext_resource type="Resource" path="res://data/curse_config.tres" id="42_curse_config"]
+[ext_resource type="Script" path="res://scripts/gameplay/golden_elite.gd" id="43_golden"]
+[ext_resource type="Script" path="res://scripts/ui/altar_markers.gd" id="44_markers"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -66,6 +72,17 @@ script = ExtResource("36_hazards")
 
 [node name="Threats" type="Node" parent="."]
 script = ExtResource("37_threats")
+
+[node name="Altars" type="Node3D" parent="."]
+script = ExtResource("39_altars")
+config = ExtResource("40_altar_config")
+
+[node name="Curse" type="Node3D" parent="."]
+script = ExtResource("41_curse")
+config = ExtResource("42_curse_config")
+
+[node name="GoldenElite" type="Node3D" parent="."]
+script = ExtResource("43_golden")
 
 [node name="Actions" type="Node3D" parent="."]
 script = ExtResource("28_actions")
@@ -106,6 +123,10 @@ config = ExtResource("8_camera_config")
 
 [node name="RunStats" type="Node" parent="."]
 script = ExtResource("11_stats")
+
+[node name="AltarMarkers" type="CanvasLayer" parent="."]
+layer = 9
+script = ExtResource("44_markers")
 
 [node name="Hud" type="CanvasLayer" parent="."]
 layer = 10

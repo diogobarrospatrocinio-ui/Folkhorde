@@ -19,6 +19,8 @@ var is_open: bool = false
 ## One entry per slot; null = empty (bought, or nothing left to offer).
 var offers: Array[ShopOffer] = []
 var purchases: int = 0
+## Free relics waiting for the next shop (Altar do Desafio, Baú do Malasartes).
+var gifts: int = 0
 
 
 func open_shop(next_wave: int, run_build: RunBuild) -> void:
@@ -95,6 +97,8 @@ func _roll(new_shop: bool) -> void:
 		if offer != null and offer.locked:
 			kept.append(offer)
 			shown.append(offer.offer_id())
+	if new_shop:
+		_wrap_gifts(kept, shown)
 	var pools: Array[Array] = []
 	var weights: PackedFloat32Array = PackedFloat32Array()
 	for kind: Array in [[_relic_pool(shown), config.relic_weight], [_totem_pool(shown), config.totem_weight], [_training_pool(shown), config.training_weight]]:
@@ -116,7 +120,24 @@ func _roll(new_shop: bool) -> void:
 	for offer: ShopOffer in offers:
 		if offer != null and (new_shop or not offer.locked):
 			offer.update_price(config, wave, build)
+			if offer.gift:
+				offer.price = 0
 	offers_changed.emit()
+
+
+## Each gift is a relic for free in a locked slot (a reroll does not throw it away).
+func _wrap_gifts(kept: Array[ShopOffer], shown: Array[StringName]) -> void:
+	while gifts > 0 and kept.size() < config.offer_count:
+		gifts -= 1
+		var pool: Array[ShopOffer] = _relic_pool(shown)
+		if pool.is_empty():
+			GameState.add_luz(config.gift_luz)
+			continue
+		var offer: ShopOffer = _pick_weighted(pool, GameState.rng_shop)
+		offer.gift = true
+		offer.locked = true
+		kept.push_front(offer)
+		shown.append(offer.offer_id())
 
 
 func _relic_pool(shown: Array[StringName]) -> Array[ShopOffer]:

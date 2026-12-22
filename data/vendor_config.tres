@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="VendorConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/vendor_config.gd" id="1_vendor_config"]
+
+[resource]
+script = ExtResource("1_vendor_config")
+name_key = &"VENDOR_NAME"
+greetings = Array[StringName]([&"VENDOR_HELLO_1", &"VENDOR_HELLO_2", &"VENDOR_HELLO_3"])
+bought = Array[StringName]([&"VENDOR_BOUGHT_1", &"VENDOR_BOUGHT_2", &"VENDOR_BOUGHT_3", &"VENDOR_BOUGHT_4"])
+rerolled = Array[StringName]([&"VENDOR_REROLL_1", &"VENDOR_REROLL_2", &"VENDOR_REROLL_3"])
+broke = Array[StringName]([&"VENDOR_BROKE_1", &"VENDOR_BROKE_2", &"VENDOR_BROKE_3"])
+gift = Array[StringName]([&"VENDOR_GIFT_1"])

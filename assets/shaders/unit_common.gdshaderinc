@@ -7,7 +7,8 @@
 //                        + 16 * blessed + 32 * status shown (0 none, 1 held by a stun or
 //                        root, 2 confused, 3 slowed) (team 1 = enemy, 0 = ally; level 1..3; elite 0 or 1;
 //                        blessed 1 = a Totem's enemy, convertible anywhere)
-//                        + 128 * hunter (Etapa 8: ignores the horde, crimson),
+//                        + 128 * hunter (Etapa 8: ignores the horde, crimson)
+//                        + 256 * golden elite,
 //                        drain (fractional part, 0..0.98) = time left of the conversion
 //                        "purple drains into gold" effect (Etapa 5), 0 = none,
 //                    zw = velocity on the ground plane (x, z) while it moves; a unit that
@@ -75,7 +76,12 @@ float unit_status(vec4 custom) {
 
 // Etapa 8: an enemy that only chases the Guardian.
 float unit_is_hunter(vec4 custom) {
-	return floor(unit_code(custom) / 128.0);
+	return mod(floor(unit_code(custom) / 128.0), 2.0);
+}
+
+// Etapa 8: Elite Dourada (an enemy elite that shines like gold).
+float unit_is_golden(vec4 custom) {
+	return floor(unit_code(custom) / 256.0);
 }
 
 // 0 = ally, 1 = enemy inside the aura (convertible), 2 = enemy outside the aura.

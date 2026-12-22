@@ -3,9 +3,11 @@ extends Node
 ## and enemies, saved as PNG. Run it with tools/screenshots.sh, or:
 ##   res://scenes/art/scene_shots.tscn -- --wave=8 --allies=100 --enemies=150 --out=/dir
 ##   [--boss] [--mirror] [--offering=onca] [--times=1,3] [--force=N] [--seed=N] [--clean] [--at=x,z]
-##   [--threats] [--quality=low] [--touch] [--toast=KEY] [--pause]
+##   [--threats] [--altars] [--golden] [--curse] [--shop] [--quality=low] [--touch] [--toast=KEY] [--pause]
 ## --boss starts the wave's boss, --mirror also brings the Cuca's second phase, --clean hides
 ## the interface, --threats starts the marked attacks, hunters and first event of the wave.
+## --altars raises the four altars around the Guardian, --golden brings an Elite Dourada,
+## --curse the Maldição da Cuca and --shop opens the shop.
 ## --touch turns the phone layout on, --toast shows a message, --pause opens the pause menu.
 
 const MAIN: PackedScene = preload("res://scenes/main/main.tscn")
@@ -23,6 +25,10 @@ var _clean: bool = false
 var _threats: bool = false
 var _touch: bool = false
 var _pause: bool = false
+var _altars: bool = false
+var _golden: bool = false
+var _curse: bool = false
+var _shop: bool = false
 var _toast: String = ""
 var _offering: String = ""
 var _at: Vector3 = Vector3.INF
@@ -50,6 +56,14 @@ func _ready() -> void:
 				_with_boss = true
 			"--threats":
 				_threats = true
+			"--altars":
+				_altars = true
+			"--golden":
+				_golden = true
+			"--curse":
+				_curse = true
+			"--shop":
+				_shop = true
 			"--quality":
 				Settings.set_quality(Settings.Quality.LOW if value == "low" else Settings.Quality.HIGH)
 			"--touch":
@@ -133,6 +147,19 @@ func _set_the_scene() -> void:
 			threats.spawn_hunter_near(data.hunter_unit, Vector2(center.x, center.z) + Vector2.from_angle(TAU * float(k) / 3.0 + 0.5) * 9.0)
 		if not data.events.is_empty():
 			threats._start_event(0)
+	if _altars:
+		_main.altars.clear()
+		for k: int in _main.altars.config.altars.size():
+			var plan: AltarSystem.Plan = AltarSystem.Plan.new()
+			plan.data = _main.altars.config.altars[k]
+			plan.at = center + Vector3(-7.5 + 5.0 * float(k), 0.0, -3.0 if k % 3 == 0 else -5.5)
+			_main.altars._raise(plan)
+		var far: AltarSystem.Plan = AltarSystem.Plan.new()
+		far.data = _main.altars.config.altars[0]
+		far.at = center + Vector3(20.0, 0.0, 12.0)
+		_main.altars._raise(far)
+	if _golden:
+		crowd.make_golden(crowd.spawn_elite(0, center + Vector3(4.5, 0.0, -4.0)))
 	print("[shots] wave %d: %d allies, %d enemies, force %d" % [_wave, crowd.ally_count, crowd.enemy_count, crowd.legion_force])
 
 
@@ -143,6 +170,14 @@ func _take_pictures() -> void:
 	var done: float = 0.0
 	if _toast != "":
 		_main.toast.show_message(tr(StringName(_toast)), 30.0)
+	if _curse:
+		_main.curse.start()
+	if _shop:
+		GameState.luz = 40
+		_main.altars.shop.gifts = 1
+		_main.shop.open_shop(_wave, _main.level_up.build)
+		_main.shop_screen.open_screen()
+		get_tree().paused = true
 	if _pause:
 		_main.open_pause()
 	if _offering != "":

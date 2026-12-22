@@ -22,6 +22,7 @@
 [ext_resource type="Resource" path="res://data/totems/totem_saci.tres" id="t_saci"]
 [ext_resource type="Resource" path="res://data/totems/totem_curupira.tres" id="t_curupira"]
 [ext_resource type="Resource" path="res://data/totems/totem_mula.tres" id="t_mula"]
+[ext_resource type="Resource" path="res://data/vendor_config.tres" id="v_vendor"]
 
 [resource]
 script = ExtResource("1_shop_config")
@@ -39,3 +40,5 @@ rarity_weights = PackedFloat32Array(60, 25, 10, 5)
 rarity_weights_late = PackedFloat32Array(25, 35, 25, 15)
 rarity_late_wave = 15
 rarity_colors = PackedColorArray(0.92, 0.92, 0.92, 1, 0.4, 0.65, 1, 1, 0.75, 0.45, 1, 1, 1, 0.8, 0.3, 1)
+vendor = ExtResource("v_vendor")
+gift_luz = 40
