@@ -9,6 +9,7 @@
 #                                   reports the FPS in the second after each one
 #   tools/benchmark.sh --final      final battle: the Cuca with 150 bodies of mirror army
 #                                   (inside the 250 enemies) and an Oferenda every 2 s
+#   tools/benchmark.sh --replay     records the best moment and plays it in the second half
 #   tools/benchmark.sh --quality=low  the Low quality (default: high)
 #   tools/benchmark.sh --no-outline the units without their outline: what the outline costs
 # Extra: --duration=SECONDS (default 30). Thresholds can be overridden with the
@@ -26,6 +27,7 @@ HEADLESS=0
 DURATION=30
 PURIFY=0
 FINAL=0
+REPLAY=0
 NO_OUTLINE=0
 QUALITY=high
 for arg in "$@"; do
@@ -35,6 +37,7 @@ for arg in "$@"; do
 		--duration=*) DURATION="${arg#--duration=}" ;;
 		--purify) PURIFY=1 ;;
 		--final) FINAL=1 ;;
+		--replay) REPLAY=1 ;;
 		--no-outline) NO_OUTLINE=1 ;;
 		--quality=low|--quality=high) QUALITY="${arg#--quality=}" ;;
 		*) echo "Opção desconhecida: $arg" >&2; exit 2 ;;
@@ -80,6 +83,10 @@ fi
 if [[ $FINAL -eq 1 ]]; then
 	EXTRA_ARGS+=(--final-battle)
 	MACHINE="$MACHINE-final"
+fi
+if [[ $REPLAY -eq 1 ]]; then
+	EXTRA_ARGS+=(--replay)
+	MACHINE="$MACHINE-replay"
 fi
 if [[ $NO_OUTLINE -eq 1 ]]; then
 	EXTRA_ARGS+=(--no-unit-outline)

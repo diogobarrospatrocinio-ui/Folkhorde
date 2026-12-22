@@ -258,3 +258,11 @@ func _build_segments() -> void:
 	instance.top_level = true
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(instance)
+
+
+## Head first, then the segments that are above the ground.
+func write_replay(recorder: ReplayRecorder) -> void:
+	super(recorder)
+	for k: int in range(1, parts.size()):
+		var ahead: Vector3 = parts[k - 1] - parts[k]
+		recorder.add_model(&"boitata_segment", parts[k] + Vector3(0.0, part_radius[k] * 0.9, 0.0), Vector2(ahead.x, ahead.z), part_radius[k], state == State.ALLY)

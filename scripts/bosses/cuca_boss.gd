@@ -283,3 +283,13 @@ func vanish(seconds: float = 0.0) -> void:
 	visible = false
 	for cauldron: Cauldron in _cauldrons:
 		cauldron.visible = false
+
+
+## The cauldrons first (always two rows each), then her.
+func write_replay(recorder: ReplayRecorder) -> void:
+	var ahead: Vector2 = Vector2(0.0, 1.0)
+	for k: int in _cauldrons.size():
+		var at: Vector3 = _cauldrons[k].global_position
+		recorder.add_model(&"cauldron_pot" if _cauldrons[k].lit else &"cauldron_broken", at, ahead, cuca.cauldron_radius, false)
+		recorder.add_model(&"cauldron_brew", at if _cauldrons[k].lit else at - Vector3(0.0, 3.0, 0.0), ahead, cuca.cauldron_radius, false)
+	super(recorder)

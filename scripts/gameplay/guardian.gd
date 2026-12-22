@@ -199,6 +199,26 @@ func facing_yaw() -> float:
 	return _visual.rotation.y
 
 
+## Direction on the ground it looks at (x, z).
+func facing() -> Vector2:
+	return Vector2(-sin(_visual.rotation.y), -cos(_visual.rotation.y))
+
+
+## Copies of what the replay and the Card da Partida show: the body (first), the aura and
+## its ring, with the looks of this moment.
+func picture_parts() -> Array[MeshInstance3D]:
+	var parts: Array[MeshInstance3D] = []
+	for source: MeshInstance3D in [_body, _aura, _aura_ring]:
+		var part: MeshInstance3D = MeshInstance3D.new()
+		part.name = source.name
+		part.mesh = source.mesh.duplicate() as Mesh if source != _body else source.mesh
+		part.position = source.position
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		parts.append(part)
+	parts[0].material_override = _look.material
+	return parts
+
+
 ## Current Aura de Luz radius: base + passive + upgrades (capped at aura_radius_max), plus
 ## Fury (which grows in smoothly).
 func aura_radius() -> float:

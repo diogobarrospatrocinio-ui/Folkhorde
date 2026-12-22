@@ -17,6 +17,8 @@ var bursts_total: int = 0
 var bursts_skipped: int = 0
 ## Particle clock: advances with the scaled frame time (slow motion slows the particles).
 var clock: float = 0.0
+## Speed of that clock (the replay runs slower than the game).
+var rate: float = 1.0
 
 var _count: int = 0
 var _next: int = 0
@@ -66,7 +68,7 @@ func _physics_process(_delta: float) -> void:
 
 func _process(delta: float) -> void:
 	var tp: int = PerfProbe.begin()
-	clock += delta
+	clock += delta * rate
 	_material.set_shader_parameter(PARAM_NOW, clock)
 	if _dirty:
 		_dirty = false

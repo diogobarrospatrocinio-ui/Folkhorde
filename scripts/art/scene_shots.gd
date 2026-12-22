@@ -224,9 +224,7 @@ func _take_pictures() -> void:
 		_main.legends.open_screen()
 	if _end:
 		_fill_save(2)
-		_main.stats.max_force = 88
-		_main.stats.biggest_purification = 26
-		_main._on_guardian_died()
+		await _play_and_end()
 	if _shop:
 		GameState.luz = 40
 		_main.altars.shop.gifts = 1
@@ -243,6 +241,35 @@ func _take_pictures() -> void:
 		await get_tree().create_timer(t - done).timeout
 		done = t
 		await _picture("%02ds" % roundi(t) if is_equal_approx(t, roundf(t)) else "%.1fs" % t)
+	if _end:
+		await _pictures_of_the_card()
+
+
+## A real Onda de Purificação, a few more seconds of battle and the end of the run (a victory
+## in the last wave), so that the replay has something to show; then the Card da Partida.
+func _play_and_end() -> void:
+	var crowd: CrowdManager = _main.arena.crowd
+	await get_tree().create_timer(2.2).timeout
+	var at: Vector3 = _main.guardian.global_position
+	var elite: int = crowd.spawn_elite(0, at + Vector3(2.5, 0.0, -2.0))
+	if elite >= 0:
+		crowd.kill_unit(elite, CrowdManager.TEAM_ALLY)
+	await get_tree().create_timer(2.8).timeout
+	if _wave >= 15:
+		_main._on_victory()
+	else:
+		_main._on_guardian_died()
+
+
+func _pictures_of_the_card() -> void:
+	var screen: DefeatScreen = _main.defeat_screen
+	screen.press_card()
+	screen.card_panel.folder = _out
+	await get_tree().create_timer(0.6).timeout
+	for k: int in 2:
+		screen.card_panel.save_card(k)
+	await get_tree().create_timer(0.2).timeout
+	await _picture("card")
 
 
 ## A save with the first [param done] challenges and something in the others.
@@ -258,11 +285,20 @@ func _fill_save(done: int) -> void:
 
 
 func _picture_of_the_title() -> void:
-	_fill_save(4)
+	_fill_save(9)
+	SaveSystem.set_daily_record(DailyChallenge.today(), 512)
 	var title: TitleScreen = (load("res://scenes/main/title.tscn") as PackedScene).instantiate() as TitleScreen
 	add_child(title)
 	await get_tree().create_timer(0.5).timeout
 	await _picture("titulo")
+	title.press_code()
+	title.code_screen.set_typed("CA")
+	await get_tree().create_timer(0.3).timeout
+	await _picture("codigo_a")
+	title.code_screen.set_typed(ChallengeCode.encode(4821, title.guardians[0]))
+	await get_tree().create_timer(0.3).timeout
+	await _picture("codigo_b")
+	title.code_screen.close_screen()
 	title.press_play()
 	await get_tree().create_timer(0.5).timeout
 	await _picture("guardioes")

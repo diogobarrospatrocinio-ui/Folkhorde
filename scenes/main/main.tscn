@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/systems/replay_recorder.gd" id="r1_replay"]
+[ext_resource type="Resource" path="res://data/replay_config.tres" id="r2_replay"]
 [ext_resource type="Script" path="res://scripts/gameplay/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/arena/arena.tscn" id="2_arena"]
 [ext_resource type="PackedScene" path="res://scenes/main/guardian.tscn" id="3_guardian"]
@@ -200,3 +202,7 @@ offset_top = 12.0
 [node name="Label" type="Label" parent="DebugTools/Panel"]
 auto_translate_mode = 2
 theme_override_font_sizes/font_size = 18
+
+[node name="Replay" type="Node" parent="."]
+script = ExtResource("r1_replay")
+config = ExtResource("r2_replay")

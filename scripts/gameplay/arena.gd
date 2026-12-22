@@ -66,16 +66,12 @@ func _on_wave_started(wave: int) -> void:
 func _change_light(color: Color, energy: float, ambient: Color, ambient_energy: float, sky: Color, sun: float, seconds: float, always: bool) -> void:
 	if _light_tween != null:
 		_light_tween.kill()
-	# The light comes from lower and more from the side as the sun gets closer.
-	var turn: Basis = Basis(Vector3.UP, deg_to_rad(lighting.sun_yaw_degrees) * sun) * _moon_basis * Basis(Vector3.RIGHT, deg_to_rad(lighting.sun_drop_degrees) * sun)
+	var turn: Basis = _light_basis(sun)
 	if seconds <= 0.0:
 		_light.light_color = color
 		_light.light_energy = energy
 		_light.basis = turn
-		_environment.ambient_light_color = ambient
-		_environment.ambient_light_energy = ambient_energy
-		_environment.background_color = sky
-		_environment.fog_light_color = sky
+		_dress_environment(_environment, ambient, ambient_energy, sky)
 		return
 	_light_tween = create_tween().set_parallel(true)
 	if always:
@@ -88,6 +84,43 @@ func _change_light(color: Color, energy: float, ambient: Color, ambient_energy: 
 	_light_tween.tween_property(_environment, "ambient_light_energy", ambient_energy, seconds)
 	_light_tween.tween_property(_environment, "background_color", sky, seconds)
 	_light_tween.tween_property(_environment, "fog_light_color", sky, seconds)
+
+
+## The light comes from lower and more from the side as the sun gets closer.
+func _light_basis(sun: float) -> Basis:
+	return Basis(Vector3.UP, deg_to_rad(lighting.sun_yaw_degrees) * sun) * _moon_basis * Basis(Vector3.RIGHT, deg_to_rad(lighting.sun_drop_degrees) * sun)
+
+
+static func _dress_environment(environment: Environment, ambient: Color, ambient_energy: float, sky: Color) -> void:
+	environment.ambient_light_color = ambient
+	environment.ambient_light_energy = ambient_energy
+	environment.background_color = sky
+	environment.fog_light_color = sky
+
+
+## A copy of the arena for another 3D world (replay, Card da Partida): floor, obstacles, the
+## light version of the scenery and the light of wave [param wave].
+func copy_for_picture(wave: int) -> Node3D:
+	var root: Node3D = Node3D.new()
+	root.name = "ArenaCopy"
+	root.add_child(ArenaScenery.build_floor(data))
+	root.add_child(ArenaScenery.build_obstacles(data))
+	var decor: Node3D = ArenaScenery.build_decor(data)
+	ArenaScenery.apply_quality(decor, data, true)
+	root.add_child(decor)
+	var light: DirectionalLight3D = DirectionalLight3D.new()
+	light.shadow_enabled = false
+	root.add_child(light)
+	var world: WorldEnvironment = WorldEnvironment.new()
+	world.environment = _environment.duplicate() as Environment
+	root.add_child(world)
+	if lighting != null:
+		var u: float = lighting.progress(wave)
+		light.light_color = lighting.light_color.sample(u)
+		light.light_energy = lighting.light_energy.sample(u)
+		light.basis = _light_basis(u)
+		_dress_environment(world.environment, lighting.ambient_color.sample(u), lighting.ambient_energy.sample(u), lighting.sky_color.sample(u))
+	return root
 
 
 func half_size() -> float:

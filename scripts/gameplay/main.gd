@@ -65,6 +65,7 @@ const LOOK_GUARDIAN: StringName = &"guardiao_dourado"
 @onready var cuca_balloon: CucaBalloon = $CucaBalloon
 @onready var saci_prank: SaciPrank = $SaciPrank
 @onready var sun_sweep: SunSweep = $SunSweep
+@onready var replay: ReplayRecorder = $Replay
 
 var formations_unlocked: bool = false
 var formation_index: int = 0
@@ -119,6 +120,11 @@ func _ready() -> void:
 	cuca_voice.setup(crowd, cuca_balloon)
 	saci_prank.setup(crowd, effects.juice.config, effects.particles)
 	sun_sweep.finished.connect(_on_sun_swept)
+	replay.setup(crowd, guardian)
+	defeat_screen.arena = arena
+	defeat_screen.guardian = guardian
+	defeat_screen.replay_config = replay.config
+	defeat_screen.juice_config = effects.juice.config
 	waves.boss_timed_out.connect(_on_boss_timed_out)
 	waves.crowd = crowd
 	waves.arena_data = arena.data
@@ -313,6 +319,7 @@ func start_boss(data: BossData) -> Boss:
 	node.defeated.connect(_on_boss_defeated)
 	node.fled.connect(_on_boss_fled)
 	boss = node
+	replay.bosses.append(node)
 	arena.crowd.boss = node
 	waves.boss = node
 	boss_bar.show_boss(node)
@@ -401,6 +408,7 @@ func _play_sunrise(node: Boss) -> void:
 	_victory_scene = true
 	cuca_balloon.in_fight = false
 	stats.tribe_force_at_end = tribes.strongest_force()
+	replay.stop()
 	level_up.hold()
 	waves.running = false
 	guardian.safe = true
@@ -502,6 +510,7 @@ func _on_boss_timed_out(node: Boss) -> void:
 func _on_boss_fled(node: Boss) -> void:
 	if boss == node:
 		boss = null
+	replay.bosses.erase(node)
 	node.queue_free()
 
 
@@ -579,15 +588,25 @@ func _end_run(victory: bool) -> void:
 	_run_over = true
 	stats.victory = victory
 	stats.level = level_up.level
+	stats.find_mvp(arena.crowd)
 	var summary: Dictionary = stats.snapshot()
 	print(RunStats.format_line(summary))
+	summary["last_wave"] = arena.lighting.last_wave
+	summary["code"] = ChallengeCode.encode(GameState.run_seed, guardian.data, GameState.chosen_mode)
+	# "Jaci, a Caçadora" is just "Jaci" on the card.
+	summary["guardian_name"] = tr(guardian.data.display_name_key).get_slice(",", 0)
+	summary["mode_name"] = tr(GameState.chosen_mode.name_key) if GameState.chosen_mode != null else ""
 	if GameState.run_kind == GameState.RunKind.DAILY:
+		summary["daily_date"] = GameState.daily_date
 		summary["daily_record"] = SaveSystem.set_daily_record(GameState.daily_date, stats.max_force)
 	challenges.finish(summary)
 	EventBus.run_ended.emit(victory, summary)
 	if not victory:
 		effects.juice.play_defeat()
 		cuca_voice.speak(VoiceLineData.Moment.GUARDIAN_DIED)
+	_show_interface(false)
+	toast.visible = false
+	defeat_screen.clip = replay.stop()
 	defeat_screen.show_stats(summary, victory, challenges.broken_records, challenges.completed_now, 0.0 if victory else effects.juice.config.end_screen_delay)
 	get_tree().paused = true
 

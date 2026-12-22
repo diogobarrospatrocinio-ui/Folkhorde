@@ -31,6 +31,7 @@ const MAX_RECORDED_FRAMES: int = 200000
 const EDGE_INSET: float = 1.0
 const CUCA: CucaBossData = preload("res://data/bosses/cuca.tres")
 const OFFERINGS: OfferingConfig = preload("res://data/offerings/offering_config.tres")
+const REPLAY_CONFIG: ReplayConfig = preload("res://data/replay_config.tres")
 const MIRROR_BODIES: int = 150
 const OFFERING_SECONDS: float = 2.0
 const BENCHMARK_SEED: int = 20260202
@@ -95,6 +96,17 @@ var _purify_min_window_fps: float = -1.0
 var _purify_converted: int = 0
 var _purify_crowd_sum: int = 0
 var _purify_crowd_max: int = 0
+## --replay: the recorder runs in the first half; in the second one the battle stops and the
+## replay plays, like on the result screen.
+var _with_replay: bool = false
+var _recorder: ReplayRecorder
+var _preview: ReplayPreview
+var _replay_frames: int = 0
+var _replay_usec: int = 0
+var _replay_max_usec: int = 0
+var _replay_cpu: float = 0.0
+var _replay_prims: float = 0.0
+var _replay_draws: float = 0.0
 
 @onready var _arena: Arena = $Arena
 @onready var _guardian: Guardian = $Guardian
@@ -131,6 +143,13 @@ func _ready() -> void:
 	_guardian.weapons.ground_effects = _ground_effects
 	if _final_battle:
 		_start_final_battle()
+	if _with_replay:
+		_recorder = ReplayRecorder.new()
+		_recorder.config = REPLAY_CONFIG
+		add_child(_recorder)
+		_recorder.setup(_crowd, _guardian)
+		if _purify_every <= 0.0:
+			_purify_every = 2.0
 	if _no_unit_outline:
 		_crowd.set_outline_enabled(false)
 	_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
@@ -145,7 +164,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not _finished:
+	if not _finished and _preview == null:
 		var tp: int = PerfProbe.begin()
 		_top_up()
 		PerfProbe.finish(PerfProbe.Slot.BENCH_TOP_UP, tp)
@@ -202,6 +221,11 @@ func _process(delta: float) -> void:
 			_min_second_frames = _second_frames
 		_second_frames = 0
 		_second_start_usec = now
+	if _with_replay:
+		if _preview == null and float(now - _measure_start_usec) >= duration * 500000.0:
+			_open_replay()
+		elif _preview != null:
+			_step_replay(delta, cpu, draws, prims)
 	if float(now - _measure_start_usec) >= duration * 1000000.0:
 		_finish(now)
 
@@ -222,6 +246,29 @@ func _start_measuring(now: int) -> void:
 	PerfProbe.enabled = true
 	PerfProbe.reset()
 	_label.text = "[DEBUG] Benchmark: medindo %.0f s..." % duration
+
+
+func _open_replay() -> void:
+	_recorder.stop()
+	_crowd.set_physics_process(false)
+	get_viewport().disable_3d = true
+	_preview = ReplayPreview.new()
+	$Overlay.add_child(_preview)
+	_preview.open(_recorder.best, REPLAY_CONFIG, _arena, _guardian, _effects.juice.config)
+	_preview.position = Vector2(900.0, 300.0)
+	_preview.stage.playing = false
+
+
+func _step_replay(delta: float, cpu: float, draws: float, prims: float) -> void:
+	var t0: int = Time.get_ticks_usec()
+	_preview.stage.advance(minf(delta, 0.1))
+	var spent: int = Time.get_ticks_usec() - t0
+	_replay_frames += 1
+	_replay_usec += spent
+	_replay_max_usec = maxi(_replay_max_usec, spent)
+	_replay_cpu = maxf(_replay_cpu, cpu)
+	_replay_draws = maxf(_replay_draws, draws)
+	_replay_prims = maxf(_replay_prims, prims)
 
 
 func _start_final_battle() -> void:
@@ -371,6 +418,11 @@ func _finish(now: int) -> void:
 			float(_purify_frames) * 1000000.0 / float(maxi(_purify_usec, 1)), maxf(_purify_min_window_fps, 0.0),
 			float(_purify_max_frame) / 1000.0, float(_purify_crowd_sum) / float(maxi(_purify_frames, 1)) / 1000.0,
 			float(_purify_crowd_max) / 1000.0])
+	if _preview != null:
+		get_viewport().disable_3d = false
+		print("PERF replay capture_ms=%.3f captures=%d memory_kb=%.0f frames=%d stage_ms=%.3f max_stage_ms=%.3f max_cpu_ms=%.3f max_draw_calls=%.0f max_primitives=%.0f" % [
+			float(_recorder.capture_usec) / float(maxi(_recorder.captures, 1)) / 1000.0, _recorder.captures, float(_recorder.memory_bytes()) / 1024.0,
+			_replay_frames, float(_replay_usec) / float(maxi(_replay_frames, 1)) / 1000.0, float(_replay_max_usec) / 1000.0, _replay_cpu, _replay_draws, _replay_prims])
 	if _final_battle:
 		print("PERF final_battle offerings=%d mirror=%d corrupted=%d ground_zones=%d" % [
 			_offerings_done, _crowd.mirror_count(), _cuca.corrupted_total, _ground_effects.active_count()])
@@ -459,6 +511,8 @@ func _read_args() -> void:
 			_machine = arg.trim_prefix("--machine=")
 		elif arg.begins_with("--duration="):
 			duration = maxf(arg.trim_prefix("--duration=").to_float(), 1.0)
+		elif arg == "--replay":
+			_with_replay = true
 		elif arg == "--final-battle":
 			_final_battle = true
 		elif arg.begins_with("--quality="):

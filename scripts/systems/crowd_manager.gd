@@ -478,6 +478,19 @@ func apply_quality(quality: Settings.Quality) -> void:
 	set_outline_enabled(config.unit_outline and not low)
 
 
+## Colour of the enemies of type [param type_index].
+func type_color(type_index: int) -> Color:
+	return _type_color[type_index]
+
+
+## A copy of the material of a unit type (replay, portrait of the Card da Partida).
+func copy_unit_material(type_index: int) -> ShaderMaterial:
+	var material: ShaderMaterial = _materials[type_index].duplicate() as ShaderMaterial
+	if material.next_pass != null:
+		material.next_pass = material.next_pass.duplicate() as ShaderMaterial
+	return material
+
+
 ## One fixed simulation tick plus the render buffer write. Public so tests can drive it.
 func step(delta: float) -> void:
 	var t0: int = Time.get_ticks_usec()

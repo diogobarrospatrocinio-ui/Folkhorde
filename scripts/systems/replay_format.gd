@@ -3,23 +3,36 @@ extends RefCounted
 ## How a frame of the replay is packed (best moment of the run). Everything is quantised:
 ## places to 2 mm, heights to 3 cm, directions to 1.4 degrees, sizes to 5%.
 ##
-## Header (HEADER_BYTES): time f32 | guardian x, z u16 | guardian facing u8 | boss kind u8
-## (0 = none) | boss x, z u16 | boss facing u8 | aura radius u8 | units u16.
+## Header (HEADER_BYTES): time f32 | guardian x, z u16 | guardian facing u8 | models u8 |
+##   aura radius u8 | free u8 | units u16 | conversions since the last frame u16.
+## Model (MODEL_BYTES, always MAX_MODELS rows): kind u8 (index in ReplayConfig.models) |
+##   x, z u16 | height u8 | facing u8 | size u8, golden = 128 + size.
 ## Unit (UNIT_BYTES): index in the crowd u16 | x, z u16 | height u8 | type (3 bits), level - 1
-## (2 bits), enemy, elite, hunter | facing u8 | size u8.
+##   (2 bits), enemy, elite, hunter | facing u8 | size u8.
+## Every frame has the same length (stride), so a frame is found without an index.
 
-const HEADER_BYTES: int = 18
+const HEADER_BYTES: int = 16
+const MODEL_BYTES: int = 8
+const MAX_MODELS: int = 32
 const UNIT_BYTES: int = 10
+const UNITS_OFFSET: int = HEADER_BYTES + MODEL_BYTES * MAX_MODELS
 ## Half of the span of the places, in metres.
 const HALF_SPAN: float = 40.0
 const PLACE_SCALE: float = 65535.0 / (HALF_SPAN * 2.0)
 const HEIGHT_SCALE: float = 32.0
+## Models can be under the ground (the Boitatá dives).
+const MODEL_DEPTH: float = 4.0
 const SIZE_SCALE: float = 20.0
 const AURA_SCALE: float = 10.0
 const TYPE_MASK: int = 7
 const ENEMY_BIT: int = 32
 const ELITE_BIT: int = 64
 const HUNTER_BIT: int = 128
+const GOLDEN_BIT: int = 128
+
+
+static func stride(max_units: int) -> int:
+	return UNITS_OFFSET + UNIT_BYTES * max_units
 
 
 static func pack_place(value: float) -> int:

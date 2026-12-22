@@ -230,17 +230,22 @@ func become_ally() -> void:
 	state = State.ALLY
 	hp = max_hp
 	fury = false
-	_look.set_aura(ALLY_BODY_COLOR, 0.0)
-	_look.set_tint(ALLY_BODY_COLOR, ALLY_TINT)
-	_look.set_fire(ALLY_BODY_COLOR, ALLY_TINT)
-	_look.set_eyes(ALLY_EYE_COLOR, 0.6)
-	_look.set_outline_color(ALLY_OUTLINE_COLOR)
+	wear_gold(_look)
 	_howl_timer = data.ally_howl_interval
 	for k: int in part_open.size():
 		part_open[k] = 1
 	print("[boss] %s joined the legion" % data.id)
 	EventBus.boss_recruited.emit(data.id)
 	howl()
+
+
+## The colours of a boss that joined the legion.
+static func wear_gold(look: ModelLook) -> void:
+	look.set_aura(ALLY_BODY_COLOR, 0.0)
+	look.set_tint(ALLY_BODY_COLOR, ALLY_TINT)
+	look.set_fire(ALLY_BODY_COLOR, ALLY_TINT)
+	look.set_eyes(ALLY_EYE_COLOR, 0.6)
+	look.set_outline_color(ALLY_OUTLINE_COLOR)
 
 
 ## Ally howl: the whole army flashes and gets the howl modifiers for a while.
@@ -602,6 +607,17 @@ func look_to(at: Vector3) -> void:
 
 func _top_height() -> float:
 	return body_radius * 2.6
+
+
+## Rows of this boss in a frame of the replay (ids of ReplayConfig.models).
+func write_replay(recorder: ReplayRecorder) -> void:
+	recorder.add_model(data.id, global_position, facing(), 1.0, state == State.ALLY)
+
+
+## Direction on the ground it looks at (x, z).
+func facing() -> Vector2:
+	var yaw: float = _visual.rotation.y if _visual != null else 0.0
+	return Vector2(-sin(yaw), -cos(yaw))
 
 
 func _howl_source() -> StringName:

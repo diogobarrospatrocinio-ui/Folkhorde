@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="ReplayConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/replay_config.gd" id="1_config"]
+[ext_resource type="Script" path="res://scripts/data/replay_model.gd" id="2_model"]
+[ext_resource type="ArrayMesh" path="res://assets/models/bosses/lobisomem.res" id="3_wolf"]
+[ext_resource type="ShaderMaterial" path="res://assets/models/bosses/lobisomem_material.tres" id="4_wolf_mat"]
+[ext_resource type="ArrayMesh" path="res://assets/models/bosses/boitata_head.res" id="5_head"]
+[ext_resource type="ArrayMesh" path="res://assets/models/bosses/boitata_segment.res" id="6_segment"]
+[ext_resource type="ShaderMaterial" path="res://assets/models/bosses/boitata_material.tres" id="7_boitata_mat"]
+[ext_resource type="ArrayMesh" path="res://assets/models/bosses/cuca.res" id="8_cuca"]
+[ext_resource type="ShaderMaterial" path="res://assets/models/bosses/cuca_material.tres" id="9_cuca_mat"]
+[ext_resource type="ArrayMesh" path="res://assets/models/bosses/cauldron_pot.res" id="10_pot"]
+[ext_resource type="ArrayMesh" path="res://assets/models/bosses/cauldron_brew.res" id="11_brew"]
+[ext_resource type="ShaderMaterial" path="res://assets/models/bosses/cauldron_material.tres" id="12_cauldron_mat"]
+
+[sub_resource type="Resource" id="Model_lobisomem"]
+script = ExtResource("2_model")
+id = &"lobisomem"
+mesh = ExtResource("3_wolf")
+material = ExtResource("4_wolf_mat")
+
+[sub_resource type="Resource" id="Model_boitata"]
+script = ExtResource("2_model")
+id = &"boitata"
+mesh = ExtResource("5_head")
+material = ExtResource("7_boitata_mat")
+
+[sub_resource type="Resource" id="Model_boitata_segment"]
+script = ExtResource("2_model")
+id = &"boitata_segment"
+mesh = ExtResource("6_segment")
+material = ExtResource("7_boitata_mat")
+
+[sub_resource type="Resource" id="Model_cuca"]
+script = ExtResource("2_model")
+id = &"cuca"
+mesh = ExtResource("8_cuca")
+material = ExtResource("9_cuca_mat")
+
+[sub_resource type="Resource" id="Model_cauldron_pot"]
+script = ExtResource("2_model")
+id = &"cauldron_pot"
+mesh = ExtResource("10_pot")
+material = ExtResource("12_cauldron_mat")
+
+[sub_resource type="Resource" id="Model_cauldron_brew"]
+script = ExtResource("2_model")
+id = &"cauldron_brew"
+mesh = ExtResource("11_brew")
+material = ExtResource("12_cauldron_mat")
+
+[sub_resource type="Resource" id="Model_cauldron_broken"]
+script = ExtResource("2_model")
+id = &"cauldron_broken"
+mesh = ExtResource("10_pot")
+material = ExtResource("12_cauldron_mat")
+tilt_degrees = 77.0
+
+[resource]
+script = ExtResource("1_config")
+models = Array[ExtResource("2_model")]([SubResource("Model_lobisomem"), SubResource("Model_boitata"), SubResource("Model_boitata_segment"), SubResource("Model_cuca"), SubResource("Model_cauldron_pot"), SubResource("Model_cauldron_brew"), SubResource("Model_cauldron_broken")])

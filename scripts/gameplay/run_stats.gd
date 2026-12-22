@@ -33,6 +33,10 @@ var max_level: int = 1
 var tribe_force_at_end: int = 0
 var evolutions: int = 0
 var bosses_defeated: Array[StringName] = []
+## Etapa 9: the MVP of the horde: the type of ally that did the most damage in the whole run.
+var mvp: StringName = &""
+var mvp_name_key: StringName = &""
+var mvp_kills: int = 0
 ## The sunrise purifies everyone; that one is not a record.
 var count_purifications: bool = true
 ## Seconds in each formation after the unlock (id -> seconds).
@@ -60,6 +64,16 @@ func _ready() -> void:
 
 func track_force(force: int) -> void:
 	max_force = maxi(max_force, force)
+
+
+func find_mvp(crowd: CrowdManager) -> void:
+	var best: float = 0.0
+	for t: int in crowd.unit_types.size():
+		if crowd.damage_by_type[t] > best:
+			best = crowd.damage_by_type[t]
+			mvp = crowd.unit_types[t].id
+			mvp_name_key = crowd.unit_types[t].display_name_key
+			mvp_kills = crowd.kills_by_type[t]
 
 
 ## Called every physics frame while a wave runs and formations are unlocked.
@@ -107,18 +121,21 @@ func _numbers() -> Dictionary:
 		"saw_golden_elite": saw_golden_elite,
 		"max_unit_level": max_level,
 		"tribe_force_at_end": tribe_force_at_end,
+		"mvp": mvp,
+		"mvp_name": tr(mvp_name_key) if mvp != &"" else "",
+		"mvp_kills": mvp_kills,
 	}
 
 
 ## One console line per run, for Diogo's playtest notes.
 static func format_line(stats: Dictionary) -> String:
-	return "[run] victory=%s duration=%ss wave=%d max_force=%d conversions=%d kills_inside=%d kills_outside=%d allies_lost=%d damage_taken=%s luz=%d fusions=%d level=%d used_escudo=%s purifications=%d biggest_purification=%d elites=%d bosses_recruited=%d bosses_fled=%d offerings=%d abilities=%d corrupted=%d altars=%d evolutions=%d seed=%d" % [
+	return "[run] victory=%s duration=%ss wave=%d max_force=%d conversions=%d kills_inside=%d kills_outside=%d allies_lost=%d damage_taken=%s luz=%d fusions=%d level=%d used_escudo=%s purifications=%d biggest_purification=%d elites=%d bosses_recruited=%d bosses_fled=%d offerings=%d abilities=%d corrupted=%d altars=%d evolutions=%d mvp=%s mvp_kills=%d seed=%d" % [
 		str(stats.get("victory", false)), str(stats["duration_s"]), stats["wave"], stats["max_force"], stats["conversions"],
 		stats["kills_inside"], stats["kills_outside"], stats["allies_lost"],
 		str(stats["damage_taken"]), stats["luz"], stats.get("fusions", 0), stats.get("level", 1),
 		str(stats.get("used_escudo", false)), stats.get("purification_waves", 0), stats.get("biggest_purification", 0),
 		stats.get("elites", 0), stats.get("bosses_recruited", 0), stats.get("bosses_fled", 0),
-		stats.get("offerings", 0), stats.get("abilities", 0), stats.get("allies_corrupted", 0), stats.get("altars", 0), stats.get("evolutions", 0), stats["seed"]]
+		stats.get("offerings", 0), stats.get("abilities", 0), stats.get("allies_corrupted", 0), stats.get("altars", 0), stats.get("evolutions", 0), stats.get("mvp", "-"), stats.get("mvp_kills", 0), stats["seed"]]
 
 
 static func format_time(seconds: float) -> String:

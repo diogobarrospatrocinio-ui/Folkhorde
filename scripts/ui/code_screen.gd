@@ -9,6 +9,7 @@ signal chosen(run: ChallengeCode.Run)
 
 const KEY_ROWS: Array[String] = ["ABCDEFGHI", "JKLMNOPQR", "STUVWXYZ", "1234567890"]
 const KEY_SIZE: Vector2 = Vector2(92.0, 74.0)
+const BACKGROUND: Color = Color(0.045, 0.02, 0.085)
 const GOLD: Color = Color(1.0, 0.85, 0.4)
 const WRONG: Color = Color(1.0, 0.45, 0.4)
 const HINT: Color = Color(0.82, 0.8, 0.95)
@@ -89,6 +90,7 @@ func refresh() -> void:
 	var next: String = ChallengeCode.next_keys(_typed)
 	for letter: String in _keys:
 		_keys[letter].disabled = not next.contains(letter)
+		_keys[letter].modulate = Color(1.0, 0.9, 0.55) if next.contains(letter) else Color(1.0, 1.0, 1.0, 0.45)
 	_erase.disabled = _typed == ""
 	var full: bool = next == ""
 	var run: ChallengeCode.Run = ChallengeCode.decode(_typed) if full else null
@@ -150,7 +152,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _build() -> void:
 	var dim: ColorRect = UiStyle.dim()
-	dim.color.a = 0.9
+	dim.color = BACKGROUND
 	add_child(dim)
 	var center: CenterContainer = CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
