@@ -178,6 +178,7 @@ func test_guardian_hp_invulnerability_and_death() -> void:
 	var died: Array[int] = [0]
 	guardian.died.connect(func() -> void: died[0] += 1)
 	GameState.set_guardian_invincible(true)
+	guardian.hp = 4.0
 	guardian.take_damage(1000.0)
 	assert_almost(guardian.hp, 1.0, 0.001, "F5 keeps 1 hp")
 	assert_eq(died[0], 0, "F5 blocks death")

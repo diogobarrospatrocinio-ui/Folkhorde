@@ -9,6 +9,9 @@
 [ext_resource type="Script" path="res://scripts/data/boss_spit_attack.gd" id="7_boss_spit_attack"]
 [ext_resource type="Script" path="res://scripts/data/projectile_attack_data.gd" id="8_projectile_attack_data"]
 [ext_resource type="Resource" path="res://data/ground/chamado_do_caldeirao.tres" id="9_chamado_do_caldeirao"]
+[ext_resource type="Resource" path="res://data/hazards/feitico_da_cuca_marca.tres" id="10_marca"]
+[ext_resource type="Script" path="res://scripts/data/boss_mark_attack.gd" id="11_mark"]
+[ext_resource type="Resource" path="res://data/hazards/raio_da_cuca.tres" id="12_raio"]
 
 [sub_resource type="Resource" id="Sub_1"]
 script = ExtResource("4_boss_area_spell_attack")
@@ -29,6 +32,7 @@ guardian_damage = 5.0
 knockback = 4.0
 slow_seconds = 2.0
 warning = ExtResource("5_aviso_de_feitico")
+mark = ExtResource("10_marca")
 aftermath = ExtResource("6_feitico_da_cuca")
 blast_sfx = &"elite_fall"
 
@@ -51,6 +55,7 @@ guardian_damage = 5.0
 knockback = 4.0
 slow_seconds = 2.0
 warning = ExtResource("5_aviso_de_feitico")
+mark = ExtResource("10_marca")
 aftermath = ExtResource("6_feitico_da_cuca")
 blast_sfx = &"elite_fall"
 
@@ -75,6 +80,18 @@ fan_degrees = 100.0
 telegraph_seconds = 0.7
 recover_seconds = 0.5
 
+[sub_resource type="Resource" id="Sub_5"]
+script = ExtResource("11_mark")
+id = &"spell_cross"
+weight = 1.1
+sfx = &"boss_howl"
+hazard = ExtResource("12_raio")
+pattern = 1
+lines = 2
+fury_lines = 1
+stagger_seconds = 0.35
+recover_seconds = 0.5
+
 [resource]
 script = ExtResource("1_cuca_boss_data")
 id = &"cuca"
@@ -90,7 +107,7 @@ contact_interval = 0.9
 contact_reach = 0.9
 contact_max_targets = 3
 ally_aggro_bonus = 5.0
-attacks = Array[ExtResource("3_boss_attack_data")]([SubResource("Sub_1"), SubResource("Sub_2"), SubResource("Sub_4")])
+attacks = Array[ExtResource("3_boss_attack_data")]([SubResource("Sub_1"), SubResource("Sub_2"), SubResource("Sub_4"), SubResource("Sub_5")])
 first_attack_delay = 2.5
 attack_gap_seconds = 3.0
 fury_threshold = 0.5

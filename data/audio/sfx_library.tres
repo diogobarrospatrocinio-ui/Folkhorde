@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SfxLibrary" load_steps=25 format=3]
+[gd_resource type="Resource" script_class="SfxLibrary" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/sfx_library.gd" id="1_lib"]
 [ext_resource type="Script" path="res://scripts/data/sfx_data.gd" id="2_sfx"]
@@ -13,6 +13,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/boss_howl.wav" id="s8"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/boss_joins.wav" id="s9"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/shop.wav" id="s10"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/warning.wav" id="s11"]
 
 [sub_resource type="Resource" id="sfx_conversion"]
 script = ExtResource("2_sfx")
@@ -124,7 +125,17 @@ min_interval = 0.20
 pitch_variation = 0.03
 plays_when_paused = true
 
+[sub_resource type="Resource" id="sfx_warning"]
+script = ExtResource("2_sfx")
+id = &"warning"
+stream = ExtResource("s11")
+volume_db = -9.0
+max_instances = 2
+min_interval = 0.12
+pitch_variation = 0.04
+plays_when_paused = false
+
 [resource]
 script = ExtResource("1_lib")
-sounds = Array[ExtResource("2_sfx")]([SubResource("sfx_conversion"), SubResource("sfx_purification"), SubResource("sfx_hit"), SubResource("sfx_death"), SubResource("sfx_luz_pickup"), SubResource("sfx_fusion"), SubResource("sfx_elite_fall"), SubResource("sfx_boss_growl"), SubResource("sfx_boss_howl"), SubResource("sfx_boss_joins"), SubResource("sfx_shop")])
+sounds = Array[ExtResource("2_sfx")]([SubResource("sfx_conversion"), SubResource("sfx_purification"), SubResource("sfx_hit"), SubResource("sfx_death"), SubResource("sfx_luz_pickup"), SubResource("sfx_fusion"), SubResource("sfx_elite_fall"), SubResource("sfx_boss_growl"), SubResource("sfx_boss_howl"), SubResource("sfx_boss_joins"), SubResource("sfx_shop"), SubResource("sfx_warning")])
 pool_size = 16

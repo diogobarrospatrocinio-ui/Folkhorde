@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="HazardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/hazard_data.gd" id="1_hazard"]
+
+[resource]
+script = ExtResource("1_hazard")
+id = &"garras_do_lobisomem"
+shape = 1
+warning_seconds = 0.95
+radius = 1.0
+length = 15.0
+sweep_speed = 30.0
+guardian_damage = 6.0
+damage_per_wave = 0.12
+ally_damage = 8.0
+max_allies_hit = 4
+knockback = 0.0
+warning_sfx = &"warning"

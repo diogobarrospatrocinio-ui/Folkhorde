@@ -3,8 +3,9 @@ extends Node
 ## and enemies, saved as PNG. Run it with tools/screenshots.sh, or:
 ##   res://scenes/art/scene_shots.tscn -- --wave=8 --allies=100 --enemies=150 --out=/dir
 ##   [--boss] [--mirror] [--offering=onca] [--times=1,3] [--force=N] [--seed=N] [--clean] [--at=x,z]
+##   [--threats]
 ## --boss starts the wave's boss, --mirror also brings the Cuca's second phase, --clean hides
-## the interface.
+## the interface, --threats starts the marked attacks, hunters and first event of the wave.
 
 const MAIN: PackedScene = preload("res://scenes/main/main.tscn")
 const RING_NEAR: float = 6.5
@@ -18,6 +19,7 @@ var _out: String = "user://"
 var _with_boss: bool = false
 var _mirror: bool = false
 var _clean: bool = false
+var _threats: bool = false
 var _offering: String = ""
 var _at: Vector3 = Vector3.INF
 var _times: PackedFloat64Array = PackedFloat64Array([1.0, 3.0])
@@ -42,6 +44,8 @@ func _ready() -> void:
 				_times = value.split_floats(",")
 			"--boss":
 				_with_boss = true
+			"--threats":
+				_threats = true
 			"--clean":
 				_clean = true
 			"--at":
@@ -99,6 +103,19 @@ func _set_the_scene() -> void:
 		at = Vector3(clampf(at.x, -limit, limit), 0.0, clampf(at.z, -limit, limit))
 		crowd.spawn_unit(tries % types, CrowdManager.TEAM_ENEMY, at)
 		tries += 1
+	if _threats:
+		var threats: ThreatDirector = _main.threats
+		var data: WaveData = _main.waves.wave_set.wave(_wave)
+		for k: int in 2:
+			crowd.spawn_elite(k, center + Vector3(-5.0 + 10.0 * float(k), 0.0, -5.0))
+		await get_tree().physics_frame
+		threats.begin(data)
+		threats._line_volley(3)
+		threats._elite_slams()
+		for k: int in 3:
+			threats.spawn_hunter_near(data.hunter_unit, Vector2(center.x, center.z) + Vector2.from_angle(TAU * float(k) / 3.0 + 0.5) * 9.0)
+		if not data.events.is_empty():
+			threats._start_event(0)
 	print("[shots] wave %d: %d allies, %d enemies, force %d" % [_wave, crowd.ally_count, crowd.enemy_count, crowd.legion_force])
 
 
@@ -114,7 +131,7 @@ func _take_pictures() -> void:
 	for t: float in _times:
 		await get_tree().create_timer(t - done).timeout
 		done = t
-		await _picture("%02ds" % roundi(t))
+		await _picture("%02ds" % roundi(t) if is_equal_approx(t, roundf(t)) else "%.1fs" % t)
 
 
 func _picture(tag: String) -> void:

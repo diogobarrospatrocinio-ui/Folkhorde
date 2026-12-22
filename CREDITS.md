@@ -23,6 +23,7 @@ Todos os efeitos sonoros em `assets/audio/sfx/` foram **gerados pelo próprio pr
 | `boss_howl.wav` | Uivo do Lobisomem (inimigo e aliado) |
 | `boss_joins.wav` | "O LOBISOMEM SE JUNTA À LEGIÃO" |
 | `shop.wav` | Compra na loja |
+| `warning.wav` | Aviso de ataque marcado no chão |
 
 Para gerar de novo (resultado sempre igual): `python3 tools/generate_sfx.py` na raiz do projeto.
 

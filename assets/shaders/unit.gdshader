@@ -26,6 +26,11 @@ uniform float fire_glow = 0.8;
 uniform float foot_shade = 0.62;
 uniform float veteran_glow = 0.07;
 group_uniforms;
+// Etapa 8: hunters are crimson all over (their COLOR) and burn at the edges, with a red
+// shadow, so they stand out in a purple crowd.
+uniform float hunter_tint = 0.85;
+uniform float hunter_rim_strength = 1.6;
+uniform vec4 hunter_shadow_color : source_color = vec4(0.85, 0.05, 0.03, 1.0);
 uniform vec4 convertible_glow : source_color = vec4(1.0, 0.8, 0.3, 1.0);
 // Fresnel rim on convertible enemies (edges only, the body stays its own colour).
 uniform float rim_strength = 1.3;
@@ -57,6 +62,7 @@ varying float v_height;
 varying flat float v_drain;
 varying flat float v_elite;
 varying flat float v_status;
+varying flat float v_hunter;
 
 void vertex() {
 	v_kind = floor(UV.x + 0.5);
@@ -66,6 +72,7 @@ void vertex() {
 	v_drain = unit_drain(INSTANCE_CUSTOM);
 	v_elite = unit_is_elite(INSTANCE_CUSTOM);
 	v_status = unit_status(INSTANCE_CUSTOM);
+	v_hunter = unit_is_hunter(INSTANCE_CUSTOM);
 	v_color = COLOR;
 	v_state = unit_state(INSTANCE_CUSTOM, MODEL_MATRIX[3].xyz);
 	if (is_kind(v_kind, KIND_SHADOW)) {
@@ -86,7 +93,8 @@ void fragment() {
 	vec3 flat_normal = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
 	NORMAL = dot(flat_normal, VIEW) < 0.0 ? -flat_normal : flat_normal;
 	if (is_kind(v_kind, KIND_SHADOW)) {
-		ALBEDO = v_paint.rgb;
+		ALBEDO = v_hunter > 0.5 ? hunter_shadow_color.rgb : v_paint.rgb;
+		EMISSION = v_hunter > 0.5 ? hunter_shadow_color.rgb * 0.8 : vec3(0.0);
 	} else {
 		bool enemy = v_state > 0.5;
 		bool fire = is_kind(v_kind, KIND_FLAME) || is_kind(v_kind, KIND_GLOW);
@@ -94,7 +102,7 @@ void fragment() {
 		if (enemy && fire) {
 			own = mix(own, enemy_fire_color.rgb, 0.7);
 		} else {
-			own = mix(own, v_color.rgb, enemy ? enemy_tint : ally_tint);
+			own = mix(own, v_color.rgb, v_hunter > 0.5 ? hunter_tint : (enemy ? enemy_tint : ally_tint));
 		}
 		vec3 albedo = mix(v_color.rgb * v_paint.rgb * 2.0, own, v_paint.a);
 		// Darker near the ground: the body reads as a volume from above.
@@ -103,7 +111,13 @@ void fragment() {
 			albedo *= ally_brighten;
 		}
 		vec3 emission = albedo * (enemy ? enemy_emission : ally_emission);
-		if (v_state > 1.5) {
+		if (v_hunter > 0.5) {
+			float rim = pow(1.0 - clamp(dot(smooth_normal, VIEW), 0.0, 1.0), 2.0);
+			emission += v_color.rgb * (0.35 + rim * hunter_rim_strength * (0.7 + 0.3 * sin(TIME * 9.0)));
+		}
+		if (v_state > 1.5 && v_hunter > 0.5) {
+			// Not greyed outside the aura: it must be seen coming.
+		} else if (v_state > 1.5) {
 			float grey = dot(albedo, vec3(0.3, 0.59, 0.11));
 			albedo = mix(albedo, vec3(grey), outside_grey_amount) * outside_darken;
 		} else if (enemy) {

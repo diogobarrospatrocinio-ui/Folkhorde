@@ -9,7 +9,8 @@ extends Node
 ## --autoplay-perf (time every system with PerfProbe and print the breakdown at the end),
 ## --autoplay-report=S (status line every S seconds, default 10), --autoplay-skip-to=N
 ## (skips waves with F2 until wave N, to reach a boss quickly; the horde stays small),
-## --autoplay-force=N (once there, adds a mixed horde up to N of Legion Force).
+## --autoplay-force=N (once there, adds a mixed horde up to N of Legion Force),
+## --autoplay-dodge (reads the marks on the ground and gets out of them, DodgePilot).
 ##
 ## It walks slow circles around the centre, picks level-up cards (a new weapon first, then
 ## the first card; one reroll every third level-up; "Pular" when there is nothing to take),
@@ -33,6 +34,8 @@ var main: Main
 var quit_after_wave: int = 0
 var quit_after_seconds: float = 0.0
 var stand_still: bool = false
+## Steering of the robot that dodges (null = the old circles).
+var pilot: DodgePilot
 var menu_delay: float = 0.0
 var report_seconds: float = REPORT_SECONDS
 var skip_to_wave: int = 0
@@ -46,6 +49,8 @@ var _report_timer: float = 0.0
 var _choices: int = 0
 var _shops: int = 0
 var _perf: bool = false
+## Hits taken per source.
+var _hits: Dictionary[StringName, int] = {}
 var _elites: PackedInt32Array = PackedInt32Array()
 var _perf_frames_start: int = 0
 var _perf_ticks_start: int = 0
@@ -58,6 +63,8 @@ func _ready() -> void:
 			GameState.set_guardian_invincible(true)
 		elif arg == "--autoplay-still":
 			stand_still = true
+		elif arg == "--autoplay-dodge":
+			pilot = DodgePilot.new(main)
 		elif arg.begins_with("--autoplay-menu-delay="):
 			menu_delay = arg.trim_prefix("--autoplay-menu-delay=").to_float()
 		elif arg.begins_with("--autoplay-waves="):
@@ -81,6 +88,7 @@ func _ready() -> void:
 		add_child(FrameProbe.new(FrameProbe.Role.END))
 	EventBus.wave_ended.connect(_on_wave_ended)
 	EventBus.run_ended.connect(_on_run_ended)
+	EventBus.guardian_damaged.connect(_on_guardian_damaged)
 	print("[bot] autoplay on (quit after wave %d, %.0f s; invincible %s)" % [quit_after_wave, quit_after_seconds, GameState.guardian_invincible])
 
 
@@ -175,6 +183,20 @@ func _move() -> void:
 	var goal: Vector3 = Vector3(cos(angle), 0.0, sin(angle)) * ORBIT_RADIUS
 	var to_goal: Vector2 = Vector2(goal.x - g.x, goal.z - g.z)
 	var dir: Vector2 = to_goal.normalized() * MOVE_STRENGTH if to_goal.length() > 0.5 else Vector2.ZERO
+	if pilot != null:
+		if main.boss is CucaBoss and main.boss.is_hostile():
+			var fight: Vector2 = _towards_cauldron(main.boss as CucaBoss, g, Vector2.ZERO)
+			goal = g + Vector3(fight.x, 0.0, fight.y) * 4.0
+		elif main.boss != null and is_instance_valid(main.boss) and main.boss.is_hostile() and not main.boss is SerpentBoss:
+			# Close enough for the horde to fight it.
+			var b: Vector3 = main.boss.global_position
+			var from_boss: Vector2 = Vector2(g.x - b.x, g.z - b.z)
+			from_boss = from_boss.normalized().rotated(0.35) * 5.5 if from_boss.length() > 0.1 else Vector2(5.5, 0.0)
+			goal = b + Vector3(from_boss.x, 0.0, from_boss.y)
+		dir = pilot.steer(Vector2(goal.x, goal.z))
+		_set_axis(&"move_left", &"move_right", dir.x)
+		_set_axis(&"move_up", &"move_down", dir.y)
+		return
 	# Like a player: step out of a telegraphed boss leap and keep some distance from a boss.
 	var boss: Boss = main.boss
 	if boss != null and is_instance_valid(boss):
@@ -304,8 +326,26 @@ func _report() -> void:
 			print("[bot] elite #%d at (%.1f, %.1f) hp=%.0f/%.0f target=%d" % [e, p.x, p.z, crowd.get_hp(e), crowd.get_max_hp(e), crowd.get_target(e)])
 
 
+func _on_guardian_damaged(amount: float, hp_left: float) -> void:
+	var source: StringName = main.guardian.last_hit_source
+	_hits[source] = _hits.get(source, 0) + 1
+	print("[hit] t=%.1f wave=%d source=%s amount=%.1f hp=%.1f" % [GameState.run_time, GameState.wave, source, amount, hp_left])
+
+
+## Who hit the Guardian so far, and how many marks it got out of.
+func _report_hits() -> void:
+	var parts: PackedStringArray = PackedStringArray()
+	for source: StringName in _hits:
+		parts.append("%s=%d" % [source, _hits[source]])
+	print("[bot] hits: %s | marks=%d dodged=%d hit=%d lines=%d slams=%d hunters=%d events=%d absorbed=%d" % [
+		" ".join(parts) if not parts.is_empty() else "none", main.hazards.marked_total, main.hazards.dodged_total,
+		main.hazards.guardian_hits_total, main.threats.line_attacks, main.threats.slams, main.threats.hunters_total,
+		main.threats.events_started, main.arena.crowd.absorbed_hits_total])
+
+
 func _on_wave_ended(wave_number: int) -> void:
 	_report()
+	_report_hits()
 	print("[bot] wave %d ended" % wave_number)
 	if quit_after_wave > 0 and wave_number >= quit_after_wave:
 		print("[bot] wave limit reached")
@@ -314,6 +354,7 @@ func _on_wave_ended(wave_number: int) -> void:
 
 
 func _on_run_ended(victory: bool, _stats: Dictionary) -> void:
+	_report_hits()
 	print("[bot] run ended, victory=%s" % victory)
 	_print_perf()
 	AudioManager.quit_after_silence(0)

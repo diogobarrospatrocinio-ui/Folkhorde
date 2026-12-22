@@ -12,6 +12,9 @@ extends Resource
 @export_range(0.0, 30.0, 0.1, "suffix:m") var trigger_range: float = 4.0
 ## ...and farther than min_range.
 @export_range(0.0, 30.0, 0.1, "suffix:m") var min_range: float = 0.0
+## How an enemy uses it against the Guardian (Etapa 8): marked on the ground first. Null =
+## the ability is never aimed at the Guardian with a mark.
+@export var hazard: HazardData
 
 
 func is_active() -> bool:

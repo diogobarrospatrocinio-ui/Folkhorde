@@ -14,6 +14,7 @@
 [ext_resource type="Resource" path="res://data/units/mula.tres" id="14_mula"]
 [ext_resource type="Resource" path="res://data/elite_config.tres" id="11_elite"]
 [ext_resource type="Resource" path="res://data/juice_config.tres" id="12_juice"]
+[ext_resource type="Resource" path="res://data/hunter_config.tres" id="16_hunter"]
 [ext_resource type="Resource" path="res://data/lighting_config.tres" id="15_light"]
 
 [sub_resource type="Environment" id="Environment_night"]
@@ -54,4 +55,5 @@ arena_data = ExtResource("2_data")
 unit_types = Array[ExtResource("5_unit")]([ExtResource("6_sapo"), ExtResource("7_morcego"), ExtResource("9_onca"), ExtResource("10_saci"), ExtResource("13_curupira"), ExtResource("14_mula")])
 elite_config = ExtResource("11_elite")
 juice_config = ExtResource("12_juice")
+hunter_config = ExtResource("16_hunter")
 difficulty = ExtResource("8_difficulty")

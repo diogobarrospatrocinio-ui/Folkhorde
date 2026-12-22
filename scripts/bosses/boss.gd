@@ -351,7 +351,7 @@ func area_hit(center: Vector3, radius: float, damage: float, to_guardian: float,
 			hit += 1
 	var g: Vector3 = guardian.global_position
 	if Vector2(g.x - center.x, g.z - center.z).length() <= radius + guardian.data.body_radius:
-		guardian.take_damage(to_guardian)
+		guardian.take_damage(to_guardian, _attack.id if _attack != null else data.id)
 	EventBus.strong_hit.emit(center, 1.0)
 	return hit
 
@@ -399,6 +399,10 @@ func update_telegraph_line(progress: float) -> void:
 ## A round attack is about to land at attack_point.
 func is_telegraph_visible() -> bool:
 	return _telegraph.visible
+
+
+func telegraph_radius() -> float:
+	return _telegraph_radius
 
 
 ## A line attack is about to come (or coming) from the boss through attack_point.
@@ -621,7 +625,9 @@ func _build_telegraph() -> void:
 	_telegraph_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_telegraph_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_telegraph_material.albedo_color = Color(1.0, 0.2, 0.1, 0.4)
-	_telegraph_material.no_depth_test = false
+	# Over the horde: the player must read it even with a hundred allies on top.
+	_telegraph_material.no_depth_test = true
+	_telegraph_material.render_priority = 4
 	var disc: CylinderMesh = CylinderMesh.new()
 	disc.top_radius = 1.0
 	disc.bottom_radius = 1.0

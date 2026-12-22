@@ -159,6 +159,16 @@ func spawn(effect: GroundEffectData, at: Vector3, team: int, power: float = 1.0,
 	return true
 
 
+## An enemy zone that burns the Guardian covers this place (test robot).
+func hurts_guardian_at(at: Vector3) -> bool:
+	for k: int in _active_count:
+		var z: int = _active[k]
+		if _team[z] == CrowdManager.TEAM_ENEMY and _datas[_kind[z]].guardian_damage > 0.0:
+			if Vector2(at.x - _at[z].x, at.z - _at[z].z).length() <= _radius[z] + 0.3:
+				return true
+	return false
+
+
 func active_count() -> int:
 	return _active_count
 
@@ -186,7 +196,9 @@ func _physics_process(delta: float) -> void:
 
 ## One tick. Public so tests can drive it.
 func step(delta: float) -> void:
-	_clock += delta
+	# Starts again whenever the ground is clean: the shader gets the times as half floats,
+	# which are too coarse for a clock late in a run.
+	_clock = _clock + delta if _active_count > 0 else 0.0
 	var k: int = _active_count - 1
 	while k >= 0:
 		var z: int = _active[k]
@@ -247,7 +259,7 @@ func _affect(z: int) -> void:
 	elif effect.guardian_damage > 0.0 and guardian != null:
 		var g: Vector3 = guardian.global_position
 		if Vector2(g.x - at.x, g.z - at.z).length() <= radius:
-			guardian.take_damage(effect.guardian_damage)
+			guardian.take_damage(effect.guardian_damage, effect.id)
 
 
 func _remove(k: int) -> void:

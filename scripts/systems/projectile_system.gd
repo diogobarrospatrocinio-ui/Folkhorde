@@ -144,7 +144,7 @@ func step(delta: float) -> void:
 			var dz: float = p.z - g_pos.z
 			var rr: float = _radius[k] + g_body
 			if dx * dx + dz * dz <= rr * rr:
-				guardian.take_damage(_damage[k])
+				guardian.take_damage(_damage[k], &"projectile")
 				guardian_hits_total += 1
 				done = true
 		if done:

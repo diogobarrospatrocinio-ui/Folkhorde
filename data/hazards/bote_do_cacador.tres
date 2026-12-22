@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="HazardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/hazard_data.gd" id="1_hazard"]
+
+[resource]
+script = ExtResource("1_hazard")
+id = &"bote_do_cacador"
+shape = 1
+warning_seconds = 0.8
+radius = 0.7
+length = 7.5
+sweep_speed = 20.0
+guardian_damage = 5.5
+damage_per_wave = 0.12
+ally_damage = 6.0
+max_allies_hit = 2
+knockback = 0.0
+owner_move = 1
+min_range = 1.2
+max_range = 5.5
+warning_sfx = &"warning"

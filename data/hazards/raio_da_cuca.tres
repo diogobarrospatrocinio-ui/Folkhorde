@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="HazardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/hazard_data.gd" id="1_hazard"]
+
+[resource]
+script = ExtResource("1_hazard")
+id = &"raio_da_cuca"
+shape = 1
+warning_seconds = 1.2
+radius = 1.1
+length = 34.0
+sweep_speed = 0.0
+guardian_damage = 6.0
+damage_per_wave = 0.08
+ally_damage = 18.0
+max_allies_hit = 6
+knockback = 0.0
+color = Color(0.95, 0.2, 0.75, 1)
+warning_sfx = &"warning"
+impact_sfx = &"elite_fall"

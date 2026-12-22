@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WaveData" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="WaveData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="1_wave_data"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="2_unit_data"]
@@ -7,6 +7,20 @@
 [ext_resource type="Resource" path="res://data/units/onca.tres" id="5_onca"]
 [ext_resource type="Resource" path="res://data/units/saci.tres" id="6_saci"]
 [ext_resource type="Resource" path="res://data/units/curupira.tres" id="7_curupira"]
+[ext_resource type="Script" path="res://scripts/data/events/rain_event.gd" id="t1_rain_event"]
+[ext_resource type="Resource" path="res://data/hazards/chuva_de_feitico.tres" id="t2_chuva_de_feitico"]
+[ext_resource type="Script" path="res://scripts/data/events/wave_event_data.gd" id="t3_wave_event_data"]
+
+[sub_resource type="Resource" id="Event_1"]
+script = ExtResource("t1_rain_event")
+at_seconds = 12.0
+repeat_seconds = 15.0
+announce_key = &"TOAST_RAIN"
+hazard = ExtResource("t2_chuva_de_feitico")
+drops = 10
+drop_interval = 0.5
+drops_per_aim = 2
+spread = 6.0
 
 [resource]
 script = ExtResource("1_wave_data")
@@ -16,10 +30,19 @@ max_alive = 90
 units = Array[ExtResource("2_unit_data")]([ExtResource("3_sapo"), ExtResource("4_morcego"), ExtResource("5_onca"), ExtResource("6_saci"), ExtResource("7_curupira")])
 weights = PackedFloat32Array(0.36, 0.18, 0.16, 0.14, 0.16)
 spawn_interval = 0.35
-spawn_batch = 2
+spawn_batch = 4
 edge_inset = 1.0
 burst_count = 0
 elite_count = 0
 is_boss_wave = false
 boss_id = &""
 cuca_curse_eligible = false
+line_interval = 2.6
+line_volley = 1
+aim_ahead = 0.25
+hunter_unit = ExtResource("6_saci")
+hunter_first_seconds = 6.0
+hunter_interval = 11.0
+hunter_batch = 2
+hunter_max_alive = 5
+events = Array[ExtResource("t3_wave_event_data")]([SubResource("Event_1")])

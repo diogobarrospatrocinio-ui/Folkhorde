@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="HazardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/hazard_data.gd" id="1_hazard"]
+
+[resource]
+script = ExtResource("1_hazard")
+id = &"feitico_da_cuca_marca"
+shape = 0
+warning_seconds = 1.3
+radius = 3.0
+guardian_damage = 6.0
+damage_per_wave = 0.08
+ally_damage = 0.0
+max_allies_hit = 0
+knockback = 0.0
+color = Color(0.95, 0.2, 0.75, 1)
+warning_sfx = &""
+impact_sfx = &""

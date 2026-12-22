@@ -11,6 +11,7 @@ extends Node3D
 
 const FUSION_TOAST_SECONDS: float = 2.0
 const FORMATION_TOAST_SECONDS: float = 3.0
+const THREAT_TOAST_SECONDS: float = 2.6
 const RECRUIT_TEXT_COLOR: Color = Color(1.0, 0.85, 0.35)
 const RECRUIT_FONT_SIZE: int = 92
 const RECRUIT_TRAUMA: float = 0.6
@@ -26,6 +27,8 @@ const PHASE2_FONT_SIZE: int = 72
 @onready var luz_pickups: LuzPickups = $LuzPickups
 @onready var projectiles: ProjectileSystem = $Projectiles
 @onready var ground_effects: GroundEffects = $GroundEffects
+@onready var hazards: HazardSystem = $Hazards
+@onready var threats: ThreatDirector = $Threats
 @onready var actions: ActionSystem = $Actions
 @onready var triggers: TriggerSystem = $Triggers
 @onready var tribes: TribeSystem = $Tribes
@@ -74,6 +77,9 @@ func _ready() -> void:
 	projectiles.crowd = crowd
 	projectiles.guardian = guardian
 	ground_effects.setup(crowd, guardian)
+	hazards.setup(crowd, guardian, ground_effects)
+	threats.setup(crowd, guardian, waves, hazards)
+	threats.announce.connect(_on_threat_announced)
 	luz_pickups.crowd = crowd
 	luz_pickups.guardian = guardian
 	guardian.weapons.crowd = crowd
@@ -305,6 +311,8 @@ func _play_sunrise(node: Boss) -> void:
 	arena.crowd.boss = null
 	projectiles.clear()
 	ground_effects.clear(CrowdManager.TEAM_ENEMY)
+	hazards.clear()
+	threats.stop()
 	effects.time_scale.freeze(data.recruit_freeze_seconds)
 	camera.add_trauma(RECRUIT_TRAUMA)
 	AudioManager.play_sfx(data.recruit_sfx)
@@ -333,6 +341,11 @@ func _on_boss_phase_changed(_boss_id: StringName, _phase: int, _mirror_bodies: i
 		return
 	var cuca: CucaBossData = boss.data as CucaBossData
 	effects.overlay.big_text(tr(cuca.phase2_text_key), cuca.phase2_text_seconds, PHASE2_TEXT_COLOR, PHASE2_FONT_SIZE)
+
+
+## A new threat or a wave event: a short message (translation key).
+func _on_threat_announced(key: StringName) -> void:
+	toast.show_message(tr(key), THREAT_TOAST_SECONDS)
 
 
 func _on_boss_timed_out(node: Boss) -> void:
@@ -384,6 +397,7 @@ func _on_wave_finished(wave_number: int) -> void:
 	effects.conversion.clear_queue()
 	projectiles.clear()
 	ground_effects.clear()
+	hazards.clear()
 	actions.clear()
 	guardian.heal_after_wave()
 	var collected: int = luz_pickups.collect_all()

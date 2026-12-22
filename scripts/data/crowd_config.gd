@@ -59,6 +59,11 @@ extends Resource
 ## A melee hit aimed at the Guardian is taken by the closest ally within this distance
 ## of the Guardian (design section 6.1).
 @export_range(0.0, 20.0, 0.1, "suffix:m") var absorb_radius: float = 3.0
+## The horde takes at most this many hits in any second; the others reach the Guardian
+## (coordinator rule, Etapa 8).
+@export_range(0, 60, 1) var absorb_max_per_second: int = 2
+## White flash of an enemy that starts to aim a marked attack.
+@export_range(0.0, 2.0, 0.01, "suffix:s") var aim_flash_seconds: float = 0.3
 ## How long the ally that took the hit flashes.
 @export_range(0.0, 2.0, 0.01, "suffix:s") var absorb_flash_seconds: float = 0.3
 ## Legion Force of one unit per level: level 1, 2, 3 (design section 6.2).

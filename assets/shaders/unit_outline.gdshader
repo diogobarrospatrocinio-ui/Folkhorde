@@ -12,6 +12,9 @@ uniform vec4 convertible_outline_color : source_color = vec4(1.0, 0.82, 0.25, 1.
 uniform vec4 outside_outline_color : source_color = vec4(0.55, 0.55, 0.62, 1.0);
 // Enemy elites get a purple outline (inside the aura the gold one still wins: it converts).
 uniform vec4 elite_color : source_color = vec4(0.75, 0.25, 1.0, 1.0);
+// Hunters: a wide, fast pulsing red outline (gold inside the aura, like the others).
+uniform vec4 hunter_color : source_color = vec4(1.0, 0.2, 0.12, 1.0);
+uniform float hunter_width = 0.06;
 // Thickness in metres seen from near_distance; further away it grows with the distance, so
 // it keeps the same width on the screen.
 uniform float ally_width = 0.028;
@@ -23,17 +26,21 @@ uniform float outline_pulse = 0.3;
 
 varying flat float v_state;
 varying flat float v_elite;
+varying flat float v_hunter;
 
 void vertex() {
 	float kind = floor(UV.x + 0.5);
 	v_state = unit_state(INSTANCE_CUSTOM, MODEL_MATRIX[3].xyz);
 	v_elite = unit_is_elite(INSTANCE_CUSTOM);
+	v_hunter = unit_is_hunter(INSTANCE_CUSTOM);
 	if (is_kind(kind, KIND_SHADOW) || is_kind(kind, KIND_EYE) || unit_part_hidden(kind, unit_level(INSTANCE_CUSTOM))) {
 		VERTEX = vec3(0.0);
 	} else {
 		float width = ally_width;
 		if (v_elite > 0.5 && v_state > 1.5) {
 			width = elite_width * (1.0 + outline_pulse * sin(TIME * 4.0));
+		} else if (v_hunter > 0.5 && v_state > 1.5) {
+			width = hunter_width * (1.0 + outline_pulse * sin(TIME * 9.0));
 		} else if (v_state > 0.5 && v_state < 1.5) {
 			width = convertible_width * (1.0 + outline_pulse * sin(TIME * 6.0));
 		} else if (v_state > 1.5) {
@@ -45,6 +52,6 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 outside = v_elite > 0.5 ? elite_color.rgb : outside_outline_color.rgb;
+	vec3 outside = v_elite > 0.5 ? elite_color.rgb : (v_hunter > 0.5 ? hunter_color.rgb : outside_outline_color.rgb);
 	ALBEDO = v_state < 0.5 ? ally_outline_color.rgb : (v_state < 1.5 ? convertible_outline_color.rgb : outside);
 }

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="HunterConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/hunter_config.gd" id="1_hunter"]
+[ext_resource type="Resource" path="res://data/hazards/bote_do_cacador.tres" id="2_lunge"]
+
+[resource]
+script = ExtResource("1_hunter")
+size_multiplier = 1.25
+hp_multiplier = 6.0
+damage_multiplier = 1.0
+speed = 5.3
+speed_per_wave = 0.05
+first_wave = 4
+spawn_distance = 17.0
+damage_from_allies = 0.35
+rest_after_hit = 1.0
+lunge = ExtResource("2_lunge")
+lunge_interval = 2.6
+color = Color(0.95, 0.1, 0.08, 1)

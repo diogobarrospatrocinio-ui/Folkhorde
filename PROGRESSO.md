@@ -1,8 +1,8 @@
 # PROGRESSO — Folkhorde
 
-## Etapa atual: 7 — Arte: parece um jogo de verdade (status: pronta na nuvem; faltam o checklist e o FPS no PC)
+## Etapa atual: 8 — Desviar importa, desafios e segredos (status: em andamento, parte 1 de 3 pronta)
 
-As formas simples saíram: as 6 criaturas, o Iberê, os 3 chefes e a clareira têm modelos próprios, com contorno, animação e luz que vai da noite roxa ao amanhecer. As regras do jogo não mudaram. Por ordem do coordenador, **nenhuma tag foi criada**, e o trabalho **para aqui**: a Etapa 8 não foi começada. **Faltam** os checklists do Diogo, o 2º playtest (`PLAYTEST.md`) e o FPS no PC e na Web de verdade.
+Correção do coordenador (versão única da Etapa 8): **Parte 1**, habilidade do jogador; **Parte 2**, visual e desempenho; **Parte 3**, o conteúdo de `docs/prompts/Etapa-08.md`. Por ordem dele, **nenhuma tag foi criada**.
 
 ## Histórico de etapas (uma linha por etapa: data, tag, resumo)
 
@@ -13,62 +13,98 @@ As formas simples saíram: as 6 criaturas, o Iberê, os 3 chefes e a clareira t�
 - 2026-12-21, sem tag (pendente): Etapa 5 feita na nuvem. Desempenho otimizado (custo real de um quadro de 3,8–4,3 para 2,9–3,2 ms; monitor da Godot de 7,7 para 6,7 ms), Investida em cunha, elites com escolta, Onda de Purificação com cadeia e efeito completo, juice básico, sons provisórios, Lobisomem com entrada de cinema, ataques e recrutamento; benchmark com purificação forçada; vídeos da onda 3 e do Lobisomem; 136 testes; faltam o checklist e o FPS no PC e na Web.
 - 2026-12-22, sem tag (pendente): Etapa 6 feita na nuvem. Correções do coordenador (Escudo segura o anel, guarda do Guardião, cura de 25%, loja nunca vazia, clarão dourado), Curupira e Mula, bônus de tribo 3/9/27, Oferenda, 6 relíquias por gatilhos, Totens e Treinar, 6 armas, 8 Dons, Grito da Mata, Boitatá, Cuca com caldeirões e exército espelho, amanhecer, telas de vitória e derrota; 187 testes; sementes que passam da onda 5: de 3 para 10 em 10; faltam o checklist, o 2º playtest e o FPS no PC e na Web.
 - 2026-12-22, sem tag (pendente): Etapa 7 feita na nuvem. Modelos low-poly das 6 criaturas, Iberê, Lobisomem, Boitatá, Cuca e caldeirões, construídos por código a partir de formas simples; paleta dourado/roxo, contorno e animação por shader; clareira com mata em volta; luz da noite ao amanhecer; 198 testes; multidão a 3,1 ms, 38 draw calls, 426 mil triângulos; faltam o checklist e o FPS no PC e na Web.
+- 2026-12-22, sem tag (pendente): Etapa 8 em andamento na nuvem (parte 1 pronta: ataques marcados, caçadores, ondas mais difíceis, dois robôs).
 
 ## O que foi feito nesta etapa
 
-Trabalho feito numa sessão na nuvem (Linux, sem tela), com a mesma Godot **4.8.stable.official.6b1d9928d**. Fotos em `docs/screenshots/etapa-07/`; vídeos em `docs/videos/`.
+Trabalho feito numa sessão na nuvem (Linux, sem tela), com a mesma Godot **4.8.stable.official.6b1d9928d**.
 
-### 1. Modelos (feitos pelo próprio projeto, licença CC0)
+### Parte 1: habilidade do jogador
 
-- **Nada para o Diogo baixar.** O prompt permitia pacotes prontos (Kenney, Quaternius) ou modelos feitos de formas simples. A nuvem não alcança esses sites, então todos os modelos são **construídos por código** (`tools/build_models.sh`) e salvos em `assets/models/`. Lista completa no `CREDITS.md`.
-- **Criaturas**, uma malha por tipo (304 a 461 triângulos): Sapo gorducho, Morcego de asas largas, Onça com pintas, **Saci de gorro vermelho e uma perna só**, **Curupira de cabelo de fogo e pés virados para trás**, **Mula com chamas no lugar da cabeça**.
-- **Veteranos**: +25% de tamanho por nível (como antes), mais uma **coroa de folhas** (nível 2) e uma **flor branca** (nível 3). As duas ficam dentro da mesma malha e o shader as esconde nos níveis menores, então não custam draw call.
-- **Iberê** (cocar de penas brilhantes e cajado de luz), **Lobisomem** curvado com garras e juba, **Boitatá** (cabeça e corpo em chamas), **Cuca** (focinho de jacaré, cabelo loiro, chapéu torto) e os **caldeirões**. Os chefes olham para o Guardião na entrada.
+**1. Ataques com aviso no chão.** O aviso fica visível por 0,8 a 1,4 s, desenhado **por cima da horda**, e o golpe **atravessa os aliados**. Quem está fora da marca não leva nada.
 
-### 2. Cores, contorno e animação (só no shader)
-
-- **Aliados dourados, inimigos roxos com olhos brilhando**, até no fogo (laranja no aliado, magenta no inimigo). O roxo que escorre na conversão, o brilho de quem pode ser convertido e a aura das elites continuam.
-- **Contorno** em tudo o que importa: escuro nos aliados e no Guardião, cinza nos inimigos, **dourado grosso em quem vira aliado**, roxo nas elites. A espessura acompanha o zoom.
-- **Chefes legíveis no meio da briga**: o piscar branco de quem apanha agora descansa entre um golpe e outro (antes o chefe ficava branco o tempo todo), e os golpes que chegam juntos num chefe ou caldeirão **somam num número só**, em vez de empilhar e tapar o rosto dele.
-- **Aliado enfeitiçado continua dourado**: a cor do feitiço entra em faixas (antes somava com o dourado e virava branco).
-- **Movimento**: quem anda pula, balança e se estica; quem para respira; asas batem, patas andam, chamas tremem. Nenhum esqueleto e nenhum `AnimationPlayer` (há teste que procura).
-
-### 3. Clareira e luz
-
-- **Clareira 60×60 m** com chão verde-azulado em triângulos, capim, samambaias e cogumelos que brilham. Em volta, árvores, palmeiras e arbustos; o lado sul, perto da câmera, só tem plantas baixas, para nunca tapar o Guardião.
-- **Pedras e troncos exatamente sobre os círculos de colisão** (há teste).
-- **Luz da noite ao amanhecer** em `data/lighting_config.tres`: a cada onda a cor da luz, do ambiente e da névoa anda um passo, em 5 s, do roxo (onda 1) ao laranja (onda 15).
-- **Defeito antigo corrigido**: a luz da lua apontava de baixo para cima desde a Etapa 1, e só a luz ambiente iluminava o jogo.
-
-### 4. Legibilidade
-
-Fotos tiradas do jogo de verdade com `tools/screenshots.sh` e conferidas uma a uma: onda 1, onda 8 (100 aliados e 150 inimigos) e onda 15 (Cuca e exército espelho), as duas últimas com a câmera afastada. Dourado e roxo se separam bem nas três. **Ponto fraco**: com mais de 100 aliados colados no Guardião, o miolo da horda vira uma massa dourada; dá para saber que são aliados, mas não para contar as criaturas.
-
-### 5. Custo da arte
-
-- **CPU: igual a antes.** Tudo na arte é feito pela placa de vídeo; a multidão continua em 3,1 ms e o custo real de um quadro em 3,4 ms.
-- **Draw calls: iguais** (38), porque cada criatura é uma malha só e o cenário também usa MultiMesh.
-- **Triângulos: de 81 mil para 426 mil** (limite 500 mil); no pior quadro da batalha final, 492 mil. Não há folga para modelos mais detalhados.
-- **Contorno**: custa 6 draw calls, 174 mil triângulos e cerca de 8% do tempo de desenho por software (125 contra 116 ms por quadro). Coube no orçamento, então **ficou em todas as unidades**. Se faltar FPS, `unit_outline` em `data/crowd_config.tres` desliga o das criaturas (Guardião e chefes continuam com o deles).
-- **Atenção à placa de vídeo**: sem placa, na nuvem, desenhar um quadro passou de 41 para 125 ms (3 vezes mais). Esse número não vale como FPS, mas mostra que **a placa de vídeo trabalha bem mais que na Etapa 6**. Numa placa de PC deve sobrar; **no celular é o maior risco**, e só o F9 num aparelho real responde. As plantas respondem por cerca de 10% desse tempo, o contorno por 8% e a névoa por quase nada: o grosso são as próprias criaturas.
-
-### 6. Robô sem invencibilidade (10 sementes, depois da arte)
-
-| Medida (10 sementes, 1 a 10) | Antes das correções | Depois das correções | Etapa 6 completa | **Etapa 7 (com a arte)** |
+| Ataque | Forma | Aviso | Quem faz | Começa |
 |---|---|---|---|---|
-| Passaram da onda 5 | 3 de 10 | 8 de 10 | 10 de 10 | **10 de 10** |
-| Chegaram à Cuca (onda 15) | — | — | 10 de 10 | **10 de 10** |
-| Venceram a partida | — | — | 5 de 10 | **5 de 10** (as mesmas: 1, 3, 4, 6 e 9) |
+| Salto da elite | círculo de 3 m | 1,15 s | elites | onda 3 |
+| Bote da Onça | faixa de 13 m | 0,95 s | Onças | onda 4 |
+| Bote do caçador | faixa curta, 7,5 m | 0,8 s | caçadores | onda 4 |
+| Galope da Mula | faixa de 17 m | 1,1 s | Mulas | onda 11 |
+| Garras do Lobisomem (3 + 2 faixas em leque) e salto | faixas e círculo | 0,95 s | Lobisomem | onda 5 |
+| Cruz de fogo (3 + 1 faixas) e mergulho | faixas e círculo | 1,1 s | Boitatá | onda 10 |
+| Feitiços em círculo e cruz de raios (2 + 1) | círculos e faixas | 1,2 a 1,3 s | Cuca | onda 15 |
 
-- **A arte não muda a luta.** Comparei o registro das partidas das Etapas 6 e 7: as mesmas mortes, fusões, vida e golpes nos chefes. Só oscila o instante em que a Luz do chão é recolhida (também oscila rodando o mesmo código duas vezes).
+- Onça e Mula inimigas **não atacam mais o Guardião de surpresa**: param, piscam, marcam e só então correm.
+- O golpe marcado sai mesmo se quem marcou morrer.
 
-### Resultado das validações na nuvem
+**2. Caçadores** (a partir da onda 4): vermelhos da cabeça aos pés, com contorno pulsante e sombra vermelha. Passam por entre os aliados, só perseguem o Guardião e dão botes curtos marcados. São um pouco mais lentos que ele (5,3 contra 6 m/s). Purificados, viram aliados comuns.
 
-- `tools/validate.sh`: **OK, zero erros e zero avisos** (301 arquivos, cena principal por 300 frames).
-- `tools/test.sh`: **OK, 198 de 198 testes.** Novos: malha e material de cada unidade, limite de triângulos, ausência de esqueletos, modelos sobre os círculos de colisão, plantas fora do caminho, luz por onda.
-- `tools/benchmark.sh`: **OK** em todas as variações (tabela em "Benchmark").
-- Exportação Web: as versões release e debug abrem no Chromium da nuvem **sem erros**; o benchmark F9 roda até o fim (multidão 5,2 ms, custo real de um quadro 5,9 ms, 38 draw calls, 413 mil triângulos). O FPS de lá (3) é desenho por software e não vale.
-- **FPS no Windows e no navegador de verdade: não medido** (depende do PC do Diogo).
+**3. A horda absorve no máximo 2 golpes por segundo.** O resto acerta o Guardião.
+
+**4. Nenhum golpe tira mais de 30% da vida máxima**, com 0,5 s de invencibilidade depois de cada um.
+
+**5. Ondas 6 a 14 com ameaças próprias**, além de inimigos em grupos maiores:
+
+| Onda | O que ela tem de diferente |
+|---|---|
+| 6 | Sacis caçadores e a **Matilha** (4 caçadores juntos) |
+| 7 | **Emboscada**: 20 Sapos fecham um círculo com uma saída |
+| 8 | **Chuva de feitiços**: 10 círculos em sequência |
+| 9 | Botes em dupla e emboscada de 10 Onças |
+| 11 | **Estouro da boiada**: 5 faixas atravessam a arena, com uma livre |
+| 12 | Saltos de elite mais rápidos e chuva de 14 feitiços |
+| 13 | Botes em trio, emboscada de 14 Onças e matilha de 5 |
+| 14 | Estouro de 6 faixas, chuva e grupos de 3 caçadores |
+
+Cada novidade tem uma frase curta na primeira vez ("Saia da marca vermelha!", por exemplo).
+
+**6. Dois robôs, 10 sementes cada, sem invencibilidade** (`tools/robots.sh`):
+
+| Semente | Parado | Desvia |
+|---|---|---|
+| 1 | onda 4 | venceu |
+| 2 | onda 4 | onda 15 |
+| 3 | onda 4 | venceu |
+| 4 | onda 4 | onda 15 |
+| 5 | onda 4 | venceu |
+| 6 | onda 1 | venceu |
+| 7 | onda 1 | onda 15 |
+| 8 | onda 4 | onda 14 |
+| 9 | onda 4 | onda 15 |
+| 10 | onda 4 | onda 12 |
+| **Meta** | morrer até a onda 6 em 8 ou mais | chegar à onda 10 em 7 ou mais; vencer de 3 a 5 |
+| **Resultado** | **10 de 10** | **10 de 10** chegaram; **4** venceram |
+
+- O robô que desvia só usa o que um jogador vê, demora 0,4 s para reagir a uma marca e, em 1 de cada 7, se distrai por mais 0,45 s.
+- Todos os números ficam em `data/hazards/`, `data/hunter_config.tres` e nas ondas (`data/waves/`).
+
+## Checklist manual da Etapa 8 (para o Diogo testar)
+
+### Antes do checklist (no computador)
+
+1. Atualize a pasta do projeto (no GitHub Desktop, clique em **Fetch origin** e depois em **Pull origin**).
+2. Abra o projeto na Godot 4.8 e espere a importação terminar. O painel **Saída** não deve ter nenhuma linha vermelha.
+3. Clique em ▶ (canto superior direito).
+
+### Checklist da Etapa 8
+- [ ] Aparecem 1 ou 2 altares por onda, com uma seta na borda da tela mostrando onde estão.
+- [ ] Altar de Luz: fiquei 3 s dentro e o círculo dobrou de tamanho por um tempo.
+- [ ] Altar do Desafio: chamou uma elite extra; venci e ganhei uma relíquia grátis na loja seguinte.
+- [ ] Baú do Malasartes: paguei Luz e ganhei algo (ou uma piada).
+- [ ] O Pedro Malasartes zoa comigo quando compro ou rerolo na loja.
+- [ ] Peguei uma arma no nível 5 com a relíquia certa e apareceu uma carta dourada de evolução.
+- [ ] O Caderno de Lendas mostra os 12 desafios com progresso; o que está bloqueado aparece como silhueta com dica.
+- [ ] Cumpri um desafio (ex.: chegar à onda 5), fechei o jogo, abri de novo e o desbloqueio continuou lá.
+- [ ] Os recordes (maior Força, maior Purificação, melhor onda) aparecem e continuam depois de reabrir o jogo.
+- [ ] Usei a tecla de debug para zerar o save e tudo voltou a ficar bloqueado.
+- [ ] (Se feito) A Jaci aparece na seleção de guardião depois de derrotar o Lobisomem.
+- [ ] (Se acontecer) Vi a Maldição da Cuca a partir da onda 12 ou uma Elite Dourada.
+
+### Checklist extra (correção do coordenador)
+- [ ] A partir da onda 3 aparecem marcas vermelhas no chão. Saí de cima e não levei dano; fiquei em cima e levei, mesmo com a horda em volta.
+- [ ] A partir da onda 4 vejo os caçadores vermelhos, que passam pela horda e vêm atrás de mim.
+- [ ] Parado, eu morro cedo. Desviando, eu vou longe.
+- [ ] As ondas 6 a 14 têm surpresas diferentes (matilha, emboscada, chuva, estouro da boiada).
+- [ ] Os três chefes têm ataques que dá para ler e desviar.
 
 ## Checklist manual da Etapa 7 (para o Diogo testar)
 
@@ -373,41 +409,33 @@ O site do itch.io é em inglês. Os nomes dos botões abaixo estão do jeito que
 
 ## O que falta / pendências
 
-1. **Checklists das Etapas 6 e 7** e o **2º playtest** (`PLAYTEST.md`), sem teclas de debug.
-2. **Benchmark no PC do Diogo**, com janela: `tools/benchmark.sh`, `--purify`, `--final` e `--no-outline`. Ele decide **3D aprovado ou proposta de 2D** e se o contorno fica em todas as unidades.
-3. **FPS da versão Web (F9)** num navegador de verdade, com o zip de debug.
-4. Checklists das Etapas 1 a 5 e as pendências da Etapa 1 (Godot no Windows, `tools/godot_path.txt`, modelos de exportação, `Folkhorde.exe`, controle).
-5. **Tags**: nenhuma criada, por ordem do coordenador.
-6. **Branch**: o trabalho continua em `claude/eager-ptolemy-c5osbw` (o GitHub ainda não tem `main`).
+1. **Partes 2 e 3 da Etapa 8.**
+2. **Checklists das Etapas 6, 7 e 8** e o **2º playtest** (`PLAYTEST.md`), sem teclas de debug.
+3. **Benchmark no PC do Diogo**, com janela: `tools/benchmark.sh`, `--purify`, `--final` e `--no-outline`.
+4. **FPS da versão Web (F9)** num navegador de verdade, com o zip de debug.
+5. Checklists das Etapas 1 a 5 e as pendências da Etapa 1 (Godot no Windows, `tools/godot_path.txt`, modelos de exportação, `Folkhorde.exe`, controle).
+6. **Tags**: nenhuma criada, por ordem do coordenador.
+7. **Branch**: o trabalho continua em `claude/eager-ptolemy-c5osbw` (o GitHub ainda não tem `main`).
 
 ## Problemas conhecidos
 
-- **O custo da arte na placa de vídeo só o PC e o celular medem.** Os triângulos passaram de 81 mil para 426 mil. Se o FPS cair, primeiro desligue `unit_outline` em `data/crowd_config.tres` (tira 40% dos triângulos). Se não bastar, dá para simplificar as malhas ou baixar os limites só na Web.
-- **Horda muito cheia vira uma massa dourada** em volta do Guardião (veja "Legibilidade").
-- **O meio do jogo (ondas 6 a 14) está fácil para o robô**: depois da onda 5, a horda cresce mais rápido que os inimigos e o robô quase não perde vida. O ajuste fino é da Etapa 11, com os números do playtest do Diogo.
-- **O Lobisomem ficou rápido de vencer** (15 a 20 s nas 10 sementes), porque a horda chega maior com o Escudo e a guarda novos.
-- **A Cuca é a parada mais dura para o robô** (veja a tabela das sementes): ele não desvia bem dos feitiços. Uma pessoa deve se sair melhor.
+- **Horda muito cheia vira uma massa dourada** em volta do Guardião (Parte 2 desta etapa).
+- **O equilíbrio foi medido só com robôs.** Uma pessoa lê os avisos de outro jeito; o playtest decide os ajustes finos (Etapa 11).
 - **Com `--fixed-fps`, o robô repete a mesma luta** (só o instante de recolher a Luz oscila um pouco). Sem ele, a velocidade da máquina muda um pouco a luta; ondas, cartas e ofertas continuam iguais.
-- **A escolta da elite anda em fila atrás dela.** A purificação pega os 25 mesmo assim. Para apertar, baixe `escort_leash` em `elite_config.tres`.
-- **Sons provisórios** feitos por código; os definitivos são da Etapa 10. Os chefes novos usam os sons que já existiam.
+- **Sons provisórios** feitos por código; os definitivos são da Etapa 10.
 - **O botão dos números de dano está na Loja** até o menu de opções (Etapa 10).
 - **Desempenho no celular continua o maior risco**: o número de verdade é o F9 no aparelho.
 - Na nuvem, a janela virtual não tem placa de vídeo nem de som; o FPS daqui não vale.
 
 ## Avaliação de cortes (a partir da Etapa 4, seção 13; só recomendar, nunca cortar sozinho)
 
-**Recomendação: não cortar nada agora.** O marco principal (jogo completo da onda 1 à 15) foi atingido, e quase tudo que falta na Etapa 8 é só dado novo: relíquias, Dons tribais e evoluções usam os mesmos efeitos por gatilho desta etapa.
-
-1. **Itens 1 e 2 (desafios 8 a 12 do Caderno e a Jaci)**: continuam os cortes mais baratos. A Jaci precisa de um modelo e de uma habilidade própria. **Decidir antes da Etapa 8.**
-2. **Item 4 (eventos raros)**: a Purificação em cadeia está pronta. A Maldição da Cuca ficou barata, porque a corrupção de aliados já existe.
-3. **Itens 7 a 9 (evoluções de tribo, Dons Tribais, evoluções de arma)**: ficaram mais baratos que o previsto, mas ainda são os que mais economizam se a Etapa 8 ou 9 apertar.
+O coordenador já decidiu os cortes desta etapa: **Dons Tribais e evoluções de tribo estão cortados**; no desafio 10, a recompensa vira um visual especial da horda. A Jaci entra depois dos itens obrigatórios. Não recomendo mais nenhum corte agora.
 
 ## Próximos passos
 
-1. Diogo, no computador: checklists das Etapas 6 e 7 e os benchmarks.
-2. Diogo: 2º playtest (`PLAYTEST.md`), sem teclas de debug, e o F9 na versão Web de debug.
-3. Coordenador: decidir sobre a Jaci antes da Etapa 8.
-4. **Etapa 8** só começa com a ordem do Diogo.
+1. Terminar as Partes 2 e 3 da Etapa 8.
+2. Diogo: checklists das Etapas 6, 7 e 8, o 2º playtest e os benchmarks.
+3. **Etapa 9** só começa com a ordem do Diogo.
 
 ## Decisões e desvios do documento de design (com motivo)
 
@@ -567,17 +595,75 @@ Etapa 7:
 127. **Menos plantas no cenário** (capim 500, arbustos 130, árvores 180, palmeiras 44): com a primeira quantidade, o pico da batalha final passava de 500 mil triângulos.
 128. **As unidades paradas param de pular**: a direção guardada no `CrowdManager` cai pela metade a cada passo quando a unidade para. A metade é uma conta exata, então nem o arredondamento da luta muda.
 
+Etapa 8 (correção do coordenador; ela muda regras do documento de design):
+129. **A horda não protege mais de tudo** (seção 6.1 do design): absorve no máximo 2 golpes por segundo, e os ataques marcados e os caçadores passam direto. Motivo: "desviar precisa importar".
+130. **Teto de 30% da vida máxima por golpe**, com 0,5 s de invencibilidade (já existia). Nada mata o Guardião de uma vez.
+131. **Onça e Mula inimigas só atacam o Guardião com aviso.** Contra os aliados, o bote e o galope continuam como antes.
+132. **A Mula marca faixas a partir da onda 11**, quando ela aparece. As ondas 4 a 10 usam as Onças.
+133. **Caçadores não são uma criatura nova**: são Sapos, Sacis, Onças ou Mulas com outra cor e regras próprias (6× a vida, recebem 35% do dano dos aliados). Assim não custam modelo nem draw call. **O dano do Guardião neles é normal.**
+134. **Lobisomem ataca com o dobro da frequência** (intervalo de 6 para 3 s) e ganhou as garras. Boitatá ganhou a cruz de fogo e a Cuca, a cruz de raios.
+135. **O dano dos ataques marcados cresce 12% por onda** (8% nos da Cuca), acima dos 8% dos inimigos comuns: assim um erro na onda 14 pesa, mesmo com a vida extra das cartas.
+136. **Eventos de onda usam a semente dos eventos**; quem ataca e para onde mira usam a do combate. A mesma semente repete os mesmos eventos.
+
 ## Resumo para o coordenador (3 a 5 linhas, PT-BR: o que ficou pronto, benchmark, problemas, decisões pendentes)
 
-Etapas 6 e 7 feitas em sequência na nuvem, sem tags. O jogo completo (ondas 1 a 15, Boitatá e Cuca) agora tem arte própria: 6 criaturas, Iberê, 3 chefes, clareira, contorno, animação por shader e luz da noite ao amanhecer. 198 testes passam.
+Etapa 8 em andamento, sem tags. A Parte 1 está pronta: ataques marcados que a horda não bloqueia, caçadores, no máximo 2 golpes absorvidos por segundo, teto de 30% por golpe e ondas 6 a 14 com ameaças próprias. Os dois robôs estão dentro da meta. Faltam as Partes 2 e 3.
 
-**10 sementes sem invencibilidade**: passar da onda 5 foi de 3 (antes das correções) para 8 (com elas) e 10 (etapa completa); depois da arte continuam 10, e 5 vencem a Cuca.
+## Anexo: o que foi feito na Etapa 7
 
-**Orçamento** (nuvem): multidão 3,1 ms, CPU 6,5 de 8 ms, 38 de 100 draw calls, 426 de 500 mil triângulos; na batalha final, 3,2 ms, 7,3 ms, 57 e 453 mil (pico 492 mil).
+Trabalho feito numa sessão na nuvem (Linux, sem tela), com a mesma Godot **4.8.stable.official.6b1d9928d**. Fotos em `docs/screenshots/etapa-07/`; vídeos em `docs/videos/`.
 
-**Risco**: a placa de vídeo trabalha bem mais que antes (3 vezes mais no desenho por software). O FPS no PC e, principalmente, no celular precisa ser medido antes de crescer a arte.
+### 1. Modelos (feitos pelo próprio projeto, licença CC0)
 
-Pendente: checklists, 2º playtest, FPS no PC e na Web, tags. As ondas 6 a 14 estão fáceis para o robô (balanceamento na Etapa 11). Decidir sobre a Jaci antes da Etapa 8.
+- **Nada para o Diogo baixar.** O prompt permitia pacotes prontos (Kenney, Quaternius) ou modelos feitos de formas simples. A nuvem não alcança esses sites, então todos os modelos são **construídos por código** (`tools/build_models.sh`) e salvos em `assets/models/`. Lista completa no `CREDITS.md`.
+- **Criaturas**, uma malha por tipo (304 a 461 triângulos): Sapo gorducho, Morcego de asas largas, Onça com pintas, **Saci de gorro vermelho e uma perna só**, **Curupira de cabelo de fogo e pés virados para trás**, **Mula com chamas no lugar da cabeça**.
+- **Veteranos**: +25% de tamanho por nível (como antes), mais uma **coroa de folhas** (nível 2) e uma **flor branca** (nível 3). As duas ficam dentro da mesma malha e o shader as esconde nos níveis menores, então não custam draw call.
+- **Iberê** (cocar de penas brilhantes e cajado de luz), **Lobisomem** curvado com garras e juba, **Boitatá** (cabeça e corpo em chamas), **Cuca** (focinho de jacaré, cabelo loiro, chapéu torto) e os **caldeirões**. Os chefes olham para o Guardião na entrada.
+
+### 2. Cores, contorno e animação (só no shader)
+
+- **Aliados dourados, inimigos roxos com olhos brilhando**, até no fogo (laranja no aliado, magenta no inimigo). O roxo que escorre na conversão, o brilho de quem pode ser convertido e a aura das elites continuam.
+- **Contorno** em tudo o que importa: escuro nos aliados e no Guardião, cinza nos inimigos, **dourado grosso em quem vira aliado**, roxo nas elites. A espessura acompanha o zoom.
+- **Chefes legíveis no meio da briga**: o piscar branco de quem apanha agora descansa entre um golpe e outro (antes o chefe ficava branco o tempo todo), e os golpes que chegam juntos num chefe ou caldeirão **somam num número só**, em vez de empilhar e tapar o rosto dele.
+- **Aliado enfeitiçado continua dourado**: a cor do feitiço entra em faixas (antes somava com o dourado e virava branco).
+- **Movimento**: quem anda pula, balança e se estica; quem para respira; asas batem, patas andam, chamas tremem. Nenhum esqueleto e nenhum `AnimationPlayer` (há teste que procura).
+
+### 3. Clareira e luz
+
+- **Clareira 60×60 m** com chão verde-azulado em triângulos, capim, samambaias e cogumelos que brilham. Em volta, árvores, palmeiras e arbustos; o lado sul, perto da câmera, só tem plantas baixas, para nunca tapar o Guardião.
+- **Pedras e troncos exatamente sobre os círculos de colisão** (há teste).
+- **Luz da noite ao amanhecer** em `data/lighting_config.tres`: a cada onda a cor da luz, do ambiente e da névoa anda um passo, em 5 s, do roxo (onda 1) ao laranja (onda 15).
+- **Defeito antigo corrigido**: a luz da lua apontava de baixo para cima desde a Etapa 1, e só a luz ambiente iluminava o jogo.
+
+### 4. Legibilidade
+
+Fotos tiradas do jogo de verdade com `tools/screenshots.sh` e conferidas uma a uma: onda 1, onda 8 (100 aliados e 150 inimigos) e onda 15 (Cuca e exército espelho), as duas últimas com a câmera afastada. Dourado e roxo se separam bem nas três. **Ponto fraco**: com mais de 100 aliados colados no Guardião, o miolo da horda vira uma massa dourada; dá para saber que são aliados, mas não para contar as criaturas.
+
+### 5. Custo da arte
+
+- **CPU: igual a antes.** Tudo na arte é feito pela placa de vídeo; a multidão continua em 3,1 ms e o custo real de um quadro em 3,4 ms.
+- **Draw calls: iguais** (38), porque cada criatura é uma malha só e o cenário também usa MultiMesh.
+- **Triângulos: de 81 mil para 426 mil** (limite 500 mil); no pior quadro da batalha final, 492 mil. Não há folga para modelos mais detalhados.
+- **Contorno**: custa 6 draw calls, 174 mil triângulos e cerca de 8% do tempo de desenho por software (125 contra 116 ms por quadro). Coube no orçamento, então **ficou em todas as unidades**. Se faltar FPS, `unit_outline` em `data/crowd_config.tres` desliga o das criaturas (Guardião e chefes continuam com o deles).
+- **Atenção à placa de vídeo**: sem placa, na nuvem, desenhar um quadro passou de 41 para 125 ms (3 vezes mais). Esse número não vale como FPS, mas mostra que **a placa de vídeo trabalha bem mais que na Etapa 6**. Numa placa de PC deve sobrar; **no celular é o maior risco**, e só o F9 num aparelho real responde. As plantas respondem por cerca de 10% desse tempo, o contorno por 8% e a névoa por quase nada: o grosso são as próprias criaturas.
+
+### 6. Robô sem invencibilidade (10 sementes, depois da arte)
+
+| Medida (10 sementes, 1 a 10) | Antes das correções | Depois das correções | Etapa 6 completa | **Etapa 7 (com a arte)** |
+|---|---|---|---|---|
+| Passaram da onda 5 | 3 de 10 | 8 de 10 | 10 de 10 | **10 de 10** |
+| Chegaram à Cuca (onda 15) | — | — | 10 de 10 | **10 de 10** |
+| Venceram a partida | — | — | 5 de 10 | **5 de 10** (as mesmas: 1, 3, 4, 6 e 9) |
+
+- **A arte não muda a luta.** Comparei o registro das partidas das Etapas 6 e 7: as mesmas mortes, fusões, vida e golpes nos chefes. Só oscila o instante em que a Luz do chão é recolhida (também oscila rodando o mesmo código duas vezes).
+
+### Resultado das validações da Etapa 7 na nuvem
+
+- `tools/validate.sh`: **OK, zero erros e zero avisos** (301 arquivos, cena principal por 300 frames).
+- `tools/test.sh`: **OK, 198 de 198 testes.** Novos: malha e material de cada unidade, limite de triângulos, ausência de esqueletos, modelos sobre os círculos de colisão, plantas fora do caminho, luz por onda.
+- `tools/benchmark.sh`: **OK** em todas as variações (tabela em "Benchmark").
+- Exportação Web: as versões release e debug abrem no Chromium da nuvem **sem erros**; o benchmark F9 roda até o fim (multidão 5,2 ms, custo real de um quadro 5,9 ms, 38 draw calls, 413 mil triângulos). O FPS de lá (3) é desenho por software e não vale.
+- **FPS no Windows e no navegador de verdade: não medido** (depende do PC do Diogo).
 
 ## Anexo: o que foi feito na Etapa 6
 

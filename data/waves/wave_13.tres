@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WaveData" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="WaveData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="1_wave_data"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="2_unit_data"]
@@ -8,6 +8,28 @@
 [ext_resource type="Resource" path="res://data/units/saci.tres" id="6_saci"]
 [ext_resource type="Resource" path="res://data/units/curupira.tres" id="7_curupira"]
 [ext_resource type="Resource" path="res://data/units/mula.tres" id="8_mula"]
+[ext_resource type="Script" path="res://scripts/data/events/ambush_event.gd" id="t1_ambush_event"]
+[ext_resource type="Script" path="res://scripts/data/events/hunter_pack_event.gd" id="t2_hunter_pack_event"]
+[ext_resource type="Script" path="res://scripts/data/events/wave_event_data.gd" id="t3_wave_event_data"]
+
+[sub_resource type="Resource" id="Event_1"]
+script = ExtResource("t1_ambush_event")
+at_seconds = 20.0
+repeat_seconds = 16.0
+announce_key = &"TOAST_AMBUSH"
+unit = ExtResource("5_onca")
+count = 14
+radius = 11.0
+opening = 0.25
+
+[sub_resource type="Resource" id="Event_2"]
+script = ExtResource("t2_hunter_pack_event")
+at_seconds = 36.0
+repeat_seconds = 0.0
+announce_key = &"TOAST_HUNTER_PACK"
+unit = ExtResource("5_onca")
+count = 5
+distance = 15.0
 
 [resource]
 script = ExtResource("1_wave_data")
@@ -17,7 +39,7 @@ max_alive = 150
 units = Array[ExtResource("2_unit_data")]([ExtResource("3_sapo"), ExtResource("4_morcego"), ExtResource("5_onca"), ExtResource("6_saci"), ExtResource("7_curupira"), ExtResource("8_mula")])
 weights = PackedFloat32Array(0.32, 0.16, 0.16, 0.12, 0.13, 0.11)
 spawn_interval = 0.35
-spawn_batch = 2
+spawn_batch = 6
 edge_inset = 1.0
 burst_count = 0
 horde_multiplier = 2.0
@@ -26,3 +48,12 @@ elite_count = 0
 is_boss_wave = false
 boss_id = &""
 cuca_curse_eligible = true
+line_interval = 2.2
+line_volley = 3
+aim_ahead = 0.4
+hunter_unit = ExtResource("5_onca")
+hunter_first_seconds = 8.0
+hunter_interval = 10.0
+hunter_batch = 2
+hunter_max_alive = 6
+events = Array[ExtResource("t3_wave_event_data")]([SubResource("Event_1"), SubResource("Event_2")])

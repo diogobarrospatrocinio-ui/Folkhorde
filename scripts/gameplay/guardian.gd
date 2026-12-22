@@ -30,6 +30,8 @@ var fury: FuryState
 var bonus_max_hp: float = 0.0
 var damage_taken_multiplier: float = 1.0
 var aura_bonus: float = 0.0
+## What hit it last (run log, robots).
+var last_hit_source: StringName = &""
 
 var _invulnerable_time: float = 0.0
 var _dead: bool = false
@@ -92,12 +94,15 @@ func _process(delta: float) -> void:
 	_visual.visible = _invulnerable_time <= 0.0 or fmod(_invulnerable_time, BLINK_PERIOD) > BLINK_PERIOD * 0.5
 
 
-## Applies one hit. Ignored while invulnerable or dead. With F5 (invincible) the hp never
-## drops below 1, so the hit is still shown but the run cannot end.
-func take_damage(amount: float) -> void:
+## Applies one hit from [param source] (melee, hunter, a mark's id...). Ignored while
+## invulnerable or dead, and never more than GuardianData.max_hit_fraction of the max hp.
+## With F5 (invincible) the hp never drops below 1, so the hit is still shown but the run
+## cannot end.
+func take_damage(amount: float, source: StringName = &"") -> void:
 	if _dead or safe or amount <= 0.0 or _invulnerable_time > 0.0:
 		return
-	amount *= damage_taken_multiplier
+	amount = minf(amount * damage_taken_multiplier, max_hp() * data.max_hit_fraction)
+	last_hit_source = source
 	hp -= amount
 	if GameState.guardian_invincible:
 		hp = maxf(hp, 1.0)

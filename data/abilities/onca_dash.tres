@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="DashAbility" load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/dash_ability.gd" id="1_dash_ability"]
+[ext_resource type="Resource" path="res://data/hazards/bote_da_onca.tres" id="9_hazard"]
 
 [resource]
 script = ExtResource("1_dash_ability")
@@ -10,3 +11,4 @@ min_range = 1.5
 speed = 15.0
 damage_multiplier = 2.0
 arc_height = 0.0
+hazard = ExtResource("9_hazard")

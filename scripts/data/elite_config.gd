@@ -33,6 +33,10 @@ extends Resource
 ## its elite instead, so the swarm is still there when the Onda de Purificação comes.
 @export_range(1.0, 20.0, 0.5, "suffix:m") var escort_leash: float = 5.0
 
+@export_group("Marked attack (Etapa 8)")
+## The elite jumps on the Guardian: a circle on the ground first. How often is in WaveData.
+@export var slam: HazardData
+
 @export_group("Look")
 ## Purple aura colour (unit shader, outline pass).
 @export var aura_color: Color = Color(0.75, 0.25, 1.0)

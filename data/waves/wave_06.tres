@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WaveData" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="WaveData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="1_wave_data"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="2_unit_data"]
@@ -6,6 +6,17 @@
 [ext_resource type="Resource" path="res://data/units/morcego.tres" id="4_morcego"]
 [ext_resource type="Resource" path="res://data/units/onca.tres" id="5_onca"]
 [ext_resource type="Resource" path="res://data/units/saci.tres" id="6_saci"]
+[ext_resource type="Script" path="res://scripts/data/events/hunter_pack_event.gd" id="t1_hunter_pack_event"]
+[ext_resource type="Script" path="res://scripts/data/events/wave_event_data.gd" id="t2_wave_event_data"]
+
+[sub_resource type="Resource" id="Event_1"]
+script = ExtResource("t1_hunter_pack_event")
+at_seconds = 24.0
+repeat_seconds = 0.0
+announce_key = &"TOAST_HUNTER_PACK"
+unit = ExtResource("6_saci")
+count = 4
+distance = 15.0
 
 [resource]
 script = ExtResource("1_wave_data")
@@ -15,10 +26,19 @@ max_alive = 60
 units = Array[ExtResource("2_unit_data")]([ExtResource("3_sapo"), ExtResource("4_morcego"), ExtResource("5_onca"), ExtResource("6_saci")])
 weights = PackedFloat32Array(0.4, 0.2, 0.2, 0.2)
 spawn_interval = 0.35
-spawn_batch = 2
+spawn_batch = 3
 edge_inset = 1.0
 burst_count = 0
 elite_count = 0
 is_boss_wave = false
 boss_id = &""
 cuca_curse_eligible = false
+line_interval = 2.6
+line_volley = 1
+aim_ahead = 0.2
+hunter_unit = ExtResource("6_saci")
+hunter_first_seconds = 6.0
+hunter_interval = 9.0
+hunter_batch = 2
+hunter_max_alive = 4
+events = Array[ExtResource("t2_wave_event_data")]([SubResource("Event_1")])

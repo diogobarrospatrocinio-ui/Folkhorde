@@ -159,3 +159,9 @@ END_BIGGEST_PURIFICATION,Maior Onda de Purificação,Biggest Purification Wave
 END_KILLS,Inimigos derrotados,Enemies defeated
 END_CONVERSIONS,Criaturas purificadas,Creatures purified
 END_BOSSES,Chefes na Legião,Bosses in the Legion
+TOAST_MARKS,Saia das marcas no chão! A horda não segura esses golpes,Leave the marks on the ground! The horde cannot block those blows
+TOAST_HUNTERS,"Caçadores! Os vermelhos ignoram a horda e só querem você","Hunters! The red ones ignore the horde and only want you"
+TOAST_STAMPEDE,Estouro da boiada! Ache a faixa livre,Stampede! Find the free lane
+TOAST_RAIN,Chuva de feitiços! Não pare de andar,Rain of spells! Keep moving
+TOAST_AMBUSH,Cerco! Saia pela abertura,Ambush! Leave through the opening
+TOAST_HUNTER_PACK,Matilha de caçadores!,Pack of hunters!

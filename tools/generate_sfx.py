@@ -144,6 +144,13 @@ def main():
     x = bell(t, 987.77, 0.5) + (t > 0.12) * bell(np.maximum(t - 0.12, 0), 1318.5, 0.5)
     write("shop", x, 0.55)
 
+    # A mark on the ground (Etapa 8): two short dry pips that go up.
+    t = t_axis(0.26)
+    x = np.sin(2 * np.pi * 620.0 * t) * env(t, 0.003, 0.05)
+    late = np.maximum(t - 0.11, 0)
+    x += (t > 0.11) * np.sin(2 * np.pi * 930.0 * late) * env(late, 0.003, 0.06)
+    write("warning", lowpass(x, 3500.0), 0.5)
+
 
 if __name__ == "__main__":
     main()

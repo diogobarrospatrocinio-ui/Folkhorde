@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="HazardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/hazard_data.gd" id="1_hazard"]
+
+[resource]
+script = ExtResource("1_hazard")
+id = &"bote_da_onca"
+shape = 1
+warning_seconds = 0.95
+radius = 0.9
+length = 13.0
+sweep_speed = 26.0
+guardian_damage = 6.0
+damage_per_wave = 0.12
+ally_damage = 8.0
+max_allies_hit = 3
+knockback = 0.0
+owner_move = 1
+min_range = 3.0
+max_range = 12.0
+warning_sfx = &"warning"

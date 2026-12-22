@@ -32,6 +32,11 @@ extends Node3D
 ## clock, piercing charges (Mula), trails (Curupira footprints), per-type ally stats (tribe
 ## bonuses) and timed per-unit damage buffs (Tambor de Guerra).
 ##
+## Etapa 8: hunters (FLAG_HUNTER: they pass between the allies and only chase the Guardian,
+## HunterConfig), units that stop to aim a marked attack and then run or jump along it
+## (HazardSystem, begin_aim / start_rush), and at most CrowdConfig.absorb_max_per_second hits
+## taken by the horde in the Guardian's place.
+##
 ## Gameplay systems use the public methods only; the arrays are private.
 
 enum Status { STUN, ROOT, CONFUSION, SLOW }
@@ -55,6 +60,8 @@ const FLAG_MINION: int = 16
 const FLAG_MIRROR: int = 32
 ## Ally taken back by a cauldron of the Cuca.
 const FLAG_STOLEN: int = 64
+## Ignores the horde and only chases the Guardian (HunterConfig).
+const FLAG_HUNTER: int = 128
 
 const FLOATS_PER_INSTANCE: int = 20
 const GOLDEN_ANGLE: float = 2.39996323
@@ -72,6 +79,9 @@ const ABSORB_CANDIDATES: int = 64
 const PULL_CANDIDATES: int = 64
 ## Longest lunge (leap or dash), in seconds.
 const MAX_LUNGE_SECONDS: float = 1.0
+## Longest run of a marked attack (stampede lanes cross the arena).
+const MAX_RUSH_SECONDS: float = 3.0
+const AIM_MARGIN: float = 0.05
 const MIN_LUNGE_SECONDS: float = 0.1
 ## A pulled unit stops this close to the vortex centre.
 const PULL_STOP_DISTANCE: float = 0.6
@@ -93,6 +103,7 @@ const LONG_AGO: float = -1000.0
 const CHARGE_BODY: float = 0.3
 ## Status bits of one unit during a tick.
 const ST_STUN: int = 1
+const ST_AIM: int = 16
 const ST_ROOT: int = 2
 const ST_CONFUSION: int = 4
 const ST_SLOW: int = 8
@@ -106,6 +117,8 @@ const ST_SLOW: int = 8
 @export var elite_config: EliteConfig
 ## Conversion drain durations (unit shader). Without it conversions do not animate.
 @export var juice_config: JuiceConfig
+## Numbers and colour of the hunters (Etapa 8).
+@export var hunter_config: HunterConfig
 
 ## Set by the scene that owns the Guardian (Main, Benchmark). When null, the
 ## guardian_* and aura_* fields below are used as they are (tests set them by hand).
@@ -126,6 +139,8 @@ var formation: FormationData
 var projectiles: ProjectileSystem
 ## Footprints and fire trails go into it. Null = no trails (tests).
 var ground_effects: GroundEffects
+## Attacks marked on the ground (bosses reach it from here).
+var hazards: HazardSystem
 ## Chance that a converted unit joins at level 2 (Bênção da Fusão).
 var convert_level2_chance: float = 0.0
 ## Seconds simulated since setup(): the clock of every status and buff.
@@ -143,6 +158,8 @@ var melee_hits_total: int = 0
 var boss: Boss
 ## Living enemy elites (EliteBars, tests).
 var enemy_elite_count: int = 0
+## Living hunters.
+var hunter_count: int = 0
 
 var ally_count: int = 0
 var enemy_count: int = 0
@@ -206,6 +223,8 @@ var _buff_until: PackedFloat32Array
 var _buff_damage: PackedFloat32Array
 ## 1 while the lunge is a piercing charge (ChargeAbility); metres to its next hit check.
 var _charging: PackedByteArray
+## Aiming a marked attack until then.
+var _aim_until: PackedFloat32Array
 var _charge_left: PackedFloat32Array
 var _phase: PackedFloat32Array
 ## Per-unit damage per hit (UnitData damage, times the wave multiplier for enemies).
@@ -251,6 +270,10 @@ var _boss_part: PackedInt32Array
 var _strong_hit_strength: float = 0.0
 var _strong_hit_position: Vector3 = Vector3.ZERO
 var _absorb_buffer: PackedInt32Array
+## When the horde took its last hits (ring of absorb_max_per_second times).
+var _absorb_times: PackedFloat32Array
+var _absorb_next: int = 0
+var _guardian_pending_source: StringName = &""
 var _pull_buffer: PackedInt32Array
 var _fusion_buffer: PackedInt32Array
 var _default_formation: FormationData
@@ -541,6 +564,31 @@ func spawn_escort(type_index: int, leader: int, at: Vector3) -> int:
 	if i >= 0 and is_elite(leader):
 		_leader[i] = leader
 	return i
+
+
+## Creates a hunter (HunterConfig): it ignores the horde and only chases the Guardian.
+## Returns its index or -1.
+func spawn_hunter(type_index: int, at: Vector3) -> int:
+	var i: int = spawn_unit(type_index, TEAM_ENEMY, at)
+	if i < 0:
+		return -1
+	_flags[i] = _flags[i] | FLAG_HUNTER
+	hunter_count += 1
+	if hunter_config != null:
+		_size_mult[i] = hunter_config.size_multiplier
+		_max_hp[i] *= hunter_config.hp_multiplier
+		_hp[i] = _max_hp[i]
+		_damage[i] *= hunter_config.damage_multiplier
+	_target[i] = TARGET_GUARDIAN
+	var p: Vector3 = _position[i]
+	p.y = _unit_height(i)
+	_position[i] = p
+	_render_dirty[i] = 1
+	return i
+
+
+func is_hunter(index: int) -> bool:
+	return is_alive(index) and (_flags[index] & FLAG_HUNTER) != 0
 
 
 ## A small ally (girino): [param size] and [param stats] multiply the body and its hp and
@@ -982,6 +1030,10 @@ func convert_unit(index: int, source: StringName = &"aura") -> bool:
 		if elite_config != null:
 			_max_hp[index] *= elite_config.hp_multiplier
 			_damage[index] *= elite_config.damage_multiplier
+	if (_flags[index] & FLAG_HUNTER) != 0:
+		# A purified hunter is an ordinary ally of its type.
+		hunter_count -= 1
+		_size_mult[index] = 1.0
 	_hp[index] = _max_hp[index]
 	if juice_config != null:
 		var mass: bool = source == &"purification" or source == &"elite"
@@ -989,7 +1041,7 @@ func convert_unit(index: int, source: StringName = &"aura") -> bool:
 		_drain_time[index] = _drain_total[index]
 	_clear_motion(index)
 	_leader[index] = -1
-	_flags[index] = _flags[index] & ~(FLAG_CONVERTIBLE | FLAG_BLESSED | FLAG_MIRROR | FLAG_STOLEN)
+	_flags[index] = _flags[index] & ~(FLAG_CONVERTIBLE | FLAG_BLESSED | FLAG_MIRROR | FLAG_STOLEN | FLAG_HUNTER)
 	_target[index] = NO_TARGET
 	_attack_cd[index] = 0.0
 	_ability_cd[index] = 0.0
@@ -1103,6 +1155,102 @@ func start_charge(index: int, direction: Vector2, ability: ChargeAbility) -> boo
 	_charging[index] = 1
 	_charge_left[index] = 0.0
 	return true
+
+
+## The unit stops, turns to [param direction] and gets ready for a marked attack
+## (HazardSystem) for [param seconds].
+func begin_aim(index: int, seconds: float, direction: Vector2) -> void:
+	if not is_alive(index):
+		return
+	# A little longer than the warning, so the unit is still aiming when the blow starts.
+	_aim_until[index] = sim_time + seconds + AIM_MARGIN
+	_status_until[index] = maxf(_status_until[index], _aim_until[index])
+	if direction.length_squared() > 0.0001:
+		_facing[index] = direction.normalized() * 0.1
+	_flash[index] = maxf(_flash[index], config.aim_flash_seconds)
+	_render_dirty[index] = 1
+
+
+func is_aiming(index: int) -> bool:
+	return is_alive(index) and _team[index] == TEAM_ENEMY and _aim_until[index] > sim_time
+
+
+## The run or jump of a marked attack: straight, through everyone. The mark does the damage
+## to the Guardian; a unit with a ChargeAbility (Mula) also hits allies and leaves its trail.
+func start_rush(index: int, direction: Vector2, distance: float, speed: float, arc_height: float) -> bool:
+	if not is_alive(index) or _pull_time[index] > 0.0 or direction.length_squared() < 0.0001 or speed <= 0.0:
+		return false
+	_aim_until[index] = 0.0
+	if _stun[index] > sim_time or _root[index] > sim_time:
+		return false
+	var d: Vector2 = direction.normalized()
+	var seconds: float = clampf(distance / speed, MIN_LUNGE_SECONDS, MAX_RUSH_SECONDS)
+	_lunge_time[index] = seconds
+	_lunge_total[index] = seconds
+	_lunge_arc[index] = arc_height
+	_lunge_vel[index] = Vector3(d.x * speed, 0.0, d.y * speed)
+	_charging[index] = 1
+	_charge_left[index] = 0.0 if _type_charge[_type[index]] != null and arc_height <= 0.0 else INF
+	var rest: float = _type_ability[_type[index]].cooldown if _type_ability[_type[index]] != null else 0.0
+	if (_flags[index] & FLAG_HUNTER) != 0 and hunter_config != null:
+		rest = hunter_config.lunge_interval
+	_ability_cd[index] = maxf(_ability_cd[index], rest)
+	return true
+
+
+## Hunters ready for their marked lunge (HunterConfig.lunge). Writes indices into
+## [param out] and returns how many.
+func list_lunging_hunters(out: PackedInt32Array) -> int:
+	if hunter_count <= 0 or hunter_config == null or hunter_config.lunge == null or not guardian_active:
+		return 0
+	var hazard: HazardData = hunter_config.lunge
+	var found: int = 0
+	for k: int in _alive_count:
+		var i: int = _alive_list[k]
+		if (_flags[i] & FLAG_HUNTER) == 0 or _team[i] != TEAM_ENEMY or _dying[i] != 0 or _ability_cd[i] > 0.0:
+			continue
+		if _lunge_time[i] > 0.0 or _pull_time[i] > 0.0 or _status_until[i] > sim_time:
+			continue
+		var d2: float = _ground_d2(i, guardian_position)
+		if d2 < hazard.min_range * hazard.min_range or d2 > hazard.max_range * hazard.max_range:
+			continue
+		out[found] = i
+		found += 1
+		if found >= out.size():
+			break
+	return found
+
+
+## Enemies that can make a marked line attack at the Guardian right now (their ability has a
+## HazardData): free, not an elite, within its range. Writes indices into [param out] and
+## returns how many.
+func list_line_attackers(out: PackedInt32Array) -> int:
+	if not guardian_active:
+		return 0
+	var found: int = 0
+	for k: int in _alive_count:
+		var i: int = _alive_list[k]
+		if _team[i] != TEAM_ENEMY or _dying[i] != 0:
+			continue
+		var ability: AbilityData = _type_ability[_type[i]]
+		if ability == null or ability.hazard == null or (_flags[i] & (FLAG_ELITE | FLAG_HUNTER | FLAG_MIRROR)) != 0:
+			continue
+		if _lunge_time[i] > 0.0 or _pull_time[i] > 0.0 or _status_until[i] > sim_time or _leader[i] >= 0:
+			continue
+		var d2: float = _ground_d2(i, guardian_position)
+		if d2 < ability.hazard.min_range * ability.hazard.min_range or d2 > ability.hazard.max_range * ability.hazard.max_range:
+			continue
+		out[found] = i
+		found += 1
+		if found >= out.size():
+			break
+	return found
+
+
+## The marked attack of a unit's ability, or null.
+func hazard_of(index: int) -> HazardData:
+	var ability: AbilityData = _type_ability[_type[index]]
+	return ability.hazard if ability != null else null
 
 
 func is_charging(index: int) -> bool:
@@ -1476,19 +1624,25 @@ func get_damage(index: int) -> float:
 
 
 ## A melee hit of [param amount] aimed at the Guardian. The closest ally within
-## CrowdConfig.absorb_radius of the Guardian takes it instead and flashes. Returns that
-## ally's index, or -1 when the Guardian takes the hit (applied at the end of the tick, or
-## right away outside the tick). Projectiles will use the same entry point later.
-func hit_guardian(amount: float) -> int:
-	var ally: int = _absorbing_ally()
+## CrowdConfig.absorb_radius of the Guardian takes it instead and flashes, but the horde
+## takes at most CrowdConfig.absorb_max_per_second hits in any second (coordinator rule,
+## Etapa 8); hunters ([param past_the_horde]) are never absorbed. Returns that ally's index,
+## or -1 when the Guardian takes the hit (applied at the end of the tick, or right away
+## outside the tick).
+func hit_guardian(amount: float, past_the_horde: bool = false) -> int:
+	var ally: int = _absorbing_ally() if not past_the_horde and _can_absorb() else -1
 	if ally >= 0:
 		absorbed_hits_total += 1
+		_absorb_times[_absorb_next] = sim_time
+		_absorb_next = (_absorb_next + 1) % _absorb_times.size()
 		_flash[ally] = config.absorb_flash_seconds
 		_render_dirty[ally] = 1
 		damage_unit(ally, amount, TEAM_ENEMY)
 		return ally
 	guardian_hits_total += 1
-	_guardian_pending_damage = maxf(_guardian_pending_damage, amount)
+	if amount > _guardian_pending_damage:
+		_guardian_pending_damage = amount
+		_guardian_pending_source = &"hunter" if past_the_horde else &"melee"
 	if not _stepping:
 		_flush_guardian_damage()
 	return -1
@@ -1727,7 +1881,7 @@ func _choose_target(i: int) -> void:
 			_target[i] = NO_TARGET
 			return
 		# Ranged enemies (Morcego) always shoot at the Guardian.
-		if _type_projectile[_type[i]] != null:
+		if _type_projectile[_type[i]] != null or (_flags[i] & FLAG_HUNTER) != 0:
 			_target[i] = TARGET_GUARDIAN if guardian_active else NO_TARGET
 			return
 		# Nearest of the Guardian and the allies.
@@ -1844,6 +1998,8 @@ func _simulate(delta: float) -> void:
 	var boss_body: float = boss_radii[0] if boss_hostile else 0.0
 	var elite_speed: float = elite_config.speed_multiplier if elite_config != null else 1.0
 	var escort_leash: float = elite_config.escort_leash if elite_config != null else 4.0
+	var hunter_speed: float = _hunter_speed()
+	var hunter_rest: float = hunter_config.rest_after_hit if hunter_config != null else 1.0
 	var now: float = sim_time
 	var slow_mult: float = config.slow_speed_multiplier
 	var confusion_mult: float = config.confusion_speed_multiplier
@@ -1860,6 +2016,10 @@ func _simulate(delta: float) -> void:
 			interval *= ally_interval
 		if (_flags[i] & FLAG_ELITE) != 0:
 			speed *= elite_speed
+		var hunter: bool = (_flags[i] & FLAG_HUNTER) != 0
+		if hunter:
+			speed = hunter_speed
+			interval = hunter_rest
 		# Statuses: one comparison for the units that have none.
 		var st: int = 0
 		if _status_until[i] > now:
@@ -1872,7 +2032,9 @@ func _simulate(delta: float) -> void:
 			if _slow[i] > now:
 				st |= ST_SLOW
 				speed *= slow_mult
-			var look: int = 1 if (st & (ST_STUN | ST_ROOT)) != 0 else (2 if (st & ST_CONFUSION) != 0 else 3)
+			var look: int = 1 if (st & (ST_STUN | ST_ROOT)) != 0 else (2 if (st & ST_CONFUSION) != 0 else (3 if st != 0 else 0))
+			if _aim_until[i] > now:
+				st |= ST_AIM
 			if _status_shown[i] != look:
 				_status_shown[i] = look
 				_render_dirty[i] = 1
@@ -1957,6 +2119,9 @@ func _simulate(delta: float) -> void:
 					_charge_left[i] = _charge_hit(i, p)
 				if left <= 0.0:
 					_charging[i] = 0
+					if _lunge_arc[i] > 0.0:
+						# Lands where the mark was, without sliding.
+						v = Vector3.ZERO
 			elif tgt != NO_TARGET and dist <= reach:
 				left = 0.0
 				cd = interval
@@ -1993,8 +2158,14 @@ func _simulate(delta: float) -> void:
 				var bs: float = speed * confusion_mult / bd0
 				desired = Vector3(bx * bs, 0.0, bz * bs)
 			v = _velocity[i].move_toward(desired, accel_step)
+		elif (st & ST_AIM) != 0:
+			# Aiming a marked attack: stands still.
+			v = Vector3.ZERO
+		elif hunter and tgt == TARGET_GUARDIAN and cd > 0.0:
+			# Just hit: catches its breath, the Guardian can get away.
+			v = _velocity[i].move_toward(desired, accel_step)
 		else:
-			var ranged: ProjectileAttackData = _type_projectile[ty] if team == TEAM_ENEMY else null
+			var ranged: ProjectileAttackData = _type_projectile[ty] if team == TEAM_ENEMY and not hunter else null
 			if ranged != null and tgt == TARGET_GUARDIAN:
 				# Keeps its distance from the Guardian and shoots (allies in the way block it).
 				if dist > ranged.shoot_range * 0.95:
@@ -2015,6 +2186,9 @@ func _simulate(delta: float) -> void:
 					cd = interval
 					_melee_hit(i, tgt)
 				var ability: AbilityData = _type_ability[ty]
+				if hunter or (ability != null and ability.hazard != null and tgt == TARGET_GUARDIAN):
+					# These attacks at the Guardian are always marked first (ThreatDirector).
+					ability = null
 				if ability != null and acd <= 0.0 and dist <= _type_ability_trigger[ty] and dist >= _type_ability_min[ty] and (st & ST_ROOT) == 0 and _type_untargeted[ty] == 0:
 					if ability.activate(self, i, tp):
 						acd = _ability_cooldown(ty, team, ability)
@@ -2061,6 +2235,9 @@ func _simulate(delta: float) -> void:
 		for t2: int in TEAM_COUNT:
 			if checked >= max_neighbors or scanned >= max_scan:
 				break
+			if hunter and t2 == TEAM_ALLY:
+				# Hunters slip between the allies.
+				continue
 			for gz: int in range(gz0, gz0 + 2):
 				if checked >= max_neighbors or scanned >= max_scan:
 					break
@@ -2155,6 +2332,13 @@ func _simulate(delta: float) -> void:
 				_facing[i] = look * STOPPED_FACING_DECAY
 
 
+## Hunters get a little faster in each wave.
+func _hunter_speed() -> float:
+	if hunter_config == null:
+		return 5.0
+	return hunter_config.speed + hunter_config.speed_per_wave * float(maxi(GameState.wave - hunter_config.first_wave, 0))
+
+
 ## Cooldown of a unit's ability with the tribe bonuses (Onças: dash every 2.5 s).
 func _ability_cooldown(ty: int, team: int, ability: AbilityData) -> float:
 	if team != TEAM_ALLY:
@@ -2185,7 +2369,7 @@ func _charge_hit(i: int, p: Vector3) -> float:
 			var part: int = boss.nearest_part(p)
 			if boss.part_distance(part, p) <= reach:
 				_note_boss_damage(part, amount)
-	elif guardian_active and _ground_d2(i, guardian_position) <= (reach + guardian_body_radius) * (reach + guardian_body_radius):
+	elif guardian_active and ability.hazard == null and _ground_d2(i, guardian_position) <= (reach + guardian_body_radius) * (reach + guardian_body_radius):
 		hit_guardian(amount)
 	if ability.trail != null and ground_effects != null:
 		var power: float = _damage[i] / maxf(_type_damage[ty], 0.001) * (_ally_damage_factor(i) if ally else 1.0)
@@ -2227,18 +2411,25 @@ func _melee_hit(i: int, target_index: int) -> void:
 				var stun: float = _type_stat[ty * UNIT_STATS + UnitStatModifierData.Stat.DASH_STUN]
 				if stun > 0.0:
 					apply_status(target_index, Status.STUN, stun)
+			if (_flags[target_index] & FLAG_HUNTER) != 0 and hunter_config != null:
+				amount *= hunter_config.damage_from_allies
 			damage_unit(target_index, amount, TEAM_ALLY)
 		elif target_index == TARGET_BOSS:
 			_note_boss_damage(_boss_part[i], amount)
 	elif target_index >= 0:
 		damage_unit(target_index, amount, TEAM_ENEMY)
 	elif target_index == TARGET_GUARDIAN:
-		hit_guardian(amount)
+		hit_guardian(amount, (_flags[i] & FLAG_HUNTER) != 0)
 	var steal: float = _type_lifesteal[ty]
 	if steal > 0.0:
 		if _team[i] == TEAM_ALLY:
 			steal *= 1.0 + _type_stat[ty * UNIT_STATS + UnitStatModifierData.Stat.LIFESTEAL]
 		_hp[i] = minf(_hp[i] + steal, _max_hp[i])
+
+
+## The horde has not taken its hits of the last second yet.
+func _can_absorb() -> bool:
+	return _absorb_times.size() > 0 and sim_time - _absorb_times[_absorb_next] >= 1.0
 
 
 ## Closest living ally (not already dying) within absorb_radius of the Guardian, or -1.
@@ -2298,7 +2489,7 @@ func _flush_guardian_damage() -> void:
 	last_guardian_damage = _guardian_pending_damage
 	_guardian_pending_damage = 0.0
 	if guardian != null:
-		guardian.take_damage(last_guardian_damage)
+		guardian.take_damage(last_guardian_damage, _guardian_pending_source)
 
 
 ## Keeps the Legion Force totals and the (type, level) ally counts. Called for allies only.
@@ -2398,6 +2589,8 @@ func _free_unit(i: int) -> void:
 		return
 	if _team[i] == TEAM_ENEMY and (_flags[i] & FLAG_ELITE) != 0:
 		enemy_elite_count -= 1
+	if _team[i] == TEAM_ENEMY and (_flags[i] & FLAG_HUNTER) != 0:
+		hunter_count -= 1
 	_alive[i] = 0
 	_dying[i] = 0
 	if _team[i] == TEAM_ALLY:
@@ -2429,6 +2622,7 @@ func _clear_motion(i: int) -> void:
 	_pull_dps[i] = 0.0
 	_charging[i] = 0
 	_charge_left[i] = 0.0
+	_aim_until[i] = 0.0
 
 
 func _clear_status(i: int) -> void:
@@ -2532,20 +2726,25 @@ func _write_render_buffers() -> void:
 				buf[o + 9] = 0.0
 				buf[o + 10] = sc
 				var is_enemy: bool = _team[unit_owner] == TEAM_ENEMY
+				var hunting: bool = (_flags[unit_owner] & FLAG_HUNTER) != 0
 				var color: Color = _type_color[ty] if is_enemy else ally_color
+				if hunting and hunter_config != null:
+					color = hunter_config.color
 				buf[o + 12] = color.r
 				buf[o + 13] = color.g
 				buf[o + 14] = color.b
 				buf[o + 15] = _flash[unit_owner] * flash_scale
 				buf[o + 16] = _phase[unit_owner]
 				# Code = team + 2 * (level - 1) + 8 * elite + 16 * blessed (Totem glow)
-				# + 32 * status shown (1 held, 2 confused, 3 slowed), plus the conversion drain
-				# (0..1) in the fractional part.
+				# + 32 * status shown (1 held, 2 confused, 3 slowed) + 128 * hunter, plus the
+				# conversion drain (0..1) in the fractional part.
 				var code: float = (1.0 if is_enemy else 0.0) + 2.0 * float(_level[unit_owner] - 1)
 				if (_flags[unit_owner] & FLAG_ELITE) != 0:
 					code += 8.0
 				if (_flags[unit_owner] & FLAG_BLESSED) != 0:
 					code += 16.0
+				if hunting:
+					code += 128.0
 				code += 32.0 * float(_status_shown[unit_owner])
 				var drain_total: float = _drain_total[unit_owner]
 				if drain_total > 0.0:
@@ -2637,6 +2836,10 @@ func _allocate_units() -> void:
 	_pull_center = PackedVector3Array()
 	_pull_center.resize(n)
 	_absorb_buffer = _ints(ABSORB_CANDIDATES, 0)
+	_absorb_times = _floats(maxi(config.absorb_max_per_second, 0))
+	_absorb_times.fill(LONG_AGO)
+	_absorb_next = 0
+	_aim_until = _floats(n)
 	_pull_buffer = _ints(PULL_CANDIDATES, 0)
 	_fusion_buffer = _ints(maxi(config.fusion_count, 1), 0)
 	# Free list as a stack: the lowest index is handed out first.

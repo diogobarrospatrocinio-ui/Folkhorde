@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="WaveData" load_steps=5 format=3]
+[gd_resource type="Resource" script_class="WaveData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/wave_data.gd" id="1_wave_data"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="2_unit_data"]
@@ -25,3 +25,5 @@ elite_escort_count = 25
 is_boss_wave = false
 boss_id = &""
 cuca_curse_eligible = false
+elite_slam_interval = 4.0
+aim_ahead = 0.0

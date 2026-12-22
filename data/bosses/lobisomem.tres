@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BossData" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="BossData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/boss_data.gd" id="1_boss"]
 [ext_resource type="Script" path="res://scripts/data/boss_attack_data.gd" id="2_attack"]
@@ -7,6 +7,8 @@
 [ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="5_mod"]
 [ext_resource type="Resource" path="res://data/units/morcego.tres" id="6_morcego"]
 [ext_resource type="PackedScene" path="res://scenes/bosses/lobisomem.tscn" id="7_scene"]
+[ext_resource type="Script" path="res://scripts/data/boss_mark_attack.gd" id="8_mark"]
+[ext_resource type="Resource" path="res://data/hazards/garras_do_lobisomem.tres" id="9_garras"]
 
 [sub_resource type="Resource" id="Attack_howl"]
 script = ExtResource("3_summon")
@@ -36,6 +38,20 @@ id = &"leap"
 weight = 1.4
 sfx = &"boss_growl"
 
+[sub_resource type="Resource" id="Attack_claws"]
+script = ExtResource("8_mark")
+hazard = ExtResource("9_garras")
+pattern = 0
+lines = 3
+fury_lines = 2
+spread_degrees = 70.0
+stagger_seconds = 0.12
+boss_runs = true
+recover_seconds = 0.6
+id = &"claws"
+weight = 1.4
+sfx = &"boss_growl"
+
 [sub_resource type="Resource" id="Howl_damage"]
 script = ExtResource("5_mod")
 stat = 2
@@ -56,9 +72,9 @@ contact_interval = 1.0
 contact_reach = 0.9
 contact_max_targets = 2
 ally_aggro_bonus = 4.0
-attacks = Array[ExtResource("2_attack")]([SubResource("Attack_howl"), SubResource("Attack_leap")])
+attacks = Array[ExtResource("2_attack")]([SubResource("Attack_howl"), SubResource("Attack_leap"), SubResource("Attack_claws")])
 first_attack_delay = 3.0
-attack_gap_seconds = 6.0
+attack_gap_seconds = 3.0
 fury_threshold = 0.3
 fury_speed_multiplier = 1.45
 fury_gap_multiplier = 0.55

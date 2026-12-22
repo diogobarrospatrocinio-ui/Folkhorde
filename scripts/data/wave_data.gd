@@ -46,6 +46,28 @@ extends Resource
 @export var elite_escort_unit: UnitData
 @export_range(0, 100, 1) var elite_escort_count: int = 0
 
+@export_group("Marked attacks (Etapa 8)")
+## Seconds between two line attacks of the units that have one (Onça, Mula); 0 = none.
+@export_range(0.0, 60.0, 0.1, "suffix:s") var line_interval: float = 0.0
+## Units that attack together each time.
+@export_range(1, 12, 1) var line_volley: int = 1
+## Seconds between two jumps of each elite; 0 = none.
+@export_range(0.0, 60.0, 0.1, "suffix:s") var elite_slam_interval: float = 0.0
+## Part of the attacks aimed where the Guardian is walking to, not where it is.
+@export_range(0.0, 1.0, 0.05) var aim_ahead: float = 0.0
+
+@export_group("Hunters (Etapa 8)")
+@export var hunter_unit: UnitData
+@export_range(0.0, 600.0, 0.5, "suffix:s") var hunter_first_seconds: float = 5.0
+## Seconds between two arrivals; 0 = no hunters in this wave.
+@export_range(0.0, 600.0, 0.5, "suffix:s") var hunter_interval: float = 0.0
+@export_range(1, 40, 1) var hunter_batch: int = 1
+@export_range(0, 100, 1) var hunter_max_alive: int = 4
+
+@export_group("Events (Etapa 8)")
+## Stampede, rain of spells, ambush, pack of hunters...
+@export var events: Array[WaveEventData] = []
+
 @export_group("Special")
 ## Boss wave (Lobisomem 5, Boitatá 10, Cuca 15). With a [member boss] the wave lasts until
 ## the boss is defeated, at most duration_seconds (then the boss flees, no recruitment).

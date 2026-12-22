@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="HazardData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/hazard_data.gd" id="1_hazard"]
+
+[resource]
+script = ExtResource("1_hazard")
+id = &"estouro_da_boiada"
+shape = 1
+warning_seconds = 1.4
+radius = 1.15
+length = 36.0
+sweep_speed = 24.0
+guardian_damage = 6.0
+damage_per_wave = 0.12
+ally_damage = 10.0
+max_allies_hit = 4
+knockback = 0.0
+owner_move = 1
+warning_sfx = &"warning"

@@ -35,6 +35,8 @@
 [ext_resource type="Script" path="res://scripts/gameplay/guardian_ability.gd" id="33_ability"]
 [ext_resource type="Resource" path="res://data/tribes/tribe_config.tres" id="34_tribe_config"]
 [ext_resource type="Resource" path="res://data/offerings/offering_config.tres" id="35_offering_config"]
+[ext_resource type="Script" path="res://scripts/systems/hazard_system.gd" id="36_hazards"]
+[ext_resource type="Script" path="res://scripts/systems/threat_director.gd" id="37_threats"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -57,6 +59,12 @@ script = ExtResource("16_projectiles")
 
 [node name="GroundEffects" type="Node3D" parent="."]
 script = ExtResource("27_ground")
+
+[node name="Hazards" type="Node3D" parent="."]
+script = ExtResource("36_hazards")
+
+[node name="Threats" type="Node" parent="."]
+script = ExtResource("37_threats")
 
 [node name="Actions" type="Node3D" parent="."]
 script = ExtResource("28_actions")

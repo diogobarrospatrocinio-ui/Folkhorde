@@ -23,6 +23,9 @@ enum Pattern { AROUND, LINE }
 @export_range(0.0, 20.0, 0.1, "suffix:s") var slow_seconds: float = 2.0
 @export_range(0.0, 3.0, 0.05, "suffix:s") var recover_seconds: float = 0.5
 @export var warning: GroundEffectData
+## Marks the circles with the HazardSystem instead (over the horde, the same look as every
+## other marked attack); its damage to the Guardian replaces guardian_damage.
+@export var mark: HazardData
 @export var aftermath: GroundEffectData
 @export var blast_sfx: StringName = &"elite_fall"
 
@@ -47,7 +50,9 @@ func begin(boss: Boss) -> void:
 		at.y = 0.0
 		at = boss.clamp_to_arena(at)
 		boss.attack_points.append(at)
-		if warning != null and boss.crowd.ground_effects != null:
+		if mark != null and boss.crowd.hazards != null:
+			boss.crowd.hazards.mark(mark, at, Vector2.ZERO, -1, telegraph_seconds - mark.warning() + stagger_seconds * float(k), 1.0, radius / maxf(mark.radius, 0.01))
+		elif warning != null and boss.crowd.ground_effects != null:
 			var seconds: float = telegraph_seconds + stagger_seconds * float(k)
 			boss.crowd.ground_effects.spawn(warning, at, CrowdManager.TEAM_ENEMY, 1.0,
 				radius / maxf(warning.radius, 0.01), 1.0, 0.0, seconds / maxf(warning.lifetime, 0.01))
@@ -67,7 +72,8 @@ func tick(boss: Boss, _delta: float) -> bool:
 
 
 func _explode(boss: Boss, at: Vector3) -> void:
-	boss.area_hit(at, radius, damage, guardian_damage, knockback, max_allies_hit)
+	var marked: bool = mark != null and boss.crowd.hazards != null
+	boss.area_hit(at, radius, damage, 0.0 if marked else guardian_damage, knockback, max_allies_hit)
 	if slow_seconds > 0.0:
 		boss.slow_allies(at, radius, slow_seconds)
 	if aftermath != null and boss.crowd.ground_effects != null:
