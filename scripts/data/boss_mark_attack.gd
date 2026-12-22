@@ -69,3 +69,7 @@ func tick(boss: Boss, _delta: float) -> bool:
 			boss.global_position = boss.clamp_to_arena(boss.attack_origin + to.normalized() * run)
 		ends = maxf(ends, warning + hazard.length / maxf(hazard.sweep_speed, 12.0))
 	return t >= ends + recover_seconds
+
+
+func ground_marks() -> HazardData:
+	return hazard

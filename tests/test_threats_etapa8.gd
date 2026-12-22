@@ -358,3 +358,21 @@ func test_ambush_leaves_an_opening() -> void:
 		widest = maxf(widest, nearest)
 	assert_true(widest > TAU * 0.2, "one wide opening (%.2f rad)" % widest)
 	_end()
+
+
+func test_the_marks_of_a_defeated_boss_go_away() -> void:
+	_begin()
+	var claws: HazardData = null
+	for attack: BossAttackData in (preload("res://data/bosses/lobisomem.tres") as BossData).attacks:
+		if attack.ground_marks() != null:
+			claws = attack.ground_marks()
+	assert_true(claws != null, "the Lobisomem marks the ground")
+	var rain: HazardData = preload("res://data/hazards/chuva_de_feitico.tres")
+	for k: int in 5:
+		_hazards.mark(claws, Vector3(float(k), 0.0, 0.0), Vector2.RIGHT)
+		_hazards.mark(rain, Vector3(0.0, 0.0, float(k)))
+	_hazards.clear_of(claws)
+	assert_eq(_hazards.active_count(), 5, "only the marks of the wave stay")
+	_hazards.clear_of(rain)
+	assert_eq(_hazards.active_count(), 0, "none left")
+	_end()

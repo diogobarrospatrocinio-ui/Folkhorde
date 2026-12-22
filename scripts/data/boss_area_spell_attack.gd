@@ -79,3 +79,7 @@ func _explode(boss: Boss, at: Vector3) -> void:
 	if aftermath != null and boss.crowd.ground_effects != null:
 		boss.crowd.ground_effects.spawn(aftermath, at, CrowdManager.TEAM_ENEMY, 1.0, radius / maxf(aftermath.radius, 0.01))
 	AudioManager.play_sfx(blast_sfx)
+
+
+func ground_marks() -> HazardData:
+	return mark

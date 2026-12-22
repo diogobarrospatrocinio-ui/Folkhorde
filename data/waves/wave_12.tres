@@ -15,10 +15,10 @@
 [sub_resource type="Resource" id="Event_1"]
 script = ExtResource("t1_rain_event")
 at_seconds = 14.0
-repeat_seconds = 15.0
+repeat_seconds = 14.0
 announce_key = &"TOAST_RAIN"
 hazard = ExtResource("t2_chuva_de_feitico")
-drops = 14
+drops = 18
 drop_interval = 0.4
 drops_per_aim = 2
 spread = 6.0
@@ -42,7 +42,7 @@ elite_escort_count = 12
 is_boss_wave = false
 boss_id = &""
 cuca_curse_eligible = true
-line_interval = 2.4
+line_interval = 1.9
 line_volley = 2
 elite_slam_interval = 3.0
 aim_ahead = 0.35

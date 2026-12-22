@@ -346,6 +346,9 @@ func _show_interface(shown: bool) -> void:
 ## rises (_play_sunrise).
 func _on_boss_defeated(node: Boss) -> void:
 	var data: BossData = node.data
+	for attack: BossAttackData in data.attacks:
+		if attack.ground_marks() != null:
+			hazards.clear_of(attack.ground_marks())
 	if not data.recruitable:
 		_play_sunrise(node)
 		return

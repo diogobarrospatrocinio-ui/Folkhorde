@@ -174,6 +174,13 @@ func clear() -> void:
 		_remove(_active_count - 1)
 
 
+## Removes the marks of one attack (its boss was defeated).
+func clear_of(data: HazardData) -> void:
+	for k: int in range(_active_count - 1, -1, -1):
+		if _data[_active[k]] == data:
+			_remove(k)
+
+
 ## Seconds until the first blow that covers [param at] (with [param margin] metres to spare)
 ## lands; INF when the place is safe. Marks younger than [param seen_for] seconds are ignored
 ## (reaction time of the test robot), and one mark in SLIP_EVERY takes [param slip] seconds

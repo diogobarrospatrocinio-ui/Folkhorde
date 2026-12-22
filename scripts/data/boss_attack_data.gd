@@ -16,3 +16,8 @@ func begin(_boss: Boss) -> void:
 ## One physics frame of the attack. Returns true when it is over.
 func tick(_boss: Boss, _delta: float) -> bool:
 	return true
+
+
+## The marks this attack leaves on the ground (they go away with the boss), or null.
+func ground_marks() -> HazardData:
+	return null
