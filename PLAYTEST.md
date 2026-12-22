@@ -2,11 +2,11 @@
 
 Este arquivo é para o Diogo (e quem mais testar) responder **depois de jogar 3 partidas seguidas**. Não existe resposta certa: o que importa é a sua impressão sincera. O playtest atual é o **2º**; o 1º está no fim do arquivo.
 
-## 2º playtest: o jogo completo, da onda 1 à 15 (Etapas 6 e 7)
+## 2º playtest: o jogo completo, da onda 1 à 15 (Etapas 6 a 8)
 
 1. Abra o projeto na Godot 4.8 e clique em ▶ (**Executar projeto**), com som. No celular, use a versão Web.
 2. Jogue **3 partidas** sem teclas de debug (F1 pode, só mostra números). Cada uma leva até uns 13 a 15 minutos.
-3. Lembre: **Espaço** = Grito da Mata, **Shift** = Oferenda (a partir da onda 6), **Q / E** = formação (a partir da onda 4). No celular são os botões da direita.
+3. Lembre: **Espaço** = habilidade do guardião, **Shift** = Oferenda (a partir da onda 6), **Q / E** = formação (a partir da onda 4). No celular são os botões da direita.
 4. No fim de cada partida, copie os números da tela de vitória ou derrota.
 
 | Partida | Venceu? | Onda final | Tempo | Maior Força | Maior purificação | Oferendas | Lobisomem / Boitatá entraram na horda? |
@@ -31,7 +31,11 @@ Este arquivo é para o Diogo (e quem mais testar) responder **depois de jogar 3 
    - Resposta:
 7. **Quando ficou chato** (se ficou)?
    - Resposta:
-8. Algum travamento, erro ou coisa estranha? Em que onda?
+8. **Desviar importou?** Você conseguiu ver as marcas vermelhas e sair a tempo? Alguma pareceu injusta?
+   - Resposta:
+9. **Você foi atrás dos altares e dos desafios** do Caderno? Qual recompensa deu mais vontade de jogar de novo?
+   - Resposta:
+10. Algum travamento, erro ou coisa estranha? Em que onda?
    - Resposta:
 
 **Veredito do 2º playtest** (sim / não / mais ou menos): ______

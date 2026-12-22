@@ -211,3 +211,32 @@ func test_touch_pause_button_is_clear_of_the_others() -> void:
 	assert_true(touch.pause_button_center().distance_to(touch.formation_button_center()) > touch.pause_button_radius + touch.formation_button_radius, "clear of the formation button")
 	touch.set_enabled(false)
 	touch.free()
+
+
+func test_altar_arrows_stay_clear_of_messages_buttons_and_each_other() -> void:
+	var main: Main = MAIN_SCENE.instantiate() as Main
+	runner.add_child(main)
+	await tree().process_frame
+	main.toast.show_message("Saia das marcas no chão! A horda não segura esses golpes", 5.0)
+	await tree().process_frame
+	var view: Vector2 = main.altar_markers._canvas.size
+	var box: Rect2 = Rect2(AltarMarkers.MARGIN_SIDE, AltarMarkers.MARGIN_TOP, view.x - AltarMarkers.MARGIN_SIDE * 2.0, view.y - AltarMarkers.MARGIN_TOP - AltarMarkers.MARGIN_BOTTOM)
+	var message: Rect2 = main.toast.message_rect()
+	var over: int = 0
+	var together: int = 0
+	for k: int in 72:
+		var direction: Vector2 = Vector2.from_angle(TAU * float(k) / 72.0)
+		var taken: Array[Rect2] = main.touch_controls.used_rects()
+		var buttons: int = taken.size()
+		for n: int in 3:
+			var p: Vector2 = AltarMarkers.free_place(AltarMarkers.edge_point(box, direction.rotated(0.02 * float(n))), 190.0, box, taken)
+			var here: Rect2 = AltarMarkers.mark_rect(p, 190.0, view.x)
+			over += 1 if here.intersects(message) else 0
+			for other: Rect2 in taken:
+				together += 1 if here.intersects(other) else 0
+			taken.append(here)
+		assert_eq(taken.size(), buttons + 3, "three arrows")
+	assert_eq(over, 0, "never over the message")
+	assert_eq(together, 0, "never over a button or another arrow")
+	main.queue_free()
+	await tree().process_frame

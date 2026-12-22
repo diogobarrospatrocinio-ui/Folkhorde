@@ -252,6 +252,20 @@ func _release_button() -> void:
 	_canvas.queue_redraw()
 
 
+## Places of the joystick and the buttons on the screen (other parts of the interface avoid them).
+func used_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = []
+	for entry: Vector3 in [_circle(joystick_rest_center(), joystick_radius), _circle(button_center(), button_radius),
+			_circle(formation_button_center(), formation_button_radius), _circle(pause_button_center(), pause_button_radius),
+			_circle(offering_button_center(), offering_button_radius)] as Array[Vector3]:
+		rects.append(Rect2(entry.x - entry.z, entry.y - entry.z, entry.z * 2.0, entry.z * 2.0))
+	return rects
+
+
+func _circle(center: Vector2, radius: float) -> Vector3:
+	return Vector3(center.x, center.y, radius)
+
+
 func _canvas_size() -> Vector2:
 	return _canvas.get_viewport_rect().size
 

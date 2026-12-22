@@ -23,21 +23,23 @@ Folkhorde é um roguelite de sobrevivência em 3D low-poly, inspirado no folclor
 
 | Comando | O que faz |
 |---|---|
-| `tools/validate.sh` | Importa o projeto, carrega todos os scripts e recursos e roda a cena principal por 300 frames, sem janela. Falha com qualquer erro ou aviso. |
+| `tools/validate.sh` | Importa o projeto, carrega todos os scripts e recursos e roda o menu inicial e a partida por 300 frames cada, sem janela. Falha com qualquer erro ou aviso. |
 | `tools/test.sh` | Roda os testes automáticos (`tests/test_runner.tscn`), sem janela. |
 | `tools/benchmark.sh` | Teste de desempenho: abre uma janela com 120 aliados e 250 inimigos lutando por 30 s, mostra FPS médio/mínimo e o tempo da multidão, grava uma linha em `benchmark/history.csv`. Falha se ficar abaixo da meta (60 FPS médio, 50 mínimo, multidão até 6 ms). |
 | `tools/benchmark.sh --sim-only` | Igual, mas só confere o tempo da multidão (para máquinas sem placa de vídeo, como a nuvem). `--headless` roda sem janela nenhuma. |
 | `tools/benchmark.sh --purify` | Igual, mas a cada 2 s uma elite cai e dispara a Onda de Purificação completa (câmera lenta, flash, partículas, som). Mostra o FPS no segundo depois de cada onda (linha `PERF purification`). Junta com `--sim-only` ou `--headless`. |
 | `tools/benchmark.sh --final` | A batalha final: a Cuca, 150 corpos do exército espelho dentro dos 250 inimigos e uma Oferenda a cada 2 s. Junta com `--sim-only` ou `--headless`. |
 | `tools/benchmark.sh --no-outline` | Igual, mas com as unidades sem contorno: serve para medir quanto o contorno custa no seu computador. |
+| `tools/benchmark.sh --quality=low` | Igual, na qualidade Baixa (a do celular). |
 | `tools/build_models.sh` | Constrói de novo todos os modelos 3D em `assets/models/` a partir de formas simples (sai sempre igual). |
 | `tools/screenshots.sh PASTA` | Tira fotos do jogo de verdade nas ondas 1, 8 e 15 (para conferir a legibilidade). |
+| `tools/robots.sh` | Os dois robôs da meta de dificuldade (um parado, outro que desvia), 10 sementes cada, sem invencibilidade, com a tabela no fim. Leva uns 5 minutos. `--mode=still` ou `--mode=dodge` roda só um. |
 | `tools/seeds.sh` | Robô sem invencibilidade em 10 sementes (várias ao mesmo tempo); mostra quantas passam da onda 5. `--waves=15` joga a partida inteira. |
 | `tools/export.sh windows` | Exporta `builds/windows/Folkhorde.exe` (precisa dos modelos de exportação da Godot 4.8). |
 | `tools/export.sh web` | Exporta `builds/web/index.html` (sem threads, para o itch.io). |
 | `tools/export.sh windows debug` | Igual, mas build de debug (com as teclas F1 a F9). |
 | `tools/package_web.sh` | Exporta a versão Web (release) e gera `releases/folkhorde-web-etapaNN.zip`, pronto para o itch.io (o zip não vai para o Git). `tools/package_web.sh debug` gera `folkhorde-web-etapaNN-debug.zip`, com as teclas de debug (F9 = benchmark Web). |
-| `godot --path . res://scenes/main/main.tscn -- --autoplay` | Robô de teste (só build de debug): joga sozinho, escolhe cartas, compra na loja e troca de formação. Opções: `--autoplay-waves=9` (para depois da onda 9), `--autoplay-seconds=S`, `--autoplay-invincible`, `--autoplay-still` (fica parado), `--autoplay-menu-delay=S` (espera nas telas, para vídeo), `--autoplay-report=S` (relatório a cada S segundos), `--autoplay-skip-to=N` (pula até a onda N), `--autoplay-force=N` (depois do pulo, completa a horda até N de Força), `--autoplay-perf` (tempos por sistema no fim), `--seed=N`. Some `--headless --fixed-fps 60` antes de `--path` para rodar rápido sem janela. |
+| `godot --path . res://scenes/main/main.tscn -- --autoplay` | Robô de teste (só build de debug): joga sozinho, escolhe cartas, compra na loja e troca de formação. Opções: `--autoplay-waves=9` (para depois da onda 9), `--autoplay-seconds=S`, `--autoplay-invincible`, `--autoplay-still` (fica parado), `--autoplay-dodge` (desvia das marcas), `--guardian=jaci` (joga com a Jaci), `--autoplay-unlocks` (tudo do Caderno liberado), `--autoplay-menu-delay=S` (espera nas telas, para vídeo), `--autoplay-report=S` (relatório a cada S segundos), `--autoplay-skip-to=N` (pula até a onda N), `--autoplay-force=N` (depois do pulo, completa a horda até N de Força), `--autoplay-perf` (tempos por sistema no fim), `--seed=N`. Some `--headless --fixed-fps 60` antes de `--path` para rodar rápido sem janela. |
 | `python3 tools/generate_sfx.py` | Gera de novo os sons provisórios em `assets/audio/sfx/` (precisa do numpy; sai sempre igual). |
 | `tools/install_godot_linux.sh` | Só na nuvem/Linux: baixa a Godot 4.8 e confere o SHA-512. |
 | `tools/install_export_templates_linux.sh` | Só na nuvem/Linux: baixa os modelos de exportação da Godot 4.8 e confere o SHA-512. |
@@ -54,15 +56,26 @@ Folkhorde é um roguelite de sobrevivência em 3D low-poly, inspirado no folclor
 | Pausa | Esc | Start |
 | Modo foto (só na versão Steam) | F | Select |
 
-Movimento, formações (Q / E, a partir da onda 4) e as escolhas de carta (1 / 2 / 3) já funcionam; as armas atacam sozinhas. **Espaço / A** usa o Grito da Mata e **Shift / X** faz a Oferenda (a partir da onda 6). Pausa e modo foto estão mapeados para as próximas etapas. Na loja e nas cartas, o controle usa o direcional para mudar o foco e A para confirmar.
+Movimento, formações (Q / E, a partir da onda 4) e as escolhas de carta (1 / 2 / 3) já funcionam; as armas atacam sozinhas. **Espaço / A** usa a habilidade do guardião e **Shift / X** faz a Oferenda (a partir da onda 6). **Esc / Start** abre o menu de pausa. O modo foto fica para a versão Steam. Na loja e nas cartas, o controle usa o direcional para mudar o foco e A para confirmar.
 
-**Celular e tablet (provisório):** quando o jogo detecta tela de toque, aparecem um joystick no lado esquerdo (encoste o dedo em qualquer lugar da metade esquerda e arraste) e botões no canto direito: habilidade, Oferenda e Formação. A interface fica um pouco maior. Sem tela de toque eles não aparecem e não mudam nada no teclado nem no controle. O contador de FPS fica no canto superior esquerdo.
+**Celular e tablet (provisório):** quando o jogo detecta tela de toque, aparecem um joystick no lado esquerdo (encoste o dedo em qualquer lugar da metade esquerda e arraste) e botões no canto direito: habilidade, Oferenda, Formação e Pausa. A interface fica um pouco maior. Sem tela de toque eles não aparecem e não mudam nada no teclado nem no controle. O contador de FPS fica no canto superior esquerdo.
 
-## Como jogar (Etapa 7)
+## Como jogar (Etapa 8)
+
+- O jogo abre no **menu inicial** (provisório): Jogar, Caderno de Lendas e Qualidade.
+- **Marcas vermelhas no chão são golpes que a horda não segura.** Saia de cima antes de encherem. Começam na onda 3.
+- A partir da onda 4, os **caçadores** (vermelhos) passam pela horda e perseguem só você. A partir da onda 6, cada onda tem uma surpresa: matilha, emboscada, chuva de feitiços, estouro da boiada.
+- **Altares da Mata**: 1 ou 2 por onda, com feixe de luz e seta na borda da tela. Fique dentro do círculo para ativar.
+- **Evoluções**: arma no nível 5 com a relíquia certa vira uma carta dourada na próxima subida de nível.
+- **Caderno de Lendas**: 12 desafios que liberam relíquias, armas, a guardiã **Jaci**, a **Noite Eterna** e dois visuais. Tudo fica salvo, junto com os recordes.
+- **Qualidade Alta ou Baixa** no menu inicial e na pausa (a Baixa é o padrão no celular).
+
+### O que já existia
+
 
 - A partida tem **15 ondas** (a onda 1 dura 20 s, cada uma dura 5 s a mais, até 60 s). Entre uma onda e outra os inimigos que sobraram vão embora, a Luz do chão vem toda para você e abre a **Loja**.
 - Inimigo derrotado **dentro do círculo** (Aura de Luz) vira aliado; **fora dele**, deixa **Luz no chão**. Passe perto (2 m) e ela vem até você.
-- Inimigo é **roxo com olhos brilhando** e contorno cinza; com **contorno dourado** ele está dentro da aura (vai virar aliado se morrer ali). Aliado é **dourado inteiro**, com contorno escuro. Veterano (fusão) é maior e usa uma **coroa de folhas** (nível 2) e também uma **flor branca** (nível 3).
+- Inimigo é **roxo com olhos brilhando** e contorno lilás; com **contorno dourado** ele está dentro da aura (vai virar aliado se morrer ali). Aliado é **dourado inteiro**, com borda clara. Veterano (fusão) é maior e usa uma **coroa de folhas** (nível 2) e também uma **flor branca** (nível 3).
 - Com a horda cheia (80 aliados), cada nova conversão junta **3 aliados iguais do mesmo nível em 1 veterano** do nível seguinte (até o nível 3). Se não der, ganha +5 de Luz.
 - Ao matar inimigos você ganha **XP** (barra azul embaixo da Força da Legião). A cada nível o jogo pausa e mostra **3 cartas** (Armas e Dons): escolha com 1 / 2 / 3, o mouse ou o controle. Uma troca grátis por nível; **"Pular"** dá +10 de Luz.
 - Armas: **Zarabatana** (a inicial, dardos nos mais próximos), **Borduna** (golpe giratório), **Fogo de Tocha** (rastro de fogo), **Maracá** (atordoa e acelera a horda), **Boleadeira** (prende inimigos) e **Tambor de Guerra** (+dano da horda). São 8 Dons para a horda e o Guardião.
@@ -74,8 +87,8 @@ Movimento, formações (Q / E, a partir da onda 4) e as escolhas de carta (1 / 2
 - **Onda 5: o Lobisomem.** Ele entra com apresentação de cinema, uiva chamando 10 morcegos, salta numa área marcada em vermelho no chão (saia dela!) e fica mais bravo com pouca vida. Derrote-o em até 90 s e ele **se junta à Legião**, uivando a cada 15 s para dar +30% de dano à horda. Se o tempo acabar, ele foge.
 - **Onda 10: o Boitatá**, a serpente de fogo: cerca você, cospe fogo em linha e mergulha. Derrotado, entra na Legião.
 - **Onda 15: a Cuca.** Os **caldeirões** roubam seus aliados; na metade da vida ela chama um **exército espelho**. Destruir os caldeirões purifica o exército. Vencer traz o amanhecer.
-- **Números de dano** aparecem nos golpes das armas e no chefe; o botão na Loja liga e desliga.
-- Aliados perto do Guardião (até 3 m) levam os golpes corpo a corpo no lugar dele. A **Fúria** funciona como na Etapa 3.
+- **Números de dano** aparecem nos golpes das armas e no chefe; o menu de pausa liga e desliga.
+- Aliados perto do Guardião (até 3 m) levam os golpes corpo a corpo no lugar dele, no máximo 2 por segundo; o resto acerta o Guardião. A **Fúria** funciona como na Etapa 3.
 - No fim aparece a tela de **vitória** ou de **derrota**, com os números da partida e **"Jogar de novo"**. A Saída da Godot mostra uma linha `[run]` com os mesmos números.
 - A luz acompanha a partida: **noite roxa** na onda 1, **amanhecer laranja** na onda 15.
 - Roteiro do playtest: `PLAYTEST.md`.
@@ -89,6 +102,9 @@ Movimento, formações (Q / E, a partir da onda 4) e as escolhas de carta (1 / 2
 | F3 | +100 Luz |
 | F4 | Cria 100 aliados + 100 inimigos (sem passar dos limites de 120 aliados e 250 inimigos) |
 | F5 | Guardião não morre: leva golpes, mas a vida não cai abaixo de 1 (liga/desliga) |
+| F6 | Zera o progresso salvo (tudo bloqueado de novo) |
+| F7 | Libera tudo no Caderno (vale a partir da próxima partida) |
+| F8 | Chama uma Elite Dourada |
 | F9 | Abre a cena de benchmark (30 s; mostra o resultado na tela; Esc volta ao jogo) |
 
 ## Organização
