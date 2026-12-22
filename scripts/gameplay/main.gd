@@ -42,6 +42,7 @@ const PHASE2_FONT_SIZE: int = 72
 @onready var toast: Toast = $Toast
 @onready var level_up_screen: LevelUpScreen = $LevelUpScreen
 @onready var shop_screen: ShopScreen = $ShopScreen
+@onready var pause_screen: PauseScreen = $PauseScreen
 @onready var defeat_screen: DefeatScreen = $DefeatScreen
 @onready var stats: RunStats = $RunStats
 @onready var effects: Effects = $Effects
@@ -115,6 +116,11 @@ func _ready() -> void:
 	hud.setup_etapa6(tribes, offering, ability)
 	guardian.died.connect(_on_guardian_died)
 	defeat_screen.retry_requested.connect(restart_run)
+	pause_screen.closed.connect(_update_pause)
+	pause_screen.restart_requested.connect(restart_run)
+	touch_controls.pause_pressed.connect(open_pause)
+	hud.set_touch_layout(touch_controls.enabled)
+	toast.overlay = effects.overlay
 	spawn_starting_allies()
 	print("[run] started, seed=%d" % GameState.run_seed)
 	start_next_wave()
@@ -204,12 +210,26 @@ func start_next_wave() -> void:
 		toast.show_message(tr(&"TOAST_OFFERING"), FORMATION_TOAST_SECONDS)
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"pause"):
+		get_viewport().set_input_as_handled()
+		open_pause()
+
+
+## Esc / Start / touch button. Not over another menu, a cinematic or the end screen.
+func open_pause() -> void:
+	if _run_over or _cinematic or _victory_scene or is_paused_for_menu():
+		return
+	pause_screen.open_screen()
+	_update_pause()
+
+
 func is_run_over() -> bool:
 	return _run_over
 
 
 func is_paused_for_menu() -> bool:
-	return level_up.choosing or shop.is_open
+	return level_up.choosing or shop.is_open or pause_screen.visible
 
 
 func is_cinematic() -> bool:
@@ -247,6 +267,7 @@ func start_boss(data: BossData) -> Boss:
 ## Cinematic entrance: pause, letterbox, the camera flies to the boss, name card, growl.
 func _play_boss_entrance(node: Boss) -> void:
 	_cinematic = true
+	_show_interface(false)
 	_update_pause()
 	effects.overlay.set_letterbox(true)
 	effects.overlay.name_card(tr(node.data.name_key), maxf(node.data.entrance_seconds - 0.3, 0.5))
@@ -256,10 +277,18 @@ func _play_boss_entrance(node: Boss) -> void:
 	camera.target = guardian
 	effects.overlay.set_letterbox(false)
 	_cinematic = false
+	_show_interface(true)
 	_update_pause()
 	if is_instance_valid(node) and not _run_over:
 		node.start_fight()
 		EventBus.boss_entered.emit(node.data.id)
+
+
+## The bars and buttons leave the screen during a cinematic.
+func _show_interface(shown: bool) -> void:
+	hud.visible = shown
+	boss_bar.visible = shown
+	touch_controls.visible = shown and touch_controls.enabled
 
 
 ## The boss fell: freeze frame, giant "X SE JUNTA À LEGIÃO", then it becomes a legendary
@@ -345,7 +374,7 @@ func _on_boss_phase_changed(_boss_id: StringName, _phase: int, _mirror_bodies: i
 
 ## A new threat or a wave event: a short message (translation key).
 func _on_threat_announced(key: StringName) -> void:
-	toast.show_message(tr(key), THREAT_TOAST_SECONDS)
+	toast.show_message(tr(key), THREAT_TOAST_SECONDS, true)
 
 
 func _on_boss_timed_out(node: Boss) -> void:

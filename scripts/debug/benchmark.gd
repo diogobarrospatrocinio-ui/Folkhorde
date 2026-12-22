@@ -8,7 +8,7 @@ extends Node3D
 ## are shown on screen instead. The on-screen text is debug-only and not translated.
 ##
 ## Command-line options (after "--"): --benchmark-quit, --stage=NN, --commit=HASH,
-## --machine=NAME, --duration=SECONDS, --warmup=SECONDS, --purify-every=SECONDS, --final-battle
+## --machine=NAME, --duration=SECONDS, --warmup=SECONDS, --purify-every=SECONDS, --final-battle, --quality=low|high
 ## (the Cuca fights with 150 bodies of mirror army inside the 250 enemies, and one of the six
 ## Oferendas goes off every 2 s).
 ##
@@ -461,6 +461,8 @@ func _read_args() -> void:
 			duration = maxf(arg.trim_prefix("--duration=").to_float(), 1.0)
 		elif arg == "--final-battle":
 			_final_battle = true
+		elif arg.begins_with("--quality="):
+			Settings.set_quality(Settings.Quality.LOW if arg.trim_prefix("--quality=") == "low" else Settings.Quality.HIGH)
 		elif arg == "--no-unit-outline":
 			_no_unit_outline = true
 		elif arg.begins_with("--purify-every="):

@@ -8,6 +8,8 @@ enum Zone { INSIDE, RING }
 @export var mesh: Mesh
 @export var material: ShaderMaterial
 @export_range(0, 5000, 1) var count: int = 50
+## Share of the copies drawn in the Low quality.
+@export_range(0.0, 1.0, 0.05) var low_quality_share: float = 0.5
 ## INSIDE = anywhere in the clearing, away from the obstacles. RING = outside its border.
 @export var zone: Zone = Zone.RING
 

@@ -29,6 +29,9 @@ extends BossData
 ## Design section 8: min(60% of the Legion Force, 150 bodies), from the current horde.
 @export_range(0.0, 2.0, 0.01) var mirror_force_fraction: float = 0.6
 @export_range(0, 500, 1) var mirror_max_bodies: int = 150
+## With a full horde the army has at least this many bodies (a smaller horde, in proportion):
+## veterans come as several lower copies with the same Force.
+@export_range(0, 500, 1) var mirror_min_bodies: int = 100
 ## Hp and damage of the copies compared with the player's units (no wave bonus). They are
 ## tougher than the originals: killing them one by one is slow, breaking the cauldrons is
 ## not (the key decision of the fight).

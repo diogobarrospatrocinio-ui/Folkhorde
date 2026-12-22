@@ -1,6 +1,6 @@
 # PROGRESSO — Folkhorde
 
-## Etapa atual: 8 — Desviar importa, desafios e segredos (status: em andamento, parte 1 de 3 pronta)
+## Etapa atual: 8 — Desviar importa, desafios e segredos (status: em andamento, partes 1 e 2 de 3 prontas)
 
 Correção do coordenador (versão única da Etapa 8): **Parte 1**, habilidade do jogador; **Parte 2**, visual e desempenho; **Parte 3**, o conteúdo de `docs/prompts/Etapa-08.md`. Por ordem dele, **nenhuma tag foi criada**.
 
@@ -13,7 +13,7 @@ Correção do coordenador (versão única da Etapa 8): **Parte 1**, habilidade d
 - 2026-12-21, sem tag (pendente): Etapa 5 feita na nuvem. Desempenho otimizado (custo real de um quadro de 3,8–4,3 para 2,9–3,2 ms; monitor da Godot de 7,7 para 6,7 ms), Investida em cunha, elites com escolta, Onda de Purificação com cadeia e efeito completo, juice básico, sons provisórios, Lobisomem com entrada de cinema, ataques e recrutamento; benchmark com purificação forçada; vídeos da onda 3 e do Lobisomem; 136 testes; faltam o checklist e o FPS no PC e na Web.
 - 2026-12-22, sem tag (pendente): Etapa 6 feita na nuvem. Correções do coordenador (Escudo segura o anel, guarda do Guardião, cura de 25%, loja nunca vazia, clarão dourado), Curupira e Mula, bônus de tribo 3/9/27, Oferenda, 6 relíquias por gatilhos, Totens e Treinar, 6 armas, 8 Dons, Grito da Mata, Boitatá, Cuca com caldeirões e exército espelho, amanhecer, telas de vitória e derrota; 187 testes; sementes que passam da onda 5: de 3 para 10 em 10; faltam o checklist, o 2º playtest e o FPS no PC e na Web.
 - 2026-12-22, sem tag (pendente): Etapa 7 feita na nuvem. Modelos low-poly das 6 criaturas, Iberê, Lobisomem, Boitatá, Cuca e caldeirões, construídos por código a partir de formas simples; paleta dourado/roxo, contorno e animação por shader; clareira com mata em volta; luz da noite ao amanhecer; 198 testes; multidão a 3,1 ms, 38 draw calls, 426 mil triângulos; faltam o checklist e o FPS no PC e na Web.
-- 2026-12-22, sem tag (pendente): Etapa 8 em andamento na nuvem (parte 1 pronta: ataques marcados, caçadores, ondas mais difíceis, dois robôs).
+- 2026-12-22, sem tag (pendente): Etapa 8 em andamento na nuvem (partes 1 e 2 prontas: ataques marcados, caçadores, ondas mais difíceis, dois robôs, Guardião sempre visível, qualidade Alta e Baixa).
 
 ## O que foi feito nesta etapa
 
@@ -76,6 +76,25 @@ Cada novidade tem uma frase curta na primeira vez ("Saia da marca vermelha!", po
 
 - O robô que desvia só usa o que um jogador vê, demora 0,4 s para reagir a uma marca e, em 1 de cada 7, se distrai por mais 0,45 s.
 - Todos os números ficam em `data/hazards/`, `data/hunter_config.tres` e nas ondas (`data/waves/`).
+
+### Parte 2: visual e desempenho
+
+**7. Guardião sempre visível.** Contorno claro, um anel azul que gira no chão e 1,1 m de espaço livre em volta dele (os aliados escorregam para fora). Ele é desenhado por cima da horda e das marcas vermelhas.
+
+**8. Cores dos times fixas.** As criaturas usam uma luz própria: o amanhecer pinta a floresta, mas inimigo continua roxo e aliado continua dourado em todas as ondas. As bordas agora são claras: dourado pálido nos aliados, lilás nos inimigos. O conversível mantém a borda dourada grossa que pulsa.
+
+**9. Exército espelho com pelo menos 100 corpos** quando a horda está cheia. A Cuca troca veteranos por cópias de nível menor com a mesma Força total (1 de nível 3 = 3 de nível 2 = 9 de nível 1). O limite de 250 inimigos continua.
+
+**10. Qualidade Alta e Baixa**, no menu de pausa. A Baixa tira o contorno das criaturas, usa malhas simples (109 a 240 triângulos) e metade do cenário; as cores dos times e o pulso dourado do conversível passam para o próprio corpo. É o padrão no celular.
+
+| Pico de triângulos (120 aliados + 250 inimigos) | Luta normal | Batalha final | Limite |
+|---|---|---|---|
+| Alta | 357 mil | **378 mil** | 400 mil |
+| Baixa | 125 mil | **141 mil** | 200 mil |
+
+**11. Avisos sem sobreposição.** As frases ficam embaixo, uma de cada vez, em fila; esperam o texto gigante, a entrada do chefe e os menus. O texto gigante saiu de cima do Guardião. Na entrada do chefe, as barras e os botões somem. O botão de toque da **Oferenda** já existia e foi conferido em tela de celular; ganhou a companhia do botão de **Pausa**.
+
+O **menu de pausa** (Esc, Start ou o botão no canto) é provisório: continuar, qualidade, números de dano e recomeçar.
 
 ## Checklist manual da Etapa 8 (para o Diogo testar)
 
@@ -409,7 +428,7 @@ O site do itch.io é em inglês. Os nomes dos botões abaixo estão do jeito que
 
 ## O que falta / pendências
 
-1. **Partes 2 e 3 da Etapa 8.**
+1. **Parte 3 da Etapa 8.**
 2. **Checklists das Etapas 6, 7 e 8** e o **2º playtest** (`PLAYTEST.md`), sem teclas de debug.
 3. **Benchmark no PC do Diogo**, com janela: `tools/benchmark.sh`, `--purify`, `--final` e `--no-outline`.
 4. **FPS da versão Web (F9)** num navegador de verdade, com o zip de debug.
@@ -419,11 +438,11 @@ O site do itch.io é em inglês. Os nomes dos botões abaixo estão do jeito que
 
 ## Problemas conhecidos
 
-- **Horda muito cheia vira uma massa dourada** em volta do Guardião (Parte 2 desta etapa).
+- **Horda muito cheia ainda vira uma massa dourada**; agora o Guardião, o anel dele e as marcas aparecem por cima.
 - **O equilíbrio foi medido só com robôs.** Uma pessoa lê os avisos de outro jeito; o playtest decide os ajustes finos (Etapa 11).
 - **Com `--fixed-fps`, o robô repete a mesma luta** (só o instante de recolher a Luz oscila um pouco). Sem ele, a velocidade da máquina muda um pouco a luta; ondas, cartas e ofertas continuam iguais.
 - **Sons provisórios** feitos por código; os definitivos são da Etapa 10.
-- **O botão dos números de dano está na Loja** até o menu de opções (Etapa 10).
+- **A opção de qualidade ainda não fica salva** ao fechar o jogo (entra com o salvamento, na Parte 3).
 - **Desempenho no celular continua o maior risco**: o número de verdade é o F9 no aparelho.
 - Na nuvem, a janela virtual não tem placa de vídeo nem de som; o FPS daqui não vale.
 
@@ -433,7 +452,7 @@ O coordenador já decidiu os cortes desta etapa: **Dons Tribais e evoluções de
 
 ## Próximos passos
 
-1. Terminar as Partes 2 e 3 da Etapa 8.
+1. Terminar as Parte 3 da Etapa 8.
 2. Diogo: checklists das Etapas 6, 7 e 8, o 2º playtest e os benchmarks.
 3. **Etapa 9** só começa com a ordem do Diogo.
 
@@ -604,6 +623,11 @@ Etapa 8 (correção do coordenador; ela muda regras do documento de design):
 134. **Lobisomem ataca com o dobro da frequência** (intervalo de 6 para 3 s) e ganhou as garras. Boitatá ganhou a cruz de fogo e a Cuca, a cruz de raios.
 135. **O dano dos ataques marcados cresce 12% por onda** (8% nos da Cuca), acima dos 8% dos inimigos comuns: assim um erro na onda 14 pesa, mesmo com a vida extra das cartas.
 136. **Eventos de onda usam a semente dos eventos**; quem ataca e para onde mira usam a do combate. A mesma semente repete os mesmos eventos.
+137. **As criaturas não recebem mais a cor da luz da onda** (o design fala em luz que muda da noite ao amanhecer). Só o cenário muda; a leitura dos times vale mais.
+138. **O Guardião aparece por cima de tudo**, até das marcas de perigo. A marca continua inteira em volta dele.
+139. **Exército espelho dividido em cópias menores**: mais corpos com a mesma Força. A vida total dele também fica parecida, porque cada nível vale cerca de 3 do anterior.
+140. **Menu de pausa provisório já nesta etapa**, porque a opção de qualidade precisava de um lugar. O botão dos números de dano saiu da Loja e foi para lá. O menu definitivo continua na Etapa 10.
+141. **O texto gigante ("+25!") desceu** do centro para abaixo do Guardião, para não cobri-lo.
 
 ## Resumo para o coordenador (3 a 5 linhas, PT-BR: o que ficou pronto, benchmark, problemas, decisões pendentes)
 

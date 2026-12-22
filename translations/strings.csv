@@ -165,3 +165,8 @@ TOAST_STAMPEDE,Estouro da boiada! Ache a faixa livre,Stampede! Find the free lan
 TOAST_RAIN,Chuva de feitiços! Não pare de andar,Rain of spells! Keep moving
 TOAST_AMBUSH,Cerco! Saia pela abertura,Ambush! Leave through the opening
 TOAST_HUNTER_PACK,Matilha de caçadores!,Pack of hunters!
+OPTION_QUALITY_HIGH,Qualidade: Alta,Quality: High
+OPTION_QUALITY_LOW,Qualidade: Baixa,Quality: Low
+PAUSE_TITLE,Pausa,Paused
+PAUSE_CONTINUE,Continuar,Continue
+PAUSE_RESTART,Recomeçar a partida,Restart the run

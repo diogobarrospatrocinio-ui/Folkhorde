@@ -18,6 +18,15 @@ uniform float wind_amount = 0.1;
 uniform float wind_speed = 1.6;
 group_uniforms;
 
+#ifdef IN_FRONT
+// Squeezes the depth of the model into the slice nearest to the camera: it covers everything
+// else and still hides its own back.
+vec4 pull_forward(vec4 clip) {
+	clip.z = mix(clip.z, clip.w, 0.9);
+	return clip;
+}
+#endif
+
 vec3 prop_animate(vec3 v, float kind, float weight, vec3 world_origin, float time) {
 	float phase = world_origin.x * 0.7 + world_origin.z * 0.9;
 	float step_wave = sin(walk_phase);

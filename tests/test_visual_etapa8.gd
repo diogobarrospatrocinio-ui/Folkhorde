@@ -1,0 +1,213 @@
+extends UnitTest
+## Etapa 8, part 2: the Guardian is always seen, team colours do not follow the light, the size
+## of the mirror army, High / Low quality, messages that never overlap and the pause menu.
+
+const CONFIG: CrowdConfig = preload("res://data/crowd_config.tres")
+const ARENA: ArenaData = preload("res://data/arenas/arena_default.tres")
+const CUCA: CucaBossData = preload("res://data/bosses/cuca.tres")
+const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
+const GUARDIAN_MATERIAL: ShaderMaterial = preload("res://assets/models/guardian/ibere_material.tres")
+const UNITS: Array[StringName] = [&"sapo", &"morcego", &"onca", &"saci", &"curupira", &"mula"]
+const DT: float = 1.0 / 60.0
+
+
+func _triangles(mesh: Mesh) -> int:
+	var count: int = 0
+	for s: int in mesh.get_surface_count():
+		count += roundi(float((mesh.surface_get_arrays(s)[Mesh.ARRAY_INDEX] as PackedInt32Array).size()) / 3.0)
+	return count
+
+
+func _new_crowd() -> CrowdManager:
+	var crowd: CrowdManager = CrowdManager.new()
+	crowd.config = CONFIG
+	crowd.arena_data = ARENA
+	var types: Array[UnitData] = []
+	for id: StringName in UNITS:
+		types.append(load("res://data/units/%s.tres" % id) as UnitData)
+	crowd.unit_types = types
+	crowd.setup()
+	return crowd
+
+
+func test_the_guardian_has_a_free_space_around() -> void:
+	var crowd: CrowdManager = _new_crowd()
+	crowd.guardian_active = true
+	crowd.guardian_position = Vector3.ZERO
+	for k: int in 60:
+		var a: float = float(k) * CrowdManager.GOLDEN_ANGLE
+		crowd.spawn_unit(k % UNITS.size(), CrowdManager.TEAM_ALLY, Vector3(cos(a), 0.0, sin(a)) * (0.2 + 0.05 * float(k)))
+	for n: int in 240:
+		crowd.step(DT)
+	var inside: int = 0
+	for i: int in crowd._capacity:
+		if crowd.is_alive(i) and crowd.get_unit_position(i).length() < CONFIG.guardian_clearance * 0.8:
+			inside += 1
+	assert_true(CONFIG.guardian_clearance >= 1.0, "at least 1 m of free space in the data")
+	assert_eq(inside, 0, "no ally stands on the Guardian")
+	crowd.free()
+
+
+func test_the_guardian_is_drawn_over_the_horde_and_the_marks() -> void:
+	var outline: ShaderMaterial = GUARDIAN_MATERIAL.next_pass as ShaderMaterial
+	for material: ShaderMaterial in [GUARDIAN_MATERIAL, outline]:
+		assert_true(material.shader.code.contains("#define IN_FRONT"), "drawn in front of the horde")
+		assert_true(material.render_priority > 5, "after the marks on the ground (priority 5)")
+	var color: Color = outline.get_shader_parameter(&"outline_color") as Color
+	assert_true(color.get_luminance() > 0.8, "a light outline")
+	var guardian: Guardian = (load("res://scenes/main/guardian.tscn") as PackedScene).instantiate() as Guardian
+	assert_true(guardian.has_node(^"Marker"), "a marker on the ground")
+	guardian.free()
+
+
+## The units use their own fixed light: the sunrise cannot turn the purple enemies brown.
+func test_team_colours_ignore_the_light_of_the_wave() -> void:
+	var code: String = (load("res://assets/shaders/unit.gdshader") as Shader).code
+	assert_true(code.contains("ambient_light_disabled") and code.contains("fog_disabled"), "no ambient light, no fog")
+	assert_true(code.contains("void light()") and not code.contains("LIGHT_COLOR"), "only the direction of the light")
+
+
+func test_mirror_army_has_100_bodies_when_the_horde_is_full() -> void:
+	var force: PackedInt32Array = PackedInt32Array([1, 3, 9])
+	# 80 allies of a late run: 30 + 30 × 3 + 20 × 9 = 300 of Force.
+	var counts: PackedInt32Array = PackedInt32Array([30, 30, 20])
+	var before: PackedInt32Array = MirrorArmy.plan(counts, force, 300, CUCA.mirror_force_fraction, CUCA.mirror_max_bodies)
+	assert_true(MirrorArmy.bodies_of(before) < 100, "without the split it is a small army")
+	var army: PackedInt32Array = MirrorArmy.split_veterans(before, 3, 3, CUCA.mirror_min_bodies, CUCA.mirror_max_bodies)
+	assert_true(MirrorArmy.bodies_of(army) >= 100, "at least 100 bodies")
+	assert_true(MirrorArmy.bodies_of(army) <= 150, "at most 150 bodies")
+	assert_eq(MirrorArmy.force_of(army, force), MirrorArmy.force_of(before, force), "the same Force")
+	# Nothing left to split: the army stays as big as its Force allows.
+	army = MirrorArmy.split_veterans(PackedInt32Array([10, 1, 0]), 3, 3, 100, 150)
+	assert_eq(army, PackedInt32Array([13, 0, 0]), "only level 1 left")
+	assert_true(CUCA.mirror_min_bodies >= 100, "100 or more in the data")
+	assert_true(CONFIG.enemy_cap <= 250, "the enemy cap stays")
+
+
+func test_low_quality_uses_light_meshes_without_outline() -> void:
+	var before: Settings.Quality = Settings.quality
+	Settings.set_quality(Settings.Quality.HIGH)
+	var crowd: CrowdManager = _new_crowd()
+	for unit: UnitData in crowd.unit_types:
+		assert_true(unit.mesh_simple != null, "%s has a light mesh" % unit.id)
+		assert_true(_triangles(unit.mesh_simple) <= 250, "%s: at most 250 triangles" % unit.id)
+		assert_true(_triangles(unit.mesh_simple) * 3 < _triangles(unit.mesh) * 2, "%s: much lighter" % unit.id)
+		assert_eq(unit.mesh_simple.get_surface_count(), 1, "one draw call")
+	assert_eq(crowd._multimeshes[0].mesh, crowd.unit_types[0].mesh, "High: full model")
+	assert_true(crowd._materials[0].next_pass != null, "High: outline")
+	Settings.set_quality(Settings.Quality.LOW)
+	assert_eq(crowd._multimeshes[0].mesh, crowd.unit_types[0].mesh_simple, "Low: light model, at once")
+	assert_true(crowd._materials[0].next_pass == null, "Low: no outline")
+	Settings.set_quality(Settings.Quality.HIGH)
+	assert_true(crowd._materials[0].next_pass != null, "and back")
+	crowd.free()
+	Settings.set_quality(before)
+	assert_eq(Settings.default_quality(), Settings.Quality.HIGH, "High is the default on a computer")
+
+
+func test_low_quality_draws_part_of_the_scenery_all_around() -> void:
+	var decor: Node3D = ArenaScenery.build_decor(ARENA)
+	ArenaScenery.apply_quality(decor, ARENA, true)
+	var trees: MultiMesh = (decor.get_node(^"trees") as MultiMeshInstance3D).multimesh
+	assert_true(trees.visible_instance_count > 0 and trees.visible_instance_count < trees.instance_count, "fewer trees")
+	ArenaScenery.apply_quality(decor, ARENA, false)
+	assert_eq(trees.visible_instance_count, -1, "all of them in High")
+	decor.free()
+
+
+func test_messages_wait_for_each_other() -> void:
+	var toast: Toast = Toast.new()
+	var overlay: JuiceOverlay = JuiceOverlay.new()
+	runner.add_child(overlay)
+	runner.add_child(toast)
+	toast.set_process(false)
+	overlay.set_process(false)
+	toast.overlay = overlay
+	toast.show_message("one", 1.0)
+	toast.show_message("two", 5.0)
+	assert_eq(toast.current_text(), "one", "one at a time")
+	assert_eq(toast.waiting_count(), 1, "the other waits")
+	# A giant text hides the message, which comes back with the time it had.
+	overlay.big_text("+25!", 1.0, Color.WHITE, 100)
+	toast.advance(0.5)
+	assert_eq(toast.current_text(), "", "hidden behind the giant text")
+	overlay.name_card("CUCA", 1.0)
+	assert_eq(overlay.big_text_shown(), "", "the name card replaces the giant text")
+	overlay.clear()
+	toast.advance(0.1)
+	assert_eq(toast.current_text(), "one", "back")
+	for n: int in 14:
+		toast.advance(0.1)
+	assert_eq(toast.current_text(), "two", "then the next")
+	# A warning of the wave passes in front.
+	toast.show_message("danger", 1.0, true)
+	assert_eq(toast.current_text(), "danger", "urgent first")
+	assert_eq(toast.waiting_count(), 1, "the other one comes back later")
+	toast.clear()
+	overlay.big_text("+25!", 1.0, Color.WHITE, 100)
+	toast.show_message("late", 1.0, true)
+	for n: int in 70:
+		toast.advance(0.1)
+	assert_eq(toast.waiting_count(), 0, "a warning that comes too late is dropped")
+	overlay.free()
+	toast.free()
+
+
+func test_no_text_of_the_interface_overlaps_another() -> void:
+	var main: Main = MAIN_SCENE.instantiate() as Main
+	runner.add_child(main)
+	await tree().process_frame
+	main.toast.show_message("Saia das marcas no chão! A horda não segura esses golpes", 5.0)
+	main.offering.unlocked = true
+	main.hud.formation_key = &"FORMATION_ESCUDO"
+	main.hud.refresh()
+	await tree().process_frame
+	await tree().process_frame
+	var message: Rect2 = main.toast.message_rect()
+	for node_name: String in ["Life", "Skills", "Formation", "Wave", "LegionForce", "Tribes"]:
+		var control: Control = main.hud.find_child(node_name, true, false) as Control
+		assert_false(message.intersects(control.get_global_rect()), "the message over %s" % node_name)
+	assert_false(message.intersects(main.boss_bar.bar_rect()), "the message over the boss bar")
+	var tribes: Control = main.hud.find_child("Tribes", true, false) as Control
+	assert_false(tribes.get_global_rect().intersects(main.hud.top_block_rect()), "tribes over the Legion Force")
+	main.queue_free()
+	await tree().process_frame
+
+
+func test_pause_menu_and_quality_switch() -> void:
+	var main: Main = MAIN_SCENE.instantiate() as Main
+	runner.add_child(main)
+	await tree().process_frame
+	var before: Settings.Quality = Settings.quality
+	main.touch_controls.pause_pressed.emit()
+	assert_true(tree().paused and main.pause_screen.visible, "the touch button pauses")
+	main.pause_screen.press_quality()
+	assert_true(Settings.quality != before, "the switch changes the quality")
+	main.pause_screen.press_quality()
+	assert_eq(Settings.quality, before, "and back")
+	main.pause_screen.close_screen()
+	assert_false(tree().paused, "the game goes on")
+	main._open_shop()
+	main.open_pause()
+	assert_false(main.pause_screen.visible, "no pause menu over the shop")
+	main.queue_free()
+	await tree().process_frame
+	tree().paused = false
+
+
+func test_touch_pause_button_is_clear_of_the_others() -> void:
+	var touch: TouchControls = TouchControls.new()
+	runner.add_child(touch)
+	touch.ui_scale_on_touch = 1.0
+	touch.set_enabled(true)
+	var pressed: Array[int] = [0]
+	touch.pause_pressed.connect(func() -> void: pressed[0] += 1)
+	var event: InputEventScreenTouch = InputEventScreenTouch.new()
+	event.index = 3
+	event.pressed = true
+	event.position = touch._canvas.get_global_transform_with_canvas() * touch.pause_button_center()
+	assert_true(touch.handle_touch_event(event), "used by the controls")
+	assert_eq(pressed[0], 1, "pause asked")
+	assert_true(touch.pause_button_center().distance_to(touch.formation_button_center()) > touch.pause_button_radius + touch.formation_button_radius, "clear of the formation button")
+	touch.set_enabled(false)
+	touch.free()

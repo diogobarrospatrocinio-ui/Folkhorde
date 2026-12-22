@@ -57,6 +57,27 @@ static func plan(counts: PackedInt32Array, force: PackedInt32Array, total_force:
 	return out
 
 
+## Same Force, more bodies: veterans of the plan are split into units one level lower
+## ([param split] of them carry the Force of one: 1, 3, 9) until there are at least
+## [param min_bodies] and never more than [param max_bodies]. Slots are type by type, each
+## with [param levels] levels in order. The biggest veterans are split first.
+static func split_veterans(army: PackedInt32Array, levels: int, split: int, min_bodies: int, max_bodies: int) -> PackedInt32Array:
+	var out: PackedInt32Array = army.duplicate()
+	var bodies: int = bodies_of(out)
+	for level: int in range(levels, 1, -1):
+		while bodies < min_bodies and bodies + split - 1 <= max_bodies:
+			var best: int = -1
+			for k: int in range(level - 1, out.size(), levels):
+				if out[k] > 0 and (best < 0 or out[k] > out[best]):
+					best = k
+			if best < 0:
+				break
+			out[best] -= 1
+			out[best - 1] += split
+			bodies += split - 1
+	return out
+
+
 static func bodies_of(army: PackedInt32Array) -> int:
 	var total: int = 0
 	for n: int in army:

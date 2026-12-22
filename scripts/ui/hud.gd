@@ -9,6 +9,7 @@ const PULSE_SCALE: float = 1.35
 const PULSE_SECONDS: float = 0.28
 const FURY_COLOR: Color = Color(1.0, 0.3, 0.22)
 const GOLD: Color = Color(1.0, 0.82, 0.35)
+const TOUCH_PAUSE_SPACE: float = 90.0
 const FPS_REFRESH_SECONDS: float = 0.5
 const COOLDOWN_TINT: Color = Color(0.65, 0.65, 0.7)
 
@@ -23,6 +24,7 @@ var ability: GuardianAbility
 var formation_key: StringName = &""
 
 var _top: VBoxContainer
+var _right: VBoxContainer
 var _force_label: Label
 var _force_caption: Label
 var _fury_label: Label
@@ -71,6 +73,18 @@ func _process(delta: float) -> void:
 		_fps_timer = FPS_REFRESH_SECONDS
 		_refresh_fps()
 	PerfProbe.finish(PerfProbe.Slot.HUD, tp)
+
+
+## Leaves the top-right corner free for the touch pause button.
+func set_touch_layout(on: bool) -> void:
+	_right.offset_left = -300.0 - (TOUCH_PAUSE_SPACE if on else 0.0)
+	_right.offset_right = -24.0 - (TOUCH_PAUSE_SPACE if on else 0.0)
+
+
+## The tribe lines stop before the Legion Force block, also on a narrow phone screen.
+func _fit_width() -> void:
+	var view: float = get_viewport().get_visible_rect().size.x
+	_tribe_label.offset_right = clampf(view * 0.5 + _top.offset_left - 20.0, 200.0, 620.0)
 
 
 ## FPS counter (also in release builds, for the phone playtest). Settings.show_fps hides it.
@@ -246,6 +260,7 @@ func _build() -> void:
 	# Wave, timer and Luz, top right.
 	var right: VBoxContainer = VBoxContainer.new()
 	right.name = "Wave"
+	_right = right
 	right.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	right.offset_left = -300.0
 	right.offset_right = -24.0
@@ -291,6 +306,8 @@ func _build() -> void:
 	_tribe_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_tribe_label.visible = false
 	root.add_child(_tribe_label)
+	root.resized.connect(_fit_width)
+	_fit_width()
 
 	# Guardian ability and Oferenda, bottom right.
 	var skills: VBoxContainer = VBoxContainer.new()

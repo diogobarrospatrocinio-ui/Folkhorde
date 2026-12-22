@@ -3,9 +3,10 @@ extends Node
 ## and enemies, saved as PNG. Run it with tools/screenshots.sh, or:
 ##   res://scenes/art/scene_shots.tscn -- --wave=8 --allies=100 --enemies=150 --out=/dir
 ##   [--boss] [--mirror] [--offering=onca] [--times=1,3] [--force=N] [--seed=N] [--clean] [--at=x,z]
-##   [--threats]
+##   [--threats] [--quality=low] [--touch] [--toast=KEY] [--pause]
 ## --boss starts the wave's boss, --mirror also brings the Cuca's second phase, --clean hides
 ## the interface, --threats starts the marked attacks, hunters and first event of the wave.
+## --touch turns the phone layout on, --toast shows a message, --pause opens the pause menu.
 
 const MAIN: PackedScene = preload("res://scenes/main/main.tscn")
 const RING_NEAR: float = 6.5
@@ -20,6 +21,9 @@ var _with_boss: bool = false
 var _mirror: bool = false
 var _clean: bool = false
 var _threats: bool = false
+var _touch: bool = false
+var _pause: bool = false
+var _toast: String = ""
 var _offering: String = ""
 var _at: Vector3 = Vector3.INF
 var _times: PackedFloat64Array = PackedFloat64Array([1.0, 3.0])
@@ -46,6 +50,14 @@ func _ready() -> void:
 				_with_boss = true
 			"--threats":
 				_threats = true
+			"--quality":
+				Settings.set_quality(Settings.Quality.LOW if value == "low" else Settings.Quality.HIGH)
+			"--touch":
+				_touch = true
+			"--pause":
+				_pause = true
+			"--toast":
+				_toast = value
 			"--clean":
 				_clean = true
 			"--at":
@@ -76,6 +88,11 @@ func _set_the_scene() -> void:
 		_main.guardian.global_position = _at
 		_main.guardian.reset_physics_interpolation()
 		_main.camera.snap_to_target()
+	if _touch:
+		_main.touch_controls.set_enabled(true)
+		_main.touch_controls.show_offering = true
+		_main.offering.unlocked = true
+		_main.hud.set_touch_layout(true)
 	var center: Vector3 = _main.guardian.global_position
 	crowd.set_ally_cap(maxi(_allies, crowd.ally_cap))
 	var types: int = crowd.unit_types.size() if _wave > 5 else 2
@@ -124,6 +141,10 @@ func _take_pictures() -> void:
 		if _clean:
 			(layer as CanvasLayer).visible = false
 	var done: float = 0.0
+	if _toast != "":
+		_main.toast.show_message(tr(StringName(_toast)), 30.0)
+	if _pause:
+		_main.open_pause()
 	if _offering != "":
 		for offering: OfferingData in _main.offering.config.offerings:
 			if String(offering.unit.id) == _offering:

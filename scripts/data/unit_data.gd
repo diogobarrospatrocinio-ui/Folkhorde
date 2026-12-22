@@ -38,6 +38,8 @@ enum Role { MELEE, RANGED, TANK, SUPPORT }
 @export_range(0.05, 5.0, 0.05, "suffix:m") var body_height: float = 0.6
 ## Model of the type (tools/build_models.sh), centred on the middle of the body.
 @export var mesh: Mesh
+## The same model with far fewer triangles, for the Low quality.
+@export var mesh_simple: Mesh
 ## unit.gdshader with the outline as next pass; the animation of the type (hop, sway, legs,
 ## wings) is tuned in its shader parameters.
 @export var material: ShaderMaterial

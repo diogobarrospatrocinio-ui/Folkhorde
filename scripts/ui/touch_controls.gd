@@ -7,6 +7,9 @@ extends CanvasLayer
 ## actions as the keyboard and the controller (move_*, ability, formation_next) and only touch those
 ## actions while a finger is on them, so keyboard and controller play is unchanged.
 
+## The finger touched the pause button (Main opens the pause menu).
+signal pause_pressed()
+
 const MOVE_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
 
 @export_group("Joystick")
@@ -28,6 +31,10 @@ const MOVE_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up"
 @export_range(30.0, 200.0, 1.0) var offering_button_radius: float = 70.0
 ## Button centre, measured from the bottom-right corner.
 @export var offering_button_offset: Vector2 = Vector2(440.0, 400.0)
+@export_group("Pause button")
+@export_range(20.0, 120.0, 1.0) var pause_button_radius: float = 42.0
+## Button centre, measured from the top-right corner.
+@export var pause_button_offset: Vector2 = Vector2(62.0, 62.0)
 @export_group("Phone screen")
 ## UI scale (HUD, menus and these controls) applied while touch controls are on, so the
 ## texts stay readable on a small phone screen. 1.0 = same as on the computer.
@@ -118,6 +125,9 @@ func handle_touch_event(event: InputEvent) -> bool:
 	if touch != null:
 		var pos: Vector2 = _to_canvas(touch.position)
 		if touch.pressed:
+			if pos.distance_to(pause_button_center()) <= pause_button_radius * 1.3:
+				pause_pressed.emit()
+				return true
 			if _button_finger < 0 and pos.distance_to(button_center()) <= button_radius * 1.2:
 				_button_finger = touch.index
 				_press_button()
@@ -177,6 +187,10 @@ func formation_button_center() -> Vector2:
 func offering_button_center() -> Vector2:
 	var size: Vector2 = _canvas_size()
 	return Vector2(size.x - offering_button_offset.x, size.y - offering_button_offset.y)
+
+
+func pause_button_center() -> Vector2:
+	return Vector2(_canvas_size().x - pause_button_offset.x, pause_button_offset.y)
 
 
 func _release_offering() -> void:
@@ -262,6 +276,10 @@ func _on_canvas_draw() -> void:
 	_canvas.draw_arc(formation_button_center(), formation_button_radius, 0.0, TAU, 40, Color(knob_color, 0.8), 3.0)
 	_draw_button_text(tr(&"TOUCH_FORMATION"), formation_button_center())
 	_draw_button_text(tr(&"TOUCH_ABILITY"), button_center())
+	var pause_at: Vector2 = pause_button_center()
+	_canvas.draw_circle(pause_at, pause_button_radius, button_color)
+	for side: float in [-1.0, 1.0]:
+		_canvas.draw_rect(Rect2(pause_at + Vector2(side * 11.0 - 5.0, -16.0), Vector2(10.0, 32.0)), Color(1.0, 1.0, 1.0, 0.9))
 	if show_offering:
 		_canvas.draw_circle(offering_button_center(), offering_button_radius, button_pressed_color if offering_held else button_color)
 		_canvas.draw_arc(offering_button_center(), offering_button_radius, 0.0, TAU, 40, Color(knob_color, 0.8), 3.0)

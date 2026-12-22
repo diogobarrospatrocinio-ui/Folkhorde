@@ -94,6 +94,7 @@ const PARAM_AURA_RADIUS: StringName = &"aura_radius"
 const PARAM_BODY_HALF_HEIGHT: StringName = &"body_half_height"
 const PARAM_ENEMY_COLOR: StringName = &"enemy_color"
 const PARAM_ELITE_COLOR: StringName = &"elite_color"
+const PARAM_NO_OUTLINE: StringName = &"no_outline"
 ## Lunges whose next hit is at least this strong count as strong hits (Onça dash: x2).
 const STRONG_HIT_MULTIPLIER: float = 1.95
 const UNIT_STATS: int = UnitStatModifierData.STAT_COUNT
@@ -104,6 +105,8 @@ const CHARGE_BODY: float = 0.3
 ## Status bits of one unit during a tick.
 const ST_STUN: int = 1
 const ST_AIM: int = 16
+## Part of the overlap with the free space around the Guardian undone per tick.
+const CLEARANCE_GLIDE: float = 0.25
 const ST_ROOT: int = 2
 const ST_CONFUSION: int = 4
 const ST_SLOW: int = 8
@@ -432,6 +435,16 @@ func _process(_delta: float) -> void:
 func set_outline_enabled(enabled: bool) -> void:
 	for t: int in _materials.size():
 		_materials[t].next_pass = _outlines[t] if enabled else null
+		_materials[t].set_shader_parameter(PARAM_NO_OUTLINE, 0.0 if enabled else 1.0)
+
+
+## High: full models with their outline. Low: light models without it. Nothing else changes.
+func apply_quality(quality: Settings.Quality) -> void:
+	var low: bool = quality == Settings.Quality.LOW
+	for t: int in _multimeshes.size():
+		var unit: UnitData = unit_types[t]
+		_multimeshes[t].mesh = unit.mesh_simple if low and unit.mesh_simple != null else unit.mesh
+	set_outline_enabled(config.unit_outline and not low)
 
 
 ## One fixed simulation tick plus the render buffer write. Public so tests can drive it.
@@ -1996,6 +2009,7 @@ func _simulate(delta: float) -> void:
 	var boss_solid: bool = boss_hostile and boss_open[0] != 0
 	var boss_pos: Vector3 = boss_parts[0] if boss_hostile else Vector3.ZERO
 	var boss_body: float = boss_radii[0] if boss_hostile else 0.0
+	var clearance: float = config.guardian_clearance
 	var elite_speed: float = elite_config.speed_multiplier if elite_config != null else 1.0
 	var escort_leash: float = elite_config.escort_leash if elite_config != null else 4.0
 	var hunter_speed: float = _hunter_speed()
@@ -2283,6 +2297,17 @@ func _simulate(delta: float) -> void:
 				var gpush: float = (grr - gd) / gd
 				p.x += gdx * gpush
 				p.z += gdz * gpush
+		# Free space around the Guardian: allies glide out of it, so it is always seen.
+		if has_guardian and team == TEAM_ALLY and not piercing:
+			var cdx: float = p.x - g_pos.x
+			var cdz: float = p.z - g_pos.z
+			var crr: float = body + clearance
+			var cd2: float = cdx * cdx + cdz * cdz
+			if cd2 < crr * crr and cd2 > 0.000001:
+				var away: float = sqrt(cd2)
+				var glide: float = (crr - away) / away * CLEARANCE_GLIDE
+				p.x += cdx * glide
+				p.z += cdz * glide
 
 		# Keep ground units out of the hostile boss's body too.
 		if boss_solid and flies == 0 and not piercing:
@@ -2992,7 +3017,6 @@ func _setup_rendering() -> void:
 			if elite_config != null:
 				pass_material.set_shader_parameter(PARAM_ELITE_COLOR, elite_config.aura_color)
 		material.set_shader_parameter(PARAM_ENEMY_COLOR, _type_color[t])
-		material.next_pass = outline if config.unit_outline else null
 		_outlines.append(outline)
 		var mm: MultiMesh = MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -3013,6 +3037,9 @@ func _setup_rendering() -> void:
 		_multimeshes.append(mm)
 		_materials.append(material)
 		_buffers.append(buf)
+	apply_quality(Settings.quality)
+	if not Settings.quality_changed.is_connected(apply_quality):
+		Settings.quality_changed.connect(apply_quality)
 
 
 static func _bytes(n: int) -> PackedByteArray:

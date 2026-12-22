@@ -1,25 +1,5 @@
-// Outline (inverted hull) of the Guardian, the bosses and the key props.
+// Outline (inverted hull) of the bosses and the key props.
 shader_type spatial;
 render_mode cull_front, unshaded, shadows_disabled;
 
-#include "res://assets/shaders/prop_common.gdshaderinc"
-
-uniform vec4 outline_color : source_color = vec4(0.05, 0.03, 0.08, 1.0);
-// Thickness in metres seen from near_distance; it grows with the distance, so it keeps the
-// same width on the screen.
-uniform float outline_width = 0.035;
-uniform float near_distance = 16.0;
-
-void vertex() {
-	float kind = floor(UV.x + 0.5);
-	if (is_kind(kind, KIND_SHADOW) || is_kind(kind, KIND_EYE)) {
-		VERTEX = vec3(0.0);
-	} else {
-		float width = outline_width * clamp(length(MODELVIEW_MATRIX[3].xyz) / near_distance, 0.8, 2.2) / max(length(MODEL_MATRIX[1].xyz), 0.001);
-		VERTEX = prop_animate(VERTEX + NORMAL * width, kind, UV.y, MODEL_MATRIX[3].xyz, TIME);
-	}
-}
-
-void fragment() {
-	ALBEDO = outline_color.rgb;
-}
+#include "res://assets/shaders/prop_outline_look.gdshaderinc"

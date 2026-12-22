@@ -150,6 +150,9 @@ Added in Etapa 8 (the coordinator's correction of Etapa 8 replaces the balance g
 - `data/hunter_config.tres` (`HunterConfig`): hunters, common enemies with a flag that ignore the horde and chase the Guardian.
 - `scripts/data/boss_mark_attack.gd` (`BossMarkAttack`: fans and crosses of marked lines). `assets/shaders/hazard.gdshader`.
 - `scripts/debug/dodge_pilot.gd` (`DodgePilot`, steering of the robot that dodges).
+- Quality: `Settings.quality` (HIGH / LOW, `quality_changed`; LOW by default on phones). LOW = no outline on the units, `UnitData.mesh_simple` (`assets/models/units/*_simple.res`) and `DecorLayer.low_quality_share` of the scenery. Triangle peak: 400 k in High, 200 k in Low.
+- `scripts/ui/pause_screen.gd` (`PauseScreen`, placeholder pause menu). `scripts/ui/toast.gd` is a queue: every short message goes through it.
+- `assets/shaders/guardian.gdshader`, `guardian_outline.gdshader`, `guardian_marker.gdshader`: the Guardian is drawn over the horde and the marks (`IN_FRONT` in the shared `prop_look.gdshaderinc` / `prop_outline_look.gdshaderinc`). The units ignore the colour of the light of the wave (`light()` in `unit.gdshader`).
 
 ## 10. Autoloads
 
@@ -227,9 +230,10 @@ Working commands (run from the project root):
 - `tools/benchmark.sh` also records the Godot performance monitors (CPU per frame = TIME_PROCESS + TIME_PHYSICS_PROCESS, draw calls, primitives) and reports the coordinator's budget (CPU ≤ 8 ms, draw calls ≤ 100, triangles ≤ 500 k). In the cloud, read the CPU from `--headless` (under Xvfb it includes software rendering) and draw calls / triangles from `--sim-only` (they are 0 headless).
 - `tools/benchmark.sh --purify` → also forces an Onda de Purificação every 2 s (benchmark option `--purify-every=S`: the enemy nearest to the Guardian becomes an elite and dies) and prints `PERF purification … min_fps=…` for the second after each wave. Combine with `--headless` / `--sim-only`.
 - `tools/benchmark.sh --final` → final battle: the Cuca fighting with 150 bodies of mirror army inside the 250 enemies, and one of the six Oferendas every 2 s. Combine with `--headless` / `--sim-only`.
+- `tools/benchmark.sh --quality=low` → the Low quality (the default of the tool is High). Checks the peak of triangles of each one.
 - `tools/benchmark.sh --no-outline` → the units without their outline, to measure what the outline costs.
 - `tools/build_models.sh` → rebuilds every mesh in `assets/models/` from primitives (deterministic; run it after changing `scripts/art/`, then commit the `.res` files).
-- `tools/screenshots.sh DIR [--wave=8 --allies=100 --enemies=150 --force=N --boss --mirror --offering=onca --times=1,3 --at=x,z --clean]` → pictures of the real game (Xvfb in the cloud); without options, waves 1, 8 and 15 in parallel. `--threats` starts the marked attacks, hunters and first event of the wave.
+- `tools/screenshots.sh DIR [--wave=8 --allies=100 --enemies=150 --force=N --boss --mirror --offering=onca --times=1,3 --at=x,z --clean]` → pictures of the real game (Xvfb in the cloud); without options, waves 1, 8 and 15 in parallel. `--threats` starts the marked attacks, hunters and first event of the wave; `--touch`, `--quality=low`, `--toast=KEY`, `--pause` show the phone layout, the Low quality, a message and the pause menu (`SHOT_SIZE=1600x740` for a phone).
 - `python3 tools/generate_sfx.py` → regenerates the placeholder sounds in `assets/audio/sfx/` (needs numpy; deterministic).
 - `tools/package_web.sh [release|debug] [name.zip]` → `export.sh web release` (or `debug`, which keeps F1–F9 for the Web benchmark and adds `-debug` to the default name), then zips `builds/web/` (index.html at the root) into `releases/folkhorde-web-etapaNN.zip` for itch.io.
 - Tests: files `tests/test_*.gd` extending `UnitTest` (`tests/unit_test.gd`); every `test_*` method is a test and may `await`.

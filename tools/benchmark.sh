@@ -9,6 +9,7 @@
 #                                   reports the FPS in the second after each one
 #   tools/benchmark.sh --final      final battle: the Cuca with 150 bodies of mirror army
 #                                   (inside the 250 enemies) and an Oferenda every 2 s
+#   tools/benchmark.sh --quality=low  the Low quality (default: high)
 #   tools/benchmark.sh --no-outline the units without their outline: what the outline costs
 # Extra: --duration=SECONDS (default 30). Thresholds can be overridden with the
 # environment variables BENCH_MIN_AVG_FPS, BENCH_MIN_MIN_FPS and BENCH_MAX_CROWD_MS.
@@ -26,6 +27,7 @@ DURATION=30
 PURIFY=0
 FINAL=0
 NO_OUTLINE=0
+QUALITY=high
 for arg in "$@"; do
 	case "$arg" in
 		--sim-only) SIM_ONLY=1 ;;
@@ -34,6 +36,7 @@ for arg in "$@"; do
 		--purify) PURIFY=1 ;;
 		--final) FINAL=1 ;;
 		--no-outline) NO_OUTLINE=1 ;;
+		--quality=low|--quality=high) QUALITY="${arg#--quality=}" ;;
 		*) echo "Opção desconhecida: $arg" >&2; exit 2 ;;
 	esac
 done
@@ -82,6 +85,10 @@ if [[ $NO_OUTLINE -eq 1 ]]; then
 	EXTRA_ARGS+=(--no-unit-outline)
 	MACHINE="$MACHINE-no-outline"
 fi
+EXTRA_ARGS+=("--quality=$QUALITY")
+if [[ "$QUALITY" == low ]]; then
+	MACHINE="$MACHINE-low"
+fi
 
 LOG="$(mktemp)"
 trap 'rm -f "$LOG"' EXIT
@@ -127,7 +134,9 @@ DRAWS="$(value draw_calls)"
 PRIMS="$(value primitives)"
 MAX_CPU_MS="${BENCH_MAX_CPU_MS:-8}"
 MAX_DRAWS="${BENCH_MAX_DRAW_CALLS:-100}"
-MAX_PRIMS="${BENCH_MAX_PRIMITIVES:-500000}"
+# Peak of triangles (coordinator, Etapa 8): 400 k in High, 200 k in Low.
+MAX_PRIMS="${BENCH_MAX_PRIMITIVES:-$([[ "$QUALITY" == low ]] && echo 200000 || echo 400000)}"
+PEAK_PRIMS="$(value max_primitives)"
 echo "Monitores da Godot: CPU por quadro (processo + física) $CPU_MS ms (pico $(value max_cpu_ms)) | draw calls $DRAWS (pico $(value max_draw_calls)) | triângulos $PRIMS (pico $(value max_primitives))"
 # Performance budget from the coordinator (Etapa 4): reported, not a failure, so the
 # numbers are always recorded. Draw calls and triangles are 0 without rendering (--headless).
@@ -140,12 +149,12 @@ if awk -v v="$DRAWS" -v t="$MAX_DRAWS" 'BEGIN { exit !(v > t) }'; then
 	echo "ACIMA DO ORÇAMENTO: draw calls $DRAWS > $MAX_DRAWS"
 	over=1
 fi
-if awk -v v="$PRIMS" -v t="$MAX_PRIMS" 'BEGIN { exit !(v > t) }'; then
-	echo "ACIMA DO ORÇAMENTO: triângulos $PRIMS > $MAX_PRIMS"
+if awk -v v="$PEAK_PRIMS" -v t="$MAX_PRIMS" 'BEGIN { exit !(v > t) }'; then
+	echo "ACIMA DO ORÇAMENTO: pico de triângulos $PEAK_PRIMS > $MAX_PRIMS"
 	over=1
 fi
 if [[ $over -eq 0 ]]; then
-	echo "Orçamento de desempenho OK (CPU <= $MAX_CPU_MS ms, draw calls <= $MAX_DRAWS, triângulos <= $MAX_PRIMS)."
+	echo "Orçamento de desempenho OK (CPU <= $MAX_CPU_MS ms, draw calls <= $MAX_DRAWS, pico de triângulos <= $MAX_PRIMS)."
 fi
 
 ok=1

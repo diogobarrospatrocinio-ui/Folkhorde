@@ -13,6 +13,12 @@ extends RefCounted
 
 enum Kind { BODY = 0, EYE = 1, FLAME = 2, WING = 3, LEG = 4, TAIL = 5, CROWN = 6, BLOOM = 7, SHADOW = 8, GLOW = 9 }
 
+## Low quality (Etapa 8): every primitive with fewer sides and rings. The small details are
+## skipped by the models themselves.
+static var simple: bool = false
+## Faces turned down more than this are never seen by the camera, which looks from above.
+const UNDERSIDE: float = -0.8
+
 var kind: Kind = Kind.BODY
 var paint: Color = Color(0.5, 0.5, 0.5, 0.0)
 ## Applied to everything added after it changes.
@@ -46,6 +52,9 @@ func triangle_count() -> int:
 
 ## Ellipsoid with [param rings] bands from pole to pole (along the local Y).
 func ball(center: Vector3, radii: Vector3, sides: int = 8, rings: int = 5, degrees: Vector3 = Vector3.ZERO, weight: float = 0.0) -> MeshKit:
+	if simple:
+		sides = maxi(ceili(float(sides) * 0.55), 4)
+		rings = maxi(rings - 2, 2)
 	var turn: Basis = _turn(degrees)
 	var first: int = _positions.size()
 	_vertex(center + turn * Vector3(0.0, radii.y, 0.0), weight)
@@ -77,6 +86,8 @@ func ball(center: Vector3, radii: Vector3, sides: int = 8, rings: int = 5, degre
 ## (one per point) drives the animation. Ends are left open (hidden inside other parts or
 ## seen only from below) unless [param caps].
 func tube(points: PackedVector3Array, radii: PackedFloat32Array, sides: int = 6, weights: PackedFloat32Array = PackedFloat32Array(), caps: bool = false) -> MeshKit:
+	if simple:
+		sides = maxi(ceili(float(sides) * 0.55), 3)
 	var first: int = _positions.size()
 	var rows: PackedInt32Array = PackedInt32Array()
 	var guide: Vector3 = Vector3.RIGHT
@@ -188,7 +199,7 @@ func leaf(base: Vector3, tip: Vector3, width: float, up: Vector3, weight_tip: fl
 	var middle: Vector3 = base + along * 0.45 + up.normalized() * width * 0.12
 	var back: Vector3 = up.normalized()
 	var first: int = _positions.size()
-	for facing: float in [1.0, -1.0]:
+	for facing: float in ([1.0] if simple else [1.0, -1.0]):
 		var row: int = _positions.size()
 		_vertex(base, 0.0)
 		_vertex(middle + side, weight_tip * 0.45)
@@ -201,6 +212,8 @@ func leaf(base: Vector3, tip: Vector3, width: float, up: Vector3, weight_tip: fl
 
 ## Flat dark disc on the ground under the model (a cheap blob shadow; no real shadows).
 func ground_shadow(radius: float, sides: int = 8) -> MeshKit:
+	if simple:
+		sides = 6
 	var keep: Color = paint
 	var first: int = _positions.size()
 	color(Color(0.07, 0.17, 0.19), Kind.SHADOW)
@@ -213,6 +226,19 @@ func ground_shadow(radius: float, sides: int = 8) -> MeshKit:
 	paint = keep
 	kind = Kind.BODY
 	return _finish(first)
+
+
+## Removes the faces that look down: the camera never sees them (units and scenery only).
+func drop_underside() -> MeshKit:
+	var kept: PackedInt32Array = PackedInt32Array()
+	for k: int in range(0, _indices.size(), 3):
+		var a: Vector3 = _positions[_indices[k]]
+		var b: Vector3 = _positions[_indices[k + 1]]
+		var c: Vector3 = _positions[_indices[k + 2]]
+		if (a - c).cross(a - b).normalized().y >= UNDERSIDE:
+			kept.append_array(PackedInt32Array([_indices[k], _indices[k + 1], _indices[k + 2]]))
+	_indices = kept
+	return self
 
 
 ## The finished mesh, moved by [param offset].

@@ -2,8 +2,7 @@ class_name ShopScreen
 extends CanvasLayer
 ## Shop between waves (placeholder UI; the vendor is just the word "Loja"). Buy, lock and
 ## reroll with the mouse or the controller (focus + A); "Próxima onda" closes it. Runs
-## while the game is paused (PROCESS_MODE_ALWAYS). Until the options menu (Etapa 10) it
-## also holds the damage numbers switch (Settings.show_damage_numbers).
+## while the game is paused (PROCESS_MODE_ALWAYS).
 
 signal closed()
 
@@ -16,7 +15,6 @@ var _buy_buttons: Array[Button] = []
 var _lock_buttons: Array[Button] = []
 var _reroll: Button
 var _next: Button
-var _damage_numbers: Button
 
 
 func _ready() -> void:
@@ -99,7 +97,6 @@ func refresh() -> void:
 		_offers_box.add_child(panel)
 		_buy_buttons.append(buy)
 		_lock_buttons.append(lock)
-	_damage_numbers.text = tr(&"OPTION_DAMAGE_NUMBERS_ON") if Settings.show_damage_numbers else tr(&"OPTION_DAMAGE_NUMBERS_OFF")
 	_reroll.text = tr(&"SHOP_REROLL") % shop.reroll_cost()
 	_reroll.disabled = GameState.luz < shop.reroll_cost()
 	if visible and focus_slot >= 0:
@@ -115,12 +112,6 @@ func press_buy(slot: int) -> void:
 
 func press_lock(slot: int) -> void:
 	shop.toggle_lock(slot)
-
-
-## Damage numbers on / off (provisional place for the option, see the class comment).
-func press_damage_numbers() -> void:
-	Settings.show_damage_numbers = not Settings.show_damage_numbers
-	refresh()
 
 
 func press_reroll() -> void:
@@ -158,10 +149,3 @@ func _build() -> void:
 	_next.name = "NextWave"
 	_next.pressed.connect(close_screen)
 	row.add_child(_next)
-	_damage_numbers = UiStyle.button("", 20, Vector2(320.0, 46.0))
-	_damage_numbers.name = "DamageNumbers"
-	_damage_numbers.pressed.connect(press_damage_numbers)
-	var option_row: HBoxContainer = HBoxContainer.new()
-	option_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	option_row.add_child(_damage_numbers)
-	box.add_child(option_row)

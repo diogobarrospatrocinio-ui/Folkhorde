@@ -135,6 +135,7 @@ break_sfx = &"elite_fall"
 relight_hp_fraction = 0.8
 mirror_force_fraction = 0.6
 mirror_max_bodies = 150
+mirror_min_bodies = 110
 mirror_hp = 7.0
 mirror_damage = 1.0
 mirror_per_tick = 4

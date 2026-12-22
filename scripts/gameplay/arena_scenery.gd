@@ -140,8 +140,32 @@ static func build_decor(data: ArenaData) -> Node3D:
 			continue
 		var tints: Array[Color] = []
 		var places: Array[Transform3D] = decor_places(data, k, tints)
+		_mix_order(places, tints, data.decor_seed + k)
 		root.add_child(_multimesh(String(layer.id), layer.mesh, layer.material, places, PackedColorArray(tints), data))
 	return root
+
+
+## The Low quality draws only the first copies of each layer.
+static func apply_quality(root: Node3D, data: ArenaData, low: bool) -> void:
+	for layer: DecorLayer in data.decor:
+		if layer == null or not root.has_node(NodePath(String(layer.id))):
+			continue
+		var mm: MultiMesh = (root.get_node(NodePath(String(layer.id))) as MultiMeshInstance3D).multimesh
+		mm.visible_instance_count = roundi(float(mm.instance_count) * layer.low_quality_share) if low else -1
+
+
+## Same places, another order: any first part of the list is spread over the whole arena.
+static func _mix_order(places: Array[Transform3D], tints: Array[Color], seed_number: int) -> void:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = seed_number
+	for k: int in range(places.size() - 1, 0, -1):
+		var other: int = rng.randi_range(0, k)
+		var place: Transform3D = places[k]
+		places[k] = places[other]
+		places[other] = place
+		var tint: Color = tints[k]
+		tints[k] = tints[other]
+		tints[other] = tint
 
 
 static func _inside_point(data: ArenaData, rng: RandomNumberGenerator) -> Vector3:

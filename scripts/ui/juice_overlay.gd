@@ -9,6 +9,9 @@ const LETTERBOX_FRACTION: float = 0.13
 const LETTERBOX_SECONDS: float = 0.35
 const NAME_CARD_COLOR: Color = Color(1.0, 0.35, 0.25)
 const POP_SECONDS: float = 0.18
+## Band of the screen where the giant text is centred.
+const BIG_TEXT_TOP: float = 0.52
+const BIG_TEXT_BOTTOM: float = 0.88
 
 var _flash: ColorRect
 var _big: Label
@@ -41,7 +44,10 @@ func _ready() -> void:
 	_big.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_big.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_big.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	# Below the Guardian (in the middle of the screen), who must always be seen.
 	_big.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_big.anchor_top = BIG_TEXT_TOP
+	_big.anchor_bottom = BIG_TEXT_BOTTOM
 	_big.offset_left = 60.0
 	_big.offset_right = -60.0
 	_big.visible = false
@@ -99,6 +105,9 @@ func flash(alpha: float, seconds: float, color: Color = Color.WHITE) -> void:
 
 ## Giant text in the middle of the screen with a pop ("+25!", "O LOBISOMEM SE JUNTA À LEGIÃO").
 func big_text(text: String, seconds: float, color: Color, font_size: int) -> void:
+	# One giant message at a time.
+	_name_left = 0.0
+	_name_card.visible = false
 	_big.text = text
 	_big.add_theme_font_size_override(&"font_size", font_size)
 	_big.add_theme_constant_override(&"outline_size", maxi(int(font_size / 10.0), 4))
@@ -112,6 +121,11 @@ func big_text(text: String, seconds: float, color: Color, font_size: int) -> voi
 
 func big_text_shown() -> String:
 	return _big.text if _big.visible else ""
+
+
+## A giant text, the name card or the letterbox is on screen: smaller messages wait.
+func is_busy() -> bool:
+	return _big.visible or _name_card.visible or _letterbox > 0.01
 
 
 func is_flashing() -> bool:
@@ -128,6 +142,8 @@ func letterbox_amount() -> float:
 
 
 func name_card(text: String, seconds: float) -> void:
+	_big_left = 0.0
+	_big.visible = false
 	_name_card.text = text
 	_name_left = seconds
 	_name_card.modulate.a = 1.0

@@ -5,9 +5,17 @@
 // grey outline and look a little dull; inside it they get a gold rim here plus a thick
 // pulsing gold outline (unit_outline.gdshader, next pass), the "convertible" signal.
 shader_type spatial;
-render_mode cull_back, diffuse_lambert, specular_disabled;
+// Etapa 8: the team colours never change with the light of the wave. The units answer to the
+// direction of the light but use their own fixed colour for it, and ignore the fog.
+render_mode cull_back, specular_disabled, ambient_light_disabled, fog_disabled;
 
 #include "res://assets/shaders/unit_common.gdshaderinc"
+
+group_uniforms team_light;
+// sRGB values, as the Compatibility renderer shades.
+uniform vec3 key_light = vec3(0.777, 0.756, 1.05);
+uniform vec3 fill_light = vec3(0.55, 0.55, 0.946);
+group_uniforms;
 
 group_uniforms palette;
 uniform float ally_emission = 0.44;
@@ -35,6 +43,13 @@ uniform vec4 convertible_glow : source_color = vec4(1.0, 0.8, 0.3, 1.0);
 // Fresnel rim on convertible enemies (edges only, the body stays its own colour).
 uniform float rim_strength = 1.3;
 uniform float rim_power = 2.5;
+// Low quality (Etapa 8): no outline pass, so the body carries the signal by itself: a light edge
+// for each team and a golden pulse all over the convertible ones. Set by CrowdManager.
+uniform float no_outline = 0.0;
+uniform vec4 ally_edge_color : source_color = vec4(1.0, 0.9, 0.58, 1.0);
+uniform vec4 enemy_edge_color : source_color = vec4(0.84, 0.74, 1.0, 1.0);
+uniform float edge_strength = 0.75;
+uniform float convertible_wash = 0.38;
 // Convertible enemies are lifted a little so they read as "lit by the aura".
 uniform float inside_brighten = 1.25;
 uniform float outside_grey_amount = 0.2;
@@ -94,7 +109,7 @@ void fragment() {
 	NORMAL = dot(flat_normal, VIEW) < 0.0 ? -flat_normal : flat_normal;
 	if (is_kind(v_kind, KIND_SHADOW)) {
 		ALBEDO = v_hunter > 0.5 ? hunter_shadow_color.rgb : v_paint.rgb;
-		EMISSION = v_hunter > 0.5 ? hunter_shadow_color.rgb * 0.8 : vec3(0.0);
+		EMISSION = v_hunter > 0.5 ? hunter_shadow_color.rgb * 0.8 : v_paint.rgb * fill_light;
 	} else {
 		bool enemy = v_state > 0.5;
 		bool fire = is_kind(v_kind, KIND_FLAME) || is_kind(v_kind, KIND_GLOW);
@@ -111,6 +126,10 @@ void fragment() {
 			albedo *= ally_brighten;
 		}
 		vec3 emission = albedo * (enemy ? enemy_emission : ally_emission);
+		if (no_outline > 0.5 && v_hunter < 0.5) {
+			float edge = pow(1.0 - clamp(dot(smooth_normal, VIEW), 0.0, 1.0), 3.0) * edge_strength;
+			emission += (enemy ? enemy_edge_color.rgb : ally_edge_color.rgb) * edge;
+		}
 		if (v_hunter > 0.5) {
 			float rim = pow(1.0 - clamp(dot(smooth_normal, VIEW), 0.0, 1.0), 2.0);
 			emission += v_color.rgb * (0.35 + rim * hunter_rim_strength * (0.7 + 0.3 * sin(TIME * 9.0)));
@@ -125,6 +144,7 @@ void fragment() {
 			float rim = pow(1.0 - clamp(dot(smooth_normal, VIEW), 0.0, 1.0), rim_power);
 			albedo = albedo * inside_brighten;
 			emission += convertible_glow.rgb * rim * rim_strength * pulse;
+			emission += convertible_glow.rgb * no_outline * convertible_wash * (0.5 + 0.5 * sin(TIME * 6.0));
 		} else {
 			if (v_level > 1.5) {
 				emission += v_color.rgb * veteran_glow * (v_level - 1.0) * (0.75 + 0.25 * sin(TIME * 3.0));
@@ -164,6 +184,10 @@ void fragment() {
 		}
 		float flash = clamp(v_color.a, 0.0, 1.0);
 		ALBEDO = mix(albedo, flash_color.rgb, flash);
-		EMISSION = emission + flash_color.rgb * flash * 0.8;
+		EMISSION = emission + ALBEDO * fill_light + flash_color.rgb * flash * 0.8;
 	}
+}
+
+void light() {
+	DIFFUSE_LIGHT += key_light * clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
 }

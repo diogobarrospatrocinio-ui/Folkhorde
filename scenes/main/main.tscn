@@ -37,6 +37,7 @@
 [ext_resource type="Resource" path="res://data/offerings/offering_config.tres" id="35_offering_config"]
 [ext_resource type="Script" path="res://scripts/systems/hazard_system.gd" id="36_hazards"]
 [ext_resource type="Script" path="res://scripts/systems/threat_director.gd" id="37_threats"]
+[ext_resource type="Script" path="res://scripts/ui/pause_screen.gd" id="38_pause"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -129,6 +130,10 @@ script = ExtResource("23_levelup_screen")
 [node name="ShopScreen" type="CanvasLayer" parent="."]
 layer = 40
 script = ExtResource("24_shop_screen")
+
+[node name="PauseScreen" type="CanvasLayer" parent="."]
+layer = 45
+script = ExtResource("38_pause")
 
 [node name="DefeatScreen" type="CanvasLayer" parent="."]
 layer = 50

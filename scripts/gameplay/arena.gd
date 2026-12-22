@@ -12,6 +12,7 @@ const WORLD_COLLISION_LAYER: int = 1
 @export var lighting: LightingConfig
 
 var _light_tween: Tween
+var _decor: Node3D
 var _moon_basis: Basis = Basis.IDENTITY
 
 @onready var _generated: Node3D = $Generated
@@ -28,11 +29,19 @@ func _ready() -> void:
 	_build_walls()
 	_build_obstacles()
 	_generated.add_child(ArenaScenery.build_obstacles(data))
-	_generated.add_child(ArenaScenery.build_decor(data))
+	_decor = ArenaScenery.build_decor(data)
+	_generated.add_child(_decor)
+	apply_quality(Settings.quality)
+	Settings.quality_changed.connect(apply_quality)
 	if lighting != null:
 		_moon_basis = _light.basis
 		light_wave(1, 0.0)
 		EventBus.wave_started.connect(_on_wave_started)
+
+
+## Low: only part of the scenery is drawn.
+func apply_quality(quality: Settings.Quality) -> void:
+	ArenaScenery.apply_quality(_decor, data, quality == Settings.Quality.LOW)
 
 
 ## Light of wave [param wave] (from the purple night to the orange dawn), reached smoothly.

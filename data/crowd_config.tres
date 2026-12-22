@@ -25,6 +25,7 @@ ally_ring_radius = 1.5
 ally_ring_spread = 2.5
 ally_catchup_distance = 5.0
 ally_catchup_speed_multiplier = 2.2
+guardian_clearance = 1.1
 absorb_radius = 3.0
 absorb_flash_seconds = 0.3
 absorb_max_per_second = 2

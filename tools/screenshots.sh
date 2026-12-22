@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Readability pictures of the real game (see scripts/art/scene_shots.gd).
+# SHOT_SIZE=1600x740 changes the size of the picture (a phone, with --touch).
 #   tools/screenshots.sh DIR [options of scene_shots.gd: --wave=8 --allies=100 --enemies=150 ...]
 # Without options it takes the three pictures of Etapa 7 (waves 1, 8 and 15), in parallel.
 set -euo pipefail
@@ -9,7 +10,7 @@ OUT="$(mkdir -p "$1" && cd "$1" && pwd)"
 shift
 
 shoot() {
-	local command=("$GODOT" --path "$ROOT_DIR" --rendering-driver opengl3 --audio-driver Dummy --resolution 1600x900 --fixed-fps 30 res://scenes/art/scene_shots.tscn -- "--out=$OUT" "$@")
+	local command=("$GODOT" --path "$ROOT_DIR" --rendering-driver opengl3 --audio-driver Dummy --resolution "${SHOT_SIZE:-1600x900}" --fixed-fps 30 res://scenes/art/scene_shots.tscn -- "--out=$OUT" "$@")
 	if [[ "$(uname -s)" == "Linux" && -z "${DISPLAY:-}" ]]; then
 		command=(xvfb-run -a -s "-screen 0 1600x900x24" "${command[@]}")
 	fi

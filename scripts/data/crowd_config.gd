@@ -55,6 +55,10 @@ extends Resource
 ## Speed multiplier of an ally catching up with the Guardian.
 @export_range(1.0, 5.0, 0.05) var ally_catchup_speed_multiplier: float = 2.2
 
+@export_group("Guardian")
+## Allies stay this far from the Guardian (body edge to its centre), so it is always seen.
+@export_range(0.0, 5.0, 0.05, "suffix:m") var guardian_clearance: float = 1.1
+
 @export_group("Combat")
 ## A melee hit aimed at the Guardian is taken by the closest ally within this distance
 ## of the Guardian (design section 6.1).
