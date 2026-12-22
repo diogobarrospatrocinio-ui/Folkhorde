@@ -14,6 +14,7 @@ func _ready() -> void:
 		_save(UnitModels.build(id), "units/%s" % id, Vector3(0.0, -data.body_height * 0.5, 0.0))
 		_save(UnitModels.build(id, true), "units/%s_simple" % id, Vector3(0.0, -data.body_height * 0.5, 0.0))
 	_save(CharacterModels.guardian(), "guardian/ibere")
+	_save(CharacterModels.jaci(), "guardian/jaci")
 	_save(CharacterModels.lobisomem(), "bosses/lobisomem")
 	_save(CharacterModels.boitata_head(), "bosses/boitata_head")
 	_save(CharacterModels.boitata_segment(), "bosses/boitata_segment")

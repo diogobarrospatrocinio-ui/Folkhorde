@@ -19,6 +19,10 @@ static func candidates(config: LevelUpConfig, build: RunBuild) -> Array[LevelUpC
 		if level >= weapon.max_level:
 			continue
 		out.append(LevelUpCard.for_weapon(weapon, level + 1))
+	# The Guardian's own weapon (Arco da Lua) is in no pool, but it levels up like the others.
+	for weapon: WeaponData in build.weapons:
+		if not config.weapons.has(weapon) and build.weapon_level(weapon.id) < weapon.max_level:
+			out.append(LevelUpCard.for_weapon(weapon, build.weapon_level(weapon.id) + 1))
 	for boon: BoonData in config.boons:
 		if boon == null:
 			continue

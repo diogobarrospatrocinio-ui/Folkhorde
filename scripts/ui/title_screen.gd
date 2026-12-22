@@ -123,6 +123,7 @@ func _guardian_card(guardian: GuardianData) -> PanelContainer:
 	box.add_theme_constant_override(&"separation", 14)
 	panel.add_child(box)
 	var icon: RewardIcon = RewardIcon.make(RewardIcon.Shape.GUARDIAN, not open, 130.0)
+	icon.tint = guardian.color
 	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(icon)
 	var title: Label = UiStyle.label(tr(guardian.display_name_key) if open else "???", 32, guardian.color if open else Color(0.7, 0.66, 0.85))

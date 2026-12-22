@@ -91,6 +91,8 @@ const PULL_STOP_DISTANCE: float = 0.6
 const MIN_FORWARD_SPEED_SQ: float = 0.25
 ## Most bodyguard seats of a formation (FormationData.guard_count).
 const MAX_GUARDS: int = 32
+## Radius of the disc of a rally = this * sqrt(allies).
+const RALLY_SPACING: float = 0.42
 const PARAM_ALLY_LOOK: StringName = &"ally_look"
 const PARAM_GUARDIAN_POSITION: StringName = &"guardian_position"
 const PARAM_AURA_RADIUS: StringName = &"aura_radius"
@@ -289,6 +291,11 @@ var _guardian_pending_source: StringName = &""
 var _pull_buffer: PackedInt32Array
 var _fusion_buffer: PackedInt32Array
 var _default_formation: FormationData
+## The Chamado in course: where, until when (sim_time), speed and size of the disc.
+var _rally_at: Vector3 = Vector3.ZERO
+var _rally_until: float = 0.0
+var _rally_speed: float = 1.0
+var _rally_spread: float = 1.0
 
 # Free list (stack of unused indices) and compact list of alive indices.
 var _free: PackedInt32Array
@@ -1579,6 +1586,18 @@ func despawn_team(team: int) -> int:
 	return removed
 
 
+## Jaci's Chamado: for [param seconds] every free ally rushes to a disc around [param at].
+func rally(at: Vector3, seconds: float, speed_multiplier: float) -> void:
+	_rally_at = at
+	_rally_until = sim_time + seconds
+	_rally_speed = speed_multiplier
+	_rally_spread = RALLY_SPACING * sqrt(float(maxi(ally_count, 1)))
+
+
+func is_rallying() -> bool:
+	return sim_time < _rally_until
+
+
 func set_formation(value: FormationData) -> void:
 	formation = value
 	if _is_setup:
@@ -2113,6 +2132,7 @@ func _simulate(delta: float) -> void:
 	var hunter_rest: float = hunter_config.rest_after_hit if hunter_config != null else 1.0
 	var now: float = sim_time
 	var slow_mult: float = config.slow_speed_multiplier
+	var rallying: bool = now < _rally_until
 	var confusion_mult: float = config.confusion_speed_multiplier
 	for k: int in _alive_count:
 		var i: int = _alive_list[k]
@@ -2272,6 +2292,17 @@ func _simulate(delta: float) -> void:
 		elif (st & ST_AIM) != 0:
 			# Aiming a marked attack: stands still.
 			v = Vector3.ZERO
+		elif rallying and team == TEAM_ALLY and (st & ST_ROOT) == 0:
+			# Chamado: straight to its place in the disc, whatever it was doing.
+			var ra: float = float(i) * GOLDEN_ANGLE
+			var rd: float = _rally_spread * sqrt(fposmod(float(i) * 0.6180339, 1.0))
+			var rx: float = _rally_at.x + cos(ra) * rd - p.x
+			var rz: float = _rally_at.z + sin(ra) * rd - p.z
+			var rl: float = sqrt(rx * rx + rz * rz)
+			if rl > ARRIVE_DISTANCE:
+				var rs: float = speed * _rally_speed * minf(1.0, rl / ARRIVE_SLOWDOWN) / rl
+				desired = Vector3(rx * rs, 0.0, rz * rs)
+			v = _velocity[i].move_toward(desired, accel_step * _rally_speed)
 		elif hunter and tgt == TARGET_GUARDIAN and cd > 0.0:
 			# Just hit: catches its breath, the Guardian can get away.
 			v = _velocity[i].move_toward(desired, accel_step)

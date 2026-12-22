@@ -22,6 +22,7 @@ const GOLDEN_TEXT_SECONDS: float = 1.8
 const ALTAR_TOAST_SECONDS: float = 3.2
 const CHALLENGE_TOAST_SECONDS: float = 4.0
 const TITLE_SCENE: String = "res://scenes/main/title.tscn"
+const PASSIVE_SOURCE: StringName = &"guardian_passive"
 const LOOK_HORDE: StringName = &"horda_encantada"
 const LOOK_GUARDIAN: StringName = &"guardiao_dourado"
 
@@ -75,8 +76,13 @@ var _cinematic: bool = false
 var _victory_scene: bool = false
 
 
-## Before the children start: the guardian chosen in the title screen.
+## Before the children start: the guardian chosen in the title screen (or, for the robot and the
+## pictures, with the argument --guardian=jaci).
 func _enter_tree() -> void:
+	if OS.is_debug_build():
+		for arg: String in OS.get_cmdline_user_args():
+			if arg.begins_with("--guardian="):
+				GameState.chosen_guardian = load("res://data/guardians/%s.tres" % arg.trim_prefix("--guardian=")) as GuardianData
 	if GameState.chosen_guardian != null:
 		(get_node(^"Guardian") as Guardian).data = GameState.chosen_guardian
 
@@ -124,6 +130,9 @@ func _ready() -> void:
 	relics.setup(crowd, triggers, level_up.build)
 	offering.setup(crowd, guardian, actions, effects)
 	ability.setup(guardian, crowd, ground_effects)
+	ability.actions = actions
+	if not guardian.data.passive_modifiers.is_empty():
+		GameState.stats.set_source(PASSIVE_SOURCE, guardian.data.passive_modifiers)
 	guardian.weapons.ground_effects = ground_effects
 	altars.setup(crowd, guardian, waves, shop, effects.particles)
 	altars.message.connect(_on_altar_message)

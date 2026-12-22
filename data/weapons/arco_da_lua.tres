@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ArrowWeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/arrow_weapon_data.gd" id="1_arrow_weapon_data"]
+
+[resource]
+script = ExtResource("1_arrow_weapon_data")
+id = &"arco_da_lua"
+name_key = &"WEAPON_ARCO_DA_LUA_NAME"
+description_key = &"WEAPON_ARCO_DA_LUA_DESC"
+max_level = 5
+card_color = Color(0.75, 0.85, 1, 1)
+arrows = PackedFloat32Array(1, 1, 2, 2, 3)
+pierce = PackedFloat32Array(4, 5, 5, 6, 8)
+damage = PackedFloat32Array(10, 12, 13, 15, 17)
+interval = PackedFloat32Array(1, 1, 0.95, 0.9, 0.85)
+shot_range = 11.0
+half_width = 0.3
+spread_degrees = 14.0

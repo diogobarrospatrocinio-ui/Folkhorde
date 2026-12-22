@@ -70,6 +70,8 @@ func _ready() -> void:
 	if fury_config == null:
 		fury_config = FuryConfig.new()
 	fury = FuryState.new(fury_config)
+	if data.mesh != null:
+		_body.mesh = data.mesh
 	_look = ModelLook.new(_body.material_override as ShaderMaterial)
 	var nodes: Array[GeometryInstance3D] = [_body]
 	_look.wear(nodes)

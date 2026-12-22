@@ -64,6 +64,65 @@ static func guardian() -> MeshKit:
 	return k
 
 
+## Jaci: a huntress with a moon crescent over the head, long hair and a glowing bow. Same
+## height as Iberê; the silhouette (bow, hair, crescent) tells them apart.
+static func jaci() -> MeshKit:
+	var skin: Color = Color(0.62, 0.38, 0.25)
+	var moon: Color = Color(0.8, 0.9, 1.0)
+	var violet: Color = Color(0.6, 0.5, 1.0)
+	var k: MeshKit = MeshKit.new()
+	k.ground_shadow(0.5, 10)
+	for side: float in [-1.0, 1.0]:
+		k.color(skin, MeshKit.Kind.LEG).tube(PackedVector3Array([Vector3(0.11 * side, 0.82, 0.0), Vector3(0.13 * side, 0.45, -0.03), Vector3(0.13 * side, 0.06, 0.02)]),
+			PackedFloat32Array([0.115, 0.08, 0.065]), 6, PackedFloat32Array([0.0, 0.5 * side, side]))
+		k.color(WHITE, MeshKit.Kind.LEG).tube(PackedVector3Array([Vector3(0.13 * side, 0.06, 0.0), Vector3(0.13 * side, 0.36, -0.01)]), PackedFloat32Array([0.09, 0.1]), 6, PackedFloat32Array([side, 0.6 * side]))
+		k.color(WHITE, MeshKit.Kind.LEG).box(Vector3(0.13 * side, 0.05, -0.06), Vector3(0.13, 0.1, 0.28), Vector3.ZERO, 0.7, side)
+	k.color(violet).tube(PackedVector3Array([Vector3(0.0, 0.76, 0.0), Vector3(0.0, 0.96, 0.0), Vector3(0.0, 1.2, 0.0), Vector3(0.0, 1.35, 0.0)]), PackedFloat32Array([0.19, 0.15, 0.2, 0.08]), 8)
+	for n: int in 8:
+		var a: float = TAU * float(n) / 8.0
+		var dir: Vector3 = Vector3(cos(a), 0.0, sin(a))
+		k.color(WHITE if n % 2 == 0 else violet, MeshKit.Kind.TAIL).leaf(Vector3(0.0, 0.92, 0.0) + dir * 0.15, Vector3(0.0, 0.52, 0.0) + dir * 0.34, 0.2, dir, 0.5)
+	# Necklace of the moon.
+	k.color(moon, MeshKit.Kind.GLOW).ball(Vector3(0.0, 1.16, -0.19), Vector3(0.07, 0.07, 0.03), 6, 3)
+	# Right arm drawn back, left arm holding the bow.
+	k.color(skin).tube(PackedVector3Array([Vector3(0.21, 1.24, 0.0), Vector3(0.42, 1.2, 0.12), Vector3(0.22, 1.2, -0.12)]), PackedFloat32Array([0.075, 0.06, 0.055]), 5)
+	k.color(skin).tube(PackedVector3Array([Vector3(-0.21, 1.24, 0.0), Vector3(-0.36, 1.2, -0.24), Vector3(-0.44, 1.2, -0.5)]), PackedFloat32Array([0.075, 0.06, 0.055]), 5)
+	var bow: PackedVector3Array = PackedVector3Array()
+	var girth: PackedFloat32Array = PackedFloat32Array()
+	for n: int in 9:
+		var t: float = float(n) / 4.0 - 1.0
+		bow.append(Vector3(-0.44, 1.2 + 0.78 * t, -0.56 + 0.34 * t * t))
+		girth.append(0.055 - 0.035 * absf(t))
+	k.color(moon, MeshKit.Kind.GLOW).tube(bow, girth, 5)
+	k.color(WHITE).limb(Vector3(-0.44, 1.98, -0.22), Vector3(-0.44, 0.42, -0.22), 0.012, 0.012, 3)
+	k.color(CYAN, MeshKit.Kind.GLOW).limb(Vector3(-0.4, 1.2, -0.12), Vector3(-0.46, 1.2, -0.95), 0.025, 0.02, 4)
+	k.color(WHITE, MeshKit.Kind.GLOW).cone(Vector3(-0.46, 1.2, -0.92), Vector3(-0.47, 1.2, -1.12), 0.06, 4)
+	# Quiver on the back.
+	k.color(WOOD).limb(Vector3(0.16, 0.92, 0.2), Vector3(-0.12, 1.38, 0.24), 0.08, 0.09, 6)
+	for n: int in 3:
+		k.color(CYAN, MeshKit.Kind.GLOW).cone(Vector3(-0.08 - 0.05 * float(n), 1.38, 0.24), Vector3(-0.14 - 0.06 * float(n), 1.6, 0.27), 0.04, 3)
+	# Head, long hair and the paint of the moon on the face.
+	k.color(skin).ball(Vector3(0.0, 1.52, -0.01), Vector3(0.18, 0.2, 0.18), 8, 5)
+	k.color(HAIR).ball(Vector3(0.0, 1.57, 0.045), Vector3(0.2, 0.2, 0.18), 8, 5)
+	k.color(HAIR, MeshKit.Kind.TAIL).tube(PackedVector3Array([Vector3(0.0, 1.62, 0.15), Vector3(0.0, 1.3, 0.3), Vector3(0.0, 0.98, 0.36), Vector3(0.0, 0.66, 0.44)]), PackedFloat32Array([0.16, 0.17, 0.13, 0.02]), 6, PackedFloat32Array([0.0, 0.25, 0.6, 1.0]))
+	k.color(WHITE).box(Vector3(0.0, 1.47, -0.17), Vector3(0.24, 0.035, 0.05))
+	for side: float in [-1.0, 1.0]:
+		k.color(HAIR).ball(Vector3(0.07 * side, 1.54, -0.175), Vector3(0.033, 0.042, 0.03), 5, 3)
+	# Crescent over the head, seen from above and from the front.
+	var arc: PackedVector3Array = PackedVector3Array()
+	var width: PackedFloat32Array = PackedFloat32Array()
+	for n: int in 11:
+		var t: float = float(n) / 5.0 - 1.0
+		var a: float = PI * 1.5 + t * 2.2
+		arc.append(Vector3(cos(a) * 0.36, 2.02 + sin(a) * 0.3, 0.06 - 0.1 * absf(t)))
+		width.append(0.105 * (1.0 - t * t) + 0.006)
+	k.color(moon, MeshKit.Kind.GLOW).tube(arc, width, 6)
+	for n: int in 5:
+		var a: float = PI * (0.2 + 0.15 * float(n))
+		k.color(violet if n % 2 == 0 else WHITE, MeshKit.Kind.TAIL).leaf(Vector3(cos(a) * 0.12, 1.66, 0.14), Vector3(cos(a) * 0.42, 1.7 + sin(a) * 0.12, 0.42), 0.13, Vector3.UP, 0.7)
+	return k
+
+
 ## Lobisomem: a hunched werewolf, all shoulders, claws and mane.
 static func lobisomem() -> MeshKit:
 	var fur: Color = Color(0.46, 0.3, 0.62)

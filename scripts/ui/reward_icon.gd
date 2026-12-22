@@ -13,6 +13,8 @@ const BACK: Color = Color(0.1, 0.08, 0.17)
 
 var shape: Shape = Shape.RELIC
 var locked: bool = true
+## Colour of its own (a guardian); transparent = the colour of the shape.
+var tint: Color = Color.TRANSPARENT
 
 
 static func make(icon_shape: Shape, is_locked: bool, side: float) -> RewardIcon:
@@ -28,7 +30,7 @@ static func make(icon_shape: Shape, is_locked: bool, side: float) -> RewardIcon:
 func _draw() -> void:
 	var c: Vector2 = size * 0.5
 	var u: float = minf(size.x, size.y) / 100.0
-	var color: Color = SILHOUETTE if locked else COLORS[shape]
+	var color: Color = SILHOUETTE if locked else (tint if tint.a > 0.0 else COLORS[shape])
 	draw_circle(c, 48.0 * u, BACK)
 	draw_arc(c, 47.0 * u, 0.0, TAU, 40, color if not locked else Color(0.36, 0.32, 0.5), 3.0 * u, true)
 	match shape:

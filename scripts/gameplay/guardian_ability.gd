@@ -8,6 +8,11 @@ const SOURCE: StringName = &"guardian_ability"
 var guardian: Guardian
 var crowd: CrowdManager
 var ground_effects: GroundEffects
+## Runs the damage of the abilities that have some (Main sets it).
+var actions: ActionSystem
+## Place chosen by the ability in use (Chamado) and how many enemies it hit last time.
+var target: Vector3 = Vector3.ZERO
+var last_hits: int = 0
 var cooldown_left: float = 0.0
 var active_left: float = 0.0
 var uses: int = 0
@@ -36,6 +41,16 @@ func step(delta: float) -> void:
 		active_left -= delta
 		if active_left <= 0.0:
 			GameState.stats.remove_source(SOURCE)
+			if not guardian.is_dead():
+				data().finish(self)
+
+
+## A place [param distance] metres ahead of the Guardian, inside the arena.
+func place_ahead(distance: float) -> Vector3:
+	var forward: Vector2 = crowd.guardian_forward
+	var p: Vector3 = guardian.global_position + Vector3(forward.x, 0.0, forward.y) * distance
+	var limit: float = crowd.arena_half_size() - 1.0
+	return Vector3(clampf(p.x, -limit, limit), 0.0, clampf(p.z, -limit, limit))
 
 
 func cooldown_total() -> float:
@@ -55,8 +70,7 @@ func use() -> bool:
 	uses += 1
 	GameState.stats.set_source(SOURCE, ability.modifiers)
 	crowd.flash_allies(0.3)
-	if ground_effects != null:
-		ground_effects.spawn(ability.visual, guardian.global_position, CrowdManager.TEAM_ALLY)
+	ability.begin(self)
 	AudioManager.play_sfx(ability.sfx, 1.2)
 	EventBus.guardian_ability_used.emit(ability.id)
 	return true

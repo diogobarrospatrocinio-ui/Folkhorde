@@ -9,6 +9,8 @@ extends Resource
 ## Translation key for the short description shown to the player.
 @export var description_key: StringName = &""
 
+## The model (empty = the one in guardian.tscn).
+@export var mesh: Mesh
 ## Colour of the card in the guardian choice.
 @export var color: Color = Color(0.45, 0.95, 1.0)
 
@@ -58,7 +60,7 @@ extends Resource
 @export_group("Passive")
 ## Id of the Guardian's passive (for its name and description in the UI later).
 @export var passive_id: StringName = &""
-## Generic tuning value for future passives. Meaning depends on passive_id.
-@export var passive_value: float = 0.0
+## Stat bonuses of the whole run (Jaci: allies +15% damage).
+@export var passive_modifiers: Array[StatModifierData] = []
 ## Passive stat bonus: extra Aura de Luz radius (Iberê: +1 m, design section 5).
 @export_range(0.0, 10.0, 0.1, "suffix:m") var passive_aura_bonus: float = 0.0

@@ -29,5 +29,4 @@ starting_count = 5
 starting_radius = 2.0
 ability = ExtResource("4_grito")
 passive_id = &"ibere_wide_aura"
-passive_value = 0.0
 passive_aura_bonus = 1.0
