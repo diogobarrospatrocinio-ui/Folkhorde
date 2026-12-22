@@ -1,8 +1,10 @@
 # PROGRESSO — Folkhorde
 
-## Etapa atual: 8 — Desviar importa, desafios e segredos (status: pronta na nuvem; faltam os testes do Diogo)
+## Etapa atual: 9 — Cuca completa, personalidade e compartilhar (status: pronta na nuvem; faltam os testes do Diogo)
 
-Correção do coordenador (versão única da Etapa 8): **Parte 1**, habilidade do jogador; **Parte 2**, visual e desempenho; **Parte 3**, o conteúdo de `docs/prompts/Etapa-08.md`. As três estão prontas, com a **Jaci**. Por ordem dele, **nenhuma tag foi criada**.
+> **Funcionalidades congeladas a partir da Etapa 9.** Daqui em diante só entram áudio, menus, tradução, equilíbrio e correções. A lista do que entrou e do que foi cortado está em "Funcionalidades congeladas a partir da Etapa 9", logo abaixo.
+
+A Etapa 8 foi aprovada pelo coordenador. Esta etapa começou pela correção dele (qualidade no celular, marcas no chão, ondas 3 a 6 e começo da Jaci) e depois seguiu `docs/prompts/Etapa-09.md` inteira. Por ordem dele, **nenhuma tag foi criada**.
 
 ## Histórico de etapas (uma linha por etapa: data, tag, resumo)
 
@@ -14,153 +16,146 @@ Correção do coordenador (versão única da Etapa 8): **Parte 1**, habilidade d
 - 2026-12-22, sem tag (pendente): Etapa 6 feita na nuvem. Correções do coordenador (Escudo segura o anel, guarda do Guardião, cura de 25%, loja nunca vazia, clarão dourado), Curupira e Mula, bônus de tribo 3/9/27, Oferenda, 6 relíquias por gatilhos, Totens e Treinar, 6 armas, 8 Dons, Grito da Mata, Boitatá, Cuca com caldeirões e exército espelho, amanhecer, telas de vitória e derrota; 187 testes; sementes que passam da onda 5: de 3 para 10 em 10; faltam o checklist, o 2º playtest e o FPS no PC e na Web.
 - 2026-12-22, sem tag (pendente): Etapa 7 feita na nuvem. Modelos low-poly das 6 criaturas, Iberê, Lobisomem, Boitatá, Cuca e caldeirões, construídos por código a partir de formas simples; paleta dourado/roxo, contorno e animação por shader; clareira com mata em volta; luz da noite ao amanhecer; 198 testes; multidão a 3,1 ms, 38 draw calls, 426 mil triângulos; faltam o checklist e o FPS no PC e na Web.
 - 2026-12-22, sem tag (pendente): Etapa 8 concluída na nuvem (ataques marcados, caçadores, ondas mais difíceis, dois robôs, qualidade Alta e Baixa, relíquias 7 a 12, evoluções, altares, eventos raros, Caderno de Lendas, salvamento e Jaci).
+- 2026-12-22, sem tag (pendente): Etapa 9 concluída na nuvem (correções da Etapa 8, luta completa da Cuca com falas, amanhecer, juice, replay do melhor momento, Card da Partida, Código de Desafio e Desafio Diário). **Funcionalidades congeladas.**
 
 ## O que foi feito nesta etapa
 
 Trabalho feito numa sessão na nuvem (Linux, sem tela), com a mesma Godot **4.8.stable.official.6b1d9928d**.
 
-### Parte 1: habilidade do jogador
+### Parte 1: correção do coordenador
 
-**1. Ataques com aviso no chão.** O aviso fica visível por 0,8 a 1,4 s, desenhado **por cima da horda**, e o golpe **atravessa os aliados**. Quem está fora da marca não leva nada.
+**1. Qualidade no celular.** O jogo agora reconhece celular e tablet pelo navegador: sistema, tela de toque e tamanho da tela. O iPad, que se identifica como Mac, é reconhecido porque aceita vários toques. Testado em 7 aparelhos simulados: iPhone, Android, iPad e dois navegadores com toque simulado abriram em **Baixa**; computador e Mac de verdade, em **Alta**. Quem escolhe a qualidade no menu continua com a própria escolha.
 
-| Ataque | Forma | Aviso | Quem faz | Começa |
-|---|---|---|---|---|
-| Salto da elite | círculo de 3 m | 1,15 s | elites | onda 3 |
-| Bote da Onça | faixa de 13 m | 0,95 s | Onças | onda 4 |
-| Bote do caçador | faixa curta, 7,5 m | 0,8 s | caçadores | onda 4 |
-| Galope da Mula | faixa de 17 m | 1,1 s | Mulas | onda 11 |
-| Garras do Lobisomem (3 + 2 faixas em leque) e salto | faixas e círculo | 0,95 s | Lobisomem | onda 5 |
-| Cruz de fogo (3 + 1 faixas) e mergulho | faixas e círculo | 1,1 s | Boitatá | onda 10 |
-| Feitiços em círculo e cruz de raios (2 + 1) | círculos e faixas | 1,2 a 1,3 s | Cuca | onda 15 |
+**2. Marcas no chão.** Agora são desenhadas por cima da horda, em vermelho-carmim, com uma borda clara grossa e outra escura por fora, e um preenchimento que cresce até o golpe. Conferidas nas ondas 4, 11 e 15 e em tela de celular (`docs/screenshots/etapa-09/marcas_*.png`).
 
-- Onça e Mula inimigas **não atacam mais o Guardião de surpresa**: param, piscam, marcam e só então correm.
-- O golpe marcado sai mesmo se quem marcou morrer; as marcas dos chefes somem quando eles são derrotados.
+**3. Ondas 3 a 6 mais suaves.** Marcas mais fracas no começo (80%, 55%, 70% e 90% da força nas ondas 3, 4, 5 e 6), menos botes na onda 4 e caçadores mais tarde. O robô parado não morre mais sempre na onda 4, e continua morrendo até a onda 6 (tabela na Parte 6).
 
-**2. Caçadores** (a partir da onda 4): vermelhos da cabeça aos pés, com contorno pulsante e sombra vermelha. Passam por entre os aliados, só perseguem o Guardião e dão botes curtos marcados. São um pouco mais lentos que ele (5,3 contra 6 m/s). Purificados, viram aliados comuns.
+**4. Começo da Jaci.** A Aura dela passou de 4,0 para **4,6 m** (a do Iberê é 5 m). Medido com a versão final, nas mesmas 40 seeds (21 a 40 e 121 a 140): até a onda 3, o robô que desvia perdeu **4 vezes com a Jaci e 4 com o Iberê**. A horda dela ainda cresce mais devagar: aos 40 s, 30 aliados em média, contra 40 dele (seeds 21 a 40).
 
-**3. A horda absorve no máximo 2 golpes por segundo.** O resto acerta o Guardião.
+### Parte 2: a Cuca completa (onda 15)
 
-**4. Nenhum golpe tira mais de 30% da vida máxima**, com 0,5 s de invencibilidade depois de cada um.
+- **Fase 1:** feitiços marcados no chão e 3 caldeirões com barra de vida. Antes de roubar aliados, o caldeirão **treme, transborda e brilha**; no golpe, ele salta com um clarão roxo.
+- **Fase 2 (metade da vida):** o exército espelho sobe do chão com câmera lenta, clarão roxo e a câmera se afastando.
+- **A decisão:** quebrar os caldeirões purifica o exército espelho em massa, com o efeito completo da Onda de Purificação.
+- **Vitória:** o sol nasce, uma faixa de luz atravessa a arena e cada inimigo que ela toca vira dourado. Só depois aparece o resultado.
+- **16 falas em balão**, em português e inglês, numa lista editável (`data/cuca_voice.tres`): quando a horda cresce (40, 110, 220, 380 e 560 de Força), quando um chefe dela é recrutado, na entrada, na fase 2, nos roubos, nos caldeirões, na derrota e na vitória dela. São raras: pelo menos 14 s entre uma e outra, menos nas falas importantes da luta.
 
-**5. Ondas 6 a 14 com ameaças próprias**, além de inimigos em grupos maiores:
+### Parte 3: personalidade e impacto
 
-| Onda | O que ela tem de diferente |
-|---|---|
-| 6 | Sacis caçadores e a **Matilha** (4 caçadores juntos) |
-| 7 | **Emboscada**: 20 Sapos fecham um círculo com uma saída |
-| 8 | **Chuva de feitiços**: 10 círculos em sequência |
-| 9 | Botes em dupla e emboscada de 10 Onças |
-| 11 | **Estouro da boiada**: 5 faixas atravessam a arena, com uma livre |
-| 12 | Saltos de elite mais rápidos e chuva de 18 feitiços |
-| 13 | Botes em trio, emboscada de 14 Onças e matilha de 5 |
-| 14 | Estouro de 6 faixas, chuva e grupos de 3 caçadores |
+- **Saci e o gorro:** de vez em quando, um Saci aliado rouba o gorro de um inimigo, ri e some num redemoinho. É só visual e não muda a partida.
+- **Revisão de impacto:** golpes, mortes, conversões, fusões, subir de nível, compras, Oferendas, chefes, altares, vitória e derrota têm som, partícula e impacto. Os sons continuam provisórios até a Etapa 10.
+- **Tremor reduzido:** a opção já existe no save. O botão entra na Etapa 10, com a tela de opções.
 
-Cada novidade tem uma frase curta na primeira vez ("Caçadores! Os vermelhos ignoram a horda e só querem você", por exemplo).
+### Parte 4: replay, resultado e Card da Partida
 
-**6. Dois robôs, 10 sementes cada, sem invencibilidade** (`tools/robots.sh`):
+- **Replay do melhor momento:** o jogo guarda os segundos em volta da maior purificação da partida e passa em câmera lenta na tela de resultado. Usa **0,4 MB** de memória (o limite era 20 MB).
+- **Tela de resultado nova:** números da partida, MVP da horda (a criatura que mais causou dano), replay, código e os botões Jogar de novo, Card da Partida, Caderno e Voltar ao menu.
+- **Card da Partida**, em 16:9 e 9:16: maior purificação, Força máxima, ondas, guardião, MVP e código. No computador, salva em `user://cards/` e tem o botão **Abrir pasta**. Na Web, o navegador baixa a imagem (testado no Chromium).
 
-| Semente | Parado | Desvia |
+### Parte 5: Código de Desafio e Desafio Diário
+
+- **Código de Desafio**, como `JACARE-8701`: guarda a seed, o guardião e o modo. São 80 mil partidas possíveis para cada guardião e modo. Digitar o código no menu abre a mesma partida: mesmas ondas, cartas e ofertas. Código inválido mostra um aviso.
+- A tela do código tem **teclado próprio**, porque o teclado do celular não abre dentro do jogo no navegador.
+- **Cartas e loja não dependem mais do que cada um já liberou.** Se um amigo ainda não tem uma relíquia, só ela é trocada; as outras ofertas continuam iguais.
+- **Desafio Diário** (liberado ao vencer): a mesma partida para todo mundo no mesmo dia. O recorde do dia é a maior Força da Legião; aparece no menu e no resultado.
+- **Noite Eterna** já existia desde a Etapa 8 e continua no menu.
+
+### Parte 6: os dois robôs, em 20 seeds novas
+
+Medição final nas **seeds 121 a 140**, que não foram usadas em nenhum ajuste, sem invencibilidade e com o Iberê:
+
+| Seed | Parado | Desvia | | Seed | Parado | Desvia |
+|---|---|---|---|---|---|---|
+| 121 | onda 4 | onda 14 | | 131 | onda 6 | **venceu** |
+| 122 | onda 4 | onda 3 | | 132 | onda 6 | onda 14 |
+| 123 | onda 6 | onda 15 | | 133 | onda 6 | onda 15 |
+| 124 | onda 6 | **venceu** | | 134 | onda 4 | onda 4 |
+| 125 | onda 4 | onda 14 | | 135 | onda 4 | onda 14 |
+| 126 | onda 4 | **venceu** | | 136 | onda 6 | onda 15 |
+| 127 | onda 6 | onda 15 | | 137 | onda 4 | onda 12 |
+| 128 | onda 6 | **venceu** | | 138 | onda 6 | **venceu** |
+| 129 | onda 6 | **venceu** | | 139 | onda 6 | onda 9 |
+| 130 | onda 6 | **venceu** | | 140 | onda 6 | **venceu** |
+
+| | Meta | Resultado |
 |---|---|---|
-| 1 | onda 4 | onda 12 |
-| 2 | onda 4 | onda 12 |
-| 3 | onda 4 | onda 14 |
-| 4 | onda 4 | venceu |
-| 5 | onda 4 | onda 14 |
-| 6 | onda 4 | onda 14 |
-| 7 | onda 4 | venceu |
-| 8 | onda 4 | onda 12 |
-| 9 | onda 4 | venceu |
-| 10 | onda 4 | onda 14 |
-| **Meta** | morrer até a onda 6 em 8 ou mais | chegar à onda 10 em 7 ou mais; vencer de 3 a 5 |
-| **Resultado** | **10 de 10** | **10 de 10** chegaram; **3** venceram |
+| Parado | morrer até a onda 6 | **20 de 20**: 7 na onda 4 e 13 na onda 6 |
+| Desvia | vencer de 30% a 50% | **8 de 20 (40%)**; 17 de 20 chegaram à onda 10 |
 
-- **Ressalva:** ajustei as ondas 11 a 15 em várias tentativas, sempre olhando estas 10 sementes. Em outras 10 (11 a 20), com o mesmo ajuste, o robô venceu **8**. Somando tudo, **11 de 20** (55%), um pouco acima da faixa de 30% a 50%; 20 de 20 chegaram à onda 10.
+- **Como cheguei aqui:** a primeira medição em seeds novas (101 a 120) deu **12 vitórias em 20 (60%)**, acima da meta. Apertei a luta da Cuca, descartei essas seeds e medi de novo em outras 20. O número que vale é o da tabela.
+- **Margem:** com 20 partidas, o acaso pesa. Uma nova rodada pode dar de 6 a 10 vitórias sem nada ter mudado.
+- O robô parado também jogou as seeds 101 a 120: morreu até a onda 6 em 20 de 20, e só 4 delas na onda 4.
+- **Onde o robô que desvia perde:** 4 na Cuca, 4 na onda 14, 1 na 12, 1 na 9 e 2 nas ondas 3 e 4.
 
-- O robô que desvia só usa o que um jogador vê, demora 0,4 s para reagir a uma marca e, em 1 de cada 7, se distrai por mais 0,45 s.
-- Todos os números ficam em `data/hazards/`, `data/hunter_config.tres` e nas ondas (`data/waves/`).
-
-### Parte 2: visual e desempenho
-
-**7. Guardião sempre visível.** Contorno claro, um anel azul que gira no chão e 1,1 m de espaço livre em volta dele (os aliados escorregam para fora). Ele é desenhado por cima da horda e das marcas vermelhas.
-
-**8. Cores dos times fixas.** As criaturas usam uma luz própria: o amanhecer pinta a floresta, mas inimigo continua roxo e aliado continua dourado em todas as ondas. As bordas agora são claras: dourado pálido nos aliados, lilás nos inimigos. O conversível mantém a borda dourada grossa que pulsa.
-
-**9. Exército espelho com pelo menos 100 corpos** quando a horda está cheia. A Cuca troca veteranos por cópias de nível menor com a mesma Força total (1 de nível 3 = 3 de nível 2 = 9 de nível 1). O limite de 250 inimigos continua.
-
-**10. Qualidade Alta e Baixa**, no menu de pausa. A Baixa tira o contorno das criaturas, usa malhas simples (109 a 240 triângulos) e metade do cenário; as cores dos times e o pulso dourado do conversível passam para o próprio corpo. É o padrão no celular.
-
-| Pico de triângulos (120 aliados + 250 inimigos) | Luta normal | Batalha final | Limite |
-|---|---|---|---|
-| Alta | 350 mil | **377 mil** | 400 mil |
-| Baixa | 114 mil | **134 mil** | 200 mil |
-
-**11. Avisos sem sobreposição.** As frases ficam embaixo, uma de cada vez, em fila; esperam o texto gigante, a entrada do chefe e os menus. O texto gigante saiu de cima do Guardião. Na entrada do chefe, as barras e os botões somem. O botão de toque da **Oferenda** já existia e foi conferido em tela de celular; ganhou a companhia do botão de **Pausa**.
-
-O **menu de pausa** (Esc, Start ou o botão no canto) é provisório: continuar, qualidade, números de dano, Caderno, recomeçar e voltar ao menu. As **setas dos altares** também desviam das frases, dos botões de toque e umas das outras.
-
-### Parte 3: conteúdo de `docs/prompts/Etapa-08.md`
-
-**12.1. Relíquias 7 a 12:** Fogueira dos Ancestrais, Cocar do Cacique, Fogo-Fátuo, Lua Cheia, Pacto com a Noite e Coração da Mata. São 12 no total.
-
-**12.2. Cinco evoluções de arma.** Arma no nível 5 + a relíquia certa = carta dourada na próxima subida de nível.
-
-| Arma | Relíquia | Evolução |
-|---|---|---|
-| Zarabatana | Olho da Coruja | Dardo da Coruja: ricocheteia entre 3 inimigos |
-| Maracá | Pena do Uirapuru | Canto do Uirapuru: atordoados e fracos viram aliados |
-| Boleadeira | Escama da Iara | Rede da Iara: prende todos em volta e puxa para a aura |
-| Tambor de Guerra | Dente do Lobisomem | Tambor do Lobisomem: +50% de dano e roubo de vida para a horda |
-| Fogo de Tocha | Fogo-Fátuo | Trilha do Boitatá: o rastro vira uma serpente que caça |
-
-**12.3. Altares da Mata.** 1 ou 2 por onda, com feixe de luz e seta na borda da tela. Ficar dentro do círculo ativa.
-
-| Altar | A partir da | O que faz |
-|---|---|---|
-| Altar de Luz | onda 1 | 3 s parado: a aura dobra por 10 s |
-| Baú do Malasartes | onda 2 | paga Luz e ganha um prêmio, ou uma pedra e uma piada |
-| Altar do Desafio | onda 3 | chama uma elite extra; a vitória vale uma relíquia grátis na loja seguinte |
-| Altar Corrompido | onda 8 | purificar leva 8 s (mais rápido com muitos aliados) e atrai uma leva extra; rende Luz |
-
-**12.4. Eventos raros.** Elite Dourada: 1% de chance por elite, com feixe e brilho próprios; ao cair, converte todos os inimigos da tela (24 m em volta do Guardião) e rende 50 de Luz. Maldição da Cuca: 15% de chance nas ondas 12 a 14; ela surge rindo no céu e **um quarto da horda vira inimigo de novo** (dá para reconverter).
-
-**12.5. Pedro Malasartes** na loja: retrato e frases próprias ao entrar, comprar, trocar as ofertas e quando falta Luz.
-
-**12.6. Caderno de Lendas**, com os 12 desafios. O que está bloqueado aparece como silhueta, com a dica. Abre pelo menu inicial, pela pausa e pela tela final.
-
-| # | Desafio | Libera |
-|---|---|---|
-| 1 | Chegar à onda 5 | Olho da Coruja |
-| 2 | 50 de Força da Legião | Tambor de Guerra |
-| 3 | Derrotar o Lobisomem | Jaci |
-| 4 | Converter 25 numa Purificação | Coração da Mata |
-| 5 | Ter uma unidade de nível 3 | Fogo de Tocha |
-| 6 | 5 Oferendas numa partida | Fogo-Fátuo |
-| 7 | Derrotar o Boitatá | Lua Cheia |
-| 8 | 3 Altares numa partida | Pena do Uirapuru |
-| 9 | Vencer | Desafio Diário (Etapa 9) e Noite Eterna |
-| 10 | Vencer com 27 de Força de uma tribo | visual Horda Encantada |
-| 11 | Vencer sem usar o Escudo | Pacto com a Noite |
-| 12 | Ver uma Elite Dourada | visual Guardião Dourado |
-
-**12.7. Salvamento** (`user://save.json`): desbloqueios, desafios, recordes, visuais, qualidade e números de dano. Testado na nuvem: continua depois de fechar e reabrir, também na **versão Web** (navegador de teste, página recarregada). Arquivo ausente, incompleto ou estragado não quebra o jogo: ele guarda uma cópia e usa o backup ou o padrão.
-
-**12.8. Atalhos de teste:** F6 zera o progresso, F7 libera tudo, F8 chama uma Elite Dourada. No celular, a versão de teste tem dois botões no menu inicial.
-
-**12.9. Jaci, a Caçadora (opcional, feita).** Modelo próprio, **Arco da Lua** (a flecha atravessa 4 inimigos; só dela), **Chamado** (a cada 12 s a horda dispara 6,5 m à frente e golpeia ao chegar) e +15% de dano dos aliados. O desafio 3 a libera, e a escolha aparece ao tocar em **Jogar**.
-
-**Cortados pelo coordenador:** Dons Tribais e evoluções de tribo.
-
-O **menu inicial** é provisório: Jogar, modo, Caderno e qualidade. O definitivo é da Etapa 10.
+**O que mudou nas ondas 12 a 15:** botes, caçadores e chuvas um pouco mais seguidos; a onda 13 repete a emboscada e a matilha; a Cuca ataca a cada 2,4 s, e não mais 3 s; e os feitiços marcados dela crescem 14% por onda, como as outras marcas (antes, 8%). O tempo de aviso não mudou.
 
 ### Resultado das validações na nuvem
 
-- `tools/validate.sh`: zero erros e zero avisos (416 arquivos).
-- `tools/test.sh`: **278 testes passaram, 0 falharam**.
-- Robôs: tabela da Parte 1, medida **com tudo desta etapa ligado**.
-- Jaci: o robô que desvia jogou 10 sementes até a onda 5, sem nenhum erro; morreu na onda 3 em 2 delas (o Iberê, em nenhuma).
-- Benchmark: seção "Benchmark", mais abaixo.
-- **Versão Web** aberta no Chromium: menu inicial, escolha do guardião e partida, sem erros no console. O salvamento continua lá depois de recarregar a página.
-- **Vídeo** do robô desviando, **sem invencibilidade**: `docs/videos/etapa-08_desviando.mp4` (1 min 50 s, 16,6 MB). Ondas 4, 5 (Lobisomem), 8, 11 (estouro da boiada) e 15 (Cuca). Cada trecho começa direto na onda, com uma horda montada para a gravação. Na onda 11 ele leva um golpe.
+- `tools/validate.sh`: zero erros e zero avisos (447 arquivos).
+- `tools/test.sh`: **318 testes passaram, 0 falharam**.
+- **Um erro raro corrigido:** numa rodada, um teste falhou porque a partida começou congelada. Se uma carta de nível abria no mesmo instante em que a partida anterior era descartada, a pausa ficava ligada. Agora toda partida desliga a pausa ao começar, e há um teste para isso.
+- Benchmark: seção "Benchmark", mais abaixo. Passa em todos os cenários, inclusive na fase 2 da Cuca com 150 corpos e com o replay.
+- **Versão Web** aberta no Chromium: menu, escolha do guardião e partida sem erros; o Card foi baixado como imagem.
+- **Código de Desafio:** testado ida e volta com muitas seeds e com códigos errados. A mesma seed dá as mesmas 3 primeiras ondas, cartas e ofertas, mesmo com desbloqueios diferentes.
+- **Vídeo:** `docs/videos/etapa-09_cuca-replay-card.mp4` (1 min 17 s, 20,6 MB). Mostra a luta inteira da Cuca, o amanhecer, o replay e o Card. O robô joga **sem invencibilidade**. A gravação começa direto na onda 15, com o Guardião no nível 40 e uma horda montada para isso (seed 314).
+- **Capturas:** `docs/screenshots/etapa-09/` (marcas, luta da Cuca, resultado, menu, código e os dois Cards).
+
+## Funcionalidades congeladas a partir da Etapa 9
+
+Nenhuma mecânica, criatura, arma, relíquia ou modo novo entra depois desta etapa.
+
+### O que entrou
+
+| Área | Conteúdo |
+|---|---|
+| Partida | 1 arena, 15 ondas, 3 chefes: Lobisomem (onda 5), Boitatá (10) e Cuca em 2 fases (15) |
+| Guardiões | Iberê (Grito da Mata) e Jaci (Chamado) |
+| Horda | 6 criaturas (Sapo-Cururu, Morcego, Onça, Saci, Curupira, Mula), fusão até o nível 3, bônus de tribo 3/9/27, 3 formações, Fúria, Oferenda |
+| Conversão | Aura de Luz, elites, Onda de Purificação em cadeia, Elite Dourada, Maldição da Cuca |
+| Perigos | ataques marcados no chão, caçadores, 4 surpresas (matilha, emboscada, chuva de feitiços, estouro da boiada) |
+| Subir de nível | 6 armas e o Arco da Lua, 8 Dons da Legião, 5 evoluções de arma |
+| Loja | 12 relíquias, 6 Totens, Treinar, Pedro Malasartes |
+| Arena | 4 Altares da Mata |
+| Progresso | Caderno de Lendas com 12 desafios, recordes, salvamento, 2 visuais especiais |
+| Modos | normal, Noite Eterna, Desafio Diário, Código de Desafio |
+| Compartilhar | replay do melhor momento e Card da Partida em 16:9 e 9:16 |
+| Técnica | Windows e Web, teclado, controle e toque, qualidade Alta e Baixa, português e inglês (inglês provisório) |
+
+### O que foi cortado
+
+- **Dons Tribais** e **evoluções de tribo**, por decisão do coordenador na Etapa 8.
+- **Mais nada.** Os outros 8 itens da ordem de cortes entraram no jogo.
+
+### O que ainda falta, sem mecânica nova
+
+Música e sons definitivos, menus finais, tela de opções e revisão da tradução (Etapa 10); equilíbrio e correções (Etapas 11 e 12).
+
+## Checklist manual da Etapa 9 (para o Diogo testar)
+
+### Antes do checklist
+
+- **No computador:** no GitHub Desktop, clique em **Fetch origin** e depois em **Pull origin**. Abra o projeto na Godot 4.8, espere a importação e clique em ▶.
+- **No celular:** suba o zip novo no itch.io (passo a passo em "Versão Web", mais abaixo).
+- **Atalhos no computador (só na versão de teste):** F2 pula a onda, F5 deixa o Guardião invencível, F4 traz 100 aliados e 100 inimigos e F7 libera tudo, inclusive o Desafio Diário. Para chegar logo à Cuca, use F5 e aperte F2 até a onda 15.
+
+### Checklist da Etapa 9 (funcionalidades congeladas)
+- [ ] Na luta contra a Cuca, os caldeirões roubam meus aliados e eu consigo destruí-los.
+- [ ] Na fase 2 apareceu o exército espelho; destruir os caldeirões purificou o exército dela de uma vez.
+- [ ] A Cuca fala em balões ("Devolve minhas criaturas!" etc.).
+- [ ] Ao vencer, o sol nasce e tudo fica dourado.
+- [ ] Vi um Saci aliado roubar o gorro de um inimigo e sumir num redemoinho.
+- [ ] Na tela de resultado passa o replay do melhor momento em câmera lenta.
+- [ ] Salvei o Card da Partida nos formatos 16:9 e 9:16 e abri a imagem.
+- [ ] O Card mostra um código (tipo SACI-4821). Digitei esse código no menu e a partida começou igual (mesmas primeiras ondas).
+- [ ] Mandei o código para o meu amigo jogar a mesma partida.
+- [ ] O Desafio Diário aparece (depois de vencer uma vez) e guarda o meu recorde do dia.
+- [ ] Tudo tem som, partícula e impacto: golpes, mortes, conversões, fusões, loja, subir de nível.
+
+### Checklist extra (correção do coordenador)
+- [ ] No celular (e no iPad, se tiver), o menu abriu em qualidade **Baixa** sozinho.
+- [ ] As marcas vermelhas aparecem com clareza por cima da horda, também nas ondas cheias.
+- [ ] As ondas 3 a 6 ficam mais difíceis aos poucos; não morro sempre na onda 4.
+- [ ] Joguei com a Jaci e passei da onda 3 sem sufoco.
 
 ## Checklist manual da Etapa 8 (para o Diogo testar)
 
@@ -371,22 +366,22 @@ Observação: o `.exe` normal (release) não tem as teclas de debug F1 a F5. Par
 
 Há **dois zips** desta etapa (nenhum vai para o GitHub, porque o repositório é público; os dois foram enviados direto na conversa do app do Claude):
 
-- **`folkhorde-web-etapa08.zip`** (release, sem teclas de debug): para jogar no celular.
-- **`folkhorde-web-etapa08-debug.zip`** (debug, com F1 a F9): para o **benchmark Web (F9)**, que precisa de teclado. Use num computador.
+- **`folkhorde-web-etapa09.zip`** (release, sem teclas de debug): para jogar no celular.
+- **`folkhorde-web-etapa09-debug.zip`** (debug, com F1 a F9): para o **benchmark Web (F9)**, que precisa de teclado. Use num computador.
 
 Para gerar de novo: `tools/package_web.sh` (release) e `tools/package_web.sh debug`.
 
-### Passo 1: atualizar a página do itch.io com a versão da Etapa 8 (pelo celular)
-1. Na conversa com o Claude, toque no cartão **`folkhorde-web-etapa08.zip`** → **Baixar** (no iPhone: **Salvar em Arquivos**). Não descompacte.
+### Passo 1: atualizar a página do itch.io com a versão da Etapa 9 (pelo celular)
+1. Na conversa com o Claude, toque no cartão **`folkhorde-web-etapa09.zip`** → **Baixar** (no iPhone: **Salvar em Arquivos**). Não descompacte.
 2. Entre em **itch.io** → menu → **Dashboard** → no projeto **Folkhorde (teste)**, toque em **Edit**.
-3. Em **Uploads**, no arquivo antigo (`folkhorde-web-etapa07.zip` ou o que estiver lá), toque no **X** (ou **Delete**).
-4. Toque em **Upload files** e escolha o `folkhorde-web-etapa08.zip`. Espere a barra terminar e marque **This file will be played in the browser**.
+3. Em **Uploads**, no arquivo antigo (`folkhorde-web-etapa08.zip` ou o que estiver lá), toque no **X** (ou **Delete**).
+4. Toque em **Upload files** e escolha o `folkhorde-web-etapa09.zip`. Espere a barra terminar e marque **This file will be played in the browser**.
 5. Confira que **Visibility & access** continua em **Restricted** e toque em **Save**.
-6. Abra a página (**View page**) → **Run game**. **O que deve aparecer**: o novo **menu inicial**. Toque em **Jogar** e escolha o **Iberê**. A partir da **onda 3** aparecem marcas vermelhas no chão: saia de cima delas. No canto há o botão de **Pausa**, com a qualidade (no celular já começa em **Baixa**).
+6. Abra a página (**View page**) → **Run game**. **O que deve aparecer**: o **menu inicial**, já em qualidade **Baixa** no celular, com o botão **Código de Desafio** (o **Desafio Diário** aparece depois de vencer uma vez). Toque em **Jogar** e escolha o **Iberê**. No fim da partida aparece o resultado com o replay e o botão **Card da Partida**.
 7. Se ainda não tem a página, siga primeiro "Como publicar no itch.io (pelo celular)", logo abaixo, com o zip novo.
 
 ### Passo 2: benchmark Web (F9), num computador
-1. No projeto **Folkhorde (debug)** do itch.io (criado na Etapa 4; se não existe, crie do mesmo jeito do passo a passo abaixo, com visibilidade **Restricted**), troque o arquivo pelo **`folkhorde-web-etapa08-debug.zip`** (marque **This file will be played in the browser**).
+1. No projeto **Folkhorde (debug)** do itch.io (criado na Etapa 4; se não existe, crie do mesmo jeito do passo a passo abaixo, com visibilidade **Restricted**), troque o arquivo pelo **`folkhorde-web-etapa09-debug.zip`** (marque **This file will be played in the browser**).
 2. No computador, abra essa página e clique em **Run game**. No menu inicial, clique em **Jogar**, escolha o guardião e espere a partida começar.
 3. Aperte **F9**. **O que deve aparecer**: a arena inteira vista de longe, com muitas unidades lutando, e no alto à esquerda "[DEBUG] Benchmark: aquecendo..." e depois "medindo 30 s...".
 4. Espere uns 35 segundos sem mexer. Aparece o resultado: **"FPS médio: …"**. Anote esse número (a meta é **45 ou mais**) e, se puder, tire um print do quadro todo e me mande.
@@ -415,9 +410,27 @@ O site do itch.io é em inglês. Os nomes dos botões abaixo estão do jeito que
 
 ## Benchmark (últimos resultados: Windows e, a partir da Etapa 4, Web)
 
-**Windows: ainda não medido** (depende do PC do Diogo). Meta: FPS médio ≥ 60, mínimo ≥ 50, multidão ≤ 6 ms. Comandos: `tools/benchmark.sh` (normal), `tools/benchmark.sh --purify` (com uma Onda de Purificação forçada a cada 2 s) e `tools/benchmark.sh --final` (batalha final: Cuca, 150 corpos do exército espelho e uma Oferenda a cada 2 s).
+**Windows: ainda não medido** (depende do PC do Diogo). Meta: FPS médio ≥ 60, mínimo ≥ 50, multidão ≤ 6 ms. Comandos: `tools/benchmark.sh` (normal), `tools/benchmark.sh --purify` (com uma Onda de Purificação forçada a cada 2 s) e `tools/benchmark.sh --final` (batalha final: Cuca, 150 corpos do exército espelho e uma Oferenda a cada 2 s) e `tools/benchmark.sh --replay` (grava e passa o replay).
 
 **Web de verdade: ainda não medido** (passo a passo em "Versão Web"; meta ≥ 45 FPS).
+
+### Etapa 9 na nuvem (120 aliados + 250 inimigos, 30 s)
+
+| Medida | Limite | Normal | Purificação a cada 2 s | **Batalha final** (`--final`) | Com o replay (`--replay`) |
+|---|---|---|---|---|---|
+| Multidão (simulação + buffer), média | ≤ 6 ms | **4,08 ms** | 3,71 ms | **3,99 ms** | 3,78 ms |
+| Multidão, p50 / p90 / p99 | — | 4,07 / 5,04 / 5,75 ms | 3,58 / 4,75 / 5,58 ms | 3,77 / 5,13 / 5,78 ms | 3,68 / 4,81 / 5,52 ms |
+| Custo real de 1 quadro (1 tick + 1 `_process`) | — | 4,40 ms | 4,02 ms | 4,56 ms | 2,62 ms |
+| Monitor "CPU por quadro" da Godot | ≤ 8 ms | **6,50 ms** | 6,91 ms | **7,19 ms** | 5,75 ms |
+| Draw calls, Alta (máximo) | ≤ 100 | **39** | — | **65** | 42 |
+| Triângulos, **Alta** (pico) | ≤ 400 mil | **345 mil** | — | **370 mil** | 351 mil |
+| Triângulos, **Baixa** (pico) | ≤ 200 mil | **112 mil** | — | **133 mil** | — |
+
+- A batalha final é a fase 2 da Cuca, com **150 corpos** do exército espelho e uma Oferenda a cada 2 s.
+- **Replay:** gravar custa 0,6 ms, 10 vezes por segundo, e usa 0,4 MB. Na tela de resultado, passar o replay custa 0,9 ms por quadro, com até 40 draw calls e 171 mil triângulos. Há um pico isolado de 28 ms quando a tela abre.
+- **Por que a multidão parece mais lenta que na Etapa 8 (3,28 ms):** o servidor da nuvem está mais lento hoje. Rodei as duas versões lado a lado, duas vezes: a da Etapa 8 deu 3,84 e 3,89 ms; a atual, 4,11 e 3,90 ms. A diferença do código fica em torno de 4%.
+- Tempos medidos sem janela; draw calls e triângulos, na janela virtual (sem placa de vídeo).
+- **FPS no PC e no celular:** só valem medidos nos aparelhos do Diogo.
 
 ### Etapa 8 na nuvem (120 aliados + 250 inimigos, 30 s)
 
@@ -513,35 +526,35 @@ O site do itch.io é em inglês. Os nomes dos botões abaixo estão do jeito que
 
 ## O que falta / pendências
 
-1. **Checklists das Etapas 6, 7 e 8** e o **2º playtest** (`PLAYTEST.md`), sem teclas de debug.
-2. **Benchmark no PC do Diogo**, com janela: `tools/benchmark.sh`, `--purify`, `--final` e `--quality=low`.
-3. **FPS da versão Web (F9)** no celular, com o zip de debug.
+1. **Checklists das Etapas 6 a 9** e o **2º playtest** (`PLAYTEST.md`), sem teclas de debug.
+2. **Benchmark no PC do Diogo**, com janela: `tools/benchmark.sh`, `--purify`, `--final`, `--replay` e `--quality=low`.
+3. **FPS da versão Web (F9)** no celular e no computador, com o zip de debug.
 4. Checklists das Etapas 1 a 5 e as pendências da Etapa 1 (Godot no Windows, `tools/godot_path.txt`, modelos de exportação, `Folkhorde.exe`, controle).
 5. **Tags**: nenhuma criada, por ordem do coordenador.
 6. **Branch**: o trabalho continua em `claude/eager-ptolemy-c5osbw` (o GitHub ainda não tem `main`).
-7. Ficam para a **Etapa 9**: Desafio Diário (o Caderno já libera, mas ainda não existe), Código de Desafio, Cartão da Partida e as falas da Cuca.
+7. Ficam para a **Etapa 10**: música e sons definitivos, menus finais, tela de opções (com o botão de tremor reduzido) e revisão da tradução.
 
 ## Problemas conhecidos
 
-- **Horda muito cheia ainda vira uma massa dourada**; agora o Guardião, o anel dele e as marcas aparecem por cima.
-- **O robô que desvia vence 11 de 20 partidas (55%)**: 3 nas sementes 1 a 10 e 8 nas 11 a 20. A meta foi cumprida nas 10 primeiras, mas o conjunto está um pouco acima dela.
 - **O equilíbrio foi medido só com robôs.** Uma pessoa lê os avisos de outro jeito; o playtest decide os ajustes finos (Etapa 11).
-- **Com `--fixed-fps`, o robô repete a mesma luta** (só o instante de recolher a Luz oscila um pouco). Sem ele, a velocidade da máquina muda um pouco a luta; ondas, cartas e ofertas continuam iguais.
+- **Algumas partidas acabam cedo demais.** Em cerca de 1 de cada 10 seeds, a horda inicial de 5 Sapos cai nas primeiras ondas e o robô que desvia perde antes da onda 5 (7 de 69 testadas: 25, 31, 38, 102, 117, 122 e 134). Não veio desta etapa: a versão anterior ao sorteio novo perde nas mesmas seeds 25, 31 e 38. Com a Jaci acontece na mesma proporção. **Recomendo olhar isso primeiro na Etapa 11**, porque é a primeira impressão de quem joga.
+- **Horda muito cheia ainda vira uma massa dourada**; o Guardião, o anel dele e as marcas aparecem por cima.
 - **Sons provisórios** feitos por código; os definitivos são da Etapa 10.
-- **O desafio 9 libera o Desafio Diário, que só chega na Etapa 9.** Até lá, a recompensa que funciona é a Noite Eterna.
 - **Limpar os dados do navegador apaga o save da versão Web**, como em qualquer jogo de navegador.
-- **A Jaci tem um começo difícil**: a Aura é menor e o arco mata longe dela, então converte pouco. O robô morreu na onda 3 em 2 de 10 sementes. São os valores do documento; se incomodar no playtest, ajusto. A meta dos robôs foi medida com o Iberê.
+- **O Desafio Diário usa a data do aparelho.** Quem muda o relógio joga o desafio de outro dia. Só importa se um dia houver ranking online (versão Steam).
+- **O mesmo código abre a mesma partida enquanto os dois jogadores tiverem a mesma versão do jogo.** Mudanças de equilíbrio nas próximas etapas mudam o que cada código abre.
+- **Com `--fixed-fps`, o robô repete a mesma luta** (só o instante de recolher a Luz oscila um pouco). No jogo de verdade, ondas, cartas e ofertas são iguais, mas a luta depende do jogador e da velocidade da máquina.
 - **Desempenho no celular continua o maior risco**: o número de verdade é o F9 no aparelho.
 - Na nuvem, a janela virtual não tem placa de vídeo nem de som; o FPS daqui não vale.
 
 ## Avaliação de cortes (a partir da Etapa 4, seção 13; só recomendar, nunca cortar sozinho)
 
-O coordenador já decidiu os cortes desta etapa: **Dons Tribais e evoluções de tribo estão cortados**; no desafio 10, a recompensa virou um visual especial da horda. Não recomendo mais nenhum corte agora.
+Continuam cortados só os **Dons Tribais** e as **evoluções de tribo** (decisão do coordenador na Etapa 8). O resto da ordem de cortes entrou no jogo. Não recomendo mais nenhum corte: com as funcionalidades congeladas, o tempo que sobra vai para áudio, menus e equilíbrio.
 
 ## Próximos passos
 
-1. Diogo: checklists das Etapas 6, 7 e 8, o 2º playtest e os benchmarks.
-2. **Etapa 9** só começa com a ordem do Diogo.
+1. Diogo: checklist da Etapa 9, o 2º playtest e os benchmarks.
+2. **Etapa 10** (áudio, menus, opções e tradução) só começa com a ordem do Diogo.
 
 ## Decisões e desvios do documento de design (com motivo)
 
@@ -730,9 +743,176 @@ Etapa 8 (correção do coordenador; ela muda regras do documento de design):
 154. **As marcas de um chefe somem quando ele é derrotado.** Antes, as garras do Lobisomem ainda acertavam depois da vitória.
 155. **Menos triângulos escondidos.** Os fantasmas das Oferendas usam a malha simples, os projéteis vazios não são mais desenhados e as esferas dos projéteis e da Luz têm menos faces. Motivo: a batalha final em Alta tinha chegado a 401 mil, acima do limite de 400 mil.
 
+Etapa 9:
+
+156. **Força das marcas por onda** (`WaveData.mark_power`): 80%, 55%, 70% e 90% nas ondas 3 a 6. Os botes da onda 4 passaram de 3,2 para 6 s de intervalo e os caçadores chegam mais tarde nas ondas 4, 5 e 6. Motivo: o robô parado morria sempre na onda 4 (pedido do coordenador).
+157. **Aura da Jaci: 4,0 → 4,6 m.** O documento diz 4 m. Motivo: sobreviver à onda 3 tanto quanto o Iberê (pedido do coordenador).
+158. **Marcas em vermelho-carmim com borda clara**, no lugar do vermelho puro, para não se confundir com os caçadores nem sumir sob a horda dourada.
+159. **Durante a luta, o balão da Cuca fica na lateral da tela**, e não sobre a cabeça dela, para nunca esconder uma marca no chão. Na entrada e na queda, fica ao lado dela.
+160. **O gorro roubado pelo Saci é só visual**: não tira vida, não muda o alvo e usa o sorteio cosmético, então a mesma seed continua igual.
+161. **A tela de resultado espera a cena final**: cerca de 7 s na vitória, com o amanhecer atravessando a arena, e uma pausa curta na derrota.
+162. **Cartas e loja com sorteio estável.** Cada oferta usa sempre a mesma quantidade de sorteios, e um item bloqueado só troca ele mesmo. Motivo: o mesmo código precisa dar as mesmas ofertas para quem tem desbloqueios diferentes.
+163. **Código com 64 palavras e 4 números** (`SACI-4821`). Guarda seed (0 a 79.999), guardião e modo, com espaço para mais 2 guardiões. Todas as partidas usam seeds dessa faixa, para toda partida ter código.
+164. **Um código abre o guardião e o modo dele mesmo que ainda estejam bloqueados** para quem digitou, só naquela partida. Assim o amigo joga de fato a mesma partida.
+165. **Desafio Diário sempre no modo normal, com o recorde medido pela maior Força da Legião.** O documento não define a medida.
+166. **MVP da horda = a criatura que mais causou dano.** O documento deixa escolher entre dano e abates; o dano valoriza também as que não dão o último golpe.
+167. **O número do replay é o da Onda de Purificação**, o mesmo do Card. As conversões da Aura no mesmo instante não entram na conta.
+168. **Na tela de resultado, o 3D da partida é desligado** e fica só a última imagem ao fundo. O replay roda sozinho, com modelos leves.
+169. **Card de uma partida sem Purificação** mostra as criaturas purificadas ou, se não houve nenhuma, os inimigos derrotados.
+170. **Ondas 12 a 15 mais apertadas**, para o robô que desvia vencer de 30% a 50% (pedido do coordenador). Onda 12: botes a cada 1,7 s (era 1,9), caçadores a cada 9 s (10), chuva a cada 12 s (14). Onda 13: botes a cada 1,5 s (1,7), caçadores a cada 8 s (9), emboscada a cada 13 s (16) e matilha que se repete a cada 20 s. Onda 14: botes a cada 1,5 s (1,7), caçadores a cada 9 s (10), chuva a cada 13 s (17). Onda 15: botes a cada 2,6 s (4) e caçadores a cada 10 s (12).
+171. **Cuca: pausa de 2,4 s entre ataques (era 3) e feitiços marcados que crescem 14% por onda (era 8%).** Na onda 15, o golpe da chefe final era mais fraco que o bote de uma Onça comum.
+172. **O contador de FPS não aparece em vídeos gravados** (modo Movie Maker): na nuvem ele mostraria a velocidade da gravação, não a do jogo.
+
 ## Resumo para o coordenador (3 a 5 linhas, PT-BR: o que ficou pronto, benchmark, problemas, decisões pendentes)
 
-Etapa 8 pronta na nuvem, sem tags. **Parte 1:** ataques marcados que a horda não bloqueia (0,8 s de aviso ou mais), caçadores a partir da onda 4, no máximo 2 golpes absorvidos por segundo, teto de 30% por golpe e uma surpresa por onda da 6 à 14. **Robôs (10 sementes cada):** parado morre na onda 4 em 10 de 10; o que desvia chega à onda 10 em 10 de 10 e vence 3 (em 20 sementes, vence 11). **Parte 2:** Guardião sempre visível, cores dos times fixas, exército espelho com 100 corpos ou mais e qualidades Alta e Baixa dentro do limite de triângulos. **Parte 3:** relíquias 7 a 12, 5 evoluções, 4 altares, eventos raros, Malasartes, Caderno com 12 desafios, salvamento (computador e Web) e a **Jaci**. Benchmark na nuvem: multidão 3,3 ms, CPU 6,4 ms (batalha final 6,7 ms), até 67 draw calls, pico de 377 mil triângulos na Alta e 134 mil na Baixa. Decisões pendentes: o playtest do Diogo e, se a taxa de vitória de 55% parecer alta, um ajuste nas ondas 12 a 14.
+Etapa 9 pronta na nuvem, sem tags, e **funcionalidades congeladas**. **Correções:** qualidade automática certa em celular, tablet e iPad; marcas legíveis por cima da horda; ondas 3 a 6 mais suaves; Jaci sobrevive à onda 3 tanto quanto o Iberê (4 derrotas em 40 seeds, cada um). **Conteúdo:** Cuca completa com falas e amanhecer, Saci do gorro, revisão de impacto, replay, Card da Partida em 2 formatos, Código de Desafio e Desafio Diário. **Robôs em 20 seeds novas (121 a 140):** parado morre até a onda 6 em 20 de 20; o que desvia vence **8 (40%)**. Uma primeira medição, nas seeds 101 a 120, deu 60%; por isso apertei a luta da Cuca e medi de novo. **Benchmark na nuvem:** multidão 4,1 ms, CPU 6,5 ms (batalha final 7,2 ms), até 65 draw calls, pico de 370 mil triângulos na Alta e 133 mil na Baixa; 318 testes. **Decisão pendente para a Etapa 11:** cerca de 1 em cada 10 seeds acaba cedo demais, nas primeiras ondas, mesmo para quem desvia. FPS no PC e no celular continua sem medição real.
+
+## Anexo: o que foi feito na Etapa 8
+
+Trabalho feito numa sessão na nuvem (Linux, sem tela), com a mesma Godot **4.8.stable.official.6b1d9928d**.
+
+### Parte 1: habilidade do jogador
+
+**1. Ataques com aviso no chão.** O aviso fica visível por 0,8 a 1,4 s, desenhado **por cima da horda**, e o golpe **atravessa os aliados**. Quem está fora da marca não leva nada.
+
+| Ataque | Forma | Aviso | Quem faz | Começa |
+|---|---|---|---|---|
+| Salto da elite | círculo de 3 m | 1,15 s | elites | onda 3 |
+| Bote da Onça | faixa de 13 m | 0,95 s | Onças | onda 4 |
+| Bote do caçador | faixa curta, 7,5 m | 0,8 s | caçadores | onda 4 |
+| Galope da Mula | faixa de 17 m | 1,1 s | Mulas | onda 11 |
+| Garras do Lobisomem (3 + 2 faixas em leque) e salto | faixas e círculo | 0,95 s | Lobisomem | onda 5 |
+| Cruz de fogo (3 + 1 faixas) e mergulho | faixas e círculo | 1,1 s | Boitatá | onda 10 |
+| Feitiços em círculo e cruz de raios (2 + 1) | círculos e faixas | 1,2 a 1,3 s | Cuca | onda 15 |
+
+- Onça e Mula inimigas **não atacam mais o Guardião de surpresa**: param, piscam, marcam e só então correm.
+- O golpe marcado sai mesmo se quem marcou morrer; as marcas dos chefes somem quando eles são derrotados.
+
+**2. Caçadores** (a partir da onda 4): vermelhos da cabeça aos pés, com contorno pulsante e sombra vermelha. Passam por entre os aliados, só perseguem o Guardião e dão botes curtos marcados. São um pouco mais lentos que ele (5,3 contra 6 m/s). Purificados, viram aliados comuns.
+
+**3. A horda absorve no máximo 2 golpes por segundo.** O resto acerta o Guardião.
+
+**4. Nenhum golpe tira mais de 30% da vida máxima**, com 0,5 s de invencibilidade depois de cada um.
+
+**5. Ondas 6 a 14 com ameaças próprias**, além de inimigos em grupos maiores:
+
+| Onda | O que ela tem de diferente |
+|---|---|
+| 6 | Sacis caçadores e a **Matilha** (4 caçadores juntos) |
+| 7 | **Emboscada**: 20 Sapos fecham um círculo com uma saída |
+| 8 | **Chuva de feitiços**: 10 círculos em sequência |
+| 9 | Botes em dupla e emboscada de 10 Onças |
+| 11 | **Estouro da boiada**: 5 faixas atravessam a arena, com uma livre |
+| 12 | Saltos de elite mais rápidos e chuva de 18 feitiços |
+| 13 | Botes em trio, emboscada de 14 Onças e matilha de 5 |
+| 14 | Estouro de 6 faixas, chuva e grupos de 3 caçadores |
+
+Cada novidade tem uma frase curta na primeira vez ("Caçadores! Os vermelhos ignoram a horda e só querem você", por exemplo).
+
+**6. Dois robôs, 10 sementes cada, sem invencibilidade** (`tools/robots.sh`):
+
+| Semente | Parado | Desvia |
+|---|---|---|
+| 1 | onda 4 | onda 12 |
+| 2 | onda 4 | onda 12 |
+| 3 | onda 4 | onda 14 |
+| 4 | onda 4 | venceu |
+| 5 | onda 4 | onda 14 |
+| 6 | onda 4 | onda 14 |
+| 7 | onda 4 | venceu |
+| 8 | onda 4 | onda 12 |
+| 9 | onda 4 | venceu |
+| 10 | onda 4 | onda 14 |
+| **Meta** | morrer até a onda 6 em 8 ou mais | chegar à onda 10 em 7 ou mais; vencer de 3 a 5 |
+| **Resultado** | **10 de 10** | **10 de 10** chegaram; **3** venceram |
+
+- **Ressalva:** ajustei as ondas 11 a 15 em várias tentativas, sempre olhando estas 10 sementes. Em outras 10 (11 a 20), com o mesmo ajuste, o robô venceu **8**. Somando tudo, **11 de 20** (55%), um pouco acima da faixa de 30% a 50%; 20 de 20 chegaram à onda 10.
+
+- O robô que desvia só usa o que um jogador vê, demora 0,4 s para reagir a uma marca e, em 1 de cada 7, se distrai por mais 0,45 s.
+- Todos os números ficam em `data/hazards/`, `data/hunter_config.tres` e nas ondas (`data/waves/`).
+
+### Parte 2: visual e desempenho
+
+**7. Guardião sempre visível.** Contorno claro, um anel azul que gira no chão e 1,1 m de espaço livre em volta dele (os aliados escorregam para fora). Ele é desenhado por cima da horda e das marcas vermelhas.
+
+**8. Cores dos times fixas.** As criaturas usam uma luz própria: o amanhecer pinta a floresta, mas inimigo continua roxo e aliado continua dourado em todas as ondas. As bordas agora são claras: dourado pálido nos aliados, lilás nos inimigos. O conversível mantém a borda dourada grossa que pulsa.
+
+**9. Exército espelho com pelo menos 100 corpos** quando a horda está cheia. A Cuca troca veteranos por cópias de nível menor com a mesma Força total (1 de nível 3 = 3 de nível 2 = 9 de nível 1). O limite de 250 inimigos continua.
+
+**10. Qualidade Alta e Baixa**, no menu de pausa. A Baixa tira o contorno das criaturas, usa malhas simples (109 a 240 triângulos) e metade do cenário; as cores dos times e o pulso dourado do conversível passam para o próprio corpo. É o padrão no celular.
+
+| Pico de triângulos (120 aliados + 250 inimigos) | Luta normal | Batalha final | Limite |
+|---|---|---|---|
+| Alta | 350 mil | **377 mil** | 400 mil |
+| Baixa | 114 mil | **134 mil** | 200 mil |
+
+**11. Avisos sem sobreposição.** As frases ficam embaixo, uma de cada vez, em fila; esperam o texto gigante, a entrada do chefe e os menus. O texto gigante saiu de cima do Guardião. Na entrada do chefe, as barras e os botões somem. O botão de toque da **Oferenda** já existia e foi conferido em tela de celular; ganhou a companhia do botão de **Pausa**.
+
+O **menu de pausa** (Esc, Start ou o botão no canto) é provisório: continuar, qualidade, números de dano, Caderno, recomeçar e voltar ao menu. As **setas dos altares** também desviam das frases, dos botões de toque e umas das outras.
+
+### Parte 3: conteúdo de `docs/prompts/Etapa-08.md`
+
+**12.1. Relíquias 7 a 12:** Fogueira dos Ancestrais, Cocar do Cacique, Fogo-Fátuo, Lua Cheia, Pacto com a Noite e Coração da Mata. São 12 no total.
+
+**12.2. Cinco evoluções de arma.** Arma no nível 5 + a relíquia certa = carta dourada na próxima subida de nível.
+
+| Arma | Relíquia | Evolução |
+|---|---|---|
+| Zarabatana | Olho da Coruja | Dardo da Coruja: ricocheteia entre 3 inimigos |
+| Maracá | Pena do Uirapuru | Canto do Uirapuru: atordoados e fracos viram aliados |
+| Boleadeira | Escama da Iara | Rede da Iara: prende todos em volta e puxa para a aura |
+| Tambor de Guerra | Dente do Lobisomem | Tambor do Lobisomem: +50% de dano e roubo de vida para a horda |
+| Fogo de Tocha | Fogo-Fátuo | Trilha do Boitatá: o rastro vira uma serpente que caça |
+
+**12.3. Altares da Mata.** 1 ou 2 por onda, com feixe de luz e seta na borda da tela. Ficar dentro do círculo ativa.
+
+| Altar | A partir da | O que faz |
+|---|---|---|
+| Altar de Luz | onda 1 | 3 s parado: a aura dobra por 10 s |
+| Baú do Malasartes | onda 2 | paga Luz e ganha um prêmio, ou uma pedra e uma piada |
+| Altar do Desafio | onda 3 | chama uma elite extra; a vitória vale uma relíquia grátis na loja seguinte |
+| Altar Corrompido | onda 8 | purificar leva 8 s (mais rápido com muitos aliados) e atrai uma leva extra; rende Luz |
+
+**12.4. Eventos raros.** Elite Dourada: 1% de chance por elite, com feixe e brilho próprios; ao cair, converte todos os inimigos da tela (24 m em volta do Guardião) e rende 50 de Luz. Maldição da Cuca: 15% de chance nas ondas 12 a 14; ela surge rindo no céu e **um quarto da horda vira inimigo de novo** (dá para reconverter).
+
+**12.5. Pedro Malasartes** na loja: retrato e frases próprias ao entrar, comprar, trocar as ofertas e quando falta Luz.
+
+**12.6. Caderno de Lendas**, com os 12 desafios. O que está bloqueado aparece como silhueta, com a dica. Abre pelo menu inicial, pela pausa e pela tela final.
+
+| # | Desafio | Libera |
+|---|---|---|
+| 1 | Chegar à onda 5 | Olho da Coruja |
+| 2 | 50 de Força da Legião | Tambor de Guerra |
+| 3 | Derrotar o Lobisomem | Jaci |
+| 4 | Converter 25 numa Purificação | Coração da Mata |
+| 5 | Ter uma unidade de nível 3 | Fogo de Tocha |
+| 6 | 5 Oferendas numa partida | Fogo-Fátuo |
+| 7 | Derrotar o Boitatá | Lua Cheia |
+| 8 | 3 Altares numa partida | Pena do Uirapuru |
+| 9 | Vencer | Desafio Diário (Etapa 9) e Noite Eterna |
+| 10 | Vencer com 27 de Força de uma tribo | visual Horda Encantada |
+| 11 | Vencer sem usar o Escudo | Pacto com a Noite |
+| 12 | Ver uma Elite Dourada | visual Guardião Dourado |
+
+**12.7. Salvamento** (`user://save.json`): desbloqueios, desafios, recordes, visuais, qualidade e números de dano. Testado na nuvem: continua depois de fechar e reabrir, também na **versão Web** (navegador de teste, página recarregada). Arquivo ausente, incompleto ou estragado não quebra o jogo: ele guarda uma cópia e usa o backup ou o padrão.
+
+**12.8. Atalhos de teste:** F6 zera o progresso, F7 libera tudo, F8 chama uma Elite Dourada. No celular, a versão de teste tem dois botões no menu inicial.
+
+**12.9. Jaci, a Caçadora (opcional, feita).** Modelo próprio, **Arco da Lua** (a flecha atravessa 4 inimigos; só dela), **Chamado** (a cada 12 s a horda dispara 6,5 m à frente e golpeia ao chegar) e +15% de dano dos aliados. O desafio 3 a libera, e a escolha aparece ao tocar em **Jogar**.
+
+**Cortados pelo coordenador:** Dons Tribais e evoluções de tribo.
+
+O **menu inicial** é provisório: Jogar, modo, Caderno e qualidade. O definitivo é da Etapa 10.
+
+### Resultado das validações da Etapa 8 na nuvem
+
+- `tools/validate.sh`: zero erros e zero avisos (416 arquivos).
+- `tools/test.sh`: **278 testes passaram, 0 falharam**.
+- Robôs: tabela da Parte 1, medida **com tudo desta etapa ligado**.
+- Jaci: o robô que desvia jogou 10 sementes até a onda 5, sem nenhum erro; morreu na onda 3 em 2 delas (o Iberê, em nenhuma).
+- Benchmark: seção "Benchmark", mais abaixo.
+- **Versão Web** aberta no Chromium: menu inicial, escolha do guardião e partida, sem erros no console. O salvamento continua lá depois de recarregar a página.
+- **Vídeo** do robô desviando, **sem invencibilidade**: `docs/videos/etapa-08_desviando.mp4` (1 min 50 s, 16,6 MB). Ondas 4, 5 (Lobisomem), 8, 11 (estouro da boiada) e 15 (Cuca). Cada trecho começa direto na onda, com uma horda montada para a gravação. Na onda 11 ele leva um golpe.
 
 ## Anexo: o que foi feito na Etapa 7
 
