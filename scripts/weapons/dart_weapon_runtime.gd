@@ -8,6 +8,11 @@ const SHOT_HEIGHT: float = 1.2
 var _dart: DartWeaponData
 var _found: PackedInt32Array = PackedInt32Array()
 var _best: PackedInt32Array = PackedInt32Array()
+## Enemies around the last hit, and the ones this dart already hit (ricochet).
+var _near: PackedInt32Array = PackedInt32Array()
+var _jumped: PackedInt32Array = PackedInt32Array()
+## Ricochets so far (tests).
+var jumps: int = 0
 var _best_d2: PackedFloat32Array = PackedFloat32Array()
 
 
@@ -24,6 +29,7 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 	var from: Vector3 = weapons.guardian_position()
 	if _found.size() != crowd.unit_capacity():
 		_found.resize(crowd.unit_capacity())
+		_near.resize(crowd.unit_capacity())
 	var shot_range: float = WeaponData.at_level(_dart.shot_range, level)
 	var count: int = crowd.get_units_in_radius(from, shot_range, CrowdManager.TEAM_ENEMY, _found)
 	var boss: Boss = weapons.boss_in_reach(from, shot_range)
@@ -52,6 +58,35 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 		var hit_at: Vector3 = crowd.get_unit_position(target)
 		weapons.hit_enemy(target, damage)
 		weapons.show_tracer(from + Vector3(0.0, SHOT_HEIGHT, 0.0), hit_at)
+		if _dart.ricochets > 0:
+			_ricochet(weapons, target, hit_at, damage)
+
+
+## The dart jumps from enemy to enemy, always to the nearest one it has not hit yet.
+func _ricochet(weapons: WeaponSystem, first: int, at: Vector3, damage: float) -> void:
+	var crowd: CrowdManager = weapons.crowd
+	_jumped.clear()
+	_jumped.append(first)
+	for r: int in _dart.ricochets:
+		var count: int = crowd.get_units_in_radius(at, _dart.ricochet_range, CrowdManager.TEAM_ENEMY, _near)
+		var next: int = -1
+		var best_d2: float = INF
+		for k: int in count:
+			var j: int = _near[k]
+			if _jumped.has(j) or not crowd.is_alive(j):
+				continue
+			var d2: float = at.distance_squared_to(crowd.get_unit_position(j))
+			if d2 < best_d2:
+				best_d2 = d2
+				next = j
+		if next < 0:
+			return
+		_jumped.append(next)
+		var hit_at: Vector3 = crowd.get_unit_position(next)
+		weapons.hit_enemy(next, damage)
+		weapons.show_tracer(at, hit_at)
+		at = hit_at
+		jumps += 1
 
 
 ## Keeps the [param n] nearest of the found enemies in _best (insertion into a short list).

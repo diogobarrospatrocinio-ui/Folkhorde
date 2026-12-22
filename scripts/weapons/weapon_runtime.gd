@@ -20,3 +20,8 @@ func set_level(value: int) -> void:
 ## pooled effects.
 func tick(_delta: float, _weapons: WeaponSystem) -> void:
 	pass
+
+
+## The weapon leaves the Guardian (it evolved): undo what it left on.
+func stop(_weapons: WeaponSystem) -> void:
+	pass

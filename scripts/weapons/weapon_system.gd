@@ -3,7 +3,7 @@ extends Node3D
 ## The Guardian's weapons (up to LevelUpConfig.weapon_slots), replacing the Etapa 2 basic
 ## attack. Owns the pooled weapon effects: dart tracers and the Borduna spin ring.
 
-const TRACER_POOL_SIZE: int = 12
+const TRACER_POOL_SIZE: int = 24
 const TRACER_SECONDS: float = 0.08
 const TRACER_THICKNESS: float = 0.06
 const SPIN_SECONDS: float = 0.28
@@ -95,6 +95,21 @@ func set_weapon_level(weapon: WeaponData, level: int) -> void:
 			return
 		runtimes.append(runtime)
 	runtime.set_level(level)
+
+
+## An evolution: the new weapon takes the place of the old one.
+func replace_weapon(old_id: StringName, weapon: WeaponData) -> void:
+	var runtime: WeaponRuntime = weapon.create_runtime()
+	if runtime == null:
+		push_error("WeaponSystem: %s has no runtime" % weapon.id)
+		return
+	runtime.set_level(1)
+	var old: WeaponRuntime = find_runtime(old_id)
+	if old == null:
+		runtimes.append(runtime)
+		return
+	old.stop(self)
+	runtimes[runtimes.find(old)] = runtime
 
 
 func find_runtime(weapon_id: StringName) -> WeaponRuntime:

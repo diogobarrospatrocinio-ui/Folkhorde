@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EvolutionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/evolution_data.gd" id="1_evolution_data"]
+[ext_resource type="Resource" path="res://data/weapons/tambor_de_guerra.tres" id="2_weapon"]
+[ext_resource type="Resource" path="res://data/relics/dente_do_lobisomem.tres" id="3_relic"]
+[ext_resource type="Resource" path="res://data/evolutions/arma_tambor_do_lobisomem.tres" id="4_evolved"]
+
+[resource]
+script = ExtResource("1_evolution_data")
+id = &"tambor_do_lobisomem"
+weapon = ExtResource("2_weapon")
+relic = ExtResource("3_relic")
+evolved = ExtResource("4_evolved")
+card_color = Color(1.0, 0.78, 0.2, 1)

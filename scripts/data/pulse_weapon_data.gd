@@ -14,6 +14,14 @@ extends WeaponData
 ## Damage of the allies within the radius for buff_seconds (0.25 = +25%).
 @export var ally_damage: PackedFloat32Array = PackedFloat32Array()
 @export var buff_seconds: PackedFloat32Array = PackedFloat32Array([3, 3, 3, 3, 3])
+## Fraction of the damage every ally heals for buff_seconds (Tambor do Lobisomem).
+@export var ally_lifesteal: PackedFloat32Array = PackedFloat32Array()
+
+@export_group("Evolved")
+## The bonuses reach the whole horde, not only the allies within the radius.
+@export var whole_horde: bool = false
+## Stunned enemies within the radius below this fraction of life become allies (0 = off).
+@export_range(0.0, 1.0, 0.01) var convert_below_hp: float = 0.0
 
 @export_group("Look")
 @export var visual: GroundEffectData

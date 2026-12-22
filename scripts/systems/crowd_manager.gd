@@ -75,6 +75,8 @@ const ARRIVE_SLOWDOWN: float = 1.5
 const STAT_SMOOTHING: float = 0.05
 ## Most allies looked at when choosing who absorbs a hit aimed at the Guardian.
 const ABSORB_CANDIDATES: int = 64
+## Speed of grow_allies (1.0 → 1.5 in a third of a second).
+const GROWTH_PER_SECOND: float = 1.5
 ## Most units pulled by one vortex.
 const PULL_CANDIDATES: int = 64
 ## Longest lunge (leap or dash), in seconds.
@@ -189,6 +191,12 @@ var total_sim_usec: int = 0
 var total_render_usec: int = 0
 var total_ticks: int = 0
 
+## Growth of the whole horde (grow_allies) and the lifesteal of the Tambor do Lobisomem.
+var _growth: float = 1.0
+var _growth_target: float = 1.0
+var _growth_until: float = 0.0
+var _horde_steal: float = 0.0
+var _horde_steal_until: float = 0.0
 var _is_setup: bool = false
 var _stepping: bool = false
 var _capacity: int = 0
@@ -469,6 +477,7 @@ func step(delta: float) -> void:
 	if _vortex_merge_pending:
 		_vortex_merge_pending = false
 		EventBus.vortices_merged.emit(_vortex_merged)
+	_step_growth(delta)
 	var t1: int = Time.get_ticks_usec()
 	PerfProbe.add(PerfProbe.Slot.CROWD_SIM, te - t0)
 	PerfProbe.add(PerfProbe.Slot.CROWD_GRID, tg - t0)
@@ -960,6 +969,14 @@ func purify_unit(index: int) -> bool:
 	return false
 
 
+## A common enemy changes sides without dying (Canto do Uirapuru). With the horde full a
+## fusion makes room; if there is none to make, it stays an enemy.
+func charm_unit(index: int, source: StringName) -> bool:
+	if not is_alive(index) or _team[index] != TEAM_ENEMY or _stepping or (_flags[index] & FLAG_ELITE) != 0:
+		return false
+	return _convert_with_room(index, source)
+
+
 ## Makes every living ally flash (the Lobisomem's howl "lights the whole army").
 func flash_allies(seconds: float) -> void:
 	for k: int in _alive_count:
@@ -1342,6 +1359,56 @@ func buff_allies(center: Vector3, radius: float, bonus: float, seconds: float) -
 			_buff_damage[j] = bonus
 			_buff_until[j] = sim_time + seconds
 	return count
+
+
+## Heals the allies within [param radius] of [param center] (never above their max). Returns
+## how many were hurt.
+func heal_allies(center: Vector3, radius: float, amount: float) -> int:
+	var count: int = get_units_in_radius(center, radius, TEAM_ALLY, _charge_buffer)
+	var healed: int = 0
+	for k: int in count:
+		var j: int = _charge_buffer[k]
+		if _hp[j] < _max_hp[j] and _dying[j] == 0:
+			_hp[j] = minf(_hp[j] + amount, _max_hp[j])
+			healed += 1
+	return healed
+
+
+## Every ally is drawn [param size] times bigger for [param seconds] (Lua Cheia), growing and
+## shrinking smoothly. Only the look: reach and spacing stay the same.
+func grow_allies(size: float, seconds: float) -> void:
+	_growth_target = size
+	_growth_until = sim_time + seconds
+
+
+## Every ally heals [param fraction] of the damage it deals for [param seconds] (Tambor do
+## Lobisomem).
+func set_horde_lifesteal(fraction: float, seconds: float) -> void:
+	_horde_steal = fraction
+	_horde_steal_until = sim_time + seconds
+
+
+func horde_lifesteal() -> float:
+	return _horde_steal if _horde_steal_until > sim_time else 0.0
+
+
+## How big the allies are drawn right now (1 = normal).
+func ally_growth() -> float:
+	return _growth
+
+
+## Smooth growth of the whole horde; while it changes, every ally is drawn again.
+func _step_growth(delta: float) -> void:
+	var wanted: float = _growth_target if _growth_until > sim_time else 1.0
+	if _growth == wanted:
+		return
+	_growth = move_toward(_growth, wanted, GROWTH_PER_SECOND * delta)
+	for k: int in _alive_count:
+		var i: int = _alive_list[k]
+		if _team[i] == TEAM_ALLY:
+			_render_dirty[i] = 1
+			if _lunge_time[i] <= 0.0:
+				_position[i].y = _unit_height(i)
 
 
 ## Timed damage bonus of an ally right now (fraction).
@@ -2445,6 +2512,8 @@ func _melee_hit(i: int, target_index: int) -> void:
 		damage_unit(target_index, amount, TEAM_ENEMY)
 	elif target_index == TARGET_GUARDIAN:
 		hit_guardian(amount, (_flags[i] & FLAG_HUNTER) != 0)
+	if _team[i] == TEAM_ALLY and _horde_steal_until > sim_time:
+		_hp[i] = minf(_hp[i] + amount * _horde_steal, _max_hp[i])
 	var steal: float = _type_lifesteal[ty]
 	if steal > 0.0:
 		if _team[i] == TEAM_ALLY:
@@ -2661,7 +2730,8 @@ func _clear_status(i: int) -> void:
 
 
 func _level_scale(i: int) -> float:
-	return (1.0 + config.size_per_level * float(_level[i] - 1)) * _size_mult[i]
+	var size: float = (1.0 + config.size_per_level * float(_level[i] - 1)) * _size_mult[i]
+	return size * _growth if _team[i] == TEAM_ALLY else size
 
 
 func _unit_height(i: int) -> float:

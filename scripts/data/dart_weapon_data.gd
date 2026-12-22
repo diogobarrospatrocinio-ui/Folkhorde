@@ -10,6 +10,10 @@ extends WeaponData
 @export var interval: PackedFloat32Array = PackedFloat32Array([0.66, 0.62, 0.56, 0.5, 0.44])
 @export var shot_range: PackedFloat32Array = PackedFloat32Array([8, 8, 8.5, 8.5, 9])
 
+## Enemies each dart jumps to after the first one (Dardo da Coruja: 2 = three enemies).
+@export_range(0, 10, 1) var ricochets: int = 0
+@export_range(0.5, 20.0, 0.1, "suffix:m") var ricochet_range: float = 5.0
+
 
 func create_runtime() -> WeaponRuntime:
 	return DartWeaponRuntime.new(self)

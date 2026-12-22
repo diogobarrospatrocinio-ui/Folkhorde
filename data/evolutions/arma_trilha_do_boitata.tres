@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SerpentWeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/serpent_weapon_data.gd" id="1_serpent_weapon_data"]
+[ext_resource type="Resource" path="res://data/ground/serpente_de_fogo.tres" id="v"]
+
+[resource]
+script = ExtResource("1_serpent_weapon_data")
+id = &"trilha_do_boitata"
+name_key = &"EVOLUTION_TRILHA_DO_BOITATA_NAME"
+description_key = &"EVOLUTION_TRILHA_DO_BOITATA_DESC"
+max_level = 1
+card_color = Color(1.0, 0.78, 0.2, 1)
+speed = 9.0
+turn_speed = 240.0
+leash = 13.0
+circle_radius = 3.5
+effect = ExtResource("v")
+spacing = 0.55
+damage_per_second = PackedFloat32Array(20.0)
+radius = PackedFloat32Array(1.3)
+seconds = PackedFloat32Array(1.6)

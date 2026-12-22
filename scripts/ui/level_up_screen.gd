@@ -34,11 +34,19 @@ func show_cards(cards: Array[LevelUpCard]) -> void:
 		var card: LevelUpCard = cards[k]
 		var level_text: String = tr(&"LEVELUP_NEW") if card.new_level == 1 else tr(&"LEVELUP_LEVEL") % card.new_level
 		var kind_text: String = tr(&"LEVELUP_WEAPON") if card.kind == LevelUpCard.Kind.WEAPON else tr(&"LEVELUP_BOON")
-		var text: String = "%d\n%s\n%s · %s\n\n%s" % [k + 1, tr(card.name_key()), kind_text, level_text, tr(card.description_key())]
+		var kind_line: String = "%s · %s" % [kind_text, level_text]
+		if card.kind == LevelUpCard.Kind.EVOLUTION:
+			kind_line = tr(&"LEVELUP_EVOLUTION") % tr(card.evolution.weapon.name_key)
+		var text: String = "%d\n%s\n%s\n\n%s" % [k + 1, tr(card.name_key()), kind_line, tr(card.description_key())]
 		var b: Button = UiStyle.button(text, 24, Vector2(330.0, 300.0))
 		b.name = "Card%d" % (k + 1)
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.add_theme_stylebox_override(&"normal", UiStyle.panel_style(card.color()))
+		var normal: StyleBoxFlat = UiStyle.panel_style(card.color())
+		if card.kind == LevelUpCard.Kind.EVOLUTION:
+			# The golden card: filled with gold and a thick border.
+			normal.bg_color = Color(0.36, 0.25, 0.05, 0.97)
+			normal.set_border_width_all(6)
+		b.add_theme_stylebox_override(&"normal", normal)
 		var focus: StyleBoxFlat = UiStyle.panel_style(Color.WHITE)
 		focus.bg_color = Color(0.2, 0.16, 0.28, 0.95)
 		b.add_theme_stylebox_override(&"focus", focus)

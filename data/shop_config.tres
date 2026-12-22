@@ -9,6 +9,12 @@
 [ext_resource type="Resource" path="res://data/relics/olho_da_coruja.tres" id="6_olho_da_coruja"]
 [ext_resource type="Resource" path="res://data/relics/pena_do_uirapuru.tres" id="7_pena"]
 [ext_resource type="Resource" path="res://data/relics/gorro_do_saci.tres" id="8_gorro"]
+[ext_resource type="Resource" path="res://data/relics/fogueira_dos_ancestrais.tres" id="r_fogueira_dos_ancestrais"]
+[ext_resource type="Resource" path="res://data/relics/cocar_do_cacique.tres" id="r_cocar_do_cacique"]
+[ext_resource type="Resource" path="res://data/relics/fogo_fatuo.tres" id="r_fogo_fatuo"]
+[ext_resource type="Resource" path="res://data/relics/lua_cheia.tres" id="r_lua_cheia"]
+[ext_resource type="Resource" path="res://data/relics/pacto_com_a_noite.tres" id="r_pacto_com_a_noite"]
+[ext_resource type="Resource" path="res://data/relics/coracao_da_mata.tres" id="r_coracao_da_mata"]
 [ext_resource type="Resource" path="res://data/tribes/tribe_config.tres" id="9_tribes"]
 [ext_resource type="Resource" path="res://data/totems/totem_sapo.tres" id="t_sapo"]
 [ext_resource type="Resource" path="res://data/totems/totem_morcego.tres" id="t_morcego"]
@@ -23,7 +29,7 @@ offer_count = 4
 reroll_base = 3
 reroll_step = 2
 price_growth_per_wave = 0.06
-relics = Array[ExtResource("2_relic_data")]([ExtResource("3_dente_do_lobisomem"), ExtResource("4_escama_da_iara"), ExtResource("5_casco_do_jabuti"), ExtResource("6_olho_da_coruja"), ExtResource("7_pena"), ExtResource("8_gorro")])
+relics = Array[ExtResource("2_relic_data")]([ExtResource("3_dente_do_lobisomem"), ExtResource("4_escama_da_iara"), ExtResource("5_casco_do_jabuti"), ExtResource("6_olho_da_coruja"), ExtResource("7_pena"), ExtResource("8_gorro"), ExtResource("r_fogueira_dos_ancestrais"), ExtResource("r_cocar_do_cacique"), ExtResource("r_fogo_fatuo"), ExtResource("r_lua_cheia"), ExtResource("r_pacto_com_a_noite"), ExtResource("r_coracao_da_mata")])
 totems = Array[ExtResource("3_totem_data")]([ExtResource("t_sapo"), ExtResource("t_morcego"), ExtResource("t_onca"), ExtResource("t_saci"), ExtResource("t_curupira"), ExtResource("t_mula")])
 tribes = ExtResource("9_tribes")
 relic_weight = 1.0

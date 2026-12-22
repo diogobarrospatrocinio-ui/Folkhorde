@@ -96,6 +96,7 @@ func _ready() -> void:
 	level_up_screen.setup(level_up)
 	waves.build = level_up.build
 	actions.setup(crowd, guardian, ground_effects, effects.particles)
+	actions.conversion = effects.conversion
 	triggers.setup(actions)
 	tribes.setup(crowd, triggers, level_up.build)
 	relics.setup(crowd, triggers, level_up.build)

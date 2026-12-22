@@ -4,6 +4,7 @@ extends Resource
 
 @export var weapons: Array[WeaponData] = []
 @export var boons: Array[BoonData] = []
+@export var evolutions: Array[EvolutionData] = []
 @export_range(1, 10, 1) var weapon_slots: int = 4
 @export_range(1, 10, 1) var boon_slots: int = 4
 @export_range(1, 5, 1) var cards_per_level: int = 3

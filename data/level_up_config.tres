@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="LevelUpConfig" load_steps=10 format=3]
+[gd_resource type="Resource" script_class="LevelUpConfig" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/level_up_config.gd" id="1_level_up_config"]
 [ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="2_weapon_data"]
@@ -17,11 +17,18 @@
 [ext_resource type="Resource" path="res://data/boons/elo_da_tribo.tres" id="b_elo"]
 [ext_resource type="Resource" path="res://data/boons/bencao_da_fusao.tres" id="b_bencao"]
 [ext_resource type="Resource" path="res://data/boons/vigor_do_guardiao.tres" id="b_vigor"]
+[ext_resource type="Script" path="res://scripts/data/evolution_data.gd" id="s_evolution"]
+[ext_resource type="Resource" path="res://data/evolutions/canto_do_uirapuru.tres" id="e_canto_do_uirapuru"]
+[ext_resource type="Resource" path="res://data/evolutions/tambor_do_lobisomem.tres" id="e_tambor_do_lobisomem"]
+[ext_resource type="Resource" path="res://data/evolutions/rede_da_iara.tres" id="e_rede_da_iara"]
+[ext_resource type="Resource" path="res://data/evolutions/trilha_do_boitata.tres" id="e_trilha_do_boitata"]
+[ext_resource type="Resource" path="res://data/evolutions/dardo_da_coruja.tres" id="e_dardo_da_coruja"]
 
 [resource]
 script = ExtResource("1_level_up_config")
 weapons = Array[ExtResource("2_weapon_data")]([ExtResource("4_zarabatana"), ExtResource("5_borduna"), ExtResource("w_fogo_de_tocha"), ExtResource("w_maraca"), ExtResource("w_boleadeira"), ExtResource("w_tambor_de_guerra")])
 boons = Array[ExtResource("3_boon_data")]([ExtResource("6_aura_ampla"), ExtResource("7_fileiras_maiores"), ExtResource("8_sangue_valente"), ExtResource("9_couro_grosso"), ExtResource("b_passo"), ExtResource("b_elo"), ExtResource("b_bencao"), ExtResource("b_vigor")])
+evolutions = Array[ExtResource("s_evolution")]([ExtResource("e_canto_do_uirapuru"), ExtResource("e_tambor_do_lobisomem"), ExtResource("e_rede_da_iara"), ExtResource("e_trilha_do_boitata"), ExtResource("e_dardo_da_coruja")])
 weapon_slots = 4
 boon_slots = 4
 cards_per_level = 3

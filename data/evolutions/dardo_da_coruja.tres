@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EvolutionData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/evolution_data.gd" id="1_evolution_data"]
+[ext_resource type="Resource" path="res://data/weapons/zarabatana.tres" id="2_weapon"]
+[ext_resource type="Resource" path="res://data/relics/olho_da_coruja.tres" id="3_relic"]
+[ext_resource type="Resource" path="res://data/evolutions/arma_dardo_da_coruja.tres" id="4_evolved"]
+
+[resource]
+script = ExtResource("1_evolution_data")
+id = &"dardo_da_coruja"
+weapon = ExtResource("2_weapon")
+relic = ExtResource("3_relic")
+evolved = ExtResource("4_evolved")
+card_color = Color(1.0, 0.78, 0.2, 1)

@@ -9,7 +9,17 @@ extends WeaponData
 @export var targets: PackedFloat32Array = PackedFloat32Array([3, 4, 5, 6, 8])
 @export var root_seconds: PackedFloat32Array = PackedFloat32Array([2.0, 2.2, 2.5, 2.8, 3.2])
 
+@export_group("Evolved")
+## Ties every enemy in reach, without a limit of targets (Rede da Iara).
+@export var everyone: bool = false
+## Then drags them into the Aura de Luz at this speed (0 = they stay where they are).
+@export_range(0.0, 40.0, 0.5, "suffix:m/s") var pull_speed: float = 0.0
+## Where inside the aura they stop (fraction of its radius).
+@export_range(0.0, 1.0, 0.05) var pull_to: float = 0.7
+
 @export_group("Look")
+## One mark around the Guardian for the whole throw (the per-target visual is skipped).
+@export var net_visual: GroundEffectData
 @export var visual: GroundEffectData
 
 

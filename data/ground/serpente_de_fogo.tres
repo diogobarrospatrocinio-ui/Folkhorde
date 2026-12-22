@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GroundEffectData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ground_effect_data.gd" id="1_ground_effect_data"]
+
+[resource]
+script = ExtResource("1_ground_effect_data")
+id = &"serpente_de_fogo"
+radius = 1.3
+lifetime = 2.2
+tick_interval = 0.25
+max_active = 60
+damage_per_second = 20.0
+look = 0
+ally_color = Color(0.45, 0.8, 1.0, 1.0)
+enemy_color = Color(0.8, 0.3, 0.9, 1.0)

@@ -95,6 +95,8 @@ func choose(index: int) -> bool:
 	var card: LevelUpCard = cards[index]
 	if card.kind == LevelUpCard.Kind.WEAPON:
 		_apply_weapon(card.weapon)
+	elif card.kind == LevelUpCard.Kind.EVOLUTION:
+		_apply_evolution(card.evolution)
 	else:
 		_apply_boon(card.boon)
 	_finish_one()
@@ -144,6 +146,15 @@ func _apply_weapon(weapon: WeaponData) -> void:
 	var new_level: int = build.level_weapon(weapon, config.weapon_slots)
 	if new_level > 0 and weapons != null:
 		weapons.set_weapon_level(weapon, new_level)
+
+
+func _apply_evolution(evolution: EvolutionData) -> void:
+	if not build.evolve(evolution):
+		return
+	if weapons != null:
+		weapons.replace_weapon(evolution.weapon.id, evolution.evolved)
+	print("[evolution] %s -> %s" % [evolution.weapon.id, evolution.evolved.id])
+	EventBus.weapon_evolved.emit(evolution.weapon.id, evolution.id)
 
 
 func _apply_boon(boon: BoonData) -> void:

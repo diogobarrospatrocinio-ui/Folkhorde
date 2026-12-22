@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="RelicData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/relic_data.gd" id="1_relic_data"]
+[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat_modifier_data"]
+[ext_resource type="Script" path="res://scripts/data/effects/trigger_effect_data.gd" id="3_trigger_effect_data"]
+[ext_resource type="Script" path="res://scripts/data/effects/timed_modifiers_action.gd" id="a1_timed_modifiers_action"]
+[ext_resource type="Resource" path="res://data/ground/luar.tres" id="v_lua"]
+
+[sub_resource type="Resource" id="TimedMod_1"]
+script = ExtResource("2_stat_modifier_data")
+stat = 2
+value = 0.5
+
+[sub_resource type="Resource" id="Action_1"]
+script = ExtResource("a1_timed_modifiers_action")
+id = &"lua_cheia"
+seconds = 5.0
+ally_size = 1.5
+visual = ExtResource("v_lua")
+sfx = &"boss_howl"
+modifiers = Array[ExtResource("2_stat_modifier_data")]([SubResource("TimedMod_1")])
+
+[sub_resource type="Resource" id="Trigger_1"]
+script = ExtResource("3_trigger_effect_data")
+when = 4
+interval = 30.0
+action = SubResource("Action_1")
+
+[resource]
+script = ExtResource("1_relic_data")
+id = &"lua_cheia"
+name_key = &"RELIC_LUA_CHEIA_NAME"
+description_key = &"RELIC_LUA_CHEIA_DESC"
+rarity = 2
+base_price = 52
+modifiers = Array[ExtResource("2_stat_modifier_data")]([])
+while_force_at_least = 0
+triggers = Array[ExtResource("3_trigger_effect_data")]([SubResource("Trigger_1")])

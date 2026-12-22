@@ -170,3 +170,26 @@ OPTION_QUALITY_LOW,Qualidade: Baixa,Quality: Low
 PAUSE_TITLE,Pausa,Paused
 PAUSE_CONTINUE,Continuar,Continue
 PAUSE_RESTART,Recomeçar a partida,Restart the run
+RELIC_FOGUEIRA_DOS_ANCESTRAIS_NAME,Fogueira dos Ancestrais,Ancestors' Bonfire
+RELIC_FOGUEIRA_DOS_ANCESTRAIS_DESC,Aliados perto de você recuperam 1 de vida por segundo.,Allies near you regain 1 life per second.
+RELIC_COCAR_DO_CACIQUE_NAME,Cocar do Cacique,Chief's Headdress
+RELIC_COCAR_DO_CACIQUE_DESC,Limite da horda +15.,Horde limit +15.
+RELIC_FOGO_FATUO_NAME,Fogo-Fátuo,Will-o'-the-Wisp
+RELIC_FOGO_FATUO_DESC,Aliados que morrem explodem em chamas.,Allies that die burst into flames.
+RELIC_LUA_CHEIA_NAME,Lua Cheia,Full Moon
+RELIC_LUA_CHEIA_DESC,"A cada 30 s, a horda fica 50% maior e mais forte por 5 s.","Every 30 s the horde grows 50% bigger and stronger for 5 s."
+RELIC_PACTO_COM_A_NOITE_NAME,Pacto com a Noite,Pact with the Night
+RELIC_PACTO_COM_A_NOITE_DESC,"Aura +2 m, mas os aliados têm 20% a menos de vida.","Aura +2 m, but allies have 20% less life."
+RELIC_CORACAO_DA_MATA_NAME,Coração da Mata,Heart of the Woods
+RELIC_CORACAO_DA_MATA_DESC,"Com 100 de Força, uma Onda de Purificação grátis a cada 20 s.","At 100 Force, a free Purification Wave every 20 s."
+LEVELUP_EVOLUTION,EVOLUÇÃO de %s,EVOLUTION of %s
+EVOLUTION_CANTO_DO_UIRAPURU_NAME,Canto do Uirapuru,Song of the Uirapuru
+EVOLUTION_CANTO_DO_UIRAPURU_DESC,Inimigos atordoados com menos de 30% de vida passam para o seu lado.,Stunned enemies below 30% life join your side.
+EVOLUTION_TAMBOR_DO_LOBISOMEM_NAME,Tambor do Lobisomem,Werewolf Drum
+EVOLUTION_TAMBOR_DO_LOBISOMEM_DESC,"Cada batida é um uivo: toda a horda ganha +50% de dano e rouba vida.","Every beat is a howl: the whole horde gains +50% damage and steals life."
+EVOLUTION_REDE_DA_IARA_NAME,Rede da Iara,Iara's Net
+EVOLUTION_REDE_DA_IARA_DESC,Prende todos os inimigos em volta e os puxa para dentro da aura.,Ties every enemy around you and drags them into the aura.
+EVOLUTION_TRILHA_DO_BOITATA_NAME,Trilha do Boitatá,Boitatá's Trail
+EVOLUTION_TRILHA_DO_BOITATA_DESC,O rastro vira uma serpente de fogo que caça os inimigos.,The trail becomes a serpent of fire that hunts enemies.
+EVOLUTION_DARDO_DA_CORUJA_NAME,Dardo da Coruja,Owl Dart
+EVOLUTION_DARDO_DA_CORUJA_DESC,Cada dardo ricocheteia entre 3 inimigos.,Each dart ricochets between 3 enemies.

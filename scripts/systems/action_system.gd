@@ -48,6 +48,8 @@ var crowd: CrowdManager
 var guardian: Guardian
 var ground_effects: GroundEffects
 var particles: ParticlePool
+## Free purification waves (Main sets it; null = none).
+var conversion: ConversionSystem
 ## Totals (tests, benchmark).
 var sweeps_total: int = 0
 var tornados_total: int = 0
@@ -56,6 +58,8 @@ var enemies_hit_total: int = 0
 var _sweeps: Array[SweepRun] = []
 var _tornados: Array[TornadoRun] = []
 var _scatters: Array[ScatterRun] = []
+## Timed modifiers running: id -> seconds left (TimedModifiersAction).
+var _timed_left: Dictionary[StringName, float] = {}
 var _found: PackedInt32Array = PackedInt32Array()
 ## Serial of the last sweep that hit each unit index (a sweep hits a unit once).
 var _hit_serial: PackedInt32Array = PackedInt32Array()
@@ -185,6 +189,39 @@ func start_scatter(data: ScatterAction, _at: Vector3) -> bool:
 	return true
 
 
+## Turns the modifiers of [param data] on for its seconds (or renews them) and grows the horde.
+func start_timed_modifiers(data: TimedModifiersAction) -> void:
+	_timed_left[data.id] = data.seconds
+	GameState.stats.set_source(_timed_source(data.id), data.modifiers)
+	if not is_equal_approx(data.ally_size, 1.0):
+		crowd.grow_allies(data.ally_size, data.seconds)
+
+
+func is_timed_active(id: StringName) -> bool:
+	return _timed_left.has(id)
+
+
+## One Onda de Purificação without an elite. False if fewer than [param min_enemies] would
+## be touched (the trigger tries again).
+func free_purification(at: Vector3, min_enemies: int) -> bool:
+	if conversion == null:
+		return false
+	var radius: float = crowd.elite_config.purification_radius if crowd.elite_config != null else 10.0
+	if crowd.get_units_in_radius(at, radius, CrowdManager.TEAM_ENEMY, _found) < min_enemies:
+		return false
+	conversion.queue_wave(at)
+	return true
+
+
+func _timed_source(id: StringName) -> StringName:
+	return StringName("timed:" + String(id))
+
+
+func _end_timed(id: StringName) -> void:
+	_timed_left.erase(id)
+	GameState.stats.remove_source(_timed_source(id))
+
+
 ## Effects still running (tests, benchmark).
 func running_count() -> int:
 	return _sweeps.size() + _tornados.size() + _scatters.size()
@@ -194,6 +231,10 @@ func clear() -> void:
 	_sweeps.clear()
 	_tornados.clear()
 	_scatters.clear()
+	for id: StringName in _timed_left.keys():
+		_end_timed(id)
+	if crowd != null:
+		crowd.grow_allies(1.0, 0.0)
 	_hide_visuals()
 
 
@@ -207,6 +248,11 @@ func _physics_process(delta: float) -> void:
 
 ## One tick. Public so tests can drive it.
 func step(delta: float) -> void:
+	if not _timed_left.is_empty():
+		for id: StringName in _timed_left.keys():
+			_timed_left[id] -= delta
+			if _timed_left[id] <= 0.0:
+				_end_timed(id)
 	var k: int = _sweeps.size() - 1
 	while k >= 0:
 		if not _step_sweep(_sweeps[k], delta):

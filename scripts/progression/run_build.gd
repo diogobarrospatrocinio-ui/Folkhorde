@@ -10,6 +10,8 @@ signal tribe_trained(unit_id: StringName, level: int)
 
 var weapons: Array[WeaponData] = []
 var weapon_levels: Dictionary[StringName, int] = {}
+## Evolutions done this run (EvolutionData.id).
+var evolutions: Array[StringName] = []
 var boons: Array[BoonData] = []
 var boon_levels: Dictionary[StringName, int] = {}
 var relics: Array[RelicData] = []
@@ -21,6 +23,24 @@ var training: Dictionary[StringName, int] = {}
 
 func weapon_level(weapon_id: StringName) -> int:
 	return weapon_levels.get(weapon_id, 0)
+
+
+func has_evolved(evolution_id: StringName) -> bool:
+	return evolutions.has(evolution_id)
+
+
+## The evolved weapon takes the slot of the old one. The old id keeps its max level, so the
+## cards never offer it again. False if the evolution is not ready.
+func evolve(evolution: EvolutionData) -> bool:
+	if not evolution.is_ready(self):
+		return false
+	var slot: int = weapons.find(evolution.weapon)
+	if slot < 0:
+		return false
+	weapons[slot] = evolution.evolved
+	weapon_levels[evolution.evolved.id] = 1
+	evolutions.append(evolution.id)
+	return true
 
 
 func boon_level(boon_id: StringName) -> int:

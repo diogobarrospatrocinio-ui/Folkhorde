@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="RelicData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/relic_data.gd" id="1_relic_data"]
+[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat_modifier_data"]
+[ext_resource type="Script" path="res://scripts/data/effects/trigger_effect_data.gd" id="3_trigger_effect_data"]
+[ext_resource type="Script" path="res://scripts/data/effects/area_damage_action.gd" id="a1_area_damage_action"]
+[ext_resource type="Resource" path="res://data/ground/explosao_fogo_fatuo.tres" id="v_fogo"]
+
+[sub_resource type="Resource" id="Action_1"]
+script = ExtResource("a1_area_damage_action")
+radius = 2.4
+damage = 9.0
+visual = ExtResource("v_fogo")
+
+[sub_resource type="Resource" id="Trigger_1"]
+script = ExtResource("3_trigger_effect_data")
+when = 2
+action = SubResource("Action_1")
+
+[resource]
+script = ExtResource("1_relic_data")
+id = &"fogo_fatuo"
+name_key = &"RELIC_FOGO_FATUO_NAME"
+description_key = &"RELIC_FOGO_FATUO_DESC"
+rarity = 2
+base_price = 48
+modifiers = Array[ExtResource("2_stat_modifier_data")]([])
+while_force_at_least = 0
+triggers = Array[ExtResource("3_trigger_effect_data")]([SubResource("Trigger_1")])

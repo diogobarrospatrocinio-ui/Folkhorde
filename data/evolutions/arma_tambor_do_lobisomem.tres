@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PulseWeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/pulse_weapon_data.gd" id="1_pulse_weapon_data"]
+[ext_resource type="Resource" path="res://data/ground/uivo_do_lobisomem.tres" id="v"]
+
+[resource]
+script = ExtResource("1_pulse_weapon_data")
+id = &"tambor_do_lobisomem"
+name_key = &"EVOLUTION_TAMBOR_DO_LOBISOMEM_NAME"
+description_key = &"EVOLUTION_TAMBOR_DO_LOBISOMEM_DESC"
+max_level = 1
+card_color = Color(1.0, 0.78, 0.2, 1)
+interval = PackedFloat32Array(6.0)
+radius = PackedFloat32Array(14.0)
+ally_damage = PackedFloat32Array(0.5)
+buff_seconds = PackedFloat32Array(4.2)
+ally_lifesteal = PackedFloat32Array(0.15)
+whole_horde = true
+visual = ExtResource("v")
+sfx = &"boss_howl"

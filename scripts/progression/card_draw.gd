@@ -3,7 +3,8 @@ extends RefCounted
 ## Level-up card rules (design section 8.5): cards_per_level different cards, at least one
 ## Weapon and at least one Dom when both are possible. A card is a new item (if a slot is
 ## free) or the next level of an owned one (below its max). Uses the cards RNG stream, so
-## the same seed draws the same cards.
+## the same seed draws the same cards. A weapon evolution that is ready takes one of the
+## cards (golden).
 
 
 ## Every card that could be offered right now.
@@ -30,10 +31,23 @@ static func candidates(config: LevelUpConfig, build: RunBuild) -> Array[LevelUpC
 	return out
 
 
+## Evolutions the build has earned and not taken yet.
+static func evolutions(config: LevelUpConfig, build: RunBuild) -> Array[LevelUpCard]:
+	var out: Array[LevelUpCard] = []
+	for evolution: EvolutionData in config.evolutions:
+		if evolution != null and evolution.is_ready(build):
+			out.append(LevelUpCard.for_evolution(evolution))
+	return out
+
+
 static func draw(config: LevelUpConfig, build: RunBuild, rng: RandomNumberGenerator) -> Array[LevelUpCard]:
 	var pool: Array[LevelUpCard] = candidates(config, build)
 	var picked: Array[LevelUpCard] = []
-	var wanted: int = mini(config.cards_per_level, pool.size())
+	# An evolution that is ready always shows up (one golden card per level-up).
+	var golden: Array[LevelUpCard] = evolutions(config, build)
+	if not golden.is_empty():
+		picked.append(_pick(golden, config, rng))
+	var wanted: int = mini(config.cards_per_level, pool.size() + picked.size())
 	# One Weapon and one Dom first, when the pool has them.
 	for kind: LevelUpCard.Kind in [LevelUpCard.Kind.WEAPON, LevelUpCard.Kind.BOON]:
 		if picked.size() >= wanted:

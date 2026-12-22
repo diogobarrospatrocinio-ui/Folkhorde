@@ -17,10 +17,16 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 	cooldown -= delta
 	if cooldown > 0.0:
 		return
+	var tied_now: int = 0
 	var crowd: CrowdManager = weapons.crowd
 	var from: Vector3 = weapons.guardian_position()
 	if _found.size() != crowd.unit_capacity():
 		_found.resize(crowd.unit_capacity())
+	if _snare.everyone:
+		tied_now = _tie_everyone(weapons, from)
+		cooldown = WeaponData.at_level(_snare.interval, level) if tied_now > 0 else 0.25
+		tied += tied_now
+		return
 	var wanted: int = roundi(WeaponData.at_level(_snare.targets, level))
 	var seconds: float = WeaponData.at_level(_snare.root_seconds, level)
 	# Inside the aura first, then the rest of the reach.
@@ -30,6 +36,25 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 	# Nobody in reach: try again soon instead of wasting the throw.
 	cooldown = WeaponData.at_level(_snare.interval, level) if done > 0 else 0.25
 	tied += done
+
+
+## Rede da Iara: one net over the whole reach. Everybody is tied and dragged into the aura,
+## so they convert when they fall.
+func _tie_everyone(weapons: WeaponSystem, from: Vector3) -> int:
+	var crowd: CrowdManager = weapons.crowd
+	var count: int = crowd.get_units_in_radius(from, _snare.reach, CrowdManager.TEAM_ENEMY, _found)
+	var seconds: float = WeaponData.at_level(_snare.root_seconds, level)
+	var edge: float = weapons.aura_radius() * _snare.pull_to
+	for k: int in count:
+		var j: int = _found[k]
+		crowd.apply_status(j, CrowdManager.Status.ROOT, seconds)
+		var p: Vector3 = crowd.get_unit_position(j)
+		var far: float = Vector2(p.x - from.x, p.z - from.z).length() - edge
+		if _snare.pull_speed > 0.0 and far > 0.0:
+			crowd.pull_unit(j, from, far / _snare.pull_speed, _snare.pull_speed)
+	if count > 0 and _snare.net_visual != null and weapons.ground_effects != null:
+		weapons.ground_effects.spawn(_snare.net_visual, from, CrowdManager.TEAM_ALLY, 1.0, _snare.reach / maxf(_snare.net_visual.radius, 0.01))
+	return count
 
 
 ## Roots up to [param wanted] enemies within [param radius], nearest first, skipping the
