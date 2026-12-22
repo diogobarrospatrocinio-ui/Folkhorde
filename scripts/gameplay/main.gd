@@ -93,6 +93,8 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	# A level-up in the last tick of the run before can leave the pause on.
+	get_tree().paused = false
 	var wanted_seed: int = AutoplayBot.seed_from_args() if OS.is_debug_build() else -1
 	GameState.start_run(wanted_seed if wanted_seed >= 0 else GameState.new_run_seed())
 	if AutoplayBot.requested():

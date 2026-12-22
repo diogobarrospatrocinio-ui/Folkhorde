@@ -70,6 +70,13 @@ func test_scene_structure() -> void:
 	await _teardown()
 
 
+func test_a_run_never_starts_paused() -> void:
+	tree().paused = true
+	await _setup()
+	assert_false(tree().paused, "the pause of the run before was kept")
+	await _teardown()
+
+
 func test_guardian_moves_in_eight_directions() -> void:
 	await _setup()
 	var cases: Array[Array] = [

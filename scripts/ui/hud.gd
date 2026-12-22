@@ -89,7 +89,8 @@ func _fit_width() -> void:
 
 ## FPS counter (also in release builds, for the phone playtest). Settings.show_fps hides it.
 func _refresh_fps() -> void:
-	_fps_label.visible = Settings.show_fps
+	# A recording runs at its own pace: the number would mean nothing in the video.
+	_fps_label.visible = Settings.show_fps and not OS.has_feature("movie")
 	if _fps_label.visible:
 		_fps_label.text = tr(&"HUD_FPS") % roundi(Engine.get_frames_per_second())
 

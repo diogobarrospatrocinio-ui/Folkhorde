@@ -10,6 +10,7 @@ extends Node
 ## --autoplay-report=S (status line every S seconds, default 10), --autoplay-skip-to=N
 ## (skips waves with F2 until wave N, to reach a boss quickly; the horde stays small),
 ## --autoplay-force=N (once there, adds a mixed horde up to N of Legion Force),
+## --autoplay-level=N (starts with the cards of N levels, so that a late wave is a fair fight),
 ## --autoplay-dodge (reads the marks on the ground and gets out of them, DodgePilot),
 ## --autoplay-end=S (after the run, S seconds of the end screen and then the Card, for videos).
 ##
@@ -45,6 +46,7 @@ var menu_delay: float = 0.0
 var report_seconds: float = REPORT_SECONDS
 var skip_to_wave: int = 0
 var wanted_force: int = 0
+var wanted_level: int = 0
 
 var _menu_wait: float = 0.0
 
@@ -84,6 +86,8 @@ func _ready() -> void:
 			skip_to_wave = arg.trim_prefix("--autoplay-skip-to=").to_int()
 		elif arg.begins_with("--autoplay-force="):
 			wanted_force = arg.trim_prefix("--autoplay-force=").to_int()
+		elif arg.begins_with("--autoplay-level="):
+			wanted_level = arg.trim_prefix("--autoplay-level=").to_int()
 		elif arg.begins_with("--autoplay-end="):
 			end_seconds = arg.trim_prefix("--autoplay-end=").to_float()
 	if _perf:
@@ -126,10 +130,13 @@ func _physics_process(delta: float) -> void:
 		return
 	if main.is_cinematic():
 		return
-	if skip_to_wave > 0 and main.waves.running and GameState.wave < skip_to_wave:
+	if main.level_up.level < wanted_level and main.waves.running:
+		main.level_up.add_xp(main.level_up.xp_to_next() - main.level_up.xp)
+		return
+	if skip_to_wave > 0 and main.waves.running and GameState.wave < skip_to_wave and not _boss_is_leaving():
 		EventBus.debug_skip_wave_requested.emit()
 		return
-	if wanted_force > 0 and main.waves.running:
+	if wanted_force > 0 and main.waves.running and GameState.wave >= skip_to_wave:
 		print("[bot] horde added: %d units, force %d" % [_add_horde(wanted_force), main.arena.crowd.legion_force])
 		wanted_force = 0
 	_time += delta
@@ -150,6 +157,11 @@ func _physics_process(delta: float) -> void:
 		_print_perf()
 		quit_after_seconds = 0.0
 		AudioManager.quit_after_silence(0)
+
+
+## A boss of a skipped wave still walks away: the next one must not enter over it.
+func _boss_is_leaving() -> bool:
+	return main.boss != null and is_instance_valid(main.boss) and main.boss.state == Boss.State.FLEEING
 
 
 ## A horde of every type around the Guardian, with the levels that the cap needs to reach
