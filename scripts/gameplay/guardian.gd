@@ -16,6 +16,8 @@ const AURA_GOLD: Color = Color(1.0, 0.85, 0.4)
 
 ## Half the arena side, set by Main from the ArenaData. INF means "no limit".
 var arena_half_size: float = INF
+## The victory scene is playing: nothing can hurt the Guardian any more.
+var safe: bool = false
 var hp: float = 0.0
 ## Set by Main; Fury reads its ally count.
 var crowd: CrowdManager
@@ -82,7 +84,7 @@ func _process(_delta: float) -> void:
 ## Applies one hit. Ignored while invulnerable or dead. With F5 (invincible) the hp never
 ## drops below 1, so the hit is still shown but the run cannot end.
 func take_damage(amount: float) -> void:
-	if _dead or amount <= 0.0 or _invulnerable_time > 0.0:
+	if _dead or safe or amount <= 0.0 or _invulnerable_time > 0.0:
 		return
 	amount *= damage_taken_multiplier
 	hp -= amount

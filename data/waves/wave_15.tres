@@ -8,12 +8,14 @@
 [ext_resource type="Resource" path="res://data/units/saci.tres" id="6_saci"]
 [ext_resource type="Resource" path="res://data/units/curupira.tres" id="7_curupira"]
 [ext_resource type="Resource" path="res://data/units/mula.tres" id="8_mula"]
+[ext_resource type="Resource" path="res://data/bosses/cuca.tres" id="9_boss"]
 
 [resource]
 script = ExtResource("1_wave_data")
-wave_number = 15
 duration_seconds = 60.0
-max_alive = 170
+until_the_end = true
+max_alive = 90
+wave_number = 15
 units = Array[ExtResource("2_unit_data")]([ExtResource("3_sapo"), ExtResource("4_morcego"), ExtResource("5_onca"), ExtResource("6_saci"), ExtResource("7_curupira"), ExtResource("8_mula")])
 weights = PackedFloat32Array(0.32, 0.16, 0.16, 0.12, 0.13, 0.11)
 spawn_interval = 0.35
@@ -23,4 +25,5 @@ burst_count = 0
 elite_count = 0
 is_boss_wave = true
 boss_id = &"cuca"
+boss = ExtResource("9_boss")
 cuca_curse_eligible = false

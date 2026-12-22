@@ -1,12 +1,16 @@
 class_name DefeatScreen
 extends CanvasLayer
-## Placeholder end screen: defeat (Etapa 3) or, after wave 15, the victory placeholder
-## "Amanhecer" (Etapa 4). Run summary and "Tentar de novo". Works while the game is paused
-## and with a controller (the button takes focus).
+## End screen: defeat, or the victory over the Cuca ("Amanhecer"). Run summary and "Jogar de
+## novo". Works while the game is paused and with a controller (the button takes focus).
 
 signal retry_requested()
 
-var _stats_label: Label
+const DEFEAT_DIM: Color = Color(0.02, 0.0, 0.03, 0.72)
+const VICTORY_DIM: Color = Color(0.32, 0.13, 0.02, 0.5)
+
+var _names_label: Label
+var _values_label: Label
+var _dim: ColorRect
 var _title: Label
 var _subtitle: Label
 var _retry: Button
@@ -23,21 +27,34 @@ func show_stats(stats: Dictionary, victory: bool = false) -> void:
 	_title.text = tr(&"VICTORY_TITLE") if victory else tr(&"DEFEAT_TITLE")
 	_title.add_theme_color_override(&"font_color", Color(1.0, 0.85, 0.4) if victory else Color(1.0, 0.35, 0.3))
 	_subtitle.text = tr(&"VICTORY_SUBTITLE") if victory else tr(&"DEFEAT_SUBTITLE")
-	var kills: int = int(stats["kills_inside"]) + int(stats["kills_outside"])
-	var lines: PackedStringArray = PackedStringArray([
-		tr(&"DEFEAT_TIME") % RunStats.format_time(float(stats["duration_s"])),
-		tr(&"DEFEAT_WAVE") % int(stats["wave"]),
-		tr(&"DEFEAT_MAX_FORCE") % int(stats["max_force"]),
-		tr(&"DEFEAT_CONVERSIONS") % int(stats["conversions"]),
-		tr(&"DEFEAT_KILLS") % [kills, int(stats["kills_inside"]), int(stats["kills_outside"])],
-	])
-	_stats_label.text = "\n".join(lines)
+	_dim.color = VICTORY_DIM if victory else DEFEAT_DIM
+	var names: PackedStringArray = PackedStringArray()
+	var values: PackedStringArray = PackedStringArray()
+	for line: Array in summary_lines(stats):
+		names.append(tr(line[0] as StringName))
+		values.append(line[1] as String)
+	_names_label.text = "\n".join(names)
+	_values_label.text = "\n".join(values)
 	visible = true
 	_retry.grab_focus()
 
 
+## The summary, one [translation key, value] per line.
+static func summary_lines(stats: Dictionary) -> Array[Array]:
+	var kills: int = int(stats["kills_inside"]) + int(stats["kills_outside"])
+	return [
+		[&"END_WAVE", str(int(stats["wave"]))],
+		[&"END_TIME", RunStats.format_time(float(stats["duration_s"]))],
+		[&"END_MAX_FORCE", str(int(stats["max_force"]))],
+		[&"END_BIGGEST_PURIFICATION", "+%d" % int(stats.get("biggest_purification", 0))],
+		[&"END_KILLS", str(kills)],
+		[&"END_CONVERSIONS", str(int(stats["conversions"]))],
+		[&"END_BOSSES", str(int(stats.get("bosses_recruited", 0)))],
+	] as Array[Array]
+
+
 func stats_text() -> String:
-	return _stats_label.text
+	return "%s\n%s" % [_names_label.text, _values_label.text]
 
 
 func title_text() -> String:
@@ -49,10 +66,10 @@ func press_retry() -> void:
 
 
 func _build() -> void:
-	var dim: ColorRect = ColorRect.new()
-	dim.color = Color(0.02, 0.0, 0.03, 0.7)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(dim)
+	_dim = ColorRect.new()
+	_dim.color = DEFEAT_DIM
+	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(_dim)
 	var center: CenterContainer = CenterContainer.new()
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
@@ -63,8 +80,16 @@ func _build() -> void:
 	box.add_child(_title)
 	_subtitle = _label(tr(&"DEFEAT_SUBTITLE"), 26, Color(0.9, 0.9, 0.95))
 	box.add_child(_subtitle)
-	_stats_label = _label("", 24, Color(1.0, 0.85, 0.45))
-	box.add_child(_stats_label)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override(&"separation", 48)
+	box.add_child(row)
+	_names_label = _label("", 28, Color(0.95, 0.93, 0.9))
+	_names_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	row.add_child(_names_label)
+	_values_label = _label("", 28, Color(1.0, 0.85, 0.45))
+	_values_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	row.add_child(_values_label)
 	_retry = Button.new()
 	_retry.name = "Retry"
 	_retry.text = tr(&"DEFEAT_RETRY")

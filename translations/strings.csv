@@ -13,12 +13,7 @@ HUD_FURY,FÚRIA!,FURY!
 HUD_FPS,FPS: %d,FPS: %d
 DEFEAT_TITLE,Derrota,Defeat
 DEFEAT_SUBTITLE,O Guardião caiu.,The Guardian has fallen.
-DEFEAT_TIME,Tempo: %s,Time: %s
-DEFEAT_MAX_FORCE,Força da Legião máxima: %d,Highest Legion Force: %d
-DEFEAT_CONVERSIONS,Inimigos convertidos: %d,Enemies converted: %d
-DEFEAT_KILLS,"Inimigos derrotados: %d (dentro da aura: %d, fora: %d)","Enemies defeated: %d (inside the aura: %d, outside: %d)"
-DEFEAT_WAVE,Onda alcançada: %d,Wave reached: %d
-DEFEAT_RETRY,Tentar de novo,Try again
+DEFEAT_RETRY,Jogar de novo,Play again
 UNIT_ONCA_NAME,Onça-Pintada,Jaguar
 UNIT_SACI_NAME,Saci,Saci
 HUD_TIME_LEFT,faltam %s,%s left
@@ -69,7 +64,7 @@ SHOP_UNLOCK,Destravar,Unlock
 SHOP_REROLL,Trocar ofertas: %d de Luz,Reroll: %d Light
 SHOP_NEXT_WAVE,Próxima onda,Next wave
 VICTORY_TITLE,Amanhecer!,Dawn!
-VICTORY_SUBTITLE,A noite acabou. A Legião sobreviveu às 15 ondas.,The night is over. The Legion survived all 15 waves.
+VICTORY_SUBTITLE,A Cuca caiu e a Noite Sem Fim acabou.,The Cuca has fallen and the Endless Night is over.
 TOUCH_FORMATION,Formação,Formation
 PURIFICATION_COUNT,+%d!,+%d!
 BOSS_LOBISOMEM,LOBISOMEM,WEREWOLF
@@ -149,3 +144,18 @@ WEAPON_BOLEADEIRA_DESC,"Prende inimigos no lugar, primeiro os que estão dentro 
 WEAPON_TAMBOR_DE_GUERRA_NAME,Tambor de Guerra,War Drum
 WEAPON_TAMBOR_DE_GUERRA_DESC,"A cada batida, os aliados perto causam mais dano. Níveis: mais alcance, bônus e duração.","With each beat, nearby allies deal more damage. Levels: more reach, bonus and duration."
 TOUCH_ABILITY,Habilidade,Ability
+BOSS_BOITATA,BOITATÁ,BOITATÁ
+BOSS_BOITATA_WITH_ARTICLE,O BOITATÁ,THE BOITATÁ
+BOSS_CUCA,CUCA,CUCA
+BOSS_CUCA_PHASE2,EXÉRCITO ESPELHO!,MIRROR ARMY!
+BOSS_CUCA_CAULDRONS,Caldeirões acesos: %d,Cauldrons lit: %d
+BOSS_CUCA_MIRROR,Caldeirões acesos: %d · Exército espelho: %d,Cauldrons lit: %d · Mirror army: %d
+VICTORY_SUNRISE,AMANHECEU!,THE SUN RISES!
+HUD_TIME_ENDLESS,Até o fim,To the end
+END_WAVE,Onda alcançada,Wave reached
+END_TIME,Tempo,Time
+END_MAX_FORCE,Maior Força da Legião,Highest Legion Force
+END_BIGGEST_PURIFICATION,Maior Onda de Purificação,Biggest Purification Wave
+END_KILLS,Inimigos derrotados,Enemies defeated
+END_CONVERSIONS,Criaturas purificadas,Creatures purified
+END_BOSSES,Chefes na Legião,Bosses in the Legion

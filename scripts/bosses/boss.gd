@@ -1,13 +1,13 @@
 class_name Boss
 extends Node3D
 ## A boss (design section 8): a normal node, unlike common units. Every number comes from
-## its BossData. The life cycle is the same for every boss (Lobisomem now, Boitatá and Cuca
-## later): ENTERING (cinematic, Main pauses the game) -> FIGHTING (walks at the Guardian,
+## its BossData. The life cycle is the same for every boss (Lobisomem; SerpentBoss for
+## the Boitatá and CucaBoss add their own moves): ENTERING (cinematic, Main pauses the game) -> FIGHTING (walks at the Guardian,
 ## claws what it touches, special attacks from data, Fury below a hp fraction) ->
 ## DEFEATED (Main freezes the frame and shows "X SE JUNTA À LEGIÃO") -> ALLY (legendary
 ## ally that follows the Guardian, fights and howls to buff the horde). If the boss wave
 ## times out it goes FLEEING to the border and then GONE (no recruitment).
-## Placeholder look: a big dark capsule with glowing eyes (scenes/bosses/).
+## A boss is hit by parts: part 0 is its body, subclasses add more (segments, cauldrons).
 
 signal defeated(boss: Boss)
 signal fled(boss: Boss)
@@ -37,11 +37,20 @@ var attacks_done: int = 0
 var summoned_total: int = 0
 var howls_total: int = 0
 
+## Places where the boss can be hit: position on the ground, radius and whether it is open
+## to hits right now. Part 0 is the body.
+var parts: PackedVector3Array = PackedVector3Array([Vector3.ZERO])
+var part_radius: PackedFloat32Array = PackedFloat32Array([1.0])
+var part_open: PackedByteArray = PackedByteArray([1])
+
 ## Per-attack state, used by the BossAttackData kinds.
 var attack_time: float = 0.0
 var attack_stage: int = 0
 var attack_point: Vector3 = Vector3.ZERO
 var attack_origin: Vector3 = Vector3.ZERO
+## Places about to explode (area spells), with danger_radius; empty when there are none.
+var attack_points: PackedVector3Array = PackedVector3Array()
+var danger_radius: float = 0.0
 
 var _attack: BossAttackData
 var _attack_cooldown: float = 0.0
@@ -54,6 +63,7 @@ var _found: PackedInt32Array = PackedInt32Array()
 var _body_material: StandardMaterial3D
 var _eye_material: StandardMaterial3D
 var _telegraph: MeshInstance3D
+var _telegraph_line: MeshInstance3D
 var _telegraph_material: StandardMaterial3D
 var _telegraph_radius: float = 1.0
 var _flee_target: Vector3 = Vector3.ZERO
@@ -69,6 +79,7 @@ func _ready() -> void:
 	max_hp = data.max_hp
 	hp = max_hp
 	body_radius = data.body_radius
+	part_radius[0] = body_radius
 	ally_aggro_bonus = data.ally_aggro_bonus
 	_attack_cooldown = data.first_attack_delay
 	_make_materials_unique()
@@ -95,10 +106,72 @@ func is_hostile() -> bool:
 	return state == State.FIGHTING
 
 
-## Distance on the ground from [param at] to the edge of the boss's body.
+## Distance on the ground from [param at] to the edge of the nearest part that can be hit
+## (INF if none can).
 func edge_distance(at: Vector3) -> float:
-	var b: Vector3 = global_position
-	return maxf(Vector2(b.x - at.x, b.z - at.z).length() - body_radius, 0.0)
+	return maxf(part_distance(nearest_part(at), at), 0.0)
+
+
+## Brings the parts up to date with the node (CrowdManager calls it at every step).
+func sync_parts() -> void:
+	parts[0] = global_position
+
+
+## Open part whose edge is nearest to [param at] (0 if none is open).
+func nearest_part(at: Vector3) -> int:
+	if parts.size() == 1:
+		return 0
+	var best: int = 0
+	var best_d: float = INF
+	for k: int in parts.size():
+		if part_open[k] == 0:
+			continue
+		var q: Vector3 = parts[k]
+		var d: float = sqrt((q.x - at.x) * (q.x - at.x) + (q.z - at.z) * (q.z - at.z)) - part_radius[k]
+		if d < best_d:
+			best_d = d
+			best = k
+	return best
+
+
+## Distance on the ground from [param at] to the edge of one part; INF if it is closed.
+func part_distance(part: int, at: Vector3) -> float:
+	if part_open[part] == 0:
+		return INF
+	var q: Vector3 = parts[part]
+	return Vector2(q.x - at.x, q.z - at.z).length() - part_radius[part]
+
+
+## Damage on one part. Here every part is the boss itself; CucaBoss sends it to a cauldron.
+func hit_part(_part: int, amount: float) -> void:
+	take_damage(amount)
+
+
+## Damage from something at [param at] (zones, sweeps, darts): hits the nearest part within
+## [param radius]. Returns true if it hit.
+func hit_at(at: Vector3, radius: float, amount: float) -> bool:
+	if not is_hostile() or amount <= 0.0:
+		return false
+	var part: int = nearest_part(at)
+	if part_distance(part, at) > radius:
+		return false
+	hit_part(part, amount)
+	return true
+
+
+## True if some parts have their own hp bar (EliteBars draws them).
+func has_part_bars() -> bool:
+	return false
+
+
+## Hp of a part with its own bar (cauldrons), or -1.
+func part_hp_fraction(_part: int) -> float:
+	return -1.0
+
+
+## Extra line under the hp bar.
+func status_text() -> String:
+	return ""
 
 
 func is_ally() -> bool:
@@ -153,6 +226,8 @@ func become_ally() -> void:
 	_eye_material.albedo_color = ALLY_EYE_COLOR
 	_eye_material.emission = ALLY_EYE_COLOR
 	_howl_timer = data.ally_howl_interval
+	for k: int in part_open.size():
+		part_open[k] = 1
 	print("[boss] %s joined the legion" % data.id)
 	EventBus.boss_recruited.emit(data.id)
 	howl()
@@ -176,6 +251,8 @@ func is_howl_buff_active() -> bool:
 func _physics_process(delta: float) -> void:
 	if crowd == null or guardian == null:
 		return
+	if state != State.GONE:
+		sync_parts()
 	match state:
 		State.FIGHTING:
 			_fight(delta)
@@ -214,6 +291,15 @@ func guardian_ground_position() -> Vector3:
 func clamp_to_arena(p: Vector3) -> Vector3:
 	var limit: float = arena_half_size - body_radius
 	return Vector3(clampf(p.x, -limit, limit), p.y, clampf(p.z, -limit, limit))
+
+
+func move_speed_now() -> float:
+	return data.move_speed * (data.fury_speed_multiplier if fury else 1.0)
+
+
+## Turns the body towards a ground direction.
+func face(direction: Vector3) -> void:
+	_face(direction)
 
 
 ## Visual pose (wind-up / crouch): scales the placeholder body.
@@ -260,6 +346,12 @@ func area_hit(center: Vector3, radius: float, damage: float, to_guardian: float,
 	return hit
 
 
+func slow_allies(center: Vector3, radius: float, seconds: float) -> void:
+	var count: int = crowd.get_units_in_radius(center, radius, CrowdManager.TEAM_ALLY, _found)
+	for k: int in count:
+		crowd.apply_status(_found[k], CrowdManager.Status.SLOW, seconds)
+
+
 func show_telegraph(at: Vector3, radius: float) -> void:
 	_telegraph_radius = radius
 	_telegraph.global_position = Vector3(at.x, TELEGRAPH_HEIGHT, at.z)
@@ -278,10 +370,30 @@ func update_telegraph(progress: float) -> void:
 
 func hide_telegraph() -> void:
 	_telegraph.visible = false
+	_telegraph_line.visible = false
 
 
+## A strip on the ground from [param from] along [param direction].
+func show_telegraph_line(from: Vector3, direction: Vector3, length: float, width: float) -> void:
+	var d: Vector3 = Vector3(direction.x, 0.0, direction.z)
+	d = d.normalized() if d.length() > 0.01 else Vector3(0.0, 0.0, 1.0)
+	var middle: Vector3 = from + d * length * 0.5
+	_telegraph_line.global_transform = Transform3D(Basis(Vector3(d.z, 0.0, -d.x) * width, Vector3.UP, d * length), Vector3(middle.x, TELEGRAPH_HEIGHT, middle.z))
+	_telegraph_line.visible = true
+
+
+func update_telegraph_line(progress: float) -> void:
+	_telegraph_material.albedo_color.a = lerpf(0.15, 0.6, clampf(progress, 0.0, 1.0))
+
+
+## A round attack is about to land at attack_point.
 func is_telegraph_visible() -> bool:
 	return _telegraph.visible
+
+
+## A line attack is about to come (or coming) from the boss through attack_point.
+func is_line_telegraph_visible() -> bool:
+	return _telegraph_line.visible
 
 
 func current_attack_id() -> StringName:
@@ -298,7 +410,24 @@ func _fight(delta: float) -> void:
 		if _attack.tick(self, delta):
 			_end_attack()
 		return
-	var speed: float = data.move_speed * (data.fury_speed_multiplier if fury else 1.0)
+	_fight_move(delta)
+	tick_contact(delta)
+	_attack_cooldown -= delta
+	if _attack_cooldown <= 0.0 and not data.attacks.is_empty():
+		_start_attack(_pick_attack())
+
+
+## Contact damage, every contact_interval. Attacks that keep the body dangerous call it too.
+func tick_contact(delta: float) -> void:
+	_contact_cooldown -= delta
+	if _contact_cooldown <= 0.0:
+		_contact_cooldown = data.contact_interval
+		_claw()
+
+
+## Movement between two attacks: walks at the Guardian.
+func _fight_move(delta: float) -> void:
+	var speed: float = move_speed_now()
 	var g: Vector3 = guardian_ground_position()
 	var p: Vector3 = global_position
 	var to: Vector3 = Vector3(g.x - p.x, 0.0, g.z - p.z)
@@ -312,13 +441,6 @@ func _fight(delta: float) -> void:
 	p.y = 0.0
 	global_position = clamp_to_arena(p)
 	_face(to)
-	_contact_cooldown -= delta
-	if _contact_cooldown <= 0.0:
-		_contact_cooldown = data.contact_interval
-		_claw()
-	_attack_cooldown -= delta
-	if _attack_cooldown <= 0.0 and not data.attacks.is_empty():
-		_start_attack(_pick_attack())
 
 
 func _flee(delta: float) -> void:
@@ -358,6 +480,12 @@ func _ally(delta: float) -> void:
 	if _ally_attack_cooldown <= 0.0 and enemy >= 0:
 		_ally_attack_cooldown = data.ally_attack_interval
 		_swipe()
+	_tick_howl(delta)
+
+
+func _tick_howl(delta: float) -> void:
+	if data.ally_howl_interval <= 0.0:
+		return
 	_howl_timer -= delta
 	if _howl_timer <= 0.0:
 		_howl_timer = data.ally_howl_interval
@@ -422,6 +550,7 @@ func _start_attack(attack: BossAttackData) -> void:
 
 func _end_attack() -> void:
 	_attack = null
+	attack_points.clear()
 	hide_telegraph()
 	set_pose_scale(1.0)
 	var p: Vector3 = global_position
@@ -505,3 +634,13 @@ func _build_telegraph() -> void:
 	_telegraph.visible = false
 	_telegraph.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_telegraph)
+	var strip: BoxMesh = BoxMesh.new()
+	strip.size = Vector3(1.0, 0.02, 1.0)
+	strip.material = _telegraph_material
+	_telegraph_line = MeshInstance3D.new()
+	_telegraph_line.name = "TelegraphLine"
+	_telegraph_line.mesh = strip
+	_telegraph_line.top_level = true
+	_telegraph_line.visible = false
+	_telegraph_line.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_telegraph_line)

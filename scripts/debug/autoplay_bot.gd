@@ -8,7 +8,8 @@ extends Node
 ## wave N ends), --autoplay-seconds=S (quit after S seconds of play), --seed=N,
 ## --autoplay-perf (time every system with PerfProbe and print the breakdown at the end),
 ## --autoplay-report=S (status line every S seconds, default 10), --autoplay-skip-to=N
-## (skips waves with F2 until wave N, to reach a boss quickly; the horde stays small).
+## (skips waves with F2 until wave N, to reach a boss quickly; the horde stays small),
+## --autoplay-force=N (once there, adds a mixed horde up to N of Legion Force).
 ##
 ## It walks slow circles around the centre, picks level-up cards (a new weapon first, then
 ## the first card; one reroll every third level-up; "Pular" when there is nothing to take),
@@ -25,6 +26,8 @@ const REPORT_SECONDS: float = 10.0
 ## The robot only gives an Oferenda with a horde and a fight big enough.
 const OFFERING_MIN_FORCE: int = 40
 const OFFERING_MIN_ENEMIES: int = 25
+## Against the Cuca the robot fights at this distance from a cauldron.
+const CAULDRON_DISTANCE: float = 4.0
 
 var main: Main
 var quit_after_wave: int = 0
@@ -33,6 +36,7 @@ var stand_still: bool = false
 var menu_delay: float = 0.0
 var report_seconds: float = REPORT_SECONDS
 var skip_to_wave: int = 0
+var wanted_force: int = 0
 
 var _menu_wait: float = 0.0
 
@@ -66,6 +70,8 @@ func _ready() -> void:
 			report_seconds = maxf(arg.trim_prefix("--autoplay-report=").to_float(), 0.5)
 		elif arg.begins_with("--autoplay-skip-to="):
 			skip_to_wave = arg.trim_prefix("--autoplay-skip-to=").to_int()
+		elif arg.begins_with("--autoplay-force="):
+			wanted_force = arg.trim_prefix("--autoplay-force=").to_int()
 	if _perf:
 		PerfProbe.enabled = true
 		PerfProbe.reset()
@@ -108,6 +114,9 @@ func _physics_process(delta: float) -> void:
 	if skip_to_wave > 0 and main.waves.running and GameState.wave < skip_to_wave:
 		EventBus.debug_skip_wave_requested.emit()
 		return
+	if wanted_force > 0 and main.waves.running:
+		print("[bot] horde added: %d units, force %d" % [_add_horde(wanted_force), main.arena.crowd.legion_force])
+		wanted_force = 0
 	_time += delta
 	_move()
 	if main.formations_unlocked:
@@ -126,6 +135,24 @@ func _physics_process(delta: float) -> void:
 		_print_perf()
 		quit_after_seconds = 0.0
 		AudioManager.quit_after_silence(0)
+
+
+## A horde of every type around the Guardian, with the levels that the cap needs to reach
+## [param force]. Returns how many units were added.
+func _add_horde(force: int) -> int:
+	var crowd: CrowdManager = main.arena.crowd
+	var made: int = 0
+	while crowd.legion_force < force and crowd.ally_count < crowd.ally_cap:
+		var each: float = float(force - crowd.legion_force) / float(crowd.ally_cap - crowd.ally_count)
+		var level: int = 1
+		while level < crowd.config.max_level and float(crowd.force_for_level(level)) < each:
+			level += 1
+		var a: float = float(made) * CrowdManager.GOLDEN_ANGLE
+		var at: Vector3 = main.guardian.global_position + Vector3(cos(a), 0.0, sin(a)) * (1.5 + 0.55 * sqrt(float(made)))
+		if crowd.spawn_unit(made % crowd.unit_types.size(), CrowdManager.TEAM_ALLY, at, level) < 0:
+			break
+		made += 1
+	return made
 
 
 func _use_skills() -> void:
@@ -151,13 +178,40 @@ func _move() -> void:
 	# Like a player: step out of a telegraphed boss leap and keep some distance from a boss.
 	var boss: Boss = main.boss
 	if boss != null and is_instance_valid(boss):
+		if boss is CucaBoss and boss.is_hostile():
+			dir = _towards_cauldron(boss as CucaBoss, g, dir)
 		var danger: Vector3 = boss.attack_point if boss.is_telegraph_visible() else boss.global_position
 		var keep: float = 6.5 if boss.is_telegraph_visible() else 5.0
+		if boss is SerpentBoss:
+			# The body is everywhere: only the head and the marked place matter.
+			keep = 5.5 if boss.is_telegraph_visible() else 3.0
+		for spot: Vector3 in boss.attack_points:
+			if Vector2(g.x - spot.x, g.z - spot.z).length() < boss.danger_radius + 1.0:
+				danger = spot
+				keep = boss.danger_radius + 1.0
+				break
 		var away: Vector2 = Vector2(g.x - danger.x, g.z - danger.z)
-		if (boss.is_hostile() or boss.is_telegraph_visible()) and away.length() < keep:
+		if boss.is_line_telegraph_visible():
+			# Side step out of the line of fire.
+			dir = away.orthogonal().normalized()
+		elif (boss.is_hostile() or boss.is_telegraph_visible()) and away.length() < keep:
 			dir = (away.normalized() if away.length() > 0.01 else Vector2.RIGHT) * MOVE_STRENGTH
 	_set_axis(&"move_left", &"move_right", dir.x)
 	_set_axis(&"move_up", &"move_down", dir.y)
+
+
+## Against the Cuca: brings the horde to the nearest lit cauldron.
+func _towards_cauldron(cuca: CucaBoss, g: Vector3, fallback: Vector2) -> Vector2:
+	var best: Vector3 = Vector3.INF
+	for part: int in range(1, cuca.parts.size()):
+		if cuca.part_open[part] != 0 and (not best.is_finite() or g.distance_squared_to(cuca.parts[part]) < g.distance_squared_to(best)):
+			best = cuca.parts[part]
+	if not best.is_finite():
+		best = cuca.global_position
+	var to: Vector2 = Vector2(best.x - g.x, best.z - g.z)
+	if to.length() < CAULDRON_DISTANCE:
+		return fallback if to.length() > CAULDRON_DISTANCE - 1.0 else -to.normalized() * MOVE_STRENGTH
+	return to.normalized() * MOVE_STRENGTH
 
 
 func _set_axis(negative: StringName, positive: StringName, value: float) -> void:
@@ -237,6 +291,10 @@ func _report() -> void:
 		print("[bot] boss %s state=%s hp=%.0f/%.0f fury=%s distance=%.1f attacks=%d summoned=%d" % [
 			boss.data.id, Boss.State.keys()[boss.state], boss.hp, boss.max_hp, str(boss.fury),
 			Vector2(b.x - g.x, b.z - g.z).length(), boss.attacks_done, boss.summoned_total])
+		if boss is CucaBoss:
+			var cuca: CucaBoss = boss as CucaBoss
+			print("[bot] cuca phase=%d cauldrons=%d corrupted=%d mirror=%d/%d purified=%d" % [
+				cuca.phase, cuca.cauldrons_lit(), cuca.corrupted_total, cuca.mirror_alive(), cuca.mirror_spawned, cuca.mirror_purified])
 	if crowd.enemy_elite_count > 0:
 		_elites.resize(8)
 		var count: int = crowd.list_enemy_elites(_elites)

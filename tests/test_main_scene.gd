@@ -206,7 +206,8 @@ func test_guardian_death_shows_defeat_and_retry_restarts() -> void:
 	var defeat: DefeatScreen = _main.get_node("DefeatScreen") as DefeatScreen
 	assert_true(defeat.visible, "defeat screen shown")
 	assert_true(tree().paused, "game paused")
-	assert_true(defeat.stats_text().length() > 0, "summary shown")
+	for key: StringName in [&"END_WAVE", &"END_TIME", &"END_MAX_FORCE", &"END_BIGGEST_PURIFICATION", &"END_KILLS", &"END_CONVERSIONS"]:
+		assert_true(defeat.stats_text().contains(tr(key)), "the summary has %s" % key)
 	var parent: Node = _main.get_parent()
 	defeat.press_retry()
 	await tree().process_frame

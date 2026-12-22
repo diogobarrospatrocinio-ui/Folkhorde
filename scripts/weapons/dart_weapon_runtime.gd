@@ -35,8 +35,8 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 	if boss != null:
 		# The first dart always goes to the boss.
 		darts -= 1
-		weapons.hit_boss(boss, damage)
-		weapons.show_tracer(from + Vector3(0.0, SHOT_HEIGHT, 0.0), boss.global_position + Vector3(0.0, SHOT_HEIGHT, 0.0))
+		var place: Vector3 = weapons.hit_boss(boss, damage)
+		weapons.show_tracer(from + Vector3(0.0, SHOT_HEIGHT, 0.0), Vector3(place.x, SHOT_HEIGHT, place.z))
 	if count == 0 or darts <= 0:
 		return
 	_pick_nearest(crowd, from, count, darts)

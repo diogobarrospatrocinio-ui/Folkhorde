@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="LightingConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/lighting_config.gd" id="1_lighting_config"]
+
+[resource]
+script = ExtResource("1_lighting_config")
+sunrise_seconds = 3.0
+sunrise_light_color = Color(1.0, 0.8, 0.45, 1.0)
+sunrise_light_energy = 1.5
+sunrise_ambient_color = Color(1.0, 0.72, 0.42, 1.0)
+sunrise_ambient_energy = 1.2
+sunrise_sky_color = Color(0.95, 0.55, 0.25, 1.0)
+sunrise_flash_color = Color(1.0, 0.85, 0.45, 1.0)
+sunrise_flash_alpha = 0.45
+sunrise_flash_seconds = 1.4
+victory_scene_seconds = 6.0
+victory_text_seconds = 4.5

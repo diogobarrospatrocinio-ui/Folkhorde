@@ -135,7 +135,7 @@ func direction_to_enemies(at: Vector3) -> Vector2:
 	if nearest >= 0:
 		target = crowd.get_unit_position(nearest)
 	if crowd.boss != null and crowd.boss.is_hostile():
-		target = crowd.boss.global_position
+		target = crowd.boss.parts[crowd.boss.nearest_part(at)]
 	if target.is_finite():
 		var d: Vector2 = Vector2(target.x - at.x, target.z - at.z)
 		if d.length() > 0.1:
@@ -241,12 +241,14 @@ func _step_sweep(run: SweepRun, delta: float) -> bool:
 			crowd.apply_status(j, CrowdManager.Status.STUN, data.stun_seconds)
 		crowd.damage_unit(j, run.damage, CrowdManager.TEAM_ALLY)
 	if not run.boss_hit and crowd.boss != null and crowd.boss.is_hostile():
-		var b: Vector3 = crowd.boss.global_position - center
+		var part: int = crowd.boss.nearest_part(center)
+		var part_size: float = crowd.boss.part_radius[part]
+		var b: Vector3 = crowd.boss.parts[part] - center
 		var along: float = b.x * run.dir.x + b.z * run.dir.y
 		var across: float = -b.x * run.dir.y + b.z * run.dir.x
-		if absf(along) <= half_depth + crowd.boss.body_radius and absf(across) <= data.width * 0.5 + crowd.boss.body_radius:
+		if crowd.boss.part_open[part] != 0 and absf(along) <= half_depth + part_size and absf(across) <= data.width * 0.5 + part_size:
 			run.boss_hit = true
-			crowd.boss.take_damage(run.damage)
+			crowd.boss.hit_part(part, run.damage)
 	if data.trail != null:
 		run.trail_left -= step_length
 		if run.trail_left <= 0.0:

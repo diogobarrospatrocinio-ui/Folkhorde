@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GroundEffectData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ground_effect_data.gd" id="1_ground_effect_data"]
+
+[resource]
+script = ExtResource("1_ground_effect_data")
+id = &"feitico_da_cuca"
+radius = 3.0
+lifetime = 2.5
+tick_interval = 0.5
+max_active = 24
+slow_seconds = 0.7
+guardian_damage = 1.0
+look = 3
+ally_color = Color(0.8, 0.25, 1.0, 1.0)
+enemy_color = Color(0.55, 0.15, 0.75, 1.0)

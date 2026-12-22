@@ -8,9 +8,12 @@ const WALL_HEIGHT: float = 4.0
 const WORLD_COLLISION_LAYER: int = 1
 
 @export var data: ArenaData
+@export var lighting: LightingConfig
 
 @onready var _generated: Node3D = $Generated
 @onready var crowd: CrowdManager = $CrowdManager
+@onready var _light: DirectionalLight3D = $MoonLight
+@onready var _environment: Environment = ($WorldEnvironment as WorldEnvironment).environment
 
 
 func _ready() -> void:
@@ -20,6 +23,20 @@ func _ready() -> void:
 	_build_ground()
 	_build_walls()
 	_build_obstacles()
+
+
+## Victory: the sun comes up over the arena (it keeps playing while the game is paused).
+func sunrise() -> void:
+	if lighting == null:
+		return
+	var tween: Tween = create_tween().set_parallel(true).set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tween.set_ignore_time_scale(true)
+	var seconds: float = lighting.sunrise_seconds
+	tween.tween_property(_light, "light_color", lighting.sunrise_light_color, seconds)
+	tween.tween_property(_light, "light_energy", lighting.sunrise_light_energy, seconds)
+	tween.tween_property(_environment, "ambient_light_color", lighting.sunrise_ambient_color, seconds)
+	tween.tween_property(_environment, "ambient_light_energy", lighting.sunrise_ambient_energy, seconds)
+	tween.tween_property(_environment, "background_color", lighting.sunrise_sky_color, seconds)
 
 
 func half_size() -> float:

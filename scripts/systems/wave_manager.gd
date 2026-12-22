@@ -37,12 +37,11 @@ func _physics_process(delta: float) -> void:
 	if not running or current == null:
 		return
 	time_in_wave += delta
-	if time_in_wave >= current.duration_seconds:
+	if time_in_wave >= current.duration_seconds and not is_endless():
 		if boss != null and is_instance_valid(boss) and boss.state == Boss.State.DEFEATED:
 			# The boss fell right at the end: Main ends the wave after the recruitment.
 			return
-		if boss != null and is_instance_valid(boss) and (boss.is_hostile() or boss.state == Boss.State.ENTERING):
-			boss_timed_out.emit(boss)
+		_dismiss_boss()
 		end_wave()
 		return
 	if crowd == null:
@@ -93,7 +92,15 @@ func end_wave() -> void:
 
 ## F2: skip to the end of the current wave (the shop opens, then the next wave).
 func skip_wave() -> void:
+	if running:
+		_dismiss_boss()
 	end_wave()
+
+
+## The wave ends with its boss still up: Main makes it flee.
+func _dismiss_boss() -> void:
+	if boss != null and is_instance_valid(boss) and (boss.is_hostile() or boss.state == Boss.State.ENTERING):
+		boss_timed_out.emit(boss)
 
 
 func has_next_wave() -> bool:
@@ -106,6 +113,11 @@ func max_alive() -> int:
 		return 0
 	var cap: int = crowd.enemy_cap if crowd != null else 250
 	return mini(current.max_alive_at(time_in_wave), cap)
+
+
+## The final boss wave has no time limit.
+func is_endless() -> bool:
+	return current != null and current.until_the_end and boss != null and is_instance_valid(boss)
 
 
 func time_left_in_wave() -> float:

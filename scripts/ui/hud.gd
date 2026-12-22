@@ -102,7 +102,7 @@ func refresh() -> void:
 		_force_label.add_theme_color_override(&"font_color", GOLD.lerp(FURY_COLOR, blend))
 	_wave_label.text = tr(&"HUD_WAVE") % GameState.wave
 	if waves != null:
-		_timer_label.text = tr(&"HUD_TIME_LEFT") % RunStats.format_time(ceilf(waves.time_left_in_wave()))
+		_timer_label.text = tr(&"HUD_TIME_ENDLESS") if waves.is_endless() else tr(&"HUD_TIME_LEFT") % RunStats.format_time(ceilf(waves.time_left_in_wave()))
 	_luz_label.text = tr(&"HUD_LUZ") % GameState.luz
 	if level_up != null:
 		_xp_bar.value = level_up.progress()

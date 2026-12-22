@@ -8,6 +8,8 @@ extends Resource
 ## How long the wave lasts. In a boss wave with a boss: the most it can last (design: "até
 ## 90s"); it ends earlier when the boss joins the legion.
 @export_range(1.0, 600.0, 1.0, "suffix:s") var duration_seconds: float = 20.0
+## The wave only ends when its boss falls (Cuca: "até o fim").
+@export var until_the_end: bool = false
 
 @export_group("Spawning")
 ## Most enemies alive at once (capped by CrowdConfig.enemy_cap).
@@ -44,14 +46,14 @@ extends Resource
 @export var elite_escort_unit: UnitData
 @export_range(0, 100, 1) var elite_escort_count: int = 0
 
-@export_group("Special (later stages)")
+@export_group("Special")
 ## Boss wave (Lobisomem 5, Boitatá 10, Cuca 15). With a [member boss] the wave lasts until
 ## the boss is defeated, at most duration_seconds (then the boss flees, no recruitment).
-## Without one (Boitatá and Cuca until Etapa 6) it plays as a normal wave.
+## With until_the_end there is no time limit.
 @export var is_boss_wave: bool = false
 @export var boss_id: StringName = &""
 @export var boss: BossData
-## The Cuca's curse (Etapa 6) may happen in this wave.
+## The Cuca's curse (Etapa 8) may happen in this wave.
 @export var cuca_curse_eligible: bool = false
 
 

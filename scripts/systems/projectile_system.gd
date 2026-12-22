@@ -1,6 +1,6 @@
 class_name ProjectileSystem
 extends Node3D
-## Pooled enemy projectiles (Morcego shots), CLAUDE.md section 6: fixed arrays, one
+## Pooled enemy projectiles (Morcego and boss shots), CLAUDE.md section 6: fixed arrays, one
 ## MultiMesh, nothing allocated during gameplay. A projectile flies straight at the point
 ## where the Guardian was when it was fired; the first ally it touches blocks it (and takes
 ## the damage), otherwise it hits the Guardian directly (no absorption: design 6.1).
@@ -11,7 +11,6 @@ const ALLY_BLOCK_RADIUS: float = 0.45
 
 ## Projectiles alive at most; when full the oldest slot is reused.
 @export_range(8, 2048, 1) var pool_size: int = 160
-@export var color: Color = Color(0.85, 0.25, 1.0)
 @export_range(0.05, 2.0, 0.05, "suffix:m") var visual_size: float = 0.32
 
 var crowd: CrowdManager
@@ -28,6 +27,8 @@ var _damage: PackedFloat32Array
 var _radius: PackedFloat32Array
 var _time_left: PackedFloat32Array
 var _reset: PackedByteArray
+var _color: PackedColorArray
+var _scale: PackedFloat32Array
 var _next: int = 0
 var _active_count: int = 0
 var _dirty: bool = false
@@ -48,6 +49,9 @@ func _ready() -> void:
 	_damage.resize(pool_size)
 	_radius = _damage.duplicate()
 	_time_left = _damage.duplicate()
+	_scale = _damage.duplicate()
+	_color = PackedColorArray()
+	_color.resize(pool_size)
 	_buffer = PackedFloat32Array()
 	_buffer.resize(pool_size * FLOATS_PER_INSTANCE)
 	_buffer.fill(0.0)
@@ -93,6 +97,8 @@ func fire(from: Vector3, at: Vector3, attack: ProjectileAttackData, amount: floa
 	_damage[k] = amount
 	_radius[k] = attack.hit_radius
 	_time_left[k] = attack.lifetime
+	_color[k] = attack.color
+	_scale[k] = attack.visual_scale
 	_dirty = true
 	fired_total += 1
 
@@ -152,7 +158,8 @@ func _write_buffer() -> void:
 	_buffer = PackedFloat32Array()
 	for k: int in pool_size:
 		var o: int = k * FLOATS_PER_INSTANCE
-		var sc: float = 1.0 if _active[k] != 0 else 0.0
+		var sc: float = _scale[k] if _active[k] != 0 else 0.0
+		var color: Color = _color[k]
 		var p: Vector3 = _position[k]
 		buf[o] = sc
 		buf[o + 5] = sc

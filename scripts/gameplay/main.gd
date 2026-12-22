@@ -14,6 +14,8 @@ const FORMATION_TOAST_SECONDS: float = 3.0
 const RECRUIT_TEXT_COLOR: Color = Color(1.0, 0.85, 0.35)
 const RECRUIT_FONT_SIZE: int = 92
 const RECRUIT_TRAUMA: float = 0.6
+const PHASE2_TEXT_COLOR: Color = Color(0.9, 0.45, 1.0)
+const PHASE2_FONT_SIZE: int = 72
 
 @export var formation_config: FormationConfig
 
@@ -52,6 +54,8 @@ var boss: Boss
 ## Bosses that joined the legion (they stay for the rest of the run).
 var legendary_allies: Array[Boss] = []
 var _cinematic: bool = false
+## The Cuca fell: the sunrise plays, nothing else can happen.
+var _victory_scene: bool = false
 
 
 func _ready() -> void:
@@ -96,6 +100,7 @@ func _ready() -> void:
 	GameState.stats.changed.connect(apply_stats)
 	apply_stats()
 	EventBus.units_merged.connect(_on_units_merged)
+	EventBus.boss_phase_changed.connect(_on_boss_phase_changed)
 	formation_index = formation_config.default_index if formation_config != null else 0
 	crowd.set_formation(current_formation())
 	camera.target = guardian
@@ -251,9 +256,13 @@ func _play_boss_entrance(node: Boss) -> void:
 
 
 ## The boss fell: freeze frame, giant "X SE JUNTA À LEGIÃO", then it becomes a legendary
-## ally (howl that lights the army) and the wave ends.
+## ally (howl that lights the army) and the wave ends. The Cuca does not join: the sun
+## rises (_play_sunrise).
 func _on_boss_defeated(node: Boss) -> void:
 	var data: BossData = node.data
+	if not data.recruitable:
+		_play_sunrise(node)
+		return
 	# The boss XP (and kills during the freeze) would open the cards over the big text.
 	level_up.hold()
 	effects.time_scale.freeze(data.recruit_freeze_seconds)
@@ -281,6 +290,48 @@ func _on_boss_defeated(node: Boss) -> void:
 		level_up.release()
 		if _shop_pending and not level_up.choosing:
 			_open_shop()
+
+
+## The Cuca fell: freeze frame, a golden flash, every enemy left turns golden, the light
+## warms up, and after a while the victory screen opens.
+func _play_sunrise(node: Boss) -> void:
+	var data: BossData = node.data
+	var light: LightingConfig = arena.lighting
+	_victory_scene = true
+	level_up.hold()
+	waves.running = false
+	guardian.safe = true
+	arena.crowd.boss = null
+	projectiles.clear()
+	ground_effects.clear(CrowdManager.TEAM_ENEMY)
+	effects.time_scale.freeze(data.recruit_freeze_seconds)
+	camera.add_trauma(RECRUIT_TRAUMA)
+	AudioManager.play_sfx(data.recruit_sfx)
+	await get_tree().create_timer(data.recruit_freeze_seconds, true, false, true).timeout
+	if not is_instance_valid(node) or _run_over:
+		return
+	if node is CucaBoss:
+		(node as CucaBoss).vanish()
+	boss = null
+	waves.boss = null
+	effects.overlay.flash(light.sunrise_flash_alpha, light.sunrise_flash_seconds, light.sunrise_flash_color)
+	effects.overlay.big_text(tr(&"VICTORY_SUNRISE"), light.victory_text_seconds, RECRUIT_TEXT_COLOR, RECRUIT_FONT_SIZE)
+	arena.sunrise()
+	var turned: int = arena.crowd.purify_everyone()
+	arena.crowd.flash_allies(light.sunrise_flash_seconds)
+	print("[run] sunrise: %d enemies turned golden" % turned)
+	EventBus.purification_wave.emit(guardian.global_position, turned)
+	await get_tree().create_timer(light.victory_scene_seconds, true, false, true).timeout
+	if not _run_over:
+		EventBus.wave_ended.emit(waves.wave_number)
+		_on_victory()
+
+
+func _on_boss_phase_changed(_boss_id: StringName, _phase: int, _mirror_bodies: int) -> void:
+	if boss == null or not boss is CucaBoss:
+		return
+	var cuca: CucaBossData = boss.data as CucaBossData
+	effects.overlay.big_text(tr(cuca.phase2_text_key), cuca.phase2_text_seconds, PHASE2_TEXT_COLOR, PHASE2_FONT_SIZE)
 
 
 func _on_boss_timed_out(node: Boss) -> void:
@@ -326,7 +377,7 @@ func _on_choices_done() -> void:
 ## The wave's time is up (or F2): the enemies left leave, the Luz on the ground is
 ## collected, then the shop opens (after any pending level-up choice).
 func _on_wave_finished(wave_number: int) -> void:
-	if _run_over:
+	if _run_over or _victory_scene:
 		return
 	arena.crowd.despawn_team(CrowdManager.TEAM_ENEMY)
 	effects.conversion.clear_queue()

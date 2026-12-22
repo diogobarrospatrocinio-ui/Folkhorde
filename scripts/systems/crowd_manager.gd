@@ -51,6 +51,10 @@ const FLAG_CONVERTIBLE: int = 4
 const FLAG_BLESSED: int = 8
 ## Small ally brought back by a tribe bonus (girino): never triggers death effects.
 const FLAG_MINION: int = 16
+## Enemy of the Cuca's mirror army (a copy of one of the player's units).
+const FLAG_MIRROR: int = 32
+## Ally taken back by a cauldron of the Cuca.
+const FLAG_STOLEN: int = 64
 
 const FLOATS_PER_INSTANCE: int = 20
 const GOLDEN_ANGLE: float = 2.39996323
@@ -236,7 +240,11 @@ var _level_slots: int = 4
 var _enemy_hp_mult: float = 1.0
 var _enemy_damage_mult: float = 1.0
 var _guardian_pending_damage: float = 0.0
-var _boss_pending_damage: float = 0.0
+## Damage of the allies on each part of the boss, added up during the tick.
+var _boss_pending: PackedFloat32Array = PackedFloat32Array([0.0])
+var _boss_pending_parts: int = 0
+## Part of the boss each ally attacks (only while its target is TARGET_BOSS).
+var _boss_part: PackedInt32Array
 ## Strongest hit of the tick (EventBus.strong_hit, emitted once after the loop).
 var _strong_hit_strength: float = 0.0
 var _strong_hit_position: Vector3 = Vector3.ZERO
@@ -398,6 +406,8 @@ func step(delta: float) -> void:
 	var t0: int = Time.get_ticks_usec()
 	sim_time += delta
 	_read_guardian()
+	if boss != null:
+		boss.sync_parts()
 	_stepping = true
 	rebuild_grid()
 	var tg: int = Time.get_ticks_usec()
@@ -538,6 +548,99 @@ func spawn_minion(type_index: int, at: Vector3, size: float, stats: float) -> in
 	p.y = _unit_height(i)
 	_position[i] = p
 	return i
+
+
+## A copy of one of the player's units on the Cuca's side (mirror army): same type and
+## level, no wave bonus, [param hp] and [param damage] times the original. Returns its index
+## or -1.
+func spawn_mirror(type_index: int, level: int, at: Vector3, hp: float, damage: float) -> int:
+	var i: int = spawn_unit(type_index, TEAM_ENEMY, at, level)
+	if i < 0:
+		return -1
+	_flags[i] = _flags[i] | FLAG_MIRROR
+	_max_hp[i] = _type_hp[type_index] * CrowdConfig.level_multiplier(config.level_hp_multiplier, _level[i]) * hp
+	_hp[i] = _max_hp[i]
+	_damage[i] = _type_damage[type_index] * CrowdConfig.level_multiplier(config.level_damage_multiplier, _level[i]) * damage
+	return i
+
+
+func is_mirror(index: int) -> bool:
+	return is_alive(index) and _team[index] == TEAM_ENEMY and (_flags[index] & FLAG_MIRROR) != 0
+
+
+## Living units of the mirror army.
+func mirror_count() -> int:
+	var total: int = 0
+	for k: int in _alive_count:
+		var i: int = _alive_list[k]
+		if (_flags[i] & FLAG_MIRROR) != 0 and _team[i] == TEAM_ENEMY:
+			total += 1
+	return total
+
+
+## Turns up to [param count] units of the mirror army into allies, nearest to
+## [param center] first (a cauldron fell). Returns how many became allies.
+func purify_mirror(center: Vector3, count: int) -> int:
+	if _stepping:
+		return 0
+	var made: int = 0
+	for n: int in count:
+		var best: int = -1
+		var best_d2: float = INF
+		for k: int in _alive_count:
+			var i: int = _alive_list[k]
+			if (_flags[i] & FLAG_MIRROR) == 0 or _team[i] != TEAM_ENEMY:
+				continue
+			var d2: float = _ground_d2(i, center)
+			if d2 < best_d2:
+				best_d2 = d2
+				best = i
+		if best < 0:
+			break
+		if purify_unit(best):
+			made += 1
+	return made
+
+
+## The sunrise: every enemy on the field turns golden, whatever the ally cap says (the run
+## is over). Returns how many turned.
+func purify_everyone() -> int:
+	if _stepping:
+		return 0
+	var cap: int = ally_cap
+	ally_cap = _capacity
+	var made: int = 0
+	for i: int in _alive_list.slice(0, _alive_count):
+		if convert_unit(i, &"sunrise"):
+			made += 1
+	ally_cap = cap
+	return made
+
+
+## A cauldron of the Cuca takes an ally back: at the same index only the team, the colour
+## and the target change (it keeps its level, hp and strength, so it can be purified again).
+## Converted elites resist. Returns false if it cannot be taken.
+func corrupt_unit(index: int) -> bool:
+	if _stepping or not is_alive(index) or _team[index] != TEAM_ALLY or _dying[index] != 0:
+		return false
+	if (_flags[index] & FLAG_ELITE) != 0 or enemy_count >= enemy_cap:
+		return false
+	_add_force(index, -1)
+	_team[index] = TEAM_ENEMY
+	ally_count -= 1
+	enemy_count += 1
+	_flags[index] = FLAG_CONVERTIBLE | FLAG_STOLEN | (_flags[index] & FLAG_MINION)
+	_guard_seat[index] = -1
+	_leader[index] = -1
+	_target[index] = NO_TARGET
+	_attack_cd[index] = 0.0
+	_clear_motion(index)
+	_clear_status(index)
+	_drain_time[index] = 0.0
+	_flash[index] = config.corruption_flash_seconds
+	_render_dirty[index] = 1
+	EventBus.ally_corrupted.emit(unit_types[_type[index]].id, _position[index])
+	return true
 
 
 func is_minion(index: int) -> bool:
@@ -856,8 +959,10 @@ func convert_unit(index: int, source: StringName = &"aura") -> bool:
 	enemy_count -= 1
 	ally_count += 1
 	_dying[index] = 0
-	_level[index] = 1
-	if convert_level2_chance > 0.0 and (_flags[index] & FLAG_ELITE) == 0 and GameState.rng_combat.randf() < convert_level2_chance:
+	# Purified units start at level 1; a stolen ally or a mirror unit comes with its level.
+	if (_flags[index] & (FLAG_MIRROR | FLAG_STOLEN)) == 0:
+		_level[index] = 1
+	if _level[index] == 1 and convert_level2_chance > 0.0 and (_flags[index] & FLAG_ELITE) == 0 and GameState.rng_combat.randf() < convert_level2_chance:
 		_level[index] = mini(2, config.max_level)
 	_max_hp[index] = _type_hp[type_index] * _ally_hp_factor(type_index) * CrowdConfig.level_multiplier(config.level_hp_multiplier, _level[index])
 	_damage[index] = _type_damage[type_index] * CrowdConfig.level_multiplier(config.level_damage_multiplier, _level[index])
@@ -874,7 +979,7 @@ func convert_unit(index: int, source: StringName = &"aura") -> bool:
 		_drain_time[index] = _drain_total[index]
 	_clear_motion(index)
 	_leader[index] = -1
-	_flags[index] = _flags[index] & ~(FLAG_CONVERTIBLE | FLAG_BLESSED)
+	_flags[index] = _flags[index] & ~(FLAG_CONVERTIBLE | FLAG_BLESSED | FLAG_MIRROR | FLAG_STOLEN)
 	_target[index] = NO_TARGET
 	_attack_cd[index] = 0.0
 	_ability_cd[index] = 0.0
@@ -1103,10 +1208,7 @@ func set_type_stats(type_index: int, values: PackedFloat32Array) -> void:
 func damage_boss_at(at: Vector3, radius: float, amount: float) -> bool:
 	if boss == null or not boss.is_hostile() or amount <= 0.0:
 		return false
-	if boss.edge_distance(at) > radius:
-		return false
-	boss.take_damage(amount)
-	return true
+	return boss.hit_at(at, radius, amount)
 
 
 func is_flying(index: int) -> bool:
@@ -1654,10 +1756,11 @@ func _choose_ally_target(i: int, p: Vector3) -> void:
 				# Never leaves to fight far from the Guardian (kills there would not convert).
 				found = NO_TARGET
 		if boss_near:
-			var at: Vector3 = boss.global_position
-			var edge: float = Vector2(at.x - center.x, at.z - center.z).length() - boss.body_radius
+			var part: int = boss.nearest_part(center)
+			var edge: float = boss.part_distance(part, center)
 			if edge <= reach and (found < 0 or edge < sqrt(_ground_d2(found, center))):
 				found = TARGET_BOSS
+				_boss_part[i] = part
 		_target[i] = found
 		return
 	var enemy: int = _escorted_elite(get_nearest(p, TEAM_ENEMY, f.aggro_radius))
@@ -1674,16 +1777,18 @@ func _choose_ally_target(i: int, p: Vector3) -> void:
 				enemy = NO_TARGET
 	if boss_near:
 		# The boss is a target like any enemy: the nearest of the two wins.
-		var b: Vector3 = boss.global_position
-		var bd: float = Vector2(b.x - p.x, b.z - p.z).length() - boss.body_radius
+		var near_part: int = boss.nearest_part(p)
+		var bd: float = boss.part_distance(near_part, p)
 		var within: bool = bd <= f.aggro_radius + boss.ally_aggro_bonus
 		if within and guardian_active:
+			var b: Vector3 = boss.parts[near_part]
 			var lx: float = b.x - (guardian_position.x + guardian_forward.x * f.leash_forward_offset)
 			var lz: float = b.z - (guardian_position.z + guardian_forward.y * f.leash_forward_offset)
-			var reach_leash: float = f.leash_radius + boss.body_radius
+			var reach_leash: float = f.leash_radius + boss.part_radius[near_part]
 			within = lx * lx + lz * lz <= reach_leash * reach_leash
 		if within and (enemy < 0 or bd < Vector2(_position[enemy].x - p.x, _position[enemy].z - p.z).length()):
 			enemy = TARGET_BOSS
+			_boss_part[i] = near_part
 	_target[i] = enemy
 
 
@@ -1719,8 +1824,14 @@ func _simulate(delta: float) -> void:
 	var g_body: float = guardian_body_radius
 	var has_guardian: bool = guardian_active
 	var boss_hostile: bool = boss != null and boss.is_hostile()
-	var boss_pos: Vector3 = boss.global_position if boss_hostile else Vector3.ZERO
-	var boss_body: float = boss.body_radius if boss_hostile else 0.0
+	# Part 0 is the boss's own body (nobody walks through it); the others only matter to the
+	# allies that attack them.
+	var boss_parts: PackedVector3Array = boss.parts if boss_hostile else PackedVector3Array()
+	var boss_radii: PackedFloat32Array = boss.part_radius if boss_hostile else PackedFloat32Array()
+	var boss_open: PackedByteArray = boss.part_open if boss_hostile else PackedByteArray()
+	var boss_solid: bool = boss_hostile and boss_open[0] != 0
+	var boss_pos: Vector3 = boss_parts[0] if boss_hostile else Vector3.ZERO
+	var boss_body: float = boss_radii[0] if boss_hostile else 0.0
 	var elite_speed: float = elite_config.speed_multiplier if elite_config != null else 1.0
 	var escort_leash: float = elite_config.escort_leash if elite_config != null else 4.0
 	var now: float = sim_time
@@ -1785,7 +1896,7 @@ func _simulate(delta: float) -> void:
 			_target[i] = tgt
 		if tgt == TARGET_GUARDIAN and not has_guardian:
 			tgt = NO_TARGET
-		if tgt == TARGET_BOSS and not boss_hostile:
+		if tgt == TARGET_BOSS and (not boss_hostile or boss_open[_boss_part[i]] == 0):
 			tgt = NO_TARGET
 			_target[i] = tgt
 		if acd <= 0.0 and _type_untargeted[ty] != 0 and st == 0:
@@ -1814,8 +1925,8 @@ func _simulate(delta: float) -> void:
 				desired.x += fx0 * pull
 				desired.z += fz0 * pull
 		elif tgt == TARGET_BOSS:
-			tp = boss_pos
-			reach = body + boss_body + _type_range[ty]
+			tp = boss_parts[_boss_part[i]]
+			reach = body + boss_radii[_boss_part[i]] + _type_range[ty]
 		elif tgt >= 0:
 			tp = _position[tgt]
 			reach = body + _type_body[_type[tgt]] * _size_mult[tgt] + _type_range[ty]
@@ -1987,7 +2098,7 @@ func _simulate(delta: float) -> void:
 				p.z += gdz * gpush
 
 		# Keep ground units out of the hostile boss's body too.
-		if boss_hostile and flies == 0 and not piercing:
+		if boss_solid and flies == 0 and not piercing:
 			var bdx: float = p.x - boss_pos.x
 			var bdz: float = p.z - boss_pos.z
 			var brr: float = body + boss_body
@@ -2054,8 +2165,10 @@ func _charge_hit(i: int, p: Vector3) -> float:
 		if _alive[j] != 0 and _dying[j] == 0:
 			damage_unit(j, amount, _team[i])
 	if ally:
-		if boss != null and boss.is_hostile() and boss.edge_distance(p) <= reach:
-			_boss_pending_damage += amount
+		if boss != null and boss.is_hostile():
+			var part: int = boss.nearest_part(p)
+			if boss.part_distance(part, p) <= reach:
+				_note_boss_damage(part, amount)
 	elif guardian_active and _ground_d2(i, guardian_position) <= (reach + guardian_body_radius) * (reach + guardian_body_radius):
 		hit_guardian(amount)
 	if ability.trail != null and ground_effects != null:
@@ -2100,7 +2213,7 @@ func _melee_hit(i: int, target_index: int) -> void:
 					apply_status(target_index, Status.STUN, stun)
 			damage_unit(target_index, amount, TEAM_ALLY)
 		elif target_index == TARGET_BOSS:
-			_boss_pending_damage += amount
+			_note_boss_damage(_boss_part[i], amount)
 	elif target_index >= 0:
 		damage_unit(target_index, amount, TEAM_ENEMY)
 	elif target_index == TARGET_GUARDIAN:
@@ -2133,13 +2246,21 @@ func _absorbing_ally() -> int:
 	return best
 
 
+func _note_boss_damage(part: int, amount: float) -> void:
+	if part >= _boss_pending.size():
+		_boss_pending.resize(part + 1)
+	_boss_pending[part] += amount
+	_boss_pending_parts = maxi(_boss_pending_parts, part + 1)
+
+
+## The allies' damage of this tick, one call per part of the boss.
 func _flush_boss_damage() -> void:
-	if _boss_pending_damage <= 0.0:
-		return
-	var amount: float = _boss_pending_damage
-	_boss_pending_damage = 0.0
-	if boss != null and boss.is_hostile():
-		boss.take_damage(amount)
+	for part: int in _boss_pending_parts:
+		var amount: float = _boss_pending[part]
+		_boss_pending[part] = 0.0
+		if amount > 0.0 and boss != null and boss.is_hostile():
+			boss.hit_part(part, amount)
+	_boss_pending_parts = 0
 
 
 func _flush_strong_hit() -> void:
@@ -2492,6 +2613,7 @@ func _allocate_units() -> void:
 	_leader.resize(n)
 	_leader.fill(-1)
 	_guard_seat = _ints(n, -1)
+	_boss_part = _ints(n, 0)
 	_guard_owner = _ints(MAX_GUARDS, -1)
 	_guard_timer = 0.0
 	_pull_time = _floats(n)

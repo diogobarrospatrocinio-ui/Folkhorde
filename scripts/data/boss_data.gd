@@ -1,8 +1,8 @@
 class_name BossData
 extends Resource
 ## A boss (design section 8): a normal node (scenes/bosses/) driven by this data. Fights the
-## legion, then joins it as a legendary ally (the flow in Boss and Main is the same for every
-## boss: Lobisomem now, Boitatá and Cuca later). Every number can be balanced here.
+## legion, then joins it as a legendary ally. The flow in Boss and Main is the same for every
+## boss; SerpentBossData (Boitatá) and CucaBossData add their own numbers.
 
 @export var id: StringName = &""
 ## Name card of the cinematic entrance ("LOBISOMEM").
@@ -56,6 +56,9 @@ extends Resource
 @export_range(0.5, 10.0, 0.1, "suffix:s") var recruit_text_seconds: float = 3.2
 @export var recruit_sfx: StringName = &"boss_joins"
 
+## False for the Cuca: she does not join, the sun rises instead (Main plays the victory).
+@export var recruitable: bool = true
+
 @export_group("As a legendary ally")
 ## Distance behind the Guardian where it walks when there is nothing to fight.
 @export_range(0.0, 20.0, 0.5, "suffix:m") var ally_follow_distance: float = 4.0
@@ -67,8 +70,8 @@ extends Resource
 @export_range(0.5, 10.0, 0.1, "suffix:m") var ally_attack_radius: float = 2.6
 @export_range(0.05, 10.0, 0.05, "suffix:s") var ally_attack_interval: float = 0.9
 ## Howl every ally_howl_interval: these modifiers for ally_howl_seconds (design: +30%
-## ally damage for 4 s every 15 s) and the whole army flashes.
-@export_range(1.0, 120.0, 0.5, "suffix:s") var ally_howl_interval: float = 15.0
+## ally damage for 4 s every 15 s) and the whole army flashes. 0 = only when it joins.
+@export_range(0.0, 120.0, 0.5, "suffix:s") var ally_howl_interval: float = 15.0
 @export_range(0.1, 30.0, 0.1, "suffix:s") var ally_howl_seconds: float = 4.0
 @export var ally_howl_modifiers: Array[StatModifierData] = []
 @export_range(0.0, 2.0, 0.05, "suffix:s") var ally_howl_flash_seconds: float = 0.35

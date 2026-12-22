@@ -18,6 +18,8 @@ signal weapon_evolved(weapon_id: StringName, evolution_id: StringName)
 signal wave_started(wave_number: int)
 signal wave_ended(wave_number: int)
 signal boss_defeated(boss_id: StringName)
+## Etapa 6: the Cuca reached a new phase; [param mirror_bodies] of her mirror army come.
+signal boss_phase_changed(boss_id: StringName, phase: int, mirror_bodies: int)
 signal run_ended(victory: bool, stats: Dictionary)
 ## Etapa 5: an enemy elite fell (it converts; ConversionSystem starts its Onda de Purificação).
 signal elite_defeated(unit_type: StringName, position: Vector3)

@@ -1,6 +1,6 @@
 class_name ProjectileAttackData
 extends Resource
-## Ranged attack used by a unit while it is an ENEMY (Morcego, later Boitatá): it keeps
+## Ranged attack used by a unit while it is an ENEMY (Morcego): it keeps
 ## its distance and shoots pooled projectiles at the Guardian. Allies in the way block
 ## them (design section 6.1). As an ally the unit fights in melee.
 
@@ -13,3 +13,6 @@ extends Resource
 @export_range(0.0, 10.0, 0.05) var damage_multiplier: float = 1.0
 @export_range(0.05, 2.0, 0.05, "suffix:m") var hit_radius: float = 0.35
 @export_range(0.1, 10.0, 0.1, "suffix:s") var lifetime: float = 2.0
+@export var color: Color = Color(0.85, 0.25, 1.0)
+## Size of the ball compared with the standard shot.
+@export_range(0.2, 5.0, 0.1) var visual_scale: float = 1.0

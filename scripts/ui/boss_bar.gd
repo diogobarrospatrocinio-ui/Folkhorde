@@ -4,12 +4,15 @@ extends CanvasLayer
 ## Force block of the HUD (level, XP bar and Fury label included).
 
 const TOP: float = 214.0
+const STATUS_SECONDS: float = 0.25
 
 var boss: Boss
 
 var _box: VBoxContainer
 var _name: Label
 var _bar: ProgressBar
+var _status: Label
+var _status_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -35,6 +38,9 @@ func _ready() -> void:
 	_bar.add_theme_stylebox_override(&"fill", fill)
 	_bar.add_theme_stylebox_override(&"background", back)
 	_box.add_child(_bar)
+	_status = UiStyle.label("", 20, Color(0.9, 0.7, 1.0))
+	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_box.add_child(_status)
 	_box.visible = false
 
 
@@ -43,12 +49,16 @@ func show_boss(value: Boss) -> void:
 	_name.text = tr(boss.data.name_key) if boss != null and boss.data != null else ""
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var shown: bool = boss != null and is_instance_valid(boss) and boss.is_hostile()
 	_box.visible = shown
 	if shown:
 		_bar.max_value = boss.max_hp
 		_bar.value = boss.hp
+		_status_timer -= delta
+		if _status_timer <= 0.0:
+			_status_timer = STATUS_SECONDS
+			_status.text = boss.status_text()
 		_name.modulate = Color(1.0, 0.6, 0.5) if boss.fury else Color.WHITE
 
 

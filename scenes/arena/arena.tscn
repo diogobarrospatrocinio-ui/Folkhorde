@@ -14,8 +14,10 @@
 [ext_resource type="Resource" path="res://data/units/mula.tres" id="14_mula"]
 [ext_resource type="Resource" path="res://data/elite_config.tres" id="11_elite"]
 [ext_resource type="Resource" path="res://data/juice_config.tres" id="12_juice"]
+[ext_resource type="Resource" path="res://data/lighting_config.tres" id="15_light"]
 
 [sub_resource type="Environment" id="Environment_night"]
+resource_local_to_scene = true
 background_mode = 1
 background_color = Color(0.012, 0.016, 0.04, 1)
 ambient_light_source = 2
@@ -25,6 +27,7 @@ ambient_light_energy = 1.0
 [node name="Arena" type="Node3D"]
 script = ExtResource("1_arena")
 data = ExtResource("2_data")
+lighting = ExtResource("15_light")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_night")

@@ -1,0 +1,269 @@
+class_name CucaBoss
+extends Boss
+## The Cuca, simple version (design section 8). Part 0 is her; parts 1..n are the cauldrons,
+## each with its own hp. A lit cauldron takes the nearest allies back every few seconds
+## (CrowdManager.corrupt_unit: same index). At half of her hp the cauldrons light up again
+## and the mirror army comes; each cauldron destroyed then purifies its share of it.
+
+var cuca: CucaBossData
+var phase: int = 1
+## Totals (tests, run log).
+var corrupted_total: int = 0
+var mirror_spawned: int = 0
+var mirror_purified: int = 0
+var cauldrons_broken: int = 0
+
+var _cauldrons: Array[Cauldron] = []
+var _cauldron_hp: PackedFloat32Array = PackedFloat32Array()
+var _corrupt_timer: PackedFloat32Array = PackedFloat32Array()
+var _warned: PackedByteArray = PackedByteArray()
+## Mirror army still to appear: units per slot (type * levels + level - 1).
+var _mirror_plan: PackedInt32Array = PackedInt32Array()
+var _mirror_left: int = 0
+var _mirror_total: int = 0
+var _strafe: float = 1.0
+
+
+func _ready() -> void:
+	cuca = data as CucaBossData
+	super()
+	if cuca == null:
+		push_error("CucaBoss: its data must be a CucaBossData")
+		set_physics_process(false)
+		return
+	var n: int = cuca.cauldron_positions.size()
+	parts.resize(n + 1)
+	part_radius.resize(n + 1)
+	part_open.resize(n + 1)
+	_cauldron_hp.resize(n)
+	_corrupt_timer.resize(n)
+	_warned.resize(n)
+	for k: int in n:
+		var cauldron: Cauldron = Cauldron.new()
+		cauldron.name = "Cauldron%d" % (k + 1)
+		cauldron.top_level = true
+		add_child(cauldron)
+		cauldron.build(cuca.cauldron_radius)
+		cauldron.global_position = cuca.cauldron_positions[k]
+		_cauldrons.append(cauldron)
+		parts[k + 1] = cuca.cauldron_positions[k]
+		part_radius[k + 1] = cuca.cauldron_radius
+	light_cauldrons(1.0)
+
+
+## Every cauldron burns again with [param part_of_hp] of its hp.
+func light_cauldrons(part_of_hp: float) -> void:
+	for k: int in _cauldrons.size():
+		_cauldron_hp[k] = maxf(cuca.cauldron_hp * part_of_hp, 1.0)
+		# The cauldrons take turns.
+		_corrupt_timer[k] = cuca.corrupt_interval * (0.5 + 0.5 * float(k + 1) / float(_cauldrons.size()))
+		_warned[k] = 0
+		part_open[k + 1] = 1
+		_cauldrons[k].set_lit(true)
+
+
+func cauldrons_lit() -> int:
+	var total: int = 0
+	for cauldron: Cauldron in _cauldrons:
+		if cauldron.lit:
+			total += 1
+	return total
+
+
+func cauldron_hp(k: int) -> float:
+	return _cauldron_hp[k]
+
+
+func has_part_bars() -> bool:
+	return true
+
+
+func part_hp_fraction(part: int) -> float:
+	if part < 1 or part_open[part] == 0:
+		return -1.0
+	return clampf(_cauldron_hp[part - 1] / maxf(cuca.cauldron_hp, 1.0), 0.0, 1.0)
+
+
+func status_text() -> String:
+	if phase == 2:
+		return tr(&"BOSS_CUCA_MIRROR") % [cauldrons_lit(), mirror_alive()]
+	return tr(&"BOSS_CUCA_CAULDRONS") % cauldrons_lit()
+
+
+func hit_part(part: int, amount: float) -> void:
+	if part <= 0:
+		take_damage(amount)
+		return
+	var k: int = part - 1
+	if state != State.FIGHTING or part_open[part] == 0 or amount <= 0.0:
+		return
+	_cauldron_hp[k] -= amount
+	_cauldrons[k].hit()
+	if damage_numbers != null:
+		damage_numbers.show_number(parts[part] + Vector3(0.0, cuca.cauldron_radius * 2.4, 0.0), amount)
+	if _cauldron_hp[k] <= 0.0:
+		_break_cauldron(k)
+
+
+func mirror_alive() -> int:
+	return crowd.mirror_count() if crowd != null else 0
+
+
+func _physics_process(delta: float) -> void:
+	super(delta)
+	if state == State.FIGHTING and crowd != null:
+		_tick_cauldrons(delta)
+		_spawn_mirror_units()
+
+
+func _tick_cauldrons(delta: float) -> void:
+	for k: int in _cauldrons.size():
+		if not _cauldrons[k].lit:
+			continue
+		_corrupt_timer[k] -= delta
+		if _warned[k] == 0 and _corrupt_timer[k] <= cuca.corrupt_warning:
+			_warned[k] = 1
+			if crowd.ground_effects != null and cuca.corrupt_ring != null:
+				var ring: GroundEffectData = cuca.corrupt_ring
+				crowd.ground_effects.spawn(ring, parts[k + 1], CrowdManager.TEAM_ENEMY, 1.0,
+					cuca.corrupt_radius / maxf(ring.radius, 0.01), 1.0, 0.0, cuca.corrupt_warning / maxf(ring.lifetime, 0.01))
+		if _corrupt_timer[k] <= 0.0:
+			_corrupt_timer[k] = cuca.corrupt_interval
+			_warned[k] = 0
+			corrupt_around(parts[k + 1])
+
+
+## Takes the nearest allies around [param at] back. Returns how many.
+func corrupt_around(at: Vector3) -> int:
+	var count: int = crowd.get_units_in_radius(at, cuca.corrupt_radius, CrowdManager.TEAM_ALLY, _found)
+	var taken: int = 0
+	while taken < cuca.corrupt_count:
+		var best: int = -1
+		var best_d2: float = INF
+		for n: int in count:
+			var j: int = _found[n]
+			if j < 0:
+				continue
+			var q: Vector3 = crowd.get_unit_position(j)
+			var d2: float = (q.x - at.x) * (q.x - at.x) + (q.z - at.z) * (q.z - at.z)
+			if d2 < best_d2:
+				best_d2 = d2
+				best = n
+		if best < 0:
+			break
+		if crowd.corrupt_unit(_found[best]):
+			taken += 1
+		_found[best] = -1
+	if taken > 0:
+		corrupted_total += taken
+		AudioManager.play_sfx(cuca.corrupt_sfx, 1.5)
+		print("[boss] cauldron took %d allies back" % taken)
+	return taken
+
+
+func _break_cauldron(k: int) -> void:
+	var lit_before: int = cauldrons_lit()
+	_cauldron_hp[k] = 0.0
+	part_open[k + 1] = 0
+	_cauldrons[k].set_lit(false)
+	cauldrons_broken += 1
+	print("[boss] cauldron destroyed (%d left)" % (lit_before - 1))
+	AudioManager.play_sfx(cuca.break_sfx)
+	EventBus.strong_hit.emit(parts[k + 1], 1.0)
+	if phase < 2:
+		return
+	# Its share of the mirror army, counting the copies that have not appeared yet.
+	var share: int = ceili(float(mirror_alive() + _mirror_left) / float(lit_before))
+	var not_born: int = mini(_mirror_left, maxi(share - mirror_alive(), 0))
+	_mirror_left -= not_born
+	if lit_before == 1:
+		_mirror_left = 0
+	var made: int = crowd.purify_mirror(parts[k + 1], share - not_born)
+	mirror_purified += made
+	print("[boss] mirror army: %d purified" % made)
+	EventBus.purification_wave.emit(parts[k + 1], made)
+
+
+## Phase 2.
+func _enter_fury() -> void:
+	super()
+	phase = 2
+	light_cauldrons(cuca.relight_hp_fraction)
+	_plan_mirror_army()
+	print("[boss] mirror army: %d bodies, legion force %d" % [_mirror_total, crowd.legion_force])
+	EventBus.boss_phase_changed.emit(data.id, phase, _mirror_total)
+
+
+func _plan_mirror_army() -> void:
+	var levels: int = crowd.config.max_level
+	var counts: PackedInt32Array = PackedInt32Array()
+	var force: PackedInt32Array = PackedInt32Array()
+	for t: int in crowd.unit_types.size():
+		for level: int in range(1, levels + 1):
+			counts.append(crowd.count_allies(t, level))
+			force.append(crowd.force_for_level(level))
+	_mirror_plan = MirrorArmy.plan(counts, force, crowd.legion_force, cuca.mirror_force_fraction, cuca.mirror_max_bodies)
+	_mirror_total = MirrorArmy.bodies_of(_mirror_plan)
+	_mirror_left = _mirror_total
+
+
+## The army comes out of the ground around the Cuca, a few bodies per tick.
+func _spawn_mirror_units() -> void:
+	if _mirror_left <= 0:
+		return
+	var levels: int = crowd.config.max_level
+	for n: int in mini(cuca.mirror_per_tick, _mirror_left):
+		var slot: int = -1
+		for k: int in _mirror_plan.size():
+			if _mirror_plan[k] > 0 and (slot < 0 or _mirror_plan[k] > _mirror_plan[slot]):
+				slot = k
+		if slot < 0:
+			_mirror_left = 0
+			return
+		_mirror_plan[slot] -= 1
+		_mirror_left -= 1
+		# Even disc around her (golden angle), no randomness.
+		var done: int = mirror_spawned
+		var r: float = body_radius + 0.5 + cuca.mirror_spread * sqrt((float(done) + 0.5) / float(maxi(_mirror_total, 1)))
+		var a: float = float(done) * CrowdManager.GOLDEN_ANGLE
+		var at: Vector3 = global_position + Vector3(cos(a) * r, 0.0, sin(a) * r)
+		if crowd.spawn_mirror(int(float(slot) / float(levels)), slot % levels + 1, at, cuca.mirror_hp, cuca.mirror_damage) >= 0:
+			mirror_spawned += 1
+
+
+## Keeps her distance: comes closer when far, backs away when near, drifts sideways.
+func _fight_move(delta: float) -> void:
+	var g: Vector3 = guardian_ground_position()
+	var p: Vector3 = global_position
+	var to: Vector3 = Vector3(g.x - p.x, 0.0, g.z - p.z)
+	var dist: float = to.length()
+	var dir: Vector3 = to / dist if dist > 0.01 else Vector3(0.0, 0.0, 1.0)
+	var move: Vector3 = Vector3(-dir.z, 0.0, dir.x) * _strafe * 0.5
+	if dist > cuca.keep_distance + cuca.keep_tolerance:
+		move += dir
+	elif dist < cuca.keep_distance - cuca.keep_tolerance:
+		move -= dir
+	var next: Vector3 = p + move.limit_length(1.0) * move_speed_now() * delta
+	next.y = 0.0
+	var clamped: Vector3 = clamp_to_arena(next)
+	if clamped.distance_squared_to(next) > 0.000001:
+		# At the border: drift the other way.
+		_strafe = -_strafe
+	global_position = clamped
+	_face(dir)
+
+
+func _defeat() -> void:
+	for k: int in _cauldrons.size():
+		part_open[k + 1] = 0
+		_cauldrons[k].set_lit(false)
+	_mirror_left = 0
+	super()
+
+
+## After the sunrise (Main): she and her cauldrons are gone.
+func vanish() -> void:
+	state = State.GONE
+	visible = false
+	for cauldron: Cauldron in _cauldrons:
+		cauldron.visible = false

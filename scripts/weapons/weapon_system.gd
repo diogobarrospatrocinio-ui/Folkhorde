@@ -139,15 +139,16 @@ func boss_in_reach(from: Vector3, reach: float) -> Boss:
 	var boss: Boss = crowd.boss if crowd != null else null
 	if boss == null or not boss.is_hostile():
 		return null
-	var b: Vector3 = boss.global_position
-	if Vector2(b.x - from.x, b.z - from.z).length() - boss.body_radius > reach:
-		return null
-	return boss
+	return boss if boss.edge_distance(from) <= reach else null
 
 
-## A weapon hit on the boss (Boss.take_damage shows its own number).
-func hit_boss(boss: Boss, amount: float) -> void:
-	boss.take_damage(amount)
+## A weapon hit on the part of the boss nearest to the Guardian (the boss shows its own
+## number). Returns the place hit.
+func hit_boss(boss: Boss, amount: float) -> Vector3:
+	var part: int = boss.nearest_part(guardian_position())
+	var at: Vector3 = boss.parts[part]
+	boss.hit_part(part, amount)
+	return at
 
 
 func show_tracer(from: Vector3, to: Vector3) -> void:

@@ -74,6 +74,9 @@ extends Resource
 @export_range(0.5, 20.0, 0.1, "suffix:m") var vortex_merge_distance: float = 5.0
 @export_range(0.1, 10.0, 0.1, "suffix:s") var vortex_merge_seconds: float = 1.5
 
+## White flash of an ally stolen by a cauldron of the Cuca.
+@export_range(0.0, 2.0, 0.05, "suffix:s") var corruption_flash_seconds: float = 0.5
+
 @export_group("Fusion (design section 6.2)")
 ## WHEN_FULL: 3 allies of the same type and level merge when a conversion finds the horde
 ## full (the design's "limite e fusão"). ALWAYS: they merge as soon as 3 exist.
