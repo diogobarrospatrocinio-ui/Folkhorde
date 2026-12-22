@@ -23,7 +23,8 @@ const MIN_WARNING: float = 0.8
 @export_range(1.0, 90.0, 0.5, "suffix:m") var length: float = 14.0
 ## LINE only: the blow runs along the line at this speed (0 = the whole line at once).
 @export_range(0.0, 100.0, 0.5, "suffix:m/s") var sweep_speed: float = 0.0
-@export var color: Color = Color(1.0, 0.24, 0.1)
+## Crimson, away from the orange of the horde.
+@export var color: Color = Color(0.9, 0.03, 0.08)
 
 @export_group("Blow")
 ## Damage to the Guardian caught inside, before GuardianData.max_hit_fraction.

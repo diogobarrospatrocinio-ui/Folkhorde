@@ -8,6 +8,24 @@ enum Quality { LOW = 0, HIGH = 1 }
 signal quality_changed(quality: Quality)
 
 const DEFAULT_LOCALE: String = "pt_BR"
+## What the browser says about the device; looks_mobile() decides. The user agent alone is not
+## enough: an iPad presents itself as a Mac, and only its touch points give it away.
+const BROWSER_FACTS: String = """(function () {
+	var n = window.navigator;
+	var media = function (query) { return !!(window.matchMedia && window.matchMedia(query).matches); };
+	return JSON.stringify({
+		agent: n.userAgent || '',
+		platform: n.platform || '',
+		mobile_hint: !!(n.userAgentData && n.userAgentData.mobile),
+		touch_points: n.maxTouchPoints || 0,
+		coarse_pointer: media('(pointer: coarse)'),
+		fine_pointer: media('(any-pointer: fine)'),
+		short_side: Math.min(window.screen.width, window.screen.height)
+	});
+})()"""
+## A touch device whose screen is smaller than this (CSS pixels, short side) is held in hand.
+const HANDHELD_SHORT_SIDE: float = 700.0
+const MOBILE_AGENTS: Array[String] = ["android", "iphone", "ipad", "ipod", "mobile", "tablet", "silk", "kindle"]
 
 var master_volume: float = 1.0
 var fullscreen: bool = false
@@ -36,7 +54,33 @@ func default_quality() -> Quality:
 
 ## Phone or tablet, also when the game runs in its browser.
 func is_mobile() -> bool:
-	return OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
+	if OS.has_feature("mobile"):
+		return true
+	if not OS.has_feature("web"):
+		return false
+	var facts: Variant = JSON.parse_string(str(JavaScriptBridge.eval(BROWSER_FACTS, true)))
+	var mobile: bool = OS.has_feature("web_android") or OS.has_feature("web_ios") or (facts is Dictionary and looks_mobile(facts as Dictionary))
+	print("[settings] browser: %s -> %s" % [facts, "phone or tablet" if mobile else "computer"])
+	return mobile
+
+
+## Decides from the BROWSER_FACTS. A laptop with a touch screen is not a phone: its main
+## pointer is still the mouse or the touchpad.
+static func looks_mobile(facts: Dictionary) -> bool:
+	if facts.get("mobile_hint", false) == true:
+		return true
+	var agent: String = str(facts.get("agent", "")).to_lower()
+	for word: String in MOBILE_AGENTS:
+		if agent.contains(word):
+			return true
+	var touch_points: int = int(str(facts.get("touch_points", 0)).to_float())
+	# iPadOS asks for desktop sites as "MacIntel"; no Mac has a touch screen.
+	if touch_points > 1 and (str(facts.get("platform", "")).to_lower().begins_with("mac") or agent.contains("macintosh")):
+		return true
+	if touch_points <= 0:
+		return false
+	var short_side: float = str(facts.get("short_side", INF)).to_float()
+	return facts.get("coarse_pointer", false) == true or facts.get("fine_pointer", true) == false or short_side < HANDHELD_SHORT_SIDE
 
 
 ## [param keep] = false for the tools and the benchmark, which must not change the option.

@@ -7,58 +7,85 @@
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, depth_test_disabled, cull_disabled, shadows_disabled;
 
+group_uniforms fill;
+// How much of the horde the mark covers: the part still to come and the part that is full.
+uniform float waiting_alpha : hint_range(0.0, 1.0) = 0.46;
+uniform float full_alpha : hint_range(0.0, 1.0) = 0.7;
+uniform float arrow_alpha : hint_range(0.0, 1.0) = 0.5;
+group_uniforms border;
+// Metres; never thinner on the screen than the pixels below.
+uniform float light_width = 0.17;
+uniform float dark_width = 0.13;
+uniform float light_pixels = 2.6;
+uniform float dark_pixels = 1.8;
+uniform vec3 light_color : source_color = vec3(1.0, 0.97, 0.88);
+uniform vec3 dark_color : source_color = vec3(0.1, 0.0, 0.02);
+group_uniforms;
+
 varying vec4 v_color;
 varying vec4 v_data;
+// Half sizes of the mark in metres.
+varying flat vec2 v_half;
 
 void vertex() {
 	v_color = COLOR;
 	v_data = INSTANCE_CUSTOM;
+	v_half = vec2(length(MODEL_MATRIX[0].xyz), length(MODEL_MATRIX[2].xyz));
 }
 
 void fragment() {
 	vec2 p = UV * 2.0 - 1.0;
 	float progress = v_data.x;
 	float after = v_data.y;
+	bool line = v_data.z > 0.5;
 	// Blinks faster as the blow comes closer.
 	float blink = 0.5 + 0.5 * sin(progress * progress * 42.0);
 	vec3 color = v_color.rgb;
-	float alpha = 0.0;
-	float edge = 0.0;
-	float fill = 0.0;
-	if (v_data.z < 0.5) {
-		float r = length(p);
-		float px = fwidth(r);
-		float inside = 1.0 - smoothstep(1.0 - px, 1.0, r);
-		edge = inside * smoothstep(1.0 - 0.16 / max(v_data.w, 0.2) - px, 1.0 - 0.13 / max(v_data.w, 0.2), r);
-		fill = inside * (1.0 - smoothstep(progress - px, progress + px, r));
-		alpha = inside * 0.16 + fill * 0.26;
-	} else {
+	// Metres from here to the border, inwards.
+	float inwards = line
+			? min((1.0 - abs(p.x)) * v_half.x, (1.0 - abs(p.y)) * v_half.y)
+			: (1.0 - length(p)) * v_half.x;
+	float px = max(fwidth(inwards), 0.0001);
+	float inside = smoothstep(0.0, px, inwards);
+	// The black line outside keeps the light one apart from a golden horde.
+	float dark = max(dark_width, dark_pixels * px);
+	float light = max(light_width, light_pixels * px);
+	float dark_edge = 1.0 - smoothstep(dark - px * 0.5, dark + px * 0.5, inwards);
+	float light_edge = (1.0 - dark_edge) * (1.0 - smoothstep(dark + light - px * 0.5, dark + light + px * 0.5, inwards));
+	float along = p.y * 0.5 + 0.5;
+	float full = line ? step(along, progress) : 1.0 - smoothstep(progress - 0.02, progress, length(p));
+	float alpha = mix(waiting_alpha, full_alpha, full);
+	if (line) {
 		// UV.y runs along the line; the plane's back edge (UV.y = 1) is +Z = forward.
-		float along = p.y * 0.5 + 0.5;
-		float border = max(abs(p.x), 1.0 - (1.0 - abs(p.y)) * v_data.w);
-		edge = smoothstep(0.86, 0.9, border);
 		// Arrows that run along the line show where the blow comes from.
 		float arrows = fract(along * v_data.w * 0.8 + abs(p.x) * 0.45 - TIME * 2.2);
-		float arrow = smoothstep(0.62, 0.7, arrows) * (1.0 - smoothstep(0.92, 1.0, arrows)) * (1.0 - smoothstep(0.7, 0.8, abs(p.x)));
-		fill = step(along, progress);
-		alpha = 0.16 + fill * 0.2 + arrow * 0.3;
-		if (after > 0.0) {
+		float arrow = smoothstep(0.6, 0.66, arrows) * (1.0 - smoothstep(0.94, 1.0, arrows)) * (1.0 - smoothstep(0.62, 0.7, abs(p.x)));
+		color = mix(color, light_color, arrow * arrow_alpha);
+		alpha = mix(alpha, 0.85, arrow * arrow_alpha);
+	}
+	float glow = 0.0;
+	if (after > 0.0) {
+		if (line) {
 			float front = after / max(v_color.a, 0.05);
-			float glow = 1.0 - smoothstep(0.0, 0.16, abs(along - front));
+			glow = 1.0 - smoothstep(0.0, 0.16, abs(along - front));
 			alpha = max(alpha * step(front, along), glow);
-			color = mix(color, vec3(1.0, 0.95, 0.8), glow);
+			color = mix(color, light_color, glow);
+		} else {
+			// The blow: a white-hot flash that fades.
+			float left = clamp(1.0 - after / 0.22, 0.0, 1.0);
+			alpha = left * 0.9;
+			color = mix(color, light_color, left);
 		}
 	}
-	alpha = max(alpha, edge * (0.75 + 0.25 * blink));
-	color = mix(color, vec3(1.0, 0.95, 0.85), clamp(edge * 0.8 + fill * 0.15 * blink, 0.0, 1.0));
-	if (after > 0.0 && v_data.z < 0.5) {
-		// The blow: a white-hot flash that fades.
-		float left = clamp(1.0 - after / 0.22, 0.0, 1.0);
-		alpha = step(length(p), 1.0) * left * 0.85;
-		color = mix(color, vec3(1.0, 0.95, 0.8), left);
-	} else if (after > v_color.a) {
+	float edge = max(dark_edge, light_edge);
+	vec3 border = mix(light_color, mix(v_color.rgb, light_color, 0.35), blink * progress * 0.6);
+	color = mix(color, border, light_edge * (1.0 - glow));
+	color = mix(color, dark_color, dark_edge * (1.0 - glow));
+	float still = after > 0.0 ? (line ? step(after / max(v_color.a, 0.05), along) : 1.0 - after / 0.22) : 1.0;
+	alpha = max(alpha, edge * 0.96 * clamp(still, 0.0, 1.0));
+	if (line && after > v_color.a) {
 		alpha *= clamp(1.0 - (after - v_color.a) / 0.22, 0.0, 1.0);
 	}
 	ALBEDO = color;
-	ALPHA = clamp(alpha, 0.0, 1.0);
+	ALPHA = clamp(alpha * inside, 0.0, 1.0);
 }
