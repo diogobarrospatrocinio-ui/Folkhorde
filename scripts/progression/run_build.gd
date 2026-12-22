@@ -3,6 +3,11 @@ extends RefCounted
 ## What the player picked this run: weapons and Dons with their levels (4 + 4 slots), and
 ## the relics bought. Pure data, so the card-draw rules can be tested without a scene.
 
+## A relic was bought or given (RelicSystem turns its effects on).
+signal relic_added(relic: RelicData)
+## A tribe was trained in the shop (TribeSystem counts it).
+signal tribe_trained(unit_id: StringName, level: int)
+
 var weapons: Array[WeaponData] = []
 var weapon_levels: Dictionary[StringName, int] = {}
 var boons: Array[BoonData] = []
@@ -10,6 +15,8 @@ var boon_levels: Dictionary[StringName, int] = {}
 var relics: Array[RelicData] = []
 var totems: Array[TotemData] = []
 var totem_counts: Dictionary[StringName, int] = {}
+## Levels of Treinar per unit id (+3 of Force each for the tribe thresholds).
+var training: Dictionary[StringName, int] = {}
 
 
 func weapon_level(weapon_id: StringName) -> int:
@@ -25,6 +32,22 @@ func has_relic(relic_id: StringName) -> bool:
 		if relic.id == relic_id:
 			return true
 	return false
+
+
+func add_relic(relic: RelicData) -> void:
+	if not has_relic(relic.id):
+		relics.append(relic)
+		relic_added.emit(relic)
+
+
+func training_level(unit_id: StringName) -> int:
+	return training.get(unit_id, 0)
+
+
+func add_training(unit_id: StringName) -> int:
+	training[unit_id] = training_level(unit_id) + 1
+	tribe_trained.emit(unit_id, training[unit_id])
+	return training[unit_id]
 
 
 func totem_count(totem_id: StringName) -> int:

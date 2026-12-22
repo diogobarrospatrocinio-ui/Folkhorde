@@ -1,0 +1,84 @@
+class_name OfferingSystem
+extends Node
+## The Oferenda: on the `offering` action (Shift / X), sacrifices OfferingConfig.force_cost
+## of Legion Force of the most numerous type (CrowdManager.sacrifice_force documents which
+## units go first) and runs that tribe's effect. Unlocked by Main at unlock_wave.
+
+@export var config: OfferingConfig
+
+var crowd: CrowdManager
+var guardian: Guardian
+var actions: ActionSystem
+var effects: Effects
+var unlocked: bool = false
+var cooldown_left: float = 0.0
+## Uses this run.
+var uses: int = 0
+
+var _places: PackedVector3Array = PackedVector3Array()
+
+
+func setup(crowd_manager: CrowdManager, guardian_node: Guardian, action_system: ActionSystem, effects_node: Effects) -> void:
+	crowd = crowd_manager
+	guardian = guardian_node
+	actions = action_system
+	effects = effects_node
+
+
+func _physics_process(delta: float) -> void:
+	cooldown_left = maxf(cooldown_left - delta, 0.0)
+	if unlocked and Input.is_action_just_pressed(&"offering"):
+		use()
+
+
+func cooldown_total() -> float:
+	return config.cooldown * GameState.stats.multiplier(StatModifierData.Stat.ABILITY_COOLDOWN)
+
+
+## True when the cooldown is over and one tribe has enough Force.
+func is_ready() -> bool:
+	return unlocked and cooldown_left <= 0.0 and has_enough_force()
+
+
+func has_enough_force() -> bool:
+	var type_index: int = crowd.most_numerous_type() if crowd != null else -1
+	return type_index >= 0 and crowd.sacrificable_force(type_index) >= config.force_cost
+
+
+func offering_for(unit_id: StringName) -> OfferingData:
+	for offering: OfferingData in config.offerings:
+		if offering.unit != null and offering.unit.id == unit_id:
+			return offering
+	return null
+
+
+## Sacrifices and runs the effect. Returns false if it is locked, recharging or the horde
+## has no tribe with enough Force (nothing is spent then).
+func use() -> bool:
+	if not is_ready() or guardian == null or guardian.is_dead():
+		return false
+	var type_index: int = crowd.most_numerous_type()
+	var unit: UnitData = crowd.unit_types[type_index]
+	var offering: OfferingData = offering_for(unit.id)
+	if offering == null or offering.action == null:
+		return false
+	if crowd.sacrifice_force(type_index, config.force_cost, _places) <= 0:
+		return false
+	cooldown_left = cooldown_total()
+	uses += 1
+	offering.action.run(actions, guardian.global_position, unit.id)
+	EventBus.offering_used.emit(unit.id, config.force_cost)
+	print("[offering] %s: %d of Force from %d units" % [unit.id, config.force_cost, _places.size()])
+	_show(offering)
+	return true
+
+
+func _show(offering: OfferingData) -> void:
+	if effects == null:
+		return
+	for at: Vector3 in _places:
+		effects.particles.burst(at, effects.juice.config.conversion_particle_color, effects.juice.config.particles_per_death, 4.0)
+	effects.overlay.big_text(tr(offering.name_key), config.text_seconds, config.text_color, config.text_font_size)
+	if effects.juice.camera != null:
+		effects.juice.camera.add_trauma(config.trauma)
+	AudioManager.play_sfx(&"purification", 0.8)

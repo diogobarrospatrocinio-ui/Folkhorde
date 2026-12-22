@@ -97,7 +97,7 @@ func _roll(new_shop: bool) -> void:
 			shown.append(offer.offer_id())
 	var pools: Array[Array] = []
 	var weights: PackedFloat32Array = PackedFloat32Array()
-	for kind: Array in [[_relic_pool(shown), config.relic_weight], [_totem_pool(shown), config.totem_weight]]:
+	for kind: Array in [[_relic_pool(shown), config.relic_weight], [_totem_pool(shown), config.totem_weight], [_training_pool(shown), config.training_weight]]:
 		pools.append(kind[0])
 		weights.append(kind[1])
 	var rng: RandomNumberGenerator = GameState.rng_shop
@@ -136,6 +136,23 @@ func _totem_pool(shown: Array[StringName]) -> Array[ShopOffer]:
 		if build != null and not totem.can_sell(build.totem_count(totem.id)):
 			continue
 		var offer: TotemOffer = TotemOffer.new(totem)
+		if not shown.has(offer.offer_id()):
+			pool.append(offer)
+	return pool
+
+
+## Treinar, from the shop TrainingConfig.first_shop on (shop N comes after wave N), for the
+## tribes that can already appear.
+func _training_pool(shown: Array[StringName]) -> Array[ShopOffer]:
+	var pool: Array[ShopOffer] = []
+	if config.tribes == null or config.tribes.training == null or wave - 1 < config.tribes.training.first_shop:
+		return pool
+	for bonus: TribeBonusData in config.tribes.bonuses:
+		if bonus == null or bonus.unit == null or bonus.unit.first_wave >= wave:
+			continue
+		if build != null and build.training_level(bonus.unit.id) >= config.tribes.training.max_levels:
+			continue
+		var offer: TrainingOffer = TrainingOffer.new(bonus, config.tribes.training)
 		if not shown.has(offer.offer_id()):
 			pool.append(offer)
 	return pool

@@ -255,7 +255,6 @@ func test_shop_buy_reroll_and_lock() -> void:
 		assert_eq(build.totem_count(StringName(String(bought_id).trim_prefix(TotemOffer.ID_PREFIX))), 1, "Totem owned")
 	else:
 		assert_true(build.has_relic(bought_id), "relic owned")
-		assert_true(GameState.stats.has_source(StringName("relic:" + String(bought_id))), "relic modifiers applied")
 	# Next shop: the reroll price resets and the owned relic is never offered again.
 	shop.open_shop(3, build)
 	assert_eq(shop.reroll_cost(), 3, "reroll cost resets in a new shop")

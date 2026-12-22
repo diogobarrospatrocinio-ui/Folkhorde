@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="OfferingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/offering_data.gd" id="1_offering_data"]
+[ext_resource type="Resource" path="res://data/units/saci.tres" id="2_saci"]
+[ext_resource type="Script" path="res://scripts/data/effects/tornado_action.gd" id="3_tornado_action"]
+
+[sub_resource type="Resource" id="Sub_1"]
+script = ExtResource("3_tornado_action")
+radius = 8.0
+seconds = 4.0
+pull_speed = 8.0
+damage_per_second = 14.0
+drift_speed = 3.0
+tick_interval = 0.2
+
+[resource]
+script = ExtResource("1_offering_data")
+unit = ExtResource("2_saci")
+name_key = &"OFFERING_SACI"
+action = SubResource("Sub_1")

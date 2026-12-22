@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="OfferingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/offering_data.gd" id="1_offering_data"]
+[ext_resource type="Resource" path="res://data/units/mula.tres" id="2_mula"]
+[ext_resource type="Script" path="res://scripts/data/effects/sweep_action.gd" id="3_sweep_action"]
+[ext_resource type="Resource" path="res://data/ground/fogo_da_boiada.tres" id="4_fogo_da_boiada"]
+
+[sub_resource type="Resource" id="Sub_1"]
+script = ExtResource("3_sweep_action")
+width = 10.0
+distance = 80.0
+speed = 24.0
+start_behind = 30.0
+damage = 50.0
+trail = ExtResource("4_fogo_da_boiada")
+trail_spacing = 2.2
+ghost_unit = ExtResource("2_mula")
+ghost_columns = 6
+ghost_rows = 4
+ghost_scale = 1.4
+
+[resource]
+script = ExtResource("1_offering_data")
+unit = ExtResource("2_mula")
+name_key = &"OFFERING_MULA"
+action = SubResource("Sub_1")

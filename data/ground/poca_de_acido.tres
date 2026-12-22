@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GroundEffectData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ground_effect_data.gd" id="1_ground_effect_data"]
+
+[resource]
+script = ExtResource("1_ground_effect_data")
+id = &"poca_de_acido"
+radius = 1.7
+lifetime = 3.0
+tick_interval = 0.25
+max_active = 60
+damage_per_second = 10.0
+look = 2
+ally_color = Color(0.55, 0.95, 0.25, 1.0)
+enemy_color = Color(0.6, 0.25, 0.7, 1.0)

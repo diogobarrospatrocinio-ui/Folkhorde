@@ -2,7 +2,7 @@ class_name TouchControls
 extends CanvasLayer
 ## Provisional touch controls (phone playtest): a floating virtual joystick on the left
 ## half of the screen for movement, an ability button on the right and, above it, a small
-## formation button (formation_next, Etapa 4).
+## formation button (formation_next, Etapa 4) and, once unlocked, the Oferenda button.
 ## Only enabled when the device reports a touch screen. They feed the same Input Map
 ## actions as the keyboard and the controller (move_*, ability, formation_next) and only touch those
 ## actions while a finger is on them, so keyboard and controller play is unchanged.
@@ -24,6 +24,10 @@ const MOVE_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up"
 @export_range(30.0, 200.0, 1.0) var formation_button_radius: float = 70.0
 ## Button centre, measured from the bottom-right corner.
 @export var formation_button_offset: Vector2 = Vector2(240.0, 560.0)
+@export_group("Offering button")
+@export_range(30.0, 200.0, 1.0) var offering_button_radius: float = 70.0
+## Button centre, measured from the bottom-right corner.
+@export var offering_button_offset: Vector2 = Vector2(440.0, 400.0)
 @export_group("Phone screen")
 ## UI scale (HUD, menus and these controls) applied while touch controls are on, so the
 ## texts stay readable on a small phone screen. 1.0 = same as on the computer.
@@ -40,11 +44,19 @@ var enabled: bool = false
 var stick: Vector2 = Vector2.ZERO
 var ability_held: bool = false
 var formation_held: bool = false
+var offering_held: bool = false
+## Hidden until the Oferenda unlocks (Main sets it).
+var show_offering: bool = false:
+	set(value):
+		show_offering = value
+		if _canvas != null:
+			_canvas.queue_redraw()
 
 var _canvas: Control
 var _stick_finger: int = -1
 var _button_finger: int = -1
 var _formation_finger: int = -1
+var _offering_finger: int = -1
 var _stick_center: Vector2 = Vector2.ZERO
 var _scaled: bool = false
 var _previous_ui_scale: float = 1.0
@@ -67,6 +79,7 @@ func set_enabled(value: bool) -> void:
 		_release_stick()
 		_release_button()
 		_release_formation()
+		_release_offering()
 	enabled = value
 	visible = value
 	_apply_ui_scale(value)
@@ -115,6 +128,12 @@ func handle_touch_event(event: InputEvent) -> bool:
 				Input.action_press(&"formation_next")
 				_canvas.queue_redraw()
 				return true
+			if show_offering and _offering_finger < 0 and pos.distance_to(offering_button_center()) <= offering_button_radius * 1.2:
+				_offering_finger = touch.index
+				offering_held = true
+				Input.action_press(&"offering")
+				_canvas.queue_redraw()
+				return true
 			if _stick_finger < 0 and pos.x < _canvas_size().x * joystick_zone_width:
 				_stick_finger = touch.index
 				_stick_center = pos
@@ -126,6 +145,9 @@ func handle_touch_event(event: InputEvent) -> bool:
 				return true
 			if touch.index == _formation_finger:
 				_release_formation()
+				return true
+			if touch.index == _offering_finger:
+				_release_offering()
 				return true
 			if touch.index == _stick_finger:
 				_release_stick()
@@ -150,6 +172,20 @@ func button_center() -> Vector2:
 func formation_button_center() -> Vector2:
 	var size: Vector2 = _canvas_size()
 	return Vector2(size.x - formation_button_offset.x, size.y - formation_button_offset.y)
+
+
+func offering_button_center() -> Vector2:
+	var size: Vector2 = _canvas_size()
+	return Vector2(size.x - offering_button_offset.x, size.y - offering_button_offset.y)
+
+
+func _release_offering() -> void:
+	if _offering_finger < 0:
+		return
+	_offering_finger = -1
+	offering_held = false
+	Input.action_release(&"offering")
+	_canvas.queue_redraw()
 
 
 func _release_formation() -> void:
@@ -224,8 +260,16 @@ func _on_canvas_draw() -> void:
 	var formation_fill: Color = button_pressed_color if formation_held else button_color
 	_canvas.draw_circle(formation_button_center(), formation_button_radius, formation_fill)
 	_canvas.draw_arc(formation_button_center(), formation_button_radius, 0.0, TAU, 40, Color(knob_color, 0.8), 3.0)
+	_draw_button_text(tr(&"TOUCH_FORMATION"), formation_button_center())
+	_draw_button_text(tr(&"TOUCH_ABILITY"), button_center())
+	if show_offering:
+		_canvas.draw_circle(offering_button_center(), offering_button_radius, button_pressed_color if offering_held else button_color)
+		_canvas.draw_arc(offering_button_center(), offering_button_radius, 0.0, TAU, 40, Color(knob_color, 0.8), 3.0)
+		_draw_button_text(tr(&"TOUCH_OFFERING"), offering_button_center())
+
+
+func _draw_button_text(text: String, center: Vector2) -> void:
 	var font: Font = ThemeDB.fallback_font
-	var text: String = tr(&"TOUCH_FORMATION")
 	var font_size: int = 26
 	var text_size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, font_size)
-	_canvas.draw_string(font, formation_button_center() + Vector2(-text_size.x * 0.5, font_size * 0.35), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(1.0, 1.0, 1.0, 0.9))
+	_canvas.draw_string(font, center + Vector2(-text_size.x * 0.5, font_size * 0.35), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(1.0, 1.0, 1.0, 0.9))

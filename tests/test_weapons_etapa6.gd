@@ -1,0 +1,164 @@
+extends UnitTest
+## Etapa 6, blocks 6-8: the four new weapons, the new Dons and the Grito da Mata.
+
+const CONFIG: CrowdConfig = preload("res://data/crowd_config.tres")
+const ARENA: ArenaData = preload("res://data/arenas/arena_default.tres")
+const LEVEL_UP: LevelUpConfig = preload("res://data/level_up_config.tres")
+const TORCH: TrailWeaponData = preload("res://data/weapons/fogo_de_tocha.tres")
+const MARACA: PulseWeaponData = preload("res://data/weapons/maraca.tres")
+const BOLAS: SnareWeaponData = preload("res://data/weapons/boleadeira.tres")
+const DRUM: PulseWeaponData = preload("res://data/weapons/tambor_de_guerra.tres")
+const GUARDIAN_SCENE: PackedScene = preload("res://scenes/main/guardian.tscn")
+const DT: float = 1.0 / 60.0
+const ALLY: int = CrowdManager.TEAM_ALLY
+const ENEMY: int = CrowdManager.TEAM_ENEMY
+
+var _crowd: CrowdManager
+var _guardian: Guardian
+var _ground: GroundEffects
+
+
+func _begin() -> void:
+	GameState.start_run(66)
+	_crowd = CrowdManager.new()
+	_crowd.config = CONFIG
+	_crowd.arena_data = ARENA
+	_crowd.unit_types = [preload("res://data/units/sapo.tres"), preload("res://data/units/mula.tres")] as Array[UnitData]
+	_crowd.setup()
+	_guardian = GUARDIAN_SCENE.instantiate() as Guardian
+	runner.add_child(_guardian)
+	_guardian.set_physics_process(false)
+	_guardian.weapons.set_physics_process(false)
+	_ground = GroundEffects.new()
+	runner.add_child(_ground)
+	_ground.set_physics_process(false)
+	_ground.setup(_crowd, _guardian)
+	_guardian.weapons.crowd = _crowd
+	_guardian.weapons.ground_effects = _ground
+
+
+func _end() -> void:
+	_ground.free()
+	_guardian.free()
+	_crowd.free()
+
+
+func _weapon(weapon: WeaponData, level: int = 1) -> WeaponRuntime:
+	_guardian.weapons.clear_weapons()
+	_guardian.weapons.set_weapon_level(weapon, level)
+	return _guardian.weapons.find_runtime(weapon.id)
+
+
+func test_pools_have_6_weapons_and_8_boons() -> void:
+	assert_eq(LEVEL_UP.weapons.size(), 6, "6 weapons")
+	assert_eq(LEVEL_UP.boons.size(), 8, "8 Dons")
+	for weapon: WeaponData in LEVEL_UP.weapons:
+		assert_true(weapon.create_runtime() != null, "%s has a runtime" % weapon.id)
+		assert_eq(weapon.max_level, 5, "%s goes to level 5" % weapon.id)
+
+
+func test_torch_leaves_fire_where_the_guardian_walks() -> void:
+	_begin()
+	var runtime: TrailWeaponRuntime = _weapon(TORCH) as TrailWeaponRuntime
+	for k: int in 60:
+		_guardian.global_position = Vector3(float(k) * 0.1, 0.0, 0.0)
+		runtime.tick(DT, _guardian.weapons)
+	assert_true(runtime.zones >= 6 and runtime.zones <= 8, "one zone every %.1f m (%d in 6 m)" % [TORCH.spacing, runtime.zones])
+	for k: int in 60:
+		runtime.tick(DT, _guardian.weapons)
+	assert_true(runtime.zones <= 8, "standing still leaves no more")
+	# 5 of damage per second at level 1.
+	var enemy: int = _crowd.spawn_unit(1, ENEMY, Vector3(0.0, 0.0, 0.0))
+	_crowd.rebuild_grid()
+	for k: int in 60:
+		_ground.step(DT)
+	var lost: float = _crowd.get_max_hp(enemy) - _crowd.get_hp(enemy)
+	assert_true(lost >= 4.0 and lost <= 12.0, "burns about 5 per second and zone (%.1f)" % lost)
+	_end()
+
+
+func test_maraca_stuns_near_enemies_and_speeds_allies_up() -> void:
+	_begin()
+	var near: int = _crowd.spawn_unit(0, ENEMY, Vector3(3.0, 0.0, 0.0))
+	var far: int = _crowd.spawn_unit(0, ENEMY, Vector3(9.0, 0.0, 0.0))
+	_crowd.rebuild_grid()
+	var runtime: WeaponRuntime = _weapon(MARACA)
+	runtime.tick(DT, _guardian.weapons)
+	assert_almost(_crowd.status_left(near, CrowdManager.Status.STUN), 0.5, 0.001, "stunned 0.5 s")
+	assert_almost(_crowd.status_left(far, CrowdManager.Status.STUN), 0.0, 0.001, "out of the 4 m wave")
+	assert_almost(GameState.stats.value(StatModifierData.Stat.ALLY_ATTACK_SPEED), 0.2, 0.001, "+20% attack speed")
+	for k: int in 3 * 60 + 2:
+		runtime.tick(DT, _guardian.weapons)
+	assert_almost(GameState.stats.value(StatModifierData.Stat.ALLY_ATTACK_SPEED), 0.0, 0.001, "gone after 3 s")
+	assert_eq((runtime as PulseWeaponRuntime).pulses, 1, "next one only at 5 s")
+	_end()
+
+
+func test_boleadeira_prefers_enemies_inside_the_aura() -> void:
+	_begin()
+	var inside: Array[int] = []
+	for k: int in 2:
+		inside.append(_crowd.spawn_unit(0, ENEMY, Vector3(3.0, 0.0, float(k) * 2.0)))
+	var outside: Array[int] = []
+	for k: int in 4:
+		outside.append(_crowd.spawn_unit(0, ENEMY, Vector3(7.0, 0.0, float(k) - 2.0)))
+	_crowd.rebuild_grid()
+	var runtime: SnareWeaponRuntime = _weapon(BOLAS) as SnareWeaponRuntime
+	runtime.tick(DT, _guardian.weapons)
+	assert_eq(runtime.tied, 3, "3 targets at level 1")
+	for i: int in inside:
+		assert_almost(_crowd.status_left(i, CrowdManager.Status.ROOT), 2.0, 0.001, "inside the aura: tied for 2 s")
+	var tied_outside: int = 0
+	for i: int in outside:
+		if _crowd.status_left(i, CrowdManager.Status.ROOT) > 0.0:
+			tied_outside += 1
+	assert_eq(tied_outside, 1, "the third one comes from outside")
+	_end()
+
+
+func test_war_drum_buffs_only_allies_close_to_the_guardian() -> void:
+	_begin()
+	var near: int = _crowd.spawn_unit(0, ALLY, Vector3(3.0, 0.0, 0.0))
+	var far: int = _crowd.spawn_unit(0, ALLY, Vector3(12.0, 0.0, 0.0))
+	_crowd.rebuild_grid()
+	var runtime: WeaponRuntime = _weapon(DRUM)
+	runtime.tick(DT, _guardian.weapons)
+	assert_almost(_crowd.damage_buff(near), 0.25, 0.001, "+25% damage within 6 m")
+	assert_almost(_crowd.damage_buff(far), 0.0, 0.001, "far away: nothing")
+	for k: int in 3 * 60 + 2:
+		_crowd.step(DT)
+	assert_almost(_crowd.damage_buff(near), 0.0, 0.001, "over after 3 s")
+	_end()
+
+
+func test_weapon_levels_grow() -> void:
+	for table: PackedFloat32Array in [TORCH.damage_per_second, TORCH.radius, TORCH.seconds, MARACA.radius, MARACA.stun_seconds, MARACA.ally_attack_speed, BOLAS.targets, BOLAS.root_seconds, DRUM.radius, DRUM.ally_damage, DRUM.buff_seconds]:
+		assert_eq(table.size(), 5, "5 levels")
+		for k: int in 4:
+			assert_true(table[k + 1] > table[k], "level %d is better" % (k + 2))
+
+
+func test_grito_da_mata() -> void:
+	_begin()
+	var ability: GuardianAbility = GuardianAbility.new()
+	runner.add_child(ability)
+	ability.set_physics_process(false)
+	ability.setup(_guardian, _crowd, _ground)
+	assert_almost(ability.data().cooldown, 15.0, 0.001, "15 s")
+	assert_true(ability.use(), "used")
+	assert_almost(GameState.stats.multiplier(StatModifierData.Stat.ALLY_SPEED), 1.5, 0.001, "+50% speed")
+	assert_almost(GameState.stats.multiplier(StatModifierData.Stat.ALLY_DAMAGE), 1.5, 0.001, "+50% damage")
+	assert_false(ability.use(), "recharging")
+	for k: int in 5 * 60 + 2:
+		ability.step(DT)
+	assert_almost(GameState.stats.multiplier(StatModifierData.Stat.ALLY_SPEED), 1.0, 0.001, "over after 5 s")
+	assert_false(ability.is_ready(), "still recharging")
+	for k: int in 10 * 60:
+		ability.step(DT)
+	assert_true(ability.is_ready(), "ready after 15 s")
+	# Vigor do Guardião at level 5: 25% shorter.
+	GameState.stats.set_source(&"boon:vigor", (load("res://data/boons/vigor_do_guardiao.tres") as BoonData).modifiers_per_level, 5.0)
+	assert_almost(ability.cooldown_total(), 11.25, 0.001, "Vigor shortens it")
+	assert_almost(GameState.stats.value(StatModifierData.Stat.GUARDIAN_MAX_HP), 30.0, 0.001, "+6 hp per level")
+	ability.free()
+	_end()

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BoonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boon_data.gd" id="1_boon_data"]
+[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat_modifier_data"]
+
+[sub_resource type="Resource" id="Sub_1"]
+script = ExtResource("2_stat_modifier_data")
+stat = 7
+value = 6.0
+
+[sub_resource type="Resource" id="Sub_2"]
+script = ExtResource("2_stat_modifier_data")
+stat = 9
+value = -0.05
+
+[resource]
+script = ExtResource("1_boon_data")
+id = &"vigor_do_guardiao"
+name_key = &"BOON_VIGOR_DO_GUARDIAO_NAME"
+description_key = &"BOON_VIGOR_DO_GUARDIAO_DESC"
+max_level = 5
+modifiers_per_level = Array[ExtResource("2_stat_modifier_data")]([SubResource("Sub_1"), SubResource("Sub_2")])

@@ -5,15 +5,23 @@
 [ext_resource type="Script" path="res://scripts/data/boon_data.gd" id="3_boon_data"]
 [ext_resource type="Resource" path="res://data/weapons/zarabatana.tres" id="4_zarabatana"]
 [ext_resource type="Resource" path="res://data/weapons/borduna.tres" id="5_borduna"]
+[ext_resource type="Resource" path="res://data/weapons/fogo_de_tocha.tres" id="w_fogo_de_tocha"]
+[ext_resource type="Resource" path="res://data/weapons/maraca.tres" id="w_maraca"]
+[ext_resource type="Resource" path="res://data/weapons/boleadeira.tres" id="w_boleadeira"]
+[ext_resource type="Resource" path="res://data/weapons/tambor_de_guerra.tres" id="w_tambor_de_guerra"]
 [ext_resource type="Resource" path="res://data/boons/aura_ampla.tres" id="6_aura_ampla"]
 [ext_resource type="Resource" path="res://data/boons/fileiras_maiores.tres" id="7_fileiras_maiores"]
 [ext_resource type="Resource" path="res://data/boons/sangue_valente.tres" id="8_sangue_valente"]
 [ext_resource type="Resource" path="res://data/boons/couro_grosso.tres" id="9_couro_grosso"]
+[ext_resource type="Resource" path="res://data/boons/passo_ligeiro.tres" id="b_passo"]
+[ext_resource type="Resource" path="res://data/boons/elo_da_tribo.tres" id="b_elo"]
+[ext_resource type="Resource" path="res://data/boons/bencao_da_fusao.tres" id="b_bencao"]
+[ext_resource type="Resource" path="res://data/boons/vigor_do_guardiao.tres" id="b_vigor"]
 
 [resource]
 script = ExtResource("1_level_up_config")
-weapons = Array[ExtResource("2_weapon_data")]([ExtResource("4_zarabatana"), ExtResource("5_borduna")])
-boons = Array[ExtResource("3_boon_data")]([ExtResource("6_aura_ampla"), ExtResource("7_fileiras_maiores"), ExtResource("8_sangue_valente"), ExtResource("9_couro_grosso")])
+weapons = Array[ExtResource("2_weapon_data")]([ExtResource("4_zarabatana"), ExtResource("5_borduna"), ExtResource("w_fogo_de_tocha"), ExtResource("w_maraca"), ExtResource("w_boleadeira"), ExtResource("w_tambor_de_guerra")])
+boons = Array[ExtResource("3_boon_data")]([ExtResource("6_aura_ampla"), ExtResource("7_fileiras_maiores"), ExtResource("8_sangue_valente"), ExtResource("9_couro_grosso"), ExtResource("b_passo"), ExtResource("b_elo"), ExtResource("b_bencao"), ExtResource("b_vigor")])
 weapon_slots = 4
 boon_slots = 4
 cards_per_level = 3

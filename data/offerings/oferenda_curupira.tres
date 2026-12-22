@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="OfferingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/offering_data.gd" id="1_offering_data"]
+[ext_resource type="Resource" path="res://data/units/curupira.tres" id="2_curupira"]
+[ext_resource type="Script" path="res://scripts/data/effects/status_all_action.gd" id="3_status_all_action"]
+[ext_resource type="Resource" path="res://data/ground/raizes_da_mata.tres" id="4_raizes_da_mata"]
+
+[sub_resource type="Resource" id="Sub_1"]
+script = ExtResource("3_status_all_action")
+status = 1
+seconds = 3.0
+damage = 6.0
+visual = ExtResource("4_raizes_da_mata")
+
+[resource]
+script = ExtResource("1_offering_data")
+unit = ExtResource("2_curupira")
+name_key = &"OFFERING_CURUPIRA"
+action = SubResource("Sub_1")

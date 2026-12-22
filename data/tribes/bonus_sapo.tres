@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="TribeBonusData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tribes/tribe_bonus_data.gd" id="1_tribe_bonus_data"]
+[ext_resource type="Resource" path="res://data/units/sapo.tres" id="2_sapo"]
+[ext_resource type="Script" path="res://scripts/data/tribes/tribe_tier_data.gd" id="3_tribe_tier_data"]
+[ext_resource type="Script" path="res://scripts/data/unit_stat_modifier_data.gd" id="4_unit_stat_modifier_data"]
+[ext_resource type="Script" path="res://scripts/data/effects/trigger_effect_data.gd" id="5_trigger_effect_data"]
+[ext_resource type="Script" path="res://scripts/data/effects/area_damage_action.gd" id="6_area_damage_action"]
+[ext_resource type="Resource" path="res://data/ground/anel_de_acido.tres" id="7_anel_de_acido"]
+[ext_resource type="Script" path="res://scripts/data/effects/spawn_minion_action.gd" id="8_spawn_minion_action"]
+
+[sub_resource type="Resource" id="Sub_1"]
+script = ExtResource("4_unit_stat_modifier_data")
+stat = 0
+value = 0.2
+
+[sub_resource type="Resource" id="Sub_2"]
+script = ExtResource("3_tribe_tier_data")
+threshold = 3
+description_key = &"TRIBE_SAPO_3"
+modifiers = Array[ExtResource("4_unit_stat_modifier_data")]([SubResource("Sub_1")])
+triggers = Array[ExtResource("5_trigger_effect_data")]([])
+
+[sub_resource type="Resource" id="Sub_3"]
+script = ExtResource("6_area_damage_action")
+radius = 2.6
+damage = 10.0
+visual = ExtResource("7_anel_de_acido")
+
+[sub_resource type="Resource" id="Sub_4"]
+script = ExtResource("5_trigger_effect_data")
+when = 2
+unit = ExtResource("2_sapo")
+every_nth = 1
+action = SubResource("Sub_3")
+
+[sub_resource type="Resource" id="Sub_5"]
+script = ExtResource("3_tribe_tier_data")
+threshold = 9
+description_key = &"TRIBE_SAPO_9"
+modifiers = Array[ExtResource("4_unit_stat_modifier_data")]([])
+triggers = Array[ExtResource("5_trigger_effect_data")]([SubResource("Sub_4")])
+
+[sub_resource type="Resource" id="Sub_6"]
+script = ExtResource("8_spawn_minion_action")
+size_multiplier = 0.6
+stats_multiplier = 0.5
+
+[sub_resource type="Resource" id="Sub_7"]
+script = ExtResource("5_trigger_effect_data")
+when = 2
+unit = ExtResource("2_sapo")
+every_nth = 2
+action = SubResource("Sub_6")
+
+[sub_resource type="Resource" id="Sub_8"]
+script = ExtResource("3_tribe_tier_data")
+threshold = 27
+description_key = &"TRIBE_SAPO_27"
+modifiers = Array[ExtResource("4_unit_stat_modifier_data")]([])
+triggers = Array[ExtResource("5_trigger_effect_data")]([SubResource("Sub_7")])
+
+[resource]
+script = ExtResource("1_tribe_bonus_data")
+unit = ExtResource("2_sapo")
+name_key = &"TRIBE_SAPO"
+tiers = Array[ExtResource("3_tribe_tier_data")]([SubResource("Sub_2"), SubResource("Sub_5"), SubResource("Sub_8")])

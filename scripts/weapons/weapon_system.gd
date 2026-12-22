@@ -12,6 +12,8 @@ const SPIN_HEIGHT: float = 0.6
 var crowd: CrowdManager
 ## Pooled floating numbers for the weapons' hits (Main sets it; null = no numbers).
 var damage_numbers: DamageNumbers
+## Fire trails and waves on the ground (Main sets it; null = none).
+var ground_effects: GroundEffects
 var runtimes: Array[WeaponRuntime] = []
 
 var _tracers: Array[MeshInstance3D] = []
@@ -113,6 +115,10 @@ func clear_weapons() -> void:
 
 func guardian_position() -> Vector3:
 	return _guardian.global_position
+
+
+func aura_radius() -> float:
+	return _guardian.aura_radius()
 
 
 ## The Guardian's own damage multiplier (Fury).

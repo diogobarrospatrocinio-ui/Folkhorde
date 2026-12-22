@@ -124,6 +124,8 @@ func spawn(effect: GroundEffectData, at: Vector3, team: int, power: float = 1.0,
 	_ends[z] = _clock + lifetime
 	# Spread the first checks so many zones never look at the grid on the same tick.
 	_next_tick[z] = _clock + effect.tick_interval * fposmod(float(z) * 0.618, 1.0)
+	if not effect.affects_units() and extra_root <= 0.0:
+		_next_tick[z] = INF
 	_power[z] = power
 	_status_mult[z] = status_mult
 	_extra_root[z] = extra_root

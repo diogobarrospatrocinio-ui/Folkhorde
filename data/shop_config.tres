@@ -7,6 +7,9 @@
 [ext_resource type="Resource" path="res://data/relics/escama_da_iara.tres" id="4_escama_da_iara"]
 [ext_resource type="Resource" path="res://data/relics/casco_do_jabuti.tres" id="5_casco_do_jabuti"]
 [ext_resource type="Resource" path="res://data/relics/olho_da_coruja.tres" id="6_olho_da_coruja"]
+[ext_resource type="Resource" path="res://data/relics/pena_do_uirapuru.tres" id="7_pena"]
+[ext_resource type="Resource" path="res://data/relics/gorro_do_saci.tres" id="8_gorro"]
+[ext_resource type="Resource" path="res://data/tribes/tribe_config.tres" id="9_tribes"]
 [ext_resource type="Resource" path="res://data/totems/totem_sapo.tres" id="t_sapo"]
 [ext_resource type="Resource" path="res://data/totems/totem_morcego.tres" id="t_morcego"]
 [ext_resource type="Resource" path="res://data/totems/totem_onca.tres" id="t_onca"]
@@ -20,10 +23,12 @@ offer_count = 4
 reroll_base = 3
 reroll_step = 2
 price_growth_per_wave = 0.06
-relics = Array[ExtResource("2_relic_data")]([ExtResource("3_dente_do_lobisomem"), ExtResource("4_escama_da_iara"), ExtResource("5_casco_do_jabuti"), ExtResource("6_olho_da_coruja")])
+relics = Array[ExtResource("2_relic_data")]([ExtResource("3_dente_do_lobisomem"), ExtResource("4_escama_da_iara"), ExtResource("5_casco_do_jabuti"), ExtResource("6_olho_da_coruja"), ExtResource("7_pena"), ExtResource("8_gorro")])
 totems = Array[ExtResource("3_totem_data")]([ExtResource("t_sapo"), ExtResource("t_morcego"), ExtResource("t_onca"), ExtResource("t_saci"), ExtResource("t_curupira"), ExtResource("t_mula")])
+tribes = ExtResource("9_tribes")
 relic_weight = 1.0
 totem_weight = 0.8
+training_weight = 0.6
 rarity_weights = PackedFloat32Array(60, 25, 10, 5)
 rarity_weights_late = PackedFloat32Array(25, 35, 25, 15)
 rarity_late_wave = 15

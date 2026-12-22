@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="TribeBonusData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tribes/tribe_bonus_data.gd" id="1_tribe_bonus_data"]
+[ext_resource type="Resource" path="res://data/units/mula.tres" id="2_mula"]
+[ext_resource type="Script" path="res://scripts/data/tribes/tribe_tier_data.gd" id="3_tribe_tier_data"]
+[ext_resource type="Script" path="res://scripts/data/unit_stat_modifier_data.gd" id="4_unit_stat_modifier_data"]
+[ext_resource type="Script" path="res://scripts/data/effects/trigger_effect_data.gd" id="5_trigger_effect_data"]
+[ext_resource type="Script" path="res://scripts/data/effects/charge_together_action.gd" id="6_charge_together_action"]
+
+[sub_resource type="Resource" id="Sub_1"]
+script = ExtResource("4_unit_stat_modifier_data")
+stat = 5
+value = 0.4
+
+[sub_resource type="Resource" id="Sub_2"]
+script = ExtResource("3_tribe_tier_data")
+threshold = 3
+description_key = &"TRIBE_MULA_3"
+modifiers = Array[ExtResource("4_unit_stat_modifier_data")]([SubResource("Sub_1")])
+triggers = Array[ExtResource("5_trigger_effect_data")]([])
+
+[sub_resource type="Resource" id="Sub_3"]
+script = ExtResource("4_unit_stat_modifier_data")
+stat = 10
+value = 1.0
+
+[sub_resource type="Resource" id="Sub_4"]
+script = ExtResource("3_tribe_tier_data")
+threshold = 9
+description_key = &"TRIBE_MULA_9"
+modifiers = Array[ExtResource("4_unit_stat_modifier_data")]([SubResource("Sub_3")])
+triggers = Array[ExtResource("5_trigger_effect_data")]([])
+
+[sub_resource type="Resource" id="Sub_5"]
+script = ExtResource("6_charge_together_action")
+unit = ExtResource("2_mula")
+enemy_range = 12.0
+
+[sub_resource type="Resource" id="Sub_6"]
+script = ExtResource("5_trigger_effect_data")
+when = 4
+unit = ExtResource("2_mula")
+interval = 12.0
+action = SubResource("Sub_5")
+
+[sub_resource type="Resource" id="Sub_7"]
+script = ExtResource("3_tribe_tier_data")
+threshold = 27
+description_key = &"TRIBE_MULA_27"
+modifiers = Array[ExtResource("4_unit_stat_modifier_data")]([])
+triggers = Array[ExtResource("5_trigger_effect_data")]([SubResource("Sub_6")])
+
+[resource]
+script = ExtResource("1_tribe_bonus_data")
+unit = ExtResource("2_mula")
+name_key = &"TRIBE_MULA"
+tiers = Array[ExtResource("3_tribe_tier_data")]([SubResource("Sub_2"), SubResource("Sub_4"), SubResource("Sub_7")])

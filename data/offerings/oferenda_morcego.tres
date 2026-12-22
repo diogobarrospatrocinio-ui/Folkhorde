@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="OfferingData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/offering_data.gd" id="1_offering_data"]
+[ext_resource type="Resource" path="res://data/units/morcego.tres" id="2_morcego"]
+[ext_resource type="Script" path="res://scripts/data/effects/sweep_action.gd" id="3_sweep_action"]
+
+[sub_resource type="Resource" id="Sub_1"]
+script = ExtResource("3_sweep_action")
+width = 26.0
+distance = 56.0
+speed = 26.0
+start_behind = 22.0
+damage = 28.0
+ghost_unit = ExtResource("2_morcego")
+ghost_columns = 16
+ghost_rows = 5
+ghost_scale = 1.4
+
+[resource]
+script = ExtResource("1_offering_data")
+unit = ExtResource("2_morcego")
+name_key = &"OFFERING_MORCEGO"
+action = SubResource("Sub_1")

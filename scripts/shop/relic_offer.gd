@@ -1,8 +1,6 @@
 class_name RelicOffer
 extends ShopOffer
-## A stat-modifier relic for sale. Buying it adds its modifiers to GameState.stats.
-
-const SOURCE_PREFIX: String = "relic:"
+## A relic for sale. RelicSystem turns its effects on when it joins the build.
 
 var relic: RelicData
 
@@ -25,8 +23,7 @@ func description_key() -> StringName:
 
 
 func apply(build: RunBuild) -> void:
-	build.relics.append(relic)
-	GameState.stats.set_source(StringName(SOURCE_PREFIX + String(relic.id)), relic.modifiers)
+	build.add_relic(relic)
 
 
 func update_price(config: ShopConfig, wave: int, _build: RunBuild) -> void:

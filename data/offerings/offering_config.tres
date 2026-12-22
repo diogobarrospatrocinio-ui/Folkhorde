@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="OfferingConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/offering_config.gd" id="1_offering_config"]
+[ext_resource type="Script" path="res://scripts/data/offering_data.gd" id="2_offering_data"]
+[ext_resource type="Resource" path="res://data/offerings/oferenda_sapo.tres" id="3_oferenda_sapo"]
+[ext_resource type="Resource" path="res://data/offerings/oferenda_morcego.tres" id="4_oferenda_morcego"]
+[ext_resource type="Resource" path="res://data/offerings/oferenda_onca.tres" id="5_oferenda_onca"]
+[ext_resource type="Resource" path="res://data/offerings/oferenda_saci.tres" id="6_oferenda_saci"]
+[ext_resource type="Resource" path="res://data/offerings/oferenda_curupira.tres" id="7_oferenda_curupira"]
+[ext_resource type="Resource" path="res://data/offerings/oferenda_mula.tres" id="8_oferenda_mula"]
+
+[resource]
+script = ExtResource("1_offering_config")
+unlock_wave = 6
+force_cost = 10
+cooldown = 25.0
+offerings = Array[ExtResource("2_offering_data")]([ExtResource("3_oferenda_sapo"), ExtResource("4_oferenda_morcego"), ExtResource("5_oferenda_onca"), ExtResource("6_oferenda_saci"), ExtResource("7_oferenda_curupira"), ExtResource("8_oferenda_mula")])
+text_seconds = 1.3
+text_font_size = 80
+text_color = Color(1.0, 0.75, 0.35, 1.0)
+trauma = 0.5

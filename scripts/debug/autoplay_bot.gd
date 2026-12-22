@@ -12,7 +12,8 @@ extends Node
 ##
 ## It walks slow circles around the centre, picks level-up cards (a new weapon first, then
 ## the first card; one reroll every third level-up; "Pular" when there is nothing to take),
-## buys what it can afford in the shop (rerolls once, locks an offer it cannot afford), and
+## uses the Guardian ability whenever it is ready and enemies are near, uses the Oferenda when
+## it is ready and the horde can spare it, buys what it can afford in the shop (rerolls once, locks an offer it cannot afford), and
 ## cycles the formations every few seconds after they unlock. It only uses the same input
 ## actions and public methods a player's clicks would use.
 
@@ -21,6 +22,9 @@ const ORBIT_SPEED: float = 0.35
 const MOVE_STRENGTH: float = 0.75
 const FORMATION_SECONDS: float = 9.0
 const REPORT_SECONDS: float = 10.0
+## The robot only gives an Oferenda with a horde and a fight big enough.
+const OFFERING_MIN_FORCE: int = 40
+const OFFERING_MIN_ENEMIES: int = 25
 
 var main: Main
 var quit_after_wave: int = 0
@@ -111,6 +115,7 @@ func _physics_process(delta: float) -> void:
 		if _formation_timer >= FORMATION_SECONDS:
 			_formation_timer = 0.0
 			_tap(&"formation_next")
+	_use_skills()
 	_report_timer += delta
 	if _report_timer >= report_seconds:
 		_report_timer = 0.0
@@ -121,6 +126,18 @@ func _physics_process(delta: float) -> void:
 		_print_perf()
 		quit_after_seconds = 0.0
 		AudioManager.quit_after_silence(0)
+
+
+func _use_skills() -> void:
+	var crowd: CrowdManager = main.arena.crowd
+	var g: Vector3 = main.guardian.global_position
+	var fighting: bool = crowd.get_nearest(g, CrowdManager.TEAM_ENEMY, 8.0) >= 0 or (main.boss != null and is_instance_valid(main.boss) and main.boss.is_hostile())
+	if not fighting:
+		return
+	if main.ability.is_ready():
+		_tap(&"ability")
+	elif main.offering.is_ready() and crowd.legion_force >= OFFERING_MIN_FORCE and crowd.enemy_count >= OFFERING_MIN_ENEMIES:
+		_tap(&"offering")
 
 
 func _move() -> void:

@@ -1,7 +1,7 @@
 // Zones on the ground (GroundEffects): one MultiMesh of quads. Per instance:
 //   COLOR            rgb = colour of the zone's team
 //   INSTANCE_CUSTOM  x = birth time, y = lifetime, z = look (0 fire, 1 footprint, 2 acid,
-//                    3 magic), w = random seed
+//                    3 magic, 4 ring, 5 roots), w = random seed
 shader_type spatial;
 render_mode unshaded, blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
 
@@ -48,6 +48,16 @@ void fragment() {
 		alpha = 0.5 * (1.0 - smoothstep(edge - 0.08, edge, r));
 		float bubbles = sin(p.x * 14.0 + seed + now * 3.0) * sin(p.y * 14.0 - now * 2.0);
 		alpha += 0.25 * step(0.75, bubbles) * step(r, edge - 0.1);
+	} else if (v_data.z > 3.5 && v_data.z < 4.5) {
+		// A wave opening from the centre to the edge.
+		float front = clamp(age / max(v_data.y, 0.01), 0.0, 1.0);
+		alpha = 0.85 * smoothstep(front - 0.22, front, r) * (1.0 - smoothstep(front, front + 0.03, r)) * (1.0 - front * 0.6);
+		fade = 1.0;
+	} else if (v_data.z > 4.5) {
+		// Roots: crossed crooked lines.
+		float bend = 0.12 * sin(r * 14.0 + seed);
+		float spokes = abs(sin(angle * 4.0 + bend * 6.0 + seed));
+		alpha = 0.8 * (1.0 - smoothstep(0.1, 0.35, spokes * r * 2.0)) * (1.0 - smoothstep(0.85, 1.0, r));
 	} else {
 		// Magic circle: rim plus a slow swirl.
 		float rim = smoothstep(0.82, 0.9, r) * (1.0 - smoothstep(0.96, 1.0, r));

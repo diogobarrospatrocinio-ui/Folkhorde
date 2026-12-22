@@ -16,9 +16,15 @@ enum Stat {
 	GUARDIAN_DAMAGE_TAKEN,
 	GUARDIAN_MAX_HP,
 	MAGNET_RADIUS,
+	## Fraction: Guardian ability and Oferenda recharge (-0.2 = 20% shorter).
+	ABILITY_COOLDOWN,
+	## Flat Force added to every tribe on the field, for the 3/9/27 thresholds only.
+	TRIBE_FORCE,
+	## Fraction (chance): a converted unit joins at level 2.
+	CONVERT_LEVEL2_CHANCE,
 }
 
-const STAT_COUNT: int = 9
+const STAT_COUNT: int = 12
 
 @export var stat: Stat = Stat.ALLY_DAMAGE
 @export_range(-1000.0, 1000.0, 0.01) var value: float = 0.0

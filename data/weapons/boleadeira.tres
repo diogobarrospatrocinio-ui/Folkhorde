@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SnareWeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/snare_weapon_data.gd" id="1_snare_weapon_data"]
+[ext_resource type="Resource" path="res://data/ground/laco_da_boleadeira.tres" id="2_laco_da_boleadeira"]
+
+[resource]
+script = ExtResource("1_snare_weapon_data")
+id = &"boleadeira"
+name_key = &"WEAPON_BOLEADEIRA_NAME"
+description_key = &"WEAPON_BOLEADEIRA_DESC"
+max_level = 5
+reach = 9.0
+interval = PackedFloat32Array(4.0, 4.0, 4.0, 4.0, 4.0)
+targets = PackedFloat32Array(3.0, 4.0, 5.0, 6.0, 8.0)
+root_seconds = PackedFloat32Array(2.0, 2.2, 2.5, 2.8, 3.2)
+visual = ExtResource("2_laco_da_boleadeira")

@@ -1,0 +1,410 @@
+class_name ActionSystem
+extends Node3D
+## Runs the EffectActionData kinds (relics, tribe bonuses, Oferenda): sweeps, tornados,
+## rains, area damage. Fixed pools of runs; the ghosts of a sweep are one MultiMesh per unit
+## type and the tornados a few reused meshes. Everything goes through CrowdManager and
+## GroundEffects queries.
+
+const MAX_SWEEPS: int = 6
+const MAX_TORNADOS: int = 4
+const MAX_SCATTERS: int = 4
+const MAX_GHOSTS: int = 96
+const GHOST_COLOR: Color = Color(1.0, 0.82, 0.35, 0.55)
+const TORNADO_SHADER: Shader = preload("res://assets/shaders/tornado.gdshader")
+const TORNADO_HEIGHT: float = 4.5
+
+
+class SweepRun:
+	extends RefCounted
+	var data: SweepAction
+	var origin: Vector3 = Vector3.ZERO
+	var dir: Vector2 = Vector2.RIGHT
+	var travelled: float = 0.0
+	var trail_left: float = 0.0
+	var damage: float = 0.0
+	var power: float = 1.0
+	var boss_hit: bool = false
+	var serial: int = 0
+
+
+class TornadoRun:
+	extends RefCounted
+	var data: TornadoAction
+	var at: Vector3 = Vector3.ZERO
+	var time_left: float = 0.0
+	var tick_left: float = 0.0
+	var damage: float = 0.0
+
+
+class ScatterRun:
+	extends RefCounted
+	var data: ScatterAction
+	var time: float = 0.0
+	var done: int = 0
+
+
+var crowd: CrowdManager
+var guardian: Guardian
+var ground_effects: GroundEffects
+var particles: ParticlePool
+## Totals (tests, benchmark).
+var sweeps_total: int = 0
+var tornados_total: int = 0
+var enemies_hit_total: int = 0
+
+var _sweeps: Array[SweepRun] = []
+var _tornados: Array[TornadoRun] = []
+var _scatters: Array[ScatterRun] = []
+var _found: PackedInt32Array = PackedInt32Array()
+## Serial of the last sweep that hit each unit index (a sweep hits a unit once).
+var _hit_serial: PackedInt32Array = PackedInt32Array()
+var _next_serial: int = 1
+var _ghosts: Array[MultiMesh] = []
+var _ghost_nodes: Array[MultiMeshInstance3D] = []
+var _tornado_nodes: Array[MeshInstance3D] = []
+
+
+func _ready() -> void:
+	# After the crowd and the ground effects.
+	process_physics_priority = 12
+
+
+func setup(crowd_manager: CrowdManager, guardian_node: Guardian, ground: GroundEffects, pool: ParticlePool) -> void:
+	crowd = crowd_manager
+	guardian = guardian_node
+	ground_effects = ground
+	particles = pool
+	_found.resize(crowd.unit_capacity())
+	_hit_serial.resize(crowd.unit_capacity())
+	_hit_serial.fill(0)
+	_build_visuals()
+
+
+## [param amount] grown like the enemies' hp of this wave when [param follow] is true.
+func scaled(amount: float, follow: bool) -> float:
+	return amount * crowd.enemy_hp_multiplier() if follow else amount
+
+
+func area_damage(at: Vector3, radius: float, damage: float, stun_seconds: float = 0.0) -> int:
+	var count: int = crowd.get_units_in_radius(at, radius, CrowdManager.TEAM_ENEMY, _found)
+	# Copy the hits first: a kill may set off another action that reuses the buffer.
+	var targets: PackedInt32Array = _found.slice(0, count)
+	for j: int in targets:
+		if not crowd.is_alive(j) or crowd.get_team(j) != CrowdManager.TEAM_ENEMY:
+			continue
+		if stun_seconds > 0.0:
+			crowd.apply_status(j, CrowdManager.Status.STUN, stun_seconds)
+		if damage > 0.0:
+			crowd.damage_unit(j, damage, CrowdManager.TEAM_ALLY)
+	crowd.damage_boss_at(at, radius, damage)
+	enemies_hit_total += count
+	return count
+
+
+func zone(effect: GroundEffectData, at: Vector3, power: float) -> bool:
+	return ground_effects != null and ground_effects.spawn(effect, at, CrowdManager.TEAM_ALLY, power)
+
+
+func show_zone(visual: GroundEffectData, at: Vector3) -> void:
+	if visual != null and ground_effects != null:
+		ground_effects.spawn(visual, at, CrowdManager.TEAM_ALLY)
+
+
+func status_all(status: CrowdManager.Status, seconds: float, damage: float) -> int:
+	var count: int = crowd.living_units(CrowdManager.TEAM_ENEMY, _found)
+	var targets: PackedInt32Array = _found.slice(0, count)
+	for j: int in targets:
+		crowd.apply_status(j, status, seconds)
+		if damage > 0.0:
+			crowd.damage_unit(j, damage, CrowdManager.TEAM_ALLY)
+	enemies_hit_total += count
+	return count
+
+
+func charge_together(unit: UnitData, at: Vector3, enemy_range: float) -> bool:
+	if unit == null or not _enemy_within(at, enemy_range):
+		return false
+	return crowd.charge_all(crowd.type_index_of(unit.id), direction_to_enemies(at)) > 0
+
+
+## Direction on the ground from [param at] to the nearest enemy or the boss; the way the
+## Guardian looks when there is none.
+func direction_to_enemies(at: Vector3) -> Vector2:
+	var target: Vector3 = Vector3.INF
+	var nearest: int = crowd.get_nearest(at, CrowdManager.TEAM_ENEMY, 60.0)
+	if nearest >= 0:
+		target = crowd.get_unit_position(nearest)
+	if crowd.boss != null and crowd.boss.is_hostile():
+		target = crowd.boss.global_position
+	if target.is_finite():
+		var d: Vector2 = Vector2(target.x - at.x, target.z - at.z)
+		if d.length() > 0.1:
+			return d.normalized()
+	if guardian != null:
+		var yaw: float = guardian.facing_yaw()
+		return Vector2(-sin(yaw), -cos(yaw))
+	return Vector2(0.0, -1.0)
+
+
+func start_sweep(data: SweepAction, at: Vector3) -> bool:
+	if _sweeps.size() >= MAX_SWEEPS:
+		return false
+	var run: SweepRun = SweepRun.new()
+	run.data = data
+	run.dir = direction_to_enemies(at)
+	run.origin = at - Vector3(run.dir.x, 0.0, run.dir.y) * data.start_behind
+	run.damage = scaled(data.damage, data.follows_enemy_hp)
+	run.power = scaled(1.0, data.follows_enemy_hp)
+	run.serial = _next_serial
+	_next_serial += 1
+	_sweeps.append(run)
+	sweeps_total += 1
+	return true
+
+
+func start_tornado(data: TornadoAction, at: Vector3) -> bool:
+	if _tornados.size() >= MAX_TORNADOS:
+		return false
+	var run: TornadoRun = TornadoRun.new()
+	run.data = data
+	run.at = Vector3(at.x, 0.0, at.z)
+	run.time_left = data.seconds
+	run.damage = scaled(data.damage_per_second, data.follows_enemy_hp) * data.tick_interval
+	_tornados.append(run)
+	tornados_total += 1
+	return true
+
+
+func start_scatter(data: ScatterAction, _at: Vector3) -> bool:
+	if _scatters.size() >= MAX_SCATTERS or data.action == null:
+		return false
+	var run: ScatterRun = ScatterRun.new()
+	run.data = data
+	_scatters.append(run)
+	return true
+
+
+## Effects still running (tests, benchmark).
+func running_count() -> int:
+	return _sweeps.size() + _tornados.size() + _scatters.size()
+
+
+func clear() -> void:
+	_sweeps.clear()
+	_tornados.clear()
+	_scatters.clear()
+	_hide_visuals()
+
+
+func _physics_process(delta: float) -> void:
+	if crowd == null:
+		return
+	var tp: int = PerfProbe.begin()
+	step(delta)
+	PerfProbe.finish(PerfProbe.Slot.ACTIONS, tp)
+
+
+## One tick. Public so tests can drive it.
+func step(delta: float) -> void:
+	var k: int = _sweeps.size() - 1
+	while k >= 0:
+		if not _step_sweep(_sweeps[k], delta):
+			_sweeps.remove_at(k)
+		k -= 1
+	k = _tornados.size() - 1
+	while k >= 0:
+		if not _step_tornado(_tornados[k], delta):
+			_tornados.remove_at(k)
+		k -= 1
+	k = _scatters.size() - 1
+	while k >= 0:
+		if not _step_scatter(_scatters[k], delta):
+			_scatters.remove_at(k)
+		k -= 1
+
+
+func _step_sweep(run: SweepRun, delta: float) -> bool:
+	var data: SweepAction = run.data
+	var step_length: float = data.speed * delta
+	run.travelled += step_length
+	var d3: Vector3 = Vector3(run.dir.x, 0.0, run.dir.y)
+	var center: Vector3 = run.origin + d3 * run.travelled
+	var half_depth: float = maxf(step_length, 1.2)
+	var count: int = crowd.get_units_in_band(center, run.dir, data.width * 0.5, half_depth, CrowdManager.TEAM_ENEMY, _found)
+	var targets: PackedInt32Array = _found.slice(0, count)
+	for j: int in targets:
+		if _hit_serial[j] == run.serial or not crowd.is_alive(j) or crowd.get_team(j) != CrowdManager.TEAM_ENEMY:
+			continue
+		_hit_serial[j] = run.serial
+		enemies_hit_total += 1
+		if data.stun_seconds > 0.0:
+			crowd.apply_status(j, CrowdManager.Status.STUN, data.stun_seconds)
+		crowd.damage_unit(j, run.damage, CrowdManager.TEAM_ALLY)
+	if not run.boss_hit and crowd.boss != null and crowd.boss.is_hostile():
+		var b: Vector3 = crowd.boss.global_position - center
+		var along: float = b.x * run.dir.x + b.z * run.dir.y
+		var across: float = -b.x * run.dir.y + b.z * run.dir.x
+		if absf(along) <= half_depth + crowd.boss.body_radius and absf(across) <= data.width * 0.5 + crowd.boss.body_radius:
+			run.boss_hit = true
+			crowd.boss.take_damage(run.damage)
+	if data.trail != null:
+		run.trail_left -= step_length
+		if run.trail_left <= 0.0:
+			run.trail_left += data.trail_spacing
+			var side: Vector3 = Vector3(-run.dir.y, 0.0, run.dir.x)
+			var spots: int = maxi(int(data.width / data.trail_spacing), 1)
+			for s: int in spots:
+				var offset: float = (float(s) + 0.5) / float(spots) - 0.5
+				var spot: Vector3 = center + side * offset * data.width
+				if absf(spot.x) <= crowd.arena_half_size() and absf(spot.z) <= crowd.arena_half_size():
+					zone(data.trail, spot, run.power)
+	return run.travelled < data.distance
+
+
+func _step_tornado(run: TornadoRun, delta: float) -> bool:
+	run.time_left -= delta
+	run.tick_left -= delta
+	var data: TornadoAction = run.data
+	var nearest: int = crowd.get_nearest(run.at, CrowdManager.TEAM_ENEMY, 60.0) if data.drift_speed > 0.0 else -1
+	if nearest >= 0:
+		var p: Vector3 = crowd.get_unit_position(nearest)
+		var to: Vector3 = Vector3(p.x - run.at.x, 0.0, p.z - run.at.z)
+		if to.length() > data.radius * 0.5:
+			run.at += to.normalized() * data.drift_speed * delta
+	if run.tick_left <= 0.0:
+		run.tick_left += data.tick_interval
+		var count: int = crowd.get_units_in_radius(run.at, data.radius, CrowdManager.TEAM_ENEMY, _found)
+		var targets: PackedInt32Array = _found.slice(0, count)
+		for j: int in targets:
+			if not crowd.is_alive(j) or crowd.get_team(j) != CrowdManager.TEAM_ENEMY:
+				continue
+			if not crowd.is_elite(j):
+				crowd.pull_unit(j, run.at, data.tick_interval + 0.1, data.pull_speed)
+			crowd.damage_unit(j, run.damage, CrowdManager.TEAM_ALLY)
+		crowd.damage_boss_at(run.at, data.radius, run.damage)
+		enemies_hit_total += count
+	return run.time_left > 0.0
+
+
+func _step_scatter(run: ScatterRun, delta: float) -> bool:
+	run.time += delta
+	var due: int = mini(int(float(run.data.count) * run.time / run.data.seconds), run.data.count)
+	var center: Vector3 = guardian.global_position if guardian != null else Vector3.ZERO
+	var rng: RandomNumberGenerator = GameState.rng_combat
+	while run.done < due:
+		run.done += 1
+		var angle: float = rng.randf() * TAU
+		var r: float = sqrt(rng.randf()) * run.data.radius
+		run.data.action.run(self, center + Vector3(cos(angle) * r, 0.0, sin(angle) * r), &"")
+	return run.done < run.data.count
+
+
+func _enemy_within(at: Vector3, distance: float) -> bool:
+	if crowd.get_nearest(at, CrowdManager.TEAM_ENEMY, distance) >= 0:
+		return true
+	return crowd.boss != null and crowd.boss.is_hostile() and crowd.boss.edge_distance(at) <= distance
+
+
+# ---------------------------------------------------------------------------
+# Visuals
+# ---------------------------------------------------------------------------
+
+func _process(_delta: float) -> void:
+	if crowd == null:
+		return
+	_draw_ghosts()
+	for k: int in _tornado_nodes.size():
+		var node: MeshInstance3D = _tornado_nodes[k]
+		var shown: bool = k < _tornados.size()
+		node.visible = shown
+		if shown:
+			var run: TornadoRun = _tornados[k]
+			var grow: float = clampf((run.data.seconds - run.time_left) * 4.0, 0.05, 1.0) * clampf(run.time_left * 4.0, 0.05, 1.0)
+			node.position = run.at + Vector3(0.0, TORNADO_HEIGHT * 0.5 * grow, 0.0)
+			node.scale = Vector3(run.data.radius * 0.55, grow, run.data.radius * 0.55)
+
+
+func _draw_ghosts() -> void:
+	for t: int in _ghosts.size():
+		var used: int = 0
+		for run: SweepRun in _sweeps:
+			var data: SweepAction = run.data
+			if data.ghost_unit == null or data.ghost_unit != crowd.unit_types[t]:
+				continue
+			var d3: Vector3 = Vector3(run.dir.x, 0.0, run.dir.y)
+			var side: Vector3 = Vector3(-run.dir.y, 0.0, run.dir.x)
+			# The model looks at -Z.
+			var turn: Basis = Basis(-side, Vector3.UP, -d3).scaled(Vector3.ONE * data.ghost_scale)
+			var fly: float = data.ghost_unit.fly_height if data.ghost_unit.flies else 0.0
+			for row: int in data.ghost_rows:
+				for column: int in data.ghost_columns:
+					if used >= MAX_GHOSTS:
+						break
+					var stagger: float = 0.5 if row % 2 == 1 else 0.0
+					var across: float = ((float(column) + 0.5 + stagger * 0.5) / float(data.ghost_columns) - 0.5) * data.width
+					var bob: float = absf(sin(run.travelled * 0.9 + float(column) * 1.7 + float(row))) * 0.35
+					var p: Vector3 = run.origin + d3 * (run.travelled - float(row) * 1.6 - fposmod(float(column) * 0.62, 1.0)) + side * across
+					p.y = fly + data.ghost_unit.body_height * 0.5 * data.ghost_scale + bob
+					_ghosts[t].set_instance_transform(used, Transform3D(turn, p))
+					used += 1
+		_ghosts[t].visible_instance_count = used
+		_ghost_nodes[t].visible = used > 0
+
+
+func _hide_visuals() -> void:
+	for t: int in _ghosts.size():
+		_ghosts[t].visible_instance_count = 0
+		_ghost_nodes[t].visible = false
+	for node: MeshInstance3D in _tornado_nodes:
+		node.visible = false
+
+
+func _build_visuals() -> void:
+	for node: MultiMeshInstance3D in _ghost_nodes:
+		node.queue_free()
+	for node: MeshInstance3D in _tornado_nodes:
+		node.queue_free()
+	_ghosts.clear()
+	_ghost_nodes.clear()
+	_tornado_nodes.clear()
+	var ghost_material: StandardMaterial3D = StandardMaterial3D.new()
+	ghost_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ghost_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	ghost_material.albedo_color = GHOST_COLOR
+	for t: int in crowd.unit_types.size():
+		var mm: MultiMesh = MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = crowd.unit_mesh(t)
+		mm.instance_count = MAX_GHOSTS
+		mm.visible_instance_count = 0
+		mm.custom_aabb = AABB(Vector3(-60.0, -1.0, -60.0), Vector3(120.0, 10.0, 120.0))
+		var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
+		node.name = "Ghosts_%s" % crowd.unit_types[t].id
+		node.multimesh = mm
+		node.material_override = ghost_material
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		node.visible = false
+		add_child(node)
+		_ghosts.append(mm)
+		_ghost_nodes.append(node)
+	var cone: CylinderMesh = CylinderMesh.new()
+	cone.top_radius = 1.0
+	cone.bottom_radius = 0.18
+	cone.height = TORNADO_HEIGHT
+	cone.radial_segments = 20
+	cone.rings = 6
+	cone.cap_bottom = false
+	cone.cap_top = false
+	var tornado_material: ShaderMaterial = ShaderMaterial.new()
+	tornado_material.shader = TORNADO_SHADER
+	cone.material = tornado_material
+	for k: int in MAX_TORNADOS:
+		var node: MeshInstance3D = MeshInstance3D.new()
+		node.name = "Tornado%d" % k
+		node.mesh = cone
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		node.visible = false
+		add_child(node)
+		_tornado_nodes.append(node)

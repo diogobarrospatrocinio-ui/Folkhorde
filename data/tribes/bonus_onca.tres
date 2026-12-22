@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="TribeBonusData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tribes/tribe_bonus_data.gd" id="1_tribe_bonus_data"]
+[ext_resource type="Resource" path="res://data/units/onca.tres" id="2_onca"]
+[ext_resource type="Script" path="res://scripts/data/tribes/tribe_tier_data.gd" id="3_tribe_tier_data"]
+[ext_resource type="Script" path="res://scripts/data/unit_stat_modifier_data.gd" id="4_unit_stat_modifier_data"]
+[ext_resource type="Script" path="res://scripts/data/effects/trigger_effect_data.gd" id="5_trigger_effect_data"]
+
+[sub_resource type="Resource" id="Sub_1"]
+script = ExtResource("4_unit_stat_modifier_data")
+stat = 2
+value = 0.15
+
+[sub_resource type="Resource" id="Sub_2"]
+script = ExtResource("3_tribe_tier_data")
+threshold = 3
+description_key = &"TRIBE_ONCA_3"
+modifiers = Array[ExtResource("4_unit_stat_modifier_data")]([SubResource("Sub_1")])
+triggers = Array[ExtResource("5_trigger_effect_data")]([])
+
+[sub_resource type="Resource" id="Sub_3"]
+script = ExtResource("4_unit_stat_modifier_data")
+stat = 4
+value = -0.375
+
+[sub_resource type="Resource" id="Sub_4"]
+script = ExtResource("3_tribe_tier_data")
+threshold = 9
+description_key = &"TRIBE_ONCA_9"
+modifiers = Array[ExtResource("4_unit_stat_modifier_data")]([SubResource("Sub_3")])
+triggers = Array[ExtResource("5_trigger_effect_data")]([])
+
+[sub_resource type="Resource" id="Sub_5"]
+script = ExtResource("4_unit_stat_modifier_data")
+stat = 7
+value = 1.0
+
+[sub_resource type="Resource" id="Sub_6"]
+script = ExtResource("3_tribe_tier_data")
+threshold = 27
+description_key = &"TRIBE_ONCA_27"
+modifiers = Array[ExtResource("4_unit_stat_modifier_data")]([SubResource("Sub_5")])
+triggers = Array[ExtResource("5_trigger_effect_data")]([])
+
+[resource]
+script = ExtResource("1_tribe_bonus_data")
+unit = ExtResource("2_onca")
+name_key = &"TRIBE_ONCA"
+tiers = Array[ExtResource("3_tribe_tier_data")]([SubResource("Sub_2"), SubResource("Sub_4"), SubResource("Sub_6")])

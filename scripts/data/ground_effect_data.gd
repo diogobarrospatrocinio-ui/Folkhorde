@@ -4,7 +4,8 @@ extends Resource
 ## corrupted ground... It affects the units of the other team that stand in it. The same
 ## system runs every kind; a new zone is just another .tres.
 
-enum Look { FIRE, FOOTPRINT, ACID, MAGIC }
+## RING is a wave that opens from the centre to the edge during the lifetime.
+enum Look { FIRE, FOOTPRINT, ACID, MAGIC, RING, ROOTS }
 
 @export var id: StringName = &""
 @export_range(0.1, 40.0, 0.05, "suffix:m") var radius: float = 0.8
@@ -28,3 +29,8 @@ enum Look { FIRE, FOOTPRINT, ACID, MAGIC }
 @export var look: Look = Look.FIRE
 @export var ally_color: Color = Color(1.0, 0.65, 0.2)
 @export var enemy_color: Color = Color(0.8, 0.2, 0.9)
+
+
+## False for zones that are only a picture (rings).
+func affects_units() -> bool:
+	return damage_per_second > 0.0 or confusion_seconds > 0.0 or root_seconds > 0.0 or slow_seconds > 0.0 or guardian_damage > 0.0

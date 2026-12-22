@@ -86,3 +86,66 @@ TOTEM_MULA_NAME,Totem da Mula,Headless Mule Totem
 TOTEM_DESC,"%s aparece com o dobro da frequência nas próximas ondas, e parte já chega com brilho dourado: vira aliado onde cair.","%s shows up twice as often in the next waves, and some arrive glowing gold: they join you wherever they fall."
 UNIT_CURUPIRA_NAME,Curupira,Curupira
 UNIT_MULA_NAME,Mula sem Cabeça,Headless Mule
+TRIBE_SAPO,Sapos,Toads
+TRIBE_MORCEGO,Morcegos,Bats
+TRIBE_ONCA,Onças,Jaguars
+TRIBE_SACI,Sacis,Sacis
+TRIBE_CURUPIRA,Curupiras,Curupiras
+TRIBE_MULA,Mulas,Mules
+TRIBE_SAPO_3,+20% de vida,+20% life
+TRIBE_SAPO_9,explodem em ácido ao morrer,burst into acid when they die
+TRIBE_SAPO_27,metade dos que morrem volta como girino,half of the fallen come back as tadpoles
+TRIBE_MORCEGO_3,+20% de velocidade,+20% speed
+TRIBE_MORCEGO_9,roubo de vida dobrado,double lifesteal
+TRIBE_MORCEGO_27,revoada a cada 10 s,a flock sweeps by every 10 s
+TRIBE_ONCA_3,+15% de dano,+15% damage
+TRIBE_ONCA_9,"bote a cada 2,5 s",pounce every 2.5 s
+TRIBE_ONCA_27,o bote atordoa,the pounce stuns
+TRIBE_SACI_3,redemoinho maior,bigger whirlwind
+TRIBE_SACI_9,redemoinhos causam dano,whirlwinds deal damage
+TRIBE_SACI_27,redemoinhos juntos viram tornado,whirlwinds together become a tornado
+TRIBE_CURUPIRA_3,a confusão dura 3 s,confusion lasts 3 s
+TRIBE_CURUPIRA_9,confusos levam +30% de dano,the confused take +30% damage
+TRIBE_CURUPIRA_27,pegadas viram armadilhas,footprints become traps
+TRIBE_MULA_3,rastro de fogo maior,bigger fire trail
+TRIBE_MULA_9,imunes a lentidão,immune to slowing
+TRIBE_MULA_27,estouro a cada 12 s,stampede every 12 s
+HUD_TRIBE_NEAR,%s %d/%d: %s,%s %d/%d: %s
+HUD_TRIBE_REACHED,%s com %d de Força: %s!,%s at %d Force: %s!
+HUD_READY,pronto,ready
+HUD_SECONDS,%d s,%d s
+HUD_NEEDS_FORCE,precisa de %d de Força de um tipo,needs %d Force of one kind
+HUD_ABILITY,%s: %s,%s: %s
+HUD_OFFERING,Oferenda: %s,Offering: %s
+TOAST_OFFERING,Oferenda liberada! Shift (ou X) sacrifica 10 de Força por um efeito enorme,Offering unlocked! Shift (or X) sacrifices 10 Force for a huge effect
+OFFERING_SAPO,Chuva Ácida!,Acid Rain!
+OFFERING_MORCEGO,Revoada!,Great Flock!
+OFFERING_ONCA,Estouro de Onças!,Jaguar Stampede!
+OFFERING_SACI,Tornado!,Tornado!
+OFFERING_CURUPIRA,Mata Viva!,Living Woods!
+OFFERING_MULA,Estouro da Boiada!,Fire Stampede!
+TRAIN_NAME,Treinar %s,Train %s
+TRAIN_DESC,"Conta como +%d de Força de %s para os bônus de tribo (3, 9 e 27).","Counts as +%d Force of %s for the tribe bonuses (3, 9 and 27)."
+RELIC_PENA_DO_UIRAPURU_NAME,Pena do Uirapuru,Uirapuru Feather
+RELIC_PENA_DO_UIRAPURU_DESC,Habilidade do Guardião e Oferenda recarregam 20% mais rápido.,The Guardian ability and the Offering recharge 20% faster.
+RELIC_GORRO_DO_SACI_NAME,Gorro do Saci,Saci's Cap
+RELIC_GORRO_DO_SACI_DESC,1 de cada 5 inimigos mortos fora da aura também vira aliado.,1 in 5 enemies killed outside the aura also joins you.
+ABILITY_GRITO_DA_MATA,Grito da Mata,Cry of the Woods
+BOON_PASSO_LIGEIRO_NAME,Passo Ligeiro,Light Step
+BOON_PASSO_LIGEIRO_DESC,Aliados andam 8% mais rápido por nível.,Allies move 8% faster per level.
+BOON_ELO_DA_TRIBO_NAME,Elo da Tribo,Tribe Bond
+BOON_ELO_DA_TRIBO_DESC,Cada tribo conta +1 de Força por nível para os bônus de tribo.,Every tribe counts +1 Force per level for the tribe bonuses.
+BOON_BENCAO_DA_FUSAO_NAME,Bênção da Fusão,Blessing of Fusion
+BOON_BENCAO_DA_FUSAO_DESC,+8% de chance por nível de um convertido já entrar no nível 2.,+8% chance per level that a converted unit joins at level 2.
+BOON_VIGOR_DO_GUARDIAO_NAME,Vigor do Guardião,Guardian's Vigor
+BOON_VIGOR_DO_GUARDIAO_DESC,Guardião +6 de vida máxima e recarga das habilidades −5% por nível.,Guardian +6 max life and ability recharge −5% per level.
+TOUCH_OFFERING,Oferenda,Offering
+WEAPON_FOGO_DE_TOCHA_NAME,Fogo de Tocha,Torch Fire
+WEAPON_FOGO_DE_TOCHA_DESC,"Deixa um rastro de fogo por onde você anda. Níveis: rastro maior, mais longo e mais quente.","Leaves a trail of fire where you walk. Levels: a bigger, longer and hotter trail."
+WEAPON_MARACA_NAME,Maracá,Maraca
+WEAPON_MARACA_DESC,"Onda de som: atordoa os inimigos perto e os aliados atacam mais rápido. Níveis: mais alcance, atordoamento e bônus.","Sound wave: stuns nearby enemies and allies attack faster. Levels: more reach, stun and bonus."
+WEAPON_BOLEADEIRA_NAME,Boleadeira,Bolas
+WEAPON_BOLEADEIRA_DESC,"Prende inimigos no lugar, primeiro os que estão dentro da aura. Níveis: mais alvos e mais tempo.","Ties enemies to the spot, first those inside the aura. Levels: more targets and longer."
+WEAPON_TAMBOR_DE_GUERRA_NAME,Tambor de Guerra,War Drum
+WEAPON_TAMBOR_DE_GUERRA_DESC,"A cada batida, os aliados perto causam mais dano. Níveis: mais alcance, bônus e duração.","With each beat, nearby allies deal more damage. Levels: more reach, bonus and duration."
+TOUCH_ABILITY,Habilidade,Ability

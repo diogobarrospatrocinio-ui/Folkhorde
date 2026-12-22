@@ -35,6 +35,13 @@ signal boss_fled(boss_id: StringName)
 ## Etapa 6: two ally vortices opened close together (Sacis with 27+ of Force).
 signal vortices_merged(position: Vector3)
 
+## Etapa 6: the Oferenda was used (type sacrificed and how much Force).
+signal offering_used(unit_type: StringName, force: int)
+## Etapa 6: the Guardian used the active ability.
+signal guardian_ability_used(ability_id: StringName)
+## Etapa 6: an ally became an enemy again (Cuca's cauldrons).
+signal ally_corrupted(unit_type: StringName, position: Vector3)
+
 ## Debug only (F2). WaveManager will listen to it from Etapa 4.
 signal debug_skip_wave_requested()
 

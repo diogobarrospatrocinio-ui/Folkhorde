@@ -10,11 +10,15 @@ const PULSE_SECONDS: float = 0.28
 const FURY_COLOR: Color = Color(1.0, 0.3, 0.22)
 const GOLD: Color = Color(1.0, 0.82, 0.35)
 const FPS_REFRESH_SECONDS: float = 0.5
+const COOLDOWN_TINT: Color = Color(0.65, 0.65, 0.7)
 
 var guardian: Guardian
 var crowd: CrowdManager
 var waves: WaveManager
 var level_up: LevelUpSystem
+var tribes: TribeSystem
+var offering: OfferingSystem
+var ability: GuardianAbility
 ## Formation name key shown at the bottom (empty = hidden, before the unlock).
 var formation_key: StringName = &""
 
@@ -31,6 +35,9 @@ var _fps_label: Label
 var _xp_bar: ProgressBar
 var _level_label: Label
 var _formation_label: Label
+var _tribe_label: Label
+var _ability_label: Label
+var _offering_label: Label
 var _fps_timer: float = 0.0
 var _shown_force: int = -1
 var _pulse: Tween
@@ -45,6 +52,14 @@ func setup(the_guardian: Guardian, the_crowd: CrowdManager, the_waves: WaveManag
 	crowd = the_crowd
 	waves = the_waves
 	level_up = the_level_up
+	refresh()
+
+
+## Etapa 6 systems (null in tests that only need the basics).
+func setup_etapa6(the_tribes: TribeSystem, the_offering: OfferingSystem, the_ability: GuardianAbility) -> void:
+	tribes = the_tribes
+	offering = the_offering
+	ability = the_ability
 	refresh()
 
 
@@ -95,6 +110,41 @@ func refresh() -> void:
 	_formation_label.visible = formation_key != &""
 	if _formation_label.visible:
 		_formation_label.text = tr(&"HUD_FORMATION") % tr(formation_key)
+	_refresh_etapa6()
+
+
+## Tribe lines (only close to a threshold), Guardian ability and Oferenda cooldowns.
+func _refresh_etapa6() -> void:
+	var lines: PackedStringArray = tribes.hud_lines() if tribes != null else PackedStringArray()
+	_tribe_label.visible = not lines.is_empty()
+	if _tribe_label.visible:
+		_tribe_label.text = "\n".join(lines)
+	_ability_label.visible = ability != null and ability.data() != null
+	if _ability_label.visible:
+		var left: float = ability.cooldown_left
+		var state: String = tr(&"HUD_READY") if left <= 0.0 else tr(&"HUD_SECONDS") % ceili(left)
+		_ability_label.text = tr(&"HUD_ABILITY") % [tr(ability.data().name_key), state]
+		_ability_label.modulate = Color.WHITE if left <= 0.0 else COOLDOWN_TINT
+	_offering_label.visible = offering != null and offering.unlocked
+	if _offering_label.visible:
+		var left: float = offering.cooldown_left
+		var state: String = tr(&"HUD_SECONDS") % ceili(left) if left > 0.0 else tr(&"HUD_READY")
+		if left <= 0.0 and not offering.has_enough_force():
+			state = tr(&"HUD_NEEDS_FORCE") % offering.config.force_cost
+		_offering_label.text = tr(&"HUD_OFFERING") % state
+		_offering_label.modulate = Color.WHITE if offering.is_ready() else COOLDOWN_TINT
+
+
+func tribe_text() -> String:
+	return _tribe_label.text if _tribe_label.visible else ""
+
+
+func offering_text() -> String:
+	return _offering_label.text if _offering_label.visible else ""
+
+
+func ability_text() -> String:
+	return _ability_label.text if _ability_label.visible else ""
 
 
 func force_text() -> String:
@@ -230,6 +280,34 @@ func _build() -> void:
 	_hp_bar.add_theme_stylebox_override(&"fill", fill)
 	_hp_bar.add_theme_stylebox_override(&"background", back)
 	bottom.add_child(_hp_bar)
+
+	# Tribe thresholds, left side under the FPS counter (only when close to one).
+	_tribe_label = _label(&"", 24, GOLD)
+	_tribe_label.name = "Tribes"
+	_tribe_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	_tribe_label.offset_left = 20.0
+	_tribe_label.offset_top = 66.0
+	_tribe_label.offset_right = 620.0
+	_tribe_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_tribe_label.visible = false
+	root.add_child(_tribe_label)
+
+	# Guardian ability and Oferenda, bottom right.
+	var skills: VBoxContainer = VBoxContainer.new()
+	skills.name = "Skills"
+	skills.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	skills.offset_left = -520.0
+	skills.offset_right = -24.0
+	skills.offset_top = -86.0
+	skills.offset_bottom = -20.0
+	skills.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(skills)
+	_ability_label = _label(&"", 24, Color(0.75, 1.0, 0.75))
+	_offering_label = _label(&"", 24, Color(1.0, 0.75, 0.35))
+	for label: Label in [_ability_label, _offering_label]:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		label.visible = false
+		skills.add_child(label)
 
 	# Formation, bottom centre.
 	_formation_label = _label(&"", 26, Color(0.85, 0.95, 1.0))

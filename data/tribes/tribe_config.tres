@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="TribeConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tribes/tribe_config.gd" id="1_tribe_config"]
+[ext_resource type="Script" path="res://scripts/data/tribes/tribe_bonus_data.gd" id="2_tribe_bonus_data"]
+[ext_resource type="Resource" path="res://data/tribes/bonus_sapo.tres" id="3_bonus_sapo"]
+[ext_resource type="Resource" path="res://data/tribes/bonus_morcego.tres" id="4_bonus_morcego"]
+[ext_resource type="Resource" path="res://data/tribes/bonus_onca.tres" id="5_bonus_onca"]
+[ext_resource type="Resource" path="res://data/tribes/bonus_saci.tres" id="6_bonus_saci"]
+[ext_resource type="Resource" path="res://data/tribes/bonus_curupira.tres" id="7_bonus_curupira"]
+[ext_resource type="Resource" path="res://data/tribes/bonus_mula.tres" id="8_bonus_mula"]
+[ext_resource type="Resource" path="res://data/tribes/training_config.tres" id="9_training_config"]
+
+[resource]
+script = ExtResource("1_tribe_config")
+bonuses = Array[ExtResource("2_tribe_bonus_data")]([ExtResource("3_bonus_sapo"), ExtResource("4_bonus_morcego"), ExtResource("5_bonus_onca"), ExtResource("6_bonus_saci"), ExtResource("7_bonus_curupira"), ExtResource("8_bonus_mula")])
+training = ExtResource("9_training_config")
+check_interval = 0.25
+near_fraction = 0.65
+reached_seconds = 3.5
+max_lines = 2

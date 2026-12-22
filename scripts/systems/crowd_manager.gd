@@ -49,6 +49,8 @@ const FLAG_GOLDEN: int = 2
 const FLAG_CONVERTIBLE: int = 4
 ## Arrived with the gold glow (Totem): converts wherever it falls.
 const FLAG_BLESSED: int = 8
+## Small ally brought back by a tribe bonus (girino): never triggers death effects.
+const FLAG_MINION: int = 16
 
 const FLOATS_PER_INSTANCE: int = 20
 const GOLDEN_ANGLE: float = 2.39996323
@@ -80,6 +82,7 @@ const PARAM_ELITE_COLOR: StringName = &"elite_color"
 const STRONG_HIT_MULTIPLIER: float = 1.95
 const UNIT_STATS: int = UnitStatModifierData.STAT_COUNT
 const VORTEX_MEMORY: int = 8
+const LONG_AGO: float = -1000.0
 ## Average body radius added to the reach of a piercing charge.
 const CHARGE_BODY: float = 0.3
 ## Status bits of one unit during a tick.
@@ -117,6 +120,8 @@ var formation: FormationData
 var projectiles: ProjectileSystem
 ## Footprints and fire trails go into it. Null = no trails (tests).
 var ground_effects: GroundEffects
+## Chance that a converted unit joins at level 2 (Bênção da Fusão).
+var convert_level2_chance: float = 0.0
 ## Seconds simulated since setup(): the clock of every status and buff.
 var sim_time: float = 0.0
 ## Ally multipliers from boons and relics (set_ally_stat_multipliers).
@@ -307,6 +312,11 @@ var _vortex_time: PackedFloat32Array
 var _vortex_next: int = 0
 var _vortex_merged: Vector3 = Vector3.ZERO
 var _vortex_merge_pending: bool = false
+## True while ally_died is emitted for a minion.
+var dying_is_minion: bool = false
+## Set by convert_dying() while enemy_killed is emitted.
+var _rescue_source: StringName = &""
+var _resolving_enemy: bool = false
 var _charge_buffer: PackedInt32Array
 
 # --- Rendering: one MultiMesh per type; each unit owns a fixed slot in its type's buffer ---
@@ -513,6 +523,160 @@ func spawn_escort(type_index: int, leader: int, at: Vector3) -> int:
 	return i
 
 
+## A small ally (girino): [param size] and [param stats] multiply the body and its hp and
+## damage. Counts as a level 1 unit. Returns its index or -1 (horde full).
+func spawn_minion(type_index: int, at: Vector3, size: float, stats: float) -> int:
+	var i: int = spawn_unit(type_index, TEAM_ALLY, at)
+	if i < 0:
+		return -1
+	_flags[i] = _flags[i] | FLAG_MINION
+	_size_mult[i] = size
+	_max_hp[i] *= stats
+	_hp[i] = _max_hp[i]
+	_damage[i] *= stats
+	var p: Vector3 = _position[i]
+	p.y = _unit_height(i)
+	_position[i] = p
+	return i
+
+
+func is_minion(index: int) -> bool:
+	return is_alive(index) and (_flags[index] & FLAG_MINION) != 0
+
+
+## Called by a listener of enemy_killed (Gorro do Saci): the enemy that has just fallen
+## outside the aura joins the legion. Returns false outside of that moment.
+func convert_dying(source: StringName) -> bool:
+	if not _resolving_enemy:
+		return false
+	_rescue_source = source
+	return true
+
+
+## Force of one type that the Oferenda can take: everything but converted elites.
+func sacrificable_force(type_index: int) -> int:
+	var total: int = 0
+	for level: int in range(1, _level_slots):
+		total += count_allies(type_index, level) * force_for_level(level)
+	return total
+
+
+## The ally type with the most Force the Oferenda can take, or -1.
+func most_numerous_type() -> int:
+	var best: int = -1
+	var best_force: int = 0
+	for t: int in _type_count:
+		var force: int = sacrificable_force(t)
+		if force > best_force:
+			best_force = force
+			best = t
+	return best
+
+
+## Removes exactly [param amount] of Force of one type (Oferenda). Rule: units go one by one
+## from the level that has the most bodies, as long as one is worth no more than what is
+## still missing; when only bigger veterans are left, the smallest one goes and the change
+## comes back as smaller units. Positions of the units taken go to [param places].
+## Returns the Force removed (0 if there was not enough: nothing is touched).
+func sacrifice_force(type_index: int, amount: int, places: PackedVector3Array) -> int:
+	places.clear()
+	if amount <= 0 or _stepping or sacrificable_force(type_index) < amount:
+		return 0
+	var missing: int = amount
+	while missing > 0:
+		var level: int = -1
+		var most: int = 0
+		for l: int in range(1, _level_slots):
+			if count_allies(type_index, l) > most and force_for_level(l) <= missing:
+				most = count_allies(type_index, l)
+				level = l
+		if level < 0:
+			for l: int in range(1, _level_slots):
+				if count_allies(type_index, l) > 0:
+					level = l
+					break
+		var taken: int = _first_ally(type_index, level)
+		if taken < 0:
+			break
+		places.append(_position[taken])
+		missing -= force_for_level(level)
+		_free_unit(taken)
+	var change: int = -missing
+	for l: int in range(_level_slots - 1, 0, -1):
+		while change >= force_for_level(l) and not places.is_empty():
+			change -= force_for_level(l)
+			spawn_unit(type_index, TEAM_ALLY, places[places.size() - 1] + Vector3(0.3 * float(l), 0.0, 0.2 * float(change % 3)), l)
+	return amount
+
+
+func _first_ally(type_index: int, level: int) -> int:
+	for k: int in _alive_count:
+		var i: int = _alive_list[k]
+		if _team[i] == TEAM_ALLY and _type[i] == type_index and _level[i] == level and (_flags[i] & FLAG_ELITE) == 0:
+			return i
+	return -1
+
+
+## Every living unit of a team into [param out]. Returns how many.
+func living_units(team: int, out: PackedInt32Array) -> int:
+	var found: int = 0
+	for k: int in _alive_count:
+		var i: int = _alive_list[k]
+		if _team[i] == team and _dying[i] == 0 and found < out.size():
+			out[found] = i
+			found += 1
+	return found
+
+
+## Units of [param team] inside a rotated rectangle on the ground: [param half_depth] along
+## [param dir] (normalised) and [param half_width] across it.
+func get_units_in_band(center: Vector3, dir: Vector2, half_width: float, half_depth: float, team: int, out: PackedInt32Array) -> int:
+	var found: int = 0
+	var ex: float = absf(dir.x) * half_depth + absf(dir.y) * half_width
+	var ez: float = absf(dir.y) * half_depth + absf(dir.x) * half_width
+	var base: int = team * (_grid_cells + 1)
+	for gz: int in range(_cell_coord(center.z - ez), _cell_coord(center.z + ez) + 1):
+		for gx: int in range(_cell_coord(center.x - ex), _cell_coord(center.x + ex) + 1):
+			var cell: int = base + gz * _grid_cols + gx
+			for s: int in range(_cell_start[cell], _cell_start[cell + 1]):
+				var j: int = _cell_items[s]
+				var dx: float = _position[j].x - center.x
+				var dz: float = _position[j].z - center.z
+				if absf(dx * dir.x + dz * dir.y) <= half_depth and absf(dz * dir.x - dx * dir.y) <= half_width:
+					if found >= out.size():
+						return found
+					out[found] = j
+					found += 1
+	return found
+
+
+## Every free ally of a type with a ChargeAbility charges along [param dir] at once.
+func charge_all(type_index: int, dir: Vector2) -> int:
+	if type_index < 0 or type_index >= _type_count or _type_charge[type_index] == null:
+		return 0
+	var ability: ChargeAbility = _type_charge[type_index]
+	var started: int = 0
+	for k: int in _alive_count:
+		var i: int = _alive_list[k]
+		if _team[i] == TEAM_ALLY and _type[i] == type_index and start_charge(i, dir, ability):
+			_ability_cd[i] = _ability_cooldown(type_index, TEAM_ALLY, ability)
+			started += 1
+	return started
+
+
+func enemy_hp_multiplier() -> float:
+	return _enemy_hp_mult
+
+
+func arena_half_size() -> float:
+	return _half_size
+
+
+## Mesh drawn for a unit type (ghosts of the Oferenda reuse it).
+func unit_mesh(type_index: int) -> Mesh:
+	return _multimeshes[type_index].mesh
+
+
 ## The enemy glows gold and converts wherever it falls (Totens, design section 9).
 func bless_unit(index: int) -> void:
 	if is_alive(index) and _team[index] == TEAM_ENEMY:
@@ -693,8 +857,10 @@ func convert_unit(index: int, source: StringName = &"aura") -> bool:
 	ally_count += 1
 	_dying[index] = 0
 	_level[index] = 1
-	_max_hp[index] = _type_hp[type_index] * _ally_hp_factor(type_index)
-	_damage[index] = _type_damage[type_index]
+	if convert_level2_chance > 0.0 and (_flags[index] & FLAG_ELITE) == 0 and GameState.rng_combat.randf() < convert_level2_chance:
+		_level[index] = mini(2, config.max_level)
+	_max_hp[index] = _type_hp[type_index] * _ally_hp_factor(type_index) * CrowdConfig.level_multiplier(config.level_hp_multiplier, _level[index])
+	_damage[index] = _type_damage[type_index] * CrowdConfig.level_multiplier(config.level_damage_multiplier, _level[index])
 	if (_flags[index] & FLAG_ELITE) != 0:
 		# A converted elite stays big and tough on our side (no wave bonus).
 		enemy_elite_count -= 1
@@ -993,11 +1159,11 @@ func pull_unit(index: int, center: Vector3, seconds: float, speed: float) -> voi
 ## pair; the ones used are forgotten.
 func _note_vortex(at: Vector3) -> void:
 	for k: int in VORTEX_MEMORY:
-		if _vortex_time[k] <= 0.0 or sim_time - _vortex_time[k] > config.vortex_merge_seconds:
+		if sim_time - _vortex_time[k] > config.vortex_merge_seconds:
 			continue
 		var d: Vector3 = _vortex_at[k] - at
 		if d.x * d.x + d.z * d.z <= config.vortex_merge_distance * config.vortex_merge_distance:
-			_vortex_time[k] = 0.0
+			_vortex_time[k] = LONG_AGO
 			_vortex_merged = (_vortex_at[k] + at) * 0.5
 			_vortex_merge_pending = true
 			return
@@ -2055,7 +2221,19 @@ func _resolve_death(i: int) -> void:
 		var dz: float = p.z - aura_center.z
 		var inside: bool = aura_radius > 0.0 and dx * dx + dz * dz <= aura_radius * aura_radius
 		var blessed: bool = (_flags[i] & FLAG_BLESSED) != 0
+		# A listener may save this enemy (convert_dying). Kills set off by the listeners come
+		# back here, so the state is kept on the stack.
+		var outer: bool = _resolving_enemy
+		var outer_source: StringName = _rescue_source
+		_resolving_enemy = true
+		_rescue_source = &""
+		_dying[i] = 1
 		EventBus.enemy_killed.emit(unit.id, p, inside or blessed)
+		var rescue: StringName = _rescue_source
+		_resolving_enemy = outer
+		_rescue_source = outer_source
+		if rescue != &"" and not inside and not blessed and _convert_with_room(i, rescue):
+			return
 		if inside or blessed:
 			if _convert_with_room(i, &"aura" if inside else &"totem"):
 				return
@@ -2064,8 +2242,11 @@ func _resolve_death(i: int) -> void:
 		# enemy_killed); nothing is added here.
 		_free_unit(i)
 	else:
+		var minion: bool = (_flags[i] & FLAG_MINION) != 0
 		_free_unit(i)
+		dying_is_minion = minion
 		EventBus.ally_died.emit(unit.id, p)
+		dying_is_minion = false
 
 
 ## Converts, or with the horde full fuses the most numerous type to make room first.
@@ -2290,6 +2471,7 @@ func _allocate_units() -> void:
 	_vortex_at = PackedVector3Array()
 	_vortex_at.resize(VORTEX_MEMORY)
 	_vortex_time = _floats(VORTEX_MEMORY)
+	_vortex_time.fill(LONG_AGO)
 	_vortex_next = 0
 	_vortex_merge_pending = false
 	_phase = _floats(n)

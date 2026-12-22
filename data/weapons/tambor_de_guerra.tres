@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PulseWeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/pulse_weapon_data.gd" id="1_pulse_weapon_data"]
+[ext_resource type="Resource" path="res://data/ground/batida_do_tambor.tres" id="2_batida_do_tambor"]
+
+[resource]
+script = ExtResource("1_pulse_weapon_data")
+id = &"tambor_de_guerra"
+name_key = &"WEAPON_TAMBOR_DE_GUERRA_NAME"
+description_key = &"WEAPON_TAMBOR_DE_GUERRA_DESC"
+max_level = 5
+interval = PackedFloat32Array(6.0, 6.0, 6.0, 6.0, 6.0)
+radius = PackedFloat32Array(6.0, 6.6, 7.2, 8.0, 9.0)
+ally_damage = PackedFloat32Array(0.25, 0.3, 0.35, 0.42, 0.5)
+buff_seconds = PackedFloat32Array(3.0, 3.2, 3.5, 3.8, 4.2)
+visual = ExtResource("2_batida_do_tambor")
+sfx = &""

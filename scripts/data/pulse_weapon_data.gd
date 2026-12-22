@@ -1,0 +1,24 @@
+class_name PulseWeaponData
+extends WeaponData
+## A wave around the Guardian every few seconds that helps the horde: Maracá (stuns enemies
+## and speeds up the allies' attacks) and Tambor de Guerra (more damage to the allies near
+## the Guardian). One table entry per level; an empty table = that effect is not used.
+
+@export_group("Per level")
+@export var interval: PackedFloat32Array = PackedFloat32Array([5, 5, 5, 5, 5])
+@export var radius: PackedFloat32Array = PackedFloat32Array([4, 4.4, 4.8, 5.3, 6])
+## Seconds the enemies within the radius are stunned.
+@export var stun_seconds: PackedFloat32Array = PackedFloat32Array()
+## Attack speed of every ally for buff_seconds (0.2 = +20%).
+@export var ally_attack_speed: PackedFloat32Array = PackedFloat32Array()
+## Damage of the allies within the radius for buff_seconds (0.25 = +25%).
+@export var ally_damage: PackedFloat32Array = PackedFloat32Array()
+@export var buff_seconds: PackedFloat32Array = PackedFloat32Array([3, 3, 3, 3, 3])
+
+@export_group("Look")
+@export var visual: GroundEffectData
+@export var sfx: StringName = &""
+
+
+func create_runtime() -> WeaponRuntime:
+	return PulseWeaponRuntime.new(self)

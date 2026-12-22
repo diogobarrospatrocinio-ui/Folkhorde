@@ -12,9 +12,12 @@ extends Resource
 ## next wave).
 @export var relics: Array[RelicData] = []
 @export var totems: Array[TotemData] = []
+## Treinar: the tribes and the rules (TribeConfig.training).
+@export var tribes: TribeConfig
 ## Chance weight of each kind of offer (each slot picks a kind, then an item).
 @export_range(0.0, 100.0, 0.1) var relic_weight: float = 1.0
 @export_range(0.0, 100.0, 0.1) var totem_weight: float = 0.8
+@export_range(0.0, 100.0, 0.1) var training_weight: float = 0.6
 ## Chance weight of each rarity (common, rare, epic, legendary) in the first shop, moving
 ## to rarity_weights_late by rarity_late_wave (better items late in the run).
 @export var rarity_weights: PackedFloat32Array = PackedFloat32Array([60, 25, 10, 5])

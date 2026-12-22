@@ -46,6 +46,10 @@ extends Resource
 @export_range(0, 120, 1) var starting_count: int = 5
 @export_range(0.5, 10.0, 0.1, "suffix:m") var starting_radius: float = 2.0
 
+@export_group("Ability")
+## Active ability (Space / A).
+@export var ability: GuardianAbilityData
+
 @export_group("Passive")
 ## Id of the Guardian's passive (for its name and description in the UI later).
 @export var passive_id: StringName = &""

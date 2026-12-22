@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="TribeBonusData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tribes/tribe_bonus_data.gd" id="1_tribe_bonus_data"]
+[ext_resource type="Resource" path="res://data/units/morcego.tres" id="2_morcego"]
+[ext_resource type="Script" path="res://scripts/data/tribes/tribe_tier_data.gd" id="3_tribe_tier_data"]
+[ext_resource type="Script" path="res://scripts/data/unit_stat_modifier_data.gd" id="4_unit_stat_modifier_data"]
+[ext_resource type="Script" path="res://scripts/data/effects/trigger_effect_data.gd" id="5_trigger_effect_data"]
+[ext_resource type="Script" path="res://scripts/data/effects/sweep_action.gd" id="6_sweep_action"]
+
+[sub_resource type="Resource" id="Sub_1"]
+script = ExtResource("4_unit_stat_modifier_data")
+stat = 1
+value = 0.2
+
+[sub_resource type="Resource" id="Sub_2"]
+script = ExtResource("3_tribe_tier_data")
+threshold = 3
+description_key = &"TRIBE_MORCEGO_3"
+modifiers = Array[ExtResource("4_unit_stat_modifier_data")]([SubResource("Sub_1")])
+triggers = Array[ExtResource("5_trigger_effect_data")]([])
+
+[sub_resource type="Resource" id="Sub_3"]
+script = ExtResource("4_unit_stat_modifier_data")
+stat = 3
+value = 1.0
+
+[sub_resource type="Resource" id="Sub_4"]
+script = ExtResource("3_tribe_tier_data")
+threshold = 9
+description_key = &"TRIBE_MORCEGO_9"
+modifiers = Array[ExtResource("4_unit_stat_modifier_data")]([SubResource("Sub_3")])
+triggers = Array[ExtResource("5_trigger_effect_data")]([])
+
+[sub_resource type="Resource" id="Sub_5"]
+script = ExtResource("6_sweep_action")
+width = 10.0
+distance = 26.0
+speed = 20.0
+start_behind = 8.0
+damage = 14.0
+ghost_unit = ExtResource("2_morcego")
+ghost_columns = 7
+ghost_rows = 3
+ghost_scale = 1.2
+
+[sub_resource type="Resource" id="Sub_6"]
+script = ExtResource("5_trigger_effect_data")
+when = 4
+unit = ExtResource("2_morcego")
+interval = 10.0
+action = SubResource("Sub_5")
+
+[sub_resource type="Resource" id="Sub_7"]
+script = ExtResource("3_tribe_tier_data")
+threshold = 27
+description_key = &"TRIBE_MORCEGO_27"
+modifiers = Array[ExtResource("4_unit_stat_modifier_data")]([])
+triggers = Array[ExtResource("5_trigger_effect_data")]([SubResource("Sub_6")])
+
+[resource]
+script = ExtResource("1_tribe_bonus_data")
+unit = ExtResource("2_morcego")
+name_key = &"TRIBE_MORCEGO"
+tiers = Array[ExtResource("3_tribe_tier_data")]([SubResource("Sub_2"), SubResource("Sub_4"), SubResource("Sub_7")])

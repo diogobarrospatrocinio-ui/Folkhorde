@@ -24,6 +24,13 @@ const RECRUIT_TRAUMA: float = 0.6
 @onready var luz_pickups: LuzPickups = $LuzPickups
 @onready var projectiles: ProjectileSystem = $Projectiles
 @onready var ground_effects: GroundEffects = $GroundEffects
+@onready var actions: ActionSystem = $Actions
+@onready var triggers: TriggerSystem = $Triggers
+@onready var tribes: TribeSystem = $Tribes
+@onready var relics: RelicSystem = $Relics
+@onready var offering: OfferingSystem = $Offering
+@onready var ability: GuardianAbility = $Ability
+@onready var touch_controls: TouchControls = $TouchControls
 @onready var level_up: LevelUpSystem = $LevelUpSystem
 @onready var shop: ShopSystem = $ShopSystem
 @onready var hud: Hud = $Hud
@@ -77,6 +84,13 @@ func _ready() -> void:
 	level_up.choices_done.connect(_on_choices_done)
 	level_up_screen.setup(level_up)
 	waves.build = level_up.build
+	actions.setup(crowd, guardian, ground_effects, effects.particles)
+	triggers.setup(actions)
+	tribes.setup(crowd, triggers, level_up.build)
+	relics.setup(crowd, triggers, level_up.build)
+	offering.setup(crowd, guardian, actions, effects)
+	ability.setup(guardian, crowd, ground_effects)
+	guardian.weapons.ground_effects = ground_effects
 	shop_screen.setup(shop)
 	shop_screen.closed.connect(_on_shop_closed)
 	GameState.stats.changed.connect(apply_stats)
@@ -87,6 +101,7 @@ func _ready() -> void:
 	camera.target = guardian
 	camera.snap_to_target()
 	hud.setup(guardian, crowd, waves, level_up)
+	hud.setup_etapa6(tribes, offering, ability)
 	guardian.died.connect(_on_guardian_died)
 	defeat_screen.retry_requested.connect(restart_run)
 	spawn_starting_allies()
@@ -141,6 +156,7 @@ func apply_stats() -> void:
 		st.multiplier(StatModifierData.Stat.ALLY_HP),
 		st.multiplier(StatModifierData.Stat.ALLY_ATTACK_SPEED),
 		st.multiplier(StatModifierData.Stat.ALLY_SPEED))
+	crowd.convert_level2_chance = st.value(StatModifierData.Stat.CONVERT_LEVEL2_CHANCE)
 	guardian.apply_stats(st)
 
 
@@ -171,6 +187,10 @@ func start_next_wave() -> void:
 		formations_unlocked = true
 		hud.formation_key = current_formation().name_key
 		toast.show_message(tr(&"TOAST_FORMATIONS"), FORMATION_TOAST_SECONDS)
+	if not offering.unlocked and number >= offering.config.unlock_wave:
+		offering.unlocked = true
+		touch_controls.show_offering = true
+		toast.show_message(tr(&"TOAST_OFFERING"), FORMATION_TOAST_SECONDS)
 
 
 func is_run_over() -> bool:
@@ -312,6 +332,7 @@ func _on_wave_finished(wave_number: int) -> void:
 	effects.conversion.clear_queue()
 	projectiles.clear()
 	ground_effects.clear()
+	actions.clear()
 	guardian.heal_after_wave()
 	var collected: int = luz_pickups.collect_all()
 	print("[wave] %d ended, Luz collected at the end: %d, total Luz: %d" % [wave_number, collected, GameState.luz])
