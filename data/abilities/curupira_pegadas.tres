@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="TrailAbility" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/trail_ability.gd" id="1_trail"]
+[ext_resource type="Resource" path="res://data/ground/pegadas.tres" id="2_pegadas"]
+
+[resource]
+script = ExtResource("1_trail")
+cooldown = 0.8
+trigger_range = 0.0
+min_range = 0.0
+effect = ExtResource("2_pegadas")
+min_speed = 1.0

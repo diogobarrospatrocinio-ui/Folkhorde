@@ -10,6 +10,8 @@
 [ext_resource type="Resource" path="res://data/difficulty_config.tres" id="8_difficulty"]
 [ext_resource type="Resource" path="res://data/units/onca.tres" id="9_onca"]
 [ext_resource type="Resource" path="res://data/units/saci.tres" id="10_saci"]
+[ext_resource type="Resource" path="res://data/units/curupira.tres" id="13_curupira"]
+[ext_resource type="Resource" path="res://data/units/mula.tres" id="14_mula"]
 [ext_resource type="Resource" path="res://data/elite_config.tres" id="11_elite"]
 [ext_resource type="Resource" path="res://data/juice_config.tres" id="12_juice"]
 
@@ -39,7 +41,7 @@ shadow_enabled = false
 script = ExtResource("3_crowd")
 config = ExtResource("4_config")
 arena_data = ExtResource("2_data")
-unit_types = Array[ExtResource("5_unit")]([ExtResource("6_sapo"), ExtResource("7_morcego"), ExtResource("9_onca"), ExtResource("10_saci")])
+unit_types = Array[ExtResource("5_unit")]([ExtResource("6_sapo"), ExtResource("7_morcego"), ExtResource("9_onca"), ExtResource("10_saci"), ExtResource("13_curupira"), ExtResource("14_mula")])
 elite_config = ExtResource("11_elite")
 juice_config = ExtResource("12_juice")
 difficulty = ExtResource("8_difficulty")

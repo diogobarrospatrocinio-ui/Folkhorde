@@ -95,6 +95,12 @@ func is_hostile() -> bool:
 	return state == State.FIGHTING
 
 
+## Distance on the ground from [param at] to the edge of the boss's body.
+func edge_distance(at: Vector3) -> float:
+	var b: Vector3 = global_position
+	return maxf(Vector2(b.x - at.x, b.z - at.z).length() - body_radius, 0.0)
+
+
 func is_ally() -> bool:
 	return state == State.ALLY
 

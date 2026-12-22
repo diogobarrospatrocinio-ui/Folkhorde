@@ -4,7 +4,8 @@
 //                    a   = absorption flash (0 = none, 1 = full), set by CrowdManager
 //   INSTANCE_CUSTOM  x = animation phase (0..1),
 //                    y = code + drain: code (integer part) = team + 2 * (level - 1) + 8 * elite
-//                        + 16 * blessed (team 1 = enemy, 0 = ally; level 1..3; elite 0 or 1;
+//                        + 16 * blessed + 32 * status shown (0 none, 1 held by a stun or
+//                        root, 2 confused, 3 slowed) (team 1 = enemy, 0 = ally; level 1..3; elite 0 or 1;
 //                        blessed 1 = a Totem's enemy, convertible anywhere),
 //                        drain (fractional part, 0..0.98) = time left of the conversion
 //                        "purple drains into gold" effect (Etapa 5), 0 = none,
@@ -48,6 +49,11 @@ float unit_is_blessed(vec4 custom) {
 	return mod(floor(unit_code(custom) / 16.0), 2.0);
 }
 
+// 0 none, 1 held (stun / root), 2 confused, 3 slowed.
+float unit_status(vec4 custom) {
+	return floor(unit_code(custom) / 32.0);
+}
+
 // 0 = ally, 1 = enemy inside the aura (convertible), 2 = enemy outside the aura.
 float unit_state(vec4 custom, vec3 world_origin) {
 	if (unit_is_enemy(custom) < 0.5) {
@@ -71,6 +77,16 @@ vec3 unit_animate(vec3 vertex, vec4 custom, float time) {
 	// Stretch, then squash, fading out as the drain ends.
 	float pop = sin((1.0 - drain) * 6.2831853) * drain * conversion_pop;
 	vec3 v = vertex;
+	float status = unit_status(custom);
+	if (status > 0.5 && status < 1.5) {
+		// Held: no hop, a small shiver.
+		wave = 0.0;
+		v.x += 0.03 * sin(time * 40.0 + phase);
+	} else if (status > 1.5 && status < 2.5) {
+		// Confused: rocks from side to side.
+		float a = 0.35 * sin(time * 8.0 + phase);
+		v.xy = vec2(cos(a) * v.x - sin(a) * v.y, sin(a) * v.x + cos(a) * v.y);
+	}
 	v.y *= (1.0 + squash_amount * wave) * (1.0 + pop);
 	v.xz *= (1.0 - squash_amount * 0.5 * wave) * (1.0 - 0.5 * pop);
 	return vec3(c * v.x + s * v.z, v.y + hop_height * max(wave, 0.0), -s * v.x + c * v.z);

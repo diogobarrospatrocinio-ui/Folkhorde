@@ -23,6 +23,7 @@ const RECRUIT_TRAUMA: float = 0.6
 @onready var waves: WaveManager = $WaveManager
 @onready var luz_pickups: LuzPickups = $LuzPickups
 @onready var projectiles: ProjectileSystem = $Projectiles
+@onready var ground_effects: GroundEffects = $GroundEffects
 @onready var level_up: LevelUpSystem = $LevelUpSystem
 @onready var shop: ShopSystem = $ShopSystem
 @onready var hud: Hud = $Hud
@@ -61,6 +62,7 @@ func _ready() -> void:
 	crowd.projectiles = projectiles
 	projectiles.crowd = crowd
 	projectiles.guardian = guardian
+	ground_effects.setup(crowd, guardian)
 	luz_pickups.crowd = crowd
 	luz_pickups.guardian = guardian
 	guardian.weapons.crowd = crowd
@@ -309,6 +311,7 @@ func _on_wave_finished(wave_number: int) -> void:
 	arena.crowd.despawn_team(CrowdManager.TEAM_ENEMY)
 	effects.conversion.clear_queue()
 	projectiles.clear()
+	ground_effects.clear()
 	guardian.heal_after_wave()
 	var collected: int = luz_pickups.collect_all()
 	print("[wave] %d ended, Luz collected at the end: %d, total Luz: %d" % [wave_number, collected, GameState.luz])

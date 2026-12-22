@@ -28,7 +28,13 @@ extends Node3D
 ## shader reads (purple drains out, then a squash pop), the boss as a target for allies,
 ## and strong-hit events for the hit-stop.
 ##
+## Etapa 6: statuses (stun, root, confusion, slow) as "ends at" times on the simulation
+## clock, piercing charges (Mula), trails (Curupira footprints), per-type ally stats (tribe
+## bonuses) and timed per-unit damage buffs (Tambor de Guerra).
+##
 ## Gameplay systems use the public methods only; the arrays are private.
+
+enum Status { STUN, ROOT, CONFUSION, SLOW }
 
 const TEAM_ALLY: int = 0
 const TEAM_ENEMY: int = 1
@@ -72,6 +78,15 @@ const PARAM_ENEMY_COLOR: StringName = &"enemy_color"
 const PARAM_ELITE_COLOR: StringName = &"elite_color"
 ## Lunges whose next hit is at least this strong count as strong hits (Onça dash: x2).
 const STRONG_HIT_MULTIPLIER: float = 1.95
+const UNIT_STATS: int = UnitStatModifierData.STAT_COUNT
+const VORTEX_MEMORY: int = 8
+## Average body radius added to the reach of a piercing charge.
+const CHARGE_BODY: float = 0.3
+## Status bits of one unit during a tick.
+const ST_STUN: int = 1
+const ST_ROOT: int = 2
+const ST_CONFUSION: int = 4
+const ST_SLOW: int = 8
 
 @export var config: CrowdConfig
 @export var arena_data: ArenaData
@@ -100,6 +115,10 @@ var guardian_velocity: Vector2 = Vector2.ZERO
 var formation: FormationData
 ## Ranged enemies fire into it. Null = they hover but do not shoot (tests).
 var projectiles: ProjectileSystem
+## Footprints and fire trails go into it. Null = no trails (tests).
+var ground_effects: GroundEffects
+## Seconds simulated since setup(): the clock of every status and buff.
+var sim_time: float = 0.0
 ## Ally multipliers from boons and relics (set_ally_stat_multipliers).
 var ally_damage_multiplier: float = 1.0
 var ally_hp_multiplier: float = 1.0
@@ -162,10 +181,21 @@ var _hp: PackedFloat32Array
 var _max_hp: PackedFloat32Array
 var _attack_cd: PackedFloat32Array
 var _ability_cd: PackedFloat32Array
+## Statuses: sim_time at which each one ends (0 = none), and the latest of the four, so the
+## simulation reads a single array for units without statuses.
+var _status_until: PackedFloat32Array
+## What the shader shows: 0 none, 1 held (stun / root), 2 confused, 3 slowed.
+var _status_shown: PackedByteArray
 var _stun: PackedFloat32Array
 var _root: PackedFloat32Array
 var _confusion: PackedFloat32Array
 var _slow: PackedFloat32Array
+## Timed damage bonus of one ally (fraction) and the sim_time at which it ends.
+var _buff_until: PackedFloat32Array
+var _buff_damage: PackedFloat32Array
+## 1 while the lunge is a piercing charge (ChargeAbility); metres to its next hit check.
+var _charging: PackedByteArray
+var _charge_left: PackedFloat32Array
 var _phase: PackedFloat32Array
 ## Per-unit damage per hit (UnitData damage, times the wave multiplier for enemies).
 var _damage: PackedFloat32Array
@@ -193,6 +223,7 @@ var _guard_timer: float = 0.0
 var _pull_time: PackedFloat32Array
 var _pull_speed: PackedFloat32Array
 var _pull_center: PackedVector3Array
+var _pull_dps: PackedFloat32Array
 var _force_by_type: PackedInt32Array
 ## Allies per (type, level): index type * _level_slots + level.
 var _count_by_type_level: PackedInt32Array
@@ -262,6 +293,21 @@ var _type_ability_min: PackedFloat32Array
 var _type_lifesteal: PackedFloat32Array
 ## Ranged attack used while the unit is an enemy (null = melee).
 var _type_projectile: Array[ProjectileAttackData] = []
+## The type's ability needs no target (footprints), and its charge (or null).
+var _type_untargeted: PackedByteArray
+var _type_charge: Array[ChargeAbility] = []
+## Per-type stats of the allies (UnitStatModifierData.Stat), set by TribeSystem:
+## index type * STAT_COUNT + stat.
+var _type_stat: PackedFloat32Array
+## Sum of CONFUSED_DAMAGE_TAKEN over every type.
+var _confused_bonus: float = 0.0
+## Last ally vortices opened (ring buffer), for the tornado merge.
+var _vortex_at: PackedVector3Array
+var _vortex_time: PackedFloat32Array
+var _vortex_next: int = 0
+var _vortex_merged: Vector3 = Vector3.ZERO
+var _vortex_merge_pending: bool = false
+var _charge_buffer: PackedInt32Array
 
 # --- Rendering: one MultiMesh per type; each unit owns a fixed slot in its type's buffer ---
 var _multimeshes: Array[MultiMesh] = []
@@ -303,6 +349,7 @@ func setup() -> void:
 	absorbed_hits_total = 0
 	last_guardian_damage = 0.0
 	fusions_total = 0
+	sim_time = 0.0
 	_guardian_pending_damage = 0.0
 	_default_formation = _formation_from_config()
 	_allocate_units()
@@ -339,6 +386,7 @@ func _process(_delta: float) -> void:
 ## One fixed simulation tick plus the render buffer write. Public so tests can drive it.
 func step(delta: float) -> void:
 	var t0: int = Time.get_ticks_usec()
+	sim_time += delta
 	_read_guardian()
 	_stepping = true
 	rebuild_grid()
@@ -352,6 +400,9 @@ func step(delta: float) -> void:
 	_flush_guardian_damage()
 	_flush_boss_damage()
 	_flush_strong_hit()
+	if _vortex_merge_pending:
+		_vortex_merge_pending = false
+		EventBus.vortices_merged.emit(_vortex_merged)
 	var t1: int = Time.get_ticks_usec()
 	PerfProbe.add(PerfProbe.Slot.CROWD_SIM, te - t0)
 	PerfProbe.add(PerfProbe.Slot.CROWD_GRID, tg - t0)
@@ -398,7 +449,7 @@ func spawn_unit(type_index: int, team: int, at: Vector3, level: int = 1) -> int:
 		_max_hp[i] = _type_hp[type_index] * level_hp * _enemy_hp_mult
 		_damage[i] = _type_damage[type_index] * level_damage * _enemy_damage_mult
 	else:
-		_max_hp[i] = _type_hp[type_index] * level_hp * ally_hp_multiplier
+		_max_hp[i] = _type_hp[type_index] * level_hp * _ally_hp_factor(type_index)
 		_damage[i] = _type_damage[type_index] * level_damage
 	_hp[i] = _max_hp[i]
 	_flash[i] = 0.0
@@ -621,6 +672,8 @@ func despawn_unit(index: int) -> void:
 func damage_unit(index: int, amount: float, attacker_team: int) -> bool:
 	if not is_alive(index) or _dying[index] != 0:
 		return false
+	if _confused_bonus > 0.0 and attacker_team == TEAM_ALLY and _confusion[index] > sim_time:
+		amount *= 1.0 + _confused_bonus
 	_hp[index] -= amount
 	if _hp[index] > 0.0:
 		return false
@@ -640,7 +693,7 @@ func convert_unit(index: int, source: StringName = &"aura") -> bool:
 	ally_count += 1
 	_dying[index] = 0
 	_level[index] = 1
-	_max_hp[index] = _type_hp[type_index] * ally_hp_multiplier
+	_max_hp[index] = _type_hp[type_index] * _ally_hp_factor(type_index)
 	_damage[index] = _type_damage[type_index]
 	if (_flags[index] & FLAG_ELITE) != 0:
 		# A converted elite stays big and tough on our side (no wave bonus).
@@ -753,6 +806,147 @@ func start_lunge(index: int, target_position: Vector3, speed: float, damage_mult
 	return true
 
 
+## Straight charge through the units on the way (Mula sem Cabeça): hits everyone within
+## ability.hit_radius of the path once per stretch and leaves ability.trail behind.
+func start_charge(index: int, direction: Vector2, ability: ChargeAbility) -> bool:
+	if ability == null or not is_alive(index) or _lunge_time[index] > 0.0 or _pull_time[index] > 0.0:
+		return false
+	if direction.length_squared() < 0.0001 or _stun[index] > sim_time or _root[index] > sim_time:
+		return false
+	var d: Vector2 = direction.normalized()
+	var seconds: float = ability.distance / maxf(ability.speed, 0.1)
+	_lunge_time[index] = seconds
+	_lunge_total[index] = seconds
+	_lunge_arc[index] = 0.0
+	_lunge_vel[index] = Vector3(d.x * ability.speed, 0.0, d.y * ability.speed)
+	_charging[index] = 1
+	_charge_left[index] = 0.0
+	return true
+
+
+func is_charging(index: int) -> bool:
+	return is_alive(index) and _charging[index] != 0
+
+
+## Footprints: leaves [param effect] under the unit if it walks at least
+## [param min_speed]. Tribe stats change its size, duration and root.
+func leave_trail(index: int, effect: GroundEffectData, min_speed: float) -> bool:
+	if ground_effects == null or effect == null:
+		return false
+	var v: Vector3 = _velocity[index]
+	if v.x * v.x + v.z * v.z < min_speed * min_speed:
+		return false
+	var ty: int = _type[index]
+	if _team[index] != TEAM_ALLY:
+		return ground_effects.spawn(effect, _position[index], TEAM_ENEMY)
+	return ground_effects.spawn(effect, _position[index], TEAM_ALLY, 1.0,
+		1.0 + type_stat(ty, UnitStatModifierData.Stat.ABILITY_RADIUS),
+		1.0 + type_stat(ty, UnitStatModifierData.Stat.STATUS_DURATION),
+		type_stat(ty, UnitStatModifierData.Stat.TRAP_ROOT))
+
+
+## Stun (no move, no attack), root (no move), confusion (walks backwards, no attack) or slow
+## for [param seconds]. A longer status already running is kept. Elites shake it off sooner
+## (EliteConfig.status_duration_multiplier). Returns false if the unit is immune.
+func apply_status(index: int, status: Status, seconds: float) -> bool:
+	if not is_alive(index) or seconds <= 0.0:
+		return false
+	if status == Status.SLOW and _team[index] == TEAM_ALLY and type_stat(_type[index], UnitStatModifierData.Stat.SLOW_IMMUNITY) > 0.0:
+		return false
+	if (_flags[index] & FLAG_ELITE) != 0 and elite_config != null:
+		seconds *= elite_config.status_duration_multiplier
+		if seconds <= 0.0:
+			return false
+	var until: float = sim_time + seconds
+	match status:
+		Status.STUN:
+			_stun[index] = maxf(_stun[index], until)
+		Status.ROOT:
+			_root[index] = maxf(_root[index], until)
+		Status.CONFUSION:
+			_confusion[index] = maxf(_confusion[index], until)
+		Status.SLOW:
+			_slow[index] = maxf(_slow[index], until)
+	_status_until[index] = maxf(_status_until[index], until)
+	if (status == Status.STUN or status == Status.ROOT) and _lunge_time[index] > 0.0:
+		_cancel_lunge(index)
+	return true
+
+
+## Seconds left of a status (0 = none).
+func status_left(index: int, status: Status) -> float:
+	var until: float = 0.0
+	match status:
+		Status.STUN:
+			until = _stun[index]
+		Status.ROOT:
+			until = _root[index]
+		Status.CONFUSION:
+			until = _confusion[index]
+		Status.SLOW:
+			until = _slow[index]
+	return maxf(until - sim_time, 0.0)
+
+
+## Allies within [param radius] of [param center] hit [param bonus] harder for
+## [param seconds] (Tambor de Guerra). The strongest buff wins. Returns how many.
+func buff_allies(center: Vector3, radius: float, bonus: float, seconds: float) -> int:
+	var count: int = get_units_in_radius(center, radius, TEAM_ALLY, _charge_buffer)
+	for k: int in count:
+		var j: int = _charge_buffer[k]
+		if _alive[j] == 0 or _team[j] != TEAM_ALLY:
+			continue
+		if _buff_until[j] <= sim_time or bonus >= _buff_damage[j]:
+			_buff_damage[j] = bonus
+			_buff_until[j] = sim_time + seconds
+	return count
+
+
+## Timed damage bonus of an ally right now (fraction).
+func damage_buff(index: int) -> float:
+	return _buff_damage[index] if _buff_until[index] > sim_time else 0.0
+
+
+## Per-type ally stat (UnitStatModifierData.Stat), 0 without bonuses.
+func type_stat(type_index: int, stat: UnitStatModifierData.Stat) -> float:
+	return _type_stat[type_index * UNIT_STATS + stat]
+
+
+## Replaces the ally stats of one type ([param values] has STAT_COUNT entries). A new hp
+## bonus rescales the living allies of the type.
+func set_type_stats(type_index: int, values: PackedFloat32Array) -> void:
+	if type_index < 0 or type_index >= _type_count or values.size() != UNIT_STATS:
+		return
+	var old_hp: float = _ally_hp_factor(type_index)
+	for s: int in UNIT_STATS:
+		_type_stat[type_index * UNIT_STATS + s] = values[s]
+	var ratio: float = _ally_hp_factor(type_index) / maxf(old_hp, 0.001)
+	if not is_equal_approx(ratio, 1.0):
+		for k: int in _alive_count:
+			var i: int = _alive_list[k]
+			if _team[i] == TEAM_ALLY and _type[i] == type_index:
+				_max_hp[i] *= ratio
+				_hp[i] *= ratio
+	_confused_bonus = 0.0
+	for t: int in _type_count:
+		_confused_bonus += type_stat(t, UnitStatModifierData.Stat.CONFUSED_DAMAGE_TAKEN)
+
+
+## Zones, sweeps and tornados of the player hit the hostile boss when it is within
+## [param radius] of [param at]. Returns true if it was hit.
+func damage_boss_at(at: Vector3, radius: float, amount: float) -> bool:
+	if boss == null or not boss.is_hostile() or amount <= 0.0:
+		return false
+	if boss.edge_distance(at) > radius:
+		return false
+	boss.take_damage(amount)
+	return true
+
+
+func is_flying(index: int) -> bool:
+	return _type_flies[_type[index]] != 0
+
+
 ## Vortex: every unit of the other team within [param radius] of [param index] is pulled
 ## towards it for [param duration] seconds (and cannot attack meanwhile). Returns how many.
 func pull_around(index: int, radius: float, duration: float, speed: float) -> int:
@@ -760,6 +954,13 @@ func pull_around(index: int, radius: float, duration: float, speed: float) -> in
 		return 0
 	var center: Vector3 = _position[index]
 	var other: int = TEAM_ENEMY if _team[index] == TEAM_ALLY else TEAM_ALLY
+	var dps: float = 0.0
+	if _team[index] == TEAM_ALLY:
+		var ty: int = _type[index]
+		radius *= 1.0 + type_stat(ty, UnitStatModifierData.Stat.ABILITY_RADIUS)
+		dps = type_stat(ty, UnitStatModifierData.Stat.VORTEX_DPS)
+		if type_stat(ty, UnitStatModifierData.Stat.VORTEX_MERGE) > 0.0:
+			_note_vortex(center)
 	var found: int = get_units_in_radius(center, radius, other, _pull_buffer)
 	var pulled: int = 0
 	for k: int in found:
@@ -769,9 +970,49 @@ func pull_around(index: int, radius: float, duration: float, speed: float) -> in
 		_pull_time[j] = duration
 		_pull_speed[j] = speed
 		_pull_center[j] = center
-		_lunge_time[j] = 0.0
+		_pull_dps[j] = dps
+		if _lunge_time[j] > 0.0:
+			_cancel_lunge(j)
 		pulled += 1
 	return pulled
+
+
+## Drags one unit towards [param center] for [param seconds] (tornado), like a vortex.
+func pull_unit(index: int, center: Vector3, seconds: float, speed: float) -> void:
+	if not is_alive(index) or _dying[index] != 0:
+		return
+	_pull_time[index] = seconds
+	_pull_speed[index] = speed
+	_pull_center[index] = center
+	_pull_dps[index] = 0.0
+	if _lunge_time[index] > 0.0:
+		_cancel_lunge(index)
+
+
+## Two ally vortices close in space and time merge (Sacis 27+): one signal, at most, per
+## pair; the ones used are forgotten.
+func _note_vortex(at: Vector3) -> void:
+	for k: int in VORTEX_MEMORY:
+		if _vortex_time[k] <= 0.0 or sim_time - _vortex_time[k] > config.vortex_merge_seconds:
+			continue
+		var d: Vector3 = _vortex_at[k] - at
+		if d.x * d.x + d.z * d.z <= config.vortex_merge_distance * config.vortex_merge_distance:
+			_vortex_time[k] = 0.0
+			_vortex_merged = (_vortex_at[k] + at) * 0.5
+			_vortex_merge_pending = true
+			return
+	_vortex_at[_vortex_next] = at
+	_vortex_time[_vortex_next] = sim_time
+	_vortex_next = (_vortex_next + 1) % VORTEX_MEMORY
+
+
+func _cancel_lunge(index: int) -> void:
+	_lunge_time[index] = 0.0
+	_charging[index] = 0
+	_hit_mult[index] = 1.0
+	var ground: Vector3 = _position[index]
+	ground.y = _unit_height(index)
+	_position[index] = ground
 
 
 ## Knockback: adds [param strength] m/s away from [param from] (ground plane) and stops a
@@ -780,11 +1021,7 @@ func push_unit(index: int, from: Vector3, strength: float) -> void:
 	if not is_alive(index) or strength <= 0.0:
 		return
 	if _lunge_time[index] > 0.0:
-		_lunge_time[index] = 0.0
-		_hit_mult[index] = 1.0
-		var ground: Vector3 = _position[index]
-		ground.y = _unit_height(index)
-		_position[index] = ground
+		_cancel_lunge(index)
 	var p: Vector3 = _position[index]
 	var d: Vector2 = Vector2(p.x - from.x, p.z - from.z)
 	if d.length_squared() < 0.000001:
@@ -1022,6 +1259,11 @@ func get_unit_position(index: int) -> Vector3:
 	return _position[index]
 
 
+## Direction the unit looks at on the ground (x, z), not normalised.
+func get_facing(index: int) -> Vector2:
+	return _facing[index]
+
+
 func get_target(index: int) -> int:
 	return _target[index]
 
@@ -1091,7 +1333,8 @@ func rebuild_grid() -> void:
 		_slot_z[write] = p.z
 		var ty: int = _type[i]
 		_slot_sep[write] = _type_separation[ty] * _size_mult[i]
-		_slot_flies[write] = _type_flies[ty]
+		# 2 = in a piercing charge: nobody is pushed by it (it goes through the crowd).
+		_slot_flies[write] = 2 if _charging[i] != 0 else _type_flies[ty]
 		_cell_count[key] = write + 1
 
 
@@ -1314,6 +1557,9 @@ func _simulate(delta: float) -> void:
 	var boss_body: float = boss.body_radius if boss_hostile else 0.0
 	var elite_speed: float = elite_config.speed_multiplier if elite_config != null else 1.0
 	var escort_leash: float = elite_config.escort_leash if elite_config != null else 4.0
+	var now: float = sim_time
+	var slow_mult: float = config.slow_speed_multiplier
+	var confusion_mult: float = config.confusion_speed_multiplier
 	for k: int in _alive_count:
 		var i: int = _alive_list[k]
 		var p: Vector3 = _position[i]
@@ -1323,10 +1569,29 @@ func _simulate(delta: float) -> void:
 		var speed: float = _type_speed[ty]
 		var interval: float = _type_interval[ty]
 		if team == TEAM_ALLY:
-			speed *= ally_speed
+			speed *= ally_speed * (1.0 + _type_stat[ty * UNIT_STATS + UnitStatModifierData.Stat.SPEED])
 			interval *= ally_interval
 		if (_flags[i] & FLAG_ELITE) != 0:
 			speed *= elite_speed
+		# Statuses: one comparison for the units that have none.
+		var st: int = 0
+		if _status_until[i] > now:
+			if _stun[i] > now:
+				st |= ST_STUN
+			if _root[i] > now:
+				st |= ST_ROOT
+			if _confusion[i] > now:
+				st |= ST_CONFUSION
+			if _slow[i] > now:
+				st |= ST_SLOW
+				speed *= slow_mult
+			var look: int = 1 if (st & (ST_STUN | ST_ROOT)) != 0 else (2 if (st & ST_CONFUSION) != 0 else 3)
+			if _status_shown[i] != look:
+				_status_shown[i] = look
+				_render_dirty[i] = 1
+		elif _status_shown[i] != 0:
+			_status_shown[i] = 0
+			_render_dirty[i] = 1
 		var leader: int = _leader[i]
 		var escorting: bool = false
 		if leader >= 0:
@@ -1357,6 +1622,10 @@ func _simulate(delta: float) -> void:
 		if tgt == TARGET_BOSS and not boss_hostile:
 			tgt = NO_TARGET
 			_target[i] = tgt
+		if acd <= 0.0 and _type_untargeted[ty] != 0 and st == 0:
+			# Footprints: no target needed.
+			var trail_ability: AbilityData = _type_ability[ty]
+			acd = _ability_cooldown(ty, team, trail_ability) if trail_ability.activate(self, i, p) else 0.0
 		# Target position and melee reach (edge to edge).
 		var tp: Vector3 = g_pos
 		var reach: float = body + g_body + _type_range[ty]
@@ -1394,7 +1663,14 @@ func _simulate(delta: float) -> void:
 			v = _lunge_vel[i]
 			var t: float = clampf(1.0 - left / maxf(_lunge_total[i], 0.001), 0.0, 1.0)
 			p.y = _unit_height(i) + _lunge_arc[i] * 4.0 * t * (1.0 - t)
-			if tgt != NO_TARGET and dist <= reach:
+			if _charging[i] != 0:
+				# Piercing charge (Mula): hits along the way, stops only at the end.
+				_charge_left[i] -= sqrt(v.x * v.x + v.z * v.z) * delta
+				if _charge_left[i] <= 0.0:
+					_charge_left[i] = _charge_hit(i, p)
+				if left <= 0.0:
+					_charging[i] = 0
+			elif tgt != NO_TARGET and dist <= reach:
 				left = 0.0
 				cd = interval
 				_melee_hit(i, tgt)
@@ -1406,6 +1682,8 @@ func _simulate(delta: float) -> void:
 		elif _pull_time[i] > 0.0:
 			# Caught in a vortex: dragged to its centre, no attacks.
 			_pull_time[i] = maxf(_pull_time[i] - delta, 0.0)
+			if _pull_dps[i] > 0.0:
+				damage_unit(i, _pull_dps[i] * delta, TEAM_ENEMY if team == TEAM_ALLY else TEAM_ALLY)
 			var c: Vector3 = _pull_center[i]
 			var px: float = c.x - p.x
 			var pz: float = c.z - p.z
@@ -1414,6 +1692,20 @@ func _simulate(delta: float) -> void:
 				var ps: float = _pull_speed[i] / pd
 				desired = Vector3(px * ps, 0.0, pz * ps)
 			v = desired
+		elif (st & (ST_STUN | ST_CONFUSION)) != 0:
+			# Stunned: stands still. Confused: walks backwards, away from its target (or from
+			# where it was heading). Neither attacks.
+			if (st & (ST_STUN | ST_ROOT)) == 0:
+				var bx: float = -to_x
+				var bz: float = -to_z
+				var bd0: float = dist
+				if tgt == NO_TARGET or bd0 < 0.001:
+					bx = -_facing[i].x
+					bz = -_facing[i].y
+					bd0 = maxf(sqrt(bx * bx + bz * bz), 0.001)
+				var bs: float = speed * confusion_mult / bd0
+				desired = Vector3(bx * bs, 0.0, bz * bs)
+			v = _velocity[i].move_toward(desired, accel_step)
 		else:
 			var ranged: ProjectileAttackData = _type_projectile[ty] if team == TEAM_ENEMY else null
 			if ranged != null and tgt == TARGET_GUARDIAN:
@@ -1436,9 +1728,9 @@ func _simulate(delta: float) -> void:
 					cd = interval
 					_melee_hit(i, tgt)
 				var ability: AbilityData = _type_ability[ty]
-				if ability != null and acd <= 0.0 and dist <= _type_ability_trigger[ty] and dist >= _type_ability_min[ty]:
+				if ability != null and acd <= 0.0 and dist <= _type_ability_trigger[ty] and dist >= _type_ability_min[ty] and (st & ST_ROOT) == 0 and _type_untargeted[ty] == 0:
 					if ability.activate(self, i, tp):
-						acd = ability.cooldown
+						acd = _ability_cooldown(ty, team, ability)
 			elif team == TEAM_ALLY and has_guardian:
 				# Idle: go to this ally's slot of the formation (or its bodyguard seat).
 				var slot: Vector2 = _formation_slot(i, f)
@@ -1452,7 +1744,11 @@ func _simulate(delta: float) -> void:
 					var s: float = slot_speed * minf(1.0, sdist / ARRIVE_SLOWDOWN) / sdist
 					desired.x += sx * s
 					desired.z += sz * s
-			v = _velocity[i].move_toward(desired, accel_step)
+			if (st & ST_ROOT) != 0:
+				# Rooted: cannot move, still fights what is in reach.
+				v = Vector3.ZERO
+			else:
+				v = _velocity[i].move_toward(desired, accel_step)
 		_attack_cd[i] = maxf(cd, 0.0)
 		_ability_cd[i] = maxf(acd, 0.0)
 		p.x += v.x * delta
@@ -1470,8 +1766,10 @@ func _simulate(delta: float) -> void:
 		var push_z: float = 0.0
 		var checked: int = 0
 		var scanned: int = 0
-		if i % sep_stride != sep_turn:
-			# Not this unit's separation turn (see CrowdConfig.separation_stride).
+		var piercing: bool = _charging[i] != 0
+		if piercing or i % sep_stride != sep_turn:
+			# Not this unit's separation turn (see CrowdConfig.separation_stride), or it is
+			# charging through everyone.
 			scanned = max_scan
 		for t2: int in TEAM_COUNT:
 			if checked >= max_neighbors or scanned >= max_scan:
@@ -1511,7 +1809,7 @@ func _simulate(delta: float) -> void:
 		p.z += push_z * sep_strength
 
 		# Keep ground units out of the Guardian's body.
-		if has_guardian and flies == 0:
+		if has_guardian and flies == 0 and not piercing:
 			var gdx: float = p.x - g_pos.x
 			var gdz: float = p.z - g_pos.z
 			var grr: float = body + g_body
@@ -1523,7 +1821,7 @@ func _simulate(delta: float) -> void:
 				p.z += gdz * gpush
 
 		# Keep ground units out of the hostile boss's body too.
-		if boss_hostile and flies == 0:
+		if boss_hostile and flies == 0 and not piercing:
 			var bdx: float = p.x - boss_pos.x
 			var bdz: float = p.z - boss_pos.z
 			var brr: float = body + boss_body
@@ -1560,7 +1858,58 @@ func _simulate(delta: float) -> void:
 		_position[i] = p
 		_velocity[i] = v
 		if v.x * v.x + v.z * v.z > MIN_FACING_SPEED_SQ:
-			_facing[i] = Vector2(v.x, v.z)
+			# A confused unit walks backwards: it keeps looking where it came from.
+			_facing[i] = Vector2(-v.x, -v.z) if (st & ST_CONFUSION) != 0 else Vector2(v.x, v.z)
+
+
+## Cooldown of a unit's ability with the tribe bonuses (Onças: dash every 2.5 s).
+func _ability_cooldown(ty: int, team: int, ability: AbilityData) -> float:
+	if team != TEAM_ALLY:
+		return ability.cooldown
+	return ability.cooldown * maxf(1.0 + _type_stat[ty * UNIT_STATS + UnitStatModifierData.Stat.ABILITY_COOLDOWN], 0.05)
+
+
+## One stretch of a piercing charge at [param p]: everyone of the other team close to it is
+## hit and the trail is left. Returns the distance to the next stretch.
+func _charge_hit(i: int, p: Vector3) -> float:
+	var ty: int = _type[i]
+	var ability: ChargeAbility = _type_charge[ty]
+	if ability == null:
+		return 1000.0
+	var ally: bool = _team[i] == TEAM_ALLY
+	var other: int = TEAM_ENEMY if ally else TEAM_ALLY
+	var reach: float = ability.hit_radius * _size_mult[i]
+	var amount: float = _damage[i] * ability.damage_multiplier
+	if ally:
+		amount *= _ally_damage_factor(i)
+	var count: int = get_units_in_radius(p, reach + CHARGE_BODY, other, _charge_buffer)
+	for k: int in count:
+		var j: int = _charge_buffer[k]
+		if _alive[j] != 0 and _dying[j] == 0:
+			damage_unit(j, amount, _team[i])
+	if ally:
+		if boss != null and boss.is_hostile() and boss.edge_distance(p) <= reach:
+			_boss_pending_damage += amount
+	elif guardian_active and _ground_d2(i, guardian_position) <= (reach + guardian_body_radius) * (reach + guardian_body_radius):
+		hit_guardian(amount)
+	if ability.trail != null and ground_effects != null:
+		var power: float = _damage[i] / maxf(_type_damage[ty], 0.001) * (_ally_damage_factor(i) if ally else 1.0)
+		var bigger: float = 1.0 + (type_stat(ty, UnitStatModifierData.Stat.ABILITY_RADIUS) if ally else 0.0)
+		ground_effects.spawn(ability.trail, p, _team[i], power, bigger)
+	return reach * 2.0
+
+
+## Damage multiplier of one ally: Dons and relics, formation, tribe and timed buffs.
+func _ally_damage_factor(i: int) -> float:
+	var factor: float = ally_damage_multiplier * active_formation().ally_damage_multiplier
+	factor *= 1.0 + _type_stat[_type[i] * UNIT_STATS + UnitStatModifierData.Stat.DAMAGE]
+	if _buff_until[i] > sim_time:
+		factor *= 1.0 + _buff_damage[i]
+	return factor
+
+
+func _ally_hp_factor(type_index: int) -> float:
+	return ally_hp_multiplier * (1.0 + _type_stat[type_index * UNIT_STATS + UnitStatModifierData.Stat.HP])
 
 
 ## A unit is touching its target and its attack is ready: one melee hit (lunge
@@ -1575,10 +1924,14 @@ func _melee_hit(i: int, target_index: int) -> void:
 		# Onça dash and other strong lunges: hit-stop and shake (JuiceSystem).
 		_note_strong_hit(_position[i], 1.0)
 	if _team[i] == TEAM_ALLY:
-		amount *= ally_damage_multiplier * active_formation().ally_damage_multiplier
+		amount *= _ally_damage_factor(i)
 		if target_index >= 0:
 			if (_flags[target_index] & FLAG_ELITE) != 0:
 				_note_strong_hit(_position[target_index], 0.6)
+			if mult > 1.0:
+				var stun: float = _type_stat[ty * UNIT_STATS + UnitStatModifierData.Stat.DASH_STUN]
+				if stun > 0.0:
+					apply_status(target_index, Status.STUN, stun)
 			damage_unit(target_index, amount, TEAM_ALLY)
 		elif target_index == TARGET_BOSS:
 			_boss_pending_damage += amount
@@ -1588,6 +1941,8 @@ func _melee_hit(i: int, target_index: int) -> void:
 		hit_guardian(amount)
 	var steal: float = _type_lifesteal[ty]
 	if steal > 0.0:
+		if _team[i] == TEAM_ALLY:
+			steal *= 1.0 + _type_stat[ty * UNIT_STATS + UnitStatModifierData.Stat.LIFESTEAL]
 		_hp[i] = minf(_hp[i] + steal, _max_hp[i])
 
 
@@ -1753,9 +2108,15 @@ func _clear_motion(i: int) -> void:
 	_lunge_vel[i] = Vector3.ZERO
 	_hit_mult[i] = 1.0
 	_pull_time[i] = 0.0
+	_pull_dps[i] = 0.0
+	_charging[i] = 0
+	_charge_left[i] = 0.0
 
 
 func _clear_status(i: int) -> void:
+	_status_until[i] = 0.0
+	_status_shown[i] = 0
+	_buff_until[i] = 0.0
 	_stun[i] = 0.0
 	_root[i] = 0.0
 	_confusion[i] = 0.0
@@ -1859,13 +2220,15 @@ func _write_render_buffers() -> void:
 				buf[o + 14] = color.b
 				buf[o + 15] = _flash[unit_owner] * flash_scale
 				buf[o + 16] = _phase[unit_owner]
-				# Code = team + 2 * (level - 1) + 8 * elite + 16 * blessed (Totem glow), plus the
-				# conversion drain (0..1) in the fractional part.
+				# Code = team + 2 * (level - 1) + 8 * elite + 16 * blessed (Totem glow)
+				# + 32 * status shown (1 held, 2 confused, 3 slowed), plus the conversion drain
+				# (0..1) in the fractional part.
 				var code: float = (1.0 if is_enemy else 0.0) + 2.0 * float(_level[unit_owner] - 1)
 				if (_flags[unit_owner] & FLAG_ELITE) != 0:
 					code += 8.0
 				if (_flags[unit_owner] & FLAG_BLESSED) != 0:
 					code += 16.0
+				code += 32.0 * float(_status_shown[unit_owner])
 				var drain_total: float = _drain_total[unit_owner]
 				if drain_total > 0.0:
 					code += clampf(_drain_time[unit_owner] / drain_total, 0.0, 1.0) * 0.98
@@ -1916,6 +2279,19 @@ func _allocate_units() -> void:
 	_root = _floats(n)
 	_confusion = _floats(n)
 	_slow = _floats(n)
+	_status_until = _floats(n)
+	_status_shown = _bytes(n)
+	_buff_until = _floats(n)
+	_buff_damage = _floats(n)
+	_charging = _bytes(n)
+	_charge_left = _floats(n)
+	_pull_dps = _floats(n)
+	_charge_buffer = _ints(n, 0)
+	_vortex_at = PackedVector3Array()
+	_vortex_at.resize(VORTEX_MEMORY)
+	_vortex_time = _floats(VORTEX_MEMORY)
+	_vortex_next = 0
+	_vortex_merge_pending = false
 	_phase = _floats(n)
 	_damage = _floats(n)
 	_flash = _floats(n)
@@ -2023,6 +2399,10 @@ func _cache_types() -> void:
 	_type_ability_trigger = _floats(n)
 	_type_ability_min = _floats(n)
 	_type_lifesteal = _floats(n)
+	_type_untargeted = _bytes(n)
+	_type_charge.clear()
+	_type_stat = _floats(n * UNIT_STATS)
+	_confused_bonus = 0.0
 	for t: int in n:
 		var unit: UnitData = unit_types[t]
 		_type_speed[t] = unit.move_speed
@@ -2047,6 +2427,8 @@ func _cache_types() -> void:
 		if active != null:
 			_type_ability_trigger[t] = active.trigger_range
 			_type_ability_min[t] = active.min_range
+			_type_untargeted[t] = 0 if active.needs_target() else 1
+		_type_charge.append(active as ChargeAbility)
 		_type_projectile.append(unit.enemy_projectile)
 
 

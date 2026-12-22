@@ -1,5 +1,5 @@
 extends UnitTest
-## Etapa 6, part 0: the coordinator's fixes (Escudo holds, bodyguards, heal after a wave,
+## Etapa 6, before the stage: the coordinator's fixes (Escudo holds, bodyguards, heal after a wave,
 ## the shop is never sold out, boss bar below the HUD, golden flash).
 
 const CONFIG: CrowdConfig = preload("res://data/crowd_config.tres")

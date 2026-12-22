@@ -64,6 +64,16 @@ extends Resource
 ## Legion Force of one unit per level: level 1, 2, 3 (design section 6.2).
 @export var legion_force_by_level: PackedInt32Array = PackedInt32Array([1, 3, 9])
 
+@export_group("Statuses")
+## Speed multiplier of a slowed unit.
+@export_range(0.05, 1.0, 0.01) var slow_speed_multiplier: float = 0.55
+## A confused unit walks backwards, away from its target, at this fraction of its speed.
+@export_range(0.05, 2.0, 0.01) var confusion_speed_multiplier: float = 0.7
+## Two vortices of the same army opened within this distance and time of each other merge
+## into a tornado (Sacis, 27+ of Force).
+@export_range(0.5, 20.0, 0.1, "suffix:m") var vortex_merge_distance: float = 5.0
+@export_range(0.1, 10.0, 0.1, "suffix:s") var vortex_merge_seconds: float = 1.5
+
 @export_group("Fusion (design section 6.2)")
 ## WHEN_FULL: 3 allies of the same type and level merge when a conversion finds the horde
 ## full (the design's "limite e fusão"). ALWAYS: they merge as soon as 3 exist.

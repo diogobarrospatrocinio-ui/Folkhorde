@@ -1,7 +1,7 @@
 class_name AbilityData
 extends Resource
-## Base of the reusable unit ability kinds (CLAUDE.md section 6): leap, dash, vortex pull,
-## lifesteal... A UnitData lists its abilities; the same kind with other numbers is just
+## Base of the reusable unit ability kinds (CLAUDE.md section 6): leap, dash, charge, vortex
+## pull, trail, lifesteal... A UnitData lists its abilities; the same kind with other numbers is just
 ## another .tres. Abilities work for allies and enemies alike (design section 7).
 ## All per-unit state lives in CrowdManager arrays; an ability only calls its public
 ## ability API (start_lunge, pull_around...).
@@ -16,6 +16,11 @@ extends Resource
 
 func is_active() -> bool:
 	return cooldown > 0.0
+
+
+## False = used whenever the cooldown is ready, target or not (footprints).
+func needs_target() -> bool:
+	return true
 
 
 ## Called by CrowdManager when the cooldown is ready and the target is within range.

@@ -6,14 +6,15 @@
 [ext_resource type="Resource" path="res://data/units/morcego.tres" id="4_morcego"]
 [ext_resource type="Resource" path="res://data/units/onca.tres" id="5_onca"]
 [ext_resource type="Resource" path="res://data/units/saci.tres" id="6_saci"]
+[ext_resource type="Resource" path="res://data/units/curupira.tres" id="7_curupira"]
 
 [resource]
 script = ExtResource("1_wave_data")
 wave_number = 9
 duration_seconds = 60.0
 max_alive = 100
-units = Array[ExtResource("2_unit_data")]([ExtResource("3_sapo"), ExtResource("4_morcego"), ExtResource("5_onca"), ExtResource("6_saci")])
-weights = PackedFloat32Array(0.4, 0.2, 0.2, 0.2)
+units = Array[ExtResource("2_unit_data")]([ExtResource("3_sapo"), ExtResource("4_morcego"), ExtResource("5_onca"), ExtResource("6_saci"), ExtResource("7_curupira")])
+weights = PackedFloat32Array(0.36, 0.18, 0.16, 0.14, 0.16)
 spawn_interval = 0.35
 spawn_batch = 2
 edge_inset = 1.0

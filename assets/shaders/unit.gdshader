@@ -31,6 +31,10 @@ uniform float drain_line_width = 0.18;
 // Elites: a pulsing purple aura (fresnel rim) on the body, plus a purple outline.
 uniform vec4 elite_color : source_color = vec4(0.75, 0.25, 1.0, 1.0);
 uniform float elite_rim_strength = 2.2;
+// Etapa 6: colour of the status a unit is under (held, confused, slowed).
+uniform vec4 held_color : source_color = vec4(0.5, 1.0, 0.45, 1.0);
+uniform vec4 confused_color : source_color = vec4(1.0, 0.45, 0.85, 1.0);
+uniform vec4 slowed_color : source_color = vec4(0.4, 0.7, 1.0, 1.0);
 
 varying vec4 v_color;
 varying float v_state;
@@ -38,12 +42,14 @@ varying float v_level;
 varying float v_height;
 varying float v_drain;
 varying float v_elite;
+varying float v_status;
 
 void vertex() {
 	v_height = VERTEX.y / max(body_half_height, 0.001);
 	v_level = unit_level(INSTANCE_CUSTOM);
 	v_drain = unit_drain(INSTANCE_CUSTOM);
 	v_elite = unit_is_elite(INSTANCE_CUSTOM);
+	v_status = unit_status(INSTANCE_CUSTOM);
 	VERTEX = unit_animate(VERTEX, INSTANCE_CUSTOM, TIME);
 	NORMAL = unit_rotate_normal(NORMAL, INSTANCE_CUSTOM);
 	v_color = COLOR;
@@ -77,6 +83,12 @@ void fragment() {
 		float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
 		float pulse = 0.75 + 0.25 * sin(TIME * 4.0);
 		emission += elite_color.rgb * rim * elite_rim_strength * pulse;
+	}
+	if (v_status > 0.5) {
+		vec3 tint = v_status < 1.5 ? held_color.rgb : (v_status < 2.5 ? confused_color.rgb : slowed_color.rgb);
+		// A moving stripe up the body, so it does not depend on the colour alone.
+		float stripe = step(0.6, fract(v_height * 1.2 - TIME * 1.5));
+		emission += tint * (0.12 + 0.55 * stripe);
 	}
 	if (v_level > 1.5) {
 		float band = step(abs(v_height - 0.55), level_band_width);

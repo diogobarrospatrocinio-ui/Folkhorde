@@ -11,6 +11,9 @@ extends Resource
 @export_range(0.1, 10.0, 0.05) var damage_multiplier: float = 2.0
 @export_range(0.1, 3.0, 0.05) var speed_multiplier: float = 0.9
 
+## Stun, root, confusion and slow last this fraction of their time on an elite.
+@export_range(0.0, 1.0, 0.05) var status_duration_multiplier: float = 0.5
+
 @export_group("Onda de Purificação")
 ## Every common enemy within this distance of a falling elite converts...
 @export_range(1.0, 40.0, 0.5, "suffix:m") var purification_radius: float = 10.0

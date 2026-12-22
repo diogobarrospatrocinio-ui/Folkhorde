@@ -32,6 +32,9 @@ signal boss_recruited(boss_id: StringName)
 ## Etapa 5: the boss wave timed out; the boss fled without being recruited.
 signal boss_fled(boss_id: StringName)
 
+## Etapa 6: two ally vortices opened close together (Sacis with 27+ of Force).
+signal vortices_merged(position: Vector3)
+
 ## Debug only (F2). WaveManager will listen to it from Etapa 4.
 signal debug_skip_wave_requested()
 

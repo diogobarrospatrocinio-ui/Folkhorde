@@ -87,6 +87,7 @@ var _purify_crowd_max: int = 0
 @onready var _guardian: Guardian = $Guardian
 @onready var _label: Label = $Overlay/Panel/Label
 @onready var _projectiles: ProjectileSystem = $Projectiles
+@onready var _ground_effects: GroundEffects = $GroundEffects
 
 
 func _ready() -> void:
@@ -106,6 +107,7 @@ func _ready() -> void:
 	_crowd.projectiles = _projectiles
 	_projectiles.crowd = _crowd
 	_projectiles.guardian = _guardian
+	_ground_effects.setup(_crowd, _guardian)
 	_crowd.set_ally_cap(allies)
 	_effects = EFFECTS_SCENE.instantiate() as Effects
 	add_child(_effects)

@@ -23,12 +23,15 @@ enum Slot {
 	HUD,
 	EFFECTS,
 	BENCH_TOP_UP,
+	GROUND, ## GroundEffects zones
+	ACTIONS, ## ActionSystem: sweeps, tornados, rain
+	TRIBES,
 }
 
 const SLOT_NAMES: PackedStringArray = [
 	"physics_scripts", "process_scripts", "crowd_sim", "  crowd_grid", "  crowd_retarget", "  crowd_move_fight", "crowd_render", "crowd_events",
 	"crowd_shader_params", "weapons", "weapon_visuals", "projectiles", "luz", "hud",
-	"effects", "bench_top_up",
+	"effects", "bench_top_up", "ground", "actions", "tribes",
 ]
 
 static var enabled: bool = false

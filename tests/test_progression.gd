@@ -35,12 +35,16 @@ func test_wave_durations_come_from_data() -> void:
 		assert_true(WAVES.wave(n).is_boss_wave, "wave %d is marked as a boss wave in data" % n)
 
 
-func test_waves_8_and_9_use_only_the_four_types() -> void:
-	var allowed: Array[StringName] = [&"sapo", &"morcego", &"onca", &"saci"]
-	for n: int in [8, 9]:
+func test_curupira_from_wave_8_and_mula_from_wave_11() -> void:
+	for n: int in range(1, 16):
+		var ids: Array[StringName] = []
 		for unit: UnitData in WAVES.wave(n).units:
-			assert_true(allowed.has(unit.id), "wave %d has %s" % [n, unit.id])
-		assert_eq(WAVES.wave(n).units.size(), 4, "wave %d uses the 4 types" % n)
+			ids.append(unit.id)
+			assert_true(unit.first_wave <= n, "wave %d: %s can appear" % [n, unit.id])
+		assert_eq(ids.has(&"curupira"), n >= 8, "Curupira in wave %d" % n)
+		assert_eq(ids.has(&"mula"), n >= 11, "Mula in wave %d" % n)
+		assert_eq(WAVES.wave(n).weights.size(), ids.size(), "wave %d: one weight per type" % n)
+	assert_eq(WAVES.wave(14).units.size(), 6, "wave 14: every type")
 
 
 func test_onca_from_wave_4_and_saci_from_wave_6() -> void:

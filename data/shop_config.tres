@@ -11,6 +11,8 @@
 [ext_resource type="Resource" path="res://data/totems/totem_morcego.tres" id="t_morcego"]
 [ext_resource type="Resource" path="res://data/totems/totem_onca.tres" id="t_onca"]
 [ext_resource type="Resource" path="res://data/totems/totem_saci.tres" id="t_saci"]
+[ext_resource type="Resource" path="res://data/totems/totem_curupira.tres" id="t_curupira"]
+[ext_resource type="Resource" path="res://data/totems/totem_mula.tres" id="t_mula"]
 
 [resource]
 script = ExtResource("1_shop_config")
@@ -19,7 +21,7 @@ reroll_base = 3
 reroll_step = 2
 price_growth_per_wave = 0.06
 relics = Array[ExtResource("2_relic_data")]([ExtResource("3_dente_do_lobisomem"), ExtResource("4_escama_da_iara"), ExtResource("5_casco_do_jabuti"), ExtResource("6_olho_da_coruja")])
-totems = Array[ExtResource("3_totem_data")]([ExtResource("t_sapo"), ExtResource("t_morcego"), ExtResource("t_onca"), ExtResource("t_saci")])
+totems = Array[ExtResource("3_totem_data")]([ExtResource("t_sapo"), ExtResource("t_morcego"), ExtResource("t_onca"), ExtResource("t_saci"), ExtResource("t_curupira"), ExtResource("t_mula")])
 relic_weight = 1.0
 totem_weight = 0.8
 rarity_weights = PackedFloat32Array(60, 25, 10, 5)

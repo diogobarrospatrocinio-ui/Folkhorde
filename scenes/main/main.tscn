@@ -26,6 +26,7 @@
 [ext_resource type="Script" path="res://scripts/ui/shop_screen.gd" id="24_shop_screen"]
 [ext_resource type="PackedScene" path="res://scenes/main/effects.tscn" id="25_effects"]
 [ext_resource type="Script" path="res://scripts/ui/boss_bar.gd" id="26_boss_bar"]
+[ext_resource type="Script" path="res://scripts/systems/ground_effects.gd" id="27_ground"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -45,6 +46,9 @@ config = ExtResource("15_luz_config")
 
 [node name="Projectiles" type="Node3D" parent="."]
 script = ExtResource("16_projectiles")
+
+[node name="GroundEffects" type="Node3D" parent="."]
+script = ExtResource("27_ground")
 
 [node name="LevelUpSystem" type="Node" parent="."]
 script = ExtResource("17_levelup")

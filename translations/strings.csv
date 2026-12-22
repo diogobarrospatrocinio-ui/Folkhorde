@@ -84,3 +84,5 @@ TOTEM_SACI_NAME,Totem do Saci,Saci Totem
 TOTEM_CURUPIRA_NAME,Totem do Curupira,Curupira Totem
 TOTEM_MULA_NAME,Totem da Mula,Headless Mule Totem
 TOTEM_DESC,"%s aparece com o dobro da frequência nas próximas ondas, e parte já chega com brilho dourado: vira aliado onde cair.","%s shows up twice as often in the next waves, and some arrive glowing gold: they join you wherever they fall."
+UNIT_CURUPIRA_NAME,Curupira,Curupira
+UNIT_MULA_NAME,Mula sem Cabeça,Headless Mule

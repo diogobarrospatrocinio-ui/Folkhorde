@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/arena/arena.tscn" id="2_arena"]
 [ext_resource type="PackedScene" path="res://scenes/main/guardian.tscn" id="3_guardian"]
 [ext_resource type="Script" path="res://scripts/systems/projectile_system.gd" id="4_projectiles"]
+[ext_resource type="Script" path="res://scripts/systems/ground_effects.gd" id="5_ground"]
 
 [node name="Benchmark" type="Node3D"]
 script = ExtResource("1_bench")
@@ -14,6 +15,9 @@ script = ExtResource("1_bench")
 
 [node name="Projectiles" type="Node3D" parent="."]
 script = ExtResource("4_projectiles")
+
+[node name="GroundEffects" type="Node3D" parent="."]
+script = ExtResource("5_ground")
 
 [node name="Camera3D" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.469472, 0.882948, 0, -0.882948, 0.469472, 0, 62, 30)
