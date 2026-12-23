@@ -32,7 +32,8 @@ func test_light_is_drawn_under_the_marks_of_the_attacks() -> void:
 		if child is MultiMeshInstance3D:
 			marks = (child as MultiMeshInstance3D).multimesh.mesh.surface_get_material(0).render_priority
 	assert_true(marks > Strikes.PRIORITY, "the marks have the higher priority (%d > %d)" % [marks, Strikes.PRIORITY])
-	assert_eq(_material_of(strikes, "Strikes").render_priority, Strikes.PRIORITY, "priority of the drawings")
+	for layer: String in ["Strikes", "GroundStrikes"]:
+		assert_eq(_material_of(strikes, layer).render_priority, Strikes.PRIORITY, "priority of the drawings")
 	for child: Node in light.get_children():
 		if String(child.name).begins_with("Ring"):
 			assert_true((child as MeshInstance3D).mesh.surface_get_material(0).render_priority < marks, "ring of light under the marks")
@@ -47,7 +48,7 @@ func test_the_pool_is_reused() -> void:
 	for k: int in strikes.pool_size() - 1:
 		strikes.draw(Strikes.Kind.CLAWS, Vector3(float(k), 0.0, 0.0), 1.0, Color.WHITE, 0.2)
 	assert_eq(strikes.draw(Strikes.Kind.STAR, Vector3.ZERO, 1.0, Color.WHITE, 0.2), first, "the oldest place is used again")
-	assert_eq(strikes.get_child_count(), 1, "one MultiMesh for every drawing")
+	assert_eq(strikes.get_child_count(), 2, "two MultiMeshes for every drawing")
 	strikes.queue_free()
 
 

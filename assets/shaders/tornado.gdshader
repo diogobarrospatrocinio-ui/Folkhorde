@@ -27,5 +27,5 @@ void fragment() {
 	float leaf = pick * (1.0 - smoothstep(0.55, 0.75, length(inside * vec2(2.2, 4.4))));
 	float ends = smoothstep(0.0, 0.15, UV.y) * (1.0 - smoothstep(0.9, 1.0, UV.y));
 	ALBEDO = mix(mix(color.rgb * 0.9, vec3(1.0), thin * 0.7), leaf_color.rgb, leaf);
-	ALPHA = clamp(0.04 + 0.5 * wide + 0.75 * thin + 0.95 * leaf, 0.0, 0.9) * ends;
+	ALPHA = clamp(0.42 * wide + 0.7 * thin + 0.95 * leaf, 0.0, 0.9) * ends;
 }

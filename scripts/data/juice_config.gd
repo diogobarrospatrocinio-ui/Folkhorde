@@ -68,9 +68,10 @@ extends Resource
 @export_range(0.02, 2.0, 0.01, "suffix:s") var streak_seconds: float = 0.2
 @export_range(0.02, 2.0, 0.01, "suffix:s") var spin_seconds: float = 0.36
 @export_range(0.02, 2.0, 0.01, "suffix:s") var star_seconds: float = 0.22
-## A blow of the horde (at most one drawing per physics tick).
-@export_range(0.0, 5.0, 0.05, "suffix:m") var melee_star_radius: float = 0.45
-@export_range(0.0, 5.0, 0.05, "suffix:m") var claws_radius: float = 1.5
+## A blow of the horde (one drawing at a time, this far apart).
+@export_range(0.0, 5.0, 0.05, "suffix:m") var melee_star_radius: float = 0.4
+@export_range(0.0, 1.0, 0.01, "suffix:s") var melee_star_interval: float = 0.08
+@export_range(0.0, 5.0, 0.05, "suffix:m") var claws_radius: float = 1.25
 ## The flower of light under a creature that changes sides (at most this many per tick).
 @export_range(0, 64, 1) var flowers_per_tick: int = 5
 @export_range(0.0, 5.0, 0.05, "suffix:m") var flower_radius: float = 1.1

@@ -34,6 +34,7 @@ var _last_melee_hits: int = 0
 var _last_ally_hits: int = 0
 var _last_vortices: int = 0
 var _hit_sound_cooldown: float = 0.0
+var _blow_cooldown: float = 0.0
 var _rise_left: float = 0.0
 var _rise_next: float = 0.0
 var _rise_center: Vector3 = Vector3.ZERO
@@ -88,14 +89,16 @@ func _physics_process(delta: float) -> void:
 		AudioManager.play_sfx(&"hit")
 	_last_melee_hits = hits
 	if strikes != null:
-		_show_blows()
+		_show_blows(delta)
 	if _rise_left > 0.0:
 		_step_rise(delta)
 
 
 ## The light of the last blow of the horde and of the last vortex of a Saci.
-func _show_blows() -> void:
-	if crowd.ally_hits_total != _last_ally_hits:
+func _show_blows(delta: float) -> void:
+	_blow_cooldown -= delta
+	if crowd.ally_hits_total != _last_ally_hits and _blow_cooldown <= 0.0:
+		_blow_cooldown = config.melee_star_interval
 		_last_ally_hits = crowd.ally_hits_total
 		strikes.draw(Strikes.Kind.STAR, crowd.last_ally_hit + Vector3(0.0, BLOW_HEIGHT, 0.0), config.melee_star_radius, HIT_SPARK_COLOR, config.star_seconds)
 	if crowd.vortices_total != _last_vortices:
