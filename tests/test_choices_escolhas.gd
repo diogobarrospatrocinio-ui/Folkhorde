@@ -173,12 +173,14 @@ func test_the_panel_shows_the_purchase_before_it_is_made() -> void:
 	var panel: StatsPanel = StatsPanel.new()
 	runner.add_child(panel)
 	var vow: RelicData = load("res://data/relics/voto_de_silencio.tres") as RelicData
+	var good: String = StatText.amount(vow.modifiers[0].stat, vow.modifiers[0].value)
+	var bad: String = StatText.amount(vow.modifiers[1].stat, vow.modifiers[1].value)
 	panel.show_stats(RelicOffer.new(vow), RunBuild.new())
-	assert_true(panel.line_text(StatModifierData.Stat.WEAPON_DAMAGE).contains("50%"), "the good side: %s" % panel.line_text(StatModifierData.Stat.WEAPON_DAMAGE))
-	assert_true(panel.line_text(StatModifierData.Stat.ALLY_DAMAGE).contains("40%"), "the bad side")
+	assert_true(panel.line_text(StatModifierData.Stat.WEAPON_DAMAGE).contains(good), "the good side: %s" % panel.line_text(StatModifierData.Stat.WEAPON_DAMAGE))
+	assert_true(panel.line_text(StatModifierData.Stat.ALLY_DAMAGE).contains(bad), "the bad side")
 	assert_almost(GameState.stats.value(StatModifierData.Stat.WEAPON_DAMAGE), 0.0, 0.001, "nothing changed yet")
 	panel.show_stats()
-	assert_false(panel.line_text(StatModifierData.Stat.WEAPON_DAMAGE).contains("50%"), "no offer, no change")
+	assert_false(panel.line_text(StatModifierData.Stat.WEAPON_DAMAGE).contains(good), "no offer, no change")
 	panel.free()
 	GameState.start_run(0)
 

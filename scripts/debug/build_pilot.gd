@@ -11,7 +11,7 @@ const RANDOM: StringName = &"random"
 const GUARDIANS: Array[StringName] = [&"ibere", &"jaci"]
 ## Guardian and first weapon that suit each path.
 const STARTS: Dictionary[StringName, Array] = {
-	&"multidao": ["ibere", "maraca"],
+	&"multidao": ["ibere", "borduna"],
 	&"veteranos": ["ibere", "zarabatana"],
 	&"armas": ["jaci", "arco_da_lua"],
 	&"fogo": ["jaci", "fogo_de_tocha"],
@@ -20,7 +20,7 @@ const STARTS: Dictionary[StringName, Array] = {
 }
 ## Weapons worth having on a path that is not about weapons.
 const HELPERS: Dictionary[StringName, Array] = {
-	&"multidao": ["tambor_de_guerra", "maraca", "borduna"],
+	&"multidao": ["borduna", "tambor_de_guerra", "maraca"],
 	&"veteranos": ["tambor_de_guerra", "zarabatana", "borduna"],
 	&"armas": ["arco_da_lua", "zarabatana", "borduna"],
 	&"fogo": ["fogo_de_tocha", "zarabatana", "borduna"],

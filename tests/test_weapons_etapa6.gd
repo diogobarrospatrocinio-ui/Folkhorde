@@ -89,7 +89,7 @@ func test_maraca_stuns_near_enemies_and_speeds_allies_up() -> void:
 	runtime.tick(DT, _guardian.weapons)
 	assert_almost(_crowd.status_left(near, CrowdManager.Status.STUN), 0.5, 0.001, "stunned 0.5 s")
 	assert_almost(_crowd.status_left(far, CrowdManager.Status.STUN), 0.0, 0.001, "out of the 4 m wave")
-	assert_almost(GameState.stats.value(StatModifierData.Stat.ALLY_ATTACK_SPEED), 0.2, 0.001, "+20% attack speed")
+	assert_almost(GameState.stats.value(StatModifierData.Stat.ALLY_ATTACK_SPEED), MARACA.ally_attack_speed[0], 0.001, "allies attack faster")
 	for k: int in 3 * 60 + 2:
 		runtime.tick(DT, _guardian.weapons)
 	assert_almost(GameState.stats.value(StatModifierData.Stat.ALLY_ATTACK_SPEED), 0.0, 0.001, "gone after 3 s")

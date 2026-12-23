@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="GuardianData" format=3]
 
-[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="stat_wd"]
 [ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="wd"]
 [ext_resource type="Resource" path="res://data/weapons/zarabatana.tres" id="sw_zarabatana"]
 [ext_resource type="Resource" path="res://data/weapons/borduna.tres" id="sw_borduna"]
 [ext_resource type="Resource" path="res://data/weapons/maraca.tres" id="sw_maraca"]
+[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="stat_wd"]
 [ext_resource type="Script" path="res://scripts/data/guardian_data.gd" id="1_guardian"]
 [ext_resource type="Resource" path="res://data/units/sapo.tres" id="2_sapo"]
 
@@ -18,7 +18,7 @@
 [sub_resource type="Resource" id="Passive_wd"]
 script = ExtResource("stat_wd")
 stat = 12
-value = 1.0
+value = 1.5
 
 [resource]
 script = ExtResource("1_guardian")
