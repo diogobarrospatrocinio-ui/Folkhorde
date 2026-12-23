@@ -30,6 +30,9 @@ var _next_player: int = 0
 var _closing: bool = false
 ## Another tab or app is in front (browser and phone): silence.
 var _away: bool = false
+## Volume of the Master bus chosen in the options, before the headroom of AudioConfig.
+var _master_level: float = 1.0
+var _headroom: float = 1.0
 
 
 func _ready() -> void:
@@ -50,7 +53,10 @@ func _ready() -> void:
 	music = MusicPlayer.new()
 	music.name = "Music"
 	add_child(music)
-	music.setup(load(CONFIG_PATH) as AudioConfig if ResourceLoader.exists(CONFIG_PATH) else AudioConfig.new())
+	var audio_config: AudioConfig = load(CONFIG_PATH) as AudioConfig if ResourceLoader.exists(CONFIG_PATH) else AudioConfig.new()
+	music.setup(audio_config)
+	_headroom = db_to_linear(audio_config.headroom_db)
+	set_bus_volume(BUS_MASTER, _master_level)
 	Settings.away_changed.connect(_on_away_changed)
 
 
@@ -59,7 +65,9 @@ func set_bus_volume(bus: StringName, level: float) -> void:
 	var index: int = AudioServer.get_bus_index(bus)
 	if index < 0:
 		return
-	AudioServer.set_bus_volume_linear(index, clampf(level, 0.0, 1.0))
+	if bus == BUS_MASTER:
+		_master_level = clampf(level, 0.0, 1.0)
+	AudioServer.set_bus_volume_linear(index, clampf(level, 0.0, 1.0) * (_headroom if bus == BUS_MASTER else 1.0))
 	AudioServer.set_bus_mute(index, level <= 0.001 or (_away and bus == BUS_MASTER))
 
 
@@ -73,8 +81,7 @@ func set_away(away: bool) -> void:
 	if away == _away:
 		return
 	_away = away
-	var master: int = AudioServer.get_bus_index(BUS_MASTER)
-	set_bus_volume(BUS_MASTER, AudioServer.get_bus_volume_linear(master))
+	set_bus_volume(BUS_MASTER, _master_level)
 
 
 ## At quit: stop every player and drop the streams, so no playback outlives the engine.

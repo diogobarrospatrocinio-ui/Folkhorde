@@ -189,6 +189,7 @@ Added in Etapa 11 (balance, performance, fixes; no new content):
 - `scripts/debug/benchmark.gd`: the worst moments of the game as scenarios (`SCENARIOS`: `wave14`, `final`, `chain`, `offerings`, `relics`, `replay`).
 - `Settings.away_changed(away)`: the browser tab or the window lost the focus. `Main` opens the pause menu, `AudioManager` goes silent on the Web and on phones. The only reader of the focus notifications.
 - `TribeConfig.first_wave`: the tribe lines of the HUD start in this wave (wave 1 teaches only movement and the aura; the altars start in wave 2).
+- `AudioConfig.headroom_db`: everything is mixed 5 dB lower, so that the fullest moments never clip (`AudioManager` applies it to the Master bus only once).
 - `LevelUpSystem.stop()` / `Main._close_choices()`: no card or shop may open over the end of a run.
 - `docs/screenshots/etapa-11/`: the furthest zoom (wave 14, the Cuca with her mirror army).
 

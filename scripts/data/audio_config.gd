@@ -11,6 +11,9 @@ extends Resource
 ## Volume of the music behind the shop, the cards and the pause menu.
 @export_range(0.0, 1.0, 0.05) var paused_volume: float = 0.55
 @export_range(0.05, 5.0, 0.05, "suffix:s") var pause_fade_seconds: float = 0.35
+## Everything is mixed this much lower, so that a full horde, the music of the boss and a
+## purification together never reach the ceiling of the sound card (it would crackle).
+@export_range(-12.0, 0.0, 0.5, "suffix:dB") var headroom_db: float = 0.0
 
 
 func track(track_id: StringName) -> MusicTrackData:

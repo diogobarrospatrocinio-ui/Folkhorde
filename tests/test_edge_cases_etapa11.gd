@@ -133,6 +133,19 @@ func test_the_sound_stops_in_a_hidden_tab() -> void:
 	AudioServer.set_bus_mute(master, before)
 
 
+## Everything together (full horde, music of the Cuca, purification) reached +5 dB over the
+## ceiling: the mix keeps that much headroom, and only once.
+func test_the_mix_has_headroom() -> void:
+	var config: AudioConfig = load("res://data/audio/audio_config.tres") as AudioConfig
+	var master: int = AudioServer.get_bus_index(AudioManager.BUS_MASTER)
+	assert_true(config.headroom_db <= -5.0, "5 dB at least")
+	AudioManager.set_bus_volume(AudioManager.BUS_MASTER, 1.0)
+	assert_almost(AudioServer.get_bus_volume_db(master), config.headroom_db, 0.05, "full volume")
+	AudioManager.set_away(true)
+	AudioManager.set_away(false)
+	assert_almost(AudioServer.get_bus_volume_db(master), config.headroom_db, 0.05, "same after coming back to the tab")
+
+
 func test_offering_with_too_few_units_spends_nothing() -> void:
 	var main: Main = await _game()
 	main.offering.unlocked = true

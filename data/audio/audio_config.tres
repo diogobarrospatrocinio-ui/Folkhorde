@@ -161,3 +161,4 @@ layer_in_seconds = 2.5
 layer_out_seconds = 6.0
 paused_volume = 0.55
 pause_fade_seconds = 0.35
+headroom_db = -5.0
