@@ -127,6 +127,8 @@ func _set_the_scene() -> void:
 	var crowd: CrowdManager = _main.arena.crowd
 	# No menus and no extra enemies while the pictures are taken.
 	EventBus.enemy_killed.disconnect(_main.level_up._on_enemy_killed)
+	if not _cards:
+		_main.level_up.hold()
 	_main.waves.set_physics_process(false)
 	_main.arena.light_wave(_wave, 0.0)
 	_main.waves.wave_number = _wave

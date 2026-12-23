@@ -5,6 +5,7 @@ extends RefCounted
 
 const ROBOT_SCRIPT: String = "res://scripts/debug/autoplay_bot.gd"
 const ROBOT_ARG: String = "--autoplay"
+const TITLE_ARG: String = "--autoplay-title="
 const TELEMETRY_SCRIPT: String = "res://scripts/debug/telemetry.gd"
 const TELEMETRY_ARG: String = "--telemetry="
 const SEED_ARG: String = "--seed="
@@ -13,6 +14,16 @@ const SEED_ARG: String = "--seed="
 ## The test robot plays instead of a person.
 static func robot() -> bool:
 	return OS.is_debug_build() and OS.get_cmdline_user_args().has(ROBOT_ARG)
+
+
+## Videos: seconds that the robot looks at the title screen before it opens a run through the
+## menus, like a person (0 = it goes straight into the game).
+static func title_seconds() -> float:
+	if robot():
+		for arg: String in OS.get_cmdline_user_args():
+			if arg.begins_with(TITLE_ARG):
+				return arg.trim_prefix(TITLE_ARG).to_float()
+	return 0.0
 
 
 ## A new robot, or null in a release build.

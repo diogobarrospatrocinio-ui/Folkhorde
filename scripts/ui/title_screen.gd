@@ -46,7 +46,18 @@ func _ready() -> void:
 	UiStyle.focus(_play)
 	if DebugArgs.robot():
 		# The Web build always starts here (debug builds only).
+		await _robot_opens_a_run(DebugArgs.title_seconds())
+
+
+## Debug builds only: the robot of the videos goes through the menus.
+func _robot_opens_a_run(seconds: float) -> void:
+	if seconds <= 0.0:
 		open_game.call()
+		return
+	await get_tree().create_timer(seconds).timeout
+	_play.pressed.emit()
+	await get_tree().create_timer(seconds * 0.5).timeout
+	select.buttons()[0].pressed.emit()
 
 
 func _notification(what: int) -> void:
@@ -150,7 +161,7 @@ func _build() -> void:
 	_options_button = _add_button("Options", press_options, &"OPTIONS_TITLE")
 	if not OS.has_feature("web") and not Settings.handheld:
 		_add_button("Quit", get_tree().quit, &"MENU_QUIT")
-	if OS.is_debug_build():
+	if OS.is_debug_build() and not DebugArgs.robot():
 		_front.add_child(_debug_buttons())
 	select = GuardianSelect.new()
 	select.name = "GuardianSelect"

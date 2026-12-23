@@ -139,6 +139,7 @@ func test_tribe_stats_reach_the_crowd() -> void:
 
 func test_hud_only_speaks_close_to_a_threshold() -> void:
 	var kit: Kit = _kit()
+	GameState.wave = 2
 	_allies(kit, T_SAPO, 5)
 	kit.tribes.update()
 	kit.tribes._reached_left = 0.0

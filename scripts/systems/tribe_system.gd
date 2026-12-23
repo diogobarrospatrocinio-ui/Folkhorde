@@ -113,7 +113,7 @@ func _apply(bonus: TribeBonusData, tier: int) -> void:
 ## threshold, the closest first (design section 2: only then). Empty = show nothing.
 func hud_lines() -> PackedStringArray:
 	var lines: PackedStringArray = PackedStringArray()
-	if crowd == null:
+	if crowd == null or GameState.wave < config.first_wave:
 		return lines
 	if _reached_left > 0.0:
 		lines.append(tr(&"HUD_TRIBE_REACHED") % [tr(_reached_bonus.name_key), _reached_tier.threshold, tr(_reached_tier.description_key)])

@@ -8,6 +8,9 @@ extends Resource
 @export_range(0.05, 5.0, 0.05, "suffix:s") var check_interval: float = 0.25
 
 @export_group("HUD (only close to a threshold)")
+## Nothing about tribes before this wave: the first one teaches only movement and the aura
+## (design section 2). The bonuses work all the same.
+@export_range(1, 15, 1) var first_wave: int = 2
 ## The text shows from this fraction of the next threshold (0.6 = from 6 of 9).
 @export_range(0.0, 1.0, 0.05) var near_fraction: float = 0.65
 ## How long the "reached" line stays.

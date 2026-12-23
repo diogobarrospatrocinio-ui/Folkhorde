@@ -15,6 +15,7 @@ script = ExtResource("1_tribe_config")
 bonuses = Array[ExtResource("2_tribe_bonus_data")]([ExtResource("3_bonus_sapo"), ExtResource("4_bonus_morcego"), ExtResource("5_bonus_onca"), ExtResource("6_bonus_saci"), ExtResource("7_bonus_curupira"), ExtResource("8_bonus_mula")])
 training = ExtResource("9_training_config")
 check_interval = 0.25
+first_wave = 2
 near_fraction = 0.65
 reached_seconds = 3.5
 max_lines = 2

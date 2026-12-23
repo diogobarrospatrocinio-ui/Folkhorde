@@ -176,3 +176,15 @@ func test_purification_with_a_full_horde() -> void:
 	assert_true(crowd.ally_count <= crowd.ally_cap, "never over the limit")
 	assert_true(crowd.legion_force > force, "but the Force grows: the horde merges to make room")
 	await _leave(main)
+
+
+func test_the_first_wave_teaches_only_movement_and_the_aura() -> void:
+	var main: Main = await _game()
+	assert_true(main.tribes.config.first_wave >= 2, "tribes")
+	assert_eq(main.tribes.hud_lines().size(), 0, "no line about tribes in wave 1")
+	for altar: AltarData in main.altars.config.altars:
+		assert_true(altar.first_wave >= 2, "no altar in wave 1: %s" % altar.id)
+	assert_eq(main.altars.plan_wave(1).size(), 0, "nothing planned")
+	assert_true(main.altars.plan_wave(2).size() > 0, "from the second one on")
+	assert_false(main.offering.unlocked or main.formations_unlocked, "no Oferenda, no formations")
+	await _leave(main)

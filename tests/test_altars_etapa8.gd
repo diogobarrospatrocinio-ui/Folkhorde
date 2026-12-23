@@ -51,7 +51,7 @@ func test_one_or_two_altars_per_wave_in_free_places() -> void:
 	var counts: Dictionary[int, int] = {1: 0, 2: 0}
 	for s: int in 12:
 		GameState.start_run(s)
-		for wave: int in range(1, 16):
+		for wave: int in range(2, 16):
 			var plans: Array[AltarSystem.Plan] = _main.altars.plan_wave(wave)
 			assert_true(plans.size() >= 1 and plans.size() <= 2, "1 or 2 altars (wave %d: %d)" % [wave, plans.size()])
 			counts[plans.size()] = counts.get(plans.size(), 0) + 1

@@ -12,7 +12,8 @@ extends Node
 ## --autoplay-force=N (once there, adds a mixed horde up to N of Legion Force),
 ## --autoplay-level=N (starts with the cards of N levels, so that a late wave is a fair fight),
 ## --autoplay-dodge (reads the marks on the ground and gets out of them, DodgePilot),
-## --autoplay-end=S (after the run, S seconds of the end screen and then the Card, for videos).
+## --autoplay-title=S (starts on the title screen and opens the run through the menus after S
+## seconds, for videos: run title.tscn), --autoplay-end=S (after the run, S seconds of the end screen and then the Card, for videos).
 ##
 ## It walks slow circles around the centre, picks level-up cards (a new weapon first, then
 ## the first card; one reroll every third level-up; "Pular" when there is nothing to take),
