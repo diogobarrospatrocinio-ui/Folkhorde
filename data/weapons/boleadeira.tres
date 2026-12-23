@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_snare_weapon_data")
 id = &"boleadeira"
+motion = &"throw"
 name_key = &"WEAPON_BOLEADEIRA_NAME"
 description_key = &"WEAPON_BOLEADEIRA_DESC"
 max_level = 5

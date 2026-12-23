@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_dart_weapon_data")
 id = &"dardo_da_coruja"
+motion = &"thrust"
 name_key = &"EVOLUTION_DARDO_DA_CORUJA_NAME"
 description_key = &"EVOLUTION_DARDO_DA_CORUJA_DESC"
 max_level = 1

@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_arrow_weapon_data")
 id = &"arco_da_lua"
+motion = &"thrust"
 name_key = &"WEAPON_ARCO_DA_LUA_NAME"
 description_key = &"WEAPON_ARCO_DA_LUA_DESC"
 max_level = 5

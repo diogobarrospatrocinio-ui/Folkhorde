@@ -37,3 +37,4 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 		weapons.hit_boss(boss, damage)
 	spins += 1
 	weapons.show_spin(radius)
+	weapons.show_motion(data)

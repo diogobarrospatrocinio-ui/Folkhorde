@@ -8,6 +8,7 @@ const ARENA: ArenaData = preload("res://data/arenas/arena_default.tres")
 const LIGHTING: LightingConfig = preload("res://data/lighting_config.tres")
 const CUCA_MESH: Mesh = preload("res://assets/models/bosses/cuca.res")
 const CUCA_MATERIAL: ShaderMaterial = preload("res://assets/models/bosses/cuca_material.tres")
+const CUCA_RIG: RigData = preload("res://assets/models/bosses/cuca_rig.tres")
 const FLOATS_PER_INSTANCE: int = 20
 ## Creatures waiting around her: place on the ground (x, z), size.
 const GROUPS: Array[Vector3] = [
@@ -30,6 +31,7 @@ const WAVE_OF_THE_LIGHT: int = 4
 var laughing: bool = false
 
 var _cuca: Node3D
+var _cuca_look: ModelLook
 var _cauldron: Cauldron
 var _camera: Camera3D
 var _time: float = 0.0
@@ -56,10 +58,13 @@ func _process(delta: float) -> void:
 		laughing = laugh > 0.0
 		if laughing:
 			AudioManager.play_sfx(&"cuca_voice")
-	# Laughing: she leans back and her shoulders shake. Otherwise she sways over the pot.
+			_cuca_look.play(&"laugh")
+	_cuca_look.step(minf(delta, 0.1))
+	# Laughing: she leans back and her shoulders shake (with the poses of her rig). Otherwise
+	# she sways over the pot.
 	var shake: float = absf(sin(_time * 11.0))
 	_cuca.rotation.y = cuca_turn + 0.12 * sin(_time * 0.6)
-	_cuca.rotation.x = -lerpf(0.05 + 0.03 * sin(_time * 1.7), -0.2 + 0.05 * shake, laugh)
+	_cuca.rotation.x = -lerpf(0.05 + 0.03 * sin(_time * 1.7), -0.1 + 0.03 * shake, laugh)
 	_cuca.rotation.z = 0.05 * sin(_time * 1.25) * (1.0 - laugh)
 	_cuca.scale = Vector3(1.0 + 0.03 * shake * laugh, 1.0 + 0.055 * shake * laugh, 1.0 + 0.03 * shake * laugh) * cuca_size
 	_cauldron.set_charge(0.3 * laugh)
@@ -108,9 +113,9 @@ func _build_cuca() -> void:
 	var body: MeshInstance3D = MeshInstance3D.new()
 	body.mesh = CUCA_MESH
 	_cuca.add_child(body)
-	var look: ModelLook = ModelLook.new(CUCA_MATERIAL)
+	_cuca_look = ModelLook.new(CUCA_MATERIAL, CUCA_RIG)
 	var nodes: Array[GeometryInstance3D] = [body]
-	look.wear(nodes)
+	_cuca_look.wear(nodes)
 	_cauldron = Cauldron.new()
 	_cauldron.name = "Cauldron"
 	add_child(_cauldron)

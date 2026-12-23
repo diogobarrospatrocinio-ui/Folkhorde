@@ -6,7 +6,7 @@ extends RefCounted
 ## Per vertex, read by unit.gdshader and prop.gdshader:
 ##   NORMAL   smooth inside each primitive: used to push out the outline (the flat shading is
 ##            computed in the fragment shader)
-##   UV       x = Kind, y = animation weight (0 at the root of the part, 1 at the tip)
+##   UV       x = Kind + 16 * bone (RigData.Bone, unique characters only), y = animation weight (0 at the root of the part, 1 at the tip)
 ##   CUSTOM0  rgb = paint (sRGB: the Compatibility renderer shades in sRGB), a = how much it is its own colour (1) or a shade of the team
 ##            colour (0: 0.5 grey = the team colour itself, 1.0 = twice as bright)
 ## Models look along -Z, with the feet on y = 0.
@@ -23,6 +23,8 @@ const UNDERSIDE: float = -0.8
 var thin_leaves: bool = false
 var kind: Kind = Kind.BODY
 var paint: Color = Color(0.5, 0.5, 0.5, 0.0)
+## Part of the body (RigData.Bone) of everything added after it changes.
+var bone: int = 0
 ## Applied to everything added after it changes.
 var frame: Transform3D = Transform3D.IDENTITY
 
@@ -31,6 +33,7 @@ var _normals: PackedVector3Array = PackedVector3Array()
 var _uvs: PackedVector2Array = PackedVector2Array()
 var _paints: PackedByteArray = PackedByteArray()
 var _indices: PackedInt32Array = PackedInt32Array()
+var _bend: PackedInt32Array = PackedInt32Array()
 
 
 ## A shade of the team colour: 1 = the colour itself, 0.5 = darker, up to 2 = brighter.
@@ -45,6 +48,18 @@ func team(shade: float, part: Kind = Kind.BODY) -> MeshKit:
 func color(c: Color, part: Kind = Kind.BODY, own: float = 1.0) -> MeshKit:
 	paint = Color(c.r, c.g, c.b, own)
 	kind = part
+	return self
+
+
+## Goes on with another part of the body.
+func on(part_of_body: int) -> MeshKit:
+	bone = part_of_body
+	return self
+
+
+## The next tube bends at its joints: one part of the body per point (arms, legs).
+func bend(parts: PackedInt32Array) -> MeshKit:
+	_bend = parts
 	return self
 
 
@@ -93,7 +108,10 @@ func tube(points: PackedVector3Array, radii: PackedFloat32Array, sides: int = 6,
 	var first: int = _positions.size()
 	var rows: PackedInt32Array = PackedInt32Array()
 	var guide: Vector3 = Vector3.RIGHT
+	var keep_bone: int = bone
 	for k: int in points.size():
+		if k < _bend.size():
+			bone = _bend[k]
 		var ahead: Vector3 = points[mini(k + 1, points.size() - 1)] - points[maxi(k - 1, 0)]
 		ahead = ahead.normalized() if ahead.length_squared() > 0.0000001 else Vector3.UP
 		if absf(ahead.dot(guide)) > 0.95:
@@ -108,6 +126,8 @@ func tube(points: PackedVector3Array, radii: PackedFloat32Array, sides: int = 6,
 		for s: int in sides:
 			var a: float = TAU * (float(s) + 0.5) / float(sides)
 			_vertex(points[k] + side * (cos(a) * radii[k]) + other * (sin(a) * radii[k]), w)
+	bone = keep_bone
+	_bend = PackedInt32Array()
 	for k: int in points.size() - 1:
 		var axis: Vector3 = (points[k] + points[k + 1]) * 0.5
 		var tip_a: bool = radii[k] <= 0.0001
@@ -266,7 +286,7 @@ func build(material: Material = null, offset: Vector3 = Vector3.ZERO) -> ArrayMe
 func _vertex(at: Vector3, weight: float) -> void:
 	_positions.append(frame * at)
 	_normals.append(Vector3.ZERO)
-	_uvs.append(Vector2(float(kind), weight))
+	_uvs.append(Vector2(float(kind) + 16.0 * float(bone), weight))
 	_paints.append(int(roundf(clampf(paint.r, 0.0, 1.0) * 255.0)))
 	_paints.append(int(roundf(clampf(paint.g, 0.0, 1.0) * 255.0)))
 	_paints.append(int(roundf(clampf(paint.b, 0.0, 1.0) * 255.0)))

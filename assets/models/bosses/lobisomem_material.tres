@@ -6,11 +6,6 @@
 [sub_resource type="ShaderMaterial" id="outline"]
 render_priority = 0
 shader = ExtResource("2_outline")
-shader_parameter/hop_height = 0.25
-shader_parameter/sway_amount = 0.05
-shader_parameter/lean_amount = 0.1
-shader_parameter/breathe_amount = 0.025
-shader_parameter/leg_swing = 0.6
 shader_parameter/wind_amount = 0.25
 shader_parameter/wind_speed = 3.0
 shader_parameter/outline_width = 0.07
@@ -20,11 +15,6 @@ shader_parameter/outline_color = Color(0.75, 0.25, 0.9, 1)
 render_priority = 0
 next_pass = SubResource("outline")
 shader = ExtResource("1_prop")
-shader_parameter/hop_height = 0.25
-shader_parameter/sway_amount = 0.05
-shader_parameter/lean_amount = 0.1
-shader_parameter/breathe_amount = 0.025
-shader_parameter/leg_swing = 0.6
 shader_parameter/wind_amount = 0.25
 shader_parameter/wind_speed = 3.0
 shader_parameter/emission_amount = 0.25

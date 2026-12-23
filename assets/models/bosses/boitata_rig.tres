@@ -1,0 +1,121 @@
+[gd_resource type="Resource" script_class="RigData" load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/rig_data.gd" id="1_rig"]
+[ext_resource type="Script" path="res://scripts/data/pose_data.gd" id="2_pose"]
+[ext_resource type="Script" path="res://scripts/data/motion_data.gd" id="3_motion"]
+
+[sub_resource type="Resource" id="pose_wind_up"]
+script = ExtResource("2_pose")
+head = Vector3(26, 0, 0)
+jaw = Vector3(-34, 0, 0)
+
+[sub_resource type="Resource" id="pose_bite_a"]
+script = ExtResource("2_pose")
+head = Vector3(22, 0, 0)
+jaw = Vector3(-40, 0, 0)
+
+[sub_resource type="Resource" id="pose_bite_b"]
+script = ExtResource("2_pose")
+head = Vector3(-14, 0, 0)
+jaw = Vector3(6, 0, 0)
+
+[sub_resource type="Resource" id="pose_call"]
+script = ExtResource("2_pose")
+head = Vector3(34, 0, 0)
+jaw = Vector3(-44, 0, 0)
+
+[sub_resource type="Resource" id="pose_shake"]
+script = ExtResource("2_pose")
+head = Vector3(30, 16, 0)
+jaw = Vector3(-38, 0, 0)
+
+[sub_resource type="Resource" id="pose_shake2"]
+script = ExtResource("2_pose")
+head = Vector3(30, -16, 0)
+jaw = Vector3(-44, 0, 0)
+
+[sub_resource type="Resource" id="pose_hurt"]
+script = ExtResource("2_pose")
+head = Vector3(14, 18, 14)
+jaw = Vector3(-26, 0, 0)
+
+[sub_resource type="Resource" id="pose_down"]
+script = ExtResource("2_pose")
+head = Vector3(-8, 8, 28)
+jaw = Vector3(-30, 0, 0)
+
+[sub_resource type="Resource" id="motion_strike"]
+script = ExtResource("3_motion")
+poses = Array[StringName]([&"bite_a", &"bite_b", &"bite_a", &"bite_b"])
+seconds = PackedFloat32Array(0.05, 0.1, 0.12, 0.1)
+back_seconds = 0.25
+
+[sub_resource type="Resource" id="motion_claw_right"]
+script = ExtResource("3_motion")
+poses = Array[StringName]([&"bite_a", &"bite_b"])
+seconds = PackedFloat32Array(0.1, 0.09)
+back_seconds = 0.22
+
+[sub_resource type="Resource" id="motion_claw_left"]
+script = ExtResource("3_motion")
+poses = Array[StringName]([&"bite_a", &"bite_b"])
+seconds = PackedFloat32Array(0.1, 0.09)
+back_seconds = 0.22
+
+[sub_resource type="Resource" id="motion_land"]
+script = ExtResource("3_motion")
+poses = Array[StringName]([&"bite_a"])
+seconds = PackedFloat32Array(0.1)
+back_seconds = 0.3
+
+[sub_resource type="Resource" id="motion_call"]
+script = ExtResource("3_motion")
+poses = Array[StringName]([&"call", &"shake", &"shake2", &"shake", &"call"])
+seconds = PackedFloat32Array(0.18, 0.18, 0.2, 0.2, 0.15)
+back_seconds = 0.35
+
+[sub_resource type="Resource" id="motion_hurt"]
+script = ExtResource("3_motion")
+poses = Array[StringName]([&"hurt"])
+seconds = PackedFloat32Array(0.07)
+back_seconds = 0.26
+
+[sub_resource type="Resource" id="motion_fall"]
+script = ExtResource("3_motion")
+poses = Array[StringName]([&"hurt", &"call", &"down"])
+seconds = PackedFloat32Array(0.14, 0.2, 0.4)
+back_seconds = 0.3
+stays = true
+
+[resource]
+script = ExtResource("1_rig")
+joints = PackedVector3Array(0, 0, 0, 0, 0, 0, 0, 0.95, 0.7, 0, 0.62, -0.2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+leg_swing = 0
+knee_bend = 0
+arm_swing = 0
+elbow_bend = 0
+bounce = 0
+lean = 2
+twist = 4
+roll = 0
+breathe = 5
+breathe_speed = 2.6
+poses = Dictionary[StringName, ExtResource("2_pose")]({
+&"wind_up": SubResource("pose_wind_up"),
+&"bite_a": SubResource("pose_bite_a"),
+&"bite_b": SubResource("pose_bite_b"),
+&"call": SubResource("pose_call"),
+&"shake": SubResource("pose_shake"),
+&"shake2": SubResource("pose_shake2"),
+&"hurt": SubResource("pose_hurt"),
+&"down": SubResource("pose_down")
+})
+motions = Dictionary[StringName, ExtResource("3_motion")]({
+&"strike": SubResource("motion_strike"),
+&"claw_right": SubResource("motion_claw_right"),
+&"claw_left": SubResource("motion_claw_left"),
+&"land": SubResource("motion_land"),
+&"call": SubResource("motion_call"),
+&"hurt": SubResource("motion_hurt"),
+&"fall": SubResource("motion_fall")
+})

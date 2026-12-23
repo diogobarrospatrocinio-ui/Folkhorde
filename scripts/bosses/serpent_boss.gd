@@ -153,6 +153,8 @@ func burn_with_body() -> void:
 				crowd.damage_unit(j, data.contact_damage, CrowdManager.TEAM_ENEMY)
 				hit += 1
 	burned_total += hit
+	if hit > 0 or touches_guardian:
+		_show_claw()
 	if touches_guardian:
 		crowd.hit_guardian(data.guardian_contact_damage)
 

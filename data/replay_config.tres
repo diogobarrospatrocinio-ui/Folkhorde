@@ -12,30 +12,39 @@
 [ext_resource type="ArrayMesh" path="res://assets/models/bosses/cauldron_pot.res" id="10_pot"]
 [ext_resource type="ArrayMesh" path="res://assets/models/bosses/cauldron_brew.res" id="11_brew"]
 [ext_resource type="ShaderMaterial" path="res://assets/models/bosses/cauldron_material.tres" id="12_cauldron_mat"]
+[ext_resource type="Resource" path="res://assets/models/bosses/lobisomem_rig.tres" id="rig_lobisomem"]
+[ext_resource type="Resource" path="res://assets/models/bosses/boitata_rig.tres" id="rig_boitata"]
+[ext_resource type="Resource" path="res://assets/models/bosses/cuca_rig.tres" id="rig_cuca"]
 
 [sub_resource type="Resource" id="Model_lobisomem"]
 script = ExtResource("2_model")
 id = &"lobisomem"
 mesh = ExtResource("3_wolf")
 material = ExtResource("4_wolf_mat")
+rig = ExtResource("rig_lobisomem")
+ally_color = Color(0.78, 0.5, 0.28, 1)
 
 [sub_resource type="Resource" id="Model_boitata"]
 script = ExtResource("2_model")
 id = &"boitata"
 mesh = ExtResource("5_head")
 material = ExtResource("7_boitata_mat")
+rig = ExtResource("rig_boitata")
+ally_color = Color(0.98, 0.5, 0.12, 1)
 
 [sub_resource type="Resource" id="Model_boitata_segment"]
 script = ExtResource("2_model")
 id = &"boitata_segment"
 mesh = ExtResource("6_segment")
 material = ExtResource("7_boitata_mat")
+ally_color = Color(0.98, 0.5, 0.12, 1)
 
 [sub_resource type="Resource" id="Model_cuca"]
 script = ExtResource("2_model")
 id = &"cuca"
 mesh = ExtResource("8_cuca")
 material = ExtResource("9_cuca_mat")
+rig = ExtResource("rig_cuca")
 
 [sub_resource type="Resource" id="Model_cauldron_pot"]
 script = ExtResource("2_model")

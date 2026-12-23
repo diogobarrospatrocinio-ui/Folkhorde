@@ -34,6 +34,7 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 	if not aim.is_finite():
 		return
 	cooldown = WeaponData.at_level(_arrow.interval, level)
+	weapons.show_motion(data)
 	var direction: Vector2 = Vector2(aim.x - from.x, aim.z - from.z).normalized()
 	if direction == Vector2.ZERO:
 		direction = crowd.guardian_forward

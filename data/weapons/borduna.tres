@@ -5,6 +5,7 @@
 [resource]
 script = ExtResource("1_spin_weapon_data")
 id = &"borduna"
+motion = &"spin"
 name_key = &"WEAPON_BORDUNA_NAME"
 description_key = &"WEAPON_BORDUNA_DESC"
 max_level = 5

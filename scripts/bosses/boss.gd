@@ -19,11 +19,19 @@ const HIT_FLASH_SECONDS: float = 0.12
 ## The horde hits at every step: without a rest between flashes the boss would stay white.
 const HIT_FLASH_REST_SECONDS: float = 0.35
 const HIT_FLASH_STRENGTH: float = 0.7
-const ALLY_BODY_COLOR: Color = Color(1.0, 0.82, 0.35)
+## The horde hits all the time: it flinches only once in a while.
+const HURT_REST_SECONDS: float = 2.4
+## A recruited boss: fire of the legion, light eyes, the golden line of the allies.
+const ALLY_FIRE_COLOR: Color = Color(1.0, 0.72, 0.25)
 const ALLY_EYE_COLOR: Color = Color(1.0, 1.0, 0.8)
-const ALLY_OUTLINE_COLOR: Color = Color(0.25, 0.1, 0.02)
-## How much of the legion's gold covers a recruited boss.
-const ALLY_TINT: float = 0.8
+const ALLY_OUTLINE_COLOR: Color = Color(1.0, 0.74, 0.24)
+## How much of the purple gives way to the natural colour.
+const ALLY_TINT: float = 1.0
+const ALLY_FIRE_TINT: float = 0.65
+## The body squashes a little with the poses.
+const POSE_SQUASH: float = 0.35
+## Above this height it is in the air (leap).
+const AIR_HEIGHT: float = 0.35
 const STRIDE_PER_RADIUS: float = 1.1
 
 @export var data: BossData
@@ -67,6 +75,12 @@ var _howl_timer: float = 0.0
 var _howl_buff_left: float = 0.0
 ## Above 0 = flashing; below 0 = resting until -HIT_FLASH_REST_SECONDS.
 var _hit_flash: float = -HIT_FLASH_REST_SECONDS
+var _hurt_rest: float = 0.0
+## Pose the attack asked for (set_pose_scale) and what the body was doing, for the looks.
+var _pose_scale: float = 1.0
+var _in_air: bool = false
+var _claw_side: bool = false
+var _scene_time: float = 0.0
 var _found: PackedInt32Array = PackedInt32Array()
 ## Materials of the model and its walk.
 var _look: ModelLook
@@ -198,6 +212,9 @@ func take_damage(amount: float) -> void:
 	damage_taken_total += amount
 	if _hit_flash <= -HIT_FLASH_REST_SECONDS:
 		_hit_flash = HIT_FLASH_SECONDS
+		if _attack == null and _hurt_rest <= 0.0:
+			_hurt_rest = HURT_REST_SECONDS
+			_look.play(&"hurt")
 	if damage_numbers != null:
 		damage_numbers.show_number(global_position + Vector3(0.0, _top_height(), 0.0), amount, Color(0, 0, 0, 0), true)
 	if not fury and hp_fraction() <= data.fury_threshold:
@@ -230,7 +247,7 @@ func become_ally() -> void:
 	state = State.ALLY
 	hp = max_hp
 	fury = false
-	wear_gold(_look)
+	wear_gold(_look, data.ally_color)
 	_howl_timer = data.ally_howl_interval
 	for k: int in part_open.size():
 		part_open[k] = 1
@@ -239,11 +256,11 @@ func become_ally() -> void:
 	howl()
 
 
-## The colours of a boss that joined the legion.
-static func wear_gold(look: ModelLook) -> void:
-	look.set_aura(ALLY_BODY_COLOR, 0.0)
-	look.set_tint(ALLY_BODY_COLOR, ALLY_TINT)
-	look.set_fire(ALLY_BODY_COLOR, ALLY_TINT)
+## The colours of a boss that joined the legion: [param color] in the place of the purple.
+static func wear_gold(look: ModelLook, color: Color) -> void:
+	look.set_aura(ALLY_FIRE_COLOR, 0.0)
+	look.set_tint(color, ALLY_TINT, true)
+	look.set_fire(ALLY_FIRE_COLOR, ALLY_FIRE_TINT)
 	look.set_eyes(ALLY_EYE_COLOR, 0.6)
 	look.set_outline_color(ALLY_OUTLINE_COLOR)
 
@@ -251,6 +268,7 @@ static func wear_gold(look: ModelLook) -> void:
 ## Ally howl: the whole army flashes and gets the howl modifiers for a while.
 func howl() -> void:
 	howls_total += 1
+	_look.play(&"call")
 	_howl_buff_left = data.ally_howl_seconds
 	if not data.ally_howl_modifiers.is_empty():
 		GameState.stats.set_source(_howl_source(), data.ally_howl_modifiers)
@@ -285,8 +303,33 @@ func _process(delta: float) -> void:
 	if _hit_flash > -HIT_FLASH_REST_SECONDS:
 		_hit_flash -= delta
 		_look.set_flash(maxf(_hit_flash, 0.0) / HIT_FLASH_SECONDS * HIT_FLASH_STRENGTH)
-	if _look != null:
-		_look.walk(global_position, delta, body_radius * STRIDE_PER_RADIUS, data.move_speed)
+	if _look == null:
+		return
+	_hurt_rest -= delta
+	# The fall is seen during the freeze frame.
+	var step: float = TimeScaleController.unscaled(delta) if state == State.DEFEATED else delta
+	var place: Vector3 = get_global_transform_interpolated().origin if is_inside_tree() else global_position
+	var in_air: bool = place.y > AIR_HEIGHT
+	if in_air != _in_air:
+		_in_air = in_air
+		_look.hold(&"air", 1.0 if in_air else 0.0, 0.12)
+		if not in_air:
+			_look.play(&"land")
+	_look.walk(place, step, body_radius * STRIDE_PER_RADIUS, data.move_speed)
+
+
+## The howl of the entrance, seen while Main keeps the game paused.
+func play_entrance(seconds: float) -> void:
+	_look.play(&"call")
+	_scene_time = 0.0
+	var scene: Tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_ignore_time_scale(true)
+	scene.tween_method(_step_scene, 0.0, seconds, seconds)
+
+
+func _step_scene(at: float) -> void:
+	if get_tree().paused:
+		_look.step(maxf(at - _scene_time, 0.0))
+	_scene_time = at
 
 
 func _exit_tree() -> void:
@@ -317,10 +360,26 @@ func face(direction: Vector3) -> void:
 	_face(direction)
 
 
-## Visual pose (wind-up / crouch): scales the placeholder body.
+## Visual pose of an attack: below 1 it crouches (wind-up), above 1 it stretches (howl,
+## spell); back at 1 it lets the blow go.
 func set_pose_scale(value: float) -> void:
+	if is_equal_approx(value, _pose_scale):
+		return
+	if _look != null:
+		_look.hold(&"wind_up", clampf((1.0 - value) / 0.15, 0.0, 1.0), 0.12)
+		_look.hold(&"call", clampf((value - 1.0) / 0.12, 0.0, 1.0), 0.12)
+		if is_equal_approx(value, 1.0) and _pose_scale < 0.9:
+			_look.play(&"strike")
+	_pose_scale = value
 	if _visual != null:
-		_visual.scale = Vector3(1.0 / sqrt(maxf(value, 0.01)), value, 1.0 / sqrt(maxf(value, 0.01)))
+		var squash: float = maxf(lerpf(1.0, value, POSE_SQUASH), 0.01)
+		_visual.scale = Vector3(1.0 / sqrt(squash), squash, 1.0 / sqrt(squash))
+
+
+## A blow with one hand, then with the other.
+func _show_claw() -> void:
+	_claw_side = not _claw_side
+	_look.play(&"claw_right" if _claw_side else &"claw_left")
 
 
 ## Spawns [param count] enemies of [param unit] around the boss (they join the crowd).
@@ -533,12 +592,14 @@ func _claw() -> void:
 		crowd.hit_guardian(data.guardian_contact_damage)
 		hit += 1
 	if hit > 0:
+		_show_claw()
 		EventBus.strong_hit.emit(global_position, 0.6)
 
 
 ## Legendary ally swipe: every enemy within ally_attack_radius takes damage (kills inside
 ## the aura convert as usual).
 func _swipe() -> void:
+	_show_claw()
 	var count: int = crowd.get_units_in_radius(global_position, data.ally_attack_radius, CrowdManager.TEAM_ENEMY, _found)
 	for k: int in count:
 		var j: int = _found[k]
@@ -581,6 +642,7 @@ func _enter_fury() -> void:
 	fury = true
 	_look.set_eyes(data.fury_eye_color, 3.0)
 	_look.set_aura(data.fury_eye_color, 0.9)
+	_look.play(&"call")
 	print("[boss] %s Fury" % data.id)
 	AudioManager.play_sfx(data.entrance_sfx)
 	EventBus.strong_hit.emit(global_position, 1.0)
@@ -589,6 +651,8 @@ func _enter_fury() -> void:
 func _defeat() -> void:
 	_end_attack()
 	state = State.DEFEATED
+	_hit_flash = 0.0
+	_look.play(&"fall")
 	print("[boss] %s defeated" % data.id)
 	# Local signal first: Main holds the level-up screen before the boss XP arrives.
 	defeated.emit(self)
@@ -645,7 +709,7 @@ func _dress() -> void:
 	if body == null or not body.material_override is ShaderMaterial:
 		push_error("Boss: the scene of %s needs a Visual/Body mesh with a prop material" % data.id)
 		return
-	_look = ModelLook.new(body.material_override as ShaderMaterial)
+	_look = ModelLook.new(body.material_override as ShaderMaterial, data.rig)
 	var nodes: Array[GeometryInstance3D] = [body]
 	_look.wear(nodes)
 

@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_pulse_weapon_data")
 id = &"tambor_do_lobisomem"
+motion = &"pound"
 name_key = &"EVOLUTION_TAMBOR_DO_LOBISOMEM_NAME"
 description_key = &"EVOLUTION_TAMBOR_DO_LOBISOMEM_DESC"
 max_level = 1

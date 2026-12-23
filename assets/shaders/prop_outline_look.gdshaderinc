@@ -9,12 +9,12 @@ uniform float outline_width = 0.035;
 uniform float near_distance = 16.0;
 
 void vertex() {
-	float kind = floor(UV.x + 0.5);
+	float kind = kind_of(UV.x);
 	if (is_kind(kind, KIND_SHADOW) || is_kind(kind, KIND_EYE)) {
 		VERTEX = vec3(0.0);
 	} else {
 		float width = outline_width * clamp(length(MODELVIEW_MATRIX[3].xyz) / near_distance, 0.8, 2.2) / max(length(MODEL_MATRIX[1].xyz), 0.001);
-		VERTEX = prop_animate(VERTEX + NORMAL * width, kind, UV.y, MODEL_MATRIX[3].xyz, TIME);
+		VERTEX = rig_turn(prop_animate(VERTEX + NORMAL * width, kind, UV.y, MODEL_MATRIX[3].xyz, TIME), 1.0, part_of(UV.x));
 	}
 #ifdef IN_FRONT
 	POSITION = pull_forward(PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0));

@@ -371,6 +371,7 @@ func _play_boss_entrance(node: Boss) -> void:
 	effects.overlay.set_letterbox(true)
 	effects.overlay.name_card(tr(node.data.name_key), maxf(node.data.entrance_seconds - 0.3, 0.5), tr(node.data.tag_key))
 	camera.target = node
+	node.play_entrance(node.data.entrance_seconds)
 	AudioManager.play_sfx(node.data.entrance_sfx)
 	AudioManager.music.play(node.data.fight_music, node.data.entrance_music)
 	if node is CucaBoss:
@@ -480,6 +481,7 @@ func _play_sunrise(node: Boss) -> void:
 	effects.overlay.flash(light.sunrise_flash_alpha, light.sunrise_flash_seconds, light.sunrise_flash_color)
 	effects.overlay.big_text(tr(&"VICTORY_SUNRISE"), light.victory_text_seconds, RECRUIT_TEXT_COLOR, RECRUIT_FONT_SIZE)
 	arena.sunrise()
+	guardian.play_scene(&"cheer", light.victory_scene_seconds)
 	stats.count_purifications = false
 	effects.juice.play_victory()
 	sun_sweep.start(arena.crowd, light, arena.half_size())

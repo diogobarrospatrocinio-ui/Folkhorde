@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/data/boss_dive_attack.gd" id="7_boss_dive_attack"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_attack.gd" id="8_mark"]
 [ext_resource type="Resource" path="res://data/hazards/sopro_do_boitata.tres" id="9_sopro"]
+[ext_resource type="Resource" path="res://assets/models/bosses/boitata_rig.tres" id="rig"]
 
 [sub_resource type="Resource" id="Sub_1"]
 script = ExtResource("4_boss_encircle_attack")
@@ -81,6 +82,8 @@ name_key = &"BOSS_BOITATA"
 tag_key = &"BOSS_BOITATA_TAG"
 joins_name_key = &"BOSS_BOITATA_WITH_ARTICLE"
 scene = ExtResource("2_boitata")
+rig = ExtResource("rig")
+ally_color = Color(0.98, 0.5, 0.12, 1)
 max_hp = 26000.0
 body_radius = 1.1
 move_speed = 7.0

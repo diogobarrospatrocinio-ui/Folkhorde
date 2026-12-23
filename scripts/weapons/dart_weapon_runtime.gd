@@ -36,6 +36,7 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 	if count == 0 and boss == null:
 		return
 	cooldown = WeaponData.at_level(_dart.interval, level)
+	weapons.show_motion(data)
 	var darts: int = maxi(roundi(WeaponData.at_level(_dart.darts, level)), 1)
 	var damage: float = WeaponData.at_level(_dart.damage, level) * weapons.damage_multiplier()
 	if boss != null:

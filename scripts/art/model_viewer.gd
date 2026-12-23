@@ -2,6 +2,7 @@ extends Node3D
 ## Model sheet: every unit type as ally (levels 1, 2, 3) and as enemy (outside the aura,
 ## convertible, elite) in one picture. Open the scene and press play, or run it with
 ##   -- --shot=/path/file.png [--view=units|purify|low|guardian|bosses|props]
+##   -- --view=rig:bosses/lobisomem   (the movements of a character, one picture of each)
 ## to save a picture and quit (purify = the steps of a conversion, low = the Low quality).
 
 const CONFIG: CrowdConfig = preload("res://data/crowd_config.tres")
@@ -33,6 +34,10 @@ func _ready() -> void:
 		"props":
 			_show_models([["props/tree_broad", "props/key_prop"], ["props/tree_tall", "props/key_prop"], ["props/palm", "props/key_prop"], ["props/bush", "props/key_prop"],
 				["props/grass", "props/key_prop"], ["props/fern", "props/key_prop"], ["props/mushrooms", "props/key_prop"], ["props/rock_a", "props/key_prop"], ["props/log", "props/key_prop"]], 4.0, 2.0)
+		"legends":
+			_show_legends()
+		_ when _view.begins_with("rig:"):
+			_show_rig(_view.trim_prefix("rig:"))
 		_:
 			_show_units()
 
@@ -83,6 +88,69 @@ func _show_units() -> void:
 		add_child(node)
 	_camera.position = Vector3(0.0, 11.5, 8.2)
 	_camera.look_at(Vector3(0.0, 0.0, 0.3))
+
+
+## Each boss as an enemy and, beside it, as a recruited legend.
+func _show_legends() -> void:
+	var at: float = -9.5
+	for id: String in ["lobisomem", "boitata", "cuca"]:
+		var boss: BossData = load("res://data/bosses/%s.tres" % id) as BossData
+		var mesh: Mesh = load("res://assets/models/bosses/%s.res" % ("boitata_head" if id == "boitata" else id)) as Mesh
+		var base: ShaderMaterial = load("res://assets/models/bosses/%s_material.tres" % id) as ShaderMaterial
+		for purified: bool in [false, true]:
+			var body: MeshInstance3D = MeshInstance3D.new()
+			body.mesh = mesh
+			var look: ModelLook = ModelLook.new(base, boss.rig)
+			look.wear([body] as Array[GeometryInstance3D])
+			look.step(0.1)
+			if purified:
+				Boss.wear_gold(look, boss.ally_color)
+			body.position.x = at
+			body.rotation_degrees.y = 200.0
+			add_child(body)
+			at += 3.8
+	_camera.position = Vector3(0.0, 9.0, 13.0)
+	_camera.look_at(Vector3(0.0, 1.2, 0.0))
+
+
+## The walk (four moments) and the peak of every movement of a rig, seen like in the game.
+func _show_rig(model: String) -> void:
+	var rig: RigData = load("res://assets/models/%s_rig.tres" % model) as RigData
+	var mesh_path: String = "res://assets/models/%s.res" % model
+	if not ResourceLoader.exists(mesh_path):
+		mesh_path = "res://assets/models/%s_head.res" % model
+	var mesh: Mesh = load(mesh_path) as Mesh
+	var material_path: String = "res://assets/models/%s_material.tres" % model
+	if not ResourceLoader.exists(material_path):
+		material_path = "res://assets/models/guardian/ibere_material.tres"
+	var size: float = mesh.get_aabb().size.y
+	var moments: Array[Array] = [["", 0.0], ["walk", 0.25], ["walk", 0.5], ["walk", 0.75]]
+	for id: StringName in rig.motions:
+		var motion: MotionData = rig.motions[id]
+		var at: float = 0.0
+		for k: int in motion.poses.size():
+			at += motion.seconds[k]
+			if (k == 0 and motion.poses.size() > 1) or k == motion.poses.size() - 1:
+				moments.append([String(id), at - 0.005])
+	var columns: int = 6
+	for n: int in moments.size():
+		var body: MeshInstance3D = MeshInstance3D.new()
+		body.mesh = mesh
+		var look: ModelLook = ModelLook.new(load(material_path) as ShaderMaterial, rig)
+		look.wear([body] as Array[GeometryInstance3D])
+		if moments[n][0] == "walk":
+			look.pose.step(1.0, TAU * (moments[n][1] as float) + 0.4, 1.0)
+		else:
+			look.play(StringName(moments[n][0] as String))
+			look.pose.step(maxf(moments[n][1] as float, 0.0), 0.0, 0.0)
+		look._set_both(ModelLook.PARAM_BONES, look.pose.matrices)
+		var row: int = int(float(n) / float(columns))
+		body.position = Vector3((float(n % columns) - float(columns - 1) * 0.5) * size * 1.15, 0.0, float(row) * size * 1.5)
+		body.rotation_degrees.y = 215.0
+		add_child(body)
+	var middle: float = size * 0.75 * (ceilf(float(moments.size()) / float(columns)) - 1.0)
+	_camera.position = Vector3(0.0, size * 3.5, middle + size * 2.5)
+	_camera.look_at(Vector3(0.0, 0.0, middle + size * 0.12))
 
 
 ## Unique models ([mesh, material] without the suffixes), turned to the camera: from the

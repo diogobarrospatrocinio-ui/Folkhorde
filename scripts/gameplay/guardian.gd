@@ -1,6 +1,6 @@
 class_name Guardian
 extends CharacterBody3D
-## The player's Guardian. Placeholder capsule; all numbers come from GuardianData and
+## The player's Guardian. All numbers come from GuardianData and
 ## FuryConfig. Takes melee damage through CrowdManager (allies within 3 m take it first),
 ## blinks while briefly invulnerable after a hit, and enters the Fúria do Último Guardião
 ## while the horde is small.
@@ -13,6 +13,8 @@ const STEP_LENGTH: float = 1.1
 const FURY_GLOW: float = 1.2
 const MIN_FACING_SPEED: float = 0.15
 const BLINK_PERIOD: float = 0.1
+## The fall goes on while the result screen pauses the game.
+const FALL_SECONDS: float = 1.4
 ## Look "Guardião Dourado".
 const GOLDEN_TINT: Color = Color(1.0, 0.76, 0.2)
 const GOLDEN_TINT_AMOUNT: float = 0.8
@@ -49,6 +51,7 @@ var _invulnerable_time: float = 0.0
 var _dead: bool = false
 var _applied_aura_radius: float = -1.0
 var _look: ModelLook
+var _scene_time: float = 0.0
 var _aura_material: StandardMaterial3D
 var _ring_material: StandardMaterial3D
 var _aura_alpha: float = 0.18
@@ -72,12 +75,13 @@ func _ready() -> void:
 	fury = FuryState.new(fury_config)
 	if data.mesh != null:
 		_body.mesh = data.mesh
-	_look = ModelLook.new(_body.material_override as ShaderMaterial)
+	_look = ModelLook.new(_body.material_override as ShaderMaterial, data.rig)
 	var nodes: Array[GeometryInstance3D] = [_body]
 	_look.wear(nodes)
 	_make_aura_unique()
 	_apply_aura(0.0)
 	EventBus.unit_converted.connect(_on_unit_converted)
+	EventBus.guardian_ability_used.connect(_on_ability_used)
 
 
 func _physics_process(delta: float) -> void:
@@ -97,6 +101,27 @@ func _physics_process(delta: float) -> void:
 	if _invulnerable_time > 0.0:
 		_invulnerable_time = maxf(_invulnerable_time - delta, 0.0)
 	step_aura_boost(delta)
+
+
+## A movement of the rig (a blow of a weapon, the ability).
+func play_motion(id: StringName) -> void:
+	if not _dead:
+		_look.play(id)
+
+
+## A movement that has to be seen even if the game stops: the fall, the cheer at sunrise.
+func play_scene(id: StringName, seconds: float) -> void:
+	_visual.visible = true
+	_look.play(id)
+	var scene: Tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_ignore_time_scale(true)
+	scene.tween_method(_step_scene, 0.0, seconds, seconds)
+
+
+## While the tree is paused _process is quiet and the scene moves the body by itself.
+func _step_scene(at: float) -> void:
+	if get_tree().paused:
+		_look.step(maxf(at - _scene_time, 0.0))
+	_scene_time = at
 
 
 ## Look "Guardião Dourado" (challenge 12): gold paint with light edges.
@@ -127,7 +152,7 @@ func _process(delta: float) -> void:
 	_look.walk(get_global_transform_interpolated().origin, delta, STEP_LENGTH, data.move_speed)
 	_look.set_aura(fury_config.aura_color, fury.blend * FURY_GLOW)
 	# Blink while invulnerable after a hit.
-	_visual.visible = _invulnerable_time <= 0.0 or fmod(_invulnerable_time, BLINK_PERIOD) > BLINK_PERIOD * 0.5
+	_visual.visible = _dead or _invulnerable_time <= 0.0 or fmod(_invulnerable_time, BLINK_PERIOD) > BLINK_PERIOD * 0.5
 
 
 ## Applies one hit from [param source] (melee, hunter, a mark's id...). Ignored while
@@ -144,9 +169,11 @@ func take_damage(amount: float, source: StringName = &"") -> void:
 		hp = maxf(hp, 1.0)
 	hp = maxf(hp, 0.0)
 	_invulnerable_time = data.hit_invulnerability
+	_look.play(&"hurt")
 	EventBus.guardian_damaged.emit(amount, hp)
 	if hp <= 0.0:
 		_dead = true
+		play_scene(&"fall", FALL_SECONDS)
 		died.emit()
 
 
@@ -231,6 +258,10 @@ func aura_radius() -> float:
 func _on_unit_converted(_unit_type: StringName, _position: Vector3, _source: StringName) -> void:
 	if fury != null:
 		heal(fury.heal_per_conversion())
+
+
+func _on_ability_used(_ability_id: StringName) -> void:
+	play_motion(&"call")
 
 
 ## The aura meshes and materials come from the scene file; copy them so changing the

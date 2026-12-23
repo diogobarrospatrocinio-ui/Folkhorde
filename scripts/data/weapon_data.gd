@@ -10,6 +10,8 @@ extends Resource
 @export_range(1, 10, 1) var max_level: int = 5
 ## Card colour on the level-up screen.
 @export var card_color: Color = Color(0.95, 0.85, 0.55)
+## What the Guardian does when it goes off (a name in RigData.motions; empty = nothing).
+@export var motion: StringName = &""
 
 
 ## The object that runs this weapon on the Guardian (WeaponSystem calls tick on it).

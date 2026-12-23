@@ -1,6 +1,7 @@
 // Shared by the unit and the prop shaders: the vertex data of the models made by
 // scripts/art/mesh_kit.gd.
-//   UV.x = kind of part, UV.y = animation weight (0 at the root of the part, 1 at the tip)
+//   UV.x = kind of part + 16 * part of the body (RigData.Bone; 0 in everything without a rig),
+//   UV.y = animation weight (0 at the root of the part, 1 at the tip)
 //   CUSTOM0 = paint (rgb, sRGB as the Compatibility renderer expects) and how much it is its own colour (a)
 //   NORMAL = smooth normal, used to push out the outline (the flat shading is computed in
 //            the fragment shader)
@@ -14,6 +15,14 @@ const float KIND_CROWN = 6.0;
 const float KIND_BLOOM = 7.0;
 const float KIND_SHADOW = 8.0;
 const float KIND_GLOW = 9.0;
+
+float kind_of(float uv_x) {
+	return mod(floor(uv_x + 0.5), 16.0);
+}
+
+float part_of(float uv_x) {
+	return floor((uv_x + 0.5) / 16.0);
+}
 
 bool is_kind(float kind, float wanted) {
 	return abs(kind - wanted) < 0.5;

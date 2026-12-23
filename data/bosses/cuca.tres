@@ -12,6 +12,7 @@
 [ext_resource type="Resource" path="res://data/hazards/feitico_da_cuca_marca.tres" id="10_marca"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_attack.gd" id="11_mark"]
 [ext_resource type="Resource" path="res://data/hazards/raio_da_cuca.tres" id="12_raio"]
+[ext_resource type="Resource" path="res://assets/models/bosses/cuca_rig.tres" id="rig"]
 
 [sub_resource type="Resource" id="Sub_1"]
 script = ExtResource("4_boss_area_spell_attack")
@@ -99,6 +100,7 @@ name_key = &"BOSS_CUCA"
 tag_key = &"BOSS_CUCA_TAG"
 joins_name_key = &"BOSS_CUCA"
 scene = ExtResource("2_cuca")
+rig = ExtResource("rig")
 max_hp = 34000.0
 body_radius = 1.2
 move_speed = 3.4

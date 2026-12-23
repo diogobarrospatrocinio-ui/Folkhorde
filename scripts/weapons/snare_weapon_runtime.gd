@@ -26,6 +26,8 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 		tied_now = _tie_everyone(weapons, from)
 		cooldown = WeaponData.at_level(_snare.interval, level) if tied_now > 0 else 0.25
 		tied += tied_now
+		if tied_now > 0:
+			weapons.show_motion(data)
 		return
 	var wanted: int = roundi(WeaponData.at_level(_snare.targets, level))
 	var seconds: float = WeaponData.at_level(_snare.root_seconds, level)
@@ -36,6 +38,8 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 	# Nobody in reach: try again soon instead of wasting the throw.
 	cooldown = WeaponData.at_level(_snare.interval, level) if done > 0 else 0.25
 	tied += done
+	if done > 0:
+		weapons.show_motion(data)
 
 
 ## Rede da Iara: one net over the whole reach. Everybody is tied and dragged into the aura,

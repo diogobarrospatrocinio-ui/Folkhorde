@@ -169,6 +169,7 @@ func _break_cauldron(k: int) -> void:
 	part_open[k + 1] = 0
 	_cauldrons[k].set_lit(false)
 	cauldrons_broken += 1
+	_look.play(&"hurt")
 	print("[boss] cauldron destroyed (%d left)" % (lit_before - 1))
 	AudioManager.play_sfx(cuca.break_sfx)
 	EventBus.strong_hit.emit(parts[k + 1], 1.0)

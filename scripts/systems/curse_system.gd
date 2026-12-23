@@ -8,6 +8,7 @@ signal cursed(text_key: StringName, seconds: float, color: Color)
 
 const MESH: Mesh = preload("res://assets/models/bosses/cuca.res")
 const MATERIAL: ShaderMaterial = preload("res://assets/models/bosses/cuca_material.tres")
+const RIG: RigData = preload("res://assets/models/bosses/cuca_rig.tres")
 ## Place in front of the camera, in metres: high in the picture.
 const SKY_PLACE: Vector3 = Vector3(0.0, 1.55, -9.0)
 const SKY_SCALE: float = 0.46
@@ -37,7 +38,7 @@ func _ready() -> void:
 	_model.mesh = MESH
 	_model.visible = false
 	add_child(_model)
-	_look = ModelLook.new(MATERIAL)
+	_look = ModelLook.new(MATERIAL, RIG)
 	_look.wear([_model] as Array[GeometryInstance3D])
 	EventBus.wave_started.connect(plan_wave)
 	EventBus.wave_ended.connect(_on_wave_ended)
@@ -133,7 +134,7 @@ func _take(count: int) -> void:
 			EventBus.ally_corrupted.emit(kind, at)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if _shown_for < 0.0 or camera == null:
 		_model.visible = false
 		return
@@ -148,6 +149,9 @@ func _process(_delta: float) -> void:
 	var turn: Basis = view.basis * Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, 0.25)
 	_model.global_transform = Transform3D(turn.scaled_local(size), view * (SKY_PLACE + Vector3(0.0, laugh, 0.0)))
 	_look.set_flash(0.25 * laugh / 0.12)
+	if not _look.pose.is_playing():
+		_look.play(&"laugh")
+	_look.step(delta)
 
 
 func _on_wave_ended(_wave_number: int) -> void:

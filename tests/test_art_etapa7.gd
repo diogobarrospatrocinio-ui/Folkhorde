@@ -195,10 +195,10 @@ func test_a_recruited_boss_turns_gold_alone() -> void:
 	# Walking moves the phase; a teleport does not.
 	look.walk(Vector3.ZERO, 0.1, 1.0, 5.0)
 	look.walk(Vector3(0.5, 0.0, 0.0), 0.1, 1.0, 5.0)
-	var phase: float = look.material.get_shader_parameter(ModelLook.PARAM_WALK_PHASE) as float
+	var phase: float = look.steps()
 	assert_almost(phase, PI * 0.5, 0.01, "half a step")
 	look.walk(Vector3(30.0, 0.0, 0.0), 0.1, 1.0, 5.0)
-	assert_almost(look.material.get_shader_parameter(ModelLook.PARAM_WALK_PHASE) as float, phase, 0.001, "a teleport is not a step")
+	assert_almost(look.steps(), phase, 0.001, "a teleport is not a step")
 
 
 func test_boss_damage_numbers_add_up() -> void:

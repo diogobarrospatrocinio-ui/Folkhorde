@@ -1,0 +1,249 @@
+[gd_resource type="Resource" script_class="RigData" load_steps=27 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/rig_data.gd" id="1_rig"]
+[ext_resource type="Script" path="res://scripts/data/pose_data.gd" id="2_pose"]
+[ext_resource type="Script" path="res://scripts/data/motion_data.gd" id="3_motion"]
+
+[sub_resource type="Resource" id="pose_crouch"]
+script = ExtResource("2_pose")
+move = Vector3(0, -0.1, 0)
+trunk = Vector3(-14, 0, 0)
+leg_right = Vector3(38, 0, 8)
+shin_right = Vector3(-62, 0, 0)
+leg_left = Vector3(22, 0, -8)
+shin_left = Vector3(-48, 0, 0)
+
+[sub_resource type="Resource" id="pose_hurt"]
+script = ExtResource("2_pose")
+move = Vector3(0, -0.05, 0.14)
+trunk = Vector3(20, 14, 0)
+head = Vector3(22, -12, 0)
+arm_right = Vector3(-25, 0, 28)
+arm_left = Vector3(-25, 0, -32)
+leg_right = Vector3(24, 0, 0)
+shin_right = Vector3(-30, 0, 0)
+leg_left = Vector3(-14, 0, 0)
+
+[sub_resource type="Resource" id="pose_cheer_a"]
+script = ExtResource("2_pose")
+move = Vector3(0, -0.06, 0)
+trunk = Vector3(-8, 0, 0)
+arm_right = Vector3(20, 0, 20)
+arm_left = Vector3(20, 0, 0)
+leg_right = Vector3(20, 0, 5)
+shin_right = Vector3(-36, 0, 0)
+leg_left = Vector3(20, 0, -5)
+shin_left = Vector3(-36, 0, 0)
+
+[sub_resource type="Resource" id="pose_cheer_b"]
+script = ExtResource("2_pose")
+move = Vector3(0, 0.1, 0)
+trunk = Vector3(10, 0, 0)
+head = Vector3(18, 0, 0)
+arm_right = Vector3(70, 0, 30)
+arm_left = Vector3(76, 0, 0)
+leg_right = Vector3(-8, 0, 6)
+leg_left = Vector3(8, 0, -6)
+
+[sub_resource type="Resource" id="pose_kneel"]
+script = ExtResource("2_pose")
+move = Vector3(0, -0.4, -0.02)
+trunk = Vector3(-24, 8, 0)
+head = Vector3(-22, 0, 0)
+arm_right = Vector3(14, 0, 16)
+arm_left = Vector3(30, 0, -10)
+leg_right = Vector3(6, 0, 4)
+shin_right = Vector3(-88, 0, 0)
+leg_left = Vector3(60, 0, -6)
+shin_left = Vector3(-94, 0, 0)
+
+[sub_resource type="Resource" id="pose_fallen"]
+script = ExtResource("2_pose")
+move = Vector3(0, -0.68, -0.25)
+hips = Vector3(-84, 0, 10)
+trunk = Vector3(4, 12, 0)
+head = Vector3(26, 24, 0)
+arm_right = Vector3(20, 0, 50)
+arm_left = Vector3(30, 30, -40)
+leg_right = Vector3(12, 0, 10)
+shin_right = Vector3(-16, 0, 0)
+leg_left = Vector3(-6, 0, -12)
+shin_left = Vector3(-30, 0, 0)
+
+[sub_resource type="Resource" id="pose_stepped"]
+script = ExtResource("2_pose")
+leg_right = Vector3(34, 0, 6)
+shin_right = Vector3(-20, 0, 0)
+leg_left = Vector3(-26, 0, -6)
+shin_left = Vector3(-14, 0, 0)
+
+[sub_resource type="Resource" id="pose_thrust"]
+script = ExtResource("2_pose")
+move = Vector3(0, 0, 0.05)
+trunk = Vector3(5, -16, 0)
+head = Vector3(-3, 14, 0)
+arm_right = Vector3(0, -58, 14)
+forearm_right = Vector3(0, -46, 0)
+arm_left = Vector3(6, -6, 0)
+leg_right = Vector3(-14, 0, 6)
+leg_left = Vector3(20, 0, -6)
+shin_left = Vector3(-12, 0, 0)
+
+[sub_resource type="Resource" id="pose_draw"]
+script = ExtResource("2_pose")
+trunk = Vector3(0, 6, 0)
+arm_right = Vector3(0, 6, 0)
+forearm_right = Vector3(0, 10, 0)
+
+[sub_resource type="Resource" id="pose_spin_a"]
+script = ExtResource("2_pose")
+move = Vector3(0, -0.1, 0)
+hips = Vector3(0, 1, 0)
+trunk = Vector3(-12, 0, 0)
+arm_right = Vector3(-10, -20, 20)
+arm_left = Vector3(-10, 30, -10)
+leg_right = Vector3(26, 0, 14)
+shin_right = Vector3(-44, 0, 0)
+leg_left = Vector3(18, 0, -14)
+shin_left = Vector3(-40, 0, 0)
+
+[sub_resource type="Resource" id="pose_spin_b"]
+script = ExtResource("2_pose")
+move = Vector3(0, -0.1, 0)
+hips = Vector3(0, 360, 0)
+trunk = Vector3(-12, 0, 0)
+arm_right = Vector3(-10, -20, 26)
+arm_left = Vector3(-10, 34, -14)
+leg_right = Vector3(26, 0, 14)
+shin_right = Vector3(-44, 0, 0)
+leg_left = Vector3(18, 0, -14)
+shin_left = Vector3(-40, 0, 0)
+
+[sub_resource type="Resource" id="pose_raise_"]
+script = ExtResource("2_pose")
+move = Vector3(0, 0.1, 0)
+trunk = Vector3(14, 0, 0)
+head = Vector3(14, 0, 0)
+arm_right = Vector3(56, 0, 20)
+arm_left = Vector3(62, 0, 0)
+leg_right = Vector3(-6, 0, 0)
+leg_left = Vector3(10, 0, 0)
+
+[sub_resource type="Resource" id="pose_pound"]
+script = ExtResource("2_pose")
+move = Vector3(0, -0.14, 0)
+trunk = Vector3(-22, 0, 0)
+head = Vector3(14, 0, 0)
+arm_right = Vector3(-40, 0, 20)
+arm_left = Vector3(-36, 0, -10)
+leg_right = Vector3(36, 0, 6)
+shin_right = Vector3(-64, 0, 0)
+leg_left = Vector3(26, 0, -6)
+shin_left = Vector3(-56, 0, 0)
+
+[sub_resource type="Resource" id="pose_throw_a"]
+script = ExtResource("2_pose")
+trunk = Vector3(8, -26, 0)
+arm_right = Vector3(60, -40, 40)
+arm_left = Vector3(-10, 0, 0)
+
+[sub_resource type="Resource" id="pose_throw_b"]
+script = ExtResource("2_pose")
+move = Vector3(0, -0.04, -0.08)
+trunk = Vector3(-14, 30, 0)
+head = Vector3(4, -22, 0)
+arm_right = Vector3(6, 50, 0)
+forearm_right = Vector3(0, 30, 0)
+arm_left = Vector3(-16, 0, -10)
+
+[sub_resource type="Resource" id="motion_thrust"]
+script = ExtResource("3_motion")
+poses = Array[StringName]([&"thrust", &"thrust", &"draw"])
+seconds = PackedFloat32Array(0.05, 0.05, 0.16)
+back_seconds = 0.1
+
+[sub_resource type="Resource" id="motion_spin"]
+script = ExtResource("3_motion")
+poses = Array[StringName]([&"spin_a", &"spin_b", &"spin_a"])
+seconds = PackedFloat32Array(0.04, 0.26, 0)
+back_seconds = 0.2
+
+[sub_resource type="Resource" id="motion_pound"]
+script = ExtResource("3_motion")
+poses = Array[StringName]([&"raise_", &"pound", &"pound"])
+seconds = PackedFloat32Array(0.07, 0.09, 0.08)
+back_seconds = 0.24
+
+[sub_resource type="Resource" id="motion_throw"]
+script = ExtResource("3_motion")
+poses = Array[StringName]([&"throw_a", &"throw_b", &"throw_b"])
+seconds = PackedFloat32Array(0.06, 0.1, 0.05)
+back_seconds = 0.2
+
+[sub_resource type="Resource" id="motion_call"]
+script = ExtResource("3_motion")
+poses = Array[StringName]([&"cheer_a", &"cheer_b", &"cheer_b"])
+seconds = PackedFloat32Array(0.08, 0.14, 0.32)
+back_seconds = 0.28
+
+[sub_resource type="Resource" id="motion_hurt"]
+script = ExtResource("3_motion")
+poses = Array[StringName]([&"hurt"])
+seconds = PackedFloat32Array(0.06)
+back_seconds = 0.26
+
+[sub_resource type="Resource" id="motion_fall"]
+script = ExtResource("3_motion")
+poses = Array[StringName]([&"hurt", &"kneel", &"kneel", &"fallen"])
+seconds = PackedFloat32Array(0.12, 0.3, 0.18, 0.34)
+back_seconds = 0.2
+stays = true
+
+[sub_resource type="Resource" id="motion_cheer"]
+script = ExtResource("3_motion")
+poses = Array[StringName]([&"cheer_a", &"cheer_b", &"cheer_b", &"cheer_a", &"cheer_b", &"cheer_b"])
+seconds = PackedFloat32Array(0.2, 0.22, 0.5, 0.2, 0.2, 0.8)
+back_seconds = 0.5
+stays = true
+
+[resource]
+script = ExtResource("1_rig")
+joints = PackedVector3Array(0, 0.86, 0, 0, 0.93, 0, 0, 1.37, 0, 0, 1.44, -0.05, 0.2, 1.26, 0, 0.42, 1.21, 0.12, -0.2, 1.26, 0, -0.35, 1.2, -0.23, 0.11, 0.86, 0, 0.13, 0.47, -0.03, -0.11, 0.86, 0, -0.13, 0.47, -0.03, 0, 0.9, 0.1)
+leg_swing = 38
+knee_bend = 62
+arm_swing = 9
+right_arm_share = 0.8
+elbow_bend = 0
+bounce = 0.045
+lean = 11
+twist = 6
+roll = 3
+breathe = 2.6
+breathe_speed = 2.1
+poses = Dictionary[StringName, ExtResource("2_pose")]({
+&"crouch": SubResource("pose_crouch"),
+&"hurt": SubResource("pose_hurt"),
+&"cheer_a": SubResource("pose_cheer_a"),
+&"cheer_b": SubResource("pose_cheer_b"),
+&"kneel": SubResource("pose_kneel"),
+&"fallen": SubResource("pose_fallen"),
+&"stepped": SubResource("pose_stepped"),
+&"thrust": SubResource("pose_thrust"),
+&"draw": SubResource("pose_draw"),
+&"spin_a": SubResource("pose_spin_a"),
+&"spin_b": SubResource("pose_spin_b"),
+&"raise_": SubResource("pose_raise_"),
+&"pound": SubResource("pose_pound"),
+&"throw_a": SubResource("pose_throw_a"),
+&"throw_b": SubResource("pose_throw_b")
+})
+motions = Dictionary[StringName, ExtResource("3_motion")]({
+&"thrust": SubResource("motion_thrust"),
+&"spin": SubResource("motion_spin"),
+&"pound": SubResource("motion_pound"),
+&"throw": SubResource("motion_throw"),
+&"call": SubResource("motion_call"),
+&"hurt": SubResource("motion_hurt"),
+&"fall": SubResource("motion_fall"),
+&"cheer": SubResource("motion_cheer")
+})

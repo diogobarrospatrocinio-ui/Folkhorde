@@ -7,6 +7,7 @@ const LIGHT: Color = Color(0.92, 0.9, 1.0)
 const AMBIENT: Color = Color(0.72, 0.66, 0.95)
 const TURN_SPEED: float = 0.9
 const REST_ANGLE: float = 0.35
+const OUTLINE_WIDTH: float = 0.016
 
 var turning: bool = false:
 	set(value):
@@ -14,27 +15,32 @@ var turning: bool = false:
 		render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE if value else SubViewport.UPDATE_ONCE
 
 var _body: MeshInstance3D
+var _look: ModelLook
 var _angle: float = REST_ANGLE
 
 
-static func create(mesh: Mesh, base: ShaderMaterial, pixels: Vector2i) -> ModelPortrait:
+static func create(mesh: Mesh, base: ShaderMaterial, pixels: Vector2i, rig: RigData = null) -> ModelPortrait:
 	var out: ModelPortrait = ModelPortrait.new()
 	out.name = "ModelPortrait"
 	out.size = pixels
 	out.transparent_bg = true
 	out.world_3d = World3D.new()
 	out.msaa_3d = Viewport.MSAA_4X
-	out._build(mesh, base)
+	out._build(mesh, base, rig)
 	out.turning = false
 	return out
 
 
-func _build(mesh: Mesh, base: ShaderMaterial) -> void:
+func _build(mesh: Mesh, base: ShaderMaterial, rig: RigData) -> void:
 	_body = MeshInstance3D.new()
 	_body.mesh = mesh
 	add_child(_body)
 	var nodes: Array[GeometryInstance3D] = [_body]
-	ModelLook.new(base).wear(nodes)
+	_look = ModelLook.new(base, rig)
+	_look.wear(nodes)
+	# Seen from so close, the outline of the game would be too thick.
+	if _look.outline != null:
+		_look.outline.set_shader_parameter(&"outline_width", OUTLINE_WIDTH)
 	var light: DirectionalLight3D = DirectionalLight3D.new()
 	light.rotation_degrees = Vector3(-38.0, 30.0, 0.0)
 	light.light_color = LIGHT
@@ -59,5 +65,6 @@ func _build(mesh: Mesh, base: ShaderMaterial) -> void:
 
 func _process(delta: float) -> void:
 	if turning:
+		_look.step(delta)
 		_angle += delta * TURN_SPEED
 		_body.rotation.y = _angle

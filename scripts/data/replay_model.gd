@@ -5,5 +5,8 @@ extends Resource
 @export var id: StringName = &""
 @export var mesh: Mesh
 @export var material: ShaderMaterial
+@export var rig: RigData
+## Natural colour of the purified boss (BossData.ally_color).
+@export var ally_color: Color = Color(1.0, 0.82, 0.35)
 ## A broken cauldron lies on its side.
 @export_range(-180.0, 180.0, 1.0, "suffix:°") var tilt_degrees: float = 0.0

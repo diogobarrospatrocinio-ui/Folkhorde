@@ -1,13 +1,15 @@
 class_name ModelLook
 extends RefCounted
 ## The look of one unique character (Guardian, boss, cauldron): its own copies of the prop
-## material and of the outline, plus the walk that the shader animates (no skeletons).
+## material and of the outline and, if it has a rig, its walk, poses and movements
+## (CharacterPose; no skeleton nodes).
 
-const PARAM_WALK_PHASE: StringName = &"walk_phase"
-const PARAM_WALK_AMOUNT: StringName = &"walk_amount"
+const PARAM_RIGGED: StringName = &"rigged"
+const PARAM_BONES: StringName = &"bones"
 const PARAM_FLASH: StringName = &"flash"
 const PARAM_TINT_COLOR: StringName = &"tint_color"
 const PARAM_TINT_AMOUNT: StringName = &"tint_amount"
+const PARAM_TINT_PURPLE_ONLY: StringName = &"tint_purple_only"
 const PARAM_EYE_COLOR: StringName = &"eye_color"
 const PARAM_EYE_GLOW: StringName = &"eye_glow"
 const PARAM_AURA_COLOR: StringName = &"aura_color"
@@ -20,16 +22,28 @@ const MAX_STEP: float = 2.0
 
 var material: ShaderMaterial
 var outline: ShaderMaterial
+## How it moves; null for a thing without a rig (altars, cauldrons).
+var pose: CharacterPose
 
 var _last: Vector3 = Vector3.INF
 var _phase: float = 0.0
 var _amount: float = 0.0
 
 
-func _init(base: ShaderMaterial) -> void:
+func _init(base: ShaderMaterial, rig: RigData = null) -> void:
 	material = base.duplicate() as ShaderMaterial
 	outline = material.next_pass.duplicate() as ShaderMaterial if material.next_pass != null else null
 	material.next_pass = outline
+	if rig != null:
+		pose = CharacterPose.new(rig)
+		_set_both(PARAM_RIGGED, 1.0)
+		_set_both(PARAM_BONES, pose.matrices)
+
+
+func _set_both(parameter: StringName, value: Variant) -> void:
+	material.set_shader_parameter(parameter, value)
+	if outline != null:
+		outline.set_shader_parameter(parameter, value)
 
 
 func wear(nodes: Array[GeometryInstance3D]) -> void:
@@ -48,18 +62,42 @@ func walk(position: Vector3, delta: float, stride: float, full_speed: float) -> 
 		moved = 0.0
 	_phase = fmod(_phase + moved / maxf(stride, 0.01) * PI, TAU)
 	_amount = move_toward(_amount, clampf(moved / delta / maxf(full_speed, 0.01), 0.0, 1.0), delta * 6.0)
-	for pass_material: ShaderMaterial in [material, outline]:
-		if pass_material != null:
-			pass_material.set_shader_parameter(PARAM_WALK_PHASE, _phase)
-			pass_material.set_shader_parameter(PARAM_WALK_AMOUNT, _amount)
+	step(delta)
+
+
+## Steps taken so far, in radians (half a turn per step).
+func steps() -> float:
+	return _phase
+
+
+## One frame of the poses without covering ground (entrances, portraits, a fall).
+func step(delta: float) -> void:
+	if pose == null:
+		return
+	pose.step(delta, _phase, _amount)
+	_set_both(PARAM_BONES, pose.matrices)
+
+
+## A short movement of the rig: a blow, a howl, a hit taken.
+func play(id: StringName) -> void:
+	if pose != null:
+		pose.play(id)
+
+
+## Keeps part of a pose (wind-up, fall) until it is told otherwise.
+func hold(id: StringName, amount: float, seconds: float = 0.1) -> void:
+	if pose != null:
+		pose.hold(id, amount, seconds)
 
 
 func set_flash(amount: float) -> void:
 	material.set_shader_parameter(PARAM_FLASH, amount)
 
 
-## Pours a team colour over the paint.
-func set_tint(color: Color, amount: float) -> void:
+## Pours a team colour over the paint; [param purple_only]: only over the purple and magenta
+## parts (a purified boss keeps its teeth, claws and tongue).
+func set_tint(color: Color, amount: float, purple_only: bool = false) -> void:
+	material.set_shader_parameter(PARAM_TINT_PURPLE_ONLY, 1.0 if purple_only else 0.0)
 	material.set_shader_parameter(PARAM_TINT_COLOR, color)
 	material.set_shader_parameter(PARAM_TINT_AMOUNT, amount)
 

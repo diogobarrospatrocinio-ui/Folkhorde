@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_pulse_weapon_data")
 id = &"canto_do_uirapuru"
+motion = &"pound"
 name_key = &"EVOLUTION_CANTO_DO_UIRAPURU_NAME"
 description_key = &"EVOLUTION_CANTO_DO_UIRAPURU_DESC"
 max_level = 1

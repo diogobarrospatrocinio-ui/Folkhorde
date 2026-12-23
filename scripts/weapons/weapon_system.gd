@@ -141,6 +141,11 @@ func damage_multiplier() -> float:
 	return _guardian.damage_multiplier()
 
 
+## The Guardian makes the movement of a weapon that has just gone off.
+func show_motion(weapon: WeaponData) -> void:
+	_guardian.play_motion(weapon.motion)
+
+
 ## A weapon hit on a common enemy: damage plus a floating number.
 func hit_enemy(target: int, amount: float) -> void:
 	if damage_numbers != null and crowd.is_alive(target):

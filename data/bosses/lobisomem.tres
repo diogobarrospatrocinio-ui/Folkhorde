@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/bosses/lobisomem.tscn" id="7_scene"]
 [ext_resource type="Script" path="res://scripts/data/boss_mark_attack.gd" id="8_mark"]
 [ext_resource type="Resource" path="res://data/hazards/garras_do_lobisomem.tres" id="9_garras"]
+[ext_resource type="Resource" path="res://assets/models/bosses/lobisomem_rig.tres" id="rig"]
 
 [sub_resource type="Resource" id="Attack_howl"]
 script = ExtResource("3_summon")
@@ -64,6 +65,8 @@ name_key = &"BOSS_LOBISOMEM"
 tag_key = &"BOSS_LOBISOMEM_TAG"
 joins_name_key = &"BOSS_LOBISOMEM_WITH_ARTICLE"
 scene = ExtResource("7_scene")
+rig = ExtResource("rig")
+ally_color = Color(0.78, 0.5, 0.28, 1)
 max_hp = 3000.0
 body_radius = 1.2
 move_speed = 3.2

@@ -11,6 +11,9 @@ signal looped()
 const FLOATS_PER_INSTANCE: int = 20
 ## A unit that moved more than this between two frames was replaced or thrown: no blend.
 const MAX_JUMP: float = 5.0
+## Walk of the bosses: metres per step and the speed of a full stride.
+const BOSS_STRIDE: float = 1.4
+const BOSS_SPEED: float = 3.0
 const MAX_DELTA: float = 0.1
 const FOCUS_ON_CENTER: float = 0.45
 const LOOK_HEIGHT: float = 0.9
@@ -30,8 +33,9 @@ var _materials: Array[ShaderMaterial] = []
 var _buffers: Array[PackedFloat32Array] = []
 var _count: PackedInt32Array = PackedInt32Array()
 var _models: Array[MeshInstance3D] = []
-var _model_looks: Array[ShaderMaterial] = []
-var _golden_looks: Array[ShaderMaterial] = []
+var _model_looks: Array[ModelLook] = []
+var _golden_looks: Array[ModelLook] = []
+var _models_time: float = 0.0
 var _guardian: Node3D
 var _guardian_body: Node3D
 var _aura: Array[Node3D] = []
@@ -277,6 +281,8 @@ func _show_models(blend: float) -> void:
 	var b: int = _offset(_frame + 1)
 	var count: int = bytes[a + 9]
 	var next_count: int = bytes[b + 9]
+	var stepped: float = maxf(time - _models_time, 0.0)
+	_models_time = time
 	for k: int in _models.size():
 		var node: MeshInstance3D = _models[k]
 		node.visible = k < count
@@ -293,7 +299,10 @@ func _show_models(blend: float) -> void:
 		var golden: bool = (bytes[o + 7] & ReplayFormat.GOLDEN_BIT) != 0
 		var size: float = float(bytes[o + 7] & 127) / ReplayFormat.SIZE_SCALE
 		node.mesh = config.models[kind].mesh
-		node.material_override = _golden_looks[kind] if golden else _model_looks[kind]
+		var model_look: ModelLook = _golden_looks[kind] if golden else _model_looks[kind]
+		node.material_override = model_look.material
+		if config.models[kind].rig != null:
+			model_look.walk(at, stepped, BOSS_STRIDE, BOSS_SPEED)
 		node.position = at
 		node.rotation = Vector3(0.0, atan2(-look.x, -look.y), deg_to_rad(config.models[kind].tilt_degrees))
 		node.scale = Vector3.ONE * size
@@ -348,10 +357,10 @@ func _build_units() -> void:
 
 func _build_models() -> void:
 	for model: ReplayModel in config.models:
-		_model_looks.append(ModelLook.new(model.material).material)
-		var golden: ModelLook = ModelLook.new(model.material)
-		Boss.wear_gold(golden)
-		_golden_looks.append(golden.material)
+		_model_looks.append(ModelLook.new(model.material, model.rig))
+		var golden: ModelLook = ModelLook.new(model.material, model.rig)
+		Boss.wear_gold(golden, model.ally_color)
+		_golden_looks.append(golden)
 	for k: int in ReplayFormat.MAX_MODELS:
 		var node: MeshInstance3D = MeshInstance3D.new()
 		node.name = "Model%d" % k
@@ -367,7 +376,7 @@ func _build_guardian(guardian: Guardian) -> void:
 	add_child(_guardian)
 	var parts: Array[MeshInstance3D] = guardian.picture_parts()
 	_guardian_body = parts[0]
-	_guardian_look = ModelLook.new(parts[0].material_override as ShaderMaterial)
+	_guardian_look = ModelLook.new(parts[0].material_override as ShaderMaterial, guardian.data.rig)
 	_guardian_look.wear([parts[0]] as Array[GeometryInstance3D])
 	_guardian_speed = guardian.data.move_speed
 	for part: MeshInstance3D in parts:

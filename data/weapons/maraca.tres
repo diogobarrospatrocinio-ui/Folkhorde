@@ -6,6 +6,7 @@
 [resource]
 script = ExtResource("1_pulse_weapon_data")
 id = &"maraca"
+motion = &"pound"
 name_key = &"WEAPON_MARACA_NAME"
 description_key = &"WEAPON_MARACA_DESC"
 max_level = 5

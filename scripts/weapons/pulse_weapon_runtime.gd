@@ -42,6 +42,7 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 		return
 	cooldown = WeaponData.at_level(_pulse.interval, level)
 	pulses += 1
+	weapons.show_motion(data)
 	var crowd: CrowdManager = weapons.crowd
 	var from: Vector3 = weapons.guardian_position()
 	var radius: float = WeaponData.at_level(_pulse.radius, level)

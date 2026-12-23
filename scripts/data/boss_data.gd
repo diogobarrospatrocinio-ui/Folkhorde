@@ -13,6 +13,8 @@ extends Resource
 @export var joins_name_key: StringName = &""
 ## The boss node (root script: Boss or a subclass).
 @export var scene: PackedScene
+## How its model moves (walk, poses, blows).
+@export var rig: RigData
 
 @export_group("Stats")
 @export_range(1.0, 100000.0, 1.0) var max_hp: float = 3000.0
@@ -65,6 +67,8 @@ extends Resource
 @export var recruitable: bool = true
 
 @export_group("As a legendary ally")
+## Natural colour that takes the place of the purple when it is purified.
+@export var ally_color: Color = Color(1.0, 0.82, 0.35)
 ## Distance behind the Guardian where it walks when there is nothing to fight.
 @export_range(0.0, 20.0, 0.5, "suffix:m") var ally_follow_distance: float = 4.0
 @export_range(0.0, 20.0, 0.1, "suffix:m/s") var ally_speed: float = 6.5

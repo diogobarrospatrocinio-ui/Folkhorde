@@ -11,6 +11,8 @@ extends Resource
 
 ## The model (empty = the one in guardian.tscn).
 @export var mesh: Mesh
+## How the model moves (walk, poses, blows).
+@export var rig: RigData
 ## Colour of the card in the guardian choice.
 @export var color: Color = Color(0.45, 0.95, 1.0)
 

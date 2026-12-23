@@ -140,7 +140,7 @@ func _card(guardian: GuardianData) -> Button:
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	picture.modulate = Color.WHITE if open else SHADOW_TINT
 	if guardian.mesh != null:
-		var portrait: ModelPortrait = ModelPortrait.create(guardian.mesh, GUARDIAN_MATERIAL, PICTURE * 2)
+		var portrait: ModelPortrait = ModelPortrait.create(guardian.mesh, GUARDIAN_MATERIAL, PICTURE * 2, guardian.rig)
 		card.add_child(portrait)
 		picture.texture = portrait.get_texture()
 		_portraits.append(portrait)
