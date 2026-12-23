@@ -61,9 +61,11 @@ enum Stat {
 	FUSION_COUNT,
 	## Flat: levels above CrowdConfig.max_level that a fusion can reach.
 	FUSION_MAX_LEVEL,
+	## Fraction of weapon damage for every ally alive (the way of the Iberê).
+	CROWD_ARMS,
 }
 
-const STAT_COUNT: int = 34
+const STAT_COUNT: int = 35
 
 @export var stat: Stat = Stat.ALLY_DAMAGE
 @export_range(-1000.0, 1000.0, 0.01) var value: float = 0.0

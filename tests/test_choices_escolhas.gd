@@ -283,3 +283,20 @@ func test_the_two_guardians_play_differently() -> void:
 	for guardian: GuardianData in [IBERE, JACI]:
 		assert_true(tr(guardian.style_key) != String(guardian.style_key), "%s says how it plays" % guardian.id)
 		assert_true(guardian.starting_weapons.size() == 3, "%s: 3 first weapons" % guardian.id)
+
+
+func test_the_weapons_of_the_ibere_grow_with_the_horde() -> void:
+	var ibere: GuardianData = load("res://data/guardians/ibere.tres") as GuardianData
+	var per_ally: float = 0.0
+	for modifier: StatModifierData in ibere.passive_modifiers:
+		if modifier.stat == StatModifierData.Stat.CROWD_ARMS:
+			per_ally = modifier.value
+	assert_true(per_ally > 0.0, "every ally counts")
+	_begin()
+	GameState.stats.set_source(&"test:ibere", ibere.passive_modifiers)
+	var alone: float = _guardian.weapons.damage_multiplier()
+	for k: int in 10:
+		_crowd.spawn_unit(0, CrowdManager.TEAM_ALLY, Vector3(float(k), 0.0, 3.0))
+	assert_almost(_guardian.weapons.damage_multiplier(), alone * (1.0 + 10.0 * per_ally), 0.001, "10 allies, harder blows")
+	_end()
+	assert_eq(StatText.amount(StatModifierData.Stat.LONE_HUNTER, 0.003), "+%s%%" % StatText.number(0.3), "a small bonus is never written as 0%")

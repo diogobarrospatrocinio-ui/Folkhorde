@@ -178,6 +178,8 @@ func aura_radius() -> float:
 func damage_multiplier() -> float:
 	var stats: StatModifiers = GameState.stats
 	var lone: float = stats.value(StatModifierData.Stat.LONE_HUNTER) * float(maxi(crowd.config.lone_allies - crowd.ally_count, 0)) if crowd != null else 0.0
+	if crowd != null:
+		lone += stats.value(StatModifierData.Stat.CROWD_ARMS) * float(crowd.ally_count)
 	return _guardian.damage_multiplier() * stats.multiplier(StatModifierData.Stat.WEAPON_DAMAGE) * (1.0 + maxf(lone, 0.0)) * (crowd.crowd_factor() if crowd != null else 1.0)
 
 

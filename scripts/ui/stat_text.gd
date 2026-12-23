@@ -29,7 +29,8 @@ static func is_good(stat: StatModifierData.Stat, change: float) -> bool:
 static func amount(stat: StatModifierData.Stat, value: float, signed: bool = true) -> String:
 	var text: String
 	if not FLAT.has(stat):
-		text = "%d%%" % roundi(absf(value) * 100.0)
+		var percent: float = absf(value) * 100.0
+		text = "%s%%" % (number(percent) if percent < 1.0 else str(roundi(percent)))
 	elif stat == StatModifierData.Stat.AURA_RADIUS:
 		text = "%s m" % number(absf(value))
 	else:

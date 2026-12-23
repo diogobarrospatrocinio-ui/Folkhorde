@@ -248,7 +248,7 @@ func _offer_worth(offer: ShopOffer) -> float:
 		var sale: WeaponOffer = offer as WeaponOffer
 		var worth: float = _weapon_worth(sale.weapon, sale.level)
 		if main.level_up.build.twin_of(sale.weapon, sale.level) != null:
-			worth *= 1.6
+			worth *= 1.9
 		return worth
 	if offer is RelicOffer:
 		return _relic_worth((offer as RelicOffer).relic)
