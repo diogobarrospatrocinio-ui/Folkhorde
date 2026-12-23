@@ -22,5 +22,5 @@ spread_degrees = 14.0
 max_level = 4
 arrows = PackedFloat32Array(1, 1, 2, 3)
 pierce = PackedFloat32Array(4, 5, 6, 8)
-damage = PackedFloat32Array(10, 14, 18, 24)
-interval = PackedFloat32Array(1, 0.95, 0.9, 0.82)
+damage = PackedFloat32Array(10, 13, 17, 22)
+interval = PackedFloat32Array(1, 0.95, 0.9, 0.84)

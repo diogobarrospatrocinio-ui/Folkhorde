@@ -18,7 +18,7 @@
 [sub_resource type="Resource" id="Passive_wd"]
 script = ExtResource("stat_wd")
 stat = 12
-value = 1.5
+value = 2.0
 
 [resource]
 script = ExtResource("1_guardian")
