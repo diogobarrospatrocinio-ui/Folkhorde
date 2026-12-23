@@ -21,6 +21,6 @@ name_key = &"RELIC_CIPO_TRANCADO_NAME"
 icon = ExtResource("icon")
 description_key = &""
 rarity = 0
-base_price = 20
+base_price = 17
 paths = Array[StringName]([&"controle"])
 modifiers = Array[ExtResource("2_stat")]([SubResource("Mod_1"), SubResource("Mod_2")])

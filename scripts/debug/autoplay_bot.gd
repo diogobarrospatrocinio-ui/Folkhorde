@@ -62,6 +62,8 @@ var _report_timer: float = 0.0
 var _digest: bool = false
 var _choices: int = 0
 var _shops: int = 0
+## Buying on the screen, one thing at a time.
+var _shopping: bool = false
 var _perf: bool = false
 ## Hits taken per source.
 var _hits: Dictionary[StringName, int] = {}
@@ -116,7 +118,7 @@ func _ready() -> void:
 
 ## Reads --seed=N (Main calls it before starting the run). Returns -1 when absent.
 func _physics_process(delta: float) -> void:
-	if main == null or main.is_run_over():
+	if main == null or main.is_run_over() or _shopping:
 		return
 	if main.level_up.choosing or main.shop.is_open:
 		_menu_wait += delta
@@ -303,6 +305,11 @@ func _choose_card() -> void:
 func _use_shop() -> void:
 	var shop: ShopSystem = main.shop
 	_shops += 1
+	if chooser != null and menu_delay > 0.0:
+		_shopping = true
+		await chooser.shop_on_screen(menu_delay)
+		_shopping = false
+		return
 	if chooser != null:
 		var before: int = shop.purchases
 		chooser.use_shop()

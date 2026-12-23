@@ -21,6 +21,6 @@ name_key = &"RELIC_PACTO_COM_A_NOITE_NAME"
 icon = ExtResource("icon")
 description_key = &""
 rarity = 3
-base_price = 60
+base_price = 51
 paths = Array[StringName]([&"multidao"])
 modifiers = Array[ExtResource("2_stat")]([SubResource("Mod_1"), SubResource("Mod_2")])

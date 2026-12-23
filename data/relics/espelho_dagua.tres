@@ -21,6 +21,6 @@ name_key = &"RELIC_ESPELHO_DAGUA_NAME"
 icon = ExtResource("icon")
 description_key = &""
 rarity = 1
-base_price = 34
+base_price = 29
 paths = Array[StringName]([&"oferenda"])
 modifiers = Array[ExtResource("2_stat")]([SubResource("Mod_1"), SubResource("Mod_2")])

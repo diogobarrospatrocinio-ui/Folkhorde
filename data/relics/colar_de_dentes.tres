@@ -21,6 +21,6 @@ name_key = &"RELIC_COLAR_DE_DENTES_NAME"
 icon = ExtResource("icon")
 description_key = &""
 rarity = 2
-base_price = 50
+base_price = 42
 paths = Array[StringName]([&"armas"])
 modifiers = Array[ExtResource("2_stat")]([SubResource("Mod_1"), SubResource("Mod_2")])

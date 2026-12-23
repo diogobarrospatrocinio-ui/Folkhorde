@@ -21,6 +21,6 @@ name_key = &"RELIC_CORACAO_DE_BRASA_NAME"
 icon = ExtResource("icon")
 description_key = &""
 rarity = 2
-base_price = 50
+base_price = 42
 paths = Array[StringName]([&"fogo"])
 modifiers = Array[ExtResource("2_stat")]([SubResource("Mod_1"), SubResource("Mod_2")])

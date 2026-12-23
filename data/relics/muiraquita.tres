@@ -7,12 +7,12 @@
 [sub_resource type="Resource" id="Mod_1"]
 script = ExtResource("2_stat")
 stat = 23
-value = 0.25
+value = 0.2
 
 [sub_resource type="Resource" id="Mod_2"]
 script = ExtResource("2_stat")
 stat = 11
-value = 0.12
+value = 0.1
 
 [sub_resource type="Resource" id="Mod_3"]
 script = ExtResource("2_stat")
@@ -26,6 +26,6 @@ name_key = &"RELIC_MUIRAQUITA_NAME"
 icon = ExtResource("icon")
 description_key = &""
 rarity = 1
-base_price = 34
+base_price = 29
 paths = Array[StringName]([&"veteranos"])
 modifiers = Array[ExtResource("2_stat")]([SubResource("Mod_1"), SubResource("Mod_2"), SubResource("Mod_3")])

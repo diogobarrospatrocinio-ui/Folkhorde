@@ -16,6 +16,6 @@ name_key = &"RELIC_DENTE_DO_LOBISOMEM_NAME"
 icon = ExtResource("icon")
 description_key = &""
 rarity = 0
-base_price = 20
+base_price = 17
 paths = Array[StringName]([&"multidao"])
 modifiers = Array[ExtResource("2_stat")]([SubResource("Mod_1")])

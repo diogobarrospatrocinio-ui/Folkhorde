@@ -16,6 +16,6 @@ name_key = &"RELIC_CORDA_DE_TUCUM_NAME"
 icon = ExtResource("icon")
 description_key = &""
 rarity = 0
-base_price = 22
+base_price = 19
 paths = Array[StringName]([&"armas"])
 modifiers = Array[ExtResource("2_stat")]([SubResource("Mod_1")])

@@ -117,6 +117,36 @@ func use_shop() -> void:
 	_lock_best(shop)
 
 
+## The same shopping, slowly and on the screen, for the videos.
+func shop_on_screen(pause: float) -> void:
+	var shop: ShopSystem = main.shop
+	var screen: ShopScreen = main.shop_screen
+	await _wait(pause)
+	for step: int in 5:
+		var pick: int = best_offer(shop)
+		if pick < 0:
+			break
+		screen.press_card(pick)
+		await _wait(pause * 1.5)
+		screen.press_action()
+		await _wait(pause * 0.6)
+		for index: int in main.level_up.build.weapons.size():
+			if main.level_up.build.can_combine(main.level_up.build.weapons[index]):
+				screen.press_weapon(index)
+				await _wait(pause)
+				screen.press_second()
+				await _wait(pause)
+				break
+	_tidy_hands(shop)
+	_lock_best(shop)
+	await _wait(pause)
+	screen.close_screen()
+
+
+func _wait(seconds: float) -> void:
+	await main.get_tree().create_timer(seconds, true, false, true).timeout
+
+
 func _buy_anything(shop: ShopSystem) -> void:
 	for step: int in 12:
 		var payable: PackedInt32Array = PackedInt32Array()
@@ -139,6 +169,15 @@ func _cheapest_wish() -> int:
 
 
 func _buy_best(shop: ShopSystem) -> bool:
+	var pick: int = best_offer(shop)
+	if pick < 0:
+		return false
+	print("[bot] shop: bought %s for %d" % [shop.offers[pick].offer_id(), shop.offers[pick].price])
+	return shop.buy(pick)
+
+
+## The offer that the path wants most among the ones it can pay, or -1.
+func best_offer(shop: ShopSystem) -> int:
 	var pick: int = -1
 	var best: float = 0.0
 	for k: int in shop.offers.size():
@@ -152,10 +191,7 @@ func _buy_best(shop: ShopSystem) -> bool:
 		if worth > best:
 			best = worth
 			pick = k
-	if pick < 0:
-		return false
-	print("[bot] shop: bought %s for %d" % [shop.offers[pick].offer_id(), shop.offers[pick].price])
-	return shop.buy(pick)
+	return pick
 
 
 func _lock_best(shop: ShopSystem) -> void:
