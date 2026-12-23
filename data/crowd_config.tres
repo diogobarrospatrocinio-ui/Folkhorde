@@ -32,5 +32,5 @@ absorb_max_per_second = 2
 aim_flash_seconds = 0.3
 legion_force_by_level = PackedInt32Array(1, 3, 9)
 ally_color = Color(1, 0.72, 0.2, 1)
-ally_cap_full_luz = 5
+ally_cap_full_luz = 1
 size_per_level = 0.25

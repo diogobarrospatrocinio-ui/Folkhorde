@@ -6,7 +6,7 @@ extends Resource
 ## Reroll cost: reroll_base + reroll_step × rerolls already done in this shop.
 @export_range(0, 1000, 1) var reroll_base: int = 3
 @export_range(0, 1000, 1) var reroll_step: int = 2
-## Prices grow by this fraction per wave (0.06 = +6% per wave, compounded).
+## Prices grow by this fraction per wave (0.16 = +16% per wave, compounded).
 @export_range(0.0, 1.0, 0.01) var price_growth_per_wave: float = 0.06
 ## Luz given for a free relic when the player already has them all.
 @export_range(0, 1000, 1) var gift_luz: int = 40

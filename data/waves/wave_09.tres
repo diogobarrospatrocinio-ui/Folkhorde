@@ -40,6 +40,7 @@ is_boss_wave = false
 boss_id = &""
 cuca_curse_eligible = false
 line_interval = 2.6
+mark_power = 0.9
 line_volley = 2
 elite_slam_interval = 3.2
 aim_ahead = 0.3

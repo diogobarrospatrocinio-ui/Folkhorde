@@ -59,18 +59,19 @@ Folkhorde é um roguelite de sobrevivência em 3D low-poly, inspirado no folclor
 
 Movimento, formações (Q / E, a partir da onda 4) e as escolhas de carta (1 / 2 / 3) já funcionam; as armas atacam sozinhas. **Espaço / A** usa a habilidade do guardião e **Shift / X** faz a Oferenda (a partir da onda 6). **Esc / Start** abre o menu de pausa. O modo foto fica para a versão Steam. Na loja e nas cartas, o controle usa o direcional para mudar o foco e A para confirmar.
 
-**Celular e tablet (provisório):** quando o jogo detecta tela de toque, aparecem um joystick no lado esquerdo (encoste o dedo em qualquer lugar da metade esquerda e arraste) e botões no canto direito: habilidade, Oferenda, Formação e Pausa. A interface fica um pouco maior. Sem tela de toque eles não aparecem e não mudam nada no teclado nem no controle. O contador de FPS fica no canto superior esquerdo.
+**Celular e tablet:** quando o jogo detecta tela de toque, aparecem um joystick no lado esquerdo (encoste o dedo em qualquer lugar da metade esquerda e arraste) e botões no canto direito: habilidade, Oferenda, Formação e Pausa. A interface fica um pouco maior. Sem tela de toque eles não aparecem e não mudam nada no teclado nem no controle. O contador de FPS liga em **Opções**.
 
-## Como jogar (Etapa 9)
+## Como jogar
 
-- O jogo abre no **menu inicial** (provisório): Jogar, Desafio Diário, Código de Desafio, Caderno de Lendas e Qualidade.
+- O jogo abre no **menu inicial**: Jogar, Desafio Diário, Código de Desafio, Caderno de Lendas, Opções e Sair.
+- **Opções**: volumes, tela cheia, idioma (português ou inglês), qualidade, números de dano, tremor reduzido e contador de FPS. Ficam salvas.
 - **A Cuca fala com você** em balões, durante a partida inteira. Na onda 15, quebre os caldeirões para purificar o exército espelho e ver o sol nascer.
 - **No fim da partida** passa o replay do melhor momento. O **Card da Partida** salva uma imagem em 16:9 ou 9:16 (no computador, em `user://cards/`, com o botão **Abrir pasta**; na Web, o navegador baixa).
 - **Código de Desafio** (como `SACI-4821`): está no Card e na tela de resultado. Digite no menu para jogar a mesma partida, com as mesmas ondas, cartas e ofertas.
 - **Desafio Diário**: a mesma partida para todo mundo no dia. É liberado ao vencer uma vez.
 - **Marcas vermelhas no chão são golpes que a horda não segura.** Saia de cima antes de encherem. Começam na onda 3.
 - A partir da onda 4, os **caçadores** (vermelhos) passam pela horda e perseguem só você. A partir da onda 6, cada onda tem uma surpresa: matilha, emboscada, chuva de feitiços, estouro da boiada.
-- **Altares da Mata**: 1 ou 2 por onda, com feixe de luz e seta na borda da tela. Fique dentro do círculo para ativar.
+- **Altares da Mata** (da onda 2 em diante): 1 ou 2 por onda, com feixe de luz e seta na borda da tela. Fique dentro do círculo para ativar.
 - **Evoluções**: arma no nível 5 com a relíquia certa vira uma carta dourada na próxima subida de nível.
 - **Caderno de Lendas**: 12 desafios que liberam relíquias, armas, a guardiã **Jaci**, a **Noite Eterna** e dois visuais. Tudo fica salvo, junto com os recordes.
 - **Qualidade Alta ou Baixa** no menu inicial e na pausa (a Baixa é o padrão no celular).
@@ -81,10 +82,10 @@ Movimento, formações (Q / E, a partir da onda 4) e as escolhas de carta (1 / 2
 - A partida tem **15 ondas** (a onda 1 dura 20 s, cada uma dura 5 s a mais, até 60 s). Entre uma onda e outra os inimigos que sobraram vão embora, a Luz do chão vem toda para você e abre a **Loja**.
 - Inimigo derrotado **dentro do círculo** (Aura de Luz) vira aliado; **fora dele**, deixa **Luz no chão**. Passe perto (2 m) e ela vem até você.
 - Inimigo é **roxo com olhos brilhando** e contorno lilás; com **contorno dourado** ele está dentro da aura (vai virar aliado se morrer ali). Aliado é **dourado inteiro**, com borda clara. Veterano (fusão) é maior e usa uma **coroa de folhas** (nível 2) e também uma **flor branca** (nível 3).
-- Com a horda cheia (80 aliados), cada nova conversão junta **3 aliados iguais do mesmo nível em 1 veterano** do nível seguinte (até o nível 3). Se não der, ganha +5 de Luz.
+- Com a horda cheia (80 aliados), cada nova conversão junta **3 aliados iguais do mesmo nível em 1 veterano** do nível seguinte (até o nível 3). Se não der, ganha +1 de Luz.
 - Ao matar inimigos você ganha **XP** (barra azul embaixo da Força da Legião). A cada nível o jogo pausa e mostra **3 cartas** (Armas e Dons): escolha com 1 / 2 / 3, o mouse ou o controle. Uma troca grátis por nível; **"Pular"** dá +10 de Luz.
 - Armas: **Zarabatana** (a inicial, dardos nos mais próximos), **Borduna** (golpe giratório), **Fogo de Tocha** (rastro de fogo), **Maracá** (atordoa e acelera a horda), **Boleadeira** (prende inimigos) e **Tambor de Guerra** (+dano da horda). São 8 Dons para a horda e o Guardião.
-- Na **Loja**: 4 ofertas (relíquias, **Totens** e, da 3ª loja em diante, **Treinar**), **Comprar**, **Travar** (a oferta fica para a próxima loja) e **Trocar ofertas** (o preço da troca sobe a cada uso). Os preços sobem 6% por onda.
+- Na **Loja**: 4 ofertas (relíquias, **Totens** e, da 3ª loja em diante, **Treinar**), **Comprar**, **Travar** (a oferta fica para a próxima loja) e **Trocar ofertas** (o preço da troca sobe a cada uso). Os preços sobem 16% por onda.
 - A partir da **onda 4**: **formações** (Q / E ou LB / RB; no celular, o botão "Formação"): Escudo (anel, padrão), Investida (cunha à frente, mais dano) e Caçada (espalhada, caça até 12 m). Também chegam as **Onças** (dão bote). Na onda 6 chegam os **Sacis** (puxam inimigos com um redemoinho). Os **Morcegos** inimigos atiram no Guardião; aliados no caminho bloqueiam. Na onda 8 chegam os **Curupiras** (pegadas que confundem) e na 11 as **Mulas sem Cabeça** (galope com fogo).
 - **Tribos**: com 3, 9 e 27 de Força de uma tribo, ela ganha bônus. O aviso no canto aparece quando falta pouco.
 - **Grito da Mata** (Espaço): horda +50% mais rápida e forte por 5 s, a cada 15 s. **Oferenda** (Shift, da onda 6 em diante): gasta 10 de Força da tribo mais numerosa num efeito enorme, a cada 25 s.
@@ -110,7 +111,7 @@ Movimento, formações (Q / E, a partir da onda 4) e as escolhas de carta (1 / 2
 | F6 | Zera o progresso salvo (tudo bloqueado de novo) |
 | F7 | Libera tudo no Caderno (vale a partir da próxima partida) |
 | F8 | Chama uma Elite Dourada |
-| F9 | Abre a cena de benchmark (30 s; mostra o resultado na tela; Esc volta ao jogo) |
+| F9 | Abre a cena de benchmark (30 s; mostra o resultado na tela). Depois, **Espaço** (A no controle, toque no celular) passa pelos 6 piores momentos do jogo; Esc volta ao jogo |
 
 ## Organização
 

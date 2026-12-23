@@ -85,11 +85,18 @@ func test_wave_13_horde_doubles_max_alive() -> void:
 
 func test_xp_curve() -> void:
 	assert_eq(XP.xp_to_next(1), 10, "level 1 -> 2: 10 XP")
-	assert_eq(XP.xp_to_next(2), 16, "level 2 -> 3: 16 XP")
-	assert_eq(XP.xp_to_next(5), 34, "10 + 6 x 4")
+	assert_eq(XP.xp_to_next(2), 52, "level 2 -> 3: 52 XP")
+	assert_eq(XP.xp_to_next(5), 178, "10 + 42 x 4")
 	assert_eq(XP.xp_common, 1, "common 1")
 	assert_eq(XP.xp_elite, 10, "elite 10")
 	assert_eq(XP.xp_boss, 50, "boss 50")
+	# About 6,000 XP in a whole run (robots of Etapa 11): 15 to 18 levels (design section 8.5).
+	var level: int = 1
+	var left: int = 6000
+	while left >= XP.xp_to_next(level):
+		left -= XP.xp_to_next(level)
+		level += 1
+	assert_true(level >= 15 and level <= 18, "level at the end of a whole run: %d" % level)
 
 
 func test_xp_levels_queue_choices() -> void:
@@ -99,8 +106,8 @@ func test_xp_levels_queue_choices() -> void:
 	system.add_xp(9)
 	assert_eq(system.level, 1, "9 XP: still level 1")
 	assert_false(system.choosing, "no choice yet")
-	system.add_xp(1 + 16)
-	assert_eq(system.level, 3, "27 XP: level 3")
+	system.add_xp(1 + 52)
+	assert_eq(system.level, 3, "62 XP: level 3")
 	assert_eq(system.pending, 2, "two choices queued")
 	assert_true(system.choosing, "first choice open")
 	assert_eq(opened[0], 1, "one screen at a time")
@@ -186,7 +193,7 @@ func test_free_reroll_and_skip() -> void:
 	assert_true(system.skip(), "skip works")
 	assert_eq(GameState.luz - luz_before, 10, "Pular gives +10 Luz")
 	assert_false(system.choosing, "closed after skip")
-	system.add_xp(16)
+	system.add_xp(system.xp_to_next())
 	assert_eq(system.rerolls_left, 1, "a new level-up has its own free reroll")
 	system.free()
 
@@ -211,8 +218,8 @@ func test_boon_card_adds_a_stat_source() -> void:
 
 func test_shop_price_and_reroll_cost() -> void:
 	assert_eq(SHOP.price_at_wave(20, 1), 20, "wave 1: base price")
-	assert_eq(SHOP.price_at_wave(20, 2), roundi(20.0 * 1.06), "+6% per wave")
-	assert_eq(SHOP.price_at_wave(100, 6), roundi(100.0 * pow(1.06, 5.0)), "compounded")
+	assert_eq(SHOP.price_at_wave(20, 2), roundi(20.0 * 1.16), "+16% per wave")
+	assert_eq(SHOP.price_at_wave(100, 6), roundi(100.0 * pow(1.16, 5.0)), "compounded")
 	assert_eq(SHOP.reroll_cost(0), 3, "first reroll 3 Luz")
 	assert_eq(SHOP.reroll_cost(1), 5, "then +2")
 	assert_eq(SHOP.reroll_cost(3), 9, "3 + 2 x 3")

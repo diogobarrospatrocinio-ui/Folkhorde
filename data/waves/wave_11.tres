@@ -41,6 +41,7 @@ is_boss_wave = false
 boss_id = &""
 cuca_curse_eligible = false
 line_interval = 2.1
+mark_power = 0.85
 line_volley = 2
 aim_ahead = 0.35
 hunter_unit = ExtResource("5_onca")

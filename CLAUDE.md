@@ -184,6 +184,14 @@ Added in Etapa 10 (audio, menus, options, translation):
 - `tools/check_export.py`: run by `tools/export.sh` on every export; fails if a test, tool, debug page or any file outside the list is in the build. `export_presets.cfg` has 4 presets (Windows and Web, release and debug).
 - `docs/screenshots/etapa-10/`.
 
+Added in Etapa 11 (balance, performance, fixes; no new content):
+- `scripts/debug/telemetry.gd` (`Telemetry`, debug builds only): one CSV per run in `user://telemetry/`, one row per wave (force, allies, kills inside / outside, Luz, purchases, level, purification, Fury time…). `tools/telemetry.py FOLDER [--waves]` compares a folder of runs with the design targets.
+- `scripts/debug/benchmark.gd`: the worst moments of the game as scenarios (`SCENARIOS`: `wave14`, `final`, `chain`, `offerings`, `relics`, `replay`).
+- `Settings.away_changed(away)`: the browser tab or the window lost the focus. `Main` opens the pause menu, `AudioManager` goes silent on the Web and on phones. The only reader of the focus notifications.
+- `TribeConfig.first_wave`: the tribe lines of the HUD start in this wave (wave 1 teaches only movement and the aura; the altars start in wave 2).
+- `LevelUpSystem.stop()` / `Main._close_choices()`: no card or shop may open over the end of a run.
+- `docs/screenshots/etapa-11/`: the furthest zoom (wave 14, the Cuca with her mirror army).
+
 ## 10. Autoloads
 
 `GameState` (run state, seed and RNG streams), `EventBus` (global signals), `SaveSystem`, `AudioManager`, `Settings`. Do not add autoloads without recording them here.
@@ -249,7 +257,7 @@ Gameplay code reads only these actions. Every menu must be fully usable with a c
 | F6 | Reset the progress in the save (everything locked again); also a button in the title menu |
 | F7 | Unlock everything in the save (counts from the next run on); also a button in the title menu |
 | F8 | Bring an Elite Dourada now |
-| F9 | Start the benchmark scene from inside the game (needed to benchmark the Web build) |
+| F9 | Start the benchmark scene from inside the game (needed to benchmark the Web build); after its result, Space / A / a touch runs the 6 worst-case scenarios of 12 s and shows a table |
 
 ## 14. Commands
 
@@ -264,9 +272,10 @@ Working commands (run from the project root):
 - `tools/export.sh windows|web [release|debug]` → `--export-release`/`--export-debug` with the presets; release builds have no debug keys.
 - `tools/install_godot_linux.sh` → downloads Godot 4.8 stable for Linux into `/opt/godot` and checks its SHA-512 (cloud sessions only).
 - `tools/install_export_templates_linux.sh` → downloads the Godot 4.8 stable export templates into `~/.local/share/godot/export_templates/4.8.stable` and checks their SHA-512 (cloud sessions only).
-- Test robot: `"$GODOT" --headless --fixed-fps 60 --path . res://scenes/main/main.tscn -- --autoplay --autoplay-waves=9 --seed=123` (also `--autoplay-invincible`, `--autoplay-still`, `--autoplay-dodge` (reads the marks and gets out of them, with a human reaction time; prints `[hit]` lines and `[bot] hits` totals), `--autoplay-seconds=S`, `--autoplay-menu-delay=S`, `--autoplay-report=S` (status line every S seconds), `--autoplay-skip-to=N` (F2 until wave N), `--autoplay-force=N` (after the skip, adds a mixed horde up to N Legion Force), `--autoplay-level=N` (starts with the cards of N levels), `--autoplay-perf` (`PERF` lines at the end), `--autoplay-end=S` (after the run, S seconds of the result screen and then the Card, for videos), `--guardian=jaci` (plays with that guardian, debug builds; also for the picture tool), `--autoplay-unlocks` (everything of the Caderno unlocked; without it the robot plays like a new player)). Video: add `--write-movie file.avi --fixed-fps 30` under `xvfb-run` with `--rendering-driver opengl3 --audio-driver Dummy`, then convert with ffmpeg.
+- Test robot: `"$GODOT" --headless --fixed-fps 60 --path . res://scenes/main/main.tscn -- --autoplay --autoplay-waves=9 --seed=123` (also `--autoplay-invincible`, `--autoplay-still`, `--autoplay-dodge` (reads the marks and gets out of them, with a human reaction time; prints `[hit]` lines and `[bot] hits` totals), `--autoplay-seconds=S`, `--autoplay-menu-delay=S`, `--autoplay-report=S` (status line every S seconds), `--autoplay-skip-to=N` (F2 until wave N), `--autoplay-force=N` (after the skip, adds a mixed horde up to N Legion Force), `--autoplay-level=N` (starts with the cards of N levels), `--autoplay-perf` (`PERF` lines at the end), `--autoplay-end=S` (after the run, S seconds of the result screen and then the Card, for videos), `--guardian=jaci` (plays with that guardian, debug builds; also for the picture tool), `--autoplay-unlocks` (everything of the Caderno unlocked; without it the robot plays like a new player), `--autoplay-title=S` (with `title.tscn`: the robot opens the run through the menus after S seconds, for videos), `--telemetry=DIR` (writes the CSV of the run in DIR)). Video: add `--write-movie file.avi --fixed-fps 30` under `xvfb-run` with `--rendering-driver opengl3 --audio-driver Dummy`, then convert with ffmpeg.
 - `tools/benchmark.sh` also records the Godot performance monitors (CPU per frame = TIME_PROCESS + TIME_PHYSICS_PROCESS, draw calls, primitives) and reports the coordinator's budget (CPU ≤ 8 ms, draw calls ≤ 100, triangles ≤ 500 k). In the cloud, read the CPU from `--headless` (under Xvfb it includes software rendering) and draw calls / triangles from `--sim-only` (they are 0 headless).
 - `tools/benchmark.sh --purify` → also forces an Onda de Purificação every 2 s (benchmark option `--purify-every=S`: the enemy nearest to the Guardian becomes an elite and dies) and prints `PERF purification … min_fps=…` for the second after each wave. Combine with `--headless` / `--sim-only`.
+- `tools/benchmark.sh --scenario=wave14|final|chain|offerings|relics|replay` → one worst case (wave 14 with 2 elites; the second phase of the Cuca; chained purifications; the six Oferendas together; Lua Cheia + Fogo-Fátuo; the replay). `--all` runs the normal battle and the six, and prints a table. Combine with `--headless`, `--sim-only`, `--quality=low`, `--duration=S`.
 - `tools/benchmark.sh --final` → final battle: the Cuca fighting with 150 bodies of mirror army inside the 250 enemies, and one of the six Oferendas every 2 s. Combine with `--headless` / `--sim-only`.
 - `tools/benchmark.sh --replay` → records the best moment during the first half and plays it in the second one, like on the result screen (`PERF replay` line: capture, memory, playback, triangles).
 - `tools/benchmark.sh --quality=low` → the Low quality (the default of the tool is High). Checks the peak of triangles of each one.

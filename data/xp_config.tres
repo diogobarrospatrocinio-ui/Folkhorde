@@ -8,4 +8,4 @@ xp_common = 1
 xp_elite = 10
 xp_boss = 50
 xp_base = 10
-xp_per_level = 6
+xp_per_level = 42
