@@ -49,12 +49,14 @@ func _weapon(weapon: WeaponData, level: int = 1) -> WeaponRuntime:
 	return _guardian.weapons.find_runtime(weapon.id)
 
 
-func test_pools_have_6_weapons_and_8_boons() -> void:
-	assert_eq(LEVEL_UP.weapons.size(), 6, "6 weapons")
-	assert_eq(LEVEL_UP.boons.size(), 8, "8 Dons")
-	for weapon: WeaponData in LEVEL_UP.weapons:
+func test_pools_have_6_weapons_16_dons_and_13_attributes() -> void:
+	var shop: ShopConfig = load("res://data/shop_config.tres") as ShopConfig
+	assert_eq(shop.weapons.size(), 6, "6 weapons")
+	assert_eq(LEVEL_UP.boons.size(), 16, "16 Dons")
+	assert_eq(LEVEL_UP.attributes.size(), 13, "13 attributes")
+	for weapon: WeaponData in shop.weapons:
 		assert_true(weapon.create_runtime() != null, "%s has a runtime" % weapon.id)
-		assert_eq(weapon.max_level, 5, "%s goes to level 5" % weapon.id)
+		assert_eq(weapon.max_level, 4, "%s goes to level 4" % weapon.id)
 
 
 func test_torch_leaves_fire_where_the_guardian_walks() -> void:
@@ -107,7 +109,7 @@ func test_boleadeira_prefers_enemies_inside_the_aura() -> void:
 	runtime.tick(DT, _guardian.weapons)
 	assert_eq(runtime.tied, 3, "3 targets at level 1")
 	for i: int in inside:
-		assert_almost(_crowd.status_left(i, CrowdManager.Status.ROOT), 2.0, 0.001, "inside the aura: tied for 2 s")
+		assert_almost(_crowd.status_left(i, CrowdManager.Status.ROOT), 1.6, 0.001, "inside the aura: tied for 1.6 s")
 	var tied_outside: int = 0
 	for i: int in outside:
 		if _crowd.status_left(i, CrowdManager.Status.ROOT) > 0.0:
@@ -123,7 +125,7 @@ func test_war_drum_buffs_only_allies_close_to_the_guardian() -> void:
 	_crowd.rebuild_grid()
 	var runtime: WeaponRuntime = _weapon(DRUM)
 	runtime.tick(DT, _guardian.weapons)
-	assert_almost(_crowd.damage_buff(near), 0.25, 0.001, "+25% damage within 6 m")
+	assert_almost(_crowd.damage_buff(near), 0.2, 0.001, "+20% damage within 5 m")
 	assert_almost(_crowd.damage_buff(far), 0.0, 0.001, "far away: nothing")
 	for k: int in 3 * 60 + 2:
 		_crowd.step(DT)
@@ -133,8 +135,8 @@ func test_war_drum_buffs_only_allies_close_to_the_guardian() -> void:
 
 func test_weapon_levels_grow() -> void:
 	for table: PackedFloat32Array in [TORCH.damage_per_second, TORCH.radius, TORCH.seconds, MARACA.radius, MARACA.stun_seconds, MARACA.ally_attack_speed, BOLAS.targets, BOLAS.root_seconds, DRUM.radius, DRUM.ally_damage, DRUM.buff_seconds]:
-		assert_eq(table.size(), 5, "5 levels")
-		for k: int in 4:
+		assert_eq(table.size(), 4, "4 levels")
+		for k: int in 3:
 			assert_true(table[k + 1] > table[k], "level %d is better" % (k + 2))
 
 
@@ -172,4 +174,4 @@ func test_tribal_boons_are_likelier_in_the_late_waves() -> void:
 	assert_almost(LEVEL_UP.card_weight(card, 1), LEVEL_UP.tribal_weight_early, 0.001, "rare early")
 	assert_almost(LEVEL_UP.card_weight(card, 15), LEVEL_UP.tribal_weight_late, 0.001, "common late")
 	assert_true(LEVEL_UP.card_weight(card, 9) > LEVEL_UP.card_weight(card, 6), "grows in between")
-	assert_almost(LEVEL_UP.card_weight(LevelUpCard.for_weapon(LEVEL_UP.weapons[0], 1), 15), 1.0, 0.001, "the others stay the same")
+	assert_almost(LEVEL_UP.card_weight(LevelUpCard.for_boon(LEVEL_UP.boons[0], 1), 15), 1.0, 0.001, "the others stay the same")

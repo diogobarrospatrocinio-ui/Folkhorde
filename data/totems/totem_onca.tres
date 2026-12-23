@@ -16,3 +16,4 @@ copy_price_step = 10
 max_copies = 0
 spawn_weight_multiplier = 2.0
 blessed_chance = 0.34
+paths = Array[StringName]([&"veteranos"])

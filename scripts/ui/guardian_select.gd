@@ -1,49 +1,68 @@
 class_name GuardianSelect
 extends Control
-## Choice of the guardian: one card each, a silhouette and the way to unlock it while it is
-## locked. The switch of the Noite Eterna shows once that mode is open (not in the Desafio
-## Diário, which has rules of its own).
+## What to play: the guardian (one card each, with a sentence about the style), one of the
+## three starting weapons of that guardian and the Noite. The Desafio Diário is always the
+## first night.
 
 signal closed()
 signal chosen(guardian: GuardianData)
 
-const CARD_SIZE: Vector2 = Vector2(560.0, 700.0)
-const PICTURE: Vector2i = Vector2i(380, 330)
+const NIGHTS: NightSet = preload("res://data/modes/night_set.tres")
+const CARD_SIZE: Vector2 = Vector2(660.0, 470.0)
+const PICTURE: Vector2i = Vector2i(300, 230)
+const WEAPON_SIZE: Vector2 = Vector2(432.0, 116.0)
+const WEAPON_ICON: float = 88.0
 const SHADOW_TINT: Color = Color(0.13, 0.1, 0.22)
 const GUARDIAN_MATERIAL: ShaderMaterial = preload("res://assets/models/guardian/ibere_material.tres")
 
 var guardians: Array[GuardianData] = []
-var modes: Array[RunModeData] = []
 var daily: bool = false
+## What is chosen on the screen.
+var guardian: GuardianData
+var weapon: WeaponData
 
 var _title: Label
 var _cards: HBoxContainer
 var _buttons: Array[Button] = []
 var _portraits: Array[ModelPortrait] = []
+var _weapons: HBoxContainer
+var _weapon_buttons: Array[Button] = []
+var _hint: Label
 var _mode: Button
 var _mode_hint: Label
+var _start: Button
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var back: ColorRect = UiStyle.dim()
 	add_child(back)
-	var box: VBoxContainer = UiStyle.column(22)
+	var box: VBoxContainer = UiStyle.column(14)
 	add_child(UiStyle.fit(box))
-	_title = UiStyle.heading("", 72)
+	_title = UiStyle.heading("", 62)
 	box.add_child(_title)
-	_cards = UiStyle.row(40)
+	_cards = UiStyle.row(36)
 	box.add_child(_cards)
+	box.add_child(UiStyle.heading_key(&"MENU_CHOOSE_WEAPON", 38, UiStyle.BONE))
+	_weapons = UiStyle.row(30)
+	box.add_child(_weapons)
+	_hint = UiStyle.label("", 26, UiStyle.MUTED)
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_hint)
 	var row: HBoxContainer = UiStyle.row(24)
 	box.add_child(row)
-	var back_button: Button = UiStyle.button_key(&"LEGENDS_BACK", 28, Vector2(300.0, 64.0), &"ui_back")
+	var back_button: Button = UiStyle.button_key(&"LEGENDS_BACK", 28, Vector2(260.0, 72.0), &"ui_back")
 	back_button.name = "Back"
 	back_button.pressed.connect(close_screen)
 	row.add_child(back_button)
-	_mode = UiStyle.button("", 28, Vector2(480.0, 64.0))
+	_mode = UiStyle.button("", 28, Vector2(600.0, 72.0))
 	_mode.name = "Mode"
 	_mode.pressed.connect(press_mode)
 	row.add_child(_mode)
+	_start = UiStyle.button_key(&"MENU_START", 36, Vector2(400.0, 72.0))
+	_start.name = "Start"
+	_start.pressed.connect(press_start)
+	row.add_child(_start)
 	_mode_hint = UiStyle.label("", 24, UiStyle.VIOLET)
 	_mode_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_mode_hint)
@@ -53,8 +72,13 @@ func _ready() -> void:
 func open_screen(for_daily: bool) -> void:
 	daily = for_daily
 	visible = true
+	var last: GuardianData = GameState.chosen_guardian
+	guardian = last if guardians.has(last) and SaveSystem.is_unlocked(last.id) else guardians[0]
+	weapon = GameState.chosen_weapon if guardian.starting_weapons.has(GameState.chosen_weapon) else guardian.starting_weapon
+	if GameState.chosen_mode != null and NIGHTS.number_of(GameState.chosen_mode) > SaveSystem.open_night():
+		GameState.chosen_mode = null
 	_fill()
-	UiStyle.focus(_buttons[maxi(guardians.find(GameState.chosen_guardian), 0)])
+	UiStyle.focus(_buttons[guardians.find(guardian)])
 
 
 func close_screen() -> void:
@@ -75,40 +99,59 @@ func _notification(what: int) -> void:
 		_fill()
 
 
-func unlocked_modes() -> Array[RunModeData]:
-	var out: Array[RunModeData] = []
-	for mode: RunModeData in modes:
-		if mode != null and SaveSystem.is_unlocked(mode.id):
-			out.append(mode)
-	return out
-
-
-## Next mode: normal, then each one unlocked.
+## The next night among the open ones.
 func press_mode() -> void:
-	var options: Array[RunModeData] = unlocked_modes()
-	options.push_front(null)
-	GameState.chosen_mode = options[(options.find(GameState.chosen_mode) + 1) % options.size()]
+	var number: int = NIGHTS.number_of(GameState.chosen_mode)
+	GameState.chosen_mode = NIGHTS.mode_for(number % SaveSystem.open_night() + 1)
 	refresh_mode()
 
 
 func refresh_mode() -> void:
-	_mode.visible = not daily and not unlocked_modes().is_empty()
+	_mode.visible = not daily
 	_mode_hint.visible = _mode.visible
-	_mode.text = tr(&"MENU_MODE") % tr(GameState.chosen_mode.name_key if GameState.chosen_mode != null else &"MODE_NORMAL")
-	_mode_hint.text = tr(GameState.chosen_mode.description_key) if GameState.chosen_mode != null else " "
+	var number: int = NIGHTS.number_of(GameState.chosen_mode)
+	var night: RunModeData = NIGHTS.night(number)
+	_mode.text = tr(&"MENU_NIGHT") % [number, tr(night.name_key)]
+	_mode_hint.text = tr(night.description_key)
+	if number == SaveSystem.open_night() and number < NIGHTS.count():
+		_mode_hint.text += "  ·  " + tr(&"MENU_NIGHT_NEXT") % (number + 1)
 
 
 func mode_text() -> String:
 	return _mode.text if _mode.visible else ""
 
 
+func start_button() -> Button:
+	return _start
+
+
+func weapon_buttons() -> Array[Button]:
+	return _weapon_buttons
+
+
 func buttons() -> Array[Button]:
 	return _buttons
 
 
-func choose(guardian: GuardianData) -> void:
-	if SaveSystem.is_unlocked(guardian.id):
-		chosen.emit(guardian)
+## A guardian that is still locked cannot be chosen.
+func choose(wanted: GuardianData) -> void:
+	if not SaveSystem.is_unlocked(wanted.id):
+		return
+	guardian = wanted
+	weapon = guardian.starting_weapon
+	_fill()
+	UiStyle.focus(_weapon_buttons[0] if not _weapon_buttons.is_empty() else _start)
+
+
+func choose_weapon(wanted: WeaponData) -> void:
+	weapon = wanted
+	_fill_weapons()
+	UiStyle.focus(_start)
+
+
+func press_start() -> void:
+	GameState.chosen_weapon = weapon
+	chosen.emit(guardian)
 
 
 func _fill() -> void:
@@ -118,20 +161,51 @@ func _fill() -> void:
 		old.queue_free()
 	_buttons.clear()
 	_portraits.clear()
-	for guardian: GuardianData in guardians:
-		_cards.add_child(_card(guardian))
+	for item: GuardianData in guardians:
+		_cards.add_child(_card(item))
+	_fill_weapons()
 	refresh_mode()
 
 
-func _card(guardian: GuardianData) -> Button:
-	var open: bool = SaveSystem.is_unlocked(guardian.id)
+func _fill_weapons() -> void:
+	for old: Node in _weapons.get_children():
+		_weapons.remove_child(old)
+		old.queue_free()
+	_weapon_buttons.clear()
+	for item: WeaponData in guardian.starting_weapons:
+		_weapons.add_child(_weapon_button(item))
+	_hint.text = tr(weapon.description_key) if weapon != null else ""
+
+
+func _weapon_button(item: WeaponData) -> Button:
+	var b: Button = UiStyle.button("", 28, WEAPON_SIZE)
+	b.name = "Weapon_%s" % item.id
+	var picked: bool = item == weapon
+	UiStyle.card_button(b, UiStyle.GOLD if picked else UiStyle.EDGE)
+	b.pressed.connect(choose_weapon.bind(item))
+	var row: HBoxContainer = UiStyle.row(14, BoxContainer.ALIGNMENT_BEGIN)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
+	b.add_child(row)
+	row.add_child(RewardIcon.picture_of(item.icon, UiStyle.GOLD if picked else UiStyle.MUTED, 0, WEAPON_ICON))
+	var words: Label = UiStyle.label(tr(item.name_key), 29, UiStyle.GOLD if picked else UiStyle.BONE)
+	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(words)
+	_weapon_buttons.append(b)
+	return b
+
+
+func _card(item: GuardianData) -> Button:
+	var open: bool = SaveSystem.is_unlocked(item.id)
 	var card: Button = UiStyle.button("", 28, CARD_SIZE, &"ui_click" if open else &"ui_back")
-	card.name = "Card_%s" % guardian.id
-	UiStyle.card_button(card, guardian.color if open else UiStyle.EDGE)
-	card.pressed.connect(choose.bind(guardian))
-	var box: VBoxContainer = UiStyle.column(12)
+	card.name = "Card_%s" % item.id
+	UiStyle.card_button(card, UiStyle.GOLD if item == guardian else UiStyle.EDGE)
+	card.pressed.connect(choose.bind(item))
+	var box: VBoxContainer = UiStyle.column(6)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 24)
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 18)
 	card.add_child(box)
 	var picture: TextureRect = TextureRect.new()
 	picture.custom_minimum_size = Vector2(PICTURE)
@@ -139,8 +213,8 @@ func _card(guardian: GuardianData) -> Button:
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	picture.modulate = Color.WHITE if open else SHADOW_TINT
-	if guardian.mesh != null:
-		var portrait: ModelPortrait = ModelPortrait.create(guardian.mesh, GUARDIAN_MATERIAL, PICTURE * 2, guardian.rig)
+	if item.mesh != null:
+		var portrait: ModelPortrait = ModelPortrait.create(item.mesh, GUARDIAN_MATERIAL, PICTURE * 2, item.rig)
 		card.add_child(portrait)
 		picture.texture = portrait.get_texture()
 		_portraits.append(portrait)
@@ -148,10 +222,15 @@ func _card(guardian: GuardianData) -> Button:
 			card.focus_entered.connect(portrait.set.bind(&"turning", true))
 			card.focus_exited.connect(portrait.set.bind(&"turning", false))
 	box.add_child(picture)
-	box.add_child(UiStyle.heading(tr(guardian.display_name_key) if open else "???", 48, guardian.color if open else UiStyle.MUTED))
-	var challenge: ChallengeData = SaveSystem.CHALLENGES.challenge_for(guardian.id)
-	var text: String = tr(guardian.description_key) if open else tr(&"MENU_UNLOCK_BY") % tr(challenge.goal_key)
-	var words: Label = UiStyle.label(text, 25, UiStyle.BONE if open else UiStyle.MUTED)
+	box.add_child(UiStyle.heading(tr(item.display_name_key) if open else "???", 48, item.color if open else UiStyle.MUTED))
+	var challenge: ChallengeData = SaveSystem.CHALLENGES.challenge_for(item.id)
+	if open:
+		var style: Label = UiStyle.label(tr(item.style_key), 26, UiStyle.GOLD)
+		style.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		style.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(style)
+	var text: String = tr(item.description_key) if open else tr(&"MENU_UNLOCK_BY") % tr(challenge.goal_key)
+	var words: Label = UiStyle.label(text, 24, UiStyle.BONE if open else UiStyle.MUTED)
 	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

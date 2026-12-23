@@ -7,6 +7,9 @@
 [resource]
 script = ExtResource("1_serpent_weapon_data")
 id = &"trilha_do_boitata"
+paths = Array[StringName]([&"fogo"])
+base_price = 150
+sfx = &"fire"
 name_key = &"EVOLUTION_TRILHA_DO_BOITATA_NAME"
 icon = ExtResource("icon")
 description_key = &"EVOLUTION_TRILHA_DO_BOITATA_DESC"
@@ -17,6 +20,6 @@ leash = 13.0
 circle_radius = 3.5
 effect = ExtResource("v")
 spacing = 0.55
-damage_per_second = PackedFloat32Array(20.0)
 radius = PackedFloat32Array(1.3)
 seconds = PackedFloat32Array(1.6)
+damage_per_second = PackedFloat32Array(38)

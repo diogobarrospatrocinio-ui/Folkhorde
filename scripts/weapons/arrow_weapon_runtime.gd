@@ -28,18 +28,19 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 	var from: Vector3 = weapons.guardian_position()
 	if _found.size() != crowd.unit_capacity():
 		_found.resize(crowd.unit_capacity())
-	var count: int = crowd.get_units_in_radius(from, _arrow.shot_range, CrowdManager.TEAM_ENEMY, _found)
-	var boss: Boss = weapons.boss_in_reach(from, _arrow.shot_range)
+	var shot_range: float = _arrow.shot_range * reach_multiplier()
+	var count: int = crowd.get_units_in_radius(from, shot_range, CrowdManager.TEAM_ENEMY, _found)
+	var boss: Boss = weapons.boss_in_reach(from, shot_range)
 	var aim: Vector3 = boss.parts[boss.nearest_part(from)] if boss != null else _nearest(crowd, from, count)
 	if not aim.is_finite():
 		return
-	cooldown = WeaponData.at_level(_arrow.interval, level)
-	weapons.show_motion(data)
+	rest(WeaponData.at_level(_arrow.interval, level), weapons)
+	weapons.show_blow(data)
 	var direction: Vector2 = Vector2(aim.x - from.x, aim.z - from.z).normalized()
 	if direction == Vector2.ZERO:
 		direction = crowd.guardian_forward
 	var arrows: int = maxi(roundi(WeaponData.at_level(_arrow.arrows, level)), 1)
-	var damage: float = WeaponData.at_level(_arrow.damage, level) * weapons.damage_multiplier()
+	var damage: float = damage_of(_arrow.damage, weapons)
 	for n: int in arrows:
 		var turn: float = deg_to_rad(_arrow.spread_degrees) * (float(n) - float(arrows - 1) * 0.5)
 		_shoot(weapons, from, direction.rotated(turn), count, damage)
@@ -89,7 +90,7 @@ func _shoot(weapons: WeaponSystem, from: Vector3, direction: Vector2, count: int
 			_line.resize(pierce)
 			_along.resize(pierce)
 	last_hits = _line.size()
-	var reach: float = _arrow.shot_range if last_hits < pierce else _along[last_hits - 1]
+	var reach: float = _arrow.shot_range * reach_multiplier() if last_hits < pierce else _along[last_hits - 1]
 	for j: int in _line:
 		weapons.hit_enemy(j, damage)
 	var start: Vector3 = Vector3(from.x, SHOT_HEIGHT, from.z)

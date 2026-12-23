@@ -1,0 +1,20 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 128 128'>
+<path d='M30 58 Q64 -8 98 58' fill='none' stroke='#160d1c' stroke-width='18.0' stroke-linecap='round' stroke-linejoin='round'/>
+<polygon points='18.0,56.0 110.0,56.0 96.0,114.0 32.0,114.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<circle cx='48.0' cy='50.0' r='12.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<circle cx='70.0' cy='46.0' r='13.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<circle cx='88.0' cy='52.0' r='10.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<path d='M30 58 Q64 -8 98 58' fill='none' stroke='#754522' stroke-width='9.0' stroke-linecap='round' stroke-linejoin='round'/>
+<polygon points='18.0,56.0 110.0,56.0 96.0,114.0 32.0,114.0' fill='#d09a5c'/>
+<path d='M24.0 68.0 L104.0 68.0' fill='none' stroke='#a86b3a' stroke-width='6.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M27.0 84.0 L101.0 84.0' fill='none' stroke='#a86b3a' stroke-width='6.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M30.0 100.0 L98.0 100.0' fill='none' stroke='#a86b3a' stroke-width='6.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M32.0 60.0 L40.0 112.0' fill='none' stroke='#754522' stroke-width='3.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M48.0 60.0 L52.0 112.0' fill='none' stroke='#754522' stroke-width='3.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M64.0 60.0 L64.0 112.0' fill='none' stroke='#754522' stroke-width='3.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M80.0 60.0 L76.0 112.0' fill='none' stroke='#754522' stroke-width='3.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M96.0 60.0 L88.0 112.0' fill='none' stroke='#754522' stroke-width='3.0' stroke-linecap='round' stroke-linejoin='round'/>
+<circle cx='48.0' cy='50.0' r='12.0' fill='#e2402f'/>
+<circle cx='70.0' cy='46.0' r='13.0' fill='#ffc53d'/>
+<circle cx='88.0' cy='52.0' r='10.0' fill='#57b944'/>
+</svg>

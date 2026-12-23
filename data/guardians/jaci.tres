@@ -1,5 +1,9 @@
 [gd_resource type="Resource" script_class="GuardianData" format=3]
 
+[ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="wd"]
+[ext_resource type="Resource" path="res://data/weapons/arco_da_lua.tres" id="sw_arco_da_lua"]
+[ext_resource type="Resource" path="res://data/weapons/boleadeira.tres" id="sw_boleadeira"]
+[ext_resource type="Resource" path="res://data/weapons/fogo_de_tocha.tres" id="sw_fogo_de_tocha"]
 [ext_resource type="Script" path="res://scripts/data/guardian_data.gd" id="1_guardian"]
 [ext_resource type="Resource" path="res://data/units/sapo.tres" id="2_sapo"]
 [ext_resource type="Resource" path="res://data/weapons/arco_da_lua.tres" id="3_arco"]
@@ -10,7 +14,7 @@
 
 [sub_resource type="Resource" id="Passive"]
 script = ExtResource("6_modifier")
-stat = 2
+stat = 13
 value = 0.15
 
 [resource]
@@ -37,6 +41,10 @@ starting_unit = ExtResource("2_sapo")
 starting_count = 5
 starting_radius = 2.0
 ability = ExtResource("4_chamado")
-passive_id = &"jaci_ally_damage"
 passive_modifiers = Array[ExtResource("6_modifier")]([SubResource("Passive")])
 passive_aura_bonus = 0.0
+weapon_slots = 6
+ally_cap_base = 30
+style_key = &"GUARDIAN_JACI_STYLE"
+passive_id = &"jaci_weapon_speed"
+starting_weapons = Array[ExtResource("wd")]([ExtResource("sw_arco_da_lua"), ExtResource("sw_boleadeira"), ExtResource("sw_fogo_de_tocha")])

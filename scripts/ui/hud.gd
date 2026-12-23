@@ -174,7 +174,7 @@ func _refresh_slots() -> void:
 	if _offering_slot.visible:
 		var left: float = offering.cooldown_left
 		var enough: bool = offering.has_enough_force()
-		_offering_slot.show_state(tr(&"HUD_OFFERING") if enough else tr(&"HUD_NEEDS_FORCE") % offering.config.force_cost,
+		_offering_slot.show_state(tr(&"HUD_OFFERING") if enough else tr(&"HUD_NEEDS_FORCE") % offering.force_cost(),
 			tr(&"HUD_PAD_OFFERING") if _gamepad else tr(&"HUD_KEY_OFFERING"), left / maxf(offering.cooldown_total(), 0.01), ceili(left), left <= 0.0 and enough)
 	_formation_slot.visible = formation != null
 	if _formation_slot.visible:

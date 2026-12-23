@@ -275,7 +275,7 @@ func _note_conversion(_unit_type: StringName, _position: Vector3, source: String
 func test_relic_modifiers_and_condition() -> void:
 	var kit: Kit = _kit()
 	kit.build.add_relic(PENA)
-	assert_almost(GameState.stats.multiplier(StatModifierData.Stat.ABILITY_COOLDOWN), 0.8, 0.001, "abilities recharge 20% faster")
+	assert_almost(GameState.stats.multiplier(StatModifierData.Stat.ABILITY_COOLDOWN), 0.92, 0.001, "abilities recharge 8% faster")
 	var conditional: RelicData = RelicData.new()
 	conditional.id = &"test_big_horde"
 	conditional.while_force_at_least = 5

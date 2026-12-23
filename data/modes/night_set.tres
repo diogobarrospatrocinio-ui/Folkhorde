@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="NightSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/night_set.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/run_mode_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/modes/noite_1.tres" id="noite_1"]
+[ext_resource type="Resource" path="res://data/modes/noite_da_cacada.tres" id="noite_da_cacada"]
+[ext_resource type="Resource" path="res://data/modes/noite_da_maldicao.tres" id="noite_da_maldicao"]
+[ext_resource type="Resource" path="res://data/modes/noite_das_gemeas.tres" id="noite_das_gemeas"]
+[ext_resource type="Resource" path="res://data/modes/noite_eterna.tres" id="noite_eterna"]
+
+[resource]
+script = ExtResource("1")
+nights = Array[ExtResource("2")]([ExtResource("noite_1"), ExtResource("noite_da_cacada"), ExtResource("noite_da_maldicao"), ExtResource("noite_das_gemeas"), ExtResource("noite_eterna")])

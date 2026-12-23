@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GroundEffectData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ground_effect_data.gd" id="1_ground_effect_data"]
+
+[resource]
+script = ExtResource("1_ground_effect_data")
+id = &"fogo_do_ticao"
+radius = 1.3
+lifetime = 2.5
+tick_interval = 0.25
+max_active = 24
+damage_per_second = 8.0
+look = 0
+ally_color = Color(1.0, 0.7, 0.2, 1.0)
+enemy_color = Color(0.8, 0.3, 0.9, 1.0)

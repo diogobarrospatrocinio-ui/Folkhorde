@@ -7,6 +7,8 @@ extends WeaponData
 @export_group("Per level")
 @export var interval: PackedFloat32Array = PackedFloat32Array([4, 4, 4, 4, 4])
 @export var targets: PackedFloat32Array = PackedFloat32Array([3, 4, 5, 6, 8])
+## Damage of the stones when they close around somebody.
+@export var damage: PackedFloat32Array = PackedFloat32Array()
 @export var root_seconds: PackedFloat32Array = PackedFloat32Array([2.0, 2.2, 2.5, 2.8, 3.2])
 
 @export_group("Evolved")
@@ -25,3 +27,12 @@ extends WeaponData
 
 func create_runtime() -> WeaponRuntime:
 	return SnareWeaponRuntime.new(self)
+
+
+func stat_lines(level: int) -> Array[Array]:
+	var lines: Array[Array] = []
+	stat_line(lines, &"WSTAT_DAMAGE", damage, level)
+	stat_line(lines, &"WSTAT_TARGETS", targets, level)
+	stat_line(lines, &"WSTAT_ROOT", root_seconds, level, "s")
+	stat_line(lines, &"WSTAT_INTERVAL", interval, level, "s")
+	return lines

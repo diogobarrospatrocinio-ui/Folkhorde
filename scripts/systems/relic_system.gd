@@ -24,10 +24,10 @@ func setup(crowd_manager: CrowdManager, trigger_system: TriggerSystem, run_build
 	crowd = crowd_manager
 	triggers = trigger_system
 	build = run_build
-	if not build.relic_added.is_connected(_on_relic_added):
-		build.relic_added.connect(_on_relic_added)
+	if not build.relic_changed.is_connected(_on_relic_changed):
+		build.relic_changed.connect(_on_relic_changed)
 	for relic: RelicData in build.relics:
-		_on_relic_added(relic)
+		_on_relic_changed(relic, build.relic_count(relic.id))
 
 
 func _physics_process(delta: float) -> void:
@@ -52,8 +52,15 @@ func update_conditions() -> void:
 				GameState.stats.remove_source(source_of(relic))
 
 
-func _on_relic_added(relic: RelicData) -> void:
-	if relic.while_force_at_least <= 0 and not relic.modifiers.is_empty():
-		GameState.stats.set_source(source_of(relic), relic.modifiers)
-	if triggers != null:
+## The modifiers of a relic count once per copy; its triggers only once.
+func _on_relic_changed(relic: RelicData, copies: int) -> void:
+	if copies <= 0:
+		GameState.stats.remove_source(source_of(relic))
+	elif relic.while_force_at_least <= 0 and not relic.modifiers.is_empty():
+		GameState.stats.set_source(source_of(relic), relic.modifiers, float(copies))
+	if triggers == null:
+		return
+	if copies <= 0:
+		triggers.remove_source(source_of(relic))
+	elif not triggers.has_source(source_of(relic)):
 		triggers.set_source(source_of(relic), relic.triggers)

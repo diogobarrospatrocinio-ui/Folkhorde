@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PathSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/path_set.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/path_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/paths/multidao.tres" id="multidao"]
+[ext_resource type="Resource" path="res://data/paths/veteranos.tres" id="veteranos"]
+[ext_resource type="Resource" path="res://data/paths/armas.tres" id="armas"]
+[ext_resource type="Resource" path="res://data/paths/fogo.tres" id="fogo"]
+[ext_resource type="Resource" path="res://data/paths/controle.tres" id="controle"]
+[ext_resource type="Resource" path="res://data/paths/oferenda.tres" id="oferenda"]
+
+[resource]
+script = ExtResource("1")
+paths = Array[ExtResource("2")]([ExtResource("multidao"), ExtResource("veteranos"), ExtResource("armas"), ExtResource("fogo"), ExtResource("controle"), ExtResource("oferenda")])
+lean = 0.9
+full_at_points = 6.0

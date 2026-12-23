@@ -24,6 +24,7 @@ id = &"fogo_fatuo"
 name_key = &"RELIC_FOGO_FATUO_NAME"
 icon = ExtResource("icon")
 description_key = &"RELIC_FOGO_FATUO_DESC"
+paths = Array[StringName]([&"fogo", &"multidao"])
 rarity = 2
 base_price = 48
 modifiers = Array[ExtResource("2_stat_modifier_data")]([])

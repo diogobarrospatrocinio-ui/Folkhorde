@@ -1,19 +1,21 @@
 [gd_resource type="Resource" script_class="BoonData" format=3]
 
-[ext_resource type="Script" path="res://scripts/data/boon_data.gd" id="1_boon_data"]
-[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat_modifier_data"]
+[ext_resource type="Script" path="res://scripts/data/boon_data.gd" id="1_boon"]
+[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat"]
 [ext_resource type="Texture2D" path="res://assets/icons/elo_da_tribo.svg" id="icon"]
 
-[sub_resource type="Resource" id="Sub_1"]
-script = ExtResource("2_stat_modifier_data")
+[sub_resource type="Resource" id="Mod_1"]
+script = ExtResource("2_stat")
 stat = 10
 value = 1.0
 
 [resource]
-script = ExtResource("1_boon_data")
+script = ExtResource("1_boon")
 id = &"elo_da_tribo"
 name_key = &"BOON_ELO_DA_TRIBO_NAME"
 icon = ExtResource("icon")
-description_key = &"BOON_ELO_DA_TRIBO_DESC"
+description_key = &""
 max_level = 5
-modifiers_per_level = Array[ExtResource("2_stat_modifier_data")]([SubResource("Sub_1")])
+tribal = true
+paths = Array[StringName]([&"multidao", &"oferenda"])
+modifiers_per_level = Array[ExtResource("2_stat")]([SubResource("Mod_1")])

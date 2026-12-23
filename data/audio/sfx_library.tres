@@ -32,6 +32,14 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/ui_move.wav" id="s27"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/ui_click.wav" id="s28"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/ui_back.wav" id="s29"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/blowgun.wav" id="s30"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/club.wav" id="s31"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bow.wav" id="s32"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/bolas.wav" id="s33"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/rattle.wav" id="s34"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/drum.wav" id="s35"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/fire.wav" id="s36"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/weapon_crit.wav" id="s37"]
 
 [sub_resource type="Resource" id="sfx_conversion"]
 script = ExtResource("2_sfx")
@@ -363,7 +371,95 @@ min_interval = 0.03
 pitch_variation = 0.0
 plays_when_paused = true
 
+[sub_resource type="Resource" id="sfx_blowgun"]
+script = ExtResource("2_sfx")
+id = &"blowgun"
+stream = ExtResource("s30")
+bus = &"SFX"
+volume_db = -13.0
+max_instances = 2
+min_interval = 0.09
+pitch_variation = 0.08
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_club"]
+script = ExtResource("2_sfx")
+id = &"club"
+stream = ExtResource("s31")
+bus = &"SFX"
+volume_db = -7.0
+max_instances = 2
+min_interval = 0.12
+pitch_variation = 0.08
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_bow"]
+script = ExtResource("2_sfx")
+id = &"bow"
+stream = ExtResource("s32")
+bus = &"SFX"
+volume_db = -9.0
+max_instances = 2
+min_interval = 0.1
+pitch_variation = 0.08
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_bolas"]
+script = ExtResource("2_sfx")
+id = &"bolas"
+stream = ExtResource("s33")
+bus = &"SFX"
+volume_db = -9.0
+max_instances = 2
+min_interval = 0.15
+pitch_variation = 0.08
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_rattle"]
+script = ExtResource("2_sfx")
+id = &"rattle"
+stream = ExtResource("s34")
+bus = &"SFX"
+volume_db = -9.0
+max_instances = 2
+min_interval = 0.2
+pitch_variation = 0.08
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_drum"]
+script = ExtResource("2_sfx")
+id = &"drum"
+stream = ExtResource("s35")
+bus = &"SFX"
+volume_db = -7.0
+max_instances = 2
+min_interval = 0.2
+pitch_variation = 0.08
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_fire"]
+script = ExtResource("2_sfx")
+id = &"fire"
+stream = ExtResource("s36")
+bus = &"SFX"
+volume_db = -15.0
+max_instances = 2
+min_interval = 0.3
+pitch_variation = 0.08
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_weapon_crit"]
+script = ExtResource("2_sfx")
+id = &"weapon_crit"
+stream = ExtResource("s37")
+bus = &"SFX"
+volume_db = -11.0
+max_instances = 2
+min_interval = 0.1
+pitch_variation = 0.08
+plays_when_paused = false
+
 [resource]
 script = ExtResource("1_lib")
-sounds = Array[ExtResource("2_sfx")]([SubResource("sfx_conversion"), SubResource("sfx_purification"), SubResource("sfx_hit"), SubResource("sfx_death"), SubResource("sfx_luz_pickup"), SubResource("sfx_fusion"), SubResource("sfx_elite_fall"), SubResource("sfx_boss_growl"), SubResource("sfx_boss_howl"), SubResource("sfx_boss_joins"), SubResource("sfx_shop"), SubResource("sfx_warning"), SubResource("sfx_level_up"), SubResource("sfx_guardian_hurt"), SubResource("sfx_corrupt"), SubResource("sfx_cauldron_break"), SubResource("sfx_mirror_rise"), SubResource("sfx_cuca_voice"), SubResource("sfx_saci_laugh"), SubResource("sfx_malasartes"), SubResource("sfx_wave_start"), SubResource("sfx_offering_sapo"), SubResource("sfx_offering_morcego"), SubResource("sfx_offering_onca"), SubResource("sfx_offering_saci"), SubResource("sfx_offering_curupira"), SubResource("sfx_offering_mula"), SubResource("sfx_ui_move"), SubResource("sfx_ui_click"), SubResource("sfx_ui_back")])
+sounds = Array[ExtResource("2_sfx")]([SubResource("sfx_conversion"), SubResource("sfx_purification"), SubResource("sfx_hit"), SubResource("sfx_death"), SubResource("sfx_luz_pickup"), SubResource("sfx_fusion"), SubResource("sfx_elite_fall"), SubResource("sfx_boss_growl"), SubResource("sfx_boss_howl"), SubResource("sfx_boss_joins"), SubResource("sfx_shop"), SubResource("sfx_warning"), SubResource("sfx_level_up"), SubResource("sfx_guardian_hurt"), SubResource("sfx_corrupt"), SubResource("sfx_cauldron_break"), SubResource("sfx_mirror_rise"), SubResource("sfx_cuca_voice"), SubResource("sfx_saci_laugh"), SubResource("sfx_malasartes"), SubResource("sfx_wave_start"), SubResource("sfx_offering_sapo"), SubResource("sfx_offering_morcego"), SubResource("sfx_offering_onca"), SubResource("sfx_offering_saci"), SubResource("sfx_offering_curupira"), SubResource("sfx_offering_mula"), SubResource("sfx_ui_move"), SubResource("sfx_ui_click"), SubResource("sfx_ui_back"), SubResource("sfx_blowgun"), SubResource("sfx_club"), SubResource("sfx_bow"), SubResource("sfx_bolas"), SubResource("sfx_rattle"), SubResource("sfx_drum"), SubResource("sfx_fire"), SubResource("sfx_weapon_crit")])
 pool_size = 16

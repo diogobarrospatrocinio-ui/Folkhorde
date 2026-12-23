@@ -9,11 +9,25 @@ enum Rarity { COMMON, RARE, EPIC, LEGENDARY }
 @export var name_key: StringName = &""
 ## Its own picture (assets/icons, made by tools/generate_icons.py).
 @export var icon: Texture2D
+## What the lines of its modifiers do not say (triggers, rules); empty = nothing more.
 @export var description_key: StringName = &""
 @export var rarity: Rarity = Rarity.COMMON
 ## Price in Luz at wave 1 (ShopConfig makes it grow every wave).
 @export_range(0, 10000, 1) var base_price: int = 20
+## Copies the player can own: 0 = by rarity (a common one has no limit, the others are unique).
+@export_range(0, 99, 1) var max_copies: int = 0
+## Paths (PathData.id) this relic belongs to.
+@export var paths: Array[StringName] = []
 @export var modifiers: Array[StatModifierData] = []
 ## The modifiers only count while the Legion Force is at least this (0 = always).
 @export_range(0, 10000, 1) var while_force_at_least: int = 0
 @export var triggers: Array[TriggerEffectData] = []
+
+
+const NO_LIMIT: int = 999
+
+
+func copy_limit() -> int:
+	if max_copies > 0:
+		return max_copies
+	return NO_LIMIT if rarity == Rarity.COMMON else 1

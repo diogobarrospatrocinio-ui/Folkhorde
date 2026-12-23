@@ -5,6 +5,8 @@ extends WeaponRuntime
 
 ## A target is taken as reached at this distance; then it goes on to the next one.
 const REACHED: float = 0.6
+## One sound of fire every this many places.
+const SOUND_EVERY: int = 8
 
 var _serpent: SerpentWeaponData
 var _at: Vector3 = Vector3.INF
@@ -43,9 +45,11 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 		return
 	_walked = 0.0
 	var power: float = WeaponData.at_level(_serpent.damage_per_second, level) / maxf(_serpent.effect.damage_per_second, 0.001)
-	power *= weapons.damage_multiplier()
-	var size: float = WeaponData.at_level(_serpent.radius, level) / maxf(_serpent.effect.radius, 0.001)
+	power *= weapons.damage_multiplier() * attack_speed()
+	var size: float = WeaponData.at_level(_serpent.radius, level) * reach_multiplier() / maxf(_serpent.effect.radius, 0.001)
 	var time: float = WeaponData.at_level(_serpent.seconds, level) / maxf(_serpent.effect.lifetime, 0.001)
+	if zones % SOUND_EVERY == 0:
+		weapons.show_blow(data)
 	if weapons.ground_effects.spawn(_serpent.effect, _at, CrowdManager.TEAM_ALLY, power, size, 1.0, 0.0, time):
 		zones += 1
 

@@ -6,6 +6,9 @@ extends Node
 ## F2 (debug) ends the current wave at once.
 
 ## The wave's time is up (or F2). Main collects the Luz, clears the field and opens the shop.
+## Metres between an elite and its twin (Noite das Gêmeas).
+const TWIN_DISTANCE: float = 3.5
+
 signal wave_finished(wave_number: int)
 ## A boss wave ran out of time while its boss still fought (Main makes the boss flee).
 signal boss_timed_out(boss: Boss)
@@ -23,8 +26,12 @@ var current: WaveData
 var boss: Boss
 ## The run's build (Main sets it): Totens change the spawn weights and bless enemies.
 var build: RunBuild
+## The night being played (null = Night 1).
+var night: RunModeData
 ## Noite Eterna (RunModeData): more enemies alive and more per second.
 var enemy_multiplier: float = 1.0
+## The same, from the relics of the run (StatModifierData.Stat.ENEMY_COUNT).
+var stat_multiplier: float = 1.0
 
 var _type_indices: PackedInt32Array = PackedInt32Array()
 var _spawn_timer: float = 0.0
@@ -59,11 +66,13 @@ func _physics_process(delta: float) -> void:
 		# Always one draw per elite of the wave.
 		if ec != null and GameState.rng_events.randf() < ec.golden_chance and elite >= 0:
 			crowd.make_golden(elite)
+		if night != null and night.elite_twins and elite >= 0:
+			_spawn_twin(elite)
 	_tick_burst(delta)
 	_spawn_timer -= delta
 	if _spawn_timer > 0.0:
 		return
-	_spawn_timer = current.spawn_interval / enemy_multiplier
+	_spawn_timer = current.spawn_interval / (enemy_multiplier * stat_multiplier)
 	var limit: int = max_alive()
 	for n: int in current.spawn_batch:
 		if crowd.enemy_count >= limit:
@@ -124,7 +133,7 @@ func max_alive() -> int:
 	if current == null:
 		return 0
 	var cap: int = crowd.enemy_cap if crowd != null else 250
-	return mini(roundi(float(current.max_alive_at(time_in_wave)) * enemy_multiplier), cap)
+	return mini(roundi(float(current.max_alive_at(time_in_wave)) * enemy_multiplier * stat_multiplier), cap)
 
 
 ## The final boss wave has no time limit.
@@ -204,6 +213,15 @@ func spawn_elite_group() -> int:
 		if crowd.spawn_escort(escort_type, elite, origin + Vector3(cos(a) * r, 0.0, sin(a) * r)) < 0:
 			break
 	return elite
+
+
+## Noite das Gêmeas: the same elite again, a step away from the first one.
+func _spawn_twin(elite: int) -> void:
+	if crowd.enemy_count >= crowd.enemy_cap:
+		return
+	var p: Vector3 = crowd.get_unit_position(elite)
+	var inside: Vector3 = Vector3(-p.x, 0.0, -p.z).normalized() * TWIN_DISTANCE
+	crowd.spawn_elite(crowd.get_type_index(elite), p + inside)
 
 
 ## Altar do Desafio: one more elite of a kind of this wave, without an escort.

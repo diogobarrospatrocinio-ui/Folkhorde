@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="RelicData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/relic_data.gd" id="1_relic"]
+[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat"]
+[ext_resource type="Texture2D" path="res://assets/icons/berrante.svg" id="icon"]
+
+[sub_resource type="Resource" id="Mod_1"]
+script = ExtResource("2_stat")
+stat = 5
+value = 0.15
+
+[sub_resource type="Resource" id="Mod_2"]
+script = ExtResource("2_stat")
+stat = 4
+value = 0.12
+
+[sub_resource type="Resource" id="Mod_3"]
+script = ExtResource("2_stat")
+stat = 6
+value = 0.08
+
+[resource]
+script = ExtResource("1_relic")
+id = &"berrante"
+name_key = &"RELIC_BERRANTE_NAME"
+icon = ExtResource("icon")
+description_key = &""
+rarity = 1
+base_price = 32
+paths = Array[StringName]([&"multidao"])
+modifiers = Array[ExtResource("2_stat")]([SubResource("Mod_1"), SubResource("Mod_2"), SubResource("Mod_3")])

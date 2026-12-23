@@ -22,6 +22,7 @@ id = &"gorro_do_saci"
 name_key = &"RELIC_GORRO_DO_SACI_NAME"
 icon = ExtResource("icon")
 description_key = &"RELIC_GORRO_DO_SACI_DESC"
+paths = Array[StringName]([&"multidao"])
 rarity = 1
 base_price = 34
 modifiers = Array[ExtResource("2_stat_modifier_data")]([])

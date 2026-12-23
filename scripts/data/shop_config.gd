@@ -2,7 +2,10 @@ class_name ShopConfig
 extends Resource
 ## Shop between waves (design section 9).
 
-@export_range(1, 8, 1) var offer_count: int = 4
+@export_range(1, 8, 1) var offer_count: int = 5
+## The first slots always bring a weapon, the next ones a relic; the others draw their kind.
+@export_range(0, 8, 1) var weapon_offers: int = 1
+@export_range(0, 8, 1) var relic_offers: int = 2
 ## Reroll cost: reroll_base + reroll_step × rerolls already done in this shop.
 @export_range(0, 1000, 1) var reroll_base: int = 3
 @export_range(0, 1000, 1) var reroll_step: int = 2
@@ -19,6 +22,7 @@ extends Resource
 ## Who keeps the shop.
 @export var vendor: VendorConfig
 ## Chance weight of each kind of offer (each slot picks a kind, then an item).
+@export_range(0.0, 100.0, 0.1) var weapon_weight: float = 0.8
 @export_range(0.0, 100.0, 0.1) var relic_weight: float = 1.0
 @export_range(0.0, 100.0, 0.1) var totem_weight: float = 0.8
 @export_range(0.0, 100.0, 0.1) var training_weight: float = 0.6
@@ -29,6 +33,26 @@ extends Resource
 @export_range(2, 99, 1) var rarity_late_wave: int = 15
 ## Card colour of each rarity: white, blue, purple, gold.
 @export var rarity_colors: PackedColorArray = PackedColorArray([Color(0.92, 0.92, 0.92), Color(0.4, 0.65, 1.0), Color(0.75, 0.45, 1.0), Color(1.0, 0.8, 0.3)])
+
+
+@export_group("Weapons")
+## Weapons for sale to everybody (the starting weapons of the guardian join them).
+@export var weapons: Array[WeaponData] = []
+## A level costs this many times the one before (two copies = 2).
+@export_range(1.0, 5.0, 0.05) var weapon_level_factor: float = 2.0
+## Weapons already in hand are this much likelier (so that pairs appear).
+@export_range(0.1, 10.0, 0.05) var owned_weapon_weight: float = 1.8
+## Weight of each level at the first shop and in the late waves, and the first wave of each.
+@export var level_weights: PackedFloat32Array = PackedFloat32Array([100, 0, 0, 0])
+@export var level_weights_late: PackedFloat32Array = PackedFloat32Array([10, 45, 35, 10])
+@export var level_first_wave: PackedInt32Array = PackedInt32Array([1, 4, 8, 12])
+
+@export_group("Selling")
+## Part of what was paid that comes back.
+@export_range(0.0, 1.0, 0.01) var sell_fraction: float = 0.5
+
+@export_group("Paths")
+@export var paths: PathSet
 
 
 func price_at_wave(base_price: int, wave: int) -> int:
@@ -47,3 +71,28 @@ func rarity_weight(rarity: int, wave: int = 1) -> float:
 	var early: float = rarity_weights[rarity] if rarity < rarity_weights.size() else 1.0
 	var late: float = rarity_weights_late[rarity] if rarity < rarity_weights_late.size() else early
 	return lerpf(early, late, clampf(float(wave - 1) / float(maxi(rarity_late_wave - 1, 1)), 0.0, 1.0))
+
+
+func weapon_price(weapon: WeaponData, level: int, wave: int) -> int:
+	return price_at_wave(roundi(float(weapon.base_price) * pow(weapon_level_factor, float(level - 1))), wave)
+
+
+## Level of a weapon on sale at [param wave] ([param roll] from 0 to 1).
+func weapon_level(wave: int, roll: float) -> int:
+	var u: float = clampf(float(wave - 2) / float(maxi(rarity_late_wave - 2, 1)), 0.0, 1.0)
+	var weights: PackedFloat32Array = PackedFloat32Array()
+	var total: float = 0.0
+	for k: int in level_weights.size():
+		var w: float = lerpf(level_weights[k], level_weights_late[k], u) if wave >= level_first_wave[k] else 0.0
+		weights.append(w)
+		total += w
+	var left: float = roll * total
+	for k: int in weights.size():
+		left -= weights[k]
+		if left <= 0.0 and weights[k] > 0.0:
+			return k + 1
+	return 1
+
+
+func sell_price(paid: int) -> int:
+	return roundi(float(paid) * sell_fraction)

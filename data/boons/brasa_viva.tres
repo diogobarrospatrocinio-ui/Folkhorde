@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="BoonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boon_data.gd" id="1_boon"]
+[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat"]
+[ext_resource type="Texture2D" path="res://assets/icons/brasa_viva.svg" id="icon"]
+[ext_resource type="Script" path="res://scripts/data/effects/trigger_effect_data.gd" id="3_trigger"]
+[ext_resource type="Script" path="res://scripts/data/effects/ground_zone_action.gd" id="a0"]
+[ext_resource type="Resource" path="res://data/ground/fogo_da_brasa.tres" id="g0"]
+
+[sub_resource type="Resource" id="Action_1"]
+script = ExtResource("a0")
+effect = ExtResource("g0")
+
+[sub_resource type="Resource" id="Trigger_1"]
+script = ExtResource("3_trigger")
+when = 8
+chance = 0.05
+action = SubResource("Action_1")
+
+[resource]
+script = ExtResource("1_boon")
+id = &"brasa_viva"
+name_key = &"BOON_BRASA_VIVA_NAME"
+icon = ExtResource("icon")
+description_key = &"BOON_BRASA_VIVA_DESC"
+max_level = 5
+paths = Array[StringName]([&"fogo", &"armas"])
+modifiers_per_level = Array[ExtResource("2_stat")]([])
+triggers = Array[ExtResource("3_trigger")]([SubResource("Trigger_1")])

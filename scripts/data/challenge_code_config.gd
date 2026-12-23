@@ -17,6 +17,8 @@ extends Resource
 @export var mode_slots: int = 2
 ## The first slot is the normal mode (null).
 @export var modes: Array[RunModeData] = []
+## Nights written as a fifth digit (2 to 4).
+@export var nights: Array[RunModeData] = []
 
 
 func code_count() -> int:

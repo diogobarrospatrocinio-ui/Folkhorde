@@ -4,10 +4,15 @@ extends RefCounted
 ## telemetry, which are not in the release builds (export_presets.cfg): in a release build everything here is off.
 
 const ROBOT_SCRIPT: String = "res://scripts/debug/autoplay_bot.gd"
+const PILOT_SCRIPT: String = "res://scripts/debug/build_pilot.gd"
+const PATH_ARG: String = "--path="
 const ROBOT_ARG: String = "--autoplay"
 const TITLE_ARG: String = "--autoplay-title="
 const TELEMETRY_SCRIPT: String = "res://scripts/debug/telemetry.gd"
 const TELEMETRY_ARG: String = "--telemetry="
+const GUARDIAN_ARG: String = "--guardian="
+const NIGHT_ARG: String = "--night="
+const WEAPON_ARG: String = "--weapon="
 const SEED_ARG: String = "--seed="
 
 
@@ -60,3 +65,33 @@ static func seed_value() -> int:
 			if arg.begins_with(SEED_ARG):
 				return arg.trim_prefix(SEED_ARG).to_int()
 	return -1
+
+
+## Guardian asked for in the command line (--guardian=jaci), or null.
+static func guardian() -> GuardianData:
+	var id: String = _value_of(GUARDIAN_ARG)
+	return load("res://data/guardians/%s.tres" % id) as GuardianData if id != "" else null
+
+
+## What the command line chooses instead of the menus: --guardian, --weapon and --night=N.
+static func apply_choices() -> void:
+	var path: String = _value_of(PATH_ARG)
+	if path != "" and robot():
+		(load(PILOT_SCRIPT) as GDScript).call(&"choose_start", StringName(path), maxi(seed_value(), 0))
+	var wanted: GuardianData = guardian()
+	if wanted != null:
+		GameState.chosen_guardian = wanted
+	var weapon: String = _value_of(WEAPON_ARG)
+	if weapon != "":
+		GameState.chosen_weapon = load("res://data/weapons/%s.tres" % weapon) as WeaponData
+	var night: String = _value_of(NIGHT_ARG)
+	if night != "":
+		GameState.chosen_mode = GuardianSelect.NIGHTS.mode_for(night.to_int())
+
+
+static func _value_of(argument: String) -> String:
+	if OS.is_debug_build():
+		for arg: String in OS.get_cmdline_user_args():
+			if arg.begins_with(argument):
+				return arg.trim_prefix(argument)
+	return ""

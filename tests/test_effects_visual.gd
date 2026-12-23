@@ -86,7 +86,7 @@ func test_drawings_never_use_the_dice_of_the_game() -> void:
 
 func test_only_the_enemies_and_the_cuca_are_purple() -> void:
 	var ours: Array[Color] = [JUICE.flower_color, JUICE.wave_color, JUICE.evolution_color, JUICE.leaf_color, JUICE.ally_fall_color, JUICE.conversion_particle_color]
-	for weapon: WeaponData in LEVELS.weapons:
+	for weapon: WeaponData in (load("res://data/shop_config.tres") as ShopConfig).weapons:
 		ours.append(weapon.strike_color)
 	for evolution: EvolutionData in LEVELS.evolutions:
 		ours.append(evolution.evolved.strike_color)

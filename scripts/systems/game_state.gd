@@ -34,10 +34,15 @@ var wave: int = 1
 var stats: StatModifiers = StatModifiers.new()
 ## Seconds since the run started (counts only while the game is running).
 var run_time: float = 0.0
+## Part of a Luz left over by LUZ_GAIN.
+var _luz_rest: float = 0.0
 var guardian_invincible: bool = false
 ## Chosen in the title screen and kept for "Jogar de novo" (null = the default ones).
 var chosen_guardian: GuardianData
+## The night (null = Night 1).
 var chosen_mode: RunModeData
+## Starting weapon (null = the first of the guardian).
+var chosen_weapon: WeaponData
 ## How this run was started (title screen). "Jogar de novo" keeps it: the daily and a code
 ## start the same seed again, a free run draws a new one.
 enum RunKind { FREE, DAILY, CODE }
@@ -67,6 +72,7 @@ func start_run(seed_value: int) -> void:
 	run_seed = seed_value
 	luz = 0
 	luz_earned = 0
+	_luz_rest = 0.0
 	wave = 1
 	run_time = 0.0
 	# A slow motion or hit-stop never survives into a new run (TimeScaleController).
@@ -124,7 +130,11 @@ func new_run_seed() -> int:
 	return picker.randi_range(0, ChallengeCode.seed_count() - 1)
 
 
+## Luz earned in the run, with the bonus of LUZ_GAIN (purchases and sales use luz itself).
 func add_luz(amount: int) -> void:
+	_luz_rest += float(amount) * stats.multiplier(StatModifierData.Stat.LUZ_GAIN)
+	amount = floori(_luz_rest + 0.0001)
+	_luz_rest -= float(amount)
 	luz += amount
 	luz_earned += amount
 

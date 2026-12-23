@@ -43,13 +43,15 @@ func _bow(level: int) -> ArrowWeaponRuntime:
 
 
 func test_her_numbers_are_the_design_ones() -> void:
-	assert_eq(JACI.starting_weapon, BOW, "starts with the Arco da Lua")
+	assert_eq(JACI.starting_weapons[0], BOW, "the Arco da Lua is her first choice")
+	assert_eq([JACI.starting_weapons.size(), IBERE.starting_weapons.size()], [3, 3], "3 first weapons each")
+	assert_true(JACI.weapon_slots > IBERE.weapon_slots and JACI.ally_cap_base < IBERE.ally_cap_base, "more weapons, a smaller horde")
 	assert_almost(WeaponData.at_level(BOW.damage, 1), 10.0, 0.001, "10 of damage")
 	assert_almost(WeaponData.at_level(BOW.interval, 1), 1.0, 0.001, "one per second")
 	assert_almost(WeaponData.at_level(BOW.pierce, 1), 4.0, 0.001, "goes through 4")
 	assert_almost(JACI.ability.cooldown, 12.0, 0.001, "Chamado every 12 s")
 	assert_eq(JACI.passive_modifiers.size(), 1, "one passive")
-	assert_eq(JACI.passive_modifiers[0].stat, StatModifierData.Stat.ALLY_DAMAGE, "the allies hit harder")
+	assert_eq(JACI.passive_modifiers[0].stat, StatModifierData.Stat.WEAPON_SPEED, "her weapons are faster")
 	assert_almost(JACI.passive_modifiers[0].value, 0.15, 0.001, "+15%")
 	assert_true(JACI.mesh != null and JACI.mesh != IBERE.mesh, "her own model")
 
@@ -76,31 +78,26 @@ func test_an_arrow_goes_through_four_enemies() -> void:
 
 
 func test_the_levels_of_the_bow_are_better() -> void:
-	for level: int in range(1, 5):
+	for level: int in range(1, 4):
 		for table: PackedFloat32Array in [BOW.arrows, BOW.pierce, BOW.damage]:
 			assert_true(table[level] >= table[level - 1], "level %d is not worse" % (level + 1))
 		assert_true(BOW.arrows[level] + BOW.pierce[level] + BOW.damage[level] > BOW.arrows[level - 1] + BOW.pierce[level - 1] + BOW.damage[level - 1], "level %d is better" % (level + 1))
 
 
 func test_the_bow_is_hers_alone() -> void:
-	assert_false(LEVEL_UP.weapons.has(BOW), "not in the pool of cards")
-	var other: RunBuild = RunBuild.new()
-	other.level_weapon(IBERE.starting_weapon, LEVEL_UP.weapon_slots)
-	assert_false(_offers_bow(other), "never offered to Iberê")
-	var hers: RunBuild = RunBuild.new()
-	hers.level_weapon(BOW, LEVEL_UP.weapon_slots)
-	assert_true(_offers_bow(hers), "levels up for Jaci")
-	for k: int in 4:
-		hers.level_weapon(BOW, LEVEL_UP.weapon_slots)
-	assert_eq(hers.weapon_level(BOW.id), 5, "level 5")
-	assert_false(_offers_bow(hers), "not past level 5")
+	var shop: ShopSystem = ShopSystem.new()
+	shop.config = load("res://data/shop_config.tres") as ShopConfig
+	assert_false(shop.config.weapons.has(BOW), "not in the general list")
+	shop.build = RunBuild.new()
+	shop.guardian_weapons = IBERE.starting_weapons
+	assert_false(_sells_bow(shop), "never offered to Iberê")
+	shop.guardian_weapons = JACI.starting_weapons
+	assert_true(_sells_bow(shop), "on sale for Jaci")
+	shop.free()
 
 
-func _offers_bow(build: RunBuild) -> bool:
-	for card: LevelUpCard in CardDraw.candidates(LEVEL_UP, build):
-		if card.weapon == BOW:
-			return true
-	return false
+func _sells_bow(shop: ShopSystem) -> bool:
+	return shop._weapon_pool([]).any(func(offer: ShopOffer) -> bool: return (offer as WeaponOffer).weapon == BOW)
 
 
 func test_the_call_sends_the_horde_ahead_and_hits_on_arrival() -> void:
@@ -158,7 +155,7 @@ func test_the_call_never_leaves_the_arena() -> void:
 	_end()
 
 
-func test_title_offers_both_and_jaci_starts_locked() -> void:
+func test_title_offers_both_and_both_are_free() -> void:
 	SaveSystem.reset_progress()
 	var title: TitleScreen = (load("res://scenes/main/title.tscn") as PackedScene).instantiate() as TitleScreen
 	assert_eq(title.guardians.size(), 2, "two guardians")
@@ -166,7 +163,7 @@ func test_title_offers_both_and_jaci_starts_locked() -> void:
 	assert_eq(title.guardians[1], JACI, "then Jaci")
 	title.free()
 	assert_true(SaveSystem.is_unlocked(&"ibere"), "Iberê is free")
-	assert_false(SaveSystem.is_unlocked(&"jaci"), "Jaci is locked")
+	assert_true(SaveSystem.is_unlocked(&"jaci"), "and so is Jaci")
 	SaveSystem.complete(SaveSystem.CHALLENGES.find(&"lobisomem"))
-	assert_true(SaveSystem.is_unlocked(&"jaci"), "challenge 3 unlocks her")
+	assert_true(SaveSystem.is_unlocked(&"colar_de_dentes"), "challenge 3 gives the Colar de Dentes")
 	SaveSystem.reset_progress()

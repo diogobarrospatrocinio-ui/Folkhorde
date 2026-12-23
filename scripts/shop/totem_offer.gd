@@ -24,8 +24,16 @@ func description_key() -> StringName:
 	return &"TOTEM_DESC"
 
 
-func description() -> String:
+func kind_line() -> String:
+	return tr(&"SHOP_KIND_TOTEM")
+
+
+func description(_build: RunBuild = null) -> String:
 	return tr(description_key()) % tr(totem.tribe.display_name_key)
+
+
+func paths() -> Array[StringName]:
+	return totem.paths
 
 
 func apply(build: RunBuild) -> void:

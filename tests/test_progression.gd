@@ -121,49 +121,40 @@ func test_xp_levels_queue_choices() -> void:
 
 # --- Cards ----------------------------------------------------------------------
 
-func test_cards_have_at_least_one_weapon_and_one_boon() -> void:
+func test_cards_have_at_least_one_attribute_and_one_dom() -> void:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	for s: int in 200:
 		rng.seed = s
 		var build: RunBuild = RunBuild.new()
-		build.level_weapon(ZARABATANA, LEVEL_UP.weapon_slots)
+		build.add_weapon(ZARABATANA)
 		var cards: Array[LevelUpCard] = CardDraw.draw(LEVEL_UP, build, rng)
 		assert_eq(cards.size(), 3, "3 cards")
-		var weapons: int = 0
+		var attributes: int = 0
 		var boons: int = 0
 		var ids: Dictionary = {}
 		for card: LevelUpCard in cards:
-			if card.kind == LevelUpCard.Kind.WEAPON:
-				weapons += 1
+			if card.kind == LevelUpCard.Kind.ATTRIBUTE:
+				attributes += 1
 			else:
 				boons += 1
 			assert_false(ids.has(card.item_id()), "no duplicate card")
 			ids[card.item_id()] = true
-		assert_true(weapons >= 1 and boons >= 1, "seed %d: %d weapons, %d boons" % [s, weapons, boons])
+		assert_true(attributes >= 1 and boons >= 1, "seed %d: %d attributes, %d Dons" % [s, attributes, boons])
 
 
 func test_cards_respect_slots_and_max_level() -> void:
-	var config: LevelUpConfig = LEVEL_UP.duplicate() as LevelUpConfig
-	config.weapon_slots = 1
 	var build: RunBuild = RunBuild.new()
-	build.level_weapon(ZARABATANA, config.weapon_slots)
-	assert_eq(build.level_weapon(BORDUNA, config.weapon_slots), 0, "no free weapon slot")
-	for card: LevelUpCard in CardDraw.candidates(config, build):
-		if card.kind == LevelUpCard.Kind.WEAPON:
-			assert_eq(card.item_id(), &"zarabatana", "only the owned weapon can level up")
-			assert_eq(card.new_level, 2, "next level")
-	for n: int in 4:
-		build.level_weapon(ZARABATANA, config.weapon_slots)
-	assert_eq(build.weapon_level(&"zarabatana"), 5, "max level 5")
-	assert_eq(build.level_weapon(ZARABATANA, config.weapon_slots), 0, "no level 6")
-	var weapons_left: int = 0
-	for card: LevelUpCard in CardDraw.candidates(config, build):
-		if card.kind == LevelUpCard.Kind.WEAPON:
-			weapons_left += 1
-	assert_eq(weapons_left, 0, "a maxed weapon is never offered")
-	# Only boons possible: the draw still gives 3 cards, all Dons.
-	var cards: Array[LevelUpCard] = CardDraw.draw(config, build, RandomNumberGenerator.new())
-	assert_eq(cards.size(), 3, "3 Dons when no weapon is possible")
+	for k: int in LEVEL_UP.boon_slots:
+		assert_eq(build.level_boon(LEVEL_UP.boons[k], LEVEL_UP.boon_slots), 1, "Dom %d" % k)
+	assert_eq(build.level_boon(LEVEL_UP.boons[LEVEL_UP.boon_slots], LEVEL_UP.boon_slots), 0, "no free slot")
+	assert_eq(build.level_boon(LEVEL_UP.attributes[0], LEVEL_UP.boon_slots), 1, "an attribute takes no slot")
+	for card: LevelUpCard in CardDraw.candidates(LEVEL_UP, build):
+		if card.kind == LevelUpCard.Kind.BOON:
+			assert_eq(card.new_level, 2, "only the Dons already taken")
+	for n: int in LEVEL_UP.boons[0].max_level:
+		build.level_boon(LEVEL_UP.boons[0], LEVEL_UP.boon_slots)
+	for card: LevelUpCard in CardDraw.candidates(LEVEL_UP, build):
+		assert_false(card.item_id() == LEVEL_UP.boons[0].id, "a maxed Dom is never offered")
 
 
 func test_card_draw_is_deterministic() -> void:
@@ -223,7 +214,7 @@ func test_shop_price_and_reroll_cost() -> void:
 	assert_eq(SHOP.reroll_cost(0), 3, "first reroll 3 Luz")
 	assert_eq(SHOP.reroll_cost(1), 5, "then +2")
 	assert_eq(SHOP.reroll_cost(3), 9, "3 + 2 x 3")
-	assert_eq(SHOP.offer_count, 4, "4 offers")
+	assert_eq(SHOP.offer_count, 5, "5 offers")
 	assert_eq(SHOP.rarity_colors.size(), 4, "white, blue, purple, gold")
 
 
@@ -233,14 +224,10 @@ func test_shop_buy_reroll_and_lock() -> void:
 	shop.config = SHOP
 	var build: RunBuild = RunBuild.new()
 	shop.open_shop(2, build)
-	assert_eq(shop.offers.size(), 4, "4 slots")
-	var shown: int = 0
-	for offer: ShopOffer in shop.offers:
-		if offer != null:
-			shown += 1
-			var base: int = (offer as RelicOffer).relic.base_price if offer is RelicOffer else (offer as TotemOffer).totem.base_price
-			assert_eq(offer.price, SHOP.price_at_wave(base, 2), "price at wave 2")
-	assert_eq(shown, 4, "4 offers")
+	assert_eq(shop.offers.size(), 5, "5 slots")
+	assert_true(shop.offers[0] is WeaponOffer, "the first one is a weapon")
+	for k: int in shop.offers.size():
+		assert_true(shop.offers[k] != null and shop.offers[k].price > 0, "slot %d is for sale" % k)
 	GameState.luz = 0
 	assert_false(shop.reroll(), "no Luz, no reroll")
 	assert_false(shop.buy(0), "no Luz, no purchase")
@@ -251,23 +238,102 @@ func test_shop_buy_reroll_and_lock() -> void:
 	assert_eq(GameState.luz, 97, "first reroll costs 3")
 	assert_eq(shop.reroll_cost(), 5, "next reroll costs 5")
 	assert_true(shop.offers.any(func(o: ShopOffer) -> bool: return o != null and o.offer_id() == locked_id), "locked offer kept")
-	var price: int = shop.offers[0].price
-	var bought_id: StringName = shop.offers[0].offer_id()
-	assert_true(shop.buy(0), "buy")
+	var slot: int = -1
+	for k: int in shop.offers.size():
+		if shop.offers[k] is RelicOffer:
+			slot = k
+	var price: int = shop.offers[slot].price
+	var bought: RelicData = (shop.offers[slot] as RelicOffer).relic
+	assert_true(shop.buy(slot), "buy")
 	assert_eq(GameState.luz, 97 - price, "paid")
-	assert_true(shop.offers[0] == null, "slot emptied")
-	if String(bought_id).begins_with(TotemOffer.ID_PREFIX):
-		assert_eq(build.totem_count(StringName(String(bought_id).trim_prefix(TotemOffer.ID_PREFIX))), 1, "Totem owned")
-	else:
-		assert_true(build.has_relic(bought_id), "relic owned")
-	# Next shop: the reroll price resets and the owned relic is never offered again.
+	assert_true(shop.offers[slot] == null, "slot emptied")
+	assert_eq(build.relic_count(bought.id), 1, "relic owned")
+	assert_eq(build.relic_paid[bought.id], price, "and what it cost is remembered")
 	shop.open_shop(3, build)
 	assert_eq(shop.reroll_cost(), 3, "reroll cost resets in a new shop")
-	for offer: ShopOffer in shop.offers:
-		if offer is RelicOffer:
-			assert_false(build.has_relic(offer.offer_id()), "owned relic not offered")
 	shop.free()
 	GameState.start_run(0)
+
+
+func test_common_relics_add_up_and_the_others_are_unique() -> void:
+	var build: RunBuild = RunBuild.new()
+	var common: RelicData = load("res://data/relics/presa_de_onca.tres") as RelicData
+	var rare: RelicData = load("res://data/relics/curare.tres") as RelicData
+	for k: int in 3:
+		assert_true(build.add_relic(common, 10), "copy %d" % (k + 1))
+	assert_eq(build.relic_count(common.id), 3, "3 copies")
+	assert_true(build.add_relic(rare, 30), "a rare one")
+	assert_false(build.add_relic(rare, 30), "only once")
+	var shop: ShopSystem = ShopSystem.new()
+	shop.config = SHOP
+	shop.build = build
+	var ids: Array[StringName] = []
+	for offer: ShopOffer in shop._relic_pool([]):
+		ids.append(offer.offer_id())
+	assert_true(ids.has(common.id), "the common one is still on sale")
+	assert_false(ids.has(rare.id), "the rare one is not")
+	shop.free()
+
+
+func test_two_equal_weapons_combine() -> void:
+	GameState.start_run(5)
+	var shop: ShopSystem = ShopSystem.new()
+	shop.config = SHOP
+	var build: RunBuild = RunBuild.new()
+	build.weapon_slots = 2
+	shop.open_shop(2, build)
+	var a: OwnedWeapon = build.add_weapon(ZARABATANA, 1, 20)
+	assert_false(shop.combine(a), "nothing to combine with")
+	var b: OwnedWeapon = build.add_weapon(ZARABATANA, 1, 24)
+	assert_false(build.can_take_weapon(BORDUNA, 1), "hands full")
+	assert_true(shop.combine(b), "two equal ones")
+	assert_eq([build.weapons.size(), b.level, b.paid], [1, 2, 44], "one of level 2, worth both")
+	build.add_weapon(BORDUNA, 1, 20)
+	assert_true(build.add_weapon(ZARABATANA, 1, 20) == null, "hands full and no equal")
+	assert_true(build.add_weapon(BORDUNA, 1, 20) != null, "hands full, but the equal one takes it")
+	assert_eq([build.weapons.size(), build.weapon_level(BORDUNA.id)], [2, 2], "combined at once")
+	var top: OwnedWeapon = build.weapons[0]
+	top.level = ZARABATANA.max_level
+	build.weapons[1].data = ZARABATANA
+	build.weapons[1].level = ZARABATANA.max_level
+	assert_false(build.can_combine(top), "the top level has nowhere to go")
+	shop.free()
+	GameState.start_run(0)
+
+
+func test_sell_gives_half_back() -> void:
+	GameState.start_run(5)
+	var shop: ShopSystem = ShopSystem.new()
+	shop.config = SHOP
+	var build: RunBuild = RunBuild.new()
+	var first: OwnedWeapon = build.add_weapon(ZARABATANA, 1, 20)
+	assert_false(shop.sell_weapon(first), "the shop is closed")
+	shop.open_shop(2, build)
+	assert_false(shop.sell_weapon(first), "never without a weapon")
+	build.add_weapon(BORDUNA, 1, 30)
+	GameState.luz = 0
+	assert_true(shop.sell_weapon(first), "sold")
+	assert_eq(GameState.luz, 10, "half of 20")
+	var relic: RelicData = load("res://data/relics/presa_de_onca.tres") as RelicData
+	build.add_relic(relic, 20)
+	build.add_relic(relic, 40)
+	assert_true(shop.sell_relic(relic), "one copy sold")
+	assert_eq([GameState.luz, build.relic_count(relic.id)], [25, 1], "half of the average price")
+	shop.free()
+	GameState.start_run(0)
+
+
+func test_shop_leans_a_little_towards_the_path() -> void:
+	var paths: PathSet = SHOP.paths
+	var build: RunBuild = RunBuild.new()
+	var fire: Array[StringName] = [&"fogo"]
+	var crowd: Array[StringName] = [&"multidao"]
+	assert_almost(paths.lean_for(fire, build), 1.0, 0.001, "no path yet")
+	build.add_weapon(load("res://data/weapons/fogo_de_tocha.tres") as WeaponData, 4)
+	for k: int in 6:
+		build.add_relic(load("res://data/relics/brasa_de_angico.tres") as RelicData)
+	assert_almost(paths.lean_for(fire, build), 1.0 + paths.lean, 0.001, "the whole lean")
+	assert_almost(paths.lean_for(crowd, build), 1.0, 0.001, "the others stay the same")
 
 
 func test_shop_offers_are_deterministic() -> void:
@@ -315,14 +381,13 @@ func test_stat_modifiers_stack() -> void:
 
 func test_relic_and_boon_data_match_the_design() -> void:
 	var expect: Dictionary = {
-		"res://data/relics/dente_do_lobisomem.tres": [[StatModifierData.Stat.ALLY_ATTACK_SPEED, 0.10]],
-		"res://data/relics/escama_da_iara.tres": [[StatModifierData.Stat.AURA_RADIUS, 1.0]],
-		"res://data/relics/casco_do_jabuti.tres": [[StatModifierData.Stat.GUARDIAN_DAMAGE_TAKEN, -0.20], [StatModifierData.Stat.GUARDIAN_MAX_HP, 10.0]],
-		"res://data/relics/olho_da_coruja.tres": [[StatModifierData.Stat.MAGNET_RADIUS, 0.60]],
+		"res://data/relics/dente_do_lobisomem.tres": [[StatModifierData.Stat.ALLY_ATTACK_SPEED, 0.08]],
+		"res://data/relics/escama_da_iara.tres": [[StatModifierData.Stat.AURA_RADIUS, 0.5]],
+		"res://data/relics/voto_de_silencio.tres": [[StatModifierData.Stat.WEAPON_DAMAGE, 0.5], [StatModifierData.Stat.ALLY_DAMAGE, -0.4]],
 		"res://data/boons/aura_ampla.tres": [[StatModifierData.Stat.AURA_RADIUS, 0.5]],
 		"res://data/boons/fileiras_maiores.tres": [[StatModifierData.Stat.ALLY_CAP, 8.0]],
-		"res://data/boons/sangue_valente.tres": [[StatModifierData.Stat.ALLY_DAMAGE, 0.08]],
-		"res://data/boons/couro_grosso.tres": [[StatModifierData.Stat.ALLY_HP, 0.10]],
+		"res://data/boons/sangue_valente.tres": [[StatModifierData.Stat.ALLY_DAMAGE, 0.1]],
+		"res://data/boons/couro_grosso.tres": [[StatModifierData.Stat.ALLY_HP, 0.12]],
 	}
 	for path: String in expect:
 		var res: Resource = load(path)

@@ -269,11 +269,11 @@ func _take_pictures() -> void:
 func _give_weapons() -> void:
 	var wanted: PackedStringArray = _weapons.split(",")
 	var levels: LevelUpConfig = _main.level_up.config
-	var found: Array[WeaponData] = levels.weapons.duplicate()
+	var found: Array[WeaponData] = _main.shop.config.weapons.duplicate()
 	for evolution: EvolutionData in levels.evolutions:
 		found.append(evolution.evolved)
 	for weapon: WeaponData in found:
-		if wanted.has(String(weapon.id)) or (_weapons == "all" and levels.weapons.has(weapon)):
+		if wanted.has(String(weapon.id)) or (_weapons == "all" and _main.shop.config.weapons.has(weapon)):
 			_main.guardian.weapons.set_weapon_level(weapon, weapon.max_level)
 
 

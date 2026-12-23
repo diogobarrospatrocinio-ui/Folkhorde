@@ -19,3 +19,12 @@ extends WeaponData
 
 func create_runtime() -> WeaponRuntime:
 	return ArrowWeaponRuntime.new(self)
+
+
+func stat_lines(level: int) -> Array[Array]:
+	var lines: Array[Array] = []
+	stat_line(lines, &"WSTAT_DAMAGE", damage, level)
+	stat_line(lines, &"WSTAT_ARROWS", arrows, level)
+	stat_line(lines, &"WSTAT_PIERCE", pierce, level)
+	stat_line(lines, &"WSTAT_INTERVAL", interval, level, "s")
+	return lines

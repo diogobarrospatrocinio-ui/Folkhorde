@@ -30,15 +30,15 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 	if _found.size() != crowd.unit_capacity():
 		_found.resize(crowd.unit_capacity())
 		_near.resize(crowd.unit_capacity())
-	var shot_range: float = WeaponData.at_level(_dart.shot_range, level)
+	var shot_range: float = WeaponData.at_level(_dart.shot_range, level) * reach_multiplier()
 	var count: int = crowd.get_units_in_radius(from, shot_range, CrowdManager.TEAM_ENEMY, _found)
 	var boss: Boss = weapons.boss_in_reach(from, shot_range)
 	if count == 0 and boss == null:
 		return
-	cooldown = WeaponData.at_level(_dart.interval, level)
-	weapons.show_motion(data)
+	rest(WeaponData.at_level(_dart.interval, level), weapons)
+	weapons.show_blow(data)
 	var darts: int = maxi(roundi(WeaponData.at_level(_dart.darts, level)), 1)
-	var damage: float = WeaponData.at_level(_dart.damage, level) * weapons.damage_multiplier()
+	var damage: float = damage_of(_dart.damage, weapons)
 	if boss != null:
 		# The first dart always goes to the boss.
 		darts -= 1

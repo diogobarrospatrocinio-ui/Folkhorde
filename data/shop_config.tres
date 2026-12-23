@@ -1,44 +1,90 @@
 [gd_resource type="Resource" script_class="ShopConfig" format=3]
 
-[ext_resource type="Script" path="res://scripts/data/shop_config.gd" id="1_shop_config"]
-[ext_resource type="Script" path="res://scripts/data/relic_data.gd" id="2_relic_data"]
-[ext_resource type="Script" path="res://scripts/data/totem_data.gd" id="3_totem_data"]
-[ext_resource type="Resource" path="res://data/relics/dente_do_lobisomem.tres" id="3_dente_do_lobisomem"]
-[ext_resource type="Resource" path="res://data/relics/escama_da_iara.tres" id="4_escama_da_iara"]
-[ext_resource type="Resource" path="res://data/relics/casco_do_jabuti.tres" id="5_casco_do_jabuti"]
-[ext_resource type="Resource" path="res://data/relics/olho_da_coruja.tres" id="6_olho_da_coruja"]
-[ext_resource type="Resource" path="res://data/relics/pena_do_uirapuru.tres" id="7_pena"]
-[ext_resource type="Resource" path="res://data/relics/gorro_do_saci.tres" id="8_gorro"]
-[ext_resource type="Resource" path="res://data/relics/fogueira_dos_ancestrais.tres" id="r_fogueira_dos_ancestrais"]
+[ext_resource type="Script" path="res://scripts/data/shop_config.gd" id="1_config"]
+[ext_resource type="Script" path="res://scripts/data/relic_data.gd" id="2_relic"]
+[ext_resource type="Script" path="res://scripts/data/totem_data.gd" id="3_totem"]
+[ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="4_weapon"]
+[ext_resource type="Resource" path="res://data/tribes/tribe_config.tres" id="tribes"]
+[ext_resource type="Resource" path="res://data/vendor_config.tres" id="vendor"]
+[ext_resource type="Resource" path="res://data/paths/path_set.tres" id="paths"]
+[ext_resource type="Resource" path="res://data/weapons/zarabatana.tres" id="w_zarabatana"]
+[ext_resource type="Resource" path="res://data/weapons/borduna.tres" id="w_borduna"]
+[ext_resource type="Resource" path="res://data/weapons/boleadeira.tres" id="w_boleadeira"]
+[ext_resource type="Resource" path="res://data/weapons/maraca.tres" id="w_maraca"]
+[ext_resource type="Resource" path="res://data/weapons/tambor_de_guerra.tres" id="w_tambor_de_guerra"]
+[ext_resource type="Resource" path="res://data/weapons/fogo_de_tocha.tres" id="w_fogo_de_tocha"]
+[ext_resource type="Resource" path="res://data/relics/dente_do_lobisomem.tres" id="r_dente_do_lobisomem"]
+[ext_resource type="Resource" path="res://data/relics/escama_da_iara.tres" id="r_escama_da_iara"]
+[ext_resource type="Resource" path="res://data/relics/casco_do_jabuti.tres" id="r_casco_do_jabuti"]
+[ext_resource type="Resource" path="res://data/relics/olho_da_coruja.tres" id="r_olho_da_coruja"]
+[ext_resource type="Resource" path="res://data/relics/pena_do_uirapuru.tres" id="r_pena_do_uirapuru"]
+[ext_resource type="Resource" path="res://data/relics/presa_de_onca.tres" id="r_presa_de_onca"]
+[ext_resource type="Resource" path="res://data/relics/seiva_de_jatoba.tres" id="r_seiva_de_jatoba"]
+[ext_resource type="Resource" path="res://data/relics/corda_de_tucum.tres" id="r_corda_de_tucum"]
+[ext_resource type="Resource" path="res://data/relics/brasa_de_angico.tres" id="r_brasa_de_angico"]
+[ext_resource type="Resource" path="res://data/relics/cipo_trancado.tres" id="r_cipo_trancado"]
+[ext_resource type="Resource" path="res://data/relics/cuia_de_farinha.tres" id="r_cuia_de_farinha"]
+[ext_resource type="Resource" path="res://data/relics/esteira_de_palha.tres" id="r_esteira_de_palha"]
+[ext_resource type="Resource" path="res://data/relics/osso_dos_antigos.tres" id="r_osso_dos_antigos"]
+[ext_resource type="Resource" path="res://data/relics/moeda_de_malasartes.tres" id="r_moeda_de_malasartes"]
+[ext_resource type="Resource" path="res://data/relics/pimenta_malagueta.tres" id="r_pimenta_malagueta"]
+[ext_resource type="Resource" path="res://data/relics/gorro_do_saci.tres" id="r_gorro_do_saci"]
 [ext_resource type="Resource" path="res://data/relics/cocar_do_cacique.tres" id="r_cocar_do_cacique"]
+[ext_resource type="Resource" path="res://data/relics/fogueira_dos_ancestrais.tres" id="r_fogueira_dos_ancestrais"]
+[ext_resource type="Resource" path="res://data/relics/figa_de_guine.tres" id="r_figa_de_guine"]
+[ext_resource type="Resource" path="res://data/relics/curare.tres" id="r_curare"]
+[ext_resource type="Resource" path="res://data/relics/espelho_dagua.tres" id="r_espelho_dagua"]
+[ext_resource type="Resource" path="res://data/relics/tacho_de_barro.tres" id="r_tacho_de_barro"]
+[ext_resource type="Resource" path="res://data/relics/berrante.tres" id="r_berrante"]
+[ext_resource type="Resource" path="res://data/relics/corrente_da_mula.tres" id="r_corrente_da_mula"]
+[ext_resource type="Resource" path="res://data/relics/muiraquita.tres" id="r_muiraquita"]
+[ext_resource type="Resource" path="res://data/relics/cachimbo_do_saci.tres" id="r_cachimbo_do_saci"]
+[ext_resource type="Resource" path="res://data/relics/ticao.tres" id="r_ticao"]
+[ext_resource type="Resource" path="res://data/relics/cesto_de_palha.tres" id="r_cesto_de_palha"]
 [ext_resource type="Resource" path="res://data/relics/fogo_fatuo.tres" id="r_fogo_fatuo"]
 [ext_resource type="Resource" path="res://data/relics/lua_cheia.tres" id="r_lua_cheia"]
+[ext_resource type="Resource" path="res://data/relics/voto_de_silencio.tres" id="r_voto_de_silencio"]
+[ext_resource type="Resource" path="res://data/relics/colar_de_dentes.tres" id="r_colar_de_dentes"]
+[ext_resource type="Resource" path="res://data/relics/coracao_de_brasa.tres" id="r_coracao_de_brasa"]
+[ext_resource type="Resource" path="res://data/relics/mascara_da_caipora.tres" id="r_mascara_da_caipora"]
+[ext_resource type="Resource" path="res://data/relics/altar_portatil.tres" id="r_altar_portatil"]
+[ext_resource type="Resource" path="res://data/relics/pele_de_sucuri.tres" id="r_pele_de_sucuri"]
 [ext_resource type="Resource" path="res://data/relics/pacto_com_a_noite.tres" id="r_pacto_com_a_noite"]
 [ext_resource type="Resource" path="res://data/relics/coracao_da_mata.tres" id="r_coracao_da_mata"]
-[ext_resource type="Resource" path="res://data/tribes/tribe_config.tres" id="9_tribes"]
+[ext_resource type="Resource" path="res://data/relics/olho_do_boitata.tres" id="r_olho_do_boitata"]
+[ext_resource type="Resource" path="res://data/relics/lua_nova.tres" id="r_lua_nova"]
 [ext_resource type="Resource" path="res://data/totems/totem_sapo.tres" id="t_sapo"]
 [ext_resource type="Resource" path="res://data/totems/totem_morcego.tres" id="t_morcego"]
 [ext_resource type="Resource" path="res://data/totems/totem_onca.tres" id="t_onca"]
 [ext_resource type="Resource" path="res://data/totems/totem_saci.tres" id="t_saci"]
 [ext_resource type="Resource" path="res://data/totems/totem_curupira.tres" id="t_curupira"]
 [ext_resource type="Resource" path="res://data/totems/totem_mula.tres" id="t_mula"]
-[ext_resource type="Resource" path="res://data/vendor_config.tres" id="v_vendor"]
 
 [resource]
-script = ExtResource("1_shop_config")
-offer_count = 4
+script = ExtResource("1_config")
+relics = Array[ExtResource("2_relic")]([ExtResource("r_dente_do_lobisomem"), ExtResource("r_escama_da_iara"), ExtResource("r_casco_do_jabuti"), ExtResource("r_olho_da_coruja"), ExtResource("r_pena_do_uirapuru"), ExtResource("r_presa_de_onca"), ExtResource("r_seiva_de_jatoba"), ExtResource("r_corda_de_tucum"), ExtResource("r_brasa_de_angico"), ExtResource("r_cipo_trancado"), ExtResource("r_cuia_de_farinha"), ExtResource("r_esteira_de_palha"), ExtResource("r_osso_dos_antigos"), ExtResource("r_moeda_de_malasartes"), ExtResource("r_pimenta_malagueta"), ExtResource("r_gorro_do_saci"), ExtResource("r_cocar_do_cacique"), ExtResource("r_fogueira_dos_ancestrais"), ExtResource("r_figa_de_guine"), ExtResource("r_curare"), ExtResource("r_espelho_dagua"), ExtResource("r_tacho_de_barro"), ExtResource("r_berrante"), ExtResource("r_corrente_da_mula"), ExtResource("r_muiraquita"), ExtResource("r_cachimbo_do_saci"), ExtResource("r_ticao"), ExtResource("r_cesto_de_palha"), ExtResource("r_fogo_fatuo"), ExtResource("r_lua_cheia"), ExtResource("r_voto_de_silencio"), ExtResource("r_colar_de_dentes"), ExtResource("r_coracao_de_brasa"), ExtResource("r_mascara_da_caipora"), ExtResource("r_altar_portatil"), ExtResource("r_pele_de_sucuri"), ExtResource("r_pacto_com_a_noite"), ExtResource("r_coracao_da_mata"), ExtResource("r_olho_do_boitata"), ExtResource("r_lua_nova")])
+totems = Array[ExtResource("3_totem")]([ExtResource("t_sapo"), ExtResource("t_morcego"), ExtResource("t_onca"), ExtResource("t_saci"), ExtResource("t_curupira"), ExtResource("t_mula")])
+tribes = ExtResource("tribes")
+vendor = ExtResource("vendor")
+weapons = Array[ExtResource("4_weapon")]([ExtResource("w_zarabatana"), ExtResource("w_borduna"), ExtResource("w_boleadeira"), ExtResource("w_maraca"), ExtResource("w_tambor_de_guerra"), ExtResource("w_fogo_de_tocha")])
+paths = ExtResource("paths")
+rarity_colors = PackedColorArray(0.92, 0.92, 0.92, 1, 0.4, 0.65, 1, 1, 0.75, 0.45, 1, 1, 1, 0.8, 0.3, 1)
+offer_count = 5
+weapon_offers = 1
+relic_offers = 2
 reroll_base = 3
 reroll_step = 2
 price_growth_per_wave = 0.16
-relics = Array[ExtResource("2_relic_data")]([ExtResource("3_dente_do_lobisomem"), ExtResource("4_escama_da_iara"), ExtResource("5_casco_do_jabuti"), ExtResource("6_olho_da_coruja"), ExtResource("7_pena"), ExtResource("8_gorro"), ExtResource("r_fogueira_dos_ancestrais"), ExtResource("r_cocar_do_cacique"), ExtResource("r_fogo_fatuo"), ExtResource("r_lua_cheia"), ExtResource("r_pacto_com_a_noite"), ExtResource("r_coracao_da_mata")])
-totems = Array[ExtResource("3_totem_data")]([ExtResource("t_sapo"), ExtResource("t_morcego"), ExtResource("t_onca"), ExtResource("t_saci"), ExtResource("t_curupira"), ExtResource("t_mula")])
-tribes = ExtResource("9_tribes")
+gift_luz = 40
+weapon_weight = 0.8
 relic_weight = 1.0
-totem_weight = 0.8
-training_weight = 0.6
+totem_weight = 0.45
+training_weight = 0.35
 rarity_weights = PackedFloat32Array(60, 25, 10, 5)
 rarity_weights_late = PackedFloat32Array(25, 35, 25, 15)
 rarity_late_wave = 15
-rarity_colors = PackedColorArray(0.92, 0.92, 0.92, 1, 0.4, 0.65, 1, 1, 0.75, 0.45, 1, 1, 1, 0.8, 0.3, 1)
-vendor = ExtResource("v_vendor")
-gift_luz = 40
+weapon_level_factor = 2.0
+owned_weapon_weight = 1.8
+level_weights = PackedFloat32Array(100, 0, 0, 0)
+level_weights_late = PackedFloat32Array(10, 45, 35, 10)
+sell_fraction = 0.5

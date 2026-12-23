@@ -6,6 +6,9 @@
 [ext_resource type="Resource" path="res://data/modes/noite_eterna.tres" id="4_mode"]
 [ext_resource type="Script" path="res://scripts/data/guardian_data.gd" id="5_guardian"]
 [ext_resource type="Script" path="res://scripts/data/run_mode_data.gd" id="6_mode"]
+[ext_resource type="Resource" path="res://data/modes/noite_da_cacada.tres" id="noite_da_cacada"]
+[ext_resource type="Resource" path="res://data/modes/noite_da_maldicao.tres" id="noite_da_maldicao"]
+[ext_resource type="Resource" path="res://data/modes/noite_das_gemeas.tres" id="noite_das_gemeas"]
 
 [resource]
 script = ExtResource("1_config")
@@ -17,3 +20,4 @@ guardian_slots = 4
 guardians = Array[ExtResource("5_guardian")]([ExtResource("2_ibere"), ExtResource("3_jaci")])
 mode_slots = 2
 modes = Array[ExtResource("6_mode")]([null, ExtResource("4_mode")])
+nights = Array[ExtResource("6_mode")]([ExtResource("noite_da_cacada"), ExtResource("noite_da_maldicao"), ExtResource("noite_das_gemeas")])

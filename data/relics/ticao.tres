@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="RelicData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/relic_data.gd" id="1_relic"]
+[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat"]
+[ext_resource type="Texture2D" path="res://assets/icons/ticao.svg" id="icon"]
+[ext_resource type="Script" path="res://scripts/data/effects/trigger_effect_data.gd" id="3_trigger"]
+[ext_resource type="Script" path="res://scripts/data/effects/ground_zone_action.gd" id="a0"]
+[ext_resource type="Resource" path="res://data/ground/fogo_do_ticao.tres" id="g0"]
+
+[sub_resource type="Resource" id="Action_1"]
+script = ExtResource("a0")
+effect = ExtResource("g0")
+
+[sub_resource type="Resource" id="Trigger_1"]
+script = ExtResource("3_trigger")
+when = 6
+every_nth = 4
+action = SubResource("Action_1")
+
+[resource]
+script = ExtResource("1_relic")
+id = &"ticao"
+name_key = &"RELIC_TICAO_NAME"
+icon = ExtResource("icon")
+description_key = &"RELIC_TICAO_DESC"
+rarity = 1
+base_price = 36
+paths = Array[StringName]([&"fogo"])
+modifiers = Array[ExtResource("2_stat")]([])
+triggers = Array[ExtResource("3_trigger")]([SubResource("Trigger_1")])

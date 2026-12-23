@@ -1,0 +1,14 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 128 128'>
+<ellipse cx='64.0' cy='62.0' rx='40.0' ry='48.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<polygon points='18.0,74.0 110.0,70.0 108.0,92.0 22.0,96.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<polygon points='104.0,74.0 124.0,62.0 122.0,84.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<polygon points='104.0,84.0 124.0,96.0 110.0,104.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<ellipse cx='64.0' cy='62.0' rx='40.0' ry='48.0' fill='#a9663f'/>
+<path d='M64 14 Q104 18 104 62 Q104 106 64 110 Q86 62 64 14 Z' fill='#7b4327'/>
+<path d='M38.0 48.0 L54.0 48.0' fill='none' stroke='#160d1c' stroke-width='6.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M74.0 48.0 L90.0 48.0' fill='none' stroke='#160d1c' stroke-width='6.0' stroke-linecap='round' stroke-linejoin='round'/>
+<polygon points='18.0,74.0 110.0,70.0 108.0,92.0 22.0,96.0' fill='#e2402f'/>
+<polygon points='66.0,72.0 110.0,70.0 108.0,92.0 66.0,94.0' fill='#a4231f'/>
+<polygon points='104.0,74.0 124.0,62.0 122.0,84.0' fill='#e2402f'/>
+<polygon points='104.0,84.0 124.0,96.0 110.0,104.0' fill='#a4231f'/>
+</svg>

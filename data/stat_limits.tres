@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="StatLimits" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/stat_limits.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+min_damage_taken = 0.4
+min_cooldown = 0.45
+min_price = 0.6
+min_other = 0.25
+max_crit = 0.75
+max_repeat = 0.75
+max_weapon_speed = 2.5

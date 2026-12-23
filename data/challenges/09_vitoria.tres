@@ -12,5 +12,5 @@ target = 1
 needs_victory = true
 forbidden_stat = &""
 reward_kind = 3
-reward_ids = Array[StringName]([&"desafio_diario", &"noite_eterna"])
-reward_name_key = &"UNLOCK_NOITE_ETERNA"
+reward_ids = Array[StringName]([&"desafio_diario"])
+reward_name_key = &"UNLOCK_DESAFIO_DIARIO"

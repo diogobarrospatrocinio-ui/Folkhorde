@@ -1,8 +1,10 @@
 class_name RelicOffer
 extends ShopOffer
-## A relic for sale. RelicSystem turns its effects on when it joins the build.
+## A relic for sale. RelicSystem turns its effects on when it joins the build. The common ones
+## can be bought again: their copies add up.
 
 var relic: RelicData
+var _worth: int = 0
 
 
 func _init(relic_data: RelicData) -> void:
@@ -22,12 +24,50 @@ func description_key() -> StringName:
 	return relic.description_key
 
 
+func kind_line() -> String:
+	return "%s · %s" % [tr(&"SHOP_KIND_RELIC"), tr(StringName("RARITY_%d" % rarity))]
+
+
+func description(build: RunBuild = null) -> String:
+	return describe(relic, build.relic_count(relic.id) if build != null else 0)
+
+
+## The lines of a relic; [param owned] copies are mentioned when it adds up.
+static func describe(item: RelicData, owned: int) -> String:
+	var lines: PackedStringArray = StatText.rich_lines(item.modifiers)
+	if item.description_key != &"":
+		lines.append(TranslationServer.translate(item.description_key))
+	if owned > 0 and item.copy_limit() > 1:
+		lines.append(StatText.paint(TranslationServer.translate(&"SHOP_OWNED_COPIES") % owned, UiStyle.MUTED))
+	elif item.copy_limit() > 1:
+		lines.append(StatText.paint(TranslationServer.translate(&"SHOP_STACKS"), UiStyle.MUTED))
+	return "\n".join(lines)
+
+
+func paths() -> Array[StringName]:
+	return relic.paths
+
+
+func stat_source() -> StringName:
+	return RelicSystem.source_of(relic) if relic.while_force_at_least <= 0 else &""
+
+
+func stat_modifiers() -> Array[StatModifierData]:
+	return relic.modifiers
+
+
+func stat_scale(build: RunBuild) -> float:
+	return float(build.relic_count(relic.id) + 1)
+
+
 func apply(build: RunBuild) -> void:
-	build.add_relic(relic)
+	build.add_relic(relic, _worth)
 
 
+## A present is worth its price when it is sold.
 func update_price(config: ShopConfig, wave: int, _build: RunBuild) -> void:
 	price = config.price_at_wave(relic.base_price, wave)
+	_worth = price
 
 
 func icon() -> Texture2D:

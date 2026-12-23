@@ -24,6 +24,7 @@ const ALTAR_TOAST_SECONDS: float = 3.2
 const CHALLENGE_TOAST_SECONDS: float = 4.0
 const TITLE_SCENE: String = "res://scenes/main/title.tscn"
 const PASSIVE_SOURCE: StringName = &"guardian_passive"
+const NIGHTS: NightSet = preload("res://data/modes/night_set.tres")
 const LOOK_HORDE: StringName = &"horda_encantada"
 const LOOK_GUARDIAN: StringName = &"guardiao_dourado"
 
@@ -90,10 +91,7 @@ var _pause_wanted: bool = false
 ## Before the children start: the guardian chosen in the title screen (or, for the robot and the
 ## pictures, with the argument --guardian=jaci).
 func _enter_tree() -> void:
-	if OS.is_debug_build():
-		for arg: String in OS.get_cmdline_user_args():
-			if arg.begins_with("--guardian="):
-				GameState.chosen_guardian = load("res://data/guardians/%s.tres" % arg.trim_prefix("--guardian=")) as GuardianData
+	DebugArgs.apply_choices()
 	if GameState.chosen_guardian != null:
 		(get_node(^"Guardian") as Guardian).data = GameState.chosen_guardian
 
@@ -128,6 +126,7 @@ func _ready() -> void:
 	effects.setup(crowd, camera)
 	guardian.weapons.damage_numbers = effects.damage_numbers
 	guardian.weapons.strikes = effects.strikes
+	guardian.weapons.particles = effects.particles
 	cuca_balloon.camera = camera
 	boss_bar.camera = camera
 	effects.overlay.boss_is_behind = boss_bar.boss_is_behind
@@ -144,14 +143,18 @@ func _ready() -> void:
 	waves.crowd = crowd
 	waves.arena_data = arena.data
 	waves.wave_finished.connect(_on_wave_finished)
-	level_up.setup(guardian.weapons, crowd, guardian.data.starting_weapon)
+	var first_weapon: WeaponData = GameState.chosen_weapon if guardian.data.starting_weapons.has(GameState.chosen_weapon) else guardian.data.starting_weapon
+	level_up.setup(guardian.weapons, crowd, first_weapon, guardian.data.weapon_slots)
+	level_up.triggers = triggers
+	guardian.weapons.triggers = triggers
+	guardian.weapons.camera = camera
+	shop.guardian_weapons = guardian.data.starting_weapons
 	level_up.choice_needed.connect(_on_choice_needed)
 	level_up.choices_done.connect(_on_choices_done)
 	level_up_screen.setup(level_up)
 	level_up.build.locked = SaveSystem.locked_content()
 	waves.build = level_up.build
-	if GameState.chosen_mode != null:
-		waves.enemy_multiplier = GameState.chosen_mode.enemy_count_multiplier
+	_apply_night(GameState.chosen_mode)
 	actions.setup(crowd, guardian, ground_effects, effects.particles)
 	actions.conversion = effects.conversion
 	actions.strikes = effects.strikes
@@ -186,6 +189,12 @@ func _ready() -> void:
 	defeat_screen.menu_requested.connect(back_to_title)
 	apply_looks()
 	shop_screen.setup(shop)
+	shop_screen.stats_panel.bases = {
+		StatModifierData.Stat.GUARDIAN_MAX_HP: guardian.data.max_hp,
+		StatModifierData.Stat.AURA_RADIUS: guardian.data.aura_radius,
+		StatModifierData.Stat.ALLY_CAP: float(ally_cap_base()),
+		StatModifierData.Stat.OFFERING_COST: float(offering.config.force_cost),
+	}
 	shop_screen.closed.connect(_on_shop_closed)
 	GameState.stats.changed.connect(apply_stats)
 	apply_stats()
@@ -255,17 +264,43 @@ func spawn_starting_allies() -> int:
 	return made
 
 
+## The rules of the night (null = Night 1, the normal game).
+func _apply_night(night: RunModeData) -> void:
+	waves.night = night
+	threats.night = night
+	curse.night = night
+	if night == null:
+		return
+	waves.enemy_multiplier = night.enemy_count_multiplier
+	arena.crowd.night_hp = night.enemy_hp_multiplier
+	arena.crowd.night_damage = night.enemy_damage_multiplier
+	effects.conversion.share = night.purification_share
+
+
+## Limit of the horde of this guardian before Dons and relics.
+func ally_cap_base() -> int:
+	return guardian.data.ally_cap_base if guardian.data.ally_cap_base > 0 else arena.crowd.config.ally_cap_base
+
+
 ## Reads the run's StatModifiers (Dons, relics) into the crowd and the Guardian.
 func apply_stats() -> void:
 	var st: StatModifiers = GameState.stats
 	var crowd: CrowdManager = arena.crowd
-	crowd.set_ally_cap(crowd.config.ally_cap_base + roundi(st.value(StatModifierData.Stat.ALLY_CAP)))
+	crowd.set_ally_cap(ally_cap_base() + roundi(st.value(StatModifierData.Stat.ALLY_CAP)))
 	crowd.set_ally_stat_multipliers(
 		st.multiplier(StatModifierData.Stat.ALLY_DAMAGE),
 		st.multiplier(StatModifierData.Stat.ALLY_HP),
 		st.multiplier(StatModifierData.Stat.ALLY_ATTACK_SPEED),
 		st.multiplier(StatModifierData.Stat.ALLY_SPEED))
 	crowd.convert_level2_chance = st.value(StatModifierData.Stat.CONVERT_LEVEL2_CHANCE)
+	crowd.crowd_bond = st.value(StatModifierData.Stat.CROWD_BOND)
+	crowd.control_duration = st.multiplier(StatModifierData.Stat.CONTROL_DURATION)
+	crowd.controlled_damage = maxf(st.value(StatModifierData.Stat.CONTROLLED_DAMAGE), 0.0)
+	crowd.fire_damage = st.multiplier(StatModifierData.Stat.FIRE_DAMAGE)
+	crowd.set_veteran_power(st.multiplier(StatModifierData.Stat.VETERAN_POWER))
+	crowd.set_fusion_rules(st.value(StatModifierData.Stat.FUSE_ALWAYS) > 0.0,
+		roundi(st.value(StatModifierData.Stat.FUSION_COUNT)), roundi(st.value(StatModifierData.Stat.FUSION_MAX_LEVEL)))
+	waves.stat_multiplier = st.multiplier(StatModifierData.Stat.ENEMY_COUNT)
 	guardian.apply_stats(st)
 
 
@@ -390,6 +425,8 @@ func _play_boss_entrance(node: Boss) -> void:
 	_update_pause()
 	if is_instance_valid(node) and not _run_over:
 		node.start_fight()
+		if GameState.chosen_mode != null and GameState.chosen_mode.bosses_in_fury:
+			node.enter_fury()
 		EventBus.boss_entered.emit(node.data.id)
 	if _pause_wanted:
 		open_pause()
@@ -610,7 +647,8 @@ func _on_wave_finished(wave_number: int) -> void:
 	ground_effects.clear()
 	hazards.clear()
 	actions.clear()
-	guardian.heal_after_wave()
+	if GameState.chosen_mode == null or not GameState.chosen_mode.no_rest:
+		guardian.heal_after_wave()
 	var collected: int = luz_pickups.collect_all()
 	print("[wave] %d ended, Luz collected at the end: %d, total Luz: %d" % [wave_number, collected, GameState.luz])
 	if not waves.has_next_wave():
@@ -658,6 +696,15 @@ func _end_run(victory: bool) -> void:
 	_close_choices()
 	stats.find_mvp(arena.crowd)
 	var summary: Dictionary = stats.snapshot()
+	summary["night"] = NIGHTS.number_of(GameState.chosen_mode)
+	summary["guardian_id"] = guardian.data.id
+	summary["purchases"] = shop.purchases
+	summary["sales"] = shop.sales
+	summary["spent"] = shop.spent
+	summary["damage_horde"] = roundi(arena.crowd.dealt[CrowdManager.Source.HORDE])
+	summary["damage_weapons"] = roundi(arena.crowd.dealt[CrowdManager.Source.WEAPON])
+	summary["damage_effects"] = roundi(arena.crowd.dealt[CrowdManager.Source.EFFECT])
+	summary["build"] = level_up.build.summary()
 	print(RunStats.format_line(summary))
 	summary["last_wave"] = arena.lighting.last_wave
 	summary["code"] = ChallengeCode.encode(GameState.run_seed, guardian.data, GameState.chosen_mode)
@@ -667,6 +714,7 @@ func _end_run(victory: bool) -> void:
 	if GameState.run_kind == GameState.RunKind.DAILY:
 		summary["daily_date"] = GameState.daily_date
 		summary["daily_record"] = SaveSystem.set_daily_record(GameState.daily_date, stats.max_force)
+	summary["night_opened"] = SaveSystem.win_night(NIGHTS.number_of(GameState.chosen_mode)) if victory else 0
 	challenges.finish(summary)
 	EventBus.run_ended.emit(victory, summary)
 	if not victory:

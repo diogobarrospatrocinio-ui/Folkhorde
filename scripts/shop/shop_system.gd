@@ -1,9 +1,11 @@
 class_name ShopSystem
 extends Node
-## Shop between waves (design section 9): offer_count offers from the shop RNG stream,
+## Shop between waves: weapons, relics, Totens and Treinar, offer_count offers from the shop
+## RNG stream (the first ones are always a weapon and relics, the others draw their kind),
 ## reroll for reroll_base + reroll_step × rerolls in this shop, lockable offers (kept for
-## the next shop), prices +price_growth_per_wave per wave. Relics are unique: an owned relic
-## is never offered again; Totens never run out (they get more expensive). The shop is never all
+## the next shop), prices +price_growth_per_wave per wave. A common relic can be bought
+## again and adds up, the others are unique; Totens never run out (they get more expensive).
+## Weapons and relics can be sold and equal weapons combined. The shop is never all
 ## "Esgotado": when the last offer is bought, four new ones arrive for free. Main pauses the
 ## game while ShopScreen is open.
 
@@ -22,6 +24,11 @@ var purchases: int = 0
 var rerolls_total: int = 0
 ## Free relics waiting for the next shop (Altar do Desafio, Baú do Malasartes).
 var gifts: int = 0
+## Weapons of the guardian, on sale even when they are in no general list.
+var guardian_weapons: Array[WeaponData] = []
+## Luz spent and got back in this run (stats, tests).
+var spent: int = 0
+var sales: int = 0
 
 
 func open_shop(next_wave: int, run_build: RunBuild) -> void:
@@ -61,7 +68,8 @@ func toggle_lock(slot: int) -> void:
 
 
 func can_buy(slot: int) -> bool:
-	return is_open and slot >= 0 and slot < offers.size() and offers[slot] != null and GameState.luz >= offers[slot].price
+	return is_open and slot >= 0 and slot < offers.size() and offers[slot] != null \
+		and GameState.luz >= offers[slot].price and offers[slot].refusal(build) == &""
 
 
 ## Pays and applies the offer in [param slot]. Returns false if it cannot be bought.
@@ -70,6 +78,7 @@ func buy(slot: int) -> bool:
 		return false
 	var offer: ShopOffer = offers[slot]
 	GameState.luz -= offer.price
+	spent += offer.price
 	offer.apply(build)
 	offers[slot] = null
 	purchases += 1
@@ -77,6 +86,46 @@ func buy(slot: int) -> bool:
 		_roll(false)
 	else:
 		offers_changed.emit()
+	return true
+
+
+func sell_price_of(weapon: OwnedWeapon) -> int:
+	return config.sell_price(weapon.paid)
+
+
+func relic_sell_price(relic: RelicData) -> int:
+	return config.sell_price(roundi(float(build.relic_paid.get(relic.id, 0)) / float(maxi(build.relic_count(relic.id), 1))))
+
+
+## The last weapon stays: the Guardian is never unarmed.
+func can_sell_weapon(weapon: OwnedWeapon) -> bool:
+	return is_open and build.weapons.size() > 1 and build.weapons.has(weapon)
+
+
+func sell_weapon(weapon: OwnedWeapon) -> bool:
+	if not can_sell_weapon(weapon):
+		return false
+	GameState.luz += sell_price_of(weapon)
+	sales += 1
+	build.remove_weapon(weapon)
+	offers_changed.emit()
+	return true
+
+
+func sell_relic(relic: RelicData) -> bool:
+	if not is_open or not build.has_relic(relic.id):
+		return false
+	GameState.luz += relic_sell_price(relic)
+	sales += 1
+	build.remove_relic(relic)
+	offers_changed.emit()
+	return true
+
+
+func combine(weapon: OwnedWeapon) -> bool:
+	if not is_open or not build.combine(weapon):
+		return false
+	offers_changed.emit()
 	return true
 
 
@@ -101,30 +150,37 @@ func _roll(new_shop: bool) -> void:
 			shown.append(offer.offer_id())
 	if new_shop:
 		_wrap_gifts(kept, shown)
-	var pools: Array[Array] = []
-	var weights: PackedFloat32Array = PackedFloat32Array()
-	for kind: Array in [[_relic_pool(shown), config.relic_weight], [_totem_pool(shown), config.totem_weight], [_training_pool(shown), config.training_weight]]:
-		pools.append(kind[0])
-		weights.append(kind[1])
+	var relic_pool: Array[ShopOffer] = _relic_pool(shown)
+	var weapon_pool: Array[ShopOffer] = _weapon_pool(shown)
+	var pools: Array[Array] = [weapon_pool, relic_pool, _totem_pool(shown), _training_pool(shown)]
+	var weights: PackedFloat32Array = PackedFloat32Array([config.weapon_weight, config.relic_weight, config.totem_weight, config.training_weight])
 	var rng: RandomNumberGenerator = GameState.rng_shop
 	offers = []
 	for k: int in config.offer_count:
-		# Two rolls per slot, whatever happens in it (StableDraw).
+		# Three rolls per slot, whatever happens in it (StableDraw).
 		var kind_roll: float = rng.randf()
 		var item_roll: int = rng.randi()
+		var level_roll: float = rng.randf()
 		if not kept.is_empty():
 			offers.append(kept.pop_front())
 			continue
 		var pool: Array = _pick_pool(pools, weights, kind_roll)
+		if k < config.weapon_offers:
+			pool = weapon_pool
+		elif k < config.weapon_offers + config.relic_offers and not relic_pool.is_empty():
+			pool = relic_pool
 		if pool.is_empty():
 			offers.append(null)
 			continue
 		var offer: ShopOffer = _pick_weighted(pool, item_roll)
 		pool.erase(offer)
+		if offer is WeaponOffer:
+			offer = WeaponOffer.new((offer as WeaponOffer).weapon, config.weapon_level(wave, level_roll))
 		offers.append(offer)
 	for offer: ShopOffer in offers:
 		if offer != null and (new_shop or not offer.locked):
 			offer.update_price(config, wave, build)
+			offer.price = maxi(roundi(float(offer.price) * GameState.stats.multiplier(StatModifierData.Stat.SHOP_PRICE)), 1)
 			if offer.gift:
 				offer.price = 0
 	offers_changed.emit()
@@ -148,8 +204,23 @@ func _wrap_gifts(kept: Array[ShopOffer], shown: Array[StringName]) -> void:
 func _relic_pool(shown: Array[StringName]) -> Array[ShopOffer]:
 	var pool: Array[ShopOffer] = []
 	for relic: RelicData in config.relics:
-		if relic != null and not shown.has(relic.id) and (build == null or not (build.has_relic(relic.id) or build.is_locked(relic.id))):
+		if relic != null and not shown.has(relic.id) and (build == null or (build.relic_count(relic.id) < relic.copy_limit() and not build.is_locked(relic.id))):
 			pool.append(RelicOffer.new(relic))
+	return pool
+
+
+func _weapon_pool(shown: Array[StringName]) -> Array[ShopOffer]:
+	var pool: Array[ShopOffer] = []
+	var seen: Array[StringName] = []
+	for weapon: WeaponData in guardian_weapons + config.weapons:
+		if weapon == null or seen.has(weapon.id):
+			continue
+		seen.append(weapon.id)
+		if build != null and build.is_locked(weapon.id) and not guardian_weapons.has(weapon) and build.weapon_level(weapon.id) == 0:
+			continue
+		var offer: WeaponOffer = WeaponOffer.new(weapon, 1)
+		if not shown.has(offer.offer_id()):
+			pool.append(offer)
 	return pool
 
 
@@ -209,5 +280,14 @@ func _pick_weighted(pool: Array, roll: int) -> ShopOffer:
 	var item_weights: PackedFloat32Array = PackedFloat32Array()
 	for item: Variant in pool:
 		ids.append((item as ShopOffer).offer_id())
-		item_weights.append(maxf(config.rarity_weight((item as ShopOffer).rarity, wave), 0.0001))
+		item_weights.append(maxf(_weight_of(item as ShopOffer), 0.0001))
 	return pool[StableDraw.pick(ids, item_weights, roll)] as ShopOffer
+
+
+## The path of the player is a little likelier, and so are the weapons already in hand.
+func _weight_of(offer: ShopOffer) -> float:
+	var weight: float = config.paths.lean_for(offer.paths(), build) if config.paths != null else 1.0
+	var weapon: WeaponOffer = offer as WeaponOffer
+	if weapon != null:
+		return weight * (config.owned_weapon_weight if build != null and build.weapon_level(weapon.weapon.id) > 0 else 1.0)
+	return weight * config.rarity_weight(offer.rarity, wave)

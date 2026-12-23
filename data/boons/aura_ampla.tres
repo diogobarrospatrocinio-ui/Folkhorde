@@ -1,19 +1,20 @@
 [gd_resource type="Resource" script_class="BoonData" format=3]
 
-[ext_resource type="Script" path="res://scripts/data/boon_data.gd" id="1_boon_data"]
-[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat_modifier_data"]
+[ext_resource type="Script" path="res://scripts/data/boon_data.gd" id="1_boon"]
+[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat"]
 [ext_resource type="Texture2D" path="res://assets/icons/aura_ampla.svg" id="icon"]
 
-[sub_resource type="Resource" id="Sub_1"]
-script = ExtResource("2_stat_modifier_data")
+[sub_resource type="Resource" id="Mod_1"]
+script = ExtResource("2_stat")
 stat = 0
 value = 0.5
 
 [resource]
-script = ExtResource("1_boon_data")
+script = ExtResource("1_boon")
 id = &"aura_ampla"
 name_key = &"BOON_AURA_AMPLA_NAME"
 icon = ExtResource("icon")
-description_key = &"BOON_AURA_AMPLA_DESC"
+description_key = &""
 max_level = 5
-modifiers_per_level = Array[ExtResource("2_stat_modifier_data")]([SubResource("Sub_1")])
+paths = Array[StringName]([&"multidao"])
+modifiers_per_level = Array[ExtResource("2_stat")]([SubResource("Mod_1")])

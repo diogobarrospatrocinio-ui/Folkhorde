@@ -1,0 +1,9 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 128 128'>
+<circle cx='64.0' cy='64.0' r='46.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<circle cx='64.0' cy='64.0' r='46.0' fill='#54465f'/>
+<circle cx='64.0' cy='64.0' r='38.0' fill='#2b2233'/>
+<path d='M88 32 A40 40 0 0 1 60 102 A46 46 0 0 0 88 32 Z' fill='#9fdcff'/>
+<polygon points='46.0,35.0 48.8,45.2 59.0,48.0 48.8,50.8 46.0,61.0 43.2,50.8 33.0,48.0 43.2,45.2' fill='#f6e7c4'/>
+<polygon points='62.0,73.0 64.1,79.9 71.0,82.0 64.1,84.1 62.0,91.0 59.9,84.1 53.0,82.0 59.9,79.9' fill='#f6e7c4'/>
+<polygon points='28.0,67.0 29.8,72.2 35.0,74.0 29.8,75.8 28.0,81.0 26.2,75.8 21.0,74.0 26.2,72.2' fill='#f6e7c4'/>
+</svg>

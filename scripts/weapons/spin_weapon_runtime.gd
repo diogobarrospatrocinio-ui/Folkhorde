@@ -18,14 +18,14 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 	cooldown -= delta
 	if cooldown > 0.0:
 		return
-	cooldown = WeaponData.at_level(_spin.interval, level)
+	rest(WeaponData.at_level(_spin.interval, level), weapons)
 	var crowd: CrowdManager = weapons.crowd
 	var from: Vector3 = weapons.guardian_position()
-	var radius: float = WeaponData.at_level(_spin.radius, level)
+	var radius: float = WeaponData.at_level(_spin.radius, level) * reach_multiplier()
 	if _found.size() != crowd.unit_capacity():
 		_found.resize(crowd.unit_capacity())
 	var count: int = crowd.get_units_in_radius(from, radius, CrowdManager.TEAM_ENEMY, _found)
-	var damage: float = WeaponData.at_level(_spin.damage, level) * weapons.damage_multiplier()
+	var damage: float = damage_of(_spin.damage, weapons)
 	var knockback: float = WeaponData.at_level(_spin.knockback, level)
 	for k: int in count:
 		var j: int = _found[k]
@@ -37,4 +37,4 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 		weapons.hit_boss(boss, damage)
 	spins += 1
 	weapons.show_spin(data, radius)
-	weapons.show_motion(data)
+	weapons.show_blow(data)

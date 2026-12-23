@@ -18,6 +18,8 @@ const SKY_SCALE: float = 0.46
 var crowd: CrowdManager
 var waves: WaveManager
 var camera: Camera3D
+## The night being played (null = Night 1).
+var night: RunModeData
 ## Seconds into the wave when it comes (INF = not this wave).
 var due_at: float = INF
 var curses_total: int = 0
@@ -60,14 +62,20 @@ func plan_wave(wave: int) -> void:
 		return
 	var roll: float = GameState.rng_events.randf()
 	var at: float = GameState.rng_events.randf_range(config.earliest_seconds, config.latest_seconds)
-	if is_cursed_wave(wave) and roll < config.chance_per_wave:
+	if is_cursed_wave(wave) and roll < chance():
 		due_at = at
 
 
-## WaveData.cuca_curse_eligible: waves 12 to 14.
+## WaveData.cuca_curse_eligible: waves 12 to 14 (earlier from the Noite da Maldição on).
 func is_cursed_wave(wave: int) -> bool:
 	var data: WaveData = waves.wave_set.wave(wave) if waves != null and waves.wave_set != null else null
-	return data != null and data.cuca_curse_eligible
+	if data == null:
+		return false
+	return data.cuca_curse_eligible or (night != null and night.curse_from_wave > 0 and wave >= night.curse_from_wave and not data.is_boss_wave)
+
+
+func chance() -> float:
+	return maxf(night.curse_chance, config.chance_per_wave) if night != null else config.chance_per_wave
 
 
 func is_active() -> bool:

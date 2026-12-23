@@ -56,7 +56,7 @@ func test_codes_are_forgiving_with_the_typing() -> void:
 
 
 func test_invalid_codes_are_refused() -> void:
-	for text: String in ["", "-", "SACI", "4821", "SACI-", "SACI-482", "SACI-48213", "DRAGAO-4821", "SACI-48A1", "SACI--821", "SACI-4821-1", "💥", "SACISACI-1234"]:
+	for text: String in ["", "-", "SACI", "4821", "SACI-", "SACI-482", "SACI-48219", "SACI-482133", "DRAGAO-4821", "SACI-48A1", "SACI--821", "SACI-4821-1", "💥", "SACISACI-1234"]:
 		assert_true(ChallengeCode.decode(text) == null, "'%s' is no code" % text)
 	var refused: int = 0
 	for number: int in 400:
@@ -91,7 +91,7 @@ func test_the_keys_lead_to_a_code() -> void:
 			screen.press_key(letter)
 	assert_eq(ChallengeCode.pretty(screen.typed()), code, "the whole code")
 	assert_false(screen._start.disabled, "ready")
-	assert_true(screen.message().contains(tr(&"MODE_NOITE_ETERNA")), "it says what the code is")
+	assert_true(screen.message().contains(tr(&"NOITE_ETERNA")), "it says what the code is")
 	screen.press_start()
 	assert_true(opened.size() == 1 and opened[0].seed_value == 4821 and opened[0].guardian == JACI, "and starts that run")
 	screen.open_screen()
@@ -247,9 +247,9 @@ func test_what_is_locked_does_not_change_the_other_offers() -> void:
 	var new_save: Dictionary[StringName, bool] = SaveSystem.locked_content()
 	assert_true(new_save.size() > 3, "a new save has locked content")
 	var locked_names: Array[String] = []
-	for weapon: WeaponData in LEVEL_UP.weapons:
-		if new_save.has(weapon.id):
-			locked_names.append(String(weapon.name_key))
+	for card: BoonData in LEVEL_UP.boons + LEVEL_UP.attributes:
+		if new_save.has(card.id):
+			locked_names.append(String(card.name_key))
 	var checked: int = 0
 	for seed_value: int in 40:
 		var full: Array[String] = _cards_of(seed_value, none)
@@ -259,7 +259,7 @@ func test_what_is_locked_does_not_change_the_other_offers() -> void:
 			checked += 1
 			assert_eq(part.slice(0, 3), first, "seed %d: the first cards are the same" % seed_value)
 		var full_shop: Array[String] = _shop_of(seed_value, none)
-		if not full_shop.any(func(line: String) -> bool: return new_save.has(StringName(line.get_slice(" ", 0)))):
+		if not full_shop.any(func(line: String) -> bool: return new_save.has(StringName(line.get_slice(" ", 0).trim_prefix("weapon:")))):
 			assert_eq(_shop_of(seed_value, new_save), full_shop, "seed %d: the same shop" % seed_value)
 	assert_true(checked > 5, "enough seeds without locked cards (%d)" % checked)
 

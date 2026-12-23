@@ -7,12 +7,15 @@
 [resource]
 script = ExtResource("1_trail_weapon_data")
 id = &"fogo_de_tocha"
+paths = Array[StringName]([&"fogo"])
+base_price = 20
+sfx = &"fire"
 name_key = &"WEAPON_FOGO_DE_TOCHA_NAME"
 icon = ExtResource("icon")
 description_key = &"WEAPON_FOGO_DE_TOCHA_DESC"
-max_level = 5
 effect = ExtResource("2_fogo_de_tocha")
 spacing = 0.9
-damage_per_second = PackedFloat32Array(5.0, 6.0, 8.0, 10.0, 13.0)
-radius = PackedFloat32Array(0.9, 1.0, 1.15, 1.3, 1.5)
-seconds = PackedFloat32Array(3.0, 3.4, 3.8, 4.3, 5.0)
+max_level = 4
+damage_per_second = PackedFloat32Array(6, 9, 14, 22)
+radius = PackedFloat32Array(0.9, 1.05, 1.25, 1.5)
+seconds = PackedFloat32Array(3, 3.5, 4, 4.6)

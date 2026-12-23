@@ -10,6 +10,13 @@ enum When {
 	UNIT_CONVERTED,
 	EVERY_SECONDS,
 	VORTICES_MERGED,
+	## An enemy fell to the player's fire / while under a status, wherever it was.
+	ENEMY_BURNED,
+	ENEMY_KILLED_CONTROLLED,
+	## A blow of a weapon of the Guardian hit somebody.
+	WEAPON_HIT,
+	## The Guardian used the Oferenda.
+	OFFERING_USED,
 }
 
 @export var when: When = When.ENEMY_KILLED

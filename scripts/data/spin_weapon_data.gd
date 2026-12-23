@@ -12,3 +12,11 @@ extends WeaponData
 
 func create_runtime() -> WeaponRuntime:
 	return SpinWeaponRuntime.new(self)
+
+
+func stat_lines(level: int) -> Array[Array]:
+	var lines: Array[Array] = []
+	stat_line(lines, &"WSTAT_DAMAGE", damage, level)
+	stat_line(lines, &"WSTAT_INTERVAL", interval, level, "s")
+	stat_line(lines, &"WSTAT_RANGE", radius, level, "m")
+	return lines

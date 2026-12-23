@@ -4,8 +4,6 @@
 [ext_resource type="Script" path="res://scripts/data/guardian_data.gd" id="2_guardian_data"]
 [ext_resource type="Resource" path="res://data/guardians/ibere.tres" id="3_ibere"]
 [ext_resource type="Resource" path="res://data/guardians/jaci.tres" id="3_jaci"]
-[ext_resource type="Script" path="res://scripts/data/run_mode_data.gd" id="4_mode_data"]
-[ext_resource type="Resource" path="res://data/modes/noite_eterna.tres" id="5_noite_eterna"]
 [ext_resource type="Script" path="res://scripts/debug/debug_tools.gd" id="6_debug"]
 [ext_resource type="Script" path="res://scripts/ui/title_stage.gd" id="7_stage"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="8_unit"]
@@ -18,7 +16,6 @@
 [node name="Title" type="CanvasLayer"]
 script = ExtResource("1_title")
 guardians = Array[ExtResource("2_guardian_data")]([ExtResource("3_ibere"), ExtResource("3_jaci")])
-modes = Array[ExtResource("4_mode_data")]([ExtResource("5_noite_eterna")])
 
 [node name="Stage" type="Node3D" parent="."]
 script = ExtResource("7_stage")

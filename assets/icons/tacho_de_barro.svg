@@ -1,0 +1,13 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 128 128'>
+<path d='M20 52 Q18 112 64 114 Q110 112 108 52 Z' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<ellipse cx='64.0' cy='50.0' rx='46.0' ry='14.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<path d='M48 32 Q42 22 50 12' fill='none' stroke='#160d1c' stroke-width='15.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M76 32 Q70 22 78 12' fill='none' stroke='#160d1c' stroke-width='15.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M20 52 Q18 112 64 114 Q110 112 108 52 Z' fill='#a4231f'/>
+<path d='M28 58 Q28 100 58 108 Q40 84 42 58 Z' fill='#e2402f'/>
+<ellipse cx='64.0' cy='50.0' rx='46.0' ry='14.0' fill='#754522'/>
+<ellipse cx='64.0' cy='50.0' rx='36.0' ry='9.0' fill='#57b944'/>
+<path d='M26.0 78.0 L44.0 70.0 L64.0 80.0 L84.0 70.0 L102.0 78.0' fill='none' stroke='#f6e7c4' stroke-width='5.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M48 32 Q42 22 50 12' fill='none' stroke='#d3dbe0' stroke-width='6.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M76 32 Q70 22 78 12' fill='none' stroke='#d3dbe0' stroke-width='6.0' stroke-linecap='round' stroke-linejoin='round'/>
+</svg>

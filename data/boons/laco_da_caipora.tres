@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="BoonData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boon_data.gd" id="1_boon"]
+[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat"]
+[ext_resource type="Texture2D" path="res://assets/icons/laco_da_caipora.svg" id="icon"]
+[ext_resource type="Script" path="res://scripts/data/effects/trigger_effect_data.gd" id="3_trigger"]
+[ext_resource type="Script" path="res://scripts/data/effects/convert_killed_action.gd" id="a0"]
+
+[sub_resource type="Resource" id="Mod_1"]
+script = ExtResource("2_stat")
+stat = 19
+value = 0.1
+
+[sub_resource type="Resource" id="Action_1"]
+script = ExtResource("a0")
+source = &"control"
+
+[sub_resource type="Resource" id="Trigger_1"]
+script = ExtResource("3_trigger")
+when = 7
+chance = 0.1
+action = SubResource("Action_1")
+
+[resource]
+script = ExtResource("1_boon")
+id = &"laco_da_caipora"
+name_key = &"BOON_LACO_DA_CAIPORA_NAME"
+icon = ExtResource("icon")
+description_key = &"BOON_LACO_DA_CAIPORA_DESC"
+max_level = 5
+paths = Array[StringName]([&"controle"])
+modifiers_per_level = Array[ExtResource("2_stat")]([SubResource("Mod_1")])
+triggers = Array[ExtResource("3_trigger")]([SubResource("Trigger_1")])

@@ -40,21 +40,34 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 	cooldown -= delta
 	if cooldown > 0.0:
 		return
-	cooldown = WeaponData.at_level(_pulse.interval, level)
+	rest(WeaponData.at_level(_pulse.interval, level), weapons)
 	pulses += 1
-	weapons.show_motion(data)
+	weapons.show_blow(data)
 	var crowd: CrowdManager = weapons.crowd
 	var from: Vector3 = weapons.guardian_position()
-	var radius: float = WeaponData.at_level(_pulse.radius, level)
+	var radius: float = WeaponData.at_level(_pulse.radius, level) * reach_multiplier()
+	weapons.show_pulse(data, from, radius)
 	var seconds: float = WeaponData.at_level(_pulse.buff_seconds, level)
 	var stun: float = WeaponData.at_level(_pulse.stun_seconds, level)
 	if _found.size() != crowd.unit_capacity():
 		_found.resize(crowd.unit_capacity())
-	if stun > 0.0:
+	var blow: float = damage_of(_pulse.damage, weapons)
+	if stun > 0.0 or blow > 0.0:
 		var count: int = crowd.get_units_in_radius(from, radius, CrowdManager.TEAM_ENEMY, _found)
 		for k: int in count:
-			crowd.apply_status(_found[k], CrowdManager.Status.STUN, stun)
-		if _pulse.convert_below_hp > 0.0:
+			if stun > 0.0:
+				crowd.apply_status(_found[k], CrowdManager.Status.STUN, stun)
+			if blow <= 0.0:
+				continue
+			# Who would fall to this blow joins instead (Canto do Uirapuru).
+			if _pulse.convert_below_hp > 0.0 and not crowd.is_elite(_found[k]) and crowd.get_hp(_found[k]) <= blow and crowd.charm_unit(_found[k], &"evolution"):
+				converted += 1
+				continue
+			weapons.hit_enemy(_found[k], blow)
+		var boss: Boss = weapons.boss_in_reach(from, radius) if blow > 0.0 else null
+		if boss != null:
+			weapons.hit_boss(boss, blow)
+		if _pulse.convert_below_hp > 0.0 and stun > 0.0:
 			_watch_left = stun
 			_watch_tick = WATCH_INTERVAL
 			_convert_weak(weapons)
@@ -72,8 +85,6 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 		crowd.flash_allies(HOWL_FLASH_SECONDS)
 	if weapons.ground_effects != null and _pulse.visual != null:
 		weapons.ground_effects.spawn(_pulse.visual, from, CrowdManager.TEAM_ALLY, 1.0, radius / maxf(_pulse.visual.radius, 0.01))
-	if _pulse.sfx != &"":
-		AudioManager.play_sfx(_pulse.sfx, 1.4)
 
 
 func stop(_weapons: WeaponSystem) -> void:
@@ -94,4 +105,4 @@ func _convert_weak(weapons: WeaponSystem) -> void:
 
 
 func _source() -> StringName:
-	return StringName(SOURCE_PREFIX + String(data.id))
+	return StringName("%s%s:%d" % [SOURCE_PREFIX, data.id, copy])

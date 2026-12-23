@@ -10,6 +10,9 @@ extends RefCounted
 ## Decoding runs it backwards with the modular inverse of the multiplier. With 64 words, 4
 ## guardian slots and 2 modes there are 80 000 seeds. A code that points to an empty guardian
 ## or mode slot is invalid, which also catches part of the typing mistakes.
+##
+## The Noites 2 to 4 came later: their code is the one of Night 1 with the number of the night
+## as a fifth digit ("SACI-48213"), so every code already shared opens what it always did.
 
 const CONFIG: ChallengeCodeConfig = preload("res://data/challenge_code.tres")
 const DIGITS: int = 4
@@ -31,12 +34,14 @@ static func seed_count() -> int:
 ## The code of a run, or "" if it has none (seed out of range, guardian without a slot).
 static func encode(seed_value: int, guardian: GuardianData, mode: RunModeData = null) -> String:
 	var g: int = _index_of(guardian.id if guardian != null else CONFIG.guardians[0].id)
-	var m: int = CONFIG.modes.find(mode)
+	var night: int = CONFIG.nights.find(mode)
+	var m: int = 0 if night >= 0 else CONFIG.modes.find(mode)
 	if seed_value < 0 or seed_value >= seed_count() or g < 0 or m < 0:
 		return ""
 	var plain: int = (seed_value * CONFIG.guardian_slots + g) * CONFIG.mode_slots + m
 	var mixed: int = (plain * CONFIG.multiplier + CONFIG.offset) % CONFIG.code_count()
-	return "%s%s%04d" % [CONFIG.words[int(float(mixed) / float(CONFIG.numbers_per_word))], SEPARATOR, mixed % CONFIG.numbers_per_word]
+	return "%s%s%04d%s" % [CONFIG.words[int(float(mixed) / float(CONFIG.numbers_per_word))], SEPARATOR, mixed % CONFIG.numbers_per_word,
+		str(mode.number) if night >= 0 else ""]
 
 
 ## The run of a code, or null if there is no such code. Accepts small letters, accents, spaces
@@ -45,6 +50,12 @@ static func decode(text: String) -> Run:
 	var clean: String = normalize(text)
 	if clean.length() <= DIGITS:
 		return null
+	var night: RunModeData = null
+	if _count_digits(clean) == DIGITS + 1:
+		night = _night_of(clean.right(1))
+		if night == null:
+			return null
+		clean = clean.left(-1)
 	var digits: String = clean.right(DIGITS)
 	var word: int = CONFIG.words.find(clean.left(clean.length() - DIGITS))
 	if word < 0 or not digits.is_valid_int() or digits.contains("-") or digits.contains("+"):
@@ -55,13 +66,28 @@ static func decode(text: String) -> Run:
 	var mode: int = plain % CONFIG.mode_slots
 	var rest: int = int(float(plain) / float(CONFIG.mode_slots))
 	var guardian: int = rest % CONFIG.guardian_slots
-	if mode >= CONFIG.modes.size() or guardian >= CONFIG.guardians.size():
+	if mode >= CONFIG.modes.size() or (night != null and mode != 0) or guardian >= CONFIG.guardians.size():
 		return null
 	var run: Run = Run.new()
 	run.seed_value = int(float(rest) / float(CONFIG.guardian_slots))
 	run.guardian = CONFIG.guardians[guardian]
-	run.mode = CONFIG.modes[mode]
+	run.mode = night if night != null else CONFIG.modes[mode]
 	return run
+
+
+static func _count_digits(clean: String) -> int:
+	var count: int = 0
+	for letter: String in clean:
+		if letter >= "0" and letter <= "9":
+			count += 1
+	return count
+
+
+static func _night_of(digit: String) -> RunModeData:
+	for night: RunModeData in CONFIG.nights:
+		if str(night.number) == digit:
+			return night
+	return null
 
 
 ## Only letters and digits, in capitals and without accents.
@@ -84,6 +110,10 @@ static func next_keys(typed: String) -> String:
 			var digits: String = typed.substr(word.length())
 			if (digits == "" or digits.is_valid_int()) and digits.length() < DIGITS:
 				keys += "0123456789"
+			elif digits.length() == DIGITS and decode(typed) != null and decode(typed).mode == null:
+				# Complete; the number of a night can still come after it.
+				for night: RunModeData in CONFIG.nights:
+					keys += str(night.number)
 		elif word.begins_with(typed) and not keys.contains(word[typed.length()]):
 			keys += word[typed.length()]
 	return keys

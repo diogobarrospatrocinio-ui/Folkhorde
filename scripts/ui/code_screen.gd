@@ -92,8 +92,8 @@ func refresh() -> void:
 		_keys[letter].disabled = not next.contains(letter)
 		_keys[letter].modulate.a = 1.0 if next.contains(letter) else 0.45
 	_erase.disabled = _typed == ""
-	var full: bool = next == ""
-	var run: ChallengeCode.Run = ChallengeCode.decode(_typed) if full else null
+	var run: ChallengeCode.Run = ChallengeCode.decode(_typed)
+	var full: bool = next == "" or run != null
 	_start.disabled = run == null
 	if run != null:
 		var guardian_name: String = tr(run.guardian.display_name_key)

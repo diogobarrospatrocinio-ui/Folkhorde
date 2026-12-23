@@ -38,6 +38,8 @@ var fury: FuryState
 ## From Dons and relics (apply_stats): extra max hp, damage taken multiplier, aura bonus.
 var bonus_max_hp: float = 0.0
 var damage_taken_multiplier: float = 1.0
+var speed_bonus: float = 1.0
+var wave_heal_bonus: float = 0.0
 var aura_bonus: float = 0.0
 ## Altar de Luz: the aura is this many times bigger, for this long.
 var aura_boost: float = 1.0
@@ -90,7 +92,7 @@ func _physics_process(delta: float) -> void:
 	var input: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	if _dead:
 		input = Vector2.ZERO
-	velocity = GuardianMotor.step_velocity(velocity, input, data, delta, fury.speed_multiplier())
+	velocity = GuardianMotor.step_velocity(velocity, input, data, delta, fury.speed_multiplier() * speed_bonus)
 	move_and_slide()
 	if is_finite(arena_half_size):
 		global_position = GuardianMotor.clamp_to_arena(global_position, arena_half_size, data.body_radius)
@@ -185,7 +187,7 @@ func heal(amount: float) -> void:
 
 ## End of a wave: part of the max hp comes back (GuardianData.wave_end_heal_fraction).
 func heal_after_wave() -> void:
-	heal(max_hp() * data.wave_end_heal_fraction)
+	heal(max_hp() * maxf(data.wave_end_heal_fraction + wave_heal_bonus, 0.0))
 
 
 func max_hp() -> float:
@@ -203,6 +205,8 @@ func apply_stats(stats: StatModifiers) -> void:
 	hp = minf(hp, max_hp())
 	damage_taken_multiplier = stats.multiplier(StatModifierData.Stat.GUARDIAN_DAMAGE_TAKEN)
 	aura_bonus = stats.value(StatModifierData.Stat.AURA_RADIUS)
+	speed_bonus = stats.multiplier(StatModifierData.Stat.GUARDIAN_SPEED)
+	wave_heal_bonus = stats.value(StatModifierData.Stat.WAVE_HEAL)
 
 
 func is_dead() -> bool:

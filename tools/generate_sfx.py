@@ -416,6 +416,89 @@ def ui_back(r):
     return m.x
 
 
+# --- weapons of the Guardian (short: they go off many times per second) ---
+
+@sound(0.5)
+def blowgun(r):
+    m = Mix(0.16, r)
+    t = kit.axis(0.09)
+    m.add(band(r.standard_normal(len(t)), 700.0, 5200.0) * envelope(t, 0.004, 0.024), 0.0, 1.0)
+    t = kit.axis(0.08)
+    m.add(np.sin(TAU * np.cumsum(np.linspace(620.0, 260.0, len(t))) / RATE) * envelope(t, 0.002, 0.02), 0.0, 0.5)
+    return m.x
+
+
+@sound(0.8)
+def club(r):
+    m = Mix(0.42, r)
+    t = kit.axis(0.24)
+    m.add(band(r.standard_normal(len(t)), 260.0, 1700.0) * np.sin(np.pi * np.clip(t / 0.2, 0.0, 1.0)) ** 2, 0.0, 0.55)
+    m.add(kit.surdo(r, 74.0, 1.0, 0.32), 0.1, 0.9)
+    t = kit.axis(0.06)
+    m.add(tone(410.0, t) * envelope(t, 0.001, 0.014), 0.1, 0.5)
+    return m.x
+
+
+@sound(0.62)
+def bow(r):
+    m = Mix(0.36, r)
+    m.add(kit.pluck(r, note("D3"), 0.32, 0.8, 0.985), 0.0, 1.0)
+    m.add(kit.bell(note("A5"), 0.5, 0.09, 0.3), 0.01, 0.35)
+    t = kit.axis(0.16)
+    m.add(band(r.standard_normal(len(t)), 1800.0, 7000.0) * envelope(t, 0.01, 0.04), 0.02, 0.4)
+    return m.x
+
+
+@sound(0.6)
+def bolas(r):
+    m = Mix(0.4, r)
+    t = kit.axis(0.26)
+    spin = 0.5 + 0.5 * np.sin(TAU * 17.0 * t)
+    m.add(band(r.standard_normal(len(t)), 420.0, 2600.0) * spin * envelope(t, 0.05, 0.09), 0.0, 0.8)
+    for k, at in enumerate((0.19, 0.225, 0.27)):
+        s = kit.axis(0.05)
+        m.add(tone((980.0, 1240.0, 860.0)[k], s) * envelope(s, 0.001, 0.009), at, 0.7)
+    return m.x
+
+
+@sound(0.6)
+def rattle(r):
+    m = Mix(0.5, r)
+    for k in range(6):
+        m.add(kit.shaker(r, 1.0 - 0.1 * k, 5200.0, 0.11), 0.045 * k, 0.9)
+    m.add(kit.bell(note("D5"), 0.6, 0.12, 0.4), 0.0, 0.3)
+    return m.x
+
+
+@sound(0.85)
+def drum(r):
+    m = Mix(0.7, r)
+    m.add(kit.alfaia(r, 73.4, 1.0, 0.65), 0.0, 1.0)
+    m.add(kit.caixa(r, 0.5), 0.0, 0.3)
+    return m.x
+
+
+@sound(0.4)
+def fire(r):
+    m = Mix(0.5, r)
+    t = kit.axis(0.45)
+    m.add(band(r.standard_normal(len(t)), 180.0, 1500.0) * envelope(t, 0.06, 0.13), 0.0, 1.0)
+    for k in range(5):
+        s = kit.axis(0.02)
+        m.add(band(r.standard_normal(len(s)), 1800.0, 6000.0) * envelope(s, 0.001, 0.004), float(r.uniform(0.03, 0.33)), 0.8)
+    return m.x
+
+
+@sound(0.7)
+def weapon_crit(r):
+    m = Mix(0.4, r)
+    m.add(kit.bell(note("D6"), 1.0, 0.08, 0.34), 0.0, 0.7)
+    m.add(kit.bell(note("A6"), 0.7, 0.06, 0.3), 0.02, 0.5)
+    t = kit.axis(0.05)
+    m.add(band(r.standard_normal(len(t)), 2200.0, 8000.0) * envelope(t, 0.001, 0.012), 0.0, 0.6)
+    return m.x
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     wanted = sys.argv[1:]

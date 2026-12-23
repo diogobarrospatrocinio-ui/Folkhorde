@@ -13,6 +13,8 @@ extends Resource
 @export var mesh: Mesh
 ## How the model moves (walk, poses, blows).
 @export var rig: RigData
+## One sentence about the style of play (choice of the guardian).
+@export var style_key: StringName = &""
 ## Colour of the card in the guardian choice.
 @export var color: Color = Color(0.45, 0.95, 1.0)
 
@@ -46,8 +48,16 @@ extends Resource
 @export_range(0.5, 30.0, 0.1, "suffix:m") var aura_radius_max: float = 7.0
 
 @export_group("Weapons")
-## Weapon the run starts with (Iberê: Zarabatana). It uses one of the 4 weapon slots.
+## Weapon of a run that asks for no other (robots, benchmark): the first of the three.
 @export var starting_weapon: WeaponData
+## The player chooses one of these before the run.
+@export var starting_weapons: Array[WeaponData] = []
+## Weapons in hand at once (Jaci carries more than Iberê).
+@export_range(1, 8, 1) var weapon_slots: int = 4
+
+@export_group("Horde")
+## Limit of the horde before Dons and relics (0 = CrowdConfig.ally_cap_base).
+@export_range(0, 200, 1) var ally_cap_base: int = 0
 
 @export_group("Quick start")
 ## Allies the run starts with, placed around the Guardian (design section 2).

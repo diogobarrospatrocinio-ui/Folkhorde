@@ -6,6 +6,10 @@ extends Resource
 @export_range(1, 99, 1) var unlock_wave: int = 6
 ## Force sacrificed.
 @export_range(1, 1000, 1) var force_cost: int = 10
+## The smallest cost that Dons and relics can reach.
+@export_range(1, 100, 1) var min_force_cost: int = 4
+## Seconds until an Oferenda that echoes comes back.
+@export_range(0.1, 10.0, 0.05, "suffix:s") var echo_seconds: float = 1.6
 @export_range(0.0, 600.0, 0.5, "suffix:s") var cooldown: float = 25.0
 @export var offerings: Array[OfferingData] = []
 

@@ -1,23 +1,26 @@
 [gd_resource type="Resource" script_class="RelicData" format=3]
 
-[ext_resource type="Script" path="res://scripts/data/relic_data.gd" id="1_relic_data"]
-[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat_modifier_data"]
-[ext_resource type="Script" path="res://scripts/data/effects/trigger_effect_data.gd" id="3_trigger_effect_data"]
+[ext_resource type="Script" path="res://scripts/data/relic_data.gd" id="1_relic"]
+[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat"]
 [ext_resource type="Texture2D" path="res://assets/icons/cocar_do_cacique.svg" id="icon"]
 
 [sub_resource type="Resource" id="Mod_1"]
-script = ExtResource("2_stat_modifier_data")
+script = ExtResource("2_stat")
 stat = 1
-value = 15.0
+value = 14.0
+
+[sub_resource type="Resource" id="Mod_2"]
+script = ExtResource("2_stat")
+stat = 5
+value = -0.05
 
 [resource]
-script = ExtResource("1_relic_data")
+script = ExtResource("1_relic")
 id = &"cocar_do_cacique"
 name_key = &"RELIC_COCAR_DO_CACIQUE_NAME"
 icon = ExtResource("icon")
-description_key = &"RELIC_COCAR_DO_CACIQUE_DESC"
+description_key = &""
 rarity = 1
-base_price = 36
-modifiers = Array[ExtResource("2_stat_modifier_data")]([SubResource("Mod_1")])
-while_force_at_least = 0
-triggers = Array[ExtResource("3_trigger_effect_data")]([])
+base_price = 34
+paths = Array[StringName]([&"multidao"])
+modifiers = Array[ExtResource("2_stat")]([SubResource("Mod_1"), SubResource("Mod_2")])

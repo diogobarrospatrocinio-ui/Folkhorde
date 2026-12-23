@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ChallengeData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/challenge_data.gd" id="1_challenge"]
+[ext_resource type="Resource" path="res://data/relics/colar_de_dentes.tres" id="2_reward"]
 
 [resource]
 script = ExtResource("1_challenge")
@@ -11,6 +12,7 @@ stat = &"defeated_lobisomem"
 target = 1
 needs_victory = false
 forbidden_stat = &""
-reward_kind = 2
-reward_ids = Array[StringName]([&"jaci"])
-reward_name_key = &"GUARDIAN_JACI_NAME"
+reward_kind = 0
+reward_ids = Array[StringName]([&"colar_de_dentes"])
+reward_name_key = &"RELIC_COLAR_DE_DENTES_NAME"
+reward_item = ExtResource("2_reward")

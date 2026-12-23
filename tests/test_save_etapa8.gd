@@ -60,8 +60,8 @@ func test_twelve_challenges_as_in_the_design() -> void:
 		assert_true(tr(challenges[k].goal_key) != String(challenges[k].goal_key), "%s has a text" % challenges[k].id)
 		assert_true(tr(challenges[k].reward_name_key) != String(challenges[k].reward_name_key), "%s has a reward name" % challenges[k].id)
 		rewards.append_array(challenges[k].reward_ids)
-	assert_eq(rewards, [&"olho_da_coruja", &"tambor_de_guerra", &"jaci", &"coracao_da_mata", &"fogo_de_tocha", &"fogo_fatuo", &"lua_cheia",
-		&"pena_do_uirapuru", &"desafio_diario", &"noite_eterna", &"horda_encantada", &"pacto_com_a_noite", &"guardiao_dourado"] as Array[StringName], "rewards of the table")
+	assert_eq(rewards, [&"olho_da_coruja", &"tambor_de_guerra", &"colar_de_dentes", &"coracao_da_mata", &"fogo_de_tocha", &"fogo_fatuo", &"lua_cheia",
+		&"pena_do_uirapuru", &"desafio_diario", &"horda_encantada", &"pacto_com_a_noite", &"guardiao_dourado"] as Array[StringName], "rewards of the table")
 
 
 func test_each_challenge_completes_from_its_stats() -> void:
@@ -175,19 +175,19 @@ func test_locked_content_stays_out_of_the_pools() -> void:
 	var build: RunBuild = RunBuild.new()
 	build.locked = SaveSystem.locked_content()
 	var weapons: Array[StringName] = []
-	for card: LevelUpCard in CardDraw.candidates(LEVEL_UP, build):
-		if card.kind == LevelUpCard.Kind.WEAPON:
-			weapons.append(card.weapon.id)
-	assert_false(weapons.has(&"tambor_de_guerra") or weapons.has(&"fogo_de_tocha"), "locked weapons are not offered")
-	assert_eq(weapons.size(), LEVEL_UP.weapons.size() - 2, "the others are")
 	var shop: ShopSystem = ShopSystem.new()
 	shop.config = SHOP
 	shop.build = build
-	assert_eq(shop._relic_pool([]).size(), 6, "6 relics for a new player")
+	for offer: ShopOffer in shop._weapon_pool([]):
+		weapons.append((offer as WeaponOffer).weapon.id)
+	assert_false(weapons.has(&"tambor_de_guerra") or weapons.has(&"fogo_de_tocha"), "locked weapons are not offered")
+	assert_eq(weapons.size(), SHOP.weapons.size() - 2, "the others are")
+	assert_eq(shop._relic_pool([]).size(), 34 - 1, "a new player already sees most relics")
 	SaveSystem.unlock_everything()
 	build.locked = SaveSystem.locked_content()
-	assert_eq(shop._relic_pool([]).size(), 12, "12 with everything unlocked")
-	assert_eq(CardDraw.candidates(LEVEL_UP, build).size(), LEVEL_UP.weapons.size() + LEVEL_UP.boons.size(), "every weapon")
+	assert_eq(shop._relic_pool([]).size(), 40, "40 with everything unlocked")
+	assert_eq(shop._weapon_pool([]).size(), SHOP.weapons.size(), "every weapon")
+	assert_eq(CardDraw.candidates(LEVEL_UP, build).size(), LEVEL_UP.boons.size() + LEVEL_UP.attributes.size(), "every card")
 	shop.free()
 	_forget()
 
@@ -207,7 +207,7 @@ func test_reset_and_unlock_everything() -> void:
 	assert_true(SaveSystem.locked_content().is_empty(), "nothing locked")
 	SaveSystem.reset_progress()
 	assert_eq(SaveSystem.done_count(), 0, "all locked again")
-	assert_eq(SaveSystem.locked_content().size(), 13, "13 contents")
+	assert_eq(SaveSystem.locked_content().size(), 12, "12 contents")
 	_forget()
 
 
@@ -231,17 +231,24 @@ func test_legends_screen_shows_silhouettes_and_progress() -> void:
 	_forget()
 
 
-func test_title_offers_the_mode_only_when_unlocked() -> void:
+func test_the_next_night_opens_when_one_is_won() -> void:
 	_forget()
 	var title: TitleScreen = TITLE_SCENE.instantiate() as TitleScreen
 	runner.add_child(title)
-	assert_true(title.select.unlocked_modes().is_empty(), "no mode for a new player")
-	SaveSystem.unlock_everything()
+	assert_eq(SaveSystem.open_night(), 1, "a new player has Night 1")
 	title.press_play()
 	title.select.press_mode()
-	assert_eq(GameState.chosen_mode, NOITE, "Noite Eterna")
+	assert_true(GameState.chosen_mode == null, "and nothing else to choose")
+	assert_eq(SaveSystem.win_night(1), 2, "winning it opens Night 2")
+	assert_eq(SaveSystem.win_night(1), 0, "only once")
 	title.select.press_mode()
-	assert_true(GameState.chosen_mode == null, "back to normal")
+	assert_true(GameState.chosen_mode != null and GameState.chosen_mode.number == 2, "Night 2")
+	title.select.press_mode()
+	assert_true(GameState.chosen_mode == null, "back to Night 1")
+	SaveSystem.unlock_everything()
+	for k: int in 4:
+		title.select.press_mode()
+	assert_eq(GameState.chosen_mode, NOITE, "the Noite Eterna is the last one")
 	title.queue_free()
 	await tree().process_frame
 	_forget()

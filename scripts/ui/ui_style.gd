@@ -47,6 +47,21 @@ static func label(text: String, size: int, color: Color) -> Label:
 	return l
 
 
+## Text with colours of its own (BBCode).
+static func rich(size: int, color: Color = BONE) -> RichTextLabel:
+	var l: RichTextLabel = RichTextLabel.new()
+	l.bbcode_enabled = true
+	l.fit_content = true
+	l.scroll_active = false
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	l.add_theme_font_size_override(&"normal_font_size", size)
+	l.add_theme_color_override(&"default_color", color)
+	l.add_theme_color_override(&"font_outline_color", OUTLINE)
+	l.add_theme_constant_override(&"outline_size", 4)
+	return l
+
+
 ## A label that translates itself.
 static func label_key(key: StringName, size: int, color: Color) -> Label:
 	var l: Label = label(key, size, color)

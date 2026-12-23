@@ -1,0 +1,16 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 128 128'>
+<path d='M38.0 92.0 L90.0 38.0' fill='none' stroke='#160d1c' stroke-width='28.0' stroke-linecap='round' stroke-linejoin='round'/>
+<circle cx='28.0' cy='90.0' r='13.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<circle cx='42.0' cy='104.0' r='13.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<circle cx='84.0' cy='28.0' r='13.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<circle cx='100.0' cy='42.0' r='13.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<path d='M38.0 92.0 L90.0 38.0' fill='none' stroke='#f6e7c4' stroke-width='19.0' stroke-linecap='round' stroke-linejoin='round'/>
+<circle cx='28.0' cy='90.0' r='13.0' fill='#f6e7c4'/>
+<circle cx='42.0' cy='104.0' r='13.0' fill='#f6e7c4'/>
+<circle cx='84.0' cy='28.0' r='13.0' fill='#f6e7c4'/>
+<circle cx='100.0' cy='42.0' r='13.0' fill='#f6e7c4'/>
+<path d='M44.0 94.0 L94.0 44.0' fill='none' stroke='#d9bd8c' stroke-width='6.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M47.6 70.8 L59.6 80.8' fill='none' stroke='#e2402f' stroke-width='5.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M58.0 60.0 L70.0 70.0' fill='none' stroke='#e2402f' stroke-width='5.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M68.4 49.2 L80.4 59.2' fill='none' stroke='#e2402f' stroke-width='5.0' stroke-linecap='round' stroke-linejoin='round'/>
+</svg>

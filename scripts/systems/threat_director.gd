@@ -19,6 +19,8 @@ var crowd: CrowdManager
 var guardian: Guardian
 var waves: WaveManager
 var hazards: HazardSystem
+## The night being played (null = Night 1).
+var night: RunModeData
 ## Totals (tests, run log).
 var line_attacks: int = 0
 var slams: int = 0
@@ -30,6 +32,10 @@ var _time: float = 0.0
 var _line_timer: float = 0.0
 var _slam_timer: float = 0.0
 var _hunter_timer: float = 0.0
+var _hunter_unit: UnitData
+var _hunter_interval: float = 0.0
+var _hunter_batch: int = 0
+var _hunter_max: int = 0
 var _lunge_timer: float = 0.0
 var _event_times: PackedFloat32Array = PackedFloat32Array()
 var _event_done: PackedInt32Array = PackedInt32Array()
@@ -44,6 +50,7 @@ var _elites: PackedInt32Array = PackedInt32Array()
 func _ready() -> void:
 	EventBus.wave_started.connect(_on_wave_started)
 	EventBus.wave_ended.connect(_on_wave_ended)
+	EventBus.elite_defeated.connect(_on_elite_defeated)
 	_elites.resize(MAX_ELITES)
 
 
@@ -72,7 +79,7 @@ func begin(wave: WaveData) -> void:
 	_time = 0.0
 	_line_timer = wave.line_interval
 	_slam_timer = wave.elite_slam_interval * 0.5
-	_hunter_timer = wave.hunter_first_seconds
+	_set_hunters(wave)
 	_rain = null
 	_rain_left = 0
 	_event_times = PackedFloat32Array()
@@ -80,6 +87,34 @@ func begin(wave: WaveData) -> void:
 	for event: WaveEventData in wave.events:
 		_event_times.append(event.at_seconds if event != null else INF)
 		_event_done.append(0)
+
+
+## The hunters of the wave, with more of them from an earlier wave in the Noite da Caçada.
+func _set_hunters(wave: WaveData) -> void:
+	_hunter_unit = wave.hunter_unit
+	_hunter_interval = wave.hunter_interval
+	_hunter_batch = wave.hunter_batch
+	_hunter_max = wave.hunter_max_alive
+	_hunter_timer = wave.hunter_first_seconds
+	if night == null or night.hunters_from_wave <= 0 or wave.wave_number < night.hunters_from_wave:
+		return
+	if _hunter_unit == null or _hunter_interval <= 0.0:
+		_hunter_unit = night.hunter_unit
+		_hunter_interval = night.hunter_interval
+		_hunter_timer = night.hunter_interval * 0.6
+		_hunter_batch = 0
+		_hunter_max = 0
+	_hunter_batch += night.extra_hunters
+	_hunter_max += night.extra_hunters
+
+
+## Noite das Gêmeas: a fallen elite leaves marked spells around it.
+func _on_elite_defeated(_unit_type: StringName, at: Vector3) -> void:
+	if _wave == null or night == null or night.elite_spell == null:
+		return
+	for n: int in night.elite_spells:
+		var out: Vector2 = Vector2.from_angle(TAU * (float(n) + rng().randf() * 0.5) / float(night.elite_spells)) * night.elite_spell_spread
+		mark_circle(night.elite_spell, Vector2(at.x, at.z) + (out if n > 0 else Vector2.ZERO))
 
 
 func stop() -> void:
@@ -107,10 +142,10 @@ func step(delta: float) -> void:
 		_slam_timer -= delta
 		if _slam_timer <= 0.0:
 			_slam_timer = _wave.elite_slam_interval if _elite_slams() > 0 else RETRY_SECONDS
-	if _wave.hunter_interval > 0.0 and _wave.hunter_unit != null:
+	if _hunter_interval > 0.0 and _hunter_unit != null:
 		_hunter_timer -= delta
 		if _hunter_timer <= 0.0:
-			_hunter_timer = _wave.hunter_interval
+			_hunter_timer = _hunter_interval
 			_bring_hunters()
 	_lunge_timer -= delta
 	if _lunge_timer <= 0.0:
@@ -241,10 +276,10 @@ func _aim(hazard: HazardData) -> Vector2:
 
 func _bring_hunters() -> void:
 	var distance: float = crowd.hunter_config.spawn_distance if crowd.hunter_config != null else 17.0
-	for n: int in _wave.hunter_batch:
-		if crowd.hunter_count >= _wave.hunter_max_alive:
+	for n: int in _hunter_batch:
+		if crowd.hunter_count >= _hunter_max:
 			return
-		spawn_hunter_near(_wave.hunter_unit, guardian_ground() + Vector2.from_angle(rng().randf() * TAU) * distance)
+		spawn_hunter_near(_hunter_unit, guardian_ground() + Vector2.from_angle(rng().randf() * TAU) * distance)
 
 
 func _start_event(k: int) -> void:

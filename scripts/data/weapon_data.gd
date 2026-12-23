@@ -9,7 +9,16 @@ extends Resource
 ## Its own picture (assets/icons, made by tools/generate_icons.py).
 @export var icon: Texture2D
 @export var description_key: StringName = &""
-@export_range(1, 10, 1) var max_level: int = 5
+@export_range(1, 10, 1) var max_level: int = 4
+## Paths (PathData.id) this weapon belongs to.
+@export var paths: Array[StringName] = []
+## Price in Luz of a copy of level 1 at wave 1; every level doubles it (ShopConfig).
+@export_range(0, 1000, 1) var base_price: int = 20
+@export_group("Blow")
+## Its own sound, with how loud it is among the others.
+@export var sfx: StringName = &""
+## Shake of the camera on every blow (0 = none).
+@export_range(0.0, 1.0, 0.01) var trauma: float = 0.0
 ## What the Guardian does when it goes off (a name in RigData.motions; empty = nothing).
 @export var motion: StringName = &""
 ## Colour of its light (the streak of a shot, the cut of a blow) and width of the streak.
@@ -27,3 +36,15 @@ static func at_level(table: PackedFloat32Array, level: int) -> float:
 	if table.is_empty():
 		return 0.0
 	return table[clampi(level, 1, table.size()) - 1]
+
+
+## What a copy of this level does, for the shop: [translation key, value, unit].
+func stat_lines(_level: int) -> Array[Array]:
+	return []
+
+
+## A line of stat_lines when the table says something at this level.
+static func stat_line(lines: Array[Array], key: StringName, table: PackedFloat32Array, level: int, unit: String = "") -> void:
+	var value: float = at_level(table, level)
+	if value > 0.0:
+		lines.append([key, value, unit])

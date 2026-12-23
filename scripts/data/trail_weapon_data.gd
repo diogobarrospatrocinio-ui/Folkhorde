@@ -14,3 +14,11 @@ extends WeaponData
 
 func create_runtime() -> WeaponRuntime:
 	return TrailWeaponRuntime.new(self)
+
+
+func stat_lines(level: int) -> Array[Array]:
+	var lines: Array[Array] = []
+	stat_line(lines, &"WSTAT_FIRE", damage_per_second, level, "/s")
+	stat_line(lines, &"WSTAT_LASTS", seconds, level, "s")
+	stat_line(lines, &"WSTAT_RANGE", radius, level, "m")
+	return lines

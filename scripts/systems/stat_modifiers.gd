@@ -6,6 +6,8 @@ extends RefCounted
 
 signal changed()
 
+const LIMITS: StatLimits = preload("res://data/stat_limits.tres")
+
 var _source_mods: Dictionary[StringName, Array] = {}
 var _source_scale: Dictionary[StringName, float] = {}
 var _totals: PackedFloat32Array = PackedFloat32Array()
@@ -45,9 +47,23 @@ func value(stat: StatModifierData.Stat) -> float:
 	return _totals[stat]
 
 
-## 1 + value: the multiplier for a percent stat, never below 0.
+## 1 + value: the multiplier for a percent stat, never below its limit (StatLimits).
 func multiplier(stat: StatModifierData.Stat) -> float:
-	return maxf(1.0 + _totals[stat], 0.0)
+	return maxf(1.0 + _totals[stat], LIMITS.floor_of(stat))
+
+
+## Total of [param stat] if the source [param source_id] had these modifiers instead (the
+## effect of a purchase before it is made).
+func value_with(stat: StatModifierData.Stat, source_id: StringName, modifiers: Array[StatModifierData], scale: float) -> float:
+	var total: float = _totals[stat]
+	for item: Variant in _source_mods.get(source_id, []):
+		var old: StatModifierData = item as StatModifierData
+		if old != null and old.stat == stat:
+			total -= old.value * _source_scale[source_id]
+	for modifier: StatModifierData in modifiers:
+		if modifier != null and modifier.stat == stat:
+			total += modifier.value * scale
+	return total
 
 
 func _recompute() -> void:

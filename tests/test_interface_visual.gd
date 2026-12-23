@@ -2,7 +2,7 @@ extends UnitTest
 ## Icons and readable altars (visual stage): every item has a picture of its own, the frame
 ## follows the rarity and the plates of the altars never cover each other nor the controls.
 
-const FOLDERS: Array[String] = ["weapons", "evolutions", "boons", "relics", "totems"]
+const FOLDERS: Array[String] = ["attributes", "weapons", "evolutions", "boons", "relics", "totems"]
 
 
 func test_every_item_has_its_own_picture() -> void:
@@ -20,7 +20,7 @@ func test_every_item_has_its_own_picture() -> void:
 			assert_false(seen.has(picture.resource_path), "%s repeats the picture of %s" % [file, seen.get(picture.resource_path, "")])
 			seen[picture.resource_path] = file
 			count += 1
-	assert_eq(count, 38, "7 weapons, 5 evolutions, 8 Dons, 12 relics and 6 Totens")
+	assert_eq(count, 87, "7 weapons, 5 evolutions, 16 Dons, 13 attributes, 40 relics and 6 Totens")
 	var training: TrainingConfig = load("res://data/tribes/training_config.tres") as TrainingConfig
 	assert_true(training.icon != null and not seen.has(training.icon.resource_path), "Treinar too")
 
@@ -31,17 +31,17 @@ func test_offers_and_cards_carry_the_picture() -> void:
 	var totem: TotemData = load("res://data/totems/totem_sapo.tres") as TotemData
 	assert_eq(TotemOffer.new(totem).icon(), totem.icon, "Totem")
 	var weapon: WeaponData = load("res://data/weapons/maraca.tres") as WeaponData
-	assert_eq(LevelUpCard.for_weapon(weapon, 1).icon(), weapon.icon, "weapon")
+	assert_eq(WeaponOffer.new(weapon, 1).icon(), weapon.icon, "weapon")
 	var boon: BoonData = load("res://data/boons/aura_ampla.tres") as BoonData
 	assert_eq(LevelUpCard.for_boon(boon, 2).icon(), boon.icon, "Dom")
 
 
 func test_the_frame_of_a_card_grows_with_its_level() -> void:
 	var config: LevelUpConfig = load("res://data/level_up_config.tres") as LevelUpConfig
-	var weapon: WeaponData = load("res://data/weapons/maraca.tres") as WeaponData
+	var boon: BoonData = load("res://data/boons/aura_ampla.tres") as BoonData
 	var last: int = -1
-	for level: int in range(1, weapon.max_level + 1):
-		var look: int = config.card_look(LevelUpCard.for_weapon(weapon, level))
+	for level: int in range(1, boon.max_level + 1):
+		var look: int = config.card_look(LevelUpCard.for_boon(boon, level))
 		assert_true(look >= last, "level %d never looks poorer" % level)
 		last = look
 	assert_eq(last, RelicData.Rarity.LEGENDARY, "the last level is golden")

@@ -10,6 +10,8 @@ extends Node
 const QUEUE_SIZE: int = 64
 const SOURCE_PURIFICATION: StringName = &"purification"
 
+## Part of the usual number of enemies that a wave turns (RunModeData.purification_share).
+var share: float = 1.0
 var crowd: CrowdManager
 ## Totals for tests, the run log and records ("maior Onda de Purificação").
 var waves_total: int = 0
@@ -126,7 +128,7 @@ func purify_at(at: Vector3) -> int:
 	var max_common: int = 25
 	if crowd.elite_config != null:
 		radius = crowd.elite_config.purification_radius
-		max_common = crowd.elite_config.purification_max
+		max_common = roundi(float(crowd.elite_config.purification_max) * share)
 	var found: int = crowd.purification_targets(at, radius, max_common, _targets, _scratch)
 	var count: int = 0
 	for k: int in found:

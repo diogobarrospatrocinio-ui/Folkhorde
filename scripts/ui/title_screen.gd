@@ -10,8 +10,6 @@ const LOCKED_TINT: Color = Color(1.0, 1.0, 1.0, 0.75)
 
 ## The playable guardians, the first one free from the start.
 @export var guardians: Array[GuardianData] = []
-## Modes besides the normal one.
-@export var modes: Array[RunModeData] = []
 
 var legends: LegendsScreen
 var code_screen: CodeScreen
@@ -34,7 +32,7 @@ func _ready() -> void:
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	AudioManager.music.play(&"menu")
-	if GameState.chosen_mode != null and not SaveSystem.is_unlocked(GameState.chosen_mode.id):
+	if GuardianSelect.NIGHTS.number_of(GameState.chosen_mode) > SaveSystem.open_night():
 		GameState.chosen_mode = null
 	if GameState.chosen_guardian != null and not SaveSystem.is_unlocked(GameState.chosen_guardian.id):
 		# A code can bring a guardian that is still locked here; only for its own run.
@@ -57,7 +55,12 @@ func _robot_opens_a_run(seconds: float) -> void:
 	await get_tree().create_timer(seconds).timeout
 	_play.pressed.emit()
 	await get_tree().create_timer(seconds * 0.5).timeout
-	select.buttons()[0].pressed.emit()
+	var wanted: GuardianData = DebugArgs.guardian()
+	select.choose(wanted if wanted != null else guardians[0])
+	await get_tree().create_timer(seconds).timeout
+	select.weapon_buttons()[0].pressed.emit()
+	await get_tree().create_timer(seconds * 0.5).timeout
+	select.start_button().pressed.emit()
 
 
 func _notification(what: int) -> void:
@@ -166,7 +169,6 @@ func _build() -> void:
 	select = GuardianSelect.new()
 	select.name = "GuardianSelect"
 	select.guardians = guardians
-	select.modes = modes
 	add_child(select)
 	select.closed.connect(_come_back.bind(_play))
 	select.chosen.connect(start_game)

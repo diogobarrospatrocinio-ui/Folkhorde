@@ -1,7 +1,7 @@
 class_name ShopOffer
 extends RefCounted
-## One slot of the shop (design section 9). Pluggable: relics, Totens, Treinar... every kind
-## of item is a ShopOffer with the same interface.
+## One slot of the shop. Pluggable: weapons, relics, Totens, Treinar... every kind of item is
+## a ShopOffer with the same interface.
 
 var price: int = 0
 var rarity: int = 0
@@ -27,13 +27,43 @@ func icon() -> Texture2D:
 	return null
 
 
-## Player-visible name and description (already translated).
+## Player-visible name (already translated).
 func title() -> String:
 	return tr(name_key())
 
 
-func description() -> String:
+## What kind of thing it is, under the name.
+func kind_line() -> String:
+	return tr(StringName("RARITY_%d" % rarity))
+
+
+## Player-visible description (BBCode): what helps in green, what costs in red.
+func description(_build: RunBuild = null) -> String:
 	return tr(description_key())
+
+
+## Paths (PathData.id) of the item.
+func paths() -> Array[StringName]:
+	return []
+
+
+## The source in GameState.stats that a purchase changes, what it will hold and how many times
+## (the panel of attributes shows the difference). Empty id = the stats do not change.
+func stat_source() -> StringName:
+	return &""
+
+
+func stat_modifiers() -> Array[StatModifierData]:
+	return []
+
+
+func stat_scale(_build: RunBuild) -> float:
+	return 1.0
+
+
+## Why the player cannot take it now (translation key), or empty.
+func refusal(_build: RunBuild) -> StringName:
+	return &""
 
 
 ## Gives the item to the player. Luz is already paid by ShopSystem.

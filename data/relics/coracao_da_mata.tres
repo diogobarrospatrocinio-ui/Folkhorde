@@ -23,6 +23,7 @@ id = &"coracao_da_mata"
 name_key = &"RELIC_CORACAO_DA_MATA_NAME"
 icon = ExtResource("icon")
 description_key = &"RELIC_CORACAO_DA_MATA_DESC"
+paths = Array[StringName]([&"multidao"])
 rarity = 3
 base_price = 75
 modifiers = Array[ExtResource("2_stat_modifier_data")]([])

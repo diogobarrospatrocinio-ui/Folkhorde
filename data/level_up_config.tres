@@ -1,23 +1,38 @@
 [gd_resource type="Resource" script_class="LevelUpConfig" format=3]
 
-[ext_resource type="Script" path="res://scripts/data/level_up_config.gd" id="1_level_up_config"]
-[ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="2_weapon_data"]
-[ext_resource type="Script" path="res://scripts/data/boon_data.gd" id="3_boon_data"]
-[ext_resource type="Resource" path="res://data/weapons/zarabatana.tres" id="4_zarabatana"]
-[ext_resource type="Resource" path="res://data/weapons/borduna.tres" id="5_borduna"]
-[ext_resource type="Resource" path="res://data/weapons/fogo_de_tocha.tres" id="w_fogo_de_tocha"]
-[ext_resource type="Resource" path="res://data/weapons/maraca.tres" id="w_maraca"]
-[ext_resource type="Resource" path="res://data/weapons/boleadeira.tres" id="w_boleadeira"]
-[ext_resource type="Resource" path="res://data/weapons/tambor_de_guerra.tres" id="w_tambor_de_guerra"]
-[ext_resource type="Resource" path="res://data/boons/aura_ampla.tres" id="6_aura_ampla"]
-[ext_resource type="Resource" path="res://data/boons/fileiras_maiores.tres" id="7_fileiras_maiores"]
-[ext_resource type="Resource" path="res://data/boons/sangue_valente.tres" id="8_sangue_valente"]
-[ext_resource type="Resource" path="res://data/boons/couro_grosso.tres" id="9_couro_grosso"]
-[ext_resource type="Resource" path="res://data/boons/passo_ligeiro.tres" id="b_passo"]
-[ext_resource type="Resource" path="res://data/boons/elo_da_tribo.tres" id="b_elo"]
-[ext_resource type="Resource" path="res://data/boons/bencao_da_fusao.tres" id="b_bencao"]
-[ext_resource type="Resource" path="res://data/boons/vigor_do_guardiao.tres" id="b_vigor"]
-[ext_resource type="Script" path="res://scripts/data/evolution_data.gd" id="s_evolution"]
+[ext_resource type="Script" path="res://scripts/data/level_up_config.gd" id="1_config"]
+[ext_resource type="Script" path="res://scripts/data/boon_data.gd" id="2_boon"]
+[ext_resource type="Script" path="res://scripts/data/evolution_data.gd" id="3_evolution"]
+[ext_resource type="Resource" path="res://data/paths/path_set.tres" id="paths"]
+[ext_resource type="Resource" path="res://data/boons/aura_ampla.tres" id="b_aura_ampla"]
+[ext_resource type="Resource" path="res://data/boons/fileiras_maiores.tres" id="b_fileiras_maiores"]
+[ext_resource type="Resource" path="res://data/boons/sangue_valente.tres" id="b_sangue_valente"]
+[ext_resource type="Resource" path="res://data/boons/couro_grosso.tres" id="b_couro_grosso"]
+[ext_resource type="Resource" path="res://data/boons/passo_ligeiro.tres" id="b_passo_ligeiro"]
+[ext_resource type="Resource" path="res://data/boons/elo_da_tribo.tres" id="b_elo_da_tribo"]
+[ext_resource type="Resource" path="res://data/boons/bencao_da_fusao.tres" id="b_bencao_da_fusao"]
+[ext_resource type="Resource" path="res://data/boons/vigor_do_guardiao.tres" id="b_vigor_do_guardiao"]
+[ext_resource type="Resource" path="res://data/boons/chama_que_convida.tres" id="b_chama_que_convida"]
+[ext_resource type="Resource" path="res://data/boons/laco_da_caipora.tres" id="b_laco_da_caipora"]
+[ext_resource type="Resource" path="res://data/boons/maos_de_cacador.tres" id="b_maos_de_cacador"]
+[ext_resource type="Resource" path="res://data/boons/sangue_antigo.tres" id="b_sangue_antigo"]
+[ext_resource type="Resource" path="res://data/boons/mesa_farta.tres" id="b_mesa_farta"]
+[ext_resource type="Resource" path="res://data/boons/um_por_todos.tres" id="b_um_por_todos"]
+[ext_resource type="Resource" path="res://data/boons/caca_solitaria.tres" id="b_caca_solitaria"]
+[ext_resource type="Resource" path="res://data/boons/brasa_viva.tres" id="b_brasa_viva"]
+[ext_resource type="Resource" path="res://data/attributes/folego.tres" id="a_folego"]
+[ext_resource type="Resource" path="res://data/attributes/couro_curtido.tres" id="a_couro_curtido"]
+[ext_resource type="Resource" path="res://data/attributes/pes_leves.tres" id="a_pes_leves"]
+[ext_resource type="Resource" path="res://data/attributes/braco_forte.tres" id="a_braco_forte"]
+[ext_resource type="Resource" path="res://data/attributes/mao_ligeira.tres" id="a_mao_ligeira"]
+[ext_resource type="Resource" path="res://data/attributes/olho_certeiro.tres" id="a_olho_certeiro"]
+[ext_resource type="Resource" path="res://data/attributes/sopro_de_brasa.tres" id="a_sopro_de_brasa"]
+[ext_resource type="Resource" path="res://data/attributes/manha.tres" id="a_manha"]
+[ext_resource type="Resource" path="res://data/attributes/fe_da_mata.tres" id="a_fe_da_mata"]
+[ext_resource type="Resource" path="res://data/attributes/uniao.tres" id="a_uniao"]
+[ext_resource type="Resource" path="res://data/attributes/bravura.tres" id="a_bravura"]
+[ext_resource type="Resource" path="res://data/attributes/linhagem.tres" id="a_linhagem"]
+[ext_resource type="Resource" path="res://data/attributes/colheita.tres" id="a_colheita"]
 [ext_resource type="Resource" path="res://data/evolutions/canto_do_uirapuru.tres" id="e_canto_do_uirapuru"]
 [ext_resource type="Resource" path="res://data/evolutions/tambor_do_lobisomem.tres" id="e_tambor_do_lobisomem"]
 [ext_resource type="Resource" path="res://data/evolutions/rede_da_iara.tres" id="e_rede_da_iara"]
@@ -25,12 +40,12 @@
 [ext_resource type="Resource" path="res://data/evolutions/dardo_da_coruja.tres" id="e_dardo_da_coruja"]
 
 [resource]
-script = ExtResource("1_level_up_config")
-weapons = Array[ExtResource("2_weapon_data")]([ExtResource("4_zarabatana"), ExtResource("5_borduna"), ExtResource("w_fogo_de_tocha"), ExtResource("w_maraca"), ExtResource("w_boleadeira"), ExtResource("w_tambor_de_guerra")])
-boons = Array[ExtResource("3_boon_data")]([ExtResource("6_aura_ampla"), ExtResource("7_fileiras_maiores"), ExtResource("8_sangue_valente"), ExtResource("9_couro_grosso"), ExtResource("b_passo"), ExtResource("b_elo"), ExtResource("b_bencao"), ExtResource("b_vigor")])
-evolutions = Array[ExtResource("s_evolution")]([ExtResource("e_canto_do_uirapuru"), ExtResource("e_tambor_do_lobisomem"), ExtResource("e_rede_da_iara"), ExtResource("e_trilha_do_boitata"), ExtResource("e_dardo_da_coruja")])
-weapon_slots = 4
-boon_slots = 4
-cards_per_level = 3
+script = ExtResource("1_config")
+boons = Array[ExtResource("2_boon")]([ExtResource("b_aura_ampla"), ExtResource("b_fileiras_maiores"), ExtResource("b_sangue_valente"), ExtResource("b_couro_grosso"), ExtResource("b_passo_ligeiro"), ExtResource("b_elo_da_tribo"), ExtResource("b_bencao_da_fusao"), ExtResource("b_vigor_do_guardiao"), ExtResource("b_chama_que_convida"), ExtResource("b_laco_da_caipora"), ExtResource("b_maos_de_cacador"), ExtResource("b_sangue_antigo"), ExtResource("b_mesa_farta"), ExtResource("b_um_por_todos"), ExtResource("b_caca_solitaria"), ExtResource("b_brasa_viva")])
+attributes = Array[ExtResource("2_boon")]([ExtResource("a_folego"), ExtResource("a_couro_curtido"), ExtResource("a_pes_leves"), ExtResource("a_braco_forte"), ExtResource("a_mao_ligeira"), ExtResource("a_olho_certeiro"), ExtResource("a_sopro_de_brasa"), ExtResource("a_manha"), ExtResource("a_fe_da_mata"), ExtResource("a_uniao"), ExtResource("a_bravura"), ExtResource("a_linhagem"), ExtResource("a_colheita")])
+evolutions = Array[ExtResource("3_evolution")]([ExtResource("e_canto_do_uirapuru"), ExtResource("e_tambor_do_lobisomem"), ExtResource("e_rede_da_iara"), ExtResource("e_trilha_do_boitata"), ExtResource("e_dardo_da_coruja")])
+paths = ExtResource("paths")
 free_rerolls = 1
 skip_luz = 10
+boon_slots = 4
+cards_per_level = 3

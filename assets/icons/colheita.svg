@@ -1,0 +1,24 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 128 128'>
+<path d='M64 116 Q62 70 64 30' fill='none' stroke='#160d1c' stroke-width='16.0' stroke-linecap='round' stroke-linejoin='round'/>
+<ellipse cx='50.0' cy='40.0' rx='8.0' ry='13.0' transform='rotate(-35.0 50.0 40.0)' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<ellipse cx='78.0' cy='40.0' rx='8.0' ry='13.0' transform='rotate(35.0 78.0 40.0)' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<ellipse cx='50.0' cy='56.0' rx='8.0' ry='13.0' transform='rotate(-35.0 50.0 56.0)' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<ellipse cx='78.0' cy='56.0' rx='8.0' ry='13.0' transform='rotate(35.0 78.0 56.0)' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<ellipse cx='50.0' cy='72.0' rx='8.0' ry='13.0' transform='rotate(-35.0 50.0 72.0)' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<ellipse cx='78.0' cy='72.0' rx='8.0' ry='13.0' transform='rotate(35.0 78.0 72.0)' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<ellipse cx='50.0' cy='88.0' rx='8.0' ry='13.0' transform='rotate(-35.0 50.0 88.0)' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<ellipse cx='78.0' cy='88.0' rx='8.0' ry='13.0' transform='rotate(35.0 78.0 88.0)' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<ellipse cx='64.0' cy='20.0' rx='8.0' ry='14.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<path d='M64 108 Q34 106 22 84 Q48 82 64 108 Z' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<path d='M64 116 Q62 70 64 30' fill='none' stroke='#2f7a34' stroke-width='7.0' stroke-linecap='round' stroke-linejoin='round'/>
+<ellipse cx='50.0' cy='40.0' rx='8.0' ry='13.0' transform='rotate(-35.0 50.0 40.0)' fill='#ffc53d'/>
+<ellipse cx='78.0' cy='40.0' rx='8.0' ry='13.0' transform='rotate(35.0 78.0 40.0)' fill='#d98a17'/>
+<ellipse cx='50.0' cy='56.0' rx='8.0' ry='13.0' transform='rotate(-35.0 50.0 56.0)' fill='#ffc53d'/>
+<ellipse cx='78.0' cy='56.0' rx='8.0' ry='13.0' transform='rotate(35.0 78.0 56.0)' fill='#d98a17'/>
+<ellipse cx='50.0' cy='72.0' rx='8.0' ry='13.0' transform='rotate(-35.0 50.0 72.0)' fill='#ffc53d'/>
+<ellipse cx='78.0' cy='72.0' rx='8.0' ry='13.0' transform='rotate(35.0 78.0 72.0)' fill='#d98a17'/>
+<ellipse cx='50.0' cy='88.0' rx='8.0' ry='13.0' transform='rotate(-35.0 50.0 88.0)' fill='#ffc53d'/>
+<ellipse cx='78.0' cy='88.0' rx='8.0' ry='13.0' transform='rotate(35.0 78.0 88.0)' fill='#d98a17'/>
+<ellipse cx='64.0' cy='20.0' rx='8.0' ry='14.0' fill='#fff0a8'/>
+<path d='M64 108 Q34 106 22 84 Q48 82 64 108 Z' fill='#57b944'/>
+</svg>

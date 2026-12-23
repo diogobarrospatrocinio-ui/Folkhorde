@@ -1,11 +1,11 @@
 class_name LevelUpCard
 extends RefCounted
-## One card of the level-up screen: a new or upgraded weapon or Dom, or the golden card of a
-## weapon evolution (its weapon is the evolved one).
+## One card of the level-up screen: an attribute, a new or upgraded Dom, or the golden card of
+## a weapon evolution (its weapon is the evolved one). Weapons come from the shop.
 
-enum Kind { WEAPON, BOON, EVOLUTION }
+enum Kind { BOON, ATTRIBUTE, EVOLUTION }
 
-var kind: Kind = Kind.WEAPON
+var kind: Kind = Kind.BOON
 var weapon: WeaponData
 var boon: BoonData
 var evolution: EvolutionData
@@ -13,17 +13,9 @@ var evolution: EvolutionData
 var new_level: int = 1
 
 
-static func for_weapon(item: WeaponData, level: int) -> LevelUpCard:
-	var card: LevelUpCard = LevelUpCard.new()
-	card.kind = Kind.WEAPON
-	card.weapon = item
-	card.new_level = level
-	return card
-
-
 static func for_boon(item: BoonData, level: int) -> LevelUpCard:
 	var card: LevelUpCard = LevelUpCard.new()
-	card.kind = Kind.BOON
+	card.kind = Kind.ATTRIBUTE if item.attribute else Kind.BOON
 	card.boon = item
 	card.new_level = level
 	return card
@@ -39,16 +31,26 @@ static func for_evolution(item: EvolutionData) -> LevelUpCard:
 
 
 func item_id() -> StringName:
-	return boon.id if kind == Kind.BOON else weapon.id
+	return weapon.id if kind == Kind.EVOLUTION else boon.id
 
 
 func name_key() -> StringName:
-	return boon.name_key if kind == Kind.BOON else weapon.name_key
+	return weapon.name_key if kind == Kind.EVOLUTION else boon.name_key
 
 
 func description_key() -> StringName:
-	return boon.description_key if kind == Kind.BOON else weapon.description_key
+	return weapon.description_key if kind == Kind.EVOLUTION else boon.description_key
 
 
 func icon() -> Texture2D:
-	return boon.icon if kind == Kind.BOON else weapon.icon
+	return weapon.icon if kind == Kind.EVOLUTION else boon.icon
+
+
+## Paths (PathData.id) of the item.
+func paths() -> Array[StringName]:
+	return weapon.paths if kind == Kind.EVOLUTION else boon.paths
+
+
+## What one more level adds.
+func modifiers() -> Array[StatModifierData]:
+	return [] as Array[StatModifierData] if kind == Kind.EVOLUTION else boon.modifiers_per_level

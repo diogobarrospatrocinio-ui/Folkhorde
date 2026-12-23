@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="RelicData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/relic_data.gd" id="1_relic"]
+[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat"]
+[ext_resource type="Texture2D" path="res://assets/icons/esteira_de_palha.svg" id="icon"]
+
+[sub_resource type="Resource" id="Mod_1"]
+script = ExtResource("2_stat")
+stat = 1
+value = 4.0
+
+[sub_resource type="Resource" id="Mod_2"]
+script = ExtResource("2_stat")
+stat = 12
+value = -0.03
+
+[resource]
+script = ExtResource("1_relic")
+id = &"esteira_de_palha"
+name_key = &"RELIC_ESTEIRA_DE_PALHA_NAME"
+icon = ExtResource("icon")
+description_key = &""
+rarity = 0
+base_price = 20
+paths = Array[StringName]([&"multidao"])
+modifiers = Array[ExtResource("2_stat")]([SubResource("Mod_1"), SubResource("Mod_2")])

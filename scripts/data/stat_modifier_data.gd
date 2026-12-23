@@ -22,9 +22,48 @@ enum Stat {
 	TRIBE_FORCE,
 	## Fraction (chance): a converted unit joins at level 2.
 	CONVERT_LEVEL2_CHANCE,
+	## Etapa de Escolhas. Fractions: damage, blows per second and reach of the Guardian's weapons.
+	WEAPON_DAMAGE,
+	WEAPON_SPEED,
+	WEAPON_RANGE,
+	## Chances: a blow hits twice as hard; a weapon strikes twice in a row.
+	WEAPON_CRIT,
+	WEAPON_REPEAT,
+	## Fraction: every fire of the player (weapons, Mulas, relics).
+	FIRE_DAMAGE,
+	## Fractions: how long the player's stun, root, confusion and slow last, and the extra
+	## damage that a creature under one of them takes.
+	CONTROL_DURATION,
+	CONTROLLED_DAMAGE,
+	## Fraction, flat Force, fraction: the Oferenda is stronger, costs less, comes back once.
+	OFFERING_POWER,
+	OFFERING_COST,
+	OFFERING_ECHO,
+	## Fraction: damage and hp of the allies of level 2 or more.
+	VETERAN_POWER,
+	## Fraction: Luz collected.
+	LUZ_GAIN,
+	## Fraction: speed of the Guardian.
+	GUARDIAN_SPEED,
+	## Fraction of the max hp added to what heals at the end of a wave.
+	WAVE_HEAL,
+	## Fraction: prices of the shop.
+	SHOP_PRICE,
+	## Fraction: enemies alive and per second.
+	ENEMY_COUNT,
+	## Fraction of damage (horde and weapons) for every 10 allies alive.
+	CROWD_BOND,
+	## Fraction of weapon damage for every ally missing below CrowdConfig.lone_allies.
+	LONE_HUNTER,
+	## Above 0: equal allies merge at once, without waiting for a full horde.
+	FUSE_ALWAYS,
+	## Flat: allies needed for a fusion (-1 = two are enough).
+	FUSION_COUNT,
+	## Flat: levels above CrowdConfig.max_level that a fusion can reach.
+	FUSION_MAX_LEVEL,
 }
 
-const STAT_COUNT: int = 12
+const STAT_COUNT: int = 34
 
 @export var stat: Stat = Stat.ALLY_DAMAGE
 @export_range(-1000.0, 1000.0, 0.01) var value: float = 0.0

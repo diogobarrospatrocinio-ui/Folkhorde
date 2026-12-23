@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="RelicData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/relic_data.gd" id="1_relic"]
+[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat"]
+[ext_resource type="Texture2D" path="res://assets/icons/pele_de_sucuri.svg" id="icon"]
+
+[sub_resource type="Resource" id="Mod_1"]
+script = ExtResource("2_stat")
+stat = 7
+value = 18.0
+
+[sub_resource type="Resource" id="Mod_2"]
+script = ExtResource("2_stat")
+stat = 6
+value = -0.15
+
+[sub_resource type="Resource" id="Mod_3"]
+script = ExtResource("2_stat")
+stat = 25
+value = -0.08
+
+[resource]
+script = ExtResource("1_relic")
+id = &"pele_de_sucuri"
+name_key = &"RELIC_PELE_DE_SUCURI_NAME"
+icon = ExtResource("icon")
+description_key = &""
+rarity = 2
+base_price = 48
+paths = Array[StringName]([])
+modifiers = Array[ExtResource("2_stat")]([SubResource("Mod_1"), SubResource("Mod_2"), SubResource("Mod_3")])

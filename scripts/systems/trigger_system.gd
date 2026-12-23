@@ -18,6 +18,8 @@ var actions: ActionSystem
 var fired: Dictionary[StringName, int] = {}
 
 var _entries: Array[Entry] = []
+## How many entries wait for each When (weapon hits are many: nobody listening costs nothing).
+var _listeners: PackedInt32Array = PackedInt32Array()
 
 
 func _ready() -> void:
@@ -25,6 +27,7 @@ func _ready() -> void:
 	EventBus.ally_died.connect(_on_ally_died)
 	EventBus.unit_converted.connect(_on_unit_converted)
 	EventBus.vortices_merged.connect(_on_vortices_merged)
+	EventBus.offering_used.connect(_on_offering_used)
 
 
 func setup(action_system: ActionSystem) -> void:
@@ -43,6 +46,7 @@ func set_source(source: StringName, triggers: Array[TriggerEffectData]) -> void:
 		entry.unit_id = trigger.unit.id if trigger.unit != null else &""
 		entry.time_left = trigger.interval
 		_entries.append(entry)
+	_count_listeners()
 
 
 func remove_source(source: StringName) -> void:
@@ -51,6 +55,24 @@ func remove_source(source: StringName) -> void:
 		if _entries[k].source == source:
 			_entries.remove_at(k)
 		k -= 1
+	_count_listeners()
+
+
+func _count_listeners() -> void:
+	_listeners.resize(TriggerEffectData.When.size())
+	_listeners.fill(0)
+	for entry: Entry in _entries:
+		_listeners[entry.trigger.when] += 1
+
+
+func is_heard(when: TriggerEffectData.When) -> bool:
+	return _listeners.size() > 0 and _listeners[when] > 0
+
+
+## A weapon of the Guardian hit somebody at [param at].
+func notify_weapon_hit(unit_type: StringName, at: Vector3) -> void:
+	if is_heard(TriggerEffectData.When.WEAPON_HIT):
+		_notify(TriggerEffectData.When.WEAPON_HIT, unit_type, at)
 
 
 func has_source(source: StringName) -> bool:
@@ -98,7 +120,11 @@ func _fire(entry: Entry, at: Vector3, unit_type: StringName) -> bool:
 		return false
 	if trigger.chance < 1.0 and GameState.rng_combat.randf() >= trigger.chance:
 		return false
-	if not trigger.action.run(actions, at, unit_type):
+	var source_before: CrowdManager.Source = actions.crowd.damage_source
+	actions.crowd.damage_source = CrowdManager.Source.EFFECT
+	var done: bool = trigger.action.run(actions, at, unit_type)
+	actions.crowd.damage_source = source_before
+	if not done:
 		return false
 	fired[entry.source] = fired.get(entry.source, 0) + 1
 	return true
@@ -110,6 +136,14 @@ func _center() -> Vector3:
 
 func _on_enemy_killed(unit_type: StringName, position: Vector3, inside_aura: bool) -> void:
 	_notify(TriggerEffectData.When.ENEMY_KILLED, unit_type, position)
+	if actions != null and actions.crowd != null:
+		# Read first: a trigger may set off other deaths.
+		var burned: bool = actions.crowd.dying_burned
+		var controlled: bool = actions.crowd.dying_controlled
+		if burned:
+			_notify(TriggerEffectData.When.ENEMY_BURNED, unit_type, position)
+		if controlled:
+			_notify(TriggerEffectData.When.ENEMY_KILLED_CONTROLLED, unit_type, position)
 	if not inside_aura:
 		_notify(TriggerEffectData.When.ENEMY_KILLED_OUTSIDE_AURA, unit_type, position)
 
@@ -127,3 +161,7 @@ func _on_unit_converted(unit_type: StringName, position: Vector3, _source: Strin
 
 func _on_vortices_merged(position: Vector3) -> void:
 	_notify(TriggerEffectData.When.VORTICES_MERGED, &"", position)
+
+
+func _on_offering_used(unit_type: StringName, _force: int) -> void:
+	_notify(TriggerEffectData.When.OFFERING_USED, unit_type, _center())

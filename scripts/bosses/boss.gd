@@ -208,6 +208,8 @@ func hp_fraction() -> float:
 func take_damage(amount: float) -> void:
 	if state != State.FIGHTING or amount <= 0.0:
 		return
+	if crowd != null:
+		crowd.dealt[crowd.damage_source] += minf(amount, hp)
 	hp -= amount
 	damage_taken_total += amount
 	if _hit_flash <= -HIT_FLASH_REST_SECONDS:
@@ -218,7 +220,7 @@ func take_damage(amount: float) -> void:
 	if damage_numbers != null:
 		damage_numbers.show_number(global_position + Vector3(0.0, _top_height(), 0.0), amount, Color(0, 0, 0, 0), true)
 	if not fury and hp_fraction() <= data.fury_threshold:
-		_enter_fury()
+		enter_fury()
 	if hp <= 0.0:
 		hp = 0.0
 		_defeat()
@@ -638,7 +640,10 @@ func _end_attack() -> void:
 	_attack_cooldown = data.attack_gap_seconds * (data.fury_gap_multiplier if fury else 1.0)
 
 
-func _enter_fury() -> void:
+## Low hp, or the Noite Eterna from the start.
+func enter_fury() -> void:
+	if fury:
+		return
 	fury = true
 	_look.set_eyes(data.fury_eye_color, 3.0)
 	_look.set_aura(data.fury_eye_color, 0.9)

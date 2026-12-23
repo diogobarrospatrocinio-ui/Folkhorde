@@ -6,6 +6,8 @@ extends Resource
 ## shop always has something to sell. Part of the tribe's enemies also arrive already
 ## glowing gold ("convertible"): those join the legion wherever they fall.
 
+## Paths (PathData.id) it belongs to.
+@export var paths: Array[StringName] = []
 @export var id: StringName = &""
 @export var name_key: StringName = &""
 ## Its own picture (assets/icons, made by tools/generate_icons.py).

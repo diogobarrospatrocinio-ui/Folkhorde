@@ -17,6 +17,7 @@ const BROKEN_SUFFIX: String = ".corrompido"
 const NO_SAVE_ARG: String = "--no-save"
 const UNLOCK_ALL_ARG: String = "--autoplay-unlocks"
 const RECORD_KEYS: Array[String] = ["max_force", "biggest_purification", "best_wave", "wins", "runs"]
+const NIGHTS: NightSet = preload("res://data/modes/night_set.tres")
 const CHALLENGES: ChallengeSet = preload("res://data/challenges/challenge_set.tres")
 
 ## The file in use; empty = memory only.
@@ -28,6 +29,8 @@ var _done: Dictionary[StringName, bool] = {}
 var _progress: Dictionary[StringName, int] = {}
 var _evolutions: Dictionary[StringName, bool] = {}
 var _records: Dictionary[String, int] = {}
+## The last night open (winning one opens the next).
+var _night: int = 1
 var _daily: Dictionary[String, int] = {}
 var _looks: Dictionary[StringName, bool] = {}
 var _settings: Dictionary[String, Variant] = {}
@@ -121,7 +124,7 @@ func to_dictionary() -> Dictionary:
 		found.append(String(evolution))
 	return {
 		"version": VERSION, "unlocked": unlocked, "challenges": challenges, "evolutions": found,
-		"records": records, "looks": looks, "settings": _settings.duplicate(),
+		"night": _night, "records": records, "looks": looks, "settings": _settings.duplicate(),
 	}
 
 
@@ -147,6 +150,8 @@ func from_dictionary(data: Dictionary) -> void:
 	for date: Variant in daily:
 		if date is String:
 			_daily[date as String] = _int_of(daily, date as String)
+	# A save from before the Noites: who has already won starts with the second one open.
+	_night = clampi(_int_of(data, "night"), 2 if record("wins") > 0 else 1, NIGHTS.count())
 	var looks: Dictionary = _dictionary_of(data, "looks")
 	for look: Variant in looks:
 		if look is String and looks[look] is bool:
@@ -222,6 +227,23 @@ func find_evolution(evolution_id: StringName) -> void:
 
 func has_found(evolution_id: StringName) -> bool:
 	return _evolutions.get(evolution_id, false)
+
+
+# --- Nights ---
+
+## The last night open.
+func open_night() -> int:
+	return _night
+
+
+## Winning a night opens the next one. Returns the number of the night that opened, or 0.
+func win_night(number: int) -> int:
+	if number < _night or _night >= NIGHTS.count():
+		return 0
+	_night = number + 1
+	_dirty = true
+	changed.emit()
+	return _night
 
 
 # --- Looks and options ---
@@ -315,6 +337,7 @@ func unlock_everything() -> void:
 				_looks[look] = true
 	for evolution: EvolutionData in CHALLENGES.evolutions:
 		_evolutions[evolution.id] = true
+	_night = NIGHTS.count()
 	_dirty = true
 	flush()
 	print("[save] everything unlocked")
@@ -322,6 +345,7 @@ func unlock_everything() -> void:
 
 
 func _clear() -> void:
+	_night = 1
 	_done.clear()
 	_progress.clear()
 	_evolutions.clear()

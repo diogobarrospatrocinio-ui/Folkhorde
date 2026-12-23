@@ -8,6 +8,8 @@ extends WeaponData
 @export var interval: PackedFloat32Array = PackedFloat32Array([5, 5, 5, 5, 5])
 @export var radius: PackedFloat32Array = PackedFloat32Array([4, 4.4, 4.8, 5.3, 6])
 ## Seconds the enemies within the radius are stunned.
+## Damage to every enemy in the wave.
+@export var damage: PackedFloat32Array = PackedFloat32Array()
 @export var stun_seconds: PackedFloat32Array = PackedFloat32Array()
 ## Attack speed of every ally for buff_seconds (0.2 = +20%).
 @export var ally_attack_speed: PackedFloat32Array = PackedFloat32Array()
@@ -25,8 +27,19 @@ extends WeaponData
 
 @export_group("Look")
 @export var visual: GroundEffectData
-@export var sfx: StringName = &""
 
 
 func create_runtime() -> WeaponRuntime:
 	return PulseWeaponRuntime.new(self)
+
+
+func stat_lines(level: int) -> Array[Array]:
+	var lines: Array[Array] = []
+	stat_line(lines, &"WSTAT_DAMAGE", damage, level)
+	stat_line(lines, &"WSTAT_STUN", stun_seconds, level, "s")
+	stat_line(lines, &"WSTAT_ALLY_SPEED", ally_attack_speed, level, "%")
+	stat_line(lines, &"WSTAT_ALLY_DAMAGE", ally_damage, level, "%")
+	stat_line(lines, &"WSTAT_LIFESTEAL", ally_lifesteal, level, "%")
+	stat_line(lines, &"WSTAT_INTERVAL", interval, level, "s")
+	stat_line(lines, &"WSTAT_RANGE", radius, level, "m")
+	return lines

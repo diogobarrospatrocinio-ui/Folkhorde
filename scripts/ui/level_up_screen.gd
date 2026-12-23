@@ -72,15 +72,20 @@ func _make_card(card: LevelUpCard, index: int) -> Button:
 	var icon: RewardIcon = RewardIcon.picture_of(card.icon(), color, look, ICON_SIDE)
 	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(icon)
-	var kind_line: String = "%s · %s" % [tr(&"LEVELUP_WEAPON") if card.kind == LevelUpCard.Kind.WEAPON else tr(&"LEVELUP_BOON"),
+	var kind_line: String = tr(&"LEVELUP_ATTRIBUTE") if card.kind == LevelUpCard.Kind.ATTRIBUTE else "%s · %s" % [tr(&"LEVELUP_BOON"),
 		tr(&"LEVELUP_NEW") if card.new_level == 1 else tr(&"LEVELUP_LEVEL") % card.new_level]
 	if golden:
 		kind_line = tr(&"LEVELUP_EVOLUTION") % tr(card.evolution.weapon.name_key)
-	for line: Array in [[tr(card.name_key()), 33, UiStyle.BONE], [kind_line, 23, color.lightened(0.15)], [tr(card.description_key()), 24, UiStyle.BONE]]:
+	for line: Array in [[tr(card.name_key()), 33, UiStyle.BONE], [kind_line, 23, color.lightened(0.15)]]:
 		var words: Label = UiStyle.label(line[0] as String, line[1] as int, line[2] as Color)
 		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(words)
+	var text: RichTextLabel = UiStyle.rich(26)
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	text.text = describe(card)
+	box.add_child(text)
 	var number: Label = UiStyle.label(str(index + 1), 26, UiStyle.MUTED)
 	number.position = Vector2(18.0, 8.0)
 	b.add_child(number)
@@ -170,3 +175,16 @@ func _build() -> void:
 	_sparks = UiSparks.new()
 	_sparks.name = "Sparks"
 	add_child(_sparks)
+
+
+## What one more level brings, and how much of it there will be.
+func describe(card: LevelUpCard) -> String:
+	if card.kind == LevelUpCard.Kind.EVOLUTION:
+		return tr(card.description_key())
+	var lines: PackedStringArray = StatText.rich_lines(card.modifiers())
+	if card.description_key() != &"":
+		lines.append(tr(card.description_key()))
+	if card.new_level > 1 and not card.modifiers().is_empty():
+		for modifier: StatModifierData in card.modifiers():
+			lines.append(StatText.paint(tr(&"LEVELUP_TOTAL") % StatText.line(modifier, float(card.new_level)), UiStyle.MUTED))
+	return "\n".join(lines)

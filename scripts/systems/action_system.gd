@@ -58,6 +58,7 @@ class ScatterRun:
 	var data: ScatterAction
 	var time: float = 0.0
 	var done: int = 0
+	var power: float = 1.0
 
 
 var crowd: CrowdManager
@@ -68,6 +69,8 @@ var particles: ParticlePool
 var strikes: Strikes
 ## Free purification waves (Main sets it; null = none).
 var conversion: ConversionSystem
+## Multiplier of what is being started (the Oferenda sets it and puts it back to 1).
+var offering_power: float = 1.0
 ## Totals (tests, benchmark).
 var sweeps_total: int = 0
 var tornados_total: int = 0
@@ -105,11 +108,23 @@ func setup(crowd_manager: CrowdManager, guardian_node: Guardian, ground: GroundE
 
 
 ## [param amount] grown like the enemies' hp of this wave when [param follow] is true.
+## While an Oferenda starts, also by its power.
 func scaled(amount: float, follow: bool) -> float:
-	return amount * crowd.enemy_hp_multiplier() if follow else amount
+	return amount * offering_power * (crowd.enemy_hp_multiplier() if follow else 1.0)
 
 
-func area_damage(at: Vector3, radius: float, damage: float, stun_seconds: float = 0.0) -> int:
+func area_damage(at: Vector3, radius: float, damage: float, stun_seconds: float = 0.0, fire: bool = false) -> int:
+	var source_before: CrowdManager.Source = crowd.damage_source
+	var fire_before: bool = crowd.damage_is_fire
+	crowd.damage_source = CrowdManager.Source.EFFECT
+	crowd.damage_is_fire = fire
+	var hit: int = _area_damage(at, radius, damage * (crowd.fire_damage if fire else 1.0), stun_seconds)
+	crowd.damage_source = source_before
+	crowd.damage_is_fire = fire_before
+	return hit
+
+
+func _area_damage(at: Vector3, radius: float, damage: float, stun_seconds: float) -> int:
 	var count: int = crowd.get_units_in_radius(at, radius, CrowdManager.TEAM_ENEMY, _found)
 	# Copy the hits first: a kill may set off another action that reuses the buffer.
 	var targets: PackedInt32Array = _found.slice(0, count)
@@ -126,7 +141,13 @@ func area_damage(at: Vector3, radius: float, damage: float, stun_seconds: float 
 
 
 func zone(effect: GroundEffectData, at: Vector3, power: float) -> bool:
-	return ground_effects != null and ground_effects.spawn(effect, at, CrowdManager.TEAM_ALLY, power)
+	if ground_effects == null:
+		return false
+	var source_before: CrowdManager.Source = crowd.damage_source
+	crowd.damage_source = CrowdManager.Source.EFFECT
+	var made: bool = ground_effects.spawn(effect, at, CrowdManager.TEAM_ALLY, power)
+	crowd.damage_source = source_before
+	return made
 
 
 func show_zone(visual: GroundEffectData, at: Vector3) -> void:
@@ -145,7 +166,7 @@ func status_all(status: CrowdManager.Status, seconds: float, damage: float) -> i
 	var count: int = crowd.living_units(CrowdManager.TEAM_ENEMY, _found)
 	var targets: PackedInt32Array = _found.slice(0, count)
 	for j: int in targets:
-		crowd.apply_status(j, status, seconds)
+		crowd.apply_status(j, status, seconds * offering_power)
 		if damage > 0.0:
 			crowd.damage_unit(j, damage, CrowdManager.TEAM_ALLY)
 	enemies_hit_total += count
@@ -211,6 +232,7 @@ func start_scatter(data: ScatterAction, _at: Vector3) -> bool:
 		return false
 	var run: ScatterRun = ScatterRun.new()
 	run.data = data
+	run.power = offering_power
 	_scatters.append(run)
 	return true
 
@@ -274,6 +296,8 @@ func _physics_process(delta: float) -> void:
 
 ## One tick. Public so tests can drive it.
 func step(delta: float) -> void:
+	var source_before: CrowdManager.Source = crowd.damage_source
+	crowd.damage_source = CrowdManager.Source.EFFECT
 	if not _timed_left.is_empty():
 		for id: StringName in _timed_left.keys():
 			_timed_left[id] -= delta
@@ -294,6 +318,7 @@ func step(delta: float) -> void:
 		if not _step_scatter(_scatters[k], delta):
 			_scatters.remove_at(k)
 		k -= 1
+	crowd.damage_source = source_before
 
 
 func _step_sweep(run: SweepRun, delta: float) -> bool:
@@ -363,6 +388,7 @@ func _step_tornado(run: TornadoRun, delta: float) -> bool:
 
 func _step_scatter(run: ScatterRun, delta: float) -> bool:
 	run.time += delta
+	offering_power = run.power
 	var due: int = mini(int(float(run.data.count) * run.time / run.data.seconds), run.data.count)
 	var center: Vector3 = guardian.global_position if guardian != null else Vector3.ZERO
 	var rng: RandomNumberGenerator = GameState.rng_combat
@@ -373,6 +399,7 @@ func _step_scatter(run: ScatterRun, delta: float) -> bool:
 		var spot: Vector3 = center + Vector3(cos(angle) * r, 0.0, sin(angle) * r)
 		run.data.action.run(self, spot, &"")
 		_splash(run.data.action as GroundZoneAction, spot)
+	offering_power = 1.0
 	return run.done < run.data.count
 
 

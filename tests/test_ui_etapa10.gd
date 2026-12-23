@@ -146,6 +146,10 @@ func test_the_whole_menu_with_the_keyboard_and_with_the_controller() -> void:
 		await _press(KEY_ENTER, ok)
 		await tree().process_frame
 		assert_true(title.select.visible, "%s: choice of the guardian" % way)
+		await _press(KEY_ENTER, ok)
+		assert_true(_focused().begins_with("Weapon_"), "%s: then the first weapon" % way)
+		await _press(KEY_ENTER, ok)
+		assert_eq(_focused(), "Start", "%s: then the start" % way)
 		assert_true(opened.is_empty(), "%s: not yet in the game" % way)
 		await _press(KEY_ENTER, ok)
 		assert_eq(opened.size(), 1, "%s: the game opens" % way)

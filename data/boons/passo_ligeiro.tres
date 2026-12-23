@@ -1,19 +1,25 @@
 [gd_resource type="Resource" script_class="BoonData" format=3]
 
-[ext_resource type="Script" path="res://scripts/data/boon_data.gd" id="1_boon_data"]
-[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat_modifier_data"]
+[ext_resource type="Script" path="res://scripts/data/boon_data.gd" id="1_boon"]
+[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat"]
 [ext_resource type="Texture2D" path="res://assets/icons/passo_ligeiro.svg" id="icon"]
 
-[sub_resource type="Resource" id="Sub_1"]
-script = ExtResource("2_stat_modifier_data")
+[sub_resource type="Resource" id="Mod_1"]
+script = ExtResource("2_stat")
 stat = 5
 value = 0.08
 
+[sub_resource type="Resource" id="Mod_2"]
+script = ExtResource("2_stat")
+stat = 4
+value = 0.05
+
 [resource]
-script = ExtResource("1_boon_data")
+script = ExtResource("1_boon")
 id = &"passo_ligeiro"
 name_key = &"BOON_PASSO_LIGEIRO_NAME"
 icon = ExtResource("icon")
-description_key = &"BOON_PASSO_LIGEIRO_DESC"
+description_key = &""
 max_level = 5
-modifiers_per_level = Array[ExtResource("2_stat_modifier_data")]([SubResource("Sub_1")])
+paths = Array[StringName]([&"multidao"])
+modifiers_per_level = Array[ExtResource("2_stat")]([SubResource("Mod_1"), SubResource("Mod_2")])

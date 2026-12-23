@@ -1,0 +1,9 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 128 128'>
+<ellipse cx='64.0' cy='60.0' rx='48.0' ry='40.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<polygon points='56.0,98.0 72.0,98.0 76.0,118.0 52.0,118.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<ellipse cx='64.0' cy='60.0' rx='48.0' ry='40.0' fill='#a86b3a'/>
+<ellipse cx='64.0' cy='60.0' rx='38.0' ry='31.0' fill='#3aa0e8'/>
+<path d='M30 50 Q48 28 82 34 Q56 40 44 66 Z' fill='#9fdcff'/>
+<path d='M48 72 Q62 64 76 72 Q84 76 92 70' fill='none' stroke='#f6e7c4' stroke-width='5.0' stroke-linecap='round' stroke-linejoin='round'/>
+<polygon points='56.0,98.0 72.0,98.0 76.0,118.0 52.0,118.0' fill='#754522'/>
+</svg>

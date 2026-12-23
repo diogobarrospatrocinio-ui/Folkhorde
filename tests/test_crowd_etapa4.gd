@@ -462,10 +462,10 @@ func test_guardian_stats_from_relics() -> void:
 	stats.set_source(&"relic:casco_do_jabuti", (preload("res://data/relics/casco_do_jabuti.tres") as RelicData).modifiers)
 	var hp_before: float = guardian.hp
 	guardian.apply_stats(stats)
-	assert_almost(guardian.max_hp(), guardian.data.max_hp + 10.0, 0.001, "+10 max hp")
-	assert_almost(guardian.hp, hp_before + 10.0, 0.001, "healed by the increase")
+	assert_almost(guardian.max_hp(), guardian.data.max_hp + 5.0, 0.001, "+5 max hp")
+	assert_almost(guardian.hp, hp_before + 5.0, 0.001, "healed by the increase")
 	guardian.take_damage(10.0)
-	assert_almost(guardian.hp, hp_before + 10.0 - 8.0, 0.001, "-20% damage taken")
+	assert_almost(guardian.hp, hp_before + 5.0 - 9.0, 0.001, "-10% damage taken")
 	stats.set_source(&"boon:aura_ampla", [StatModifierData.make(StatModifierData.Stat.AURA_RADIUS, 0.5)] as Array[StatModifierData], 20.0)
 	guardian.apply_stats(stats)
 	assert_almost(guardian.aura_radius() - guardian.fury.aura_bonus(), guardian.data.aura_radius_max, 0.001, "aura capped at its max")

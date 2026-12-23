@@ -94,9 +94,12 @@ enum FusionMode { WHEN_FULL, ALWAYS }
 ## How many identical allies merge into one veteran.
 @export_range(2, 10, 1) var fusion_count: int = 3
 @export_range(1, 10, 1) var max_level: int = 3
-## Hp and damage multipliers per level (level 1, 2, 3): about 2.5x per level.
-@export var level_hp_multiplier: PackedFloat32Array = PackedFloat32Array([1.0, 2.5, 6.25])
-@export var level_damage_multiplier: PackedFloat32Array = PackedFloat32Array([1.0, 2.5, 6.25])
+## Below this many allies, StatModifierData.Stat.LONE_HUNTER makes the weapons stronger.
+@export_range(0, 200, 1) var lone_allies: int = 40
+## Hp and damage multipliers per level (level 1, 2, 3 and the 4th of the Sangue Antigo):
+## about 2.5x per level.
+@export var level_hp_multiplier: PackedFloat32Array = PackedFloat32Array([1.0, 2.5, 6.25, 15.6])
+@export var level_damage_multiplier: PackedFloat32Array = PackedFloat32Array([1.0, 2.5, 6.25, 15.6])
 
 @export_group("Conversion and rewards")
 @export var ally_color: Color = Color(1.0, 0.72, 0.2)

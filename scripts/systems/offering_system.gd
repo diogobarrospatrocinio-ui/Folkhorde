@@ -15,6 +15,9 @@ var cooldown_left: float = 0.0
 ## Uses this run.
 var uses: int = 0
 
+var _echo: OfferingData
+var _echo_power: float = 0.0
+var _echo_left: float = 0.0
 var _places: PackedVector3Array = PackedVector3Array()
 
 
@@ -27,6 +30,7 @@ func setup(crowd_manager: CrowdManager, guardian_node: Guardian, action_system: 
 
 func _physics_process(delta: float) -> void:
 	cooldown_left = maxf(cooldown_left - delta, 0.0)
+	_tick_echo(delta)
 	if unlocked and Input.is_action_just_pressed(&"offering"):
 		use()
 
@@ -42,7 +46,12 @@ func is_ready() -> bool:
 
 func has_enough_force() -> bool:
 	var type_index: int = crowd.most_numerous_type() if crowd != null else -1
-	return type_index >= 0 and crowd.sacrificable_force(type_index) >= config.force_cost
+	return type_index >= 0 and crowd.sacrificable_force(type_index) >= force_cost()
+
+
+## Force of each Oferenda in this run (Dons and relics change it).
+func force_cost() -> int:
+	return maxi(config.force_cost + roundi(GameState.stats.value(StatModifierData.Stat.OFFERING_COST)), config.min_force_cost)
 
 
 func offering_for(unit_id: StringName) -> OfferingData:
@@ -62,15 +71,42 @@ func use() -> bool:
 	var offering: OfferingData = offering_for(unit.id)
 	if offering == null or offering.action == null:
 		return false
-	if crowd.sacrifice_force(type_index, config.force_cost, _places) <= 0:
+	var cost: int = force_cost()
+	if crowd.sacrifice_force(type_index, cost, _places) <= 0:
 		return false
 	cooldown_left = cooldown_total()
 	uses += 1
-	offering.action.run(actions, guardian.global_position, unit.id)
-	EventBus.offering_used.emit(unit.id, config.force_cost)
-	print("[offering] %s: %d of Force from %d units" % [unit.id, config.force_cost, _places.size()])
+	_run(offering, unit.id, 1.0)
+	EventBus.offering_used.emit(unit.id, cost)
+	print("[offering] %s: %d of Force from %d units" % [unit.id, cost, _places.size()])
+	var echo: float = GameState.stats.value(StatModifierData.Stat.OFFERING_ECHO)
+	if echo > 0.0:
+		_echo = offering
+		_echo_power = echo
+		_echo_left = config.echo_seconds
 	_show(offering)
 	return true
+
+
+func _run(offering: OfferingData, unit_id: StringName, power: float) -> void:
+	actions.offering_power = power * GameState.stats.multiplier(StatModifierData.Stat.OFFERING_POWER)
+	offering.action.run(actions, guardian.global_position, unit_id)
+	actions.offering_power = 1.0
+
+
+## The Oferenda comes back once, weaker (StatModifierData.Stat.OFFERING_ECHO).
+func _tick_echo(delta: float) -> void:
+	if _echo == null:
+		return
+	_echo_left -= delta
+	if _echo_left > 0.0:
+		return
+	var offering: OfferingData = _echo
+	_echo = null
+	if guardian.is_dead():
+		return
+	_run(offering, offering.unit.id, _echo_power)
+	AudioManager.play_sfx(offering.sfx, 1.15)
 
 
 func _show(offering: OfferingData) -> void:

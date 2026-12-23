@@ -97,6 +97,8 @@ func hit_part(part: int, amount: float) -> void:
 	var k: int = part - 1
 	if state != State.FIGHTING or part_open[part] == 0 or amount <= 0.0:
 		return
+	if crowd != null:
+		crowd.dealt[crowd.damage_source] += minf(amount, _cauldron_hp[k])
 	_cauldron_hp[k] -= amount
 	_cauldrons[k].hit()
 	if damage_numbers != null:
@@ -189,7 +191,9 @@ func _break_cauldron(k: int) -> void:
 
 
 ## Phase 2.
-func _enter_fury() -> void:
+func enter_fury() -> void:
+	if fury:
+		return
 	super()
 	phase = 2
 	light_cauldrons(cuca.relight_hp_fraction)

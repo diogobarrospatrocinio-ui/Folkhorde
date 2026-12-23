@@ -16,7 +16,9 @@ extends Node
 ## --autoplay-title=S (starts on the title screen and opens the run through the menus after S
 ## seconds, for videos: run title.tscn), --autoplay-end=S (after the run, S seconds of the end screen and then the Card, for videos).
 ##
-## It walks slow circles around the centre, picks level-up cards (a new weapon first, then
+## --path=ID (chooses like a player of that path, or at random: BuildPilot).
+##
+## It walks slow circles around the centre, picks level-up cards (an evolution first, then
 ## the first card; one reroll every third level-up; "Pular" when there is nothing to take),
 ## uses the Guardian ability whenever it is ready and enemies are near, uses the Oferenda when
 ## it is ready and the horde can spare it, buys what it can afford in the shop (rerolls once, locks an offer it cannot afford), and
@@ -44,6 +46,8 @@ var quit_after_seconds: float = 0.0
 var stand_still: bool = false
 ## Steering of the robot that dodges (null = the old circles).
 var pilot: DodgePilot
+## Who shops and picks the cards (--path=ID; null = the first thing it can pay).
+var chooser: BuildPilot
 var menu_delay: float = 0.0
 var report_seconds: float = REPORT_SECONDS
 var skip_to_wave: int = 0
@@ -95,6 +99,8 @@ func _ready() -> void:
 			wanted_level = arg.trim_prefix("--autoplay-level=").to_int()
 		elif arg.begins_with("--autoplay-end="):
 			end_seconds = arg.trim_prefix("--autoplay-end=").to_float()
+	if BuildPilot.wanted() != &"":
+		chooser = BuildPilot.new(BuildPilot.wanted(), main)
 	if _perf:
 		PerfProbe.enabled = true
 		PerfProbe.reset()
@@ -271,6 +277,9 @@ func _tap(action: StringName) -> void:
 
 func _choose_card() -> void:
 	var system: LevelUpSystem = main.level_up
+	if chooser != null:
+		chooser.choose_card()
+		return
 	_choices += 1
 	if _choices % 3 == 0 and system.rerolls_left > 0:
 		system.reroll()
@@ -286,16 +295,20 @@ func _choose_card() -> void:
 		if cards[k].kind == LevelUpCard.Kind.EVOLUTION:
 			pick = k
 			break
-		if cards[k].kind == LevelUpCard.Kind.WEAPON and cards[k].new_level == 1 and cards[pick].kind != LevelUpCard.Kind.EVOLUTION:
-			pick = k
-			break
 	print("[bot] level %d: picked %s (level %d)" % [system.level - system.pending + 1, cards[pick].item_id(), cards[pick].new_level])
 	main.level_up_screen.choose(pick)
 
 
+## With --autoplay-menu-delay the purchases of a path are made on the screen, one step at a time.
 func _use_shop() -> void:
 	var shop: ShopSystem = main.shop
 	_shops += 1
+	if chooser != null:
+		var before: int = shop.purchases
+		chooser.use_shop()
+		print("[bot] shop closed (bought %d, Luz %d)" % [shop.purchases - before, GameState.luz])
+		main.shop_screen.close_screen()
+		return
 	for k: int in shop.offers.size():
 		if shop.can_buy(k):
 			print("[bot] shop: bought %s for %d" % [shop.offers[k].offer_id(), shop.offers[k].price])

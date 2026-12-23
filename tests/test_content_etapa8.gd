@@ -65,8 +65,14 @@ func _evolution(id: String) -> EvolutionData:
 	return load("res://data/evolutions/%s.tres" % id) as EvolutionData
 
 
-func test_shop_has_12_relics_with_rarities_of_the_design() -> void:
-	assert_eq(SHOP.relics.size(), 12, "12 relics")
+func test_shop_has_40_relics_and_half_of_them_cost_something() -> void:
+	assert_eq(SHOP.relics.size(), 40, "40 relics")
+	var two_sided: int = 0
+	for relic: RelicData in SHOP.relics:
+		if relic.modifiers.any(func(m: StatModifierData) -> bool: return not StatText.is_good(m.stat, m.value)):
+			two_sided += 1
+		assert_eq(relic.copy_limit() > 1, relic.rarity == RelicData.Rarity.COMMON, "%s: only the common ones add up" % relic.id)
+	assert_true(two_sided >= 20, "at least half help and cost (%d of 40)" % two_sided)
 	var rarity: Dictionary[StringName, int] = {
 		&"fogueira_dos_ancestrais": 1, &"cocar_do_cacique": 1, &"fogo_fatuo": 2,
 		&"lua_cheia": 2, &"pacto_com_a_noite": 3, &"coracao_da_mata": 3}
@@ -84,9 +90,9 @@ func test_shop_has_12_relics_with_rarities_of_the_design() -> void:
 func test_simple_relics_change_the_stats() -> void:
 	_begin()
 	_build.add_relic(_relic("cocar_do_cacique"))
-	assert_almost(GameState.stats.value(StatModifierData.Stat.ALLY_CAP), 15.0, 0.001, "horde +15")
+	assert_almost(GameState.stats.value(StatModifierData.Stat.ALLY_CAP), 14.0, 0.001, "horde +14")
 	_build.add_relic(_relic("pacto_com_a_noite"))
-	assert_almost(GameState.stats.value(StatModifierData.Stat.AURA_RADIUS), 2.0, 0.001, "aura +2 m")
+	assert_almost(GameState.stats.value(StatModifierData.Stat.AURA_RADIUS), 1.5, 0.001, "aura +1.5 m")
 	assert_almost(GameState.stats.multiplier(StatModifierData.Stat.ALLY_HP), 0.8, 0.001, "allies -20% hp")
 	_end()
 
@@ -161,19 +167,17 @@ func test_heart_of_the_woods_needs_100_force_and_enemies() -> void:
 	_end()
 
 
-func test_evolution_needs_level_5_and_the_relic() -> void:
+func test_evolution_needs_the_last_level_and_the_relic() -> void:
 	_begin()
 	var evolution: EvolutionData = _evolution("canto_do_uirapuru")
-	for k: int in 4:
-		_build.level_weapon(evolution.weapon, 4)
+	var weapon: OwnedWeapon = _build.add_weapon(evolution.weapon, 3)
 	_build.add_relic(evolution.relic)
-	assert_true(CardDraw.evolutions(LEVEL_UP, _build).is_empty(), "level 4 is not enough")
-	_build.level_weapon(evolution.weapon, 4)
-	assert_eq(CardDraw.evolutions(LEVEL_UP, _build).size(), 1, "level 5 with the relic")
+	assert_true(CardDraw.evolutions(LEVEL_UP, _build).is_empty(), "level 3 is not enough")
+	weapon.level = 4
+	assert_eq(CardDraw.evolutions(LEVEL_UP, _build).size(), 1, "level 4 with the relic")
 	var other: RunBuild = RunBuild.new()
-	for k: int in 5:
-		other.level_weapon(evolution.weapon, 4)
-	assert_true(CardDraw.evolutions(LEVEL_UP, other).is_empty(), "level 5 without the relic")
+	other.add_weapon(evolution.weapon, 4)
+	assert_true(CardDraw.evolutions(LEVEL_UP, other).is_empty(), "level 4 without the relic")
 	for s: int in 20:
 		GameState.start_run(s)
 		var cards: Array[LevelUpCard] = CardDraw.draw(LEVEL_UP, _build, GameState.rng_cards)
@@ -198,8 +202,7 @@ func test_level_up_system_swaps_the_weapon() -> void:
 	runner.add_child(system)
 	var evolution: EvolutionData = _evolution("dardo_da_coruja")
 	system.setup(_guardian.weapons, _crowd, evolution.weapon)
-	for k: int in 4:
-		system._apply_weapon(evolution.weapon)
+	system.build.weapons[0].level = evolution.weapon.max_level
 	system.build.add_relic(evolution.relic)
 	var seen: Array[StringName] = []
 	var on_evolved: Callable = func(weapon_id: StringName, evolution_id: StringName) -> void:
@@ -232,7 +235,7 @@ func test_song_converts_weak_stunned_enemies() -> void:
 	_begin()
 	var song: PulseWeaponRuntime = _evolved("canto_do_uirapuru") as PulseWeaponRuntime
 	var weak: int = _crowd.spawn_unit(1, ENEMY, Vector3(3.0, 0.0, 0.0))
-	var strong: int = _crowd.spawn_unit(1, ENEMY, Vector3(-3.0, 0.0, 0.0))
+	var strong: int = _crowd.spawn_unit(1, ENEMY, Vector3(-3.0, 0.0, 0.0), 3)
 	var far: int = _crowd.spawn_unit(1, ENEMY, Vector3(15.0, 0.0, 0.0))
 	_crowd.rebuild_grid()
 	_crowd.damage_unit(weak, _crowd.get_max_hp(weak) * 0.75, ALLY)
@@ -256,7 +259,7 @@ func test_werewolf_drum_reaches_the_whole_horde() -> void:
 	var far: int = _crowd.spawn_unit(0, ALLY, Vector3(25.0, 0.0, 25.0))
 	_crowd.rebuild_grid()
 	drum.tick(DT, _guardian.weapons)
-	assert_almost(_crowd.damage_buff(far), 0.5, 0.001, "+50% damage across the arena")
+	assert_almost(_crowd.damage_buff(far), 0.6, 0.001, "+60% damage across the arena")
 	assert_true(_crowd.horde_lifesteal() > 0.0, "and lifesteal")
 	_crowd.damage_unit(far, 5.0, ENEMY)
 	var hurt: float = _crowd.get_hp(far)

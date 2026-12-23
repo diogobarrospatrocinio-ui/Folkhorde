@@ -132,13 +132,15 @@ func _numbers() -> Dictionary:
 
 ## One console line per run, for Diogo's playtest notes.
 static func format_line(stats: Dictionary) -> String:
-	return "[run] victory=%s duration=%ss wave=%d max_force=%d conversions=%d kills_inside=%d kills_outside=%d allies_lost=%d damage_taken=%s luz=%d fusions=%d level=%d used_escudo=%s purifications=%d biggest_purification=%d elites=%d bosses_recruited=%d bosses_fled=%d offerings=%d abilities=%d corrupted=%d altars=%d evolutions=%d mvp=%s mvp_kills=%d seed=%d" % [
+	return "[run] victory=%s duration=%ss wave=%d max_force=%d conversions=%d kills_inside=%d kills_outside=%d allies_lost=%d damage_taken=%s luz=%d fusions=%d level=%d used_escudo=%s purifications=%d biggest_purification=%d elites=%d bosses_recruited=%d bosses_fled=%d offerings=%d abilities=%d corrupted=%d altars=%d evolutions=%d mvp=%s mvp_kills=%d seed=%d night=%d guardian=%s purchases=%d sales=%d spent=%d damage_horde=%d damage_weapons=%d damage_effects=%d build=%s" % [
 		str(stats.get("victory", false)), str(stats["duration_s"]), stats["wave"], stats["max_force"], stats["conversions"],
 		stats["kills_inside"], stats["kills_outside"], stats["allies_lost"],
 		str(stats["damage_taken"]), stats["luz"], stats.get("fusions", 0), stats.get("level", 1),
 		str(stats.get("used_escudo", false)), stats.get("purification_waves", 0), stats.get("biggest_purification", 0),
 		stats.get("elites", 0), stats.get("bosses_recruited", 0), stats.get("bosses_fled", 0),
-		stats.get("offerings", 0), stats.get("abilities", 0), stats.get("allies_corrupted", 0), stats.get("altars", 0), stats.get("evolutions", 0), stats.get("mvp", "-"), stats.get("mvp_kills", 0), stats["seed"]]
+		stats.get("offerings", 0), stats.get("abilities", 0), stats.get("allies_corrupted", 0), stats.get("altars", 0), stats.get("evolutions", 0), stats.get("mvp", "-"), stats.get("mvp_kills", 0), stats["seed"],
+		stats.get("night", 1), stats.get("guardian_id", "-"), stats.get("purchases", 0), stats.get("sales", 0), stats.get("spent", 0),
+		stats.get("damage_horde", 0), stats.get("damage_weapons", 0), stats.get("damage_effects", 0), stats.get("build", "-")]
 
 
 static func format_time(seconds: float) -> String:

@@ -1,0 +1,258 @@
+class_name BuildPilot
+extends RefCounted
+## How the test robot shops and picks its cards (debug builds only). --path=ID follows one of
+## the paths of data/paths/ (it buys and combines what belongs to it, sells what does not and
+## takes a little life and Luz on the way, like a player who knows what they want);
+## --path=random takes any card and any offer it can pay, with a guardian and a first weapon
+## drawn by lot. Its choices have their own RNG: they never touch the streams of the game.
+
+const ARGUMENT: String = "--path="
+const RANDOM: StringName = &"random"
+const GUARDIANS: Array[StringName] = [&"ibere", &"jaci"]
+## Guardian and first weapon that suit each path.
+const STARTS: Dictionary[StringName, Array] = {
+	&"multidao": ["ibere", "maraca"],
+	&"veteranos": ["ibere", "zarabatana"],
+	&"armas": ["jaci", "arco_da_lua"],
+	&"fogo": ["jaci", "fogo_de_tocha"],
+	&"controle": ["jaci", "boleadeira"],
+	&"oferenda": ["ibere", "zarabatana"],
+}
+## Weapons worth having on a path that is not about weapons.
+const HELPERS: Dictionary[StringName, Array] = {
+	&"multidao": ["tambor_de_guerra", "maraca", "borduna"],
+	&"veteranos": ["tambor_de_guerra", "zarabatana", "borduna"],
+	&"armas": ["arco_da_lua", "zarabatana", "borduna"],
+	&"fogo": ["fogo_de_tocha"],
+	&"controle": ["boleadeira", "maraca"],
+	&"oferenda": ["zarabatana", "tambor_de_guerra", "maraca"],
+}
+## What each path wants from a stat (points for one good purchase).
+const LIKES: Dictionary[StringName, Dictionary] = {
+	&"multidao": {"ALLY_CAP": 1.0, "AURA_RADIUS": 0.9, "ALLY_DAMAGE": 1.0, "ALLY_ATTACK_SPEED": 1.0, "ALLY_HP": 0.9, "CROWD_BOND": 1.2, "TRIBE_FORCE": 0.4, "ALLY_SPEED": 0.3},
+	&"veteranos": {"VETERAN_POWER": 1.2, "FUSE_ALWAYS": 1.0, "CONVERT_LEVEL2_CHANCE": 1.0, "ALLY_DAMAGE": 1.0, "ALLY_HP": 1.0, "ALLY_ATTACK_SPEED": 0.9, "FUSION_COUNT": 1.5, "ALLY_CAP": 0.0},
+	&"armas": {"WEAPON_DAMAGE": 1.2, "WEAPON_SPEED": 1.1, "WEAPON_CRIT": 1.0, "WEAPON_REPEAT": 1.2, "WEAPON_RANGE": 0.5, "LONE_HUNTER": 1.2, "ALLY_CAP": 0.0, "ALLY_DAMAGE": 0.0},
+	&"fogo": {"FIRE_DAMAGE": 1.3, "WEAPON_DAMAGE": 0.9, "WEAPON_SPEED": 0.6, "LONE_HUNTER": 0.7, "WEAPON_RANGE": 0.3},
+	&"controle": {"CONTROL_DURATION": 1.1, "CONTROLLED_DAMAGE": 1.2, "WEAPON_DAMAGE": 1.0, "WEAPON_SPEED": 0.9, "LONE_HUNTER": 0.6, "WEAPON_REPEAT": 0.8},
+	&"oferenda": {"OFFERING_POWER": 1.2, "OFFERING_ECHO": 1.2, "ABILITY_COOLDOWN": 1.1, "OFFERING_COST": 0.7, "TRIBE_FORCE": 0.8, "ALLY_CAP": 0.7, "ALLY_HP": 0.6, "ALLY_DAMAGE": 0.6},
+}
+## Every path needs to stay alive and to earn.
+const COMMON: Dictionary[String, float] = {
+	"GUARDIAN_MAX_HP": 0.45, "GUARDIAN_DAMAGE_TAKEN": 0.45, "WAVE_HEAL": 0.3, "LUZ_GAIN": 0.35,
+	"SHOP_PRICE": 0.3, "GUARDIAN_SPEED": 0.25, "MAGNET_RADIUS": 0.05, "ENEMY_COUNT": 0.15,
+}
+const GOOD: float = 0.55
+
+var path: StringName = &""
+var main: Main
+var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+
+
+static func wanted() -> StringName:
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with(ARGUMENT):
+			return StringName(arg.trim_prefix(ARGUMENT))
+	return &""
+
+
+## Guardian and first weapon of the path, unless the command line names others.
+static func choose_start(path_id: StringName, run_seed: int) -> void:
+	var guardian_id: String = "ibere"
+	var weapon_id: String = ""
+	if path_id == RANDOM:
+		var dice: RandomNumberGenerator = RandomNumberGenerator.new()
+		dice.seed = run_seed * 7919 + 17
+		guardian_id = GUARDIANS[dice.randi() % GUARDIANS.size()]
+		var data: GuardianData = load("res://data/guardians/%s.tres" % guardian_id) as GuardianData
+		weapon_id = data.starting_weapons[dice.randi() % data.starting_weapons.size()].id
+	elif STARTS.has(path_id):
+		guardian_id = STARTS[path_id][0] as String
+		weapon_id = STARTS[path_id][1] as String
+	GameState.chosen_guardian = load("res://data/guardians/%s.tres" % guardian_id) as GuardianData
+	if weapon_id != "":
+		GameState.chosen_weapon = load("res://data/weapons/%s.tres" % weapon_id) as WeaponData
+
+
+func _init(path_id: StringName, game: Main) -> void:
+	path = path_id
+	main = game
+	rng.seed = GameState.run_seed * 104729 + 31
+
+
+func choose_card() -> void:
+	var system: LevelUpSystem = main.level_up
+	var cards: Array[LevelUpCard] = system.cards
+	if cards.is_empty():
+		system.skip()
+		return
+	if path == RANDOM:
+		main.level_up_screen.choose(rng.randi() % cards.size())
+		return
+	var pick: int = 0
+	var best: float = -100.0
+	for k: int in cards.size():
+		var worth: float = _card_worth(cards[k])
+		if worth > best:
+			best = worth
+			pick = k
+	if best < GOOD and system.rerolls_left > 0:
+		system.reroll()
+		return
+	main.level_up_screen.choose(pick)
+
+
+func use_shop() -> void:
+	var shop: ShopSystem = main.shop
+	if path == RANDOM:
+		_buy_anything(shop)
+		return
+	_tidy_hands(shop)
+	_sell_useless_relics(shop)
+	for visit: int in 4:
+		while _buy_best(shop):
+			_tidy_hands(shop)
+		if GameState.luz < shop.reroll_cost() + _cheapest_wish():
+			break
+		shop.reroll()
+	_lock_best(shop)
+
+
+func _buy_anything(shop: ShopSystem) -> void:
+	for step: int in 12:
+		var payable: PackedInt32Array = PackedInt32Array()
+		for k: int in shop.offers.size():
+			if shop.can_buy(k):
+				payable.append(k)
+		if payable.is_empty():
+			if GameState.luz >= shop.reroll_cost() + 25 and shop.rerolls_done < 2:
+				shop.reroll()
+				continue
+			break
+		shop.buy(payable[rng.randi() % payable.size()])
+		for weapon: OwnedWeapon in main.level_up.build.weapons.duplicate():
+			if main.level_up.build.can_combine(weapon):
+				shop.combine(weapon)
+
+
+func _cheapest_wish() -> int:
+	return main.shop.config.price_at_wave(20, main.shop.wave)
+
+
+func _buy_best(shop: ShopSystem) -> bool:
+	var pick: int = -1
+	var best: float = 0.0
+	for k: int in shop.offers.size():
+		if shop.offers[k] == null or not shop.can_buy(k):
+			continue
+		var worth: float = _offer_worth(shop.offers[k])
+		if worth < GOOD:
+			continue
+		# A little better per Luz, but a great item is worth its price.
+		worth /= pow(float(maxi(shop.offers[k].price, 5)), 0.35)
+		if worth > best:
+			best = worth
+			pick = k
+	if pick < 0:
+		return false
+	print("[bot] shop: bought %s for %d" % [shop.offers[pick].offer_id(), shop.offers[pick].price])
+	return shop.buy(pick)
+
+
+func _lock_best(shop: ShopSystem) -> void:
+	var pick: int = -1
+	var best: float = GOOD
+	for k: int in shop.offers.size():
+		var offer: ShopOffer = shop.offers[k]
+		if offer == null:
+			continue
+		var worth: float = _offer_worth(offer)
+		if offer.locked and worth < GOOD:
+			shop.toggle_lock(k)
+		elif not offer.locked and worth > best and offer.refusal(main.level_up.build) == &"":
+			best = worth
+			pick = k
+	if pick >= 0:
+		shop.toggle_lock(pick)
+
+
+## Equal weapons are combined; with the hands full, the worst one that does not suit is sold.
+func _tidy_hands(shop: ShopSystem) -> void:
+	var build: RunBuild = main.level_up.build
+	var again: bool = true
+	while again:
+		again = false
+		for weapon: OwnedWeapon in build.weapons.duplicate():
+			if build.can_combine(weapon):
+				shop.combine(weapon)
+				again = true
+				break
+	if build.has_weapon_room():
+		return
+	var worst: OwnedWeapon = null
+	var least: float = 1.0
+	for weapon: OwnedWeapon in build.weapons:
+		var worth: float = _weapon_worth(weapon.data, weapon.level)
+		if worth < least:
+			least = worth
+			worst = weapon
+	if worst != null and shop.can_sell_weapon(worst):
+		print("[bot] shop: sold %s" % worst.data.id)
+		shop.sell_weapon(worst)
+
+
+func _sell_useless_relics(shop: ShopSystem) -> void:
+	for relic: RelicData in main.level_up.build.relics.duplicate():
+		if _relic_worth(relic) < 0.1:
+			print("[bot] shop: sold %s" % relic.id)
+			shop.sell_relic(relic)
+
+
+func _offer_worth(offer: ShopOffer) -> float:
+	if offer is WeaponOffer:
+		var sale: WeaponOffer = offer as WeaponOffer
+		var worth: float = _weapon_worth(sale.weapon, sale.level)
+		if main.level_up.build.twin_of(sale.weapon, sale.level) != null:
+			worth *= 1.6
+		return worth
+	if offer is RelicOffer:
+		return _relic_worth((offer as RelicOffer).relic)
+	return 1.1 if offer.paths().has(path) else 0.2
+
+
+func _weapon_worth(weapon: WeaponData, level: int) -> float:
+	var place: int = HELPERS[path].find(String(weapon.id))
+	var worth: float = 0.25
+	if weapon.paths.has(path):
+		worth = 1.5
+	elif place >= 0:
+		worth = 1.2 - 0.2 * float(place)
+	return worth * (1.0 + 0.35 * float(level - 1))
+
+
+func _relic_worth(relic: RelicData) -> float:
+	var worth: float = _stats_worth(relic.modifiers)
+	if relic.modifiers.is_empty():
+		worth = 0.4
+	if relic.paths.has(path):
+		worth = maxf(worth, 0.5) + 0.5
+	return worth * (1.0 + 0.3 * float(relic.rarity))
+
+
+func _card_worth(card: LevelUpCard) -> float:
+	if card.kind == LevelUpCard.Kind.EVOLUTION:
+		return 3.0 if card.paths().has(path) else 1.0
+	var worth: float = _stats_worth(card.boon.modifiers_per_level)
+	if card.paths().has(path):
+		worth = maxf(worth, 0.6) + 0.4
+	# Dons are worth more than attributes.
+	return worth * (1.4 if card.kind == LevelUpCard.Kind.BOON else 1.0)
+
+
+## Sum of the wishes; what a stat loses counts against it.
+func _stats_worth(modifiers: Array[StatModifierData]) -> float:
+	var worth: float = 0.0
+	for modifier: StatModifierData in modifiers:
+		var stat: String = StatModifierData.Stat.keys()[modifier.stat]
+		var wish: float = LIKES[path].get(stat, COMMON.get(stat, 0.0)) as float
+		worth += wish if StatText.is_good(modifier.stat, modifier.value) else -0.6 * wish
+	return worth

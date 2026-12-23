@@ -75,8 +75,12 @@ func show_stats(stats: Dictionary, victory: bool = false, broken: Array[String] 
 	var unlocked: PackedStringArray = PackedStringArray()
 	for challenge: ChallengeData in done:
 		unlocked.append(tr(challenge.reward_name_key))
-	_unlocked.visible = not done.is_empty()
-	_unlocked.text = tr(&"END_UNLOCKED") % ", ".join(unlocked)
+	_unlocked.text = tr(&"END_UNLOCKED") % ", ".join(unlocked) if not done.is_empty() else ""
+	var opened: int = int(stats.get("night_opened", 0))
+	if opened > 0:
+		var news: String = tr(&"END_NIGHT_OPENED") % [opened, tr(GuardianSelect.NIGHTS.night(opened).name_key)]
+		_unlocked.text = news if _unlocked.text == "" else news + "\n" + _unlocked.text
+	_unlocked.visible = _unlocked.text != ""
 	_names_label.text = "\n".join(names)
 	_values_label.text = "\n".join(values)
 	_stats = stats

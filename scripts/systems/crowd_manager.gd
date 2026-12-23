@@ -41,6 +41,8 @@ extends Node3D
 
 enum Status { STUN, ROOT, CONFUSION, SLOW }
 
+## Levels that StatModifierData.Stat.FUSION_MAX_LEVEL can add.
+const EXTRA_LEVELS: int = 1
 const TEAM_ALLY: int = 0
 const TEAM_ENEMY: int = 1
 const TEAM_COUNT: int = 2
@@ -160,6 +162,28 @@ var ally_attack_speed_multiplier: float = 1.0
 var ally_speed_multiplier: float = 1.0
 ## Fusions since setup() (run stats, tests).
 var fusions_total: int = 0
+## Etapa de Escolhas (Main sets them from GameState.stats): power of the allies of level 2 or
+## more, bond of the crowd (per 10 allies), length of the player's statuses, extra damage taken
+## by who is under one, and every fire of the player.
+var veteran_power: float = 1.0
+var crowd_bond: float = 0.0
+var control_duration: float = 1.0
+var controlled_damage: float = 0.0
+var fire_damage: float = 1.0
+## Fusion rules of this run: at once or with a full horde, how many and up to which level.
+var fuse_always: bool = false
+var fusion_need: int = 3
+var fusion_top: int = 3
+## Who is hitting the enemies right now (the caller sets it and puts it back) and how much
+## each one has really taken off them (no overkill), bosses included.
+enum Source { HORDE, WEAPON, EFFECT }
+var damage_source: Source = Source.HORDE
+var dealt: PackedFloat64Array = PackedFloat64Array([0.0, 0.0, 0.0])
+## The damage being dealt is fire.
+var damage_is_fire: bool = false
+## While enemy_killed is emitted: it fell to the player's fire / under a status.
+var dying_burned: bool = false
+var dying_controlled: bool = false
 ## Where the last fusion happened (JuiceSystem reads it when units_merged arrives).
 var last_fusion_position: Vector3 = Vector3.ZERO
 ## Damage dealt and enemies defeated by the allies of each type (the MVP of the run).
@@ -282,6 +306,9 @@ var _force_by_type: PackedInt32Array
 ## Allies per (type, level): index type * _level_slots + level.
 var _count_by_type_level: PackedInt32Array
 var _level_slots: int = 4
+## Multipliers of the Noite being played (RunModeData).
+var night_hp: float = 1.0
+var night_damage: float = 1.0
 var _enemy_hp_mult: float = 1.0
 var _enemy_damage_mult: float = 1.0
 var _guardian_pending_damage: float = 0.0
@@ -565,7 +592,7 @@ func spawn_unit(type_index: int, team: int, at: Vector3, level: int = 1) -> int:
 		_max_hp[i] = _type_hp[type_index] * level_hp * _enemy_hp_mult
 		_damage[i] = _type_damage[type_index] * level_damage * _enemy_damage_mult
 	else:
-		_max_hp[i] = _type_hp[type_index] * level_hp * _ally_hp_factor(type_index)
+		_max_hp[i] = _type_hp[type_index] * level_hp * _ally_hp_factor(type_index, _level[i])
 		_damage[i] = _type_damage[type_index] * level_damage
 	_hp[i] = _max_hp[i]
 	_flash[i] = 0.0
@@ -1136,8 +1163,12 @@ func despawn_unit(index: int) -> void:
 func damage_unit(index: int, amount: float, attacker_team: int) -> bool:
 	if not is_alive(index) or _dying[index] != 0:
 		return false
-	if _confused_bonus > 0.0 and attacker_team == TEAM_ALLY and _confusion[index] > sim_time:
-		amount *= 1.0 + _confused_bonus
+	if attacker_team == TEAM_ALLY:
+		if _confused_bonus > 0.0 and _confusion[index] > sim_time:
+			amount *= 1.0 + _confused_bonus
+		if controlled_damage > 0.0 and _status_until[index] > sim_time:
+			amount *= 1.0 + controlled_damage
+		dealt[damage_source] += minf(amount, _hp[index])
 	_hp[index] -= amount
 	if _hp[index] > 0.0:
 		return false
@@ -1161,7 +1192,7 @@ func convert_unit(index: int, source: StringName = &"aura") -> bool:
 		_level[index] = 1
 	if _level[index] == 1 and convert_level2_chance > 0.0 and (_flags[index] & FLAG_ELITE) == 0 and GameState.rng_combat.randf() < convert_level2_chance:
 		_level[index] = mini(2, config.max_level)
-	_max_hp[index] = _type_hp[type_index] * _ally_hp_factor(type_index) * CrowdConfig.level_multiplier(config.level_hp_multiplier, _level[index])
+	_max_hp[index] = _type_hp[type_index] * _ally_hp_factor(type_index, _level[index]) * CrowdConfig.level_multiplier(config.level_hp_multiplier, _level[index])
 	_damage[index] = _type_damage[type_index] * CrowdConfig.level_multiplier(config.level_damage_multiplier, _level[index])
 	if (_flags[index] & FLAG_ELITE) != 0:
 		# A converted elite stays big and tough on our side (no wave bonus).
@@ -1191,22 +1222,22 @@ func convert_unit(index: int, source: StringName = &"aura") -> bool:
 	_render_dirty[index] = 1
 	_add_force(index, 1)
 	EventBus.unit_converted.emit(unit_types[type_index].id, p, source)
-	if config.fusion_mode == CrowdConfig.FusionMode.ALWAYS and not _stepping:
+	if fuse_always and not _stepping:
 		var level: int = 1
 		while fuse(type_index, level) >= 0:
 			level += 1
 	return true
 
 
-## Merges config.fusion_count allies of [param type_index] at [param level] into one veteran
+## Merges fusion_need allies of [param type_index] at [param level] into one veteran
 ## of the next level at their centroid (design section 6.2). Emits units_merged. Returns the
 ## veteran's index, or -1 if there are not enough of them or the level is already the max.
 ## Not allowed during the simulation loop.
 func fuse(type_index: int, level: int) -> int:
 	if _stepping or type_index < 0 or type_index >= _type_count:
 		return -1
-	var n: int = config.fusion_count
-	if level < 1 or level >= config.max_level or count_allies(type_index, level) < n:
+	var n: int = fusion_need
+	if level < 1 or level >= fusion_top or count_allies(type_index, level) < n:
 		return -1
 	var picked: int = 0
 	var centroid: Vector3 = Vector3.ZERO
@@ -1233,7 +1264,7 @@ func fuse(type_index: int, level: int) -> int:
 
 
 ## A conversion found the horde full: fuse the most numerous ally type that has
-## fusion_count allies of one level below the max (lowest such level first). Returns true
+## fusion_need allies of one level below the max (lowest such level first). Returns true
 ## if a fusion freed room.
 func fuse_most_numerous() -> bool:
 	var best_type: int = -1
@@ -1427,6 +1458,8 @@ func apply_status(index: int, status: Status, seconds: float) -> bool:
 		seconds *= elite_config.status_duration_multiplier
 		if seconds <= 0.0:
 			return false
+	if _team[index] == TEAM_ENEMY:
+		seconds *= control_duration
 	var until: float = sim_time + seconds
 	match status:
 		Status.STUN:
@@ -1702,6 +1735,27 @@ func set_ally_stat_multipliers(damage: float, hp: float, attack_speed: float, sp
 	ally_hp_multiplier = new_hp
 
 
+## Fusion rules of this run (Dons and relics): merge at once, more or fewer allies per fusion
+## and levels above the usual top.
+func set_fusion_rules(at_once: bool, count_change: int, extra_levels: int) -> void:
+	fuse_always = at_once or config.fusion_mode == CrowdConfig.FusionMode.ALWAYS
+	fusion_need = clampi(config.fusion_count + count_change, 2, maxi(config.fusion_count, 2) + 1)
+	fusion_top = config.max_level + clampi(extra_levels, 0, EXTRA_LEVELS)
+
+
+## Power (damage and hp) of the allies of level 2 or more.
+func set_veteran_power(power: float) -> void:
+	var ratio: float = maxf(power, 0.05) / veteran_power
+	veteran_power = maxf(power, 0.05)
+	if is_equal_approx(ratio, 1.0) or not _is_setup:
+		return
+	for k: int in _alive_count:
+		var i: int = _alive_list[k]
+		if _team[i] == TEAM_ALLY and _level[i] > 1:
+			_max_hp[i] *= ratio
+			_hp[i] *= ratio
+
+
 ## Writes into [param out] the indices of [param team] units within [param radius] of
 ## [param center] (ground plane distance) and returns how many were found. Writes at
 ## most out.size() entries, so size out once (e.g. to unit_capacity()) and reuse it.
@@ -1783,8 +1837,8 @@ func set_ally_cap(value: int) -> void:
 func set_wave(value: int) -> void:
 	wave = maxi(value, 1)
 	if difficulty != null:
-		_enemy_hp_mult = difficulty.hp_multiplier(wave)
-		_enemy_damage_mult = difficulty.damage_multiplier(wave)
+		_enemy_hp_mult = difficulty.hp_multiplier(wave) * night_hp
+		_enemy_damage_mult = difficulty.damage_multiplier(wave) * night_damage
 	else:
 		_enemy_hp_mult = 1.0
 		_enemy_damage_mult = 1.0
@@ -2618,15 +2672,22 @@ func _charge_hit(i: int, p: Vector3) -> float:
 
 ## Damage multiplier of one ally: Dons and relics, formation, tribe and timed buffs.
 func _ally_damage_factor(i: int) -> float:
-	var factor: float = ally_damage_multiplier * active_formation().ally_damage_multiplier
+	var factor: float = ally_damage_multiplier * active_formation().ally_damage_multiplier * crowd_factor()
+	if _level[i] > 1:
+		factor *= veteran_power
 	factor *= 1.0 + _type_stat[_type[i] * UNIT_STATS + UnitStatModifierData.Stat.DAMAGE]
 	if _buff_until[i] > sim_time:
 		factor *= 1.0 + _buff_damage[i]
 	return factor
 
 
-func _ally_hp_factor(type_index: int) -> float:
-	return ally_hp_multiplier * (1.0 + _type_stat[type_index * UNIT_STATS + UnitStatModifierData.Stat.HP])
+## Bond of the crowd: the horde and the weapons hit harder for every 10 allies alive.
+func crowd_factor() -> float:
+	return 1.0 + crowd_bond * float(ally_count) * 0.1
+
+
+func _ally_hp_factor(type_index: int, level: int = 1) -> float:
+	return (veteran_power if level > 1 else 1.0) * ally_hp_multiplier * (1.0 + _type_stat[type_index * UNIT_STATS + UnitStatModifierData.Stat.HP])
 
 
 ## A unit is touching its target and its attack is ready: one melee hit (lunge
@@ -2753,8 +2814,8 @@ func _add_force(i: int, sign_value: int) -> void:
 
 ## Lowest level of [param type_index] with enough allies to fuse, or -1.
 func _fusible_level(type_index: int) -> int:
-	for level: int in range(1, mini(config.max_level, _level_slots)):
-		if _count_by_type_level[type_index * _level_slots + level] >= config.fusion_count:
+	for level: int in range(1, mini(fusion_top, _level_slots)):
+		if _count_by_type_level[type_index * _level_slots + level] >= fusion_need:
 			return level
 	return -1
 
@@ -2808,7 +2869,13 @@ func _resolve_death(i: int) -> void:
 		_resolving_enemy = true
 		_rescue_source = &""
 		_dying[i] = 1
+		var burned_before: bool = dying_burned
+		var controlled_before: bool = dying_controlled
+		dying_burned = damage_is_fire
+		dying_controlled = _status_until[i] > sim_time
 		EventBus.enemy_killed.emit(unit.id, p, inside or blessed)
+		dying_burned = burned_before
+		dying_controlled = controlled_before
 		var rescue: StringName = _rescue_source
 		_resolving_enemy = outer
 		_rescue_source = outer_source
@@ -3108,7 +3175,7 @@ func _allocate_units() -> void:
 	_absorb_next = 0
 	_aim_until = _floats(n)
 	_pull_buffer = _ints(PULL_CANDIDATES, 0)
-	_fusion_buffer = _ints(maxi(config.fusion_count, 1), 0)
+	_fusion_buffer = _ints(maxi(config.fusion_count, 1) + 1, 0)
 	# Free list as a stack: the lowest index is handed out first.
 	_free = _ints(n, 0)
 	for k: int in n:
@@ -3182,7 +3249,8 @@ func _cache_types() -> void:
 	_type_color = PackedColorArray()
 	_type_color.resize(n)
 	_force_by_type = _ints(n, 0)
-	_level_slots = maxi(config.max_level, 1) + 1
+	_level_slots = maxi(config.max_level, 1) + 1 + EXTRA_LEVELS
+	set_fusion_rules(false, 0, 0)
 	_count_by_type_level = _ints(n * _level_slots, 0)
 	_type_ability.clear()
 	_type_projectile.clear()

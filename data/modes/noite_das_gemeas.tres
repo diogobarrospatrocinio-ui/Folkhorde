@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="RunModeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/run_mode_data.gd" id="1_mode"]
+[ext_resource type="Resource" path="res://data/units/sapo.tres" id="2_hunter"]
+[ext_resource type="Resource" path="res://data/hazards/chuva_de_feitico.tres" id="3_spell"]
+
+[resource]
+script = ExtResource("1_mode")
+id = &"noite_das_gemeas"
+number = 4
+name_key = &"NOITE_GEMEAS"
+description_key = &"NOITE_GEMEAS_DESC"
+hunter_unit = ExtResource("2_hunter")
+hunter_interval = 16.0
+elite_spell = ExtResource("3_spell")
+elite_spells = 5
+elite_spell_spread = 4.0
+enemy_hp_multiplier = 1.15
+enemy_damage_multiplier = 1.1
+hunters_from_wave = 2
+extra_hunters = 1
+curse_from_wave = 5
+curse_chance = 0.6
+elite_twins = true
+purification_share = 0.6

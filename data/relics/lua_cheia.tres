@@ -33,6 +33,7 @@ id = &"lua_cheia"
 name_key = &"RELIC_LUA_CHEIA_NAME"
 icon = ExtResource("icon")
 description_key = &"RELIC_LUA_CHEIA_DESC"
+paths = Array[StringName]([&"multidao", &"veteranos"])
 rarity = 2
 base_price = 52
 modifiers = Array[ExtResource("2_stat_modifier_data")]([])

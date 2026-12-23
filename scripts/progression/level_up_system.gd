@@ -1,8 +1,8 @@
 class_name LevelUpSystem
 extends Node
 ## Guardian XP and level (design section 8.5). Kills give XP; each level gives one card
-## choice. Main pauses the game while LevelUpScreen shows the cards. The chosen Weapon goes
-## to the WeaponSystem; a Dom becomes a StatModifiers source scaled by its level.
+## choice. Main pauses the game while LevelUpScreen shows the cards. A Dom or an attribute
+## becomes a StatModifiers source scaled by its level; a Dom may also bring triggers.
 
 ## A level-up is waiting for a choice (Main opens the screen).
 signal choice_needed(cards: Array[LevelUpCard])
@@ -15,6 +15,8 @@ const BOON_SOURCE_PREFIX: String = "boon:"
 @export var config: LevelUpConfig
 
 var weapons: WeaponSystem
+## Runs the rules of the Dons (Main sets it; null = none).
+var triggers: TriggerSystem
 var build: RunBuild = RunBuild.new()
 var level: int = 1
 var xp: int = 0
@@ -39,18 +41,21 @@ func _ready() -> void:
 	EventBus.boss_defeated.connect(_on_boss_defeated)
 
 
-## Starts the run's build with the Guardian's starting weapon.
-func setup(weapon_system: WeaponSystem, crowd: CrowdManager, starting_weapon: WeaponData) -> void:
+## Starts the run's build with the starting weapon in one of [param slots] hands.
+func setup(weapon_system: WeaponSystem, crowd: CrowdManager, starting_weapon: WeaponData, slots: int = 4) -> void:
 	weapons = weapon_system
 	_crowd = crowd
 	build = RunBuild.new()
+	build.weapon_slots = slots
+	if weapons != null:
+		weapons.follow(build)
 	level = 1
 	xp = 0
 	pending = 0
 	choosing = false
 	_held = false
 	if starting_weapon != null:
-		_apply_weapon(starting_weapon)
+		build.add_weapon(starting_weapon, 1, starting_weapon.base_price)
 
 
 func xp_to_next() -> int:
@@ -104,9 +109,7 @@ func choose(index: int) -> bool:
 	if not choosing or index < 0 or index >= cards.size():
 		return false
 	var card: LevelUpCard = cards[index]
-	if card.kind == LevelUpCard.Kind.WEAPON:
-		_apply_weapon(card.weapon)
-	elif card.kind == LevelUpCard.Kind.EVOLUTION:
+	if card.kind == LevelUpCard.Kind.EVOLUTION:
 		_apply_evolution(card.evolution)
 	else:
 		_apply_boon(card.boon)
@@ -153,25 +156,21 @@ func _finish_one() -> void:
 		choices_done.emit()
 
 
-func _apply_weapon(weapon: WeaponData) -> void:
-	var new_level: int = build.level_weapon(weapon, config.weapon_slots)
-	if new_level > 0 and weapons != null:
-		weapons.set_weapon_level(weapon, new_level)
-
-
 func _apply_evolution(evolution: EvolutionData) -> void:
 	if not build.evolve(evolution):
 		return
-	if weapons != null:
-		weapons.replace_weapon(evolution.weapon.id, evolution.evolved)
 	print("[evolution] %s -> %s" % [evolution.weapon.id, evolution.evolved.id])
 	EventBus.weapon_evolved.emit(evolution.weapon.id, evolution.id)
 
 
 func _apply_boon(boon: BoonData) -> void:
 	var new_level: int = build.level_boon(boon, config.boon_slots)
-	if new_level > 0:
+	if new_level <= 0:
+		return
+	if not boon.modifiers_per_level.is_empty():
 		GameState.stats.set_source(StringName(BOON_SOURCE_PREFIX + String(boon.id)), boon.modifiers_per_level, float(new_level))
+	if triggers != null and not boon.triggers.is_empty():
+		triggers.set_source(StringName(BOON_SOURCE_PREFIX + String(boon.id)), boon.triggers_at(new_level))
 
 
 func _on_enemy_killed(unit_type: StringName, _position: Vector3, _inside_aura: bool) -> void:
