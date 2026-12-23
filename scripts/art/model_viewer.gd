@@ -1,8 +1,8 @@
 extends Node3D
 ## Model sheet: every unit type as ally (levels 1, 2, 3) and as enemy (outside the aura,
 ## convertible, elite) in one picture. Open the scene and press play, or run it with
-##   -- --shot=/path/file.png [--view=units|guardian|bosses|props]
-## to save a picture and quit.
+##   -- --shot=/path/file.png [--view=units|purify|low|guardian|bosses|props]
+## to save a picture and quit (purify = the steps of a conversion, low = the Low quality).
 
 const CONFIG: CrowdConfig = preload("res://data/crowd_config.tres")
 const UNITS: Array[UnitData] = [
@@ -50,7 +50,8 @@ func _show_units() -> void:
 		var unit: UnitData = UNITS[t]
 		var material: ShaderMaterial = unit.material.duplicate() as ShaderMaterial
 		var outline: ShaderMaterial = material.next_pass.duplicate() as ShaderMaterial
-		material.next_pass = outline
+		material.next_pass = outline if _view != "low" else null
+		material.set_shader_parameter(&"no_outline", 1.0 if _view == "low" else 0.0)
 		for pass_material: ShaderMaterial in [material, outline]:
 			pass_material.set_shader_parameter(&"body_half_height", unit.body_height * 0.5)
 			pass_material.set_shader_parameter(&"guardian_position", Vector3(0.0, 0.0, 1000.0))
@@ -59,17 +60,19 @@ func _show_units() -> void:
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
 		mm.use_custom_data = true
-		mm.mesh = unit.mesh
+		mm.mesh = unit.mesh_simple if _view == "low" else unit.mesh
 		mm.instance_count = 6
 		for row: int in 6:
-			var enemy: bool = row >= 3
-			var level: int = row + 1 if row < 3 else 1
+			var enemy: bool = row >= 3 and _view != "purify"
+			var level: int = row + 1 if row < 3 and _view != "purify" else 1
 			var size: float = 1.0 + CONFIG.size_per_level * float(level - 1)
 			# codes: see unit_common.gdshaderinc (16 = blessed: convertible anywhere).
 			var code: float = 2.0 * float(level - 1)
 			if enemy:
 				code = [1.0, 17.0, 9.0][row - 3]
 				size = 1.6 if row == 5 else 1.0
+			if _view == "purify":
+				code = 0.98 - 0.19 * float(row)
 			var at: Vector3 = Vector3((float(t) - 2.5) * COLUMN, unit.fly_height * 0.5 + unit.body_height * 0.5 * size, (float(row) - 2.5) * 2.0)
 			mm.set_instance_transform(row, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * size), at))
 			mm.set_instance_color(row, Color(unit.base_color if enemy else CONFIG.ally_color, 0.0))

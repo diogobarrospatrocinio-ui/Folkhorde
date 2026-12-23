@@ -1,6 +1,6 @@
 // Main pass for every common unit type. See unit_common.gdshaderinc for the instance data
-// and the animation. Fixed palette (design section 12.1): allies are gold and amber all over;
-// enemies are purple and magenta with glowing eyes. Accents (red cap, fire, leaves) keep
+// and the animation. Fixed palette: allies have the natural colours of the creature and a thin
+// golden outline; enemies are purple and magenta with glowing eyes. Accents (red cap, fire, leaves) keep
 // their own colour, pulled a little towards the team. Outside the Aura de Luz enemies get a
 // grey outline and look a little dull; inside it they get a gold rim here plus a thick
 // pulsing gold outline (unit_outline.gdshader, next pass), the "convertible" signal.
@@ -15,16 +15,21 @@ group_uniforms team_light;
 // sRGB values, as the Compatibility renderer shades.
 uniform vec3 key_light = vec3(0.777, 0.756, 1.05);
 uniform vec3 fill_light = vec3(0.55, 0.55, 0.946);
+// The purified ones: a clean light, so that green is green and brown is brown.
+uniform vec3 ally_key_light = vec3(0.86, 0.83, 0.74);
+uniform vec3 ally_fill_light = vec3(0.6, 0.62, 0.62);
 group_uniforms;
 
 group_uniforms palette;
 // Etapa 10: low, so that a full horde is a crowd of creatures and not a glowing stain.
 uniform float ally_emission = 0.24;
 uniform float ally_brighten = 1.04;
-// Colour of the body of this type as an ally, always inside the warm family of the team (gold,
-// olive, bronze, chestnut), so that each creature is recognised in the crowd. Alpha 0 = the plain
-// gold of the team. Set in the material of each type.
+// Natural colours of this type as an ally: body, belly (the light parts of the paint) and spots,
+// folds (the dark parts). Never purple or magenta. Alpha 0 of the body = the plain gold of the
+// team. Set in the material of each type.
 uniform vec4 ally_body : source_color = vec4(1.0, 0.72, 0.2, 0.0);
+uniform vec4 ally_belly : source_color = vec4(1.0, 0.92, 0.7, 1.0);
+uniform vec4 ally_dark : source_color = vec4(0.25, 0.14, 0.06, 1.0);
 uniform float enemy_emission = 0.22;
 // How much the accents take from the team colour.
 uniform float ally_tint = 0.12;
@@ -51,8 +56,10 @@ uniform float rim_power = 2.5;
 // Low quality (Etapa 8): no outline pass, so the body carries the signal by itself: a light edge
 // for each team and a golden pulse all over the convertible ones. Set by CrowdManager.
 uniform float no_outline = 0.0;
-// (the allies have a dark edge, like their outline).
-uniform float ally_edge_dark = 0.75;
+// (the allies a golden one). In both qualities a darker fold just inside the golden line keeps
+// each creature apart from the next, so that a full horde is not one yellow stain.
+uniform vec4 ally_edge_color : source_color = vec4(1.0, 0.76, 0.26, 1.0);
+uniform float ally_edge_dark = 0.5;
 uniform vec4 enemy_edge_color : source_color = vec4(0.84, 0.74, 1.0, 1.0);
 uniform float edge_strength = 0.75;
 uniform float convertible_wash = 0.38;
@@ -66,6 +73,9 @@ uniform vec4 flash_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform vec4 enemy_color : source_color = vec4(0.55, 0.2, 0.75, 1.0);
 uniform vec4 drain_line_color : source_color = vec4(1.0, 0.95, 0.6, 1.0);
 uniform float drain_line_width = 0.18;
+// The colours come back stronger just above the line, then settle.
+uniform float bloom_height = 0.9;
+uniform float bloom_amount = 0.75;
 // Elites: a pulsing purple aura (fresnel rim) on the body, plus a purple outline.
 uniform vec4 elite_color : source_color = vec4(0.75, 0.25, 1.0, 1.0);
 uniform float elite_rim_strength = 2.2;
@@ -126,7 +136,7 @@ void fragment() {
 	NORMAL = dot(flat_normal, VIEW) < 0.0 ? -flat_normal : flat_normal;
 	if (is_kind(v_kind, KIND_SHADOW)) {
 		ALBEDO = v_hunter > 0.5 ? hunter_shadow_color.rgb : v_paint.rgb;
-		EMISSION = v_hunter > 0.5 ? hunter_shadow_color.rgb * 0.8 : v_paint.rgb * fill_light;
+		EMISSION = v_hunter > 0.5 ? hunter_shadow_color.rgb * 0.8 : v_paint.rgb * ally_fill_light;
 	} else {
 		bool enemy = v_state > 0.5;
 		bool fire = is_kind(v_kind, KIND_FLAME) || is_kind(v_kind, KIND_GLOW);
@@ -137,7 +147,13 @@ void fragment() {
 		} else {
 			own = mix(own, team, v_hunter > 0.5 ? hunter_tint : (enemy ? enemy_tint : ally_tint));
 		}
-		vec3 albedo = mix(team * v_paint.rgb * 2.0, own, v_paint.a);
+		vec3 shade = team * v_paint.rgb * 2.0;
+		if (!enemy && ally_body.a > 0.5) {
+			// The grey of the paint chooses between the three colours of the creature.
+			float g = v_paint.r * 2.0;
+			shade = g < 1.0 ? mix(ally_dark.rgb, ally_body.rgb, smoothstep(0.1, 0.95, g)) : mix(ally_body.rgb, ally_belly.rgb, clamp((g - 1.0) * 2.2, 0.0, 1.0));
+		}
+		vec3 albedo = mix(shade, own, v_paint.a);
 		// Darker near the ground: the body reads as a volume from above.
 		albedo *= mix(enemy ? foot_shade : ally_foot_shade, 1.08, clamp(v_height * 0.5 + 0.5, 0.0, 1.0));
 		if (!enemy) {
@@ -148,11 +164,16 @@ void fragment() {
 			float edge = pow(1.0 - clamp(dot(smooth_normal, VIEW), 0.0, 1.0), 3.0);
 			if (enemy) {
 				emission += enemy_edge_color.rgb * edge * edge_strength;
-			} else {
-				float keep = 1.0 - ally_edge_dark * clamp(edge * 1.8, 0.0, 1.0);
-				albedo *= keep;
-				emission *= keep;
 			}
+		}
+		if (!enemy) {
+			float turned = 1.0 - clamp(dot(smooth_normal, VIEW), 0.0, 1.0);
+			float keep = 1.0 - ally_edge_dark * smoothstep(0.42, 0.72, turned);
+			albedo *= keep;
+			emission *= keep;
+			float line = no_outline * smoothstep(0.7, 0.82, turned);
+			albedo = mix(albedo, ally_edge_color.rgb, line * 0.8);
+			emission += ally_edge_color.rgb * line * 0.35;
 		}
 		if (v_hunter > 0.5) {
 			float rim = pow(1.0 - clamp(dot(smooth_normal, VIEW), 0.0, 1.0), 2.0);
@@ -186,6 +207,10 @@ void fragment() {
 				float below = step(v_height, line);
 				albedo = mix(albedo, enemy_color.rgb, below);
 				emission = mix(emission, enemy_color.rgb * 0.35, below);
+				float back = (1.0 - below) * (1.0 - smoothstep(0.0, bloom_height, v_height - line)) * smoothstep(0.0, 0.2, v_drain);
+				float soft = dot(albedo, vec3(0.3, 0.59, 0.11));
+				albedo = max(mix(vec3(soft), albedo, 1.0 + bloom_amount * back), vec3(0.0));
+				emission += albedo * back * bloom_amount * 0.7;
 				float edge = 1.0 - smoothstep(0.0, drain_line_width, abs(v_height - line));
 				emission += drain_line_color.rgb * edge * 1.5;
 			}
@@ -224,10 +249,10 @@ void fragment() {
 		}
 		float flash = clamp(v_color.a, 0.0, 1.0);
 		ALBEDO = mix(albedo, flash_color.rgb, flash);
-		EMISSION = emission + ALBEDO * fill_light + flash_color.rgb * flash * 0.8;
+		EMISSION = emission + ALBEDO * (enemy ? fill_light : ally_fill_light) + flash_color.rgb * flash * 0.8;
 	}
 }
 
 void light() {
-	DIFFUSE_LIGHT += key_light * clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
+	DIFFUSE_LIGHT += (v_state > 0.5 ? key_light : ally_key_light) * clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
 }
