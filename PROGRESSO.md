@@ -93,22 +93,22 @@ Atenção: esse número é menor que os 9 de 16 da Etapa 11 e que os 45% do Iber
 
 ## Funcionalidades congeladas a partir da Etapa 9
 
-Nenhuma mecânica, criatura, arma, relíquia ou modo novo entra depois desta etapa.
+Nenhuma mecânica, criatura, arma, relíquia ou modo novo entra depois desta etapa. **Única exceção:** a Etapa de Escolhas, pedida pelo coordenador; a lista abaixo já inclui o que ela trouxe.
 
 ### O que entrou
 
 | Área | Conteúdo |
 |---|---|
 | Partida | 1 arena, 15 ondas, 3 chefes: Lobisomem (onda 5), Boitatá (10) e Cuca em 2 fases (15) |
-| Guardiões | Iberê (Grito da Mata) e Jaci (Chamado) |
+| Guardiões | Iberê, o comandante (Grito da Mata) e Jaci, a caçadora (Chamado), com arma inicial entre 3 |
 | Horda | 6 criaturas (Sapo-Cururu, Morcego, Onça, Saci, Curupira, Mula), fusão até o nível 3, bônus de tribo 3/9/27, 3 formações, Fúria, Oferenda |
 | Conversão | Aura de Luz, elites, Onda de Purificação em cadeia, Elite Dourada, Maldição da Cuca |
 | Perigos | ataques marcados no chão, caçadores, 4 surpresas (matilha, emboscada, chuva de feitiços, estouro da boiada) |
-| Subir de nível | 6 armas e o Arco da Lua, 8 Dons da Legião, 5 evoluções de arma |
-| Loja | 12 relíquias, 6 Totens, Treinar, Pedro Malasartes |
+| Subir de nível | 16 Dons, 13 atributos, 5 evoluções de arma |
+| Loja | 6 armas e o Arco da Lua (compradas, combinadas e vendidas), 40 relíquias, 6 Totens, Treinar, painel de atributos, Pedro Malasartes |
 | Arena | 4 Altares da Mata |
 | Progresso | Caderno de Lendas com 12 desafios, recordes, salvamento, 2 visuais especiais |
-| Modos | normal, Noite Eterna, Desafio Diário, Código de Desafio |
+| Modos | 5 Noites (a última é a Noite Eterna), Desafio Diário, Código de Desafio |
 | Compartilhar | replay do melhor momento e Card da Partida em 16:9 e 9:16 |
 | Técnica | Windows e Web, teclado, controle e toque, qualidade Alta e Baixa, português e inglês (inglês provisório) |
 

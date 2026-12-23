@@ -8,9 +8,9 @@ signal closed()
 signal chosen(guardian: GuardianData)
 
 const NIGHTS: NightSet = preload("res://data/modes/night_set.tres")
-const CARD_SIZE: Vector2 = Vector2(660.0, 470.0)
-const PICTURE: Vector2i = Vector2i(300, 230)
-const WEAPON_SIZE: Vector2 = Vector2(432.0, 116.0)
+const CARD_SIZE: Vector2 = Vector2(700.0, 470.0)
+const PICTURE: Vector2i = Vector2i(270, 205)
+const WEAPON_SIZE: Vector2 = Vector2(458.0, 116.0)
 const WEAPON_ICON: float = 88.0
 const SHADOW_TINT: Color = Color(0.13, 0.1, 0.22)
 const GUARDIAN_MATERIAL: ShaderMaterial = preload("res://assets/models/guardian/ibere_material.tres")
@@ -46,7 +46,7 @@ func _ready() -> void:
 	box.add_child(UiStyle.heading_key(&"MENU_CHOOSE_WEAPON", 38, UiStyle.BONE))
 	_weapons = UiStyle.row(30)
 	box.add_child(_weapons)
-	_hint = UiStyle.label("", 26, UiStyle.MUTED)
+	_hint = UiStyle.label("", 29, UiStyle.MUTED)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_hint)
 	var row: HBoxContainer = UiStyle.row(24)
@@ -63,7 +63,7 @@ func _ready() -> void:
 	_start.name = "Start"
 	_start.pressed.connect(press_start)
 	row.add_child(_start)
-	_mode_hint = UiStyle.label("", 24, UiStyle.VIOLET)
+	_mode_hint = UiStyle.label("", 28, UiStyle.VIOLET)
 	_mode_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_mode_hint)
 	visible = false
@@ -225,12 +225,12 @@ func _card(item: GuardianData) -> Button:
 	box.add_child(UiStyle.heading(tr(item.display_name_key) if open else "???", 48, item.color if open else UiStyle.MUTED))
 	var challenge: ChallengeData = SaveSystem.CHALLENGES.challenge_for(item.id)
 	if open:
-		var style: Label = UiStyle.label(tr(item.style_key), 26, UiStyle.GOLD)
+		var style: Label = UiStyle.label(tr(item.style_key), 31, UiStyle.GOLD)
 		style.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		style.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(style)
 	var text: String = tr(item.description_key) if open else tr(&"MENU_UNLOCK_BY") % tr(challenge.goal_key)
-	var words: Label = UiStyle.label(text, 24, UiStyle.BONE if open else UiStyle.MUTED)
+	var words: Label = UiStyle.label(text, 29, UiStyle.BONE if open else UiStyle.MUTED)
 	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
