@@ -146,6 +146,19 @@ func test_the_mix_has_headroom() -> void:
 	assert_almost(AudioServer.get_bus_volume_db(master), config.headroom_db, 0.05, "same after coming back to the tab")
 
 
+## The crowd stands still in the entrance of a boss, so a flash of the ability would stay on.
+func test_the_horde_is_not_white_in_the_entrance_of_a_boss() -> void:
+	var main: Main = await _game()
+	var crowd: CrowdManager = main.arena.crowd
+	crowd.flash_allies(0.3)
+	main.start_boss(preload("res://data/bosses/lobisomem.tres"))
+	assert_true(main.is_cinematic(), "the entrance plays")
+	for i: int in crowd.config.capacity():
+		if crowd.is_alive(i):
+			assert_almost(crowd.get_flash(i), 0.0, 0.0001, "no flash left")
+	await _leave(main)
+
+
 ## F9 may not name the Benchmark class (a release build does not have it), so it goes by path.
 func test_f9_finds_the_benchmark_by_path() -> void:
 	var before: bool = Benchmark.interactive

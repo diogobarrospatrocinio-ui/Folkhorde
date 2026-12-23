@@ -82,6 +82,7 @@ O benchmark ganhou 6 cenários: onda 14 com 2 elites e todos os tipos, fase 2 da
 - **Vencer e perder no mesmo instante:** vale o que aconteceu primeiro, sem duas telas.
 - **Som estourando:** com a horda cheia, a música da Cuca e uma purificação juntas, a mistura passava 5 dB do teto e podia estalar. Agora há folga, e nenhum ponto da luta final chega ao limite.
 - **Erro na versão de produção:** um script de depuração citava o benchmark, que fica fora do pacote, e o jogo registrava um erro ao abrir (sem travar). Corrigido. Agora **toda exportação abre o pacote pronto, fora do projeto**, e recusa se aparecer qualquer erro.
+- **Horda branca na entrada do chefe:** se a horda estivesse piscando (Grito da Mata) quando o chefe entrava, ficava branca a cena inteira. Achado revendo o vídeo; corrigido, com teste.
 - Testados sem problema: subir de nível durante a câmera lenta, pausar na entrada do chefe, Oferenda com poucas unidades, horda cheia durante a purificação e Maldição da Cuca com horda pequena.
 
 ### 7. Legibilidade com a câmera no ponto mais afastado
@@ -99,7 +100,7 @@ Conferi a onda 14 e a fase 2 da Cuca com o exército espelho: aliados, inimigos,
 ### Resultado das validações na nuvem
 
 - `tools/validate.sh`: zero erros e zero avisos (474 arquivos).
-- `tools/test.sh`: **356 testes passaram, 0 falharam**.
+- `tools/test.sh`: **357 testes passaram, 0 falharam**.
 - Benchmark: passa nos 7 cenários (seção "Benchmark").
 - Web e Windows, de produção e de depuração: aprovados pela checagem automática, que agora também abre o pacote.
 
@@ -862,7 +863,7 @@ Etapa 9:
 
 ## Resumo para o coordenador (3 a 5 linhas, PT-BR: o que ficou pronto, benchmark, problemas, decisões pendentes)
 
-Etapas 10 e 11 prontas na nuvem, sem tag. Equilíbrio medido em 40 seeds novas: o robô que desvia vence 45%, o parado morre até a onda 6 em todas, e só 1 de 40 partidas se perde até a onda 3 com o Iberê (0 com a Jaci). Níveis (18) na meta; compras (2,4 por loja) perto dela. Benchmark dentro do limite nos 6 piores cenários. 356 testes passaram, 0 falharam. Pendentes, sem bloquear: 3º playtest, FPS no computador e no celular. Parei antes da Etapa 12.
+Etapas 10 e 11 prontas na nuvem, sem tag. Equilíbrio medido em 40 seeds novas: o robô que desvia vence 45%, o parado morre até a onda 6 em todas, e só 1 de 40 partidas se perde até a onda 3 com o Iberê (0 com a Jaci). Níveis (18) na meta; compras (2,4 por loja) perto dela. Benchmark dentro do limite nos 6 piores cenários. 357 testes passaram, 0 falharam. Pendentes, sem bloquear: 3º playtest, FPS no computador e no celular. Parei antes da Etapa 12.
 
 ## Anexo: o que foi feito na Etapa 10
 

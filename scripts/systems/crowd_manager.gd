@@ -1078,6 +1078,18 @@ func flash_allies(seconds: float) -> void:
 			_render_dirty[i] = 1
 
 
+## Ends every flash at once. Main calls it before it stops the game for the entrance of a boss
+## or the end of the run: a flash only fades while the crowd moves, and a horde caught in one
+## stayed white the whole time.
+func stop_flashes() -> void:
+	for k: int in _alive_count:
+		var i: int = _alive_list[k]
+		if _flash[i] > 0.0:
+			_flash[i] = 0.0
+			_render_dirty[i] = 1
+	_write_render_buffers()
+
+
 func get_drain(index: int) -> float:
 	return _drain_time[index] / _drain_total[index] if _drain_total[index] > 0.0 else 0.0
 

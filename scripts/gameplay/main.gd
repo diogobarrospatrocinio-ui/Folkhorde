@@ -367,6 +367,7 @@ func _play_boss_entrance(node: Boss) -> void:
 	_cinematic = true
 	_show_interface(false)
 	_update_pause()
+	arena.crowd.stop_flashes()
 	effects.overlay.set_letterbox(true)
 	effects.overlay.name_card(tr(node.data.name_key), maxf(node.data.entrance_seconds - 0.3, 0.5), tr(node.data.tag_key))
 	camera.target = node
@@ -666,6 +667,7 @@ func _end_run(victory: bool) -> void:
 		cuca_voice.speak(VoiceLineData.Moment.GUARDIAN_DIED)
 	_show_interface(false)
 	toast.visible = false
+	arena.crowd.stop_flashes()
 	defeat_screen.clip = replay.stop()
 	defeat_screen.show_stats(summary, victory, challenges.broken_records, challenges.completed_now, 0.0 if victory else effects.juice.config.end_screen_delay)
 	get_tree().paused = true
