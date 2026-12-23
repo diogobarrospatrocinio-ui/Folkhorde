@@ -83,6 +83,8 @@ var legendary_allies: Array[Boss] = []
 var _cinematic: bool = false
 ## The Cuca fell: the sunrise plays, nothing else can happen.
 var _victory_scene: bool = false
+## The window (or the tab of the browser) lost the focus where the pause menu cannot open yet.
+var _pause_wanted: bool = false
 
 
 ## Before the children start: the guardian chosen in the title screen (or, for the robot and the
@@ -310,6 +312,18 @@ func open_pause() -> void:
 	_update_pause()
 
 
+## Another window or tab, a call on the phone: the game waits. In the entrance of a boss the
+## menu opens as soon as the entrance ends.
+func _notification(what: int) -> void:
+	if not is_node_ready() or DebugArgs.robot():
+		return
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_pause_wanted = true
+		open_pause()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_pause_wanted = false
+
+
 func is_run_over() -> bool:
 	return _run_over
 
@@ -373,6 +387,8 @@ func _play_boss_entrance(node: Boss) -> void:
 	if is_instance_valid(node) and not _run_over:
 		node.start_fight()
 		EventBus.boss_entered.emit(node.data.id)
+	if _pause_wanted:
+		open_pause()
 
 
 ## The bars and buttons leave the screen during a cinematic.
@@ -388,6 +404,9 @@ func _show_interface(shown: bool) -> void:
 ## ally (howl that lights the army) and the wave ends. The Cuca does not join: the sun
 ## rises (_play_sunrise).
 func _on_boss_defeated(node: Boss) -> void:
+	if _run_over:
+		# It fell in the same instant as the Guardian: the defeat came first and it stands.
+		return
 	var data: BossData = node.data
 	for attack: BossAttackData in data.attacks:
 		if attack.ground_marks() != null:
@@ -406,7 +425,9 @@ func _on_boss_defeated(node: Boss) -> void:
 	AudioManager.music.play(&"run")
 	arena.crowd.boss = null
 	await get_tree().create_timer(data.recruit_freeze_seconds, true, false, true).timeout
-	if not is_instance_valid(node) or _run_over:
+	if _run_over:
+		return
+	if not is_instance_valid(node):
 		level_up.release()
 		return
 	node.become_ally()
@@ -434,7 +455,7 @@ func _play_sunrise(node: Boss) -> void:
 	cuca_balloon.in_fight = false
 	stats.tribe_force_at_end = tribes.strongest_force()
 	replay.stop()
-	level_up.hold()
+	_close_choices()
 	waves.running = false
 	guardian.safe = true
 	arena.crowd.boss = null
@@ -629,6 +650,7 @@ func _end_run(victory: bool) -> void:
 	_run_over = true
 	stats.victory = victory
 	stats.level = level_up.level
+	_close_choices()
 	stats.find_mvp(arena.crowd)
 	var summary: Dictionary = stats.snapshot()
 	print(RunStats.format_line(summary))
@@ -650,6 +672,16 @@ func _end_run(victory: bool) -> void:
 	defeat_screen.clip = replay.stop()
 	defeat_screen.show_stats(summary, victory, challenges.broken_records, challenges.completed_now, 0.0 if victory else effects.juice.config.end_screen_delay)
 	get_tree().paused = true
+
+
+## A level-up or the shop may have opened in the same instant as the end: nothing may cover it.
+func _close_choices() -> void:
+	level_up.stop()
+	level_up_screen.hide_screen()
+	_shop_pending = false
+	shop.close_shop()
+	shop_screen.visible = false
+	_update_pause()
 
 
 func _on_victory() -> void:

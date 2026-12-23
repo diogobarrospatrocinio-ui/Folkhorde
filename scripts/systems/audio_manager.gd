@@ -28,6 +28,8 @@ var _last_play_usec: Dictionary[StringName, int] = {}
 var _next_player: int = 0
 ## Set by quit_after_silence(): no new sound starts while the game is closing.
 var _closing: bool = false
+## Another tab or app is in front (browser and phone): silence.
+var _away: bool = false
 
 
 func _ready() -> void:
@@ -57,7 +59,24 @@ func set_bus_volume(bus: StringName, level: float) -> void:
 	if index < 0:
 		return
 	AudioServer.set_bus_volume_linear(index, clampf(level, 0.0, 1.0))
-	AudioServer.set_bus_mute(index, level <= 0.001)
+	AudioServer.set_bus_mute(index, level <= 0.001 or (_away and bus == BUS_MASTER))
+
+
+## The browser goes on playing the music of a tab that nobody sees, so it is muted there. On a
+## computer the window only pauses (Main) and the music gets low, like in the pause menu.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and (OS.has_feature("web") or OS.has_feature("mobile")):
+		set_away(true)
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		set_away(false)
+
+
+func set_away(away: bool) -> void:
+	if away == _away:
+		return
+	_away = away
+	var master: int = AudioServer.get_bus_index(BUS_MASTER)
+	set_bus_volume(BUS_MASTER, AudioServer.get_bus_volume_linear(master))
 
 
 ## At quit: stop every player and drop the streams, so no playback outlives the engine.

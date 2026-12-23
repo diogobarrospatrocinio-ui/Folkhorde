@@ -1,8 +1,88 @@
 # PLAYTEST — Folkhorde
 
-Este arquivo é para o Diogo (e quem mais testar) responder **depois de jogar 3 partidas seguidas**. Não existe resposta certa: o que importa é a sua impressão sincera. O playtest atual é o **2º**; o 1º está no fim do arquivo.
+O playtest atual é o **3º**: jogar com **pessoas que nunca viram o jogo**. O 2º (as suas partidas) e o 1º continuam mais abaixo e ainda valem.
+
+Não existe resposta certa. O que importa é a impressão sincera de quem jogou.
+
+## 3º playtest: quem nunca viu o jogo entende sozinho e quer jogar de novo? (Etapa 11)
+
+### Antes de chamar alguém
+
+1. Escolha pelo menos **2 pessoas** que nunca viram o jogo. Melhor ainda se uma delas joga pouco.
+2. Deixe o jogo aberto na **tela inicial**, com som. No computador ou no celular deitado (versão Web).
+3. No menu de debug da tela inicial, aperte **Apagar o progresso** entre uma pessoa e outra, para todas começarem do zero. (Na versão final do zip esse botão não existe: use uma aba anônima do navegador.)
+4. Tenha papel ou o bloco de notas do celular à mão.
+
+### Enquanto a pessoa joga: observe, não explique
+
+- Diga só isto: **"Joga aí. Vai falando em voz alta o que você está pensando."**
+- **Não explique nada**, nem se ela perguntar. Responda: "O que você acha que é?"
+- Não aponte para a tela e não pegue o controle.
+- Anote o **horário da partida** (o relógio no alto da tela) quando acontecer:
+
+| O que observar | Pessoa 1 | Pessoa 2 | Pessoa 3 |
+|---|---|---|---|
+| Começou a andar sozinha sem perguntar? (sim / não) | | | |
+| Quando percebeu que o inimigo derrotado na luz vira aliado? | | | |
+| Leu as mensagens curtas ou ignorou? | | | |
+| Desviou da primeira marca vermelha ou ficou parada nela? | | | |
+| Quando sorriu, riu ou falou "olha isso!"? | | | |
+| Quando ficou perdida ou parou de mexer? | | | |
+| Usou a habilidade (Espaço)? Em que onda? | | | |
+| Usou a Oferenda (Shift)? Em que onda? | | | |
+| Demorou para escolher a carta ou comprar na loja? | | | |
+| Onda em que a partida acabou | | | |
+| Começou outra partida sem você pedir? (sim / não) | | | |
+
+- Se ela travar por mais de **1 minuto**, anote onde foi e só então ajude. Isso é um problema do jogo, não da pessoa.
+- Pare quando ela quiser parar. Uma partida inteira leva de 13 a 15 minutos.
+
+### Depois que ela parar: pergunte (e só escute)
+
+1. **O que você tinha que fazer no jogo?** (Não corrija a resposta.)
+   - Pessoa 1:
+   - Pessoa 2:
+2. **De onde vinham os seus aliados?** (Entendeu a conversão sem ninguém explicar? sim / não)
+   - Pessoa 1:
+   - Pessoa 2:
+3. **Quando você se sentiu forte pela primeira vez?**
+   - Pessoa 1:
+   - Pessoa 2:
+4. **O que te confundiu?** Teve alguma hora em que você não sabia onde estava o seu personagem ou de que lado estava um bicho?
+   - Pessoa 1:
+   - Pessoa 2:
+5. **Quando você perdeu, foi justo?** Você sabe o que te derrotou?
+   - Pessoa 1:
+   - Pessoa 2:
+6. **Qual bicho você lembra?** E o que ele fazia?
+   - Pessoa 1:
+   - Pessoa 2:
+7. **O que você achou da música e dos sons?** Alguma coisa cansou?
+   - Pessoa 1:
+   - Pessoa 2:
+8. **Você jogaria de novo?** Agora mesmo? Por quê?
+   - Pessoa 1:
+   - Pessoa 2:
+
+### Veredito do 3º playtest
+
+**Jogadores novos entendem sozinhos e querem jogar de novo?** (sim / não / mais ou menos): ______
+
+Comentário livre:
+
+### Onde ficam os números das partidas (telemetria)
+
+Quando **você** joga pela Godot (ou por uma versão de debug), o jogo escreve um arquivo por partida com o resumo de cada onda. A versão final não escreve nada.
+
+1. Na Godot, clique em **Projeto** (Project), no alto, e depois em **Abrir Pasta de Dados do Usuário** (Open User Data Folder). O Explorador de Arquivos abre.
+2. Entre na pasta **telemetry**. Cada partida é um arquivo `.csv` com a data no nome.
+3. Mande os 3 mais novos no chat. Eu leio e comparo com as metas (duração, níveis por minuto, primeira elite, compras).
+
+---
 
 ## 2º playtest: o jogo completo, da onda 1 à 15 (Etapas 6 a 9)
+
+Responda **depois de jogar 3 partidas seguidas**.
 
 1. Abra o projeto na Godot 4.8 e clique em ▶ (**Executar projeto**), com som. No celular, use a versão Web.
 2. Jogue **3 partidas** sem teclas de debug (F1 pode, só mostra números). Cada uma leva até uns 13 a 15 minutos.

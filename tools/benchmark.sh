@@ -10,6 +10,9 @@
 #   tools/benchmark.sh --final      final battle: the Cuca with 150 bodies of mirror army
 #                                   (inside the 250 enemies) and an Oferenda every 2 s
 #   tools/benchmark.sh --replay     records the best moment and plays it in the second half
+#   tools/benchmark.sh --scenario=wave14|final|chain|offerings|relics|replay
+#                                   one of the worst moments of the game (Etapa 11)
+#   tools/benchmark.sh --all        the normal battle and every scenario, with a table at the end
 #   tools/benchmark.sh --quality=low  the Low quality (default: high)
 #   tools/benchmark.sh --no-outline the units without their outline: what the outline costs
 # Extra: --duration=SECONDS (default 30). Thresholds can be overridden with the
@@ -28,10 +31,32 @@ DURATION=30
 PURIFY=0
 FINAL=0
 REPLAY=0
+SCENARIO=""
+SCENARIOS=(wave14 final chain offerings relics replay)
 NO_OUTLINE=0
 QUALITY=high
+if [[ " $* " == *" --all "* ]]; then
+	rest=()
+	for arg in "$@"; do [[ "$arg" == --all ]] || rest+=("$arg"); done
+	bad=0
+	table=""
+	for name in normal "${SCENARIOS[@]}"; do
+		pick=()
+		[[ "$name" == normal ]] || pick=("--scenario=$name")
+		out="$("$0" "${rest[@]}" "${pick[@]}" 2>&1)" || { bad=1; echo "$out"; }
+		row="$(grep -m1 '^BENCHMARK_RESULT' <<<"$out")"
+		get() { grep -oE " $1=[0-9.]+" <<<" $row" | head -n 1 | cut -d= -f2; }
+		cost="$(grep -oE 'cpu_frame_ms=[0-9.]+' <<<"$out" | head -n 1 | cut -d= -f2)"
+		grep -E '^PERF (wave14|chain|relics|final|purification|replay)' <<<"$out"
+		table+="$(printf '%-10s %8s %8s %9s %9s %9s %6s %10s' "$name" "$(get avg_fps)" "$(get min_fps)" "$(get crowd_ms)" "$(get max_crowd_ms)" "$cost" "$(get max_draw_calls)" "$(get max_primitives)")"$'\n'
+	done
+	printf '%-10s %8s %8s %9s %9s %9s %6s %10s\n' cenário FPS mín. multidão pico CPU/quadro draws triângulos
+	printf '%s' "$table"
+	exit "$bad"
+fi
 for arg in "$@"; do
 	case "$arg" in
+		--scenario=*) SCENARIO="${arg#--scenario=}" ;;
 		--sim-only) SIM_ONLY=1 ;;
 		--headless) HEADLESS=1; SIM_ONLY=1 ;;
 		--duration=*) DURATION="${arg#--duration=}" ;;
@@ -91,6 +116,10 @@ fi
 if [[ $NO_OUTLINE -eq 1 ]]; then
 	EXTRA_ARGS+=(--no-unit-outline)
 	MACHINE="$MACHINE-no-outline"
+fi
+if [[ -n "$SCENARIO" ]]; then
+	EXTRA_ARGS+=("--scenario=$SCENARIO")
+	MACHINE="$MACHINE-$SCENARIO"
 fi
 EXTRA_ARGS+=("--quality=$QUALITY")
 if [[ "$QUALITY" == low ]]; then

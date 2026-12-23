@@ -19,6 +19,10 @@ extends Node3D
 ## flash, big text, particles, sound). The frames in the second after each one are
 ## measured apart ("PERF purification ...").
 ##
+## Etapa 11: --scenario=NAME measures one of the worst moments of the game (SCENARIOS). In the
+## game, F9 runs the normal battle; then Space (A, or a touch) runs every scenario in a row and
+## shows them in one table.
+##
 ## Etapa 4: every unit type fights (Sapo, Morcego, Onça, Saci, with their abilities and the
 ## enemy Morcego projectiles), the Guardian uses its starting weapon, and the Godot
 ## performance monitors are recorded: CPU time per frame (process + physics), draw calls
@@ -35,12 +39,28 @@ const REPLAY_CONFIG: ReplayConfig = preload("res://data/replay_config.tres")
 const MIRROR_BODIES: int = 150
 const OFFERING_SECONDS: float = 2.0
 const BENCHMARK_SEED: int = 20260202
+## The worst moments: wave 14 (2 elites, all the types, marks, hunters, events), the Cuca with
+## 150 bodies of mirror army, purifications in chain, several Oferendas at once, Lua Cheia +
+## Fogo-Fatuo with allies falling all the time, the replay on the result screen.
+const SCENARIOS: PackedStringArray = ["wave14", "final", "chain", "offerings", "relics", "replay"]
+const WAVE_14: WaveData = preload("res://data/waves/wave_14.tres")
+const LUA_CHEIA: RelicData = preload("res://data/relics/lua_cheia.tres")
+const FOGO_FATUO: RelicData = preload("res://data/relics/fogo_fatuo.tres")
+## Room left under the enemy limit for the hunters and the runners of the events.
+const WAVE_14_ROOM: int = 12
+const CHAIN_ELITES: int = 4
+const OFFERINGS_AT_ONCE: int = 3
+const ALLIES_LOST_PER_SECOND: float = 24.0
+const TOUR_SECONDS: float = 12.0
 const EFFECTS_SCENE: PackedScene = preload("res://scenes/main/effects.tscn")
 ## Real-time window measured after each forced purification.
 const PURIFY_WINDOW_USEC: int = 1000000
 
 ## Set by the F9 debug key: show the results on screen instead of quitting.
 static var interactive: bool = false
+## F9, second part: the scenarios one after the other (-1 = the normal battle).
+static var tour_index: int = -1
+static var tour_lines: PackedStringArray = PackedStringArray()
 
 @export_range(1.0, 600.0, 1.0, "suffix:s") var duration: float = 30.0
 @export_range(0.0, 60.0, 0.5, "suffix:s") var warmup: float = 2.0
@@ -77,6 +97,12 @@ var _tick_usec: PackedInt32Array = PackedInt32Array()
 var _ticks_recorded: int = 0
 var _effects: Effects
 var _final_battle: bool = false
+var _scenario: String = ""
+var _threats: ThreatDirector
+var _hazards: HazardSystem
+var _triggers: TriggerSystem
+var _loss: float = 0.0
+var _wave_weights: float = 0.0
 ## Measures what the outline of the units costs (tools/benchmark.sh --no-outline).
 var _no_unit_outline: bool = false
 var _actions: ActionSystem
@@ -117,6 +143,13 @@ var _replay_draws: float = 0.0
 
 func _ready() -> void:
 	_read_args()
+	if interactive and tour_index >= 0:
+		_scenario = SCENARIOS[tour_index]
+		duration = TOUR_SECONDS
+	_final_battle = _final_battle or _scenario == "final"
+	_with_replay = _with_replay or _scenario == "replay"
+	if _scenario == "chain":
+		_purify_every = 2.0
 	Engine.max_fps = 0
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	GameState.start_run(BENCHMARK_SEED)
@@ -143,6 +176,12 @@ func _ready() -> void:
 	_guardian.weapons.ground_effects = _ground_effects
 	if _final_battle:
 		_start_final_battle()
+	elif _scenario == "offerings" or _scenario == "relics":
+		_make_actions()
+	if _scenario == "relics":
+		_start_relics()
+	if _scenario == "wave14":
+		_start_wave_14()
 	if _with_replay:
 		_recorder = ReplayRecorder.new()
 		_recorder.config = REPLAY_CONFIG
@@ -169,7 +208,11 @@ func _physics_process(delta: float) -> void:
 		_top_up()
 		PerfProbe.finish(PerfProbe.Slot.BENCH_TOP_UP, tp)
 		if _final_battle:
-			_step_final_battle(delta)
+			_step_final_battle()
+		if _final_battle or _scenario == "offerings":
+			_step_offerings(delta)
+		if _scenario == "relics":
+			_lose_allies(delta)
 		if _measuring and _purify_every > 0.0:
 			_purify_timer -= delta
 			if _purify_timer <= 0.0:
@@ -231,9 +274,20 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _finished and interactive and event.is_action_pressed(&"pause"):
+	if not _finished or not interactive:
+		return
+	if event.is_action_pressed(&"pause"):
 		interactive = false
+		tour_index = -1
+		tour_lines.clear()
 		get_tree().change_scene_to_file.call_deferred(MAIN_SCENE)
+	elif tour_index < 0 and (event.is_action_pressed(&"ability") or event is InputEventScreenTouch and event.is_pressed()):
+		_next_scenario()
+
+
+func _next_scenario() -> void:
+	tour_index += 1
+	get_tree().reload_current_scene.call_deferred()
 
 
 func _start_measuring(now: int) -> void:
@@ -271,10 +325,50 @@ func _step_replay(delta: float, cpu: float, draws: float, prims: float) -> void:
 	_replay_prims = maxf(_replay_prims, prims)
 
 
-func _start_final_battle() -> void:
+func _make_actions() -> void:
 	_actions = ActionSystem.new()
 	add_child(_actions)
 	_actions.setup(_crowd, _guardian, _ground_effects, _effects.particles)
+
+
+## The threats of the wave 14, as in the game: marked lines, jumps of the elites, hunters, the
+## stampede and the rain.
+func _start_wave_14() -> void:
+	_hazards = HazardSystem.new()
+	add_child(_hazards)
+	_hazards.setup(_crowd, _guardian, _ground_effects, _effects.particles)
+	_threats = ThreatDirector.new()
+	add_child(_threats)
+	_threats.setup(_crowd, _guardian, null, _hazards)
+	_crowd.set_wave(14)
+	_threats.begin(WAVE_14)
+	enemies -= WAVE_14_ROOM
+	for weight: float in WAVE_14.weights:
+		_wave_weights += weight
+
+
+## Lua Cheia always on (the horde 50% bigger) and an explosion for each ally that falls.
+func _start_relics() -> void:
+	_triggers = TriggerSystem.new()
+	add_child(_triggers)
+	_triggers.setup(_actions)
+	var moon: TriggerEffectData = LUA_CHEIA.triggers[0].duplicate() as TriggerEffectData
+	moon.interval = (moon.action as TimedModifiersAction).seconds
+	_triggers.set_source(LUA_CHEIA.id, [moon] as Array[TriggerEffectData])
+	_triggers.set_source(FOGO_FATUO.id, FOGO_FATUO.triggers)
+
+
+func _lose_allies(delta: float) -> void:
+	_loss += ALLIES_LOST_PER_SECOND * delta
+	while _loss >= 1.0:
+		_loss -= 1.0
+		var rng: RandomNumberGenerator = GameState.rng_spawn
+		var at: Vector3 = Vector3(rng.randf_range(-7.0, 7.0), 0.0, rng.randf_range(-7.0, 7.0))
+		_crowd.kill_unit(_crowd.get_nearest(at, CrowdManager.TEAM_ALLY, 60.0), CrowdManager.TEAM_ENEMY)
+
+
+func _start_final_battle() -> void:
+	_make_actions()
 	var data: CucaBossData = CUCA.duplicate() as CucaBossData
 	# She must last the whole measurement.
 	data.max_hp = 100000000.0
@@ -288,8 +382,8 @@ func _start_final_battle() -> void:
 	_cuca.start_fight()
 
 
-## Keeps MIRROR_BODIES copies on the field and gives the six Oferendas in turn.
-func _step_final_battle(delta: float) -> void:
+## Keeps MIRROR_BODIES copies on the field.
+func _step_final_battle() -> void:
 	var rng: RandomNumberGenerator = GameState.rng_spawn
 	for k: int in MIRROR_BODIES - _crowd.mirror_count():
 		if _crowd.enemy_count >= enemies:
@@ -301,9 +395,15 @@ func _step_final_battle(delta: float) -> void:
 		var a: float = rng.randf() * TAU
 		_crowd.spawn_mirror(rng.randi_range(0, _top_up_types - 1), rng.randi_range(1, 3),
 			_cuca.global_position + Vector3(cos(a), 0.0, sin(a)) * rng.randf_range(2.0, 9.0), _cuca.cuca.mirror_hp, _cuca.cuca.mirror_damage)
+
+
+## The six Oferendas in turn, one at a time or OFFERINGS_AT_ONCE in the same tick.
+func _step_offerings(delta: float) -> void:
 	_offering_timer -= delta
-	if _offering_timer <= 0.0:
-		_offering_timer = OFFERING_SECONDS
+	if _offering_timer > 0.0:
+		return
+	_offering_timer = OFFERING_SECONDS
+	for k: int in OFFERINGS_AT_ONCE if _scenario == "offerings" else 1:
 		var offering: OfferingData = OFFERINGS.offerings[_offerings_done % OFFERINGS.offerings.size()]
 		offering.action.run(_actions, _guardian.global_position, offering.unit.id)
 		_offerings_done += 1
@@ -322,6 +422,15 @@ func _force_purification() -> void:
 	var elite: int = _crowd.spawn_elite(type_index, at)
 	if elite < 0:
 		return
+	if _scenario == "chain":
+		# More elites inside the circle: each one starts another wave where it falls.
+		for k: int in CHAIN_ELITES - 1:
+			var other: int = _crowd.get_nearest(at + Vector3.RIGHT.rotated(Vector3.UP, TAU * float(k) / 3.0) * 7.0, CrowdManager.TEAM_ENEMY, 60.0)
+			if other >= 0 and not _crowd.is_elite(other):
+				var place: Vector3 = _crowd.get_unit_position(other)
+				_crowd.despawn_unit(other)
+				_crowd.spawn_elite(type_index, place)
+		_crowd.rebuild_grid()
 	var before: int = _effects.conversion.converted_total
 	_crowd.kill_unit(elite, CrowdManager.TEAM_ALLY)
 	_effects.conversion.process_queue()
@@ -356,8 +465,21 @@ func _top_up() -> void:
 			break
 	while _crowd.enemy_count < enemies:
 		var at: Vector3 = _arena.data.random_edge_point(rng, EDGE_INSET)
-		if _crowd.spawn_unit(rng.randi_range(0, _top_up_types - 1), CrowdManager.TEAM_ENEMY, at) < 0:
+		if _threats != null and _crowd.enemy_elite_count < WAVE_14.elite_count:
+			_crowd.spawn_elite(_random_type(rng), at * 0.5)
+		elif _crowd.spawn_unit(_random_type(rng), CrowdManager.TEAM_ENEMY, at) < 0:
 			break
+
+
+func _random_type(rng: RandomNumberGenerator) -> int:
+	if _threats == null:
+		return rng.randi_range(0, _top_up_types - 1)
+	var pick: float = rng.randf() * _wave_weights
+	for k: int in WAVE_14.weights.size():
+		pick -= WAVE_14.weights[k]
+		if pick <= 0.0:
+			return _crowd.type_index_of(WAVE_14.units[k].id)
+	return 0
 
 
 func _finish(now: int) -> void:
@@ -426,6 +548,12 @@ func _finish(now: int) -> void:
 	if _final_battle:
 		print("PERF final_battle offerings=%d mirror=%d corrupted=%d ground_zones=%d" % [
 			_offerings_done, _crowd.mirror_count(), _cuca.corrupted_total, _ground_effects.active_count()])
+	if _scenario == "chain":
+		print("PERF chain waves=%d in_chain=%d converted=%d" % [_effects.conversion.waves_total, _effects.conversion.chain_total, _effects.conversion.converted_total])
+	if _threats != null:
+		print("PERF wave14 lines=%d elite_jumps=%d hunters=%d events=%d" % [_threats.line_attacks, _threats.slams, _threats.hunters_total, _threats.events_started])
+	if _triggers != null:
+		print("PERF relics explosions=%d moons=%d" % [_triggers.fired.get(FOGO_FATUO.id, 0), _triggers.fired.get(LUA_CHEIA.id, 0)])
 	print("PERF effects particles_live=%d particles_pool=%d sounds_played=%d" % [
 		_effects.particles.live_count(), _effects.particles.pool_size(), AudioManager.played_total])
 	print("PERF cpu_frame_ms=%.3f (one physics tick of scripts + one _process of scripts, averaged; the CPU monitor above is the sum of the per-second maxima)" % results["cpu_frame_ms"])
@@ -433,9 +561,26 @@ func _finish(now: int) -> void:
 		allies, enemies, duration, results["avg_fps"], results["min_fps"], results["low1_fps"],
 		results["avg_frame_ms"], results["max_frame_ms"], results["crowd_ms"], results["sim_ms"], results["render_ms"],
 		results["cpu_ms"], results["draw_calls"], results["primitives"]]
+	if interactive:
+		_show_tour(results)
 	if _quit_when_done and not interactive:
 		_append_history(results)
 		AudioManager.quit_after_silence(0)
+
+
+## F9: the invitation to the worst moments, then their table.
+func _show_tour(results: Dictionary) -> void:
+	if tour_index < 0:
+		_label.text += "\nEspaço / A / toque na tela: medir os %d piores momentos (%.0f s cada)" % [SCENARIOS.size(), TOUR_SECONDS]
+		return
+	tour_lines.append("%-10s FPS médio %6.1f   mínimo %6.1f   CPU %5.2f ms   draw calls %3.0f   triângulos %6.0f" % [
+		_scenario, results["avg_fps"], results["min_fps"], results["cpu_frame_ms"], results["max_draw_calls"], results["max_primitives"]])
+	if tour_index + 1 < SCENARIOS.size():
+		_next_scenario()
+		return
+	_label.text = "[DEBUG] Os piores momentos do jogo\n" + "\n".join(tour_lines) + "\nEsc / Start: voltar"
+	for line: String in tour_lines:
+		print("[benchmark] ", line)
 
 
 static func _percentile_ms(sorted_usec: PackedInt32Array, q: float) -> float:
@@ -511,6 +656,10 @@ func _read_args() -> void:
 			_machine = arg.trim_prefix("--machine=")
 		elif arg.begins_with("--duration="):
 			duration = maxf(arg.trim_prefix("--duration=").to_float(), 1.0)
+		elif arg.begins_with("--scenario="):
+			_scenario = arg.trim_prefix("--scenario=")
+			if not SCENARIOS.has(_scenario):
+				push_error("Benchmark: unknown scenario %s" % _scenario)
 		elif arg == "--replay":
 			_with_replay = true
 		elif arg == "--final-battle":

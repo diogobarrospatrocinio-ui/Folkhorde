@@ -87,6 +87,14 @@ func release() -> void:
 		_open_choice()
 
 
+## The run is over (or won): no card opens any more, and the ones on the table are withdrawn.
+func stop() -> void:
+	_held = true
+	pending = 0
+	choosing = false
+	cards = []
+
+
 func is_held() -> bool:
 	return _held
 
