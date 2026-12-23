@@ -2,6 +2,17 @@
 
 > **Branch atual do trabalho: `claude/admiring-maxwell-g4uf8i`** (desde 2026-12-23). Ela continua a `claude/eager-ptolemy-c5osbw`, que parou no fim da Etapa Visual. No GitHub Desktop, escolha esta em **Current branch** antes de clicar em **Pull origin**.
 
+> **Cópia de segurança (fim da Etapa Visual, antes da Etapa de Escolhas):** commit `86cd49ea6d2660c272d8d37baca0da3b0e1b2604`.
+> O GitHub recusou o envio da tag `reserva-antes-das-escolhas` (erro 403: esta sessão só pode enviar branches), então a tag existe só na nuvem. **A reserva no GitHub é a branch `claude/eager-ptolemy-c5osbw`**, parada exatamente nesse commit. Ninguém deve enviar nada para ela.
+>
+> **Como voltar à reserva sem apagar o trabalho novo:**
+> 1. No GitHub Desktop, clique em **Fetch origin**.
+> 2. Clique em **Current branch** e escolha `claude/eager-ptolemy-c5osbw`. A pasta passa a mostrar o jogo antigo, e o trabalho novo continua guardado na outra branch.
+> 3. Abra o projeto na Godot e jogue. Não faça commit nessa branch.
+> 4. Para voltar ao trabalho novo, clique em **Current branch** e escolha `claude/admiring-maxwell-g4uf8i`.
+>
+> Se decidir ficar de vez com a versão antiga, peça ao Claude: "crie uma branch nova a partir do commit 86cd49e e continue nela". Nada é apagado.
+
 ## Etapa atual: 11 e Etapa Visual — Arte da mata (status: pronta na nuvem; faltam o playtest e o FPS nos aparelhos do Diogo)
 
 > **Funcionalidades congeladas desde a Etapa 9.** A Etapa Visual mudou só a aparência.
