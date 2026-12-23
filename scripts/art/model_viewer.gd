@@ -31,8 +31,8 @@ func _ready() -> void:
 			_show_models([["bosses/lobisomem", "bosses/lobisomem"], ["bosses/boitata_head", "bosses/boitata"], ["bosses/boitata_segment", "bosses/boitata"],
 				["bosses/cuca", "bosses/cuca"], ["bosses/cauldron_pot", "bosses/cauldron"]], 5.0, 2.0)
 		"props":
-			_show_models([["props/tree_broad", "props/foliage"], ["props/tree_tall", "props/foliage"], ["props/palm", "props/foliage"], ["props/bush", "props/undergrowth"],
-				["props/grass", "props/undergrowth"], ["props/fern", "props/undergrowth"], ["props/mushrooms", "props/undergrowth"], ["props/rock_a", "props/key_prop"], ["props/log", "props/key_prop"]], 4.0, 2.0)
+			_show_models([["props/tree_broad", "props/key_prop"], ["props/tree_tall", "props/key_prop"], ["props/palm", "props/key_prop"], ["props/bush", "props/key_prop"],
+				["props/grass", "props/key_prop"], ["props/fern", "props/key_prop"], ["props/mushrooms", "props/key_prop"], ["props/rock_a", "props/key_prop"], ["props/log", "props/key_prop"]], 4.0, 2.0)
 		_:
 			_show_units()
 

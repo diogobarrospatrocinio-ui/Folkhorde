@@ -1,7 +1,7 @@
 class_name Arena
 extends Node3D
 ## Builds the arena from an ArenaData resource: scenery (ArenaScenery), invisible border walls
-## and circular obstacles (rocks and logs). It also moves the light from the purple night of
+## and circular obstacles (rocks and logs). It also moves the light from the moonlit night of
 ## wave 1 to the orange dawn of wave 15 (LightingConfig).
 
 const WALL_THICKNESS: float = 2.0
@@ -12,7 +12,11 @@ const WORLD_COLLISION_LAYER: int = 1
 @export var lighting: LightingConfig
 
 var _light_tween: Tween
+var _floor: Node3D
 var _decor: Node3D
+## Mist and fireflies follow the light too: what they show now.
+var _mist: Color = Color.BLACK
+var _night: float = 1.0
 var _moon_basis: Basis = Basis.IDENTITY
 
 @onready var _generated: Node3D = $Generated
@@ -25,7 +29,8 @@ func _ready() -> void:
 	if data == null:
 		push_error("Arena: no ArenaData assigned")
 		return
-	_generated.add_child(ArenaScenery.build_floor(data))
+	_floor = ArenaScenery.build_floor(data)
+	_generated.add_child(_floor)
 	_build_walls()
 	_build_obstacles()
 	_generated.add_child(ArenaScenery.build_obstacles(data))
@@ -39,16 +44,18 @@ func _ready() -> void:
 		EventBus.wave_started.connect(_on_wave_started)
 
 
-## Low: only part of the scenery is drawn.
+## Low: only part of the scenery is drawn, over a simpler ground.
 func apply_quality(quality: Settings.Quality) -> void:
 	ArenaScenery.apply_quality(_decor, data, quality == Settings.Quality.LOW)
+	ArenaScenery.set_floor_quality(_floor, quality == Settings.Quality.LOW)
 
 
-## Light of wave [param wave] (from the purple night to the orange dawn), reached smoothly.
+## Light of wave [param wave] (from the moonlit night to the orange dawn), reached smoothly.
 func light_wave(wave: int, seconds: float) -> void:
 	var u: float = lighting.progress(wave)
 	_change_light(lighting.light_color.sample(u), lighting.light_energy.sample(u), lighting.ambient_color.sample(u),
 		lighting.ambient_energy.sample(u), lighting.sky_color.sample(u), u, seconds, false)
+	_change_mist(lighting.mist_color.sample(u), lerpf(1.0, lighting.fireflies_at_dawn, u), seconds)
 
 
 ## Victory: the sun comes up over the arena (it keeps playing while the game is paused).
@@ -57,6 +64,7 @@ func sunrise() -> void:
 		return
 	_change_light(lighting.sunrise_light_color, lighting.sunrise_light_energy, lighting.sunrise_ambient_color,
 		lighting.sunrise_ambient_energy, lighting.sunrise_sky_color, 1.0, lighting.sunrise_seconds, true)
+	_change_mist(lighting.sunrise_mist_color, 0.0, lighting.sunrise_seconds)
 
 
 func _on_wave_started(wave: int) -> void:
@@ -86,6 +94,20 @@ func _change_light(color: Color, energy: float, ambient: Color, ambient_energy: 
 	_light_tween.tween_property(_environment, "fog_light_color", sky, seconds)
 
 
+func _change_mist(color: Color, night: float, seconds: float) -> void:
+	if seconds <= 0.0 or _light_tween == null:
+		_show_mist(1.0, color, night, color, night)
+		return
+	_light_tween.tween_method(_show_mist.bind(_mist, _night, color, night), 0.0, 1.0, seconds)
+
+
+func _show_mist(t: float, from: Color, from_night: float, to: Color, to_night: float) -> void:
+	_mist = from.lerp(to, t)
+	_night = lerpf(from_night, to_night, t)
+	ArenaScenery.set_mist_color(_floor, _mist)
+	ArenaScenery.set_night(_decor, _night)
+
+
 ## The light comes from lower and more from the side as the sun gets closer.
 func _light_basis(sun: float) -> Basis:
 	return Basis(Vector3.UP, deg_to_rad(lighting.sun_yaw_degrees) * sun) * _moon_basis * Basis(Vector3.RIGHT, deg_to_rad(lighting.sun_drop_degrees) * sun)
@@ -103,7 +125,9 @@ static func _dress_environment(environment: Environment, ambient: Color, ambient
 func copy_for_picture(wave: int) -> Node3D:
 	var root: Node3D = Node3D.new()
 	root.name = "ArenaCopy"
-	root.add_child(ArenaScenery.build_floor(data))
+	var ground: Node3D = ArenaScenery.build_floor(data)
+	ArenaScenery.set_floor_quality(ground, true)
+	root.add_child(ground)
 	root.add_child(ArenaScenery.build_obstacles(data))
 	var decor: Node3D = ArenaScenery.build_decor(data)
 	ArenaScenery.apply_quality(decor, data, true)
@@ -119,6 +143,8 @@ func copy_for_picture(wave: int) -> Node3D:
 		light.light_color = lighting.light_color.sample(u)
 		light.light_energy = lighting.light_energy.sample(u)
 		light.basis = _light_basis(u)
+		ArenaScenery.set_mist_color(ground, lighting.mist_color.sample(u))
+		ArenaScenery.set_night(decor, lerpf(1.0, lighting.fireflies_at_dawn, u))
 		_dress_environment(world.environment, lighting.ambient_color.sample(u), lighting.ambient_energy.sample(u), lighting.sky_color.sample(u))
 	return root
 

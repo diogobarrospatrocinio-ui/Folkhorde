@@ -1,18 +1,33 @@
-[gd_resource type="Resource" script_class="ArenaData" load_steps=32 format=3]
+[gd_resource type="Resource" script_class="ArenaData" load_steps=66 format=3]
 
 [ext_resource type="Script" path="res://scripts/data/arena_data.gd" id="1_arena"]
 [ext_resource type="Script" path="res://scripts/data/arena_obstacle.gd" id="2_obstacle"]
+[ext_resource type="Script" path="res://scripts/data/arena_path.gd" id="3_path"]
+[ext_resource type="ShaderMaterial" path="res://assets/models/props/ground_material.tres" id="4_ground"]
+[ext_resource type="ShaderMaterial" path="res://assets/models/props/water_material.tres" id="5_water"]
 [ext_resource type="Script" path="res://scripts/data/decor_layer.gd" id="10_layer"]
-[ext_resource type="ShaderMaterial" path="res://assets/models/props/foliage_material.tres" id="11_foliage"]
-[ext_resource type="ShaderMaterial" path="res://assets/models/props/undergrowth_material.tres" id="12_low"]
 [ext_resource type="ArrayMesh" path="res://assets/models/props/grass.res" id="20_grass"]
 [ext_resource type="ArrayMesh" path="res://assets/models/props/fern.res" id="21_fern"]
-[ext_resource type="ArrayMesh" path="res://assets/models/props/mushrooms.res" id="22_mushrooms"]
-[ext_resource type="ArrayMesh" path="res://assets/models/props/pebble.res" id="23_pebble"]
-[ext_resource type="ArrayMesh" path="res://assets/models/props/bush.res" id="24_bush"]
-[ext_resource type="ArrayMesh" path="res://assets/models/props/tree_broad.res" id="25_tree_broad"]
-[ext_resource type="ArrayMesh" path="res://assets/models/props/palm.res" id="26_palm"]
-[ext_resource type="ArrayMesh" path="res://assets/models/props/tree_tall.res" id="27_tree_tall"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/flowers_white.res" id="22_flowers_white"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/flowers_yellow.res" id="23_flowers_yellow"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/flowers_red.res" id="24_flowers_red"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/mushrooms.res" id="25_mushrooms"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/reeds.res" id="26_reeds"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/lilies.res" id="27_lilies"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/stepping_stone.res" id="28_stepping_stone"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/gate.res" id="29_gate"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/column.res" id="30_column"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/column_broken.res" id="31_column_broken"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/wall.res" id="32_wall"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/idol.res" id="33_idol"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/pebble.res" id="34_pebble"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/bush.res" id="35_bush"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/broad_leaves.res" id="36_broad_leaves"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/mushrooms_glow.res" id="37_mushrooms_glow"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/giant_tree.res" id="38_giant_tree"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/tree_broad.res" id="39_tree_broad"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/palm.res" id="40_palm"]
+[ext_resource type="ArrayMesh" path="res://assets/models/props/tree_tall.res" id="41_tree_tall"]
 
 [sub_resource type="Resource" id="obstacle_0"]
 script = ExtResource("2_obstacle")
@@ -94,127 +109,445 @@ radius = 0.9
 height = 0.55
 yaw_degrees = 160.0
 
+[sub_resource type="Resource" id="brook"]
+script = ExtResource("3_path")
+points = PackedVector2Array(-62, -24, -46, -19, -34, -20.5, -25, -15.5, -17.5, -15, -10, -12.8, -3, -13.6, 4, -11.4, 10, -8.2, 16, -6.6, 23, -8.6, 31, -6.5, 40, -9, 50, -6, 62, -9)
+width = 1.9
+
+[sub_resource type="Resource" id="trail_ns"]
+script = ExtResource("3_path")
+points = PackedVector2Array(-3, 62, -1, 44, 1.5, 33, 0.5, 24, 2.2, 15, 0.4, 7, 0, 0, -1.6, -7, 0.6, -13, -2.6, -19, -4.6, -27, -5, -36, -8, -48, -6, -62)
+width = 1.7
+
+[sub_resource type="Resource" id="trail_we"]
+script = ExtResource("3_path")
+points = PackedVector2Array(-62, 12, -46, 9, -34, 10.5, -25, 8, -16.5, 2, -8, 0.6, 0, 0.4, 7, 3, 14, 5.4, 22, 9.6, 31, 11, 43, 8, 62, 12)
+width = 1.5
+
 [sub_resource type="Resource" id="decor_grass"]
 script = ExtResource("10_layer")
 id = &"grass"
 mesh = ExtResource("20_grass")
-material = ExtResource("12_low")
-count = 500
+count = 520
+low_quality_share = 0.5
 zone = 0
-scale_min = 0.8
-scale_max = 1.5
-tint_a = Color(0.75, 0.8, 0.95, 1)
-tint_b = Color(1.2, 1.15, 1.0, 1)
+cluster = 4
+cluster_radius = 1.5
+clearance = 0.25
+scale_min = 0.75
+scale_max = 1.35
+tint_a = Color(0.8, 0.86, 0.86, 1)
+tint_b = Color(1.16, 1.12, 0.98, 1)
+shade_height = 0.5
 
 [sub_resource type="Resource" id="decor_ferns"]
 script = ExtResource("10_layer")
 id = &"ferns"
 mesh = ExtResource("21_fern")
-material = ExtResource("12_low")
-count = 90
+count = 70
+low_quality_share = 0.5
 zone = 0
+cluster = 2
+cluster_radius = 0.9
+clearance = 0.35
 scale_min = 0.7
-scale_max = 1.3
-tint_a = Color(0.75, 0.8, 0.95, 1)
-tint_b = Color(1.2, 1.15, 1.0, 1)
+scale_max = 1.15
+tint_a = Color(0.8, 0.86, 0.86, 1)
+tint_b = Color(1.16, 1.12, 0.98, 1)
+shade_height = 0.5
+
+[sub_resource type="Resource" id="decor_flowers_white"]
+script = ExtResource("10_layer")
+id = &"flowers_white"
+mesh = ExtResource("22_flowers_white")
+count = 56
+low_quality_share = 0.5
+zone = 0
+cluster = 7
+cluster_radius = 1.5
+clearance = 0.2
+scale_min = 0.8
+scale_max = 1.25
+tint_a = Color(0.8, 0.86, 0.86, 1)
+tint_b = Color(1.16, 1.12, 0.98, 1)
+shade_height = 0.3
+
+[sub_resource type="Resource" id="decor_flowers_yellow"]
+script = ExtResource("10_layer")
+id = &"flowers_yellow"
+mesh = ExtResource("23_flowers_yellow")
+count = 42
+low_quality_share = 0.5
+zone = 0
+cluster = 7
+cluster_radius = 1.4
+clearance = 0.2
+scale_min = 0.8
+scale_max = 1.2
+tint_a = Color(0.8, 0.86, 0.86, 1)
+tint_b = Color(1.16, 1.12, 0.98, 1)
+shade_height = 0.3
+
+[sub_resource type="Resource" id="decor_flowers_red"]
+script = ExtResource("10_layer")
+id = &"flowers_red"
+mesh = ExtResource("24_flowers_red")
+count = 28
+low_quality_share = 0.5
+zone = 0
+cluster = 7
+cluster_radius = 1.3
+clearance = 0.2
+scale_min = 0.75
+scale_max = 1.15
+tint_a = Color(0.8, 0.86, 0.86, 1)
+tint_b = Color(1.16, 1.12, 0.98, 1)
+shade_height = 0.3
 
 [sub_resource type="Resource" id="decor_mushrooms"]
 script = ExtResource("10_layer")
 id = &"mushrooms"
-mesh = ExtResource("22_mushrooms")
-material = ExtResource("12_low")
-count = 28
+mesh = ExtResource("25_mushrooms")
+count = 30
+low_quality_share = 0.5
 zone = 0
+cluster = 3
+cluster_radius = 0.7
+clearance = 0.2
+scale_min = 0.7
+scale_max = 1.2
+tint_a = Color(0.8, 0.86, 0.86, 1)
+tint_b = Color(1.16, 1.12, 0.98, 1)
+shade_height = 0.3
+
+[sub_resource type="Resource" id="decor_reeds"]
+script = ExtResource("10_layer")
+id = &"reeds"
+mesh = ExtResource("26_reeds")
+count = 130
+low_quality_share = 0.5
+zone = 2
+cluster = 4
+cluster_radius = 0.6
+clearance = 0.8
+ring_near = -0.1
+ring_far = 0.35
+scale_min = 0.75
+scale_max = 1.2
+tint_a = Color(0.8, 0.86, 0.86, 1)
+tint_b = Color(1.16, 1.12, 0.98, 1)
+shade_height = 0.5
+
+[sub_resource type="Resource" id="decor_lilies"]
+script = ExtResource("10_layer")
+id = &"lilies"
+mesh = ExtResource("27_lilies")
+count = 16
+low_quality_share = 0.6
+zone = 2
+cluster = 1
+cluster_radius = 0.6
+clearance = 1
+ring_near = -0.62
+ring_far = -0.42
 scale_min = 0.8
-scale_max = 1.5
-tint_a = Color(0.75, 0.8, 0.95, 1)
-tint_b = Color(1.2, 1.15, 1.0, 1)
+scale_max = 1.15
+tint_a = Color(0.8, 0.86, 0.86, 1)
+tint_b = Color(1.16, 1.12, 0.98, 1)
+shade_height = 0.05
+
+[sub_resource type="Resource" id="decor_stepping_stones"]
+script = ExtResource("10_layer")
+id = &"stepping_stones"
+mesh = ExtResource("28_stepping_stone")
+count = 8
+low_quality_share = 1
+zone = 3
+places = PackedVector3Array(-0.9, -11.75, 0, -0.35, -12.25, 40, -0.1, -12.85, 90, 0.35, -13.35, 20, 0.5, -13.95, 70, 0.85, -14.45, 120, -0.95, -12.5, 10, 0.95, -13, 80)
+footprint = 0
+scale_min = 0.8
+scale_max = 1.05
+tint_a = Color(0.8, 0.86, 0.86, 1)
+tint_b = Color(1.16, 1.12, 0.98, 1)
+shade_height = 0.05
+
+[sub_resource type="Resource" id="decor_gate"]
+script = ExtResource("10_layer")
+id = &"gate"
+mesh = ExtResource("29_gate")
+count = 1
+low_quality_share = 1
+zone = 3
+places = PackedVector3Array(-5.2, -34.6, 3)
+footprint = 4.6
+scale_min = 1.15
+scale_max = 1.2
+tint_a = Color(0.8, 0.86, 0.86, 1)
+tint_b = Color(1.16, 1.12, 0.98, 1)
+shade_height = 1.6
+
+[sub_resource type="Resource" id="decor_columns"]
+script = ExtResource("10_layer")
+id = &"columns"
+mesh = ExtResource("30_column")
+count = 7
+low_quality_share = 1
+zone = 3
+places = PackedVector3Array(-11.5, -32.6, 12, 2.4, -32.8, -8, 9.5, -33.4, 20, 33.4, 15.5, 30, 33, 6.6, 10, -33.2, 4.6, 0, -33.4, 14.6, 44)
+footprint = 1.7
+scale_min = 0.95
+scale_max = 1.2
+tint_a = Color(0.8, 0.86, 0.86, 1)
+tint_b = Color(1.16, 1.12, 0.98, 1)
+shade_height = 1.4
+
+[sub_resource type="Resource" id="decor_columns_broken"]
+script = ExtResource("10_layer")
+id = &"columns_broken"
+mesh = ExtResource("31_column_broken")
+count = 5
+low_quality_share = 1
+zone = 3
+places = PackedVector3Array(-16.8, -32.4, 15, 14.6, -32.6, -20, 33.2, -2.4, 60, -33.6, -6, 110, -34.4, 21.5, 75)
+footprint = 2.4
+scale_min = 0.95
+scale_max = 1.15
+tint_a = Color(0.8, 0.86, 0.86, 1)
+tint_b = Color(1.16, 1.12, 0.98, 1)
+shade_height = 1.2
+
+[sub_resource type="Resource" id="decor_walls"]
+script = ExtResource("10_layer")
+id = &"walls"
+mesh = ExtResource("32_wall")
+count = 6
+low_quality_share = 1
+zone = 3
+places = PackedVector3Array(-22.4, -33.2, 5, 20.2, -33.6, -6, 34.2, 20.6, -82, -34.4, -13.2, 84, 34, -16.5, -95, -34.2, 9.7, 95)
+footprint = 2.8
+scale_min = 0.95
+scale_max = 1.2
+tint_a = Color(0.8, 0.86, 0.86, 1)
+tint_b = Color(1.16, 1.12, 0.98, 1)
+shade_height = 1.4
+
+[sub_resource type="Resource" id="decor_idols"]
+script = ExtResource("10_layer")
+id = &"idols"
+mesh = ExtResource("33_idol")
+count = 3
+low_quality_share = 1
+zone = 3
+places = PackedVector3Array(5.8, -32.9, 4, -34, -16.4, 62, 33.8, 11, -90)
+footprint = 2
+scale_min = 1
+scale_max = 1.1
+tint_a = Color(0.8, 0.86, 0.86, 1)
+tint_b = Color(1.16, 1.12, 0.98, 1)
+shade_height = 1.2
 
 [sub_resource type="Resource" id="decor_border_stones"]
 script = ExtResource("10_layer")
 id = &"border_stones"
-mesh = ExtResource("23_pebble")
-material = ExtResource("12_low")
-count = 130
+mesh = ExtResource("34_pebble")
+count = 99
+low_quality_share = 0.5
 zone = 1
-ring_near = 0.2
-ring_far = 0.9
-south_near = 0.2
-scale_min = 0.25
-scale_max = 0.55
-tint_a = Color(0.75, 0.8, 0.95, 1)
-tint_b = Color(1.2, 1.15, 1.0, 1)
+cluster = 3
+cluster_radius = 0.9
+clearance = 0.1
+ring_near = 0.25
+ring_far = 1.4
+south_near = 0.25
+scale_min = 0.22
+scale_max = 0.5
+tint_a = Color(0.8, 0.86, 0.86, 1)
+tint_b = Color(1.16, 1.12, 0.98, 1)
+shade_height = 0.6
 
 [sub_resource type="Resource" id="decor_bushes"]
 script = ExtResource("10_layer")
 id = &"bushes"
-mesh = ExtResource("24_bush")
-material = ExtResource("12_low")
-count = 130
+mesh = ExtResource("35_bush")
+count = 100
+low_quality_share = 0.45
 zone = 1
-ring_near = 0.9
-ring_far = 5.0
-south_near = 0.9
+cluster = 2
+cluster_radius = 1.4
+clearance = 0.6
+ring_near = 1
+ring_far = 6
+south_near = 1
 scale_min = 0.7
+scale_max = 1.45
+tint_a = Color(0.8, 0.86, 0.86, 1)
+tint_b = Color(1.16, 1.12, 0.98, 1)
+shade_height = 0.9
+
+[sub_resource type="Resource" id="decor_broad_leaves"]
+script = ExtResource("10_layer")
+id = &"broad_leaves"
+mesh = ExtResource("36_broad_leaves")
+count = 110
+low_quality_share = 0.45
+zone = 1
+cluster = 3
+cluster_radius = 1.5
+clearance = 0.4
+ring_near = 0.7
+ring_far = 6
+south_near = 0.7
+scale_min = 0.65
+scale_max = 1.2
+tint_a = Color(0.8, 0.86, 0.86, 1)
+tint_b = Color(1.16, 1.12, 0.98, 1)
+shade_height = 0.9
+
+[sub_resource type="Resource" id="decor_ring_ferns"]
+script = ExtResource("10_layer")
+id = &"ring_ferns"
+mesh = ExtResource("21_fern")
+count = 120
+low_quality_share = 0.4
+zone = 1
+cluster = 4
+cluster_radius = 1.3
+clearance = 0.2
+ring_near = 0.4
+ring_far = 7
+south_near = 0.4
+scale_min = 1
+scale_max = 1.9
+tint_a = Color(0.8, 0.86, 0.86, 1)
+tint_b = Color(1.16, 1.12, 0.98, 1)
+shade_height = 0.7
+
+[sub_resource type="Resource" id="decor_ring_flowers"]
+script = ExtResource("10_layer")
+id = &"ring_flowers"
+mesh = ExtResource("22_flowers_white")
+count = 42
+low_quality_share = 0.4
+zone = 1
+cluster = 6
+cluster_radius = 1.2
+clearance = 0.2
+ring_near = 0.4
+ring_far = 3
+south_near = 0.4
+scale_min = 1.1
+scale_max = 1.7
+tint_a = Color(0.8, 0.86, 0.86, 1)
+tint_b = Color(1.16, 1.12, 0.98, 1)
+shade_height = 0.3
+
+[sub_resource type="Resource" id="decor_glow_mushrooms"]
+script = ExtResource("10_layer")
+id = &"glow_mushrooms"
+mesh = ExtResource("37_mushrooms_glow")
+count = 44
+low_quality_share = 0.5
+zone = 1
+cluster = 4
+cluster_radius = 0.9
+clearance = 0.2
+ring_near = 0.6
+ring_far = 6
+south_near = 0.6
+scale_min = 0.8
 scale_max = 1.5
-tint_a = Color(0.75, 0.8, 0.95, 1)
-tint_b = Color(1.2, 1.15, 1.0, 1)
+tint_a = Color(0.62, 0.7, 0.6, 1)
+tint_b = Color(0.85, 0.9, 0.8, 1)
+shade_height = 0.4
+
+[sub_resource type="Resource" id="decor_giant_trees"]
+script = ExtResource("10_layer")
+id = &"giant_trees"
+mesh = ExtResource("38_giant_tree")
+count = 22
+low_quality_share = 0.6
+zone = 1
+cluster = 1
+cluster_radius = 1
+clearance = 1.6
+ring_near = 7
+ring_far = 13
+south_near = 18
+scale_min = 0.8
+scale_max = 1.15
+tint_a = Color(0.8, 0.86, 0.86, 1)
+tint_b = Color(1.16, 1.12, 0.98, 1)
+shade_height = 5
 
 [sub_resource type="Resource" id="decor_trees"]
 script = ExtResource("10_layer")
 id = &"trees"
-mesh = ExtResource("25_tree_broad")
-material = ExtResource("11_foliage")
-count = 76
+mesh = ExtResource("39_tree_broad")
+count = 52
+low_quality_share = 0.5
 zone = 1
-ring_near = 3.0
-ring_far = 12.0
-south_near = 13.0
+cluster = 1
+cluster_radius = 1
+clearance = 0.9
+ring_near = 3.4
+ring_far = 13
+south_near = 13
 scale_min = 0.85
 scale_max = 1.35
-tint_a = Color(0.75, 0.8, 0.95, 1)
-tint_b = Color(1.2, 1.15, 1.0, 1)
+tint_a = Color(0.8, 0.86, 0.86, 1)
+tint_b = Color(1.16, 1.12, 0.98, 1)
+shade_height = 3.4
 
 [sub_resource type="Resource" id="decor_palms"]
 script = ExtResource("10_layer")
 id = &"palms"
-mesh = ExtResource("26_palm")
-material = ExtResource("11_foliage")
-count = 44
+mesh = ExtResource("40_palm")
+count = 36
+low_quality_share = 0.5
 zone = 1
-ring_near = 2.5
-ring_far = 9.0
-south_near = 13.0
+cluster = 1
+cluster_radius = 1
+clearance = 0.7
+ring_near = 2.8
+ring_far = 9
+south_near = 13
 scale_min = 0.9
-scale_max = 1.4
-tint_a = Color(0.75, 0.8, 0.95, 1)
-tint_b = Color(1.2, 1.15, 1.0, 1)
+scale_max = 1.35
+tint_a = Color(0.8, 0.86, 0.86, 1)
+tint_b = Color(1.16, 1.12, 0.98, 1)
+shade_height = 3
 
 [sub_resource type="Resource" id="decor_tall_trees"]
 script = ExtResource("10_layer")
 id = &"tall_trees"
-mesh = ExtResource("27_tree_tall")
-material = ExtResource("11_foliage")
-count = 104
+mesh = ExtResource("41_tree_tall")
+count = 70
+low_quality_share = 0.5
 zone = 1
-ring_near = 8.0
-ring_far = 26.0
-south_near = 15.0
-scale_min = 1.0
+cluster = 1
+cluster_radius = 1
+clearance = 0.9
+ring_near = 9
+ring_far = 26
+south_near = 15
+scale_min = 1
 scale_max = 1.7
-tint_a = Color(0.75, 0.8, 0.95, 1)
-tint_b = Color(1.2, 1.15, 1.0, 1)
+tint_a = Color(0.8, 0.86, 0.86, 1)
+tint_b = Color(1.16, 1.12, 0.98, 1)
+shade_height = 4
 
 [resource]
 script = ExtResource("1_arena")
 size = 60.0
 obstacles = Array[ExtResource("2_obstacle")]([SubResource("obstacle_0"), SubResource("obstacle_1"), SubResource("obstacle_2"), SubResource("obstacle_3"), SubResource("obstacle_4"), SubResource("obstacle_5"), SubResource("obstacle_6"), SubResource("obstacle_7"), SubResource("obstacle_8"), SubResource("obstacle_9")])
-ground_color = Color(0.14, 0.34, 0.29, 1)
-ground_color_b = Color(0.1, 0.28, 0.27, 1)
-outside_color = Color(0.06, 0.17, 0.18, 1)
-border_color = Color(0.3, 0.55, 0.42, 1)
-border_width = 0.4
 outside_margin = 30.0
-ground_cell = 2.5
-decor = Array[ExtResource("10_layer")]([SubResource("decor_grass"), SubResource("decor_ferns"), SubResource("decor_mushrooms"), SubResource("decor_border_stones"), SubResource("decor_bushes"), SubResource("decor_trees"), SubResource("decor_palms"), SubResource("decor_tall_trees")])
+ground_material = ExtResource("4_ground")
+water_material = ExtResource("5_water")
+trails = Array[ExtResource("3_path")]([SubResource("trail_ns"), SubResource("trail_we")])
+brook = SubResource("brook")
+paving = PackedVector3Array(0, 0.2, 4.6, -1, -10.4, 1.7, 1, -15.6, 1.7, -4.8, -29.5, 3.6, -16, -24, 2.2, 27, 11, 2.4, -27.5, 8.8, 2.2, -26, -22, 2)
+decor = Array[ExtResource("10_layer")]([SubResource("decor_grass"), SubResource("decor_ferns"), SubResource("decor_flowers_white"), SubResource("decor_flowers_yellow"), SubResource("decor_flowers_red"), SubResource("decor_mushrooms"), SubResource("decor_reeds"), SubResource("decor_lilies"), SubResource("decor_stepping_stones"), SubResource("decor_gate"), SubResource("decor_columns"), SubResource("decor_columns_broken"), SubResource("decor_walls"), SubResource("decor_idols"), SubResource("decor_border_stones"), SubResource("decor_bushes"), SubResource("decor_broad_leaves"), SubResource("decor_ring_ferns"), SubResource("decor_ring_flowers"), SubResource("decor_glow_mushrooms"), SubResource("decor_giant_trees"), SubResource("decor_trees"), SubResource("decor_palms"), SubResource("decor_tall_trees")])
+sector_size = 30.0
+fireflies = 72
+fireflies_inside = 5.0
 decor_seed = 7

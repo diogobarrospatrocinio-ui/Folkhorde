@@ -19,6 +19,8 @@ static var simple: bool = false
 ## Faces turned down more than this are never seen by the camera, which looks from above.
 const UNDERSIDE: float = -0.8
 
+## Leaves with one face (2 triangles): for the scenery, whose shader draws both sides.
+var thin_leaves: bool = false
 var kind: Kind = Kind.BODY
 var paint: Color = Color(0.5, 0.5, 0.5, 0.0)
 ## Applied to everything added after it changes.
@@ -199,7 +201,7 @@ func leaf(base: Vector3, tip: Vector3, width: float, up: Vector3, weight_tip: fl
 	var middle: Vector3 = base + along * 0.45 + up.normalized() * width * 0.12
 	var back: Vector3 = up.normalized()
 	var first: int = _positions.size()
-	for facing: float in ([1.0] if simple else [1.0, -1.0]):
+	for facing: float in ([1.0] if simple or thin_leaves else [1.0, -1.0]):
 		var row: int = _positions.size()
 		_vertex(base, 0.0)
 		_vertex(middle + side, weight_tip * 0.45)
@@ -216,7 +218,7 @@ func ground_shadow(radius: float, sides: int = 8) -> MeshKit:
 		sides = 6
 	var keep: Color = paint
 	var first: int = _positions.size()
-	color(Color(0.07, 0.17, 0.19), Kind.SHADOW)
+	color(Color(0.08, 0.16, 0.1), Kind.SHADOW)
 	_vertex(Vector3.ZERO, 0.0)
 	for s: int in sides:
 		var a: float = TAU * float(s) / float(sides)

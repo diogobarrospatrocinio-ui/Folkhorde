@@ -1,11 +1,13 @@
 [gd_resource type="ShaderMaterial" load_steps=2 format=3]
 
-[ext_resource type="Shader" path="res://assets/shaders/prop.gdshader" id="1_prop"]
+[ext_resource type="Shader" path="res://assets/shaders/foliage.gdshader" id="1_foliage"]
 
 [resource]
 render_priority = 0
-shader = ExtResource("1_prop")
+shader = ExtResource("1_foliage")
 shader_parameter/wind_amount = 0.12
+shader_parameter/wind_speed = 1.6
+shader_parameter/foot_shade = 0.55
 shader_parameter/emission_amount = 0.1
-shader_parameter/shade_height = 4.0
-shader_parameter/foot_shade = 0.6
+shader_parameter/top_light = 0.32
+shader_parameter/glow_amount = 1.0

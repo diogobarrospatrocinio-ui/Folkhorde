@@ -68,11 +68,14 @@ func _process(delta: float) -> void:
 
 
 func _build_woods() -> void:
-	add_child(ArenaScenery.build_floor(ARENA))
+	var ground: Node3D = ArenaScenery.build_floor(ARENA)
+	ArenaScenery.set_floor_quality(ground, Settings.is_low_quality())
+	add_child(ground)
 	var decor: Node3D = ArenaScenery.build_decor(ARENA)
 	ArenaScenery.apply_quality(decor, ARENA, Settings.is_low_quality())
 	add_child(decor)
 	var u: float = LIGHTING.progress(WAVE_OF_THE_LIGHT)
+	ArenaScenery.set_mist_color(ground, LIGHTING.mist_color.sample(u))
 	var moon: DirectionalLight3D = DirectionalLight3D.new()
 	moon.shadow_enabled = false
 	moon.light_color = LIGHTING.light_color.sample(u)

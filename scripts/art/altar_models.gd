@@ -3,9 +3,9 @@ extends RefCounted
 ## The Altares da Mata and the baú, made of primitives (see MeshKit). About 2 m tall; kinds
 ## GLOW and FLAME make their own light.
 
-const STONE: Color = Color(0.5, 0.53, 0.62)
-const STONE_DARK: Color = Color(0.36, 0.38, 0.47)
-const MOSS: Color = Color(0.24, 0.55, 0.34)
+const STONE: Color = Color(0.54, 0.55, 0.51)
+const STONE_DARK: Color = Color(0.36, 0.38, 0.36)
+const MOSS: Color = Color(0.29, 0.44, 0.18)
 const GOLD: Color = Color(1.0, 0.82, 0.3)
 const WOOD: Color = Color(0.5, 0.32, 0.2)
 
@@ -34,8 +34,8 @@ static func light() -> MeshKit:
 
 ## Altar do Desafio: crossed bordunas over a brazier.
 static func challenge() -> MeshKit:
-	var k: MeshKit = _base(MeshKit.new(), Color(0.55, 0.42, 0.4))
-	k.color(Color(0.34, 0.26, 0.26)).tube(PackedVector3Array([Vector3(0.0, 0.5, 0.0), Vector3(0.0, 0.75, 0.0), Vector3(0.0, 1.05, 0.0)]), PackedFloat32Array([0.26, 0.4, 0.62]), 8)
+	var k: MeshKit = _base(MeshKit.new(), Color(0.52, 0.47, 0.42))
+	k.color(Color(0.32, 0.28, 0.25)).tube(PackedVector3Array([Vector3(0.0, 0.5, 0.0), Vector3(0.0, 0.75, 0.0), Vector3(0.0, 1.05, 0.0)]), PackedFloat32Array([0.26, 0.4, 0.62]), 8)
 	for side: float in [-1.0, 1.0]:
 		k.color(WOOD).limb(Vector3(0.75 * side, 0.4, 0.1), Vector3(-0.72 * side, 2.1, 0.1), 0.09, 0.17, 5)
 		k.color(Color(0.9, 0.2, 0.15)).ball(Vector3(-0.8 * side, 2.2, 0.1), Vector3(0.24, 0.24, 0.24), 6, 4)

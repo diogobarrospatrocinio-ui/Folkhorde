@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/firefly.gdshader" id="1_firefly"]
+
+[resource]
+render_priority = -10
+shader = ExtResource("1_firefly")
+shader_parameter/glow_color = Color(0.86, 1, 0.42, 1)
+shader_parameter/size = 0.62
+shader_parameter/night = 1.0

@@ -1,82 +1,68 @@
 class_name ArenaScenery
 extends RefCounted
-## Looks of the arena, built once from ArenaData: the low-poly floor, the rocks and logs of
-## the obstacles and the forest around the clearing. No collisions here (see Arena).
+## Looks of the arena, built from ArenaData: the ground with its trails, the brook, the mist,
+## the rocks and logs of the obstacles and the forest around the clearing. No collisions here
+## (see Arena), and nothing here changes the game.
+## The copies of every DecorLayer are joined in one mesh per sector of the ground: one draw call
+## per sector, however many kinds of plants there are, and only the sectors in sight are drawn.
 
 const ROCK_MESHES: Array[Mesh] = [preload("res://assets/models/props/rock_a.res"), preload("res://assets/models/props/rock_b.res")]
 const LOG_MESH: Mesh = preload("res://assets/models/props/log.res")
 const KEY_PROP_MATERIAL: ShaderMaterial = preload("res://assets/models/props/key_prop_material.tres")
+const FOLIAGE_MATERIAL: ShaderMaterial = preload("res://assets/models/props/foliage_material.tres")
+const MIST_MATERIAL: ShaderMaterial = preload("res://assets/models/props/mist_material.tres")
+const FIREFLY_MATERIAL: ShaderMaterial = preload("res://assets/models/props/firefly_material.tres")
 ## Free space around an obstacle.
 const OBSTACLE_GAP: float = 0.3
 const PLACE_ATTEMPTS: int = 8
+## The brook lies this much above the ground, under every shadow and mark.
+const WATER_HEIGHT: float = 0.008
+const PARAM_DETAIL: StringName = &"detail"
+const PARAM_MIST: StringName = &"mist_color"
+const PARAM_NIGHT: StringName = &"night"
+## Children of the ground and of the scenery.
+const GROUND: NodePath = ^"Ground"
+const MIST: NodePath = ^"Mist"
+const FIREFLIES: NodePath = ^"Fireflies"
 
 
-## Flat floor of triangles with slightly different colours (vertex colours, no texture).
-static func build_floor(data: ArenaData) -> MeshInstance3D:
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = data.decor_seed
-	var half: float = data.half_size()
-	var reach: float = half + data.outside_margin
-	var cells: int = maxi(int(ceilf(reach * 2.0 / data.ground_cell)), 1)
+## What one sector is made of while it is being joined.
+class Sector:
+	extends RefCounted
 	var points: PackedVector3Array = PackedVector3Array()
-	var colors: PackedColorArray = PackedColorArray()
-	# Corners are moved a little, except on the border of the clearing and outside it.
-	var corner: Array[PackedVector3Array] = []
-	for z: int in cells + 1:
-		var row: PackedVector3Array = PackedVector3Array()
-		for x: int in cells + 1:
-			var p: Vector3 = Vector3(-reach + float(x) * data.ground_cell, 0.0, -reach + float(z) * data.ground_cell)
-			var jitter: Vector3 = Vector3(rng.randf_range(-1.0, 1.0), 0.0, rng.randf_range(-1.0, 1.0)) * data.ground_cell * 0.3
-			if absf(absf(p.x) - half) > data.ground_cell * 0.6 and absf(absf(p.z) - half) > data.ground_cell * 0.6:
-				p += jitter
-			row.append(p)
-		corner.append(row)
-	for z: int in cells:
-		for x: int in cells:
-			var a: Vector3 = corner[z][x]
-			var b: Vector3 = corner[z][x + 1]
-			var c: Vector3 = corner[z + 1][x + 1]
-			var d: Vector3 = corner[z + 1][x]
-			var flip: bool = rng.randf() < 0.5
-			for triangle: Array in ([[a, b, c], [a, c, d]] if flip else [[a, b, d], [b, c, d]]):
-				var middle: Vector3 = ((triangle[0] as Vector3) + (triangle[1] as Vector3) + (triangle[2] as Vector3)) / 3.0
-				var color: Color = data.ground_color.lerp(data.ground_color_b, rng.randf())
-				if maxf(absf(middle.x), absf(middle.z)) > half:
-					color = data.outside_color * rng.randf_range(0.75, 1.25)
-				for p: Vector3 in triangle:
-					points.append(p)
-					colors.append(Color(color, 1.0))
-	# The border line: four strips just above the floor.
-	var w: float = data.border_width
-	if w > 0.0:
-		for side: int in 4:
-			var turn: Basis = Basis(Vector3.UP, float(side) * PI * 0.5)
-			var quad: Array[Vector3] = [Vector3(-half - w, 0.012, -half - w), Vector3(half + w, 0.012, -half - w), Vector3(half, 0.012, -half), Vector3(-half, 0.012, -half)]
-			for k: int in [0, 1, 2, 0, 2, 3]:
-				points.append(turn * quad[k])
-				colors.append(data.border_color)
-	var normals: PackedVector3Array = PackedVector3Array()
-	normals.resize(points.size())
-	normals.fill(Vector3.UP)
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = points
-	arrays[Mesh.ARRAY_NORMAL] = normals
-	arrays[Mesh.ARRAY_COLOR] = colors
-	var mesh: ArrayMesh = ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
-	material.vertex_color_is_srgb = true
-	material.roughness = 1.0
-	material.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mesh.surface_set_material(0, material)
-	var ground: MeshInstance3D = MeshInstance3D.new()
-	ground.name = "Ground"
-	ground.mesh = mesh
-	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return ground
+	var uvs: PackedVector2Array = PackedVector2Array()
+	var roots: PackedVector2Array = PackedVector2Array()
+	var paints: PackedByteArray = PackedByteArray()
+	var tints: PackedColorArray = PackedColorArray()
+	var indices: PackedInt32Array = PackedInt32Array()
+
+
+## The ground (one square with its own copy of the material), the brook and the mist.
+static func build_floor(data: ArenaData) -> Node3D:
+	var root: Node3D = Node3D.new()
+	root.name = "Floor"
+	var reach: float = data.half_size() + data.outside_margin
+	var plane: PlaneMesh = PlaneMesh.new()
+	plane.size = Vector2(reach * 2.0, reach * 2.0)
+	var material: ShaderMaterial = data.ground_material.duplicate() as ShaderMaterial
+	material.set_shader_parameter(&"map_size", reach * 2.0)
+	material.set_shader_parameter(&"half_size", data.half_size())
+	root.add_child(_picture("Ground", plane, material))
+	if data.brook != null:
+		root.add_child(_picture("Brook", _ribbon(data.brook), data.water_material))
+	root.add_child(_picture("Mist", _mist_sheets(data), MIST_MATERIAL.duplicate() as ShaderMaterial))
+	return root
+
+
+## The colour of the mist follows the light of the wave.
+static func set_mist_color(floor_root: Node3D, color: Color) -> void:
+	for path: NodePath in [GROUND, MIST]:
+		((floor_root.get_node(path) as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter(PARAM_MIST, color)
+
+
+## Less detail on the ground of the Low quality.
+static func set_floor_quality(floor_root: Node3D, low: bool) -> void:
+	((floor_root.get_node(GROUND) as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter(PARAM_DETAIL, 0.0 if low else 1.0)
 
 
 ## The models used by the obstacles; the last one is the log.
@@ -107,10 +93,19 @@ static func build_obstacles(data: ArenaData) -> Node3D:
 	var root: Node3D = Node3D.new()
 	root.name = "ObstacleModels"
 	var meshes: Array[Mesh] = obstacle_meshes()
+	var reach: float = data.half_size()
 	for m: int in meshes.size():
 		var places: Array[Transform3D] = obstacle_places(data, m)
-		if not places.is_empty():
-			root.add_child(_multimesh("Obstacles%d" % m, meshes[m], KEY_PROP_MATERIAL, places, PackedColorArray(), data))
+		if places.is_empty():
+			continue
+		var mm: MultiMesh = MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = meshes[m]
+		mm.instance_count = places.size()
+		for k: int in places.size():
+			mm.set_instance_transform(k, places[k])
+		mm.custom_aabb = AABB(Vector3(-reach, -1.0, -reach), Vector3(reach * 2.0, 6.0, reach * 2.0))
+		root.add_child(_still("Obstacles%d" % m, mm, KEY_PROP_MATERIAL))
 	return root
 
 
@@ -121,37 +116,127 @@ static func decor_places(data: ArenaData, k: int, tints: Array[Color]) -> Array[
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = data.decor_seed + 1000 * (k + 1)
 	var places: Array[Transform3D] = []
-	for n: int in layer.count:
-		var at: Vector3 = _inside_point(data, rng) if layer.zone == DecorLayer.Zone.INSIDE else _ring_point(data, layer, rng, n)
+	var amount: int = layer.places.size() if layer.zone == DecorLayer.Zone.PLACED else layer.count
+	var center: Vector3 = Vector3.INF
+	for n: int in amount:
+		var at: Vector3 = Vector3.INF
+		var yaw: float = rng.randf() * TAU
+		if layer.zone == DecorLayer.Zone.PLACED:
+			at = Vector3(layer.places[n].x, 0.0, layer.places[n].y)
+			yaw = deg_to_rad(layer.places[n].z)
+		elif n % layer.cluster == 0 or not center.is_finite():
+			center = _point(data, layer, rng, n)
+			at = center
+		else:
+			for attempt: int in PLACE_ATTEMPTS:
+				var turn: float = rng.randf() * TAU
+				var away: float = sqrt(rng.randf()) * layer.cluster_radius
+				var near: Vector3 = center + Vector3(cos(turn) * away, 0.0, sin(turn) * away)
+				if _allowed(data, layer, near):
+					at = near
+					break
+		var size: float = rng.randf_range(layer.scale_min, layer.scale_max)
+		var tall: float = size * rng.randf_range(0.92, 1.12)
+		var tint: Color = layer.tint_a.lerp(layer.tint_b, rng.randf())
 		if not at.is_finite():
 			continue
-		var size: float = rng.randf_range(layer.scale_min, layer.scale_max)
-		places.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(size, size * rng.randf_range(0.9, 1.15), size)), at))
-		tints.append(layer.tint_a.lerp(layer.tint_b, rng.randf()))
+		places.append(Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3(size, tall, size)), at))
+		tints.append(tint)
 	return places
 
 
+## The scenery: one node per sector, plus the fireflies.
 static func build_decor(data: ArenaData) -> Node3D:
 	var root: Node3D = Node3D.new()
 	root.name = "Decor"
+	var side: int = _sectors_per_side(data)
+	for k: int in side * side:
+		var node: MeshInstance3D = _picture("Sector%d" % k, null, FOLIAGE_MATERIAL)
+		node.extra_cull_margin = 1.0
+		root.add_child(node)
+	root.add_child(_fireflies(data))
+	apply_quality(root, data, false)
+	return root
+
+
+## The Low quality draws only a part of the copies of each layer, spread over the whole arena.
+static func apply_quality(root: Node3D, data: ArenaData, low: bool) -> void:
+	var meshes: Array = sector_meshes(data, low)
+	for k: int in meshes.size():
+		(root.get_node("Sector%d" % k) as MeshInstance3D).mesh = meshes[k] as Mesh
+	var flies: MultiMesh = (root.get_node(FIREFLIES) as MultiMeshInstance3D).multimesh
+	flies.visible_instance_count = int(float(flies.instance_count) * 0.5) if low else -1
+
+
+## The fireflies fade when the day comes ([param night]: 1 = deep night).
+static func set_night(root: Node3D, night: float) -> void:
+	((root.get_node(FIREFLIES) as MultiMeshInstance3D).material_override as ShaderMaterial).set_shader_parameter(PARAM_NIGHT, night)
+
+
+## One mesh per sector (null = empty). Built once per quality and kept in the ArenaData.
+static func sector_meshes(data: ArenaData, low: bool) -> Array:
+	if data.scenery_cache.has(low):
+		return data.scenery_cache[low]
+	var side: int = _sectors_per_side(data)
+	var reach: float = data.half_size() + data.outside_margin
+	var sectors: Array[Sector] = []
+	for k: int in side * side:
+		sectors.append(Sector.new())
 	for k: int in data.decor.size():
 		var layer: DecorLayer = data.decor[k]
-		if layer == null or layer.mesh == null or layer.count <= 0:
+		if layer == null or layer.mesh == null:
 			continue
 		var tints: Array[Color] = []
 		var places: Array[Transform3D] = decor_places(data, k, tints)
 		_mix_order(places, tints, data.decor_seed + k)
-		root.add_child(_multimesh(String(layer.id), layer.mesh, layer.material, places, PackedColorArray(tints), data))
-	return root
+		var arrays: Array = layer.mesh.surface_get_arrays(0)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		var ids: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		var roots: PackedVector2Array = PackedVector2Array()
+		roots.resize(points.size())
+		var colors: PackedColorArray = PackedColorArray()
+		colors.resize(points.size())
+		for n: int in (roundi(float(places.size()) * layer.low_quality_share) if low else places.size()):
+			var at: Vector3 = places[n].origin
+			var column: int = clampi(int((at.x + reach) / data.sector_size), 0, side - 1)
+			var row: int = clampi(int((at.z + reach) / data.sector_size), 0, side - 1)
+			var sector: Sector = sectors[row * side + column]
+			var first: int = sector.points.size()
+			sector.points.append_array(places[n] * points)
+			sector.uvs.append_array(arrays[Mesh.ARRAY_TEX_UV] as PackedVector2Array)
+			sector.paints.append_array(arrays[Mesh.ARRAY_CUSTOM0] as PackedByteArray)
+			roots.fill(Vector2(at.x, at.z))
+			sector.roots.append_array(roots)
+			# See foliage.gdshader: half the tint, and how fast the shade of the foot ends.
+			colors.fill(Color(tints[n].r * 0.5, tints[n].g * 0.5, tints[n].b * 0.5, 0.1 / layer.shade_height))
+			sector.tints.append_array(colors)
+			for id: int in ids:
+				sector.indices.append(first + id)
+	var meshes: Array = []
+	for sector: Sector in sectors:
+		meshes.append(_joined(sector))
+	data.scenery_cache[low] = meshes
+	return meshes
 
 
-## The Low quality draws only the first copies of each layer.
-static func apply_quality(root: Node3D, data: ArenaData, low: bool) -> void:
-	for layer: DecorLayer in data.decor:
-		if layer == null or not root.has_node(NodePath(String(layer.id))):
-			continue
-		var mm: MultiMesh = (root.get_node(NodePath(String(layer.id))) as MultiMeshInstance3D).multimesh
-		mm.visible_instance_count = roundi(float(mm.instance_count) * layer.low_quality_share) if low else -1
+static func _joined(sector: Sector) -> Mesh:
+	if sector.indices.is_empty():
+		return null
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = sector.points
+	arrays[Mesh.ARRAY_TEX_UV] = sector.uvs
+	arrays[Mesh.ARRAY_TEX_UV2] = sector.roots
+	arrays[Mesh.ARRAY_COLOR] = sector.tints
+	arrays[Mesh.ARRAY_CUSTOM0] = sector.paints
+	arrays[Mesh.ARRAY_INDEX] = sector.indices
+	var mesh: ArrayMesh = ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	return mesh
+
+
+static func _sectors_per_side(data: ArenaData) -> int:
+	return maxi(ceili((data.half_size() + data.outside_margin) * 2.0 / data.sector_size), 1)
 
 
 ## Same places, another order: any first part of the list is spread over the whole arena.
@@ -168,55 +253,176 @@ static func _mix_order(places: Array[Transform3D], tints: Array[Color], seed_num
 		tints[other] = tint
 
 
-static func _inside_point(data: ArenaData, rng: RandomNumberGenerator) -> Vector3:
-	var limit: float = data.half_size() - 0.5
+static func _point(data: ArenaData, layer: DecorLayer, rng: RandomNumberGenerator, n: int) -> Vector3:
 	for attempt: int in PLACE_ATTEMPTS:
-		var p: Vector2 = Vector2(rng.randf_range(-limit, limit), rng.randf_range(-limit, limit))
-		var free: bool = true
-		for obstacle: ArenaObstacle in data.obstacles:
-			if obstacle != null and p.distance_to(obstacle.center) < obstacle.radius + OBSTACLE_GAP:
-				free = false
-				break
-		if free:
-			return Vector3(p.x, 0.0, p.y)
+		var at: Vector3 = Vector3.INF
+		match layer.zone:
+			DecorLayer.Zone.INSIDE:
+				var limit: float = data.half_size() - 0.5
+				at = Vector3(rng.randf_range(-limit, limit), 0.0, rng.randf_range(-limit, limit))
+			DecorLayer.Zone.RING:
+				at = _ring_point(data, layer, rng, n)
+			DecorLayer.Zone.BANK:
+				at = _bank_point(data, layer, rng)
+		if at.is_finite() and _allowed(data, layer, at):
+			return at
 	return Vector3.INF
 
 
-## Copy [param n] of a ring layer: evenly spread along the square border, with some disorder.
+## Is this place free for a copy of [param layer]?
+static func _allowed(data: ArenaData, layer: DecorLayer, at: Vector3) -> bool:
+	var p: Vector2 = Vector2(at.x, at.z)
+	var half: float = data.half_size()
+	var outside: float = maxf(absf(p.x), absf(p.y)) - half
+	if layer.zone == DecorLayer.Zone.RING:
+		# Nothing between the camera (south) and the clearing.
+		if outside < minf(layer.ring_near, layer.south_near) or (p.y > half - 2.0 and p.y < half + layer.south_near and absf(p.x) < half + layer.south_near):
+			return false
+		for other: DecorLayer in data.decor:
+			if other != null and other.zone == DecorLayer.Zone.PLACED and other.footprint > 0.0:
+				for spot: Vector3 in other.places:
+					if p.distance_squared_to(Vector2(spot.x, spot.y)) < other.footprint * other.footprint:
+						return false
+	else:
+		if layer.zone == DecorLayer.Zone.INSIDE and outside > -0.3:
+			return false
+		for obstacle: ArenaObstacle in data.obstacles:
+			if obstacle != null and p.distance_to(obstacle.center) < obstacle.radius + OBSTACLE_GAP:
+				return false
+	if layer.zone == DecorLayer.Zone.BANK:
+		for trail: ArenaPath in data.trails:
+			if trail.distance_to(p) < layer.clearance:
+				return false
+		return true
+	return layer.clearance <= -5.0 or data.distance_to_lines(p) > layer.clearance
+
+
+## A point on the ring around the clearing: evenly spread along its square border, with some
+## disorder.
 static func _ring_point(data: ArenaData, layer: DecorLayer, rng: RandomNumberGenerator, n: int) -> Vector3:
 	var far: float = data.half_size() + layer.ring_far
-	var u: float = (float(n) + rng.randf_range(-0.4, 0.4)) / float(layer.count) * 4.0
+	var u: float = (float(n) + rng.randf_range(-0.6, 0.6) * float(layer.cluster)) / float(layer.count) * 4.0
 	var side: int = posmod(int(floorf(u)), 4)
 	var along: float = (fposmod(u, 1.0) * 2.0 - 1.0) * far
 	# 0 = north, 1 = east, 2 = south (towards the camera), 3 = west.
 	var near: float = layer.south_near if side == 2 else layer.ring_near
 	var out: float = data.half_size() + rng.randf_range(near, maxf(near, layer.ring_far))
-	var p: Vector3 = Vector3(along, 0.0, -out)
 	match side:
 		1:
-			p = Vector3(out, 0.0, along)
+			return Vector3(out, 0.0, along)
 		2:
-			p = Vector3(-along, 0.0, out)
+			return Vector3(-along, 0.0, out)
 		3:
-			p = Vector3(-out, 0.0, -along)
-	# The ends of the east and west sides also reach the south.
-	if p.z > data.half_size() - 2.0 and p.z < data.half_size() + layer.south_near and absf(p.x) < data.half_size() + layer.south_near:
+			return Vector3(-out, 0.0, -along)
+	return Vector3(along, 0.0, -out)
+
+
+## A point along the brook: ring_near / ring_far = distance from its shore (negative = on it).
+static func _bank_point(data: ArenaData, layer: DecorLayer, rng: RandomNumberGenerator) -> Vector3:
+	if data.brook == null:
 		return Vector3.INF
-	return p
+	var line: PackedVector2Array = data.brook.curve()
+	var k: int = rng.randi_range(0, line.size() - 2)
+	var along: Vector2 = line[k + 1] - line[k]
+	var out: float = data.brook.width * 0.5 + rng.randf_range(layer.ring_near, layer.ring_far)
+	var p: Vector2 = line[k] + along * rng.randf() + along.normalized().orthogonal() * out * (1.0 if rng.randf() < 0.5 else -1.0)
+	return Vector3(p.x, 0.0, p.y)
 
 
-static func _multimesh(node_name: String, mesh: Mesh, material: ShaderMaterial, places: Array[Transform3D], tints: PackedColorArray, data: ArenaData) -> MultiMeshInstance3D:
+## The surface of the brook. UV.x = metres from its middle, UV.y = metres along it.
+static func _ribbon(path: ArenaPath) -> Mesh:
+	var line: PackedVector2Array = path.curve()
+	# A little wider: the shader draws the uneven shore.
+	var half: float = path.width * 0.5 + 0.35
+	var points: PackedVector3Array = PackedVector3Array()
+	var uvs: PackedVector2Array = PackedVector2Array()
+	var indices: PackedInt32Array = PackedInt32Array()
+	var walked: float = 0.0
+	for k: int in line.size():
+		var ahead: Vector2 = (line[mini(k + 1, line.size() - 1)] - line[maxi(k - 1, 0)]).normalized()
+		var side: Vector2 = ahead.orthogonal()
+		if k > 0:
+			walked += line[k].distance_to(line[k - 1])
+		for s: float in [-1.0, 1.0]:
+			var p: Vector2 = line[k] + side * half * s
+			points.append(Vector3(p.x, WATER_HEIGHT, p.y))
+			uvs.append(Vector2(half * s, walked))
+		if k > 0:
+			var b: int = k * 2
+			indices.append_array(PackedInt32Array([b - 2, b - 1, b, b, b - 1, b + 1]))
+	return _flat_mesh(points, uvs, indices)
+
+
+## Sheets of mist among the trees, all outside the clearing.
+static func _mist_sheets(data: ArenaData) -> Mesh:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = data.decor_seed + 77
+	var half: float = data.half_size()
+	var points: PackedVector3Array = PackedVector3Array()
+	var uvs: PackedVector2Array = PackedVector2Array()
+	var indices: PackedInt32Array = PackedInt32Array()
+	for side: int in 4:
+		var turn: Basis = Basis(Vector3.UP, -float(side) * PI * 0.5)
+		for n: int in 6:
+			var along: float = lerpf(-half - 12.0, half + 12.0, (float(n) + rng.randf_range(0.2, 0.8)) / 6.0)
+			var wide: float = rng.randf_range(9.0, 13.0)
+			var deep: float = rng.randf_range(4.0, 6.5)
+			var out: float = half + deep + rng.randf_range(1.0, 7.0)
+			var high: float = rng.randf_range(0.5, 1.5)
+			var first: int = points.size()
+			for corner: Vector2 in [Vector2(-1.0, -1.0), Vector2(1.0, -1.0), Vector2(1.0, 1.0), Vector2(-1.0, 1.0)]:
+				points.append(turn * Vector3(along + corner.x * wide, high, -out + corner.y * deep))
+				uvs.append(corner * 0.5 + Vector2(0.5, 0.5))
+			indices.append_array(PackedInt32Array([first, first + 1, first + 2, first, first + 2, first + 3]))
+	return _flat_mesh(points, uvs, indices)
+
+
+static func _flat_mesh(points: PackedVector3Array, uvs: PackedVector2Array, indices: PackedInt32Array) -> Mesh:
+	var normals: PackedVector3Array = PackedVector3Array()
+	normals.resize(points.size())
+	normals.fill(Vector3.UP)
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = points
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_TEX_UV] = uvs
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh: ArrayMesh = ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	return mesh
+
+
+## Fireflies: most of them in the forest, a few over the border of the clearing.
+static func _fireflies(data: ArenaData) -> MultiMeshInstance3D:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = data.decor_seed + 99
 	var mm: MultiMesh = MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = not tints.is_empty()
-	mm.mesh = mesh
-	mm.instance_count = places.size()
-	for k: int in places.size():
-		mm.set_instance_transform(k, places[k])
-		if not tints.is_empty():
-			mm.set_instance_color(k, tints[k])
+	mm.use_custom_data = true
+	mm.mesh = QuadMesh.new()
+	mm.instance_count = data.fireflies
+	for n: int in data.fireflies:
+		var out: float = data.half_size() + rng.randf_range(-data.fireflies_inside, 12.0)
+		var along: float = rng.randf_range(-1.0, 1.0) * out
+		var p: Vector3 = Basis(Vector3.UP, float(n % 4) * PI * 0.5) * Vector3(along, 0.0, -out)
+		mm.set_instance_transform(n, Transform3D(Basis.IDENTITY, p + Vector3(0.0, rng.randf_range(0.7, 2.6), 0.0)))
+		mm.set_instance_custom_data(n, Color(rng.randf(), rng.randf(), rng.randf(), rng.randf()))
 	var reach: float = data.half_size() + data.outside_margin
-	mm.custom_aabb = AABB(Vector3(-reach, -1.0, -reach), Vector3(reach * 2.0, 14.0, reach * 2.0))
+	mm.custom_aabb = AABB(Vector3(-reach, -1.0, -reach), Vector3(reach * 2.0, 8.0, reach * 2.0))
+	return _still("Fireflies", mm, FIREFLY_MATERIAL.duplicate() as ShaderMaterial)
+
+
+static func _picture(node_name: String, mesh: Mesh, material: Material) -> MeshInstance3D:
+	var node: MeshInstance3D = MeshInstance3D.new()
+	node.name = node_name
+	node.mesh = mesh
+	node.material_override = material
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	return node
+
+
+static func _still(node_name: String, mm: MultiMesh, material: ShaderMaterial) -> MultiMeshInstance3D:
 	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	node.name = node_name
 	node.multimesh = mm

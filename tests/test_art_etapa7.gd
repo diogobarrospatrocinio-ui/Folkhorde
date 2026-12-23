@@ -9,7 +9,8 @@ const ARENA_SCENE: PackedScene = preload("res://scenes/arena/arena.tscn")
 ## 370 units drawn twice (body + outline) must leave room for the arena in 500 k triangles.
 const MAX_UNIT_TRIANGLES: int = 500
 ## Triangles of all the scenery together.
-const MAX_SCENERY_TRIANGLES: int = 90000
+const MAX_SCENERY_TRIANGLES: int = 72000
+const MAX_HEIGHT_INSIDE: float = 0.75
 
 
 func _triangles(mesh: Mesh) -> int:
@@ -98,24 +99,61 @@ func test_decor_stays_out_of_the_way() -> void:
 		for place: Transform3D in places:
 			var p: Vector3 = place.origin
 			var outside: float = maxf(absf(p.x), absf(p.z)) - half
-			if layer.zone == DecorLayer.Zone.INSIDE:
-				wrong += int(outside > 0.0)
+			if layer.zone == DecorLayer.Zone.INSIDE or layer.zone == DecorLayer.Zone.BANK:
+				wrong += int(layer.zone == DecorLayer.Zone.INSIDE and outside > 0.0)
 				for obstacle: ArenaObstacle in ARENA.obstacles:
 					wrong += int(Vector2(p.x, p.z).distance_to(obstacle.center) < obstacle.radius)
-			else:
+			elif layer.zone == DecorLayer.Zone.RING:
 				wrong += int(outside < 0.0)
 				# Nothing tall between the camera (south) and the clearing.
 				wrong += int(absf(p.x) < half and p.z > 0.0 and p.z - half < layer.south_near - 0.01)
+			# Whatever looks like a wall or a tree is outside the clearing: inside, only flowers,
+			# grass and flat stones, lower than the knees of a Sapo.
+			if outside < 0.5 and place.basis.y.length() * layer.mesh.get_aabb().end.y > MAX_HEIGHT_INSIDE:
+				wrong += 1
 		assert_eq(wrong, 0, "%s: copies in the wrong place" % layer.id)
 	assert_true(triangles <= MAX_SCENERY_TRIANGLES, "scenery has %d triangles" % triangles)
 	var root: Node3D = ArenaScenery.build_decor(ARENA)
-	assert_eq(root.get_child_count(), ARENA.decor.size(), "one MultiMesh (one draw call) per layer")
+	assert_true(root.get_child_count() <= 20, "%d draw calls at most, one per sector" % root.get_child_count())
+	var joined: int = 0
 	for child: Node in root.get_children():
-		assert_eq((child as MultiMeshInstance3D).cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "no shadows")
+		assert_eq((child as GeometryInstance3D).cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "no shadows")
+		if child is MeshInstance3D and (child as MeshInstance3D).mesh != null:
+			joined += _triangles((child as MeshInstance3D).mesh)
+	assert_eq(joined, triangles, "the sectors have every copy")
 	root.free()
 
 
-func test_light_goes_from_purple_night_to_orange_dawn() -> void:
+func test_brook_and_trails_are_only_painted() -> void:
+	# The brook crosses the clearing, but nothing of it stops anybody: no body, no height.
+	assert_true(ARENA.brook != null and ARENA.trails.size() >= 2, "brook and trails")
+	var root: Node3D = ArenaScenery.build_floor(ARENA)
+	assert_true(root.find_children("*", "CollisionObject3D", true, false).is_empty(), "no collision")
+	var water: AABB = (root.get_node(^"Brook") as MeshInstance3D).get_aabb()
+	assert_true(water.end.y < 0.02, "under the shadows and the marks")
+	assert_true(water.size.x > ARENA.size, "from one side to the other")
+	var mist: Mesh = (root.get_node(^"Mist") as MeshInstance3D).mesh
+	for p: Vector3 in mist.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+		assert_true(maxf(absf(p.x), absf(p.z)) > ARENA.half_size(), "sheets of mist only among the trees")
+	root.free()
+	for spot: Vector3 in ARENA.paving:
+		assert_true(spot.z > 0.0, "paving with a size")
+
+
+func test_no_purple_in_the_forest() -> void:
+	# Purple and magenta belong to the enemies and to the magic of the Cuca.
+	var meshes: Array[Mesh] = ArenaScenery.obstacle_meshes()
+	for layer: DecorLayer in ARENA.decor:
+		meshes.append(layer.mesh)
+	for mesh: Mesh in meshes:
+		var paints: PackedByteArray = mesh.surface_get_arrays(0)[Mesh.ARRAY_CUSTOM0]
+		var purple: int = 0
+		for k: int in range(0, paints.size(), 4):
+			purple += int(paints[k] > paints[k + 1] + 12 and paints[k + 2] > paints[k + 1] + 12)
+		assert_eq(purple, 0, "%s has purple parts" % mesh.resource_path)
+
+
+func test_light_goes_from_the_night_to_the_orange_dawn() -> void:
 	assert_eq(LIGHTING.progress(1), 0.0, "wave 1")
 	assert_eq(LIGHTING.progress(15), 1.0, "wave 15")
 	assert_eq(LIGHTING.progress(40), 1.0, "after the last wave")

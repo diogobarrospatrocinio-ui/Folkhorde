@@ -107,11 +107,19 @@ func test_low_quality_uses_light_meshes_without_outline() -> void:
 
 func test_low_quality_draws_part_of_the_scenery_all_around() -> void:
 	var decor: Node3D = ArenaScenery.build_decor(ARENA)
+	var full: Array = ArenaScenery.sector_meshes(ARENA, false)
+	var light: Array = ArenaScenery.sector_meshes(ARENA, true)
 	ArenaScenery.apply_quality(decor, ARENA, true)
-	var trees: MultiMesh = (decor.get_node(^"trees") as MultiMeshInstance3D).multimesh
-	assert_true(trees.visible_instance_count > 0 and trees.visible_instance_count < trees.instance_count, "fewer trees")
+	for k: int in full.size():
+		if full[k] == null:
+			continue
+		var less: int = (light[k] as Mesh).surface_get_array_index_len(0)
+		var more: int = (full[k] as Mesh).surface_get_array_index_len(0)
+		assert_true(less > 0 and less < more, "sector %d: fewer plants (%d of %d)" % [k, less, more])
+		assert_eq((decor.get_node("Sector%d" % k) as MeshInstance3D).mesh, light[k], "Low: the light one")
 	ArenaScenery.apply_quality(decor, ARENA, false)
-	assert_eq(trees.visible_instance_count, -1, "all of them in High")
+	assert_eq((decor.get_node(^"Sector5") as MeshInstance3D).mesh, full[5], "all of them in High")
+	assert_true(full == ArenaScenery.sector_meshes(ARENA, false), "built only once")
 	decor.free()
 
 

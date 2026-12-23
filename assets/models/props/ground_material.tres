@@ -1,0 +1,19 @@
+[gd_resource type="ShaderMaterial" load_steps=8 format=3]
+
+[ext_resource type="Shader" path="res://assets/shaders/ground.gdshader" id="1_ground"]
+[ext_resource type="Texture2D" path="res://assets/textures/ground/clearing.png" id="2_map"]
+[ext_resource type="Texture2D" path="res://assets/textures/ground/grass.png" id="3_grass"]
+[ext_resource type="Texture2D" path="res://assets/textures/ground/earth.png" id="4_earth"]
+[ext_resource type="Texture2D" path="res://assets/textures/ground/leaves.png" id="5_leaves"]
+[ext_resource type="Texture2D" path="res://assets/textures/ground/stones.png" id="6_stones"]
+[ext_resource type="Texture2D" path="res://assets/textures/ground/noise.png" id="7_noise"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_ground")
+shader_parameter/map = ExtResource("2_map")
+shader_parameter/grass_tile = ExtResource("3_grass")
+shader_parameter/earth_tile = ExtResource("4_earth")
+shader_parameter/leaves_tile = ExtResource("5_leaves")
+shader_parameter/stones_tile = ExtResource("6_stones")
+shader_parameter/noise_tile = ExtResource("7_noise")

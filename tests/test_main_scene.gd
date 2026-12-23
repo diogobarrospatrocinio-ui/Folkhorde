@@ -58,7 +58,7 @@ func test_scene_structure() -> void:
 	assert_true(_main.get_node("Arena/WorldEnvironment") is WorldEnvironment, "WorldEnvironment missing")
 	var light: DirectionalLight3D = _main.get_node("Arena/MoonLight") as DirectionalLight3D
 	assert_true(light != null and not light.shadow_enabled, "moon light missing or casting shadows")
-	assert_true(_main.get_node("Arena/Generated/Ground") is MeshInstance3D, "ground missing")
+	assert_true(_main.get_node("Arena/Generated/Floor/Ground") is MeshInstance3D, "ground missing")
 	var obstacles: Node = _main.get_node("Arena/Generated/Obstacles")
 	assert_eq(obstacles.get_child_count(), (_main.get_node("Arena") as Arena).data.obstacles.size(), "obstacle count")
 	var aura: MeshInstance3D = _guardian.get_node("Aura") as MeshInstance3D
