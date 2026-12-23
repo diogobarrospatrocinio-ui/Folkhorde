@@ -62,6 +62,34 @@ extends Resource
 @export_range(0.01, 1.0, 0.01, "suffix:m") var particle_size: float = 0.14
 @export var conversion_particle_color: Color = Color(1.0, 0.9, 0.5)
 
+@export_group("Drawings of light")
+## Strikes: flat drawings alive at once (streaks, cuts, stars, flowers, waves).
+@export_range(16, 1024, 1) var strike_pool: int = 160
+@export_range(0.02, 2.0, 0.01, "suffix:s") var streak_seconds: float = 0.2
+@export_range(0.02, 2.0, 0.01, "suffix:s") var spin_seconds: float = 0.36
+@export_range(0.02, 2.0, 0.01, "suffix:s") var star_seconds: float = 0.22
+## A blow of the horde (at most one drawing per physics tick).
+@export_range(0.0, 5.0, 0.05, "suffix:m") var melee_star_radius: float = 0.45
+@export_range(0.0, 5.0, 0.05, "suffix:m") var claws_radius: float = 1.5
+## The flower of light under a creature that changes sides (at most this many per tick).
+@export_range(0, 64, 1) var flowers_per_tick: int = 5
+@export_range(0.0, 5.0, 0.05, "suffix:m") var flower_radius: float = 1.1
+@export_range(0.05, 3.0, 0.05, "suffix:s") var flower_seconds: float = 0.6
+@export var flower_color: Color = Color(1.0, 0.87, 0.48, 0.7)
+## The great wave of the Onda de Purificação (its radius is EliteConfig.purification_radius).
+@export var wave_color: Color = Color(1.0, 0.86, 0.45, 0.9)
+@export_range(0.05, 5.0, 0.05, "suffix:s") var wave_seconds: float = 0.75
+## Leaves and petals of the purification, of the Oferendas and of an ally that falls.
+@export var leaf_color: Color = Color(0.6, 0.86, 0.36)
+@export var ally_fall_color: Color = Color(0.93, 0.8, 0.42)
+## The curse that breaks when an enemy falls.
+@export var enemy_shard_color: Color = Color(0.5, 0.24, 0.66)
+## A weapon evolves: wave, star and sparks around the Guardian.
+@export var evolution_color: Color = Color(1.0, 0.68, 0.25)
+@export_range(0.0, 40.0, 0.5, "suffix:m") var evolution_radius: float = 9.0
+@export_range(0.05, 5.0, 0.05, "suffix:s") var evolution_seconds: float = 1.1
+@export_range(0.0, 1.0, 0.01) var evolution_trauma: float = 0.45
+
 @export_group("Moments (Etapa 9)")
 ## Fusion: a golden ring opens under the new veteran.
 @export_range(0, 64, 1) var fusion_particles: int = 14

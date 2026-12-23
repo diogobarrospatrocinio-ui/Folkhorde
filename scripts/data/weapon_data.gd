@@ -10,9 +10,11 @@ extends Resource
 @export var icon: Texture2D
 @export var description_key: StringName = &""
 @export_range(1, 10, 1) var max_level: int = 5
-## Card colour on the level-up screen.
 ## What the Guardian does when it goes off (a name in RigData.motions; empty = nothing).
 @export var motion: StringName = &""
+## Colour of its light (the streak of a shot, the cut of a blow) and width of the streak.
+@export var strike_color: Color = Color(1.0, 0.9, 0.5)
+@export_range(0.05, 3.0, 0.01, "suffix:m") var strike_width: float = 0.3
 
 
 ## The object that runs this weapon on the Guardian (WeaponSystem calls tick on it).

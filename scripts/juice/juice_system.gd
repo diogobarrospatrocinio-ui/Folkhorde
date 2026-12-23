@@ -6,13 +6,13 @@ extends Node
 ## bosses, the cauldrons and the mirror army of the Cuca, victory and defeat. Purely cosmetic:
 ## it never changes gameplay results (cosmetic RNG). All parameters come from JuiceConfig.
 
-const ALLY_PARTICLE_COLOR: Color = Color(1.0, 0.82, 0.35)
 ## Sound pitch of an ally's death (lower than an enemy's).
 const ALLY_DEATH_PITCH: float = 0.75
 ## Seconds between two "hit" sounds of the melee crowd.
 const CROWD_HIT_SOUND_INTERVAL: float = 0.09
 const HIT_SPARK_COLOR: Color = Color(1.0, 0.97, 0.85)
 const HIT_SPARKS: int = 6
+const BLOW_HEIGHT: float = 0.7
 ## Seconds between two purple bursts while the mirror army rises.
 const RISE_BURST_INTERVAL: float = 0.05
 const RISE_RADIUS: float = 9.0
@@ -26,11 +26,13 @@ var time_scale: TimeScaleController
 var overlay: JuiceOverlay
 var particles: ParticlePool
 var light: LightBurst
+var strikes: Strikes
 ## Effects shown (tests, the run log).
 var purification_effects: int = 0
 
-var _type_colors: Dictionary[StringName, Color] = {}
 var _last_melee_hits: int = 0
+var _last_ally_hits: int = 0
+var _last_vortices: int = 0
 var _hit_sound_cooldown: float = 0.0
 var _rise_left: float = 0.0
 var _rise_next: float = 0.0
@@ -50,6 +52,7 @@ func _ready() -> void:
 	EventBus.units_merged.connect(_on_units_merged)
 	EventBus.luz_collected.connect(_on_luz_collected)
 	EventBus.level_up.connect(_on_level_up)
+	EventBus.weapon_evolved.connect(_on_weapon_evolved)
 	EventBus.altar_activated.connect(_on_altar_activated)
 	EventBus.boss_entered.connect(_on_boss_entered)
 	EventBus.boss_recruited.connect(_on_boss_recruited)
@@ -58,8 +61,9 @@ func _ready() -> void:
 	EventBus.cauldron_broken.connect(_on_cauldron_broken)
 
 
-func setup(crowd_manager: CrowdManager, follow_camera: FollowCamera, controller: TimeScaleController, juice_overlay: JuiceOverlay, pool: ParticlePool, burst: LightBurst = null) -> void:
+func setup(crowd_manager: CrowdManager, follow_camera: FollowCamera, controller: TimeScaleController, juice_overlay: JuiceOverlay, pool: ParticlePool, burst: LightBurst = null, drawings: Strikes = null) -> void:
 	light = burst
+	strikes = drawings
 	crowd = crowd_manager
 	camera = follow_camera
 	time_scale = controller
@@ -67,11 +71,10 @@ func setup(crowd_manager: CrowdManager, follow_camera: FollowCamera, controller:
 	particles = pool
 	if camera != null:
 		camera.juice = config
-	_type_colors.clear()
 	if crowd != null:
-		for unit: UnitData in crowd.unit_types:
-			_type_colors[unit.id] = unit.base_color
 		_last_melee_hits = crowd.melee_hits_total
+		_last_ally_hits = crowd.ally_hits_total
+		_last_vortices = crowd.vortices_total
 
 
 func _physics_process(delta: float) -> void:
@@ -84,8 +87,20 @@ func _physics_process(delta: float) -> void:
 		_hit_sound_cooldown = CROWD_HIT_SOUND_INTERVAL
 		AudioManager.play_sfx(&"hit")
 	_last_melee_hits = hits
+	if strikes != null:
+		_show_blows()
 	if _rise_left > 0.0:
 		_step_rise(delta)
+
+
+## The light of the last blow of the horde and of the last vortex of a Saci.
+func _show_blows() -> void:
+	if crowd.ally_hits_total != _last_ally_hits:
+		_last_ally_hits = crowd.ally_hits_total
+		strikes.draw(Strikes.Kind.STAR, crowd.last_ally_hit + Vector3(0.0, BLOW_HEIGHT, 0.0), config.melee_star_radius, HIT_SPARK_COLOR, config.star_seconds)
+	if crowd.vortices_total != _last_vortices:
+		_last_vortices = crowd.vortices_total
+		strikes.draw(Strikes.Kind.SWIRL, Vector3(crowd.last_vortex.x, Strikes.GROUND_HEIGHT, crowd.last_vortex.z), 2.6, config.flower_color, 0.8)
 
 
 ## The full Onda de Purificação effect (design section 4).
@@ -100,7 +115,13 @@ func play_purification(at: Vector3, count: int) -> void:
 		camera.add_trauma(config.purification_trauma)
 		camera.pull_back(config.purification_pull_back, config.pull_back_seconds)
 	if particles != null:
-		particles.burst(at + Vector3(0.0, 0.8, 0.0), config.conversion_particle_color, config.particles_per_death * 6, 3.0, 2.0)
+		particles.burst(at + Vector3(0.0, 0.8, 0.0), config.conversion_particle_color, config.particles_per_death * 5, 3.0, 2.0, ParticlePool.Shape.SPARKLE)
+		particles.ring(Vector3(at.x, 0.4, at.z), config.leaf_color, config.particles_per_death * 4, config.particle_speed * 1.8, 4.0, 1.7, ParticlePool.Shape.LEAF)
+	if strikes != null and crowd != null:
+		var radius: float = crowd.elite_config.purification_radius if crowd.elite_config != null else 10.0
+		strikes.draw(Strikes.Kind.WAVE, Vector3(at.x, Strikes.GROUND_HEIGHT, at.z), radius, config.wave_color, config.wave_seconds)
+	if light != null:
+		light.play(at, config.conversion_particle_color, config.light_burst_radius * 0.7, config.light_burst_seconds)
 	AudioManager.play_sfx(&"purification")
 
 
@@ -116,7 +137,9 @@ func _on_elite_defeated(_unit_type: StringName, _position: Vector3) -> void:
 
 func _on_strong_hit(position: Vector3, strength: float) -> void:
 	if particles != null:
-		particles.burst(position + Vector3(0.0, 0.6, 0.0), HIT_SPARK_COLOR, HIT_SPARKS, 1.0, 0.8)
+		particles.burst(position + Vector3(0.0, 0.6, 0.0), HIT_SPARK_COLOR, HIT_SPARKS, 1.0, 0.8, ParticlePool.Shape.SPARKLE)
+	if strikes != null:
+		strikes.draw(Strikes.Kind.CLAWS, position + Vector3(0.0, BLOW_HEIGHT, 0.0), config.claws_radius * (0.7 + 0.3 * strength), HIT_SPARK_COLOR, config.star_seconds * 1.6)
 	if time_scale != null:
 		time_scale.hit_stop(config.hit_stop_seconds, config.hit_stop_time_scale, config.hit_stop_cooldown)
 	if camera != null:
@@ -128,26 +151,28 @@ func _on_guardian_damaged(_amount: float, _hp_left: float) -> void:
 	if camera != null:
 		camera.add_trauma(config.guardian_hit_trauma)
 	if particles != null and crowd != null:
-		particles.burst(crowd.guardian_position + Vector3(0.0, 1.0, 0.0), GUARDIAN_HIT_COLOR, HIT_SPARKS, 1.0)
+		particles.burst(crowd.guardian_position + Vector3(0.0, 1.0, 0.0), GUARDIAN_HIT_COLOR, HIT_SPARKS, 1.0, 1.0, ParticlePool.Shape.DROP)
 	AudioManager.play_sfx(&"guardian_hurt")
 
 
-func _on_enemy_killed(unit_type: StringName, position: Vector3, _inside_aura: bool) -> void:
+## The curse breaks in pieces.
+func _on_enemy_killed(_unit_type: StringName, position: Vector3, _inside_aura: bool) -> void:
 	if particles != null:
-		var color: Color = _type_colors.get(unit_type, Color(0.6, 0.3, 0.8)) as Color
-		particles.burst(position, color, config.particles_per_death)
+		particles.burst(position, config.enemy_shard_color, config.particles_per_death)
 	AudioManager.play_sfx(&"death")
 
 
 func _on_ally_died(_unit_type: StringName, position: Vector3) -> void:
 	if particles != null:
-		particles.burst(position, ALLY_PARTICLE_COLOR, config.particles_per_death)
+		particles.burst(position, config.ally_fall_color, config.particles_per_death, 1.5, 1.1, ParticlePool.Shape.LEAF)
 	AudioManager.play_sfx(&"death", ALLY_DEATH_PITCH)
 
 
 func _on_unit_converted(_unit_type: StringName, position: Vector3, source: StringName) -> void:
 	if particles != null:
-		particles.burst(position + Vector3(0.0, 0.3, 0.0), config.conversion_particle_color, config.particles_per_death, 2.0)
+		particles.burst(position + Vector3(0.0, 0.3, 0.0), config.conversion_particle_color, config.particles_per_death, 2.0, 1.2, ParticlePool.Shape.SPARKLE)
+	if strikes != null:
+		strikes.flower(position, config.flower_radius, config.flower_color, config.flower_seconds)
 	# A mass conversion has its own choir; the single bell would only add noise.
 	if source != &"purification" and source != &"sunrise":
 		AudioManager.play_sfx(&"conversion")
@@ -157,6 +182,8 @@ func _on_units_merged(_unit_type: StringName, new_level: int) -> void:
 	if particles != null and crowd != null:
 		var at: Vector3 = crowd.last_fusion_position
 		particles.ring(Vector3(at.x, 0.25, at.z), config.conversion_particle_color, config.fusion_particles, config.fusion_ring_speed, 2.0, 1.0 + 0.25 * float(new_level - 1))
+		if strikes != null:
+			strikes.flower(at, config.flower_radius * (1.2 + 0.4 * float(new_level - 1)), config.flower_color, config.flower_seconds * 1.4)
 	AudioManager.play_sfx(&"fusion", 1.0 - 0.08 * float(new_level - 2))
 
 
@@ -168,6 +195,25 @@ func _on_level_up(_new_level: int, _choices: Array) -> void:
 	if camera != null:
 		camera.add_trauma(config.level_up_trauma)
 	AudioManager.play_sfx(&"level_up")
+
+
+## A weapon becomes a legend: the light bursts from the Guardian when the menu closes.
+func _on_weapon_evolved(_weapon_id: StringName, _evolution_id: StringName) -> void:
+	if crowd == null:
+		return
+	var at: Vector3 = crowd.guardian_position
+	if light != null:
+		light.play(at, config.evolution_color, config.evolution_radius, config.light_burst_seconds * 1.6)
+	if strikes != null:
+		strikes.draw(Strikes.Kind.WAVE, Vector3(at.x, Strikes.GROUND_HEIGHT, at.z), config.evolution_radius, config.evolution_color, config.evolution_seconds)
+		strikes.draw(Strikes.Kind.STAR, at + Vector3(0.0, 1.4, 0.0), config.evolution_radius * 0.45, config.evolution_color, config.evolution_seconds * 0.7)
+	if particles != null:
+		particles.ring(at + Vector3(0.0, 0.8, 0.0), config.evolution_color, 26, config.particle_speed * 1.9, 4.5, 1.9)
+		particles.burst(at + Vector3(0.0, 1.6, 0.0), config.conversion_particle_color, 20, 6.0, 1.6, ParticlePool.Shape.SPARKLE)
+	if overlay != null:
+		overlay.flash(config.level_up_flash_alpha, config.flash_seconds * 2.0, config.evolution_color)
+	if camera != null:
+		camera.add_trauma(config.evolution_trauma)
 
 
 func _on_altar_activated(_altar_id: StringName, position: Vector3) -> void:

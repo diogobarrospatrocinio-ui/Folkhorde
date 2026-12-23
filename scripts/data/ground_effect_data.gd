@@ -4,8 +4,10 @@ extends Resource
 ## corrupted ground... It affects the units of the other team that stand in it. The same
 ## system runs every kind; a new zone is just another .tres.
 
-## RING is a wave that opens from the centre to the edge during the lifetime.
-enum Look { FIRE, FOOTPRINT, ACID, MAGIC, RING, ROOTS }
+## RING is a wave that opens from the centre to the edge during the lifetime; ROOTS is the
+## rope of the Boleadeira; FOREST, the roots of the Oferenda of the Curupiras, that run from
+## the centre to the edge.
+enum Look { FIRE, FOOTPRINT, ACID, MAGIC, RING, ROOTS, FOREST }
 
 @export var id: StringName = &""
 @export_range(0.1, 40.0, 0.05, "suffix:m") var radius: float = 0.8

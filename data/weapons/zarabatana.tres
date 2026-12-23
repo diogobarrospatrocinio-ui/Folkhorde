@@ -7,6 +7,8 @@
 script = ExtResource("1_dart_weapon_data")
 id = &"zarabatana"
 motion = &"thrust"
+strike_color = Color(0.86, 1, 0.5, 1)
+strike_width = 0.34
 name_key = &"WEAPON_ZARABATANA_NAME"
 icon = ExtResource("icon")
 description_key = &"WEAPON_ZARABATANA_DESC"

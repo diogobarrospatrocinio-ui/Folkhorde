@@ -1,7 +1,7 @@
 class_name ArrowWeaponRuntime
 extends WeaponRuntime
 ## Arco da Lua: every interval, arrows towards the nearest enemy (the boss first), each one
-## hitting the first enemies of its line. Instant hit, shown as a long tracer.
+## hitting the first enemies of its line. Instant hit, shown as a long streak of light.
 
 const SHOT_HEIGHT: float = 1.2
 
@@ -93,4 +93,4 @@ func _shoot(weapons: WeaponSystem, from: Vector3, direction: Vector2, count: int
 	for j: int in _line:
 		weapons.hit_enemy(j, damage)
 	var start: Vector3 = Vector3(from.x, SHOT_HEIGHT, from.z)
-	weapons.show_tracer(start, start + Vector3(direction.x, 0.0, direction.y) * reach)
+	weapons.show_streak(data, start, start + Vector3(direction.x, 0.0, direction.y) * reach, false)

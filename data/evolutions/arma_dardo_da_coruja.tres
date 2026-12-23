@@ -7,6 +7,8 @@
 script = ExtResource("1_dart_weapon_data")
 id = &"dardo_da_coruja"
 motion = &"thrust"
+strike_color = Color(1, 0.93, 0.72, 1)
+strike_width = 0.5
 name_key = &"EVOLUTION_DARDO_DA_CORUJA_NAME"
 icon = ExtResource("icon")
 description_key = &"EVOLUTION_DARDO_DA_CORUJA_DESC"

@@ -127,6 +127,7 @@ func _ready() -> void:
 	guardian.weapons.crowd = crowd
 	effects.setup(crowd, camera)
 	guardian.weapons.damage_numbers = effects.damage_numbers
+	guardian.weapons.strikes = effects.strikes
 	cuca_balloon.camera = camera
 	boss_bar.camera = camera
 	effects.overlay.boss_is_behind = boss_bar.boss_is_behind
@@ -153,6 +154,7 @@ func _ready() -> void:
 		waves.enemy_multiplier = GameState.chosen_mode.enemy_count_multiplier
 	actions.setup(crowd, guardian, ground_effects, effects.particles)
 	actions.conversion = effects.conversion
+	actions.strikes = effects.strikes
 	triggers.setup(actions)
 	tribes.setup(crowd, triggers, level_up.build)
 	relics.setup(crowd, triggers, level_up.build)

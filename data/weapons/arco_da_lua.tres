@@ -7,6 +7,8 @@
 script = ExtResource("1_arrow_weapon_data")
 id = &"arco_da_lua"
 motion = &"thrust"
+strike_color = Color(0.72, 0.88, 1, 1)
+strike_width = 0.6
 name_key = &"WEAPON_ARCO_DA_LUA_NAME"
 icon = ExtResource("icon")
 description_key = &"WEAPON_ARCO_DA_LUA_DESC"

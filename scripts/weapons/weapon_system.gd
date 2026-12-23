@@ -1,65 +1,26 @@
 class_name WeaponSystem
 extends Node3D
 ## The Guardian's weapons (up to LevelUpConfig.weapon_slots), replacing the Etapa 2 basic
-## attack. Owns the pooled weapon effects: dart tracers and the Borduna spin ring.
+## attack. Its light (the streak of a shot, the cut of the Borduna) is drawn by Strikes.
 
-const TRACER_POOL_SIZE: int = 24
-const TRACER_SECONDS: float = 0.08
-const TRACER_THICKNESS: float = 0.06
-const SPIN_SECONDS: float = 0.28
 const SPIN_HEIGHT: float = 0.6
+## How long a spin lasts when nothing draws it (tests).
+const SPIN_SECONDS: float = 0.36
 
 var crowd: CrowdManager
 ## Pooled floating numbers for the weapons' hits (Main sets it; null = no numbers).
 var damage_numbers: DamageNumbers
 ## Fire trails and waves on the ground (Main sets it; null = none).
 var ground_effects: GroundEffects
+## The drawings of light of the blows (Main sets it; null = none).
+var strikes: Strikes
 var runtimes: Array[WeaponRuntime] = []
 
-var _tracers: Array[MeshInstance3D] = []
-var _tracer_time: PackedFloat32Array = PackedFloat32Array()
-var _next_tracer: int = 0
-var _spin_ring: MeshInstance3D
+## The cut of the Borduna follows the Guardian while it lasts.
+var _spin_drawing: int = -1
 var _spin_time: float = 0.0
 
 @onready var _guardian: Guardian = get_parent() as Guardian
-
-
-func _ready() -> void:
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = Color(1.0, 0.9, 0.5)
-	var mesh: BoxMesh = BoxMesh.new()
-	mesh.size = Vector3(TRACER_THICKNESS, TRACER_THICKNESS, 1.0)
-	mesh.material = material
-	_tracer_time.resize(TRACER_POOL_SIZE)
-	for k: int in TRACER_POOL_SIZE:
-		var tracer: MeshInstance3D = MeshInstance3D.new()
-		tracer.mesh = mesh
-		tracer.top_level = true
-		tracer.visible = false
-		tracer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		tracer.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-		add_child(tracer)
-		_tracers.append(tracer)
-		_tracer_time[k] = 0.0
-	var ring_material: StandardMaterial3D = StandardMaterial3D.new()
-	ring_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	ring_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	ring_material.albedo_color = Color(1.0, 0.75, 0.4, 0.8)
-	var ring: TorusMesh = TorusMesh.new()
-	ring.inner_radius = 0.85
-	ring.outer_radius = 1.0
-	ring.rings = 32
-	ring.ring_segments = 4
-	ring.material = ring_material
-	_spin_ring = MeshInstance3D.new()
-	_spin_ring.name = "SpinRing"
-	_spin_ring.mesh = ring
-	_spin_ring.visible = false
-	_spin_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_spin_ring.position = Vector3(0.0, SPIN_HEIGHT, 0.0)
-	add_child(_spin_ring)
 
 
 func _physics_process(delta: float) -> void:
@@ -73,15 +34,10 @@ func _physics_process(delta: float) -> void:
 
 func _process(delta: float) -> void:
 	var tp: int = PerfProbe.begin()
-	for k: int in TRACER_POOL_SIZE:
-		if _tracer_time[k] > 0.0:
-			_tracer_time[k] -= delta
-			if _tracer_time[k] <= 0.0:
-				_tracers[k].visible = false
 	if _spin_time > 0.0:
 		_spin_time -= delta
-		_spin_ring.rotation.y += delta * 18.0
-		_spin_ring.visible = _spin_time > 0.0
+		if strikes != null:
+			strikes.move(_spin_drawing, _guardian.global_position + Vector3(0.0, SPIN_HEIGHT, 0.0))
 	PerfProbe.finish(PerfProbe.Slot.WEAPON_VISUALS, tp)
 
 
@@ -171,27 +127,22 @@ func hit_boss(boss: Boss, amount: float) -> Vector3:
 	return at
 
 
-func show_tracer(from: Vector3, to: Vector3) -> void:
-	var length: float = from.distance_to(to)
-	if length < 0.01:
+## The streak of a shot; [param star] also lights the place it hit.
+func show_streak(weapon: WeaponData, from: Vector3, to: Vector3, star: bool = true) -> void:
+	if strikes == null:
 		return
-	var tracer: MeshInstance3D = _tracers[_next_tracer]
-	_tracer_time[_next_tracer] = TRACER_SECONDS
-	_next_tracer = (_next_tracer + 1) % TRACER_POOL_SIZE
-	var mid: Vector3 = (from + to) * 0.5
-	var basis_z: Vector3 = (to - from) / length
-	var up: Vector3 = Vector3.UP if absf(basis_z.y) < 0.99 else Vector3.RIGHT
-	var basis_x: Vector3 = up.cross(basis_z).normalized()
-	var basis_y: Vector3 = basis_z.cross(basis_x)
-	tracer.global_transform = Transform3D(Basis(basis_x, basis_y, basis_z * length), mid)
-	tracer.visible = true
+	strikes.streak(from, to, weapon.strike_color, weapon.strike_width, strikes.config.streak_seconds)
+	if star:
+		strikes.draw(Strikes.Kind.STAR, to, weapon.strike_width * 1.5, weapon.strike_color, strikes.config.star_seconds)
 
 
-func show_spin(radius: float) -> void:
-	_spin_ring.scale = Vector3(radius, 1.0, radius)
-	_spin_time = SPIN_SECONDS
-	_spin_ring.visible = true
+## The cut that goes around the Guardian.
+func show_spin(weapon: WeaponData, radius: float) -> void:
+	_spin_time = SPIN_SECONDS if strikes == null else strikes.config.spin_seconds
+	if strikes == null:
+		return
+	_spin_drawing = strikes.draw(Strikes.Kind.SPIN, _guardian.global_position + Vector3(0.0, SPIN_HEIGHT, 0.0), radius, weapon.strike_color, _spin_time)
 
 
 func is_spin_visible() -> bool:
-	return _spin_ring.visible
+	return _spin_time > 0.0

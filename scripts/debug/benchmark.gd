@@ -172,6 +172,7 @@ func _ready() -> void:
 	# The benchmark camera is fixed (not a FollowCamera): no shake or pull-back here.
 	_effects.setup(_crowd, null)
 	_guardian.weapons.damage_numbers = _effects.damage_numbers
+	_guardian.weapons.strikes = _effects.strikes
 	_top_up_types = _crowd.unit_types.size()
 	_guardian.weapons.ground_effects = _ground_effects
 	if _final_battle:
@@ -329,6 +330,7 @@ func _make_actions() -> void:
 	_actions = ActionSystem.new()
 	add_child(_actions)
 	_actions.setup(_crowd, _guardian, _ground_effects, _effects.particles)
+	_actions.strikes = _effects.strikes
 
 
 ## The threats of the wave 14, as in the game: marked lines, jumps of the elites, hunters, the

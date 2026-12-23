@@ -12,6 +12,8 @@ extends Node
 ## --curse the Maldição da Cuca and --shop opens the shop.
 ## --say=N shows the line N of the Cuca, --sunrise makes the Cuca fall (with --boss), --prank
 ## lets a Saci steal a cap, --cards opens a level-up.
+## --purify sets off an Onda de Purificação, --weapons=all (or ids separated by commas) gives
+## weapons at their last level, --evolve shows the light of an evolution.
 ## --touch turns the phone layout on, --toast shows a message, --pause opens the pause menu.
 
 const MAIN: PackedScene = preload("res://scenes/main/main.tscn")
@@ -42,6 +44,9 @@ var _sunrise: bool = false
 var _prank: bool = false
 var _cards: bool = false
 var _offering: String = ""
+var _purify: bool = false
+var _evolve: bool = false
+var _weapons: String = ""
 var _at: Vector3 = Vector3.INF
 var _times: PackedFloat64Array = PackedFloat64Array([1.0, 3.0])
 var _main: Main
@@ -106,6 +111,12 @@ func _ready() -> void:
 			"--at":
 				var xz: PackedFloat64Array = value.split_floats(",")
 				_at = Vector3(xz[0], 0.0, xz[1])
+			"--purify":
+				_purify = true
+			"--evolve":
+				_evolve = true
+			"--weapons":
+				_weapons = value
 			"--offering":
 				_offering = value
 			"--mirror":
@@ -235,6 +246,14 @@ func _take_pictures() -> void:
 		get_tree().paused = true
 	if _pause:
 		_main.open_pause()
+	if _weapons != "":
+		_give_weapons()
+	if _purify:
+		# The grid of the crowd has to know the enemies first.
+		await get_tree().create_timer(0.6).timeout
+		_main.effects.conversion.queue_wave(_main.guardian.global_position + Vector3(4.0, 0.0, -1.5))
+	if _evolve:
+		EventBus.weapon_evolved.emit(&"zarabatana", &"dardo_da_coruja")
 	if _offering != "":
 		for offering: OfferingData in _main.offering.config.offerings:
 			if String(offering.unit.id) == _offering:
@@ -245,6 +264,17 @@ func _take_pictures() -> void:
 		await _picture("%02ds" % roundi(t) if is_equal_approx(t, roundf(t)) else "%.1fs" % t)
 	if _end:
 		await _pictures_of_the_card()
+
+
+func _give_weapons() -> void:
+	var wanted: PackedStringArray = _weapons.split(",")
+	var levels: LevelUpConfig = _main.level_up.config
+	var found: Array[WeaponData] = levels.weapons.duplicate()
+	for evolution: EvolutionData in levels.evolutions:
+		found.append(evolution.evolved)
+	for weapon: WeaponData in found:
+		if wanted.has(String(weapon.id)) or (_weapons == "all" and levels.weapons.has(weapon)):
+			_main.guardian.weapons.set_weapon_level(weapon, weapon.max_level)
 
 
 ## A real Onda de Purificação, a few more seconds of battle and the end of the run (a victory

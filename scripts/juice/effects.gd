@@ -12,9 +12,10 @@ extends Node3D
 @onready var elite_bars: EliteBars = $EliteBars
 @onready var overlay: JuiceOverlay = $Overlay
 @onready var light: LightBurst = $LightBurst
+@onready var strikes: Strikes = $Strikes
 
 
 func setup(crowd: CrowdManager, camera: FollowCamera) -> void:
 	conversion.setup(crowd)
 	elite_bars.setup(crowd)
-	juice.setup(crowd, camera, time_scale, overlay, particles, light)
+	juice.setup(crowd, camera, time_scale, overlay, particles, light, strikes)

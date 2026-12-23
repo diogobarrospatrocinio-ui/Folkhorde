@@ -34,7 +34,8 @@ func _ready() -> void:
 		plane.size = Vector2(2.0, 2.0)
 		var material: ShaderMaterial = ShaderMaterial.new()
 		material.shader = RING_SHADER
-		material.render_priority = 6
+		# Under the marks of the attacks.
+		material.render_priority = Strikes.PRIORITY
 		plane.material = material
 		var ring: MeshInstance3D = MeshInstance3D.new()
 		ring.name = "Ring%d" % k

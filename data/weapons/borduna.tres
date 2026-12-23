@@ -7,6 +7,8 @@
 script = ExtResource("1_spin_weapon_data")
 id = &"borduna"
 motion = &"spin"
+strike_color = Color(1, 0.72, 0.34, 1)
+strike_width = 0.3
 name_key = &"WEAPON_BORDUNA_NAME"
 icon = ExtResource("icon")
 description_key = &"WEAPON_BORDUNA_DESC"

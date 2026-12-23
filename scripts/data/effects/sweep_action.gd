@@ -25,6 +25,10 @@ extends EffectActionData
 @export_range(1, 20, 1) var ghost_columns: int = 6
 @export_range(1, 6, 1) var ghost_rows: int = 3
 @export_range(0.2, 5.0, 0.1) var ghost_scale: float = 1.3
+## Light of the ghosts and of the wind of the charge.
+@export var ghost_color: Color = Color(1.0, 0.82, 0.35)
+## Claw marks inside the front, every few metres (0 = none).
+@export_range(0.0, 20.0, 0.5, "suffix:m") var claws_spacing: float = 0.0
 
 
 func run(actions: ActionSystem, at: Vector3, _unit_type: StringName) -> bool:

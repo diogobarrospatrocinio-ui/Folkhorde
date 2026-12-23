@@ -6,6 +6,10 @@ extends Node3D
 ## when something was born. At most JuiceConfig.max_bursts_per_tick bursts start per physics
 ## tick (mass deaths are capped). Cosmetic RNG only.
 
+## SHARD: a piece of the darkness that breaks; SPARKLE: light; LEAF: the forest; DROP: a
+## spark of water, fire or magic.
+enum Shape { SHARD, SPARKLE, LEAF, DROP }
+
 const FLOATS_PER_INSTANCE: int = 16
 const SHADER: Shader = preload("res://assets/shaders/particle.gdshader")
 const PARAM_NOW: StringName = &"now"
@@ -44,8 +48,8 @@ func _ready() -> void:
 	_material.set_shader_parameter(&"life", config.particle_life)
 	_material.set_shader_parameter(&"gravity", config.particle_gravity)
 	_material.set_shader_parameter(&"size", config.particle_size)
-	var mesh: BoxMesh = BoxMesh.new()
-	mesh.size = Vector3.ONE
+	var mesh: QuadMesh = QuadMesh.new()
+	mesh.size = Vector2.ONE
 	mesh.material = _material
 	_multimesh = MultiMesh.new()
 	_multimesh.transform_format = MultiMesh.TRANSFORM_3D
@@ -78,7 +82,7 @@ func _process(delta: float) -> void:
 
 ## A burst of [param count] particles at [param at]. [param upward] biases them up (gold
 ## conversion sparkles). Returns false if this tick's burst cap was reached.
-func burst(at: Vector3, color: Color, count: int, upward: float = 0.0, size_scale: float = 1.0) -> bool:
+func burst(at: Vector3, color: Color, count: int, upward: float = 0.0, size_scale: float = 1.0, shape: Shape = Shape.SHARD) -> bool:
 	if _bursts_this_tick >= config.max_bursts_per_tick:
 		bursts_skipped += 1
 		return false
@@ -90,14 +94,14 @@ func burst(at: Vector3, color: Color, count: int, upward: float = 0.0, size_scal
 		var a: float = rng.randf() * TAU
 		var s: float = speed * rng.randf_range(0.4, 1.0)
 		var lift: float = speed * rng.randf_range(0.6, 1.3) + upward
-		_write(at, Vector3(cos(a) * s, lift, sin(a) * s), color, size_scale * rng.randf_range(0.7, 1.3))
+		_write(at, Vector3(cos(a) * s, lift, sin(a) * s), color, size_scale * rng.randf_range(0.7, 1.3), shape)
 	_dirty = true
 	return true
 
 
 ## A ring of particles that opens on the ground from [param at]: fusions, blessings, a broken
 ## cauldron. It counts as one burst.
-func ring(at: Vector3, color: Color, count: int, speed: float, upward: float = 1.5, size_scale: float = 1.0) -> bool:
+func ring(at: Vector3, color: Color, count: int, speed: float, upward: float = 1.5, size_scale: float = 1.0, shape: Shape = Shape.SPARKLE) -> bool:
 	if _bursts_this_tick >= config.max_bursts_per_tick:
 		bursts_skipped += 1
 		return false
@@ -108,13 +112,13 @@ func ring(at: Vector3, color: Color, count: int, speed: float, upward: float = 1
 	for n: int in mini(count, _count):
 		var a: float = turn + TAU * float(n) / float(maxi(count, 1))
 		var out: Vector3 = Vector3(cos(a) * speed, upward * rng.randf_range(0.7, 1.3), sin(a) * speed)
-		_write(at + Vector3(cos(a), 0.0, sin(a)) * 0.3, out, color, size_scale * rng.randf_range(0.8, 1.2))
+		_write(at + Vector3(cos(a), 0.0, sin(a)) * 0.3, out, color, size_scale * rng.randf_range(0.8, 1.2), shape)
 	_dirty = true
 	return true
 
 
 ## Buffer row layout (TRANSFORM_3D): basis rows with the origin in column 3.
-func _write(at: Vector3, velocity: Vector3, color: Color, size: float) -> void:
+func _write(at: Vector3, velocity: Vector3, color: Color, size: float, shape: Shape) -> void:
 	var o: int = _next * FLOATS_PER_INSTANCE
 	_next = (_next + 1) % _count
 	_buffer[o + 0] = velocity.x
@@ -126,7 +130,7 @@ func _write(at: Vector3, velocity: Vector3, color: Color, size: float) -> void:
 	_buffer[o + 6] = 0.0
 	_buffer[o + 7] = at.y
 	_buffer[o + 8] = velocity.z
-	_buffer[o + 9] = 0.0
+	_buffer[o + 9] = float(shape)
 	_buffer[o + 10] = 1.0
 	_buffer[o + 11] = at.z
 	_buffer[o + 12] = color.r

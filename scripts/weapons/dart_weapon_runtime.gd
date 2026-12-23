@@ -1,7 +1,7 @@
 class_name DartWeaponRuntime
 extends WeaponRuntime
 ## Zarabatana: every interval, one dart at each of the N nearest enemies within range
-## (instant hit, shown as a short tracer). Extra darts with fewer targets go to the nearest.
+## (instant hit, shown as a streak of light). Extra darts with fewer targets go to the nearest.
 
 const SHOT_HEIGHT: float = 1.2
 
@@ -43,7 +43,7 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 		# The first dart always goes to the boss.
 		darts -= 1
 		var place: Vector3 = weapons.hit_boss(boss, damage)
-		weapons.show_tracer(from + Vector3(0.0, SHOT_HEIGHT, 0.0), Vector3(place.x, SHOT_HEIGHT, place.z))
+		weapons.show_streak(data, from + Vector3(0.0, SHOT_HEIGHT, 0.0), Vector3(place.x, SHOT_HEIGHT, place.z))
 	if count == 0 or darts <= 0:
 		return
 	_pick_nearest(crowd, from, count, darts)
@@ -58,7 +58,7 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 			continue
 		var hit_at: Vector3 = crowd.get_unit_position(target)
 		weapons.hit_enemy(target, damage)
-		weapons.show_tracer(from + Vector3(0.0, SHOT_HEIGHT, 0.0), hit_at)
+		weapons.show_streak(data, from + Vector3(0.0, SHOT_HEIGHT, 0.0), hit_at)
 		if _dart.ricochets > 0:
 			_ricochet(weapons, target, hit_at, damage)
 
@@ -85,7 +85,7 @@ func _ricochet(weapons: WeaponSystem, first: int, at: Vector3, damage: float) ->
 		_jumped.append(next)
 		var hit_at: Vector3 = crowd.get_unit_position(next)
 		weapons.hit_enemy(next, damage)
-		weapons.show_tracer(at, hit_at)
+		weapons.show_streak(data, at, hit_at)
 		at = hit_at
 		jumps += 1
 

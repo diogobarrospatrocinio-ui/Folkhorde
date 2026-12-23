@@ -8,6 +8,8 @@
 script = ExtResource("1_snare_weapon_data")
 id = &"boleadeira"
 motion = &"throw"
+strike_color = Color(0.98, 0.84, 0.56, 1)
+strike_width = 0.24
 name_key = &"WEAPON_BOLEADEIRA_NAME"
 icon = ExtResource("icon")
 description_key = &"WEAPON_BOLEADEIRA_DESC"

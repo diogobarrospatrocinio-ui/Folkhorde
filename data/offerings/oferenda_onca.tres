@@ -16,6 +16,8 @@ ghost_unit = ExtResource("2_onca")
 ghost_columns = 6
 ghost_rows = 5
 ghost_scale = 1.4
+ghost_color = Color(1, 0.72, 0.16, 1)
+claws_spacing = 2
 
 [resource]
 script = ExtResource("1_offering_data")

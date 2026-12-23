@@ -10,9 +10,20 @@ const MAX_TORNADOS: int = 4
 const MAX_SCATTERS: int = 4
 const MAX_GHOSTS: int = 96
 const GHOST_SHADER: Shader = preload("res://assets/shaders/unit_ghost.gdshader")
-const GHOST_COLOR: Color = Color(1.0, 0.82, 0.35, 0.55)
+const PARAM_GHOST_COLOR: StringName = &"ghost_color"
+const PARAM_STRENGTH: StringName = &"strength"
 const TORNADO_SHADER: Shader = preload("res://assets/shaders/tornado.gdshader")
 const TORNADO_HEIGHT: float = 4.5
+## Looks of a charge: metres between two clouds of dust, their depth and how long they last.
+const DUST_SPACING: float = 2.0
+const DUST_DEPTH: float = 4.5
+const DUST_SECONDS: float = 0.75
+const WIND_SECONDS: float = 0.35
+const CLAWS_RADIUS: float = 1.7
+const CLAWS_SECONDS: float = 0.5
+## Leaves thrown by a tornado: seconds between two handfuls.
+const LEAVES_INTERVAL: float = 0.09
+const SPLASH_DROPS: int = 5
 
 
 class SweepRun:
@@ -26,6 +37,9 @@ class SweepRun:
 	var power: float = 1.0
 	var boss_hit: bool = false
 	var serial: int = 0
+	## Looks: metres already drawn with dust and with claws.
+	var dust_at: float = 0.0
+	var claws_at: float = 0.0
 
 
 class TornadoRun:
@@ -35,6 +49,8 @@ class TornadoRun:
 	var time_left: float = 0.0
 	var tick_left: float = 0.0
 	var damage: float = 0.0
+	## Looks: seconds to the next handful of leaves.
+	var leaves_left: float = 0.0
 
 
 class ScatterRun:
@@ -48,6 +64,8 @@ var crowd: CrowdManager
 var guardian: Guardian
 var ground_effects: GroundEffects
 var particles: ParticlePool
+## Drawings of light (Main sets it; null = none).
+var strikes: Strikes
 ## Free purification waves (Main sets it; null = none).
 var conversion: ConversionSystem
 ## Totals (tests, benchmark).
@@ -66,6 +84,7 @@ var _hit_serial: PackedInt32Array = PackedInt32Array()
 var _next_serial: int = 1
 var _ghosts: Array[MultiMesh] = []
 var _ghost_nodes: Array[MultiMeshInstance3D] = []
+var _ghost_materials: Array[ShaderMaterial] = []
 var _tornado_nodes: Array[MeshInstance3D] = []
 
 
@@ -111,8 +130,15 @@ func zone(effect: GroundEffectData, at: Vector3, power: float) -> bool:
 
 
 func show_zone(visual: GroundEffectData, at: Vector3) -> void:
-	if visual != null and ground_effects != null:
-		ground_effects.spawn(visual, at, CrowdManager.TEAM_ALLY)
+	if visual == null or ground_effects == null:
+		return
+	ground_effects.spawn(visual, at, CrowdManager.TEAM_ALLY)
+	if visual.look == GroundEffectData.Look.FOREST:
+		return
+	if strikes != null:
+		strikes.draw(Strikes.Kind.STAR, Vector3(at.x, Strikes.GROUND_HEIGHT, at.z), visual.radius * 0.75, visual.ally_color, strikes.config.star_seconds * 1.5)
+	if particles != null:
+		particles.burst(at + Vector3(0.0, 0.4, 0.0), visual.ally_color, SPLASH_DROPS, 2.0, 1.3, ParticlePool.Shape.DROP)
 
 
 func status_all(status: CrowdManager.Status, seconds: float, damage: float) -> int:
@@ -344,8 +370,20 @@ func _step_scatter(run: ScatterRun, delta: float) -> bool:
 		run.done += 1
 		var angle: float = rng.randf() * TAU
 		var r: float = sqrt(rng.randf()) * run.data.radius
-		run.data.action.run(self, center + Vector3(cos(angle) * r, 0.0, sin(angle) * r), &"")
+		var spot: Vector3 = center + Vector3(cos(angle) * r, 0.0, sin(angle) * r)
+		run.data.action.run(self, spot, &"")
+		_splash(run.data.action as GroundZoneAction, spot)
 	return run.done < run.data.count
+
+
+## A drop of the rain bursts on the ground.
+func _splash(action: GroundZoneAction, at: Vector3) -> void:
+	if action == null or action.effect == null:
+		return
+	if particles != null:
+		particles.burst(at + Vector3(0.0, 0.2, 0.0), action.effect.ally_color, SPLASH_DROPS, 2.5, 1.4, ParticlePool.Shape.DROP)
+	if strikes != null:
+		strikes.draw(Strikes.Kind.FLOWER, Vector3(at.x, Strikes.GROUND_HEIGHT, at.z), action.effect.radius, action.effect.ally_color, 0.4)
 
 
 func _enemy_within(at: Vector3, distance: float) -> bool:
@@ -358,10 +396,16 @@ func _enemy_within(at: Vector3, distance: float) -> bool:
 # Visuals
 # ---------------------------------------------------------------------------
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if crowd == null:
 		return
 	_draw_ghosts()
+	if strikes != null:
+		for run: SweepRun in _sweeps:
+			_draw_charge(run)
+	if particles != null:
+		for run: TornadoRun in _tornados:
+			_throw_leaves(run, delta)
 	for k: int in _tornado_nodes.size():
 		var node: MeshInstance3D = _tornado_nodes[k]
 		var shown: bool = k < _tornados.size()
@@ -373,6 +417,44 @@ func _process(_delta: float) -> void:
 			node.scale = Vector3(run.data.radius * 0.55, grow, run.data.radius * 0.55)
 
 
+## Dust behind the hooves and claws in the ground; wind behind the wings.
+func _draw_charge(run: SweepRun) -> void:
+	var data: SweepAction = run.data
+	var rng: RandomNumberGenerator = GameState.rng_cosmetic
+	var d3: Vector3 = Vector3(run.dir.x, 0.0, run.dir.y)
+	var side: Vector3 = Vector3(-run.dir.y, 0.0, run.dir.x)
+	var flying: bool = data.ghost_unit != null and data.ghost_unit.flies
+	while run.travelled - run.dust_at >= DUST_SPACING:
+		run.dust_at += DUST_SPACING
+		var center: Vector3 = run.origin + d3 * run.dust_at
+		if flying:
+			for n: int in 2:
+				var tail: Vector3 = center + side * (rng.randf() - 0.5) * data.width + Vector3(0.0, data.ghost_unit.fly_height, 0.0)
+				strikes.streak(tail - d3 * 6.0, tail, data.ghost_color.lightened(0.4), 0.4, WIND_SECONDS)
+		elif _inside(center):
+			strikes.dust(center - d3 * DUST_DEPTH * 0.5, run.dir, data.width * 1.15, DUST_DEPTH, data.ghost_color.lerp(Color(0.75, 0.66, 0.5), 0.5), DUST_SECONDS)
+	while data.claws_spacing > 0.0 and run.travelled - run.claws_at >= data.claws_spacing:
+		run.claws_at += data.claws_spacing
+		var at: Vector3 = run.origin + d3 * run.claws_at + side * (rng.randf() - 0.5) * data.width * 0.9
+		if _inside(at):
+			strikes.draw(Strikes.Kind.CLAWS, at + Vector3(0.0, Strikes.GROUND_HEIGHT, 0.0), CLAWS_RADIUS, data.ghost_color, CLAWS_SECONDS, run.dir.rotated(rng.randf_range(-0.5, 0.5)))
+
+
+func _inside(at: Vector3) -> bool:
+	return absf(at.x) <= crowd.arena_half_size() and absf(at.z) <= crowd.arena_half_size()
+
+
+## Leaves that fly around a tornado.
+func _throw_leaves(run: TornadoRun, delta: float) -> void:
+	run.leaves_left -= delta
+	if run.leaves_left > 0.0:
+		return
+	run.leaves_left = LEAVES_INTERVAL
+	var out: Vector2 = Vector2.from_angle(GameState.rng_cosmetic.randf() * TAU) * run.data.radius * 0.5
+	var color: Color = particles.config.leaf_color if GameState.rng_cosmetic.randf() < 0.6 else particles.config.ally_fall_color
+	particles.burst(run.at + Vector3(out.x, 0.6, out.y), color, 2, 5.0, 1.5, ParticlePool.Shape.LEAF)
+
+
 func _draw_ghosts() -> void:
 	for t: int in _ghosts.size():
 		var used: int = 0
@@ -380,10 +462,11 @@ func _draw_ghosts() -> void:
 			var data: SweepAction = run.data
 			if data.ghost_unit == null or data.ghost_unit != crowd.unit_types[t]:
 				continue
+			_ghost_materials[t].set_shader_parameter(PARAM_GHOST_COLOR, data.ghost_color)
+			_ghost_materials[t].set_shader_parameter(PARAM_STRENGTH, clampf(minf(run.travelled / 5.0, (data.distance - run.travelled) / 8.0), 0.0, 1.0))
 			var d3: Vector3 = Vector3(run.dir.x, 0.0, run.dir.y)
 			var side: Vector3 = Vector3(-run.dir.y, 0.0, run.dir.x)
-			# The model looks at -Z.
-			var turn: Basis = Basis(-side, Vector3.UP, -d3).scaled(Vector3.ONE * data.ghost_scale)
+			var turn: Basis = ghost_basis(run.dir).scaled(Vector3.ONE * data.ghost_scale)
 			var fly: float = data.ghost_unit.fly_height if data.ghost_unit.flies else 0.0
 			for row: int in data.ghost_rows:
 				for column: int in data.ghost_columns:
@@ -398,6 +481,11 @@ func _draw_ghosts() -> void:
 					used += 1
 		_ghosts[t].visible_instance_count = used
 		_ghost_nodes[t].visible = used > 0
+
+
+## Turns a model (which looks at -Z) towards [param direction] on the ground.
+static func ghost_basis(direction: Vector2) -> Basis:
+	return Basis(Vector3(-direction.y, 0.0, direction.x), Vector3.UP, Vector3(-direction.x, 0.0, -direction.y))
 
 
 func _hide_visuals() -> void:
@@ -431,11 +519,12 @@ func _build_visuals() -> void:
 		node.queue_free()
 	_ghosts.clear()
 	_ghost_nodes.clear()
+	_ghost_materials.clear()
 	_tornado_nodes.clear()
-	var ghost_material: ShaderMaterial = ShaderMaterial.new()
-	ghost_material.shader = GHOST_SHADER
-	ghost_material.set_shader_parameter(&"ghost_color", GHOST_COLOR)
 	for t: int in crowd.unit_types.size():
+		var ghost_material: ShaderMaterial = ShaderMaterial.new()
+		ghost_material.shader = GHOST_SHADER
+		_ghost_materials.append(ghost_material)
 		var mm: MultiMesh = MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		# See-through and gone in a second: the simple mesh is enough (triangle peak).

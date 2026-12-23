@@ -83,7 +83,7 @@ func _tie(weapons: WeaponSystem, from: Vector3, radius: float, wanted: int, seco
 			break
 		crowd.apply_status(best, CrowdManager.Status.ROOT, seconds)
 		var at: Vector3 = crowd.get_unit_position(best)
-		weapons.show_tracer(from + Vector3(0.0, 0.8, 0.0), at)
+		weapons.show_streak(data, from + Vector3(0.0, 0.8, 0.0), at)
 		if weapons.ground_effects != null:
 			weapons.ground_effects.spawn(_snare.visual, at, CrowdManager.TEAM_ALLY, 1.0, 1.0, 1.0, 0.0, seconds / maxf(_snare.visual.lifetime, 0.01) if _snare.visual != null else 1.0)
 		done += 1

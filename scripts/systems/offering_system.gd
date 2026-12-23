@@ -76,8 +76,13 @@ func use() -> bool:
 func _show(offering: OfferingData) -> void:
 	if effects == null:
 		return
+	var juice: JuiceConfig = effects.juice.config
 	for at: Vector3 in _places:
-		effects.particles.burst(at, effects.juice.config.conversion_particle_color, effects.juice.config.particles_per_death, 4.0)
+		effects.particles.burst(at, juice.leaf_color, juice.particles_per_death, 4.0, 1.4, ParticlePool.Shape.LEAF)
+		effects.strikes.flower(at, juice.flower_radius, juice.flower_color, juice.flower_seconds)
+	var center: Vector3 = guardian.global_position
+	effects.light.play(center, juice.conversion_particle_color, juice.light_burst_radius, juice.light_burst_seconds)
+	effects.strikes.draw(Strikes.Kind.WAVE, Vector3(center.x, Strikes.GROUND_HEIGHT, center.z), juice.light_burst_radius, juice.wave_color, juice.wave_seconds)
 	effects.overlay.big_text(tr(offering.name_key), config.text_seconds, config.text_color, config.text_font_size)
 	if effects.juice.camera != null:
 		effects.juice.camera.add_trauma(config.trauma)

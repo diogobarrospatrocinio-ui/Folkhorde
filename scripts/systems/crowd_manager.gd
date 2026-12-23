@@ -167,6 +167,11 @@ var damage_by_type: PackedFloat32Array = PackedFloat32Array()
 var kills_by_type: PackedInt32Array = PackedInt32Array()
 ## Melee hits landed by any unit (JuiceSystem plays a rate-limited hit sound when it grows).
 var melee_hits_total: int = 0
+## Where an ally landed its last blow, and the last vortex of an allied Saci (JuiceSystem).
+var ally_hits_total: int = 0
+var last_ally_hit: Vector3 = Vector3.ZERO
+var vortices_total: int = 0
+var last_vortex: Vector3 = Vector3.ZERO
 ## The boss of the current wave (a normal node, see Boss): allies can target it. Null = none.
 var boss: Boss
 ## Living enemy elites (EliteBars, tests).
@@ -1604,6 +1609,8 @@ func pull_unit(index: int, center: Vector3, seconds: float, speed: float) -> voi
 ## Two ally vortices close in space and time merge (Sacis 27+): one signal, at most, per
 ## pair; the ones used are forgotten.
 func _note_vortex(at: Vector3) -> void:
+	vortices_total += 1
+	last_vortex = at
 	for k: int in VORTEX_MEMORY:
 		if sim_time - _vortex_time[k] > config.vortex_merge_seconds:
 			continue
@@ -2636,6 +2643,8 @@ func _melee_hit(i: int, target_index: int) -> void:
 	if _team[i] == TEAM_ALLY:
 		amount *= _ally_damage_factor(i)
 		if target_index >= 0:
+			ally_hits_total += 1
+			last_ally_hit = _position[target_index]
 			if (_flags[target_index] & FLAG_ELITE) != 0:
 				_note_strong_hit(_position[target_index], 0.6)
 			if mult > 1.0:

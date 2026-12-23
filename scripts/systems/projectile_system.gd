@@ -8,6 +8,9 @@ extends Node3D
 const FLOATS_PER_INSTANCE: int = 16
 const FLIGHT_HEIGHT: float = 1.0
 const ALLY_BLOCK_RADIUS: float = 0.45
+## Looks: a shot is drawn as a drop, long in the way it flies.
+const STRETCH: float = 1.9
+const SLIM: float = 0.85
 
 ## Projectiles alive at most; when full the oldest slot is reused.
 @export_range(8, 2048, 1) var pool_size: int = 160
@@ -176,6 +179,8 @@ func _write_buffer() -> void:
 		if _slot_used[slot] == 0:
 			var hidden: int = slot * FLOATS_PER_INSTANCE
 			buf[hidden] = 0.0
+			buf[hidden + 2] = 0.0
+			buf[hidden + 8] = 0.0
 			buf[hidden + 5] = 0.0
 			buf[hidden + 10] = 0.0
 	for k: int in pool_size:
@@ -185,9 +190,15 @@ func _write_buffer() -> void:
 		var sc: float = _scale[k]
 		var color: Color = _color[k]
 		var p: Vector3 = _position[k]
-		buf[o] = sc
-		buf[o + 5] = sc
-		buf[o + 10] = sc
+		var v: Vector3 = _velocity[k]
+		var speed: float = maxf(sqrt(v.x * v.x + v.z * v.z), 0.001)
+		var fx: float = v.x / speed
+		var fz: float = v.z / speed
+		buf[o] = fz * sc * SLIM
+		buf[o + 2] = fx * sc * STRETCH
+		buf[o + 5] = sc * SLIM
+		buf[o + 8] = -fx * sc * SLIM
+		buf[o + 10] = fz * sc * STRETCH
 		buf[o + 3] = p.x
 		buf[o + 7] = p.y
 		buf[o + 11] = p.z

@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scripts/ui/juice_overlay.gd" id="8_overlay"]
 [ext_resource type="Resource" path="res://data/juice_config.tres" id="9_config"]
 [ext_resource type="Script" path="res://scripts/juice/light_burst.gd" id="10_light"]
+[ext_resource type="Script" path="res://scripts/juice/strikes.gd" id="11_strikes"]
 
 [node name="Effects" type="Node3D"]
 script = ExtResource("1_effects")
@@ -26,6 +27,10 @@ config = ExtResource("9_config")
 
 [node name="Particles" type="Node3D" parent="."]
 script = ExtResource("5_particles")
+config = ExtResource("9_config")
+
+[node name="Strikes" type="Node3D" parent="."]
+script = ExtResource("11_strikes")
 config = ExtResource("9_config")
 
 [node name="DamageNumbers" type="Node3D" parent="."]
