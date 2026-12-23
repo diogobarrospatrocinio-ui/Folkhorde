@@ -93,12 +93,12 @@ func test_the_horde_does_not_block_a_marked_attack() -> void:
 	assert_true(_crowd.is_aiming(onca), "the unit stops to aim")
 	var from: Vector3 = _crowd.get_unit_position(onca)
 	_run(LINE.warning() - 0.1)
-	assert_almost(_guardian.hp, 30.0, 0.001, "nothing before the warning ends")
+	assert_almost(_guardian.hp, _guardian.data.max_hp, 0.001, "nothing before the warning ends")
 	assert_almost(_crowd.get_unit_position(onca).x, from.x, 0.05, "it stands still while it aims")
 	# The horde kills it: the blow comes anyway.
 	_crowd.kill_unit(onca, ALLY)
 	_run(1.0)
-	assert_true(_guardian.hp < 30.0, "the Guardian is hit through 30 allies")
+	assert_true(_guardian.hp < _guardian.data.max_hp, "the Guardian is hit through 30 allies")
 	assert_eq(_guardian.last_hit_source, LINE.id, "by the mark")
 	assert_eq(_hazards.guardian_hits_total, 1, "once")
 	assert_eq(_hazards.active_count(), 0, "the mark is gone")
@@ -117,7 +117,7 @@ func test_walking_out_avoids_it() -> void:
 		_crowd.step(DT)
 		_hazards.step(DT)
 	_run(1.5)
-	assert_almost(_guardian.hp, 30.0, 0.001, "no damage")
+	assert_almost(_guardian.hp, _guardian.data.max_hp, 0.001, "no damage")
 	assert_eq(_hazards.dodged_total, 2, "two dodges counted")
 	_end()
 
@@ -127,9 +127,9 @@ func test_a_sweep_hits_where_its_front_passes() -> void:
 	_guardian.global_position = Vector3(8.0, 0.0, 0.0)
 	_hazards.mark(LINE, Vector3(-4.0, 0.0, 0.0), Vector2(1.0, 0.0))
 	_run(LINE.warning() + 0.2)
-	assert_almost(_guardian.hp, 30.0, 0.001, "the front has not reached 12 m yet")
+	assert_almost(_guardian.hp, _guardian.data.max_hp, 0.001, "the front has not reached 12 m yet")
 	_run(0.4)
-	assert_true(_guardian.hp < 30.0, "then it does")
+	assert_true(_guardian.hp < _guardian.data.max_hp, "then it does")
 	_end()
 
 
@@ -142,7 +142,7 @@ func test_elites_jump_and_land_with_their_circle() -> void:
 	_run(CIRCLE.warning() + 0.1)
 	var p: Vector3 = _crowd.get_unit_position(elite)
 	assert_true(Vector2(p.x, p.z).length() < 1.5, "the elite landed in the circle (%.1f m)" % Vector2(p.x, p.z).length())
-	assert_almost(_guardian.hp, 30.0, 0.001, "the Guardian had left")
+	assert_almost(_guardian.hp, _guardian.data.max_hp, 0.001, "the Guardian had left")
 	_end()
 
 
@@ -189,15 +189,15 @@ func test_no_hit_takes_more_than_30_percent() -> void:
 	_begin()
 	assert_almost(_guardian.data.max_hit_fraction, 0.3, 0.0001, "30%")
 	_guardian.take_damage(500.0)
-	assert_almost(_guardian.hp, 21.0, 0.001, "9 of 30")
+	assert_almost(_guardian.hp, _guardian.data.max_hp * 0.7, 0.001, "30% of the max hp")
 	_guardian.take_damage(500.0)
-	assert_almost(_guardian.hp, 21.0, 0.001, "invulnerable for a moment")
+	assert_almost(_guardian.hp, _guardian.data.max_hp * 0.7, 0.001, "invulnerable for a moment")
 	assert_true(_guardian.data.hit_invulnerability >= 0.4, "long enough to get away")
 	_guardian.bonus_max_hp = 20.0
 	_guardian.hp = 50.0
 	_guardian._invulnerable_time = 0.0
 	_guardian.take_damage(500.0)
-	assert_almost(_guardian.hp, 35.0, 0.001, "30% of the max hp, with its bonus")
+	assert_almost(_guardian.hp, 50.0 - (_guardian.data.max_hp + 20.0) * 0.3, 0.001, "30% of the max hp, with its bonus")
 	_end()
 
 
@@ -217,7 +217,7 @@ func test_hunters_ignore_the_horde() -> void:
 	for n: int in 300:
 		_crowd.step(DT)
 		assert_eq(_crowd.get_target(hunter), CrowdManager.TARGET_GUARDIAN, "always after the Guardian")
-		if _guardian.hp < 30.0:
+		if _guardian.hp < _guardian.data.max_hp:
 			reached = n
 			break
 	assert_true(reached >= 0, "it gets to the Guardian through 40 allies")
