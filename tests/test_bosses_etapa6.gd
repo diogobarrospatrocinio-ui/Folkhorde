@@ -277,6 +277,30 @@ func test_cuca_spells_mark_the_ground_then_hit_and_slow() -> void:
 	_end()
 
 
+## Her death in the middle of a spell (seen in a robot run) must not read circles that are gone.
+func test_a_boss_that_falls_during_its_own_spell_stops_casting() -> void:
+	_begin(CUCA, Vector3(0.0, 0.0, -9.0))
+	var spell: BossAreaSpellAttack = (_attack(&"spell_circles") as BossAreaSpellAttack).duplicate() as BossAreaSpellAttack
+	var fatal: FatalAftermath = FatalAftermath.new()
+	fatal.boss = _boss
+	runner.add_child(fatal)
+	_crowd.ground_effects = fatal
+	spell.mark = null
+	spell.warning = null
+	spell.aftermath = load("res://data/ground/fogo_de_tocha.tres") as GroundEffectData
+	fatal.circle = spell.aftermath
+	GameState.set_guardian_invincible(true)
+	_boss._start_attack(spell)
+	for n: int in roundi((spell.telegraph_seconds + spell.stagger_seconds * 4.0) / DT) + 10:
+		_boss._physics_process(DT)
+	assert_true(_boss.hp <= 0.0, "she fell")
+	assert_eq(fatal.count, 1, "nothing explodes after her fall")
+	GameState.set_guardian_invincible(false)
+	_crowd.ground_effects = null
+	fatal.free()
+	_end()
+
+
 func test_cauldrons_stand_clear_of_rocks() -> void:
 	for at: Vector3 in CUCA.cauldron_positions:
 		for obstacle: ArenaObstacle in ARENA.obstacles:
@@ -325,3 +349,18 @@ func test_final_wave_waits_for_the_cuca_and_her_fall_ends_the_run_in_victory() -
 	await tree().process_frame
 	tree().paused = false
 	Engine.time_scale = 1.0
+
+
+## Ground effects that bring the boss down with the first circle.
+class FatalAftermath:
+	extends GroundEffects
+	var boss: Boss
+	var circle: GroundEffectData
+	var count: int = 0
+
+	func spawn(effect: GroundEffectData, _any_at: Vector3, _any_team: int, _any_power: float = 1.0, _any_radius_mult: float = 1.0, _any_status_mult: float = 1.0, _any_extra_root: float = 0.0, _any_lifetime_mult: float = 1.0) -> bool:
+		if effect != circle:
+			return false
+		count += 1
+		boss.take_damage(boss.hp + 1.0)
+		return true

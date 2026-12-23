@@ -65,6 +65,9 @@ func tick(boss: Boss, _delta: float) -> bool:
 	var n: int = boss.attack_points.size()
 	while boss.attack_stage < n and t >= telegraph_seconds + stagger_seconds * float(boss.attack_stage):
 		_explode(boss, boss.attack_points[boss.attack_stage])
+		# The answer to a blow can bring the boss down: its attack is already over.
+		if boss.attack_points.size() < n:
+			return false
 		boss.attack_stage += 1
 	if boss.attack_stage < n:
 		return false
