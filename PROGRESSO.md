@@ -1,10 +1,10 @@
 # PROGRESSO — Folkhorde
 
-## Etapa atual: 11 — Equilíbrio, desempenho e correções (status: pronta na nuvem; faltam o playtest e o FPS nos aparelhos do Diogo)
+## Etapa atual: 11 e Etapa Visual — Arte da mata (status: pronta na nuvem; faltam o playtest e o FPS nos aparelhos do Diogo)
 
-> **Funcionalidades congeladas desde a Etapa 9.** Só entram áudio, menus, tradução, equilíbrio e correções.
+> **Funcionalidades congeladas desde a Etapa 9.** A Etapa Visual mudou só a aparência.
 
-As Etapas 10 e 11 foram feitas em sequência, na mesma sessão e sem tags, por pedido do coordenador. Esta parte segue `docs/prompts/Etapa-11.md` e os itens 2, 6, 7 e 8 da correção dele. **Parei antes da Etapa 12.**
+Feita depois da Etapa 11, na mesma sessão e branch, sem tag, pela correção do coordenador. **Parei antes da Etapa 12.**
 
 ## Histórico de etapas (uma linha por etapa: data, tag, resumo)
 
@@ -19,90 +19,64 @@ As Etapas 10 e 11 foram feitas em sequência, na mesma sessão e sem tags, por p
 - 2026-12-22, sem tag (pendente): Etapa 9 concluída na nuvem (correções da Etapa 8, luta completa da Cuca com falas, amanhecer, juice, replay do melhor momento, Card da Partida, Código de Desafio e Desafio Diário). **Funcionalidades congeladas.**
 - 2026-12-23, sem tag (pendente): Etapa 10 concluída na nuvem (música em camadas e sons finais feitos por código, menus e HUD finais com fonte própria, opções salvas, controle em todos os menus, português e inglês completos, horda cheia legível, checagem automática do zip).
 - 2026-12-23, sem tag (pendente): Etapa 11 concluída na nuvem (telemetria por onda, experiência e loja nas metas do documento, primeiras ondas mais justas, dificuldade final medida em 40 seeds novas, 6 cenários de pior caso no benchmark, casos de borda corrigidos, roteiro do 3º playtest).
+- 2026-12-23, sem tag (pendente): Etapa Visual concluída na nuvem (mata viva, criaturas nas cores naturais com contorno dourado, personagens articulados, 39 ícones, efeitos novos; partidas dos robôs idênticas à base aprovada).
 
 ## O que foi feito nesta etapa
 
-Trabalho feito numa sessão na nuvem (Linux, sem tela), com a mesma Godot **4.8.stable.official.6b1d9928d**. Nenhuma mecânica nova: só valores em `.tres`, desempenho e correções.
+Etapa Visual, pedida pelo coordenador entre as Etapas 11 e 12. **Só a aparência mudou.** Trabalho na nuvem (Linux, sem tela), com a mesma Godot **4.8.stable.official.6b1d9928d**.
 
-### 1. Medir antes de mexer
+### A prova de que a jogabilidade é a mesma
 
-Cada partida em versão de debug agora escreve um arquivo com o resumo de cada onda (tempo, Força, aliados, mortes dentro e fora da aura, Luz, compras, nível, purificação, tempo de Fúria). `tools/telemetry.py` compara uma pasta de partidas com as metas do documento. A versão final não escreve nada.
+O robô que desvia jogou as seeds 401 e 402 inteiras (15 ondas, com vitória) na base aprovada e na versão final. A cada 5 segundos, as duas anotam um resumo do estado: posição do Guardião, Luz, tropas e sorteios de combate. **Os 319 resumos saíram iguais** (166 e 153), e as linhas de golpes, compras e cartas também. Nenhum valor de equilíbrio mudou nos `.tres`.
 
-A telemetria mostrou dois desvios que ninguém tinha visto: **45 níveis por partida** (a meta é 15 a 18) e **5 ou 6 compras por loja** (a meta é 1 a 2).
+A base é a versão das Etapas 10 e 11 com **uma única mudança**, feita antes de tudo e necessária para poder comparar: o ponto exato em que cada Luz cai no chão dependia de um sorteio que variava com a velocidade da máquina. Por isso, nem a versão aprovada repetia a própria partida. Agora esse sorteio usa a semente da partida. A quantidade de Luz e a área em que ela cai são as mesmas.
 
-### 2. Equilíbrio (tudo em `.tres`; de → para em "Decisões", itens 179 a 186)
+### 1. Arena
 
-| Meta do documento | Antes | Agora (mediana de 40 partidas do robô) |
-|---|---|---|
-| 15 a 18 níveis por partida | 45 | **18** |
-| Cerca de 1 subida por minuto | 3,8 | **1,45** de luta (cerca de 1,1 contando os menus) |
-| 1 a 2 compras por loja, no meio do jogo | 5,5 | **2,4** (o robô compra tudo o que pode pagar) |
-| Partida de 13 a 15 minutos | 11,4 min de luta | **11,8 min** de luta (11,2 a 12,6), mais o tempo de cartas e lojas |
-| Primeira elite e "+25!" antes de 2 min | 61 s | **58 s** (52 a 65) |
-| Horda crescendo nos primeiros 15 s | de 5 para 9 em 10 s | de 5 para **9 em 10 s e 19 em 20 s** |
+Mata à noite no lugar do chão azul: relva, folhas secas, trilhas de terra, clareira de pedra, riacho com pedras de atravessar, ruínas com musgo, árvores gigantes nas bordas, flores, cogumelos, vaga-lumes e névoa baixa.
 
-- **Duração:** o robô fecha cartas e lojas na hora. São cerca de 17 cartas e 14 lojas; com 5 s em cada carta e 8 s em cada loja, uma pessoa fica perto de 15 minutos. É estimativa: o playtest confirma.
-- **Fúria:** cortei a horda para 8 aliados no meio da onda 6, 9 ou 12. O robô virou o jogo (sobreviveu às duas ondas seguintes) em **19 de 24** testes. É possível, mas não garantido.
-- **Nenhuma compra ganha sozinha:** as relíquias e os Totens aparecem em 45% a 55% de vitórias, perto da média geral.
+- **Nada alto fica dentro da clareira.** Só parecem obstáculo as 6 pedras e os 4 troncos que já eram obstáculo, com as mesmas posições e tamanhos.
+- **O riacho e as trilhas são só desenho:** não prendem, não atrasam e ficam embaixo das marcas dos ataques.
+- **As pedras** agora são cinza com musgo.
 
-### 3. Primeiras ondas
+### 2. Criaturas
 
-Em 40 seeds novas (241 a 280), só com as 3 primeiras ondas:
+- Aliados com as cores naturais e um **contorno dourado fino**. O **Sapo aliado é verde**.
+- Na Onda de Purificação, o roxo escorre e a cor natural volta.
+- **Roxo e magenta** ficaram só para os inimigos e a magia da Cuca. A única exceção é a raridade Épica, que continua roxa nos menus (o documento pede).
+- De longe, o contorno dourado escurece um pouco e o fogo das Mulas aliadas virou chão queimado com chamas pequenas. Sem isso, a horda cheia voltava a parecer uma massa laranja.
 
-| Robô que desvia | Antes | Agora | Meta |
-|---|---|---|---|
-| Iberê, derrotas até a onda 3 | 2 de 40 | **1 de 40** | no máximo 1 |
-| Jaci, derrotas até a onda 3 | 0 de 40 | **0 de 40** | no máximo 1 |
+### 3. Guardiões e chefes
 
-O "antes" é das seeds 141 a 180. Nas 40 partidas inteiras da dificuldade final (seeds 281 a 320), o Iberê também não perdeu nenhuma até a onda 3.
+Iberê, Jaci, Lobisomem, Boitatá e Cuca têm modelos mais detalhados e corpo articulado: andam, atacam (um movimento para cada arma), levam dano e caem.
 
-A onda 1 ficou só com movimento e aura: altares e avisos de tribo começam na onda 2.
+### 4. Interface
 
-### 4. Dificuldade final
+- **39 ícones próprios:** cada arma, evolução, Dom, relíquia, Totem e o Treinar tem o seu. Um teste recusa ícone repetido.
+- **Cor por raridade** na moldura de relíquias e Totens. Armas e Dons não têm raridade no jogo, então a moldura deles segue o nível.
+- **Nomes dos altares** em placas legíveis no celular em qualquer distância da câmera. Com marcas de ataque no chão ou chefe na arena, sobra só o nome, sem fundo, para o texto nunca esconder um golpe.
 
-Em 40 seeds novas (281 a 320), com o Iberê e sem nada desbloqueado:
+### 5. Efeitos
 
-| Robô | Resultado | Meta |
-|---|---|---|
-| Desvia | **venceu 18 de 40 (45%)**; 39 de 40 chegam à onda 10 | 30% a 50% |
-| Parado | **morreu até a onda 6 em 40 de 40** | sempre |
+Golpes com rastro e estrela, purificação com uma grande onda de luz e folhas, Oferendas com o espírito da criatura, evolução de arma com explosão de luz, e fogo, ácido, som e raízes redesenhados. **As marcas dos ataques são sempre desenhadas por cima de tudo**, e um teste confere isso.
 
-O robô que desvia perde na onda 4 (1 vez), na 12 (5), na 14 (6) e na Cuca (10). A primeira tentativa de ajuste deu 3 em 16 e foi descartada.
+### 6. Jaci (item 7 da correção)
 
-**Jaci** (só para informação, 16 seeds novas, 321 a 336): venceu **9 de 16 (56%)**. É um pouco mais fácil que o Iberê, mas 16 partidas são poucas para ajustar; deixo a decisão para o coordenador.
+O robô que desvia jogou 40 seeds novas (501 a 540) com a Jaci: **venceu 10 de 40 (25%)**, 37 chegaram à onda 10 e 2 morreram até a onda 6. Como não passou de 55%, **não mexi em nada**.
 
-### 5. Os piores momentos
+Atenção: esse número é menor que os 9 de 16 da Etapa 11 e que os 45% do Iberê (18 de 40, em outras seeds). Pela medição nova, a Jaci está **mais difícil** que o Iberê, e não mais fácil. A correção só permitia ajustar para cima de 55%, então a decisão fica com o coordenador.
 
-O benchmark ganhou 6 cenários: onda 14 com 2 elites e todos os tipos, fase 2 da Cuca com 150 corpos, purificações em cadeia, as seis Oferendas juntas, Lua Cheia com Fogo-Fátuo, e o replay. Rodam com `tools/benchmark.sh --all` ou dentro do jogo (F9 e depois Espaço). Resultados na seção "Benchmark".
+### 7. Imagens e vídeo
 
-### 6. Correções e casos de borda
-
-- **Trocar de aba ou de janela** abre a pausa; na Web e no celular, o som também para.
-- **Fim da partida com carta ou loja abrindo:** nenhuma tela aparece mais por cima do resultado.
-- **Vencer e perder no mesmo instante:** vale o que aconteceu primeiro, sem duas telas.
-- **Som estourando:** com a horda cheia, a música da Cuca e uma purificação juntas, a mistura passava 5 dB do teto e podia estalar. Agora há folga, e nenhum ponto da luta final chega ao limite.
-- **Erro na versão de produção:** um script de depuração citava o benchmark, que fica fora do pacote, e o jogo registrava um erro ao abrir (sem travar). Corrigido. Agora **toda exportação abre o pacote pronto, fora do projeto**, e recusa se aparecer qualquer erro.
-- **Horda branca na entrada do chefe:** se a horda estivesse piscando (Grito da Mata) quando o chefe entrava, ficava branca a cena inteira. Achado revendo o vídeo; corrigido, com teste.
-- Testados sem problema: subir de nível durante a câmera lenta, pausar na entrada do chefe, Oferenda com poucas unidades, horda cheia durante a purificação e Maldição da Cuca com horda pequena.
-
-### 7. Legibilidade com a câmera no ponto mais afastado
-
-Conferi a onda 14 e a fase 2 da Cuca com o exército espelho: aliados, inimigos, marcas no chão, Guardião e caldeirões continuam fáceis de separar. Capturas em `docs/screenshots/etapa-11/`.
-
-### 8. Playtest com pessoas novas
-
-`PLAYTEST.md` tem o roteiro do 3º playtest: o que observar sem explicar, as perguntas para quem nunca viu o jogo e onde ficam os arquivos de telemetria. **O veredito está pendente** e não bloqueia, como o coordenador definiu.
-
-### 9. Vídeo com som
-
-`docs/videos/etapa-11_titulo-ate-onda-5.mp4`: da tela inicial até o fim da onda 5 (Lobisomem recrutado), com o robô jogando.
+- Antes e depois das ondas 1, 5, 10 e 15: `docs/screenshots/etapa-visual/`.
+- Vídeo com som (2 min 38 s): `docs/videos/etapa-visual.mp4`. Do título ao fim da onda 3, depois o Boitatá e a Cuca. Nos dois chefes, o robô pulou direto para a onda com uma horda pronta e sem levar dano, só para mostrar a arte.
 
 ### Resultado das validações na nuvem
 
-- `tools/validate.sh`: zero erros e zero avisos (474 arquivos).
-- `tools/test.sh`: **357 testes passaram, 0 falharam**.
-- Benchmark: passa nos 7 cenários (seção "Benchmark").
-- Web e Windows, de produção e de depuração: aprovados pela checagem automática, que agora também abre o pacote.
+- `tools/validate.sh`: zero erros e zero avisos (492 arquivos).
+- `tools/test.sh`: **377 testes passaram, 0 falharam**.
+- Benchmark: triângulos e draw calls dentro do limite nos 7 cenários, na Alta e na Baixa (seção "Benchmark").
+- Web, de produção e de depuração: aprovadas pela checagem automática; a de produção foi aberta e jogada num navegador.
 
 ## Funcionalidades congeladas a partir da Etapa 9
 
@@ -133,6 +107,24 @@ Nenhuma mecânica, criatura, arma, relíquia ou modo novo entra depois desta eta
 ### O que ainda falta, sem mecânica nova
 
 Publicação e ajustes finos do playtest (Etapa 12). Música, sons, menus, opções e tradução entraram na Etapa 10; equilíbrio e correções, na Etapa 11.
+
+## Checklist manual da Etapa Visual (para o Diogo testar)
+
+### Antes do checklist
+
+No celular: atualize a página do itch.io com o zip novo (passo a passo em "Versão Web").
+
+### Checklist da Etapa Visual
+
+- [ ] A arena parece uma mata viva (riacho, ruínas, árvores nas bordas, flores, vaga-lumes).
+- [ ] Nada me enganou: só bati em pedras e troncos, e o riacho não atrapalhou.
+- [ ] Vi todas as marcas de ataque no chão a tempo, mesmo com muitos efeitos na tela.
+- [ ] Separei aliados (cores naturais, contorno dourado) de inimigos (roxos) sem pensar, nas ondas 1, 5 e 10.
+- [ ] A horda cheia não parece uma massa amarela ou laranja.
+- [ ] Iberê, Jaci e os três chefes andam, atacam, levam dano e caem de um jeito que gostei.
+- [ ] Reconheço as cartas e os itens da loja pelo ícone.
+- [ ] Li os nomes dos altares no celular sem esforço.
+- [ ] No celular, o jogo ficou tão fluido quanto antes. FPS (ligue em Opções): ____
 
 ## Checklist manual da Etapa 11 (para o Diogo testar)
 
@@ -415,22 +407,22 @@ Observação: o `.exe` normal (release) não tem as teclas de debug F1 a F5. Par
 
 Há **dois zips** desta etapa (nenhum vai para o GitHub, porque o repositório é público; os dois foram enviados direto na conversa do app do Claude):
 
-- **`folkhorde-web-etapa11.zip`** (release, sem teclas de debug): para jogar no celular.
-- **`folkhorde-web-etapa11-debug.zip`** (debug, com F1 a F9): para o **benchmark Web (F9)**, que precisa de teclado. Use num computador.
+- **`folkhorde-web-etapa-visual.zip`** (release, sem teclas de debug): para jogar no celular.
+- **`folkhorde-web-etapa-visual-debug.zip`** (debug, com F1 a F9): para o **benchmark Web (F9)**, que precisa de teclado. Use num computador.
 
-Para gerar de novo: `tools/package_web.sh` (release) e `tools/package_web.sh debug`.
+Para gerar de novo: `tools/package_web.sh release folkhorde-web-etapa-visual.zip` e `tools/package_web.sh debug folkhorde-web-etapa-visual-debug.zip`.
 
-### Passo 1: atualizar a página do itch.io com a versão da Etapa 11 (pelo celular)
-1. Na conversa com o Claude, toque no cartão **`folkhorde-web-etapa11.zip`** → **Baixar** (no iPhone: **Salvar em Arquivos**). Não descompacte.
+### Passo 1: atualizar a página do itch.io com a versão da Etapa Visual (pelo celular)
+1. Na conversa com o Claude, toque no cartão **`folkhorde-web-etapa-visual.zip`** → **Baixar** (no iPhone: **Salvar em Arquivos**). Não descompacte.
 2. Entre em **itch.io** → menu → **Dashboard** → no projeto **Folkhorde (teste)**, toque em **Edit**.
 3. Em **Uploads**, no arquivo antigo (`folkhorde-web-etapa08.zip` ou o que estiver lá), toque no **X** (ou **Delete**).
-4. Toque em **Upload files** e escolha o `folkhorde-web-etapa11.zip`. Espere a barra terminar e marque **This file will be played in the browser**.
+4. Toque em **Upload files** e escolha o `folkhorde-web-etapa-visual.zip`. Espere a barra terminar e marque **This file will be played in the browser**.
 5. Confira que **Visibility & access** continua em **Restricted** e toque em **Save**.
 6. Abra a página (**View page**) → **Run game**. **O que deve aparecer**: o **menu inicial**, já em qualidade **Baixa** no celular, com a Cuca rindo (o **Desafio Diário** tem um cadeado até você vencer uma vez). Toque em **Jogar** e escolha o **Iberê**. No fim da partida aparece o resultado com o replay e o botão **Card da Partida**.
 7. Se ainda não tem a página, siga primeiro "Como publicar no itch.io (pelo celular)", logo abaixo, com o zip novo.
 
 ### Passo 2: benchmark Web (F9), num computador
-1. No projeto **Folkhorde (debug)** do itch.io (criado na Etapa 4; se não existe, crie do mesmo jeito do passo a passo abaixo, com visibilidade **Restricted**), troque o arquivo pelo **`folkhorde-web-etapa11-debug.zip`** (marque **This file will be played in the browser**).
+1. No projeto **Folkhorde (debug)** do itch.io (criado na Etapa 4; se não existe, crie do mesmo jeito do passo a passo abaixo, com visibilidade **Restricted**), troque o arquivo pelo **`folkhorde-web-etapa-visual-debug.zip`** (marque **This file will be played in the browser**).
 2. No computador, abra essa página e clique em **Run game**. No menu inicial, clique em **Jogar**, escolha o guardião e espere a partida começar.
 3. Aperte **F9**. **O que deve aparecer**: a arena inteira vista de longe, com muitas unidades lutando, e no alto à esquerda "[DEBUG] Benchmark: aquecendo..." e depois "medindo 30 s...".
 4. Espere uns 35 segundos sem mexer. Aparece o resultado: **"FPS médio: …"**. Anote esse número (a meta é **45 ou mais**) e, se puder, tire um print do quadro todo e me mande.
@@ -463,6 +455,24 @@ O site do itch.io é em inglês. Os nomes dos botões abaixo estão do jeito que
 **Windows: ainda não medido** (depende do PC do Diogo). Meta: FPS médio ≥ 60, mínimo ≥ 50, multidão ≤ 6 ms. Comandos: `tools/benchmark.sh` (luta normal) e `tools/benchmark.sh --all` (a normal e os 6 piores cenários, com tabela).
 
 **Web de verdade: ainda não medido** (passo a passo em "Versão Web"; meta ≥ 45 FPS).
+
+### Etapa Visual na nuvem: a luta normal e os 6 piores momentos
+
+| Cenário | Multidão, média (≤ 6 ms) | Pior tick | CPU de 1 quadro (≤ 8 ms) | Draw calls (≤ 100) | Triângulos, Alta (≤ 400 mil) | Triângulos, Baixa (≤ 200 mil) |
+|---|---|---|---|---|---|---|
+| Luta normal (120 + 250) | **4,1 ms** | 7,4 ms | 4,5 ms | 52 | 337 mil | 116 mil |
+| Onda 14: 2 elites, todos os tipos | **3,9 ms** | 6,0 ms | 4,3 ms | 54 | 328 mil | 111 mil |
+| Fase 2 da Cuca, 150 corpos no espelho | **4,1 ms** | 6,7 ms | 4,8 ms | **78** | 383 mil | 143 mil |
+| Purificações em cadeia | **3,7 ms** | 5,8 ms | 4,1 ms | 62 | 354 mil | 118 mil |
+| As seis Oferendas juntas | **3,5 ms** | 8,0 ms | 4,0 ms | 55 | **393 mil** | **145 mil** |
+| Lua Cheia + Fogo-Fátuo | **3,7 ms** | 7,0 ms | 4,2 ms | 52 | 359 mil | 125 mil |
+| Replay do melhor momento | **3,8 ms** | 6,0 ms | 2,8 ms | 54 | 337 mil | 116 mil |
+
+- **Nenhum cenário passa do orçamento.** O das seis Oferendas fica a 7 mil triângulos do limite; ele junta as seis de propósito, o que não acontece numa partida.
+- **A multidão mediu de 3,5 a 4,1 ms**, contra 2,8 a 4,2 ms na Etapa 11. A simulação é a mesma; a máquina da nuvem varia de um dia para o outro.
+- **Tempos** medidos sem janela, com a máquina livre, 12 s por cenário; **draw calls e triângulos** são picos na janela virtual, com medição mais longa nos dois cenários mais pesados.
+- **Web** (Chromium da nuvem, sem placa de vídeo): os 7 cenários rodam até o fim, sem erros. Multidão de 6,4 a 7,5 ms e CPU de um quadro de 7,6 a 9,7 ms, com o processador dividido com o desenho por software (na Etapa 11, 6,2 a 7,3 ms e 4,5 a 8,9 ms). O FPS de lá (3) não vale.
+- **FPS no Windows, na Web e no celular: pendente**, só vale nos aparelhos do Diogo. É o número mais importante desta etapa, porque o chão pintado, a água e a névoa dão trabalho à placa de vídeo, e isso a nuvem não mede.
 
 ### Etapa 11 na nuvem: a luta normal e os 6 piores momentos
 
@@ -607,13 +617,14 @@ O servidor da nuvem está mais rápido hoje do que na Etapa 9 (4,08 ms no mesmo 
 
 ## O que falta / pendências
 
-1. **3º playtest** com pelo menos 2 pessoas novas (`PLAYTEST.md`) e os checklists das Etapas 6 a 11, sem teclas de debug.
-2. **Benchmark no PC do Diogo**, com janela: `tools/benchmark.sh`, `tools/benchmark.sh --all` e `tools/benchmark.sh --all --quality=low`.
-3. **FPS da versão Web (F9, depois Espaço)** no celular e no computador, com o zip de debug.
-4. Checklists das Etapas 1 a 5 e as pendências da Etapa 1 (Godot no Windows, `tools/godot_path.txt`, modelos de exportação, `Folkhorde.exe`, controle).
-5. **Tags**: nenhuma criada, por ordem do coordenador.
-6. **Branch**: o trabalho continua em `claude/eager-ptolemy-c5osbw` (o GitHub ainda não tem `main`).
-7. **Ouvir a música de verdade**: na nuvem não há caixa de som; conferi volume, repetição e ausência de estalos por medição.
+1. **Ver a arte nova nos aparelhos do Diogo** (checklist da Etapa Visual), com atenção ao FPS no celular.
+2. **3º playtest** com pelo menos 2 pessoas novas (`PLAYTEST.md`) e os checklists das Etapas 6 a 11, sem teclas de debug.
+3. **Benchmark no PC do Diogo**, com janela: `tools/benchmark.sh`, `tools/benchmark.sh --all` e `tools/benchmark.sh --all --quality=low`.
+4. **FPS da versão Web (F9, depois Espaço)** no celular e no computador, com o zip de debug.
+5. Checklists das Etapas 1 a 5 e as pendências da Etapa 1 (Godot no Windows, `tools/godot_path.txt`, modelos de exportação, `Folkhorde.exe`, controle).
+6. **Tags**: nenhuma criada, por ordem do coordenador.
+7. **Branch**: o trabalho continua em `claude/eager-ptolemy-c5osbw` (o GitHub ainda não tem `main`).
+8. **Ouvir a música de verdade**: na nuvem não há caixa de som; conferi volume, repetição e ausência de estalos por medição.
 
 ## Problemas conhecidos
 
@@ -622,8 +633,10 @@ O servidor da nuvem está mais rápido hoje do que na Etapa 9 (4,08 ms no mesmo 
 - **Limpar os dados do navegador apaga o save da versão Web**, como em qualquer jogo de navegador.
 - **O Desafio Diário usa a data do aparelho.** Quem muda o relógio joga o desafio de outro dia. Só importa se um dia houver ranking online (versão Steam).
 - **O mesmo código abre a mesma partida enquanto os dois jogadores tiverem a mesma versão do jogo.** Os códigos anotados até a Etapa 10 abrem partidas diferentes agora, porque o equilíbrio mudou.
-- **Com `--fixed-fps`, o robô repete a mesma luta** (só o instante de recolher a Luz oscila um pouco). No jogo de verdade, ondas, cartas e ofertas são iguais, mas a luta depende do jogador e da velocidade da máquina.
-- **Desempenho no celular continua o maior risco**: o número de verdade é o F9 no aparelho.
+- **Com `--fixed-fps`, o robô repete a mesma luta, do começo ao fim** (desde a Etapa Visual). No jogo de verdade, ondas, cartas e ofertas são iguais, mas a luta depende do jogador e da velocidade da máquina.
+- **Desempenho no celular continua o maior risco**: o número de verdade é o F9 no aparelho. Os triângulos ficam no limite de antes, mas o chão pintado, a névoa e o riacho dão mais trabalho à placa de vídeo, e isso a nuvem não mede.
+- **Na horda cheia, Morcegos e Mulas ainda têm cores parecidas** (marrom e laranja): a forma ajuda a separar, a cor nem tanto.
+- **A Jaci venceu só 25%** com o robô que desvia (40 seeds novas): está mais difícil que o Iberê. Não ajustei, porque a correção só permitia mexer acima de 55%.
 - Na nuvem, a janela virtual não tem placa de vídeo nem de som; o FPS daqui não vale.
 
 Nenhum problema conhecido trava ou fecha o jogo.
@@ -634,9 +647,9 @@ Continuam cortados só os **Dons Tribais** e as **evoluções de tribo** (decis�
 
 ## Próximos passos
 
-1. Diogo: playtest com pessoas novas (`PLAYTEST.md`) e checklists das Etapas 10 e 11.
-2. Diogo: FPS no computador e no celular (F9, depois Espaço ou toque).
-3. Coordenador: aprovar as Etapas 10 e 11 e mandar a Etapa 12, com os ajustes finos que o playtest pedir.
+1. Diogo: jogar a versão nova no celular e seguir o checklist da Etapa Visual.
+2. Diogo: playtest com pessoas novas (`PLAYTEST.md`) e FPS no computador e no celular (F9, depois Espaço ou toque).
+3. Coordenador: aprovar a Etapa Visual, decidir se a Jaci fica mais fácil e mandar a Etapa 12.
 
 ## Decisões e desvios do documento de design (com motivo)
 
@@ -860,10 +873,102 @@ Etapa 9:
 186. **Vida da Cuca: 42.000 → 34.000**, pelo mesmo motivo: a luta tinha ficado longa demais.
 187. **O jogo pausa e silencia sozinho quando a aba ou a janela perde o foco** (o silêncio, só na Web e no celular). Ninguém perde a partida por atender uma mensagem.
 188. **Volume geral 5 dB mais baixo** (`headroom_db` em `data/audio/audio_config.tres`), para o som não estourar nos momentos mais cheios.
+189. **O ponto em que cada Luz cai no chão usa a semente da partida** (`GameState.rng_pickups`). Antes, dependia de um sorteio que variava com a velocidade da máquina, e a mesma seed não repetia a mesma partida. Área e quantidade não mudaram.
+190. **Luz da noite: de roxa para um luar azul-esverdeado.** O documento (12.1) manda a luz ir do roxo ao laranja; o coordenador reservou o roxo para os inimigos e a Cuca. O amanhecer laranja continua.
+191. **Aliados nas cores naturais, com contorno dourado fino**, e não no dourado/âmbar do documento (12.1), pela correção do coordenador.
+192. **De longe, o contorno dourado escurece até 18%, e o fogo dos aliados virou chão queimado com chamas pequenas.** Sem isso, a horda cheia voltava a parecer uma massa laranja. O fogo dos inimigos, que machuca, continua inteiro.
+193. **A raridade Épica continua roxa nos menus** (seção 10 do documento). A regra "roxo só para inimigos" vale para a arena.
+194. **Armas e Dons têm a cor da moldura pelo nível**, porque não têm raridade no jogo.
+195. **As ruínas e as árvores gigantes ficam fora da clareira.** Dentro dela, pareceriam obstáculo sem ser.
+196. **Jaci sem mudança de equilíbrio:** 10 vitórias em 40 seeds novas (25%), abaixo do limite de 55% da correção.
 
 ## Resumo para o coordenador (3 a 5 linhas, PT-BR: o que ficou pronto, benchmark, problemas, decisões pendentes)
 
-Etapas 10 e 11 prontas na nuvem, sem tag. Equilíbrio medido em 40 seeds novas: o robô que desvia vence 45%, o parado morre até a onda 6 em todas, e só 1 de 40 partidas se perde até a onda 3 com o Iberê (0 com a Jaci). Níveis (18) na meta; compras (2,4 por loja) perto dela. Benchmark dentro do limite nos 6 piores cenários. 357 testes passaram, 0 falharam. Pendentes, sem bloquear: 3º playtest, FPS no computador e no celular. Parei antes da Etapa 12.
+Etapa Visual pronta na nuvem, sem tag. Arena, criaturas, personagens, interface e efeitos refeitos com arte própria; nas mesmas seeds, as partidas dos robôs saíram idênticas à base aprovada. Pior momento: 393 mil triângulos na Alta e 145 mil na Baixa. 377 testes passaram, 0 falharam. **Decisão pendente:** a Jaci venceu 10 de 40 seeds novas (25%), menos que o Iberê (45%); não ajustei, porque a regra só permitia acima de 55%. Pendentes, sem bloquear: FPS nos aparelhos e 3º playtest. Parei antes da Etapa 12.
+
+## Anexo: o que foi feito na Etapa 11
+
+Trabalho feito numa sessão na nuvem (Linux, sem tela), com a mesma Godot **4.8.stable.official.6b1d9928d**. Nenhuma mecânica nova: só valores em `.tres`, desempenho e correções.
+
+### 1. Medir antes de mexer
+
+Cada partida em versão de debug agora escreve um arquivo com o resumo de cada onda (tempo, Força, aliados, mortes dentro e fora da aura, Luz, compras, nível, purificação, tempo de Fúria). `tools/telemetry.py` compara uma pasta de partidas com as metas do documento. A versão final não escreve nada.
+
+A telemetria mostrou dois desvios que ninguém tinha visto: **45 níveis por partida** (a meta é 15 a 18) e **5 ou 6 compras por loja** (a meta é 1 a 2).
+
+### 2. Equilíbrio (tudo em `.tres`; de → para em "Decisões", itens 179 a 186)
+
+| Meta do documento | Antes | Agora (mediana de 40 partidas do robô) |
+|---|---|---|
+| 15 a 18 níveis por partida | 45 | **18** |
+| Cerca de 1 subida por minuto | 3,8 | **1,45** de luta (cerca de 1,1 contando os menus) |
+| 1 a 2 compras por loja, no meio do jogo | 5,5 | **2,4** (o robô compra tudo o que pode pagar) |
+| Partida de 13 a 15 minutos | 11,4 min de luta | **11,8 min** de luta (11,2 a 12,6), mais o tempo de cartas e lojas |
+| Primeira elite e "+25!" antes de 2 min | 61 s | **58 s** (52 a 65) |
+| Horda crescendo nos primeiros 15 s | de 5 para 9 em 10 s | de 5 para **9 em 10 s e 19 em 20 s** |
+
+- **Duração:** o robô fecha cartas e lojas na hora. São cerca de 17 cartas e 14 lojas; com 5 s em cada carta e 8 s em cada loja, uma pessoa fica perto de 15 minutos. É estimativa: o playtest confirma.
+- **Fúria:** cortei a horda para 8 aliados no meio da onda 6, 9 ou 12. O robô virou o jogo (sobreviveu às duas ondas seguintes) em **19 de 24** testes. É possível, mas não garantido.
+- **Nenhuma compra ganha sozinha:** as relíquias e os Totens aparecem em 45% a 55% de vitórias, perto da média geral.
+
+### 3. Primeiras ondas
+
+Em 40 seeds novas (241 a 280), só com as 3 primeiras ondas:
+
+| Robô que desvia | Antes | Agora | Meta |
+|---|---|---|---|
+| Iberê, derrotas até a onda 3 | 2 de 40 | **1 de 40** | no máximo 1 |
+| Jaci, derrotas até a onda 3 | 0 de 40 | **0 de 40** | no máximo 1 |
+
+O "antes" é das seeds 141 a 180. Nas 40 partidas inteiras da dificuldade final (seeds 281 a 320), o Iberê também não perdeu nenhuma até a onda 3.
+
+A onda 1 ficou só com movimento e aura: altares e avisos de tribo começam na onda 2.
+
+### 4. Dificuldade final
+
+Em 40 seeds novas (281 a 320), com o Iberê e sem nada desbloqueado:
+
+| Robô | Resultado | Meta |
+|---|---|---|
+| Desvia | **venceu 18 de 40 (45%)**; 39 de 40 chegam à onda 10 | 30% a 50% |
+| Parado | **morreu até a onda 6 em 40 de 40** | sempre |
+
+O robô que desvia perde na onda 4 (1 vez), na 12 (5), na 14 (6) e na Cuca (10). A primeira tentativa de ajuste deu 3 em 16 e foi descartada.
+
+**Jaci** (só para informação, 16 seeds novas, 321 a 336): venceu **9 de 16 (56%)**. É um pouco mais fácil que o Iberê, mas 16 partidas são poucas para ajustar; deixo a decisão para o coordenador.
+
+### 5. Os piores momentos
+
+O benchmark ganhou 6 cenários: onda 14 com 2 elites e todos os tipos, fase 2 da Cuca com 150 corpos, purificações em cadeia, as seis Oferendas juntas, Lua Cheia com Fogo-Fátuo, e o replay. Rodam com `tools/benchmark.sh --all` ou dentro do jogo (F9 e depois Espaço). Resultados na seção "Benchmark".
+
+### 6. Correções e casos de borda
+
+- **Trocar de aba ou de janela** abre a pausa; na Web e no celular, o som também para.
+- **Fim da partida com carta ou loja abrindo:** nenhuma tela aparece mais por cima do resultado.
+- **Vencer e perder no mesmo instante:** vale o que aconteceu primeiro, sem duas telas.
+- **Som estourando:** com a horda cheia, a música da Cuca e uma purificação juntas, a mistura passava 5 dB do teto e podia estalar. Agora há folga, e nenhum ponto da luta final chega ao limite.
+- **Erro na versão de produção:** um script de depuração citava o benchmark, que fica fora do pacote, e o jogo registrava um erro ao abrir (sem travar). Corrigido. Agora **toda exportação abre o pacote pronto, fora do projeto**, e recusa se aparecer qualquer erro.
+- **Horda branca na entrada do chefe:** se a horda estivesse piscando (Grito da Mata) quando o chefe entrava, ficava branca a cena inteira. Achado revendo o vídeo; corrigido, com teste.
+- Testados sem problema: subir de nível durante a câmera lenta, pausar na entrada do chefe, Oferenda com poucas unidades, horda cheia durante a purificação e Maldição da Cuca com horda pequena.
+
+### 7. Legibilidade com a câmera no ponto mais afastado
+
+Conferi a onda 14 e a fase 2 da Cuca com o exército espelho: aliados, inimigos, marcas no chão, Guardião e caldeirões continuam fáceis de separar. Capturas em `docs/screenshots/etapa-11/`.
+
+### 8. Playtest com pessoas novas
+
+`PLAYTEST.md` tem o roteiro do 3º playtest: o que observar sem explicar, as perguntas para quem nunca viu o jogo e onde ficam os arquivos de telemetria. **O veredito está pendente** e não bloqueia, como o coordenador definiu.
+
+### 9. Vídeo com som
+
+`docs/videos/etapa-11_titulo-ate-onda-5.mp4`: da tela inicial até o fim da onda 5 (Lobisomem recrutado), com o robô jogando.
+
+### Resultado das validações da Etapa 11 na nuvem
+
+- `tools/validate.sh`: zero erros e zero avisos (474 arquivos).
+- `tools/test.sh`: **357 testes passaram, 0 falharam**.
+- Benchmark: passa nos 7 cenários (seção "Benchmark").
+- Web e Windows, de produção e de depuração: aprovados pela checagem automática, que agora também abre o pacote.
 
 ## Anexo: o que foi feito na Etapa 10
 
