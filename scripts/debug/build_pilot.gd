@@ -11,7 +11,7 @@ const RANDOM: StringName = &"random"
 const GUARDIANS: Array[StringName] = [&"ibere", &"jaci"]
 ## Guardian and first weapon that suit each path.
 const STARTS: Dictionary[StringName, Array] = {
-	&"multidao": ["ibere", "borduna"],
+	&"multidao": ["ibere", "maraca"],
 	&"veteranos": ["ibere", "zarabatana"],
 	&"armas": ["jaci", "arco_da_lua"],
 	&"fogo": ["jaci", "fogo_de_tocha"],

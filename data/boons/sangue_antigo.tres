@@ -14,6 +14,11 @@ script = ExtResource("2_stat")
 stat = 23
 value = 0.05
 
+[sub_resource type="Resource" id="Mod_3"]
+script = ExtResource("2_stat")
+stat = 1
+value = -7.0
+
 [resource]
 script = ExtResource("1_boon")
 id = &"sangue_antigo"
@@ -22,4 +27,4 @@ icon = ExtResource("icon")
 description_key = &""
 max_level = 5
 paths = Array[StringName]([&"veteranos"])
-modifiers_per_level = Array[ExtResource("2_stat")]([SubResource("Mod_1"), SubResource("Mod_2")])
+modifiers_per_level = Array[ExtResource("2_stat")]([SubResource("Mod_1"), SubResource("Mod_2"), SubResource("Mod_3")])
