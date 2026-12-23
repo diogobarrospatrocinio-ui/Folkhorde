@@ -1,0 +1,189 @@
+// Body of toy_character.gdshader and toy_character_front.gdshader.
+#include "res://assets/brinquedos/shaders/toy_character.gdshaderinc"
+
+group_uniforms look;
+// Knitting chart: one pixel per stitch; alpha 0 = a hole in the sock.
+uniform sampler2D chart : filter_nearest, repeat_enable;
+uniform vec2 chart_size = vec2(30.0, 64.0);
+uniform vec4 glow_color : source_color = vec4(1.0, 0.78, 0.38, 1.0);
+uniform float glow_strength = 1.0;
+uniform float flash = 0.0;
+uniform vec4 rim_color : source_color = vec4(0.6, 0.75, 1.0, 1.0);
+uniform float rim_strength = 0.25;
+// Darker near the ground, up to this height.
+uniform float shade_height = 1.0;
+group_uniforms;
+
+varying vec3 v_paint;
+varying vec3 v_rest;
+varying vec3 v_world;
+varying vec2 v_fabric;
+varying flat float v_stuff;
+
+void vertex() {
+	v_paint = CUSTOM0.rgb;
+	v_rest = VERTEX;
+	v_fabric = UV2;
+	v_stuff = CUSTOM1.a;
+	VERTEX = bone_turn(VERTEX, 1.0, CUSTOM1);
+	NORMAL = bone_turn(NORMAL, 0.0, CUSTOM1);
+	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+#ifdef IN_FRONT
+	POSITION = pull_forward(PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
+#endif
+}
+
+// Height of the wool at a point of the knit: two slanted strands per stitch, like a V.
+// xy = stitch (column, row), z = height, w = how much of the detail can be seen.
+vec4 knit(vec2 at) {
+	float wide = max(fwidth(at.x), fwidth(at.y));
+	float side = fract(at.x);
+	float leg = abs(side - 0.5) * 2.0;
+	float y = at.y - leg * 0.75;
+	vec2 cell = vec2(floor(at.x), floor(y));
+	float across = sin(3.14159 * fract(at.x * 2.0));
+	float along = fract(y);
+	float bead = pow(across, 0.55) * pow(sin(3.14159 * clamp(along * 0.92 + 0.04, 0.0, 1.0)), 0.4);
+	return vec4(cell, bead, 1.0 - smoothstep(0.45, 1.1, wide));
+}
+
+vec3 bumped(vec3 n, vec3 p, float height, float amount) {
+	vec3 px = dFdx(p);
+	vec3 py = dFdy(p);
+	vec3 r1 = cross(py, n);
+	vec3 r2 = cross(n, px);
+	float det = dot(px, r1);
+	vec3 slope = sign(det) * (dFdx(height) * r1 + dFdy(height) * r2);
+	return normalize(abs(det) * n - slope * amount);
+}
+
+void fragment() {
+	vec3 n = normalize(NORMAL);
+	if (!FRONT_FACING) {
+		n = -n;
+	}
+	vec3 paint = v_paint;
+	float shine = 0.0;
+	float shade = 1.0;
+	float bump = 0.0;
+	float bump_size = 0.0;
+	vec3 emission = vec3(0.0);
+	bool inside = false;
+	if (is_stuff(v_stuff, KNIT)) {
+		vec4 k = knit(v_fabric);
+		vec4 wool = texture(chart, (k.xy + 0.5) / chart_size);
+		if (wool.a < 0.5) {
+			discard;
+		}
+		paint = wool.rgb;
+		// Fuzz of each stitch, and the dark between the strands.
+		paint *= mix(0.92, 0.5 + 0.62 * k.z, k.w);
+		paint *= 0.94 + 0.12 * hash21(k.xy);
+		bump = k.z;
+		bump_size = 0.016 * k.w;
+		inside = !FRONT_FACING;
+	} else if (is_stuff(v_stuff, PLASTIC)) {
+		shine = 0.9;
+	} else if (is_stuff(v_stuff, METAL)) {
+		shine = 1.0;
+		paint *= 0.7 + 0.5 * n.y;
+	} else if (is_stuff(v_stuff, PAPER)) {
+		// Lines of print, too small to read.
+		vec2 line = v_rest.xy * vec2(34.0, 26.0);
+		float ink = step(0.42, fract(line.y)) * step(0.28, hash21(vec2(floor(line.x * 1.3), floor(line.y)))) * step(0.12, fract(v_rest.x * 5.0));
+		paint *= 1.0 - 0.42 * ink * (1.0 - smoothstep(0.3, 0.9, fwidth(line.y)));
+	} else if (is_stuff(v_stuff, YARN)) {
+		// Twisted strands.
+		float twist = sin((v_rest.x + v_rest.y * 1.3 + v_rest.z) * 95.0);
+		float seen = 1.0 - smoothstep(0.01, 0.035, length(fwidth(v_rest)));
+		paint *= 1.0 + 0.2 * twist * seen;
+	} else if (is_stuff(v_stuff, GLOW)) {
+		float middle = pow(clamp(dot(n, VIEW), 0.0, 1.0), 4.0);
+		emission = v_paint * (0.8 + 0.22 * middle + 0.12 * middle * (1.0 - v_paint)) * glow_strength;
+		paint = v_paint * 0.15;
+	} else if (is_stuff(v_stuff, LINING)) {
+		// The light inside the sock comes out through the mouth.
+		float deep = 1.0 - smoothstep(0.0, 0.7, v_fabric.y);
+		paint *= 1.0 - 0.5 * deep;
+		emission = mix(v_paint * 0.2, glow_color.rgb, deep * deep) * (0.2 + 0.5 * deep) * glow_strength;
+	} else if (is_stuff(v_stuff, FUR)) {
+		// Plush: little tufts that catch the light, longer at the edges.
+		float size = 1.0 - smoothstep(0.02, 0.12, length(fwidth(v_rest)));
+		float tuft = soft_noise(v_rest.xy * vec2(17.0, 9.0) + v_rest.z * 7.0) * 0.6 + soft_noise(v_rest.zy * vec2(21.0, 12.0) + v_rest.x * 9.0) * 0.4;
+		float worn = soft_noise(v_rest.xy * 1.1 + v_rest.z * 0.7);
+		paint *= mix(1.0, 0.68 + 0.64 * tuft, 0.35 + 0.65 * size) * mix(0.78, 1.12, worn);
+		bump = tuft;
+		bump_size = 0.05 * size;
+		float edge = pow(1.0 - clamp(dot(n, VIEW), 0.0, 1.0), 2.5);
+		paint += paint * edge * 0.9 * (0.5 + tuft);
+	} else if (is_stuff(v_stuff, CLOTH)) {
+		float weave = sin(v_rest.x * 150.0) * sin((v_rest.y + v_rest.z) * 150.0);
+		paint *= 1.0 + 0.08 * weave * (1.0 - smoothstep(0.008, 0.02, length(fwidth(v_rest))));
+	} else if (is_stuff(v_stuff, WOOD)) {
+		float grain = soft_noise(v_rest.xz * vec2(1.6, 9.0) + v_rest.y * 3.0);
+		paint *= 0.84 + 0.3 * grain;
+		shine = 0.12;
+	}
+	else if (is_stuff(v_stuff, PAGE)) {
+		// Edges of the pages.
+		float line = sin(v_rest.y * 62.0 + 1.5 * soft_noise(v_rest.xz * 2.0));
+		paint *= 1.0 + 0.1 * line * (1.0 - smoothstep(0.02, 0.06, fwidth(v_rest.y)));
+	} else if (is_stuff(v_stuff, QUILT)) {
+		// Patchwork: each square its own cloth, sewn with a running stitch.
+		vec2 at = vec2(v_fabric.x / 6.0, v_fabric.y / 2.0);
+		vec2 cell = floor(at);
+		vec2 in_cell = fract(at);
+		float pick = hash21(cell + 3.7);
+		vec3 cloth = pick < 0.2 ? vec3(0.2, 0.42, 0.46) : (pick < 0.4 ? vec3(0.72, 0.62, 0.45) : (pick < 0.58 ? vec3(0.62, 0.26, 0.2) : (pick < 0.78 ? vec3(0.24, 0.33, 0.5) : vec3(0.78, 0.55, 0.24))));
+		float print_kind = hash21(cell + 9.1);
+		vec2 dots = fract(in_cell * vec2(5.0, 3.0)) - 0.5;
+		float motif = print_kind < 0.35 ? 1.0 - smoothstep(0.16, 0.24, length(dots)) : (print_kind < 0.65 ? step(0.62, fract(in_cell.x * 6.0)) : 0.0);
+		cloth = mix(cloth, cloth * 0.6 + 0.3, motif * 0.7);
+		vec2 border = min(in_cell, 1.0 - in_cell) * vec2(1.0, 0.62);
+		float sewn = smoothstep(0.0, 0.05, min(border.x, border.y));
+		float dash = step(0.45, fract((border.x < border.y ? in_cell.y * 9.0 : in_cell.x * 14.0))) * (1.0 - smoothstep(0.012, 0.03, abs(min(border.x, border.y) - 0.075)));
+		paint *= mix(0.55, 1.0, sewn) * cloth;
+		paint = mix(paint, vec3(0.9, 0.85, 0.72), dash * 0.7);
+	} else if (is_stuff(v_stuff, WALL)) {
+		// Faded wallpaper: stripes and small stars.
+		float stripe = smoothstep(0.42, 0.5, abs(fract(v_rest.x / 7.0) - 0.5) * 2.0);
+		paint *= mix(0.9, 1.06, stripe);
+		vec2 g = v_rest.xy / vec2(7.0, 6.0) + vec2(0.25, 0.0);
+		g.y += 0.5 * mod(floor(g.x), 2.0);
+		vec2 q = (fract(g) - 0.5) * vec2(7.0, 6.0);
+		float a = atan(q.y, q.x);
+		float star = length(q) * (1.0 + 0.32 * cos(a * 5.0 - 1.57));
+		paint = mix(paint, vec3(0.72, 0.68, 0.55), (1.0 - smoothstep(0.42, 0.5, star)) * 0.55);
+	} else if (is_stuff(v_stuff, SKY)) {
+		vec2 g = v_rest.xy * 0.9;
+		vec2 cell = floor(g);
+		vec2 q = fract(g) - 0.5 - 0.35 * (vec2(hash21(cell), hash21(cell + 7.0)) - 0.5);
+		float star = (1.0 - smoothstep(0.02, 0.09, length(q))) * step(0.72, hash21(cell + 2.0));
+		vec2 m = v_rest.xy - vec2(13.7, 25.9);
+		float disc = 1.0 - smoothstep(2.9, 3.0, length(m));
+		float crater = 0.06 * soft_noise(m * 1.3) + 0.05 * soft_noise(m * 3.1);
+		vec3 sky = mix(v_paint * 1.25, v_paint * 0.65, clamp((v_rest.y - 18.0) / 26.0, 0.0, 1.0));
+		sky += MOON_COLOR * 0.75 * exp(-max(length(m) - 2.9, 0.0) * 0.34);
+		sky += vec3(0.8, 0.88, 1.0) * star;
+		emission = mix(sky, vec3(0.97, 0.98, 0.92) - crater * 1.8, disc);
+		paint = vec3(0.0);
+	}
+	if (bump_size > 0.0001) {
+		n = bumped(n, VERTEX, bump, bump_size);
+	}
+	vec3 world_n = normalize((INV_VIEW_MATRIX * vec4(n, 0.0)).xyz);
+	vec3 to_eye = normalize(CAMERA_POSITION_WORLD - v_world);
+	shade *= mix(0.55, 1.0, smoothstep(0.0, shade_height, v_world.y));
+	vec3 color = night(paint, world_n, v_world, to_eye, shine, shade);
+	float rim = pow(1.0 - clamp(dot(world_n, to_eye), 0.0, 1.0), 3.0);
+	color += rim_color.rgb * rim * rim_strength * paint;
+	if (inside) {
+		// The back of the wool, seen through a hole or under the cuff: lit from the inside.
+		color = paint * 0.35 + glow_color.rgb * 0.75 * glow_strength;
+	}
+	color += emission;
+	ALBEDO = mix(color, vec3(1.0, 0.95, 0.9), flash * 0.75);
+#ifdef IN_FRONT
+	ALPHA = 1.0;
+#endif
+}
