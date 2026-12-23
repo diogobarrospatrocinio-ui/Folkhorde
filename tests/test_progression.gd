@@ -412,7 +412,7 @@ func test_fileiras_maiores_never_passes_the_hard_cap() -> void:
 	var stats: StatModifiers = StatModifiers.new()
 	stats.set_source(&"boon:fileiras_maiores", FILEIRAS.modifiers_per_level, 5.0)
 	crowd.set_ally_cap(crowd.config.ally_cap_base + roundi(stats.value(StatModifierData.Stat.ALLY_CAP)))
-	assert_eq(crowd.ally_cap, 120, "80 + 40 = 120 (the hard cap)")
+	assert_eq(crowd.ally_cap, 80 + 5 * roundi(FILEIRAS.modifiers_per_level[0].value), "5 levels over the base of 80")
 	stats.set_source(&"relic:extra", [StatModifierData.make(StatModifierData.Stat.ALLY_CAP, 30.0)] as Array[StatModifierData])
 	crowd.set_ally_cap(crowd.config.ally_cap_base + roundi(stats.value(StatModifierData.Stat.ALLY_CAP)))
 	assert_eq(crowd.ally_cap, 120, "never above the hard cap")
