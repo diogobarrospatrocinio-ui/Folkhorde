@@ -64,6 +64,13 @@ Não existe resposta certa. O que importa é a impressão sincera de quem jogou.
    - Pessoa 1:
    - Pessoa 2:
 
+9. **As suas escolhas mudaram o jeito de jogar?** Que tipo de partida você montou (muita gente, armas, fogo...)? Você jogaria de outro jeito na próxima?
+   - Pessoa 1:
+   - Pessoa 2:
+10. **Na loja**, deu para entender o que cada compra mudava antes de confirmar? Ficou com vontade de levar alguma coisa e não deu?
+   - Pessoa 1:
+   - Pessoa 2:
+
 ### Veredito do 3º playtest
 
 **Jogadores novos entendem sozinhos e querem jogar de novo?** (sim / não / mais ou menos): ______

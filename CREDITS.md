@@ -34,6 +34,7 @@ Todos os efeitos em `assets/audio/sfx/` foram **gerados pelo próprio projeto** 
 | `hit.wav`, `death.wav`, `guardian_hurt.wav` | Golpes, mortes e golpe no Guardião |
 | `luz_pickup.wav`, `fusion.wav`, `level_up.wav` | Luz recolhida, fusão em veterano e subir de nível |
 | `elite_fall.wav` | Elite derrotada |
+| `blowgun.wav`, `club.wav`, `bow.wav`, `bolas.wav`, `rattle.wav`, `drum.wav`, `fire.wav`, `weapon_crit.wav` | O golpe de cada arma e o golpe crítico (Etapa de Escolhas) |
 | `boss_growl.wav`, `boss_howl.wav`, `boss_joins.wav` | Chefes: entrada, uivo e "SE JUNTA À LEGIÃO" |
 | `warning.wav` | Aviso de ataque marcado no chão |
 | `corrupt.wav`, `cauldron_break.wav`, `mirror_rise.wav`, `cuca_voice.wav` | Luta e falas da Cuca |
