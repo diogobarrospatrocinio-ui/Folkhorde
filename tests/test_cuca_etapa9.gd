@@ -195,7 +195,7 @@ func test_every_sound_that_the_game_asks_for_exists() -> void:
 		assert_true(sound.stream != null, "%s has a sound" % sound.id)
 		ids[sound.id] = true
 	for id: StringName in [&"hit", &"death", &"conversion", &"purification", &"fusion", &"luz_pickup", &"shop", &"level_up",
-			&"guardian_hurt", &"corrupt", &"cauldron_break", &"mirror_rise", &"cuca_voice", &"saci_laugh", &"victory", &"defeat"]:
+			&"guardian_hurt", &"corrupt", &"cauldron_break", &"mirror_rise", &"cuca_voice", &"saci_laugh"]:
 		assert_true(ids.has(id), "sound %s" % id)
 
 

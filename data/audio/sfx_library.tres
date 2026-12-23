@@ -21,26 +21,37 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/mirror_rise.wav" id="s16"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/cuca_voice.wav" id="s17"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/saci_laugh.wav" id="s18"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/victory.wav" id="s19"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/defeat.wav" id="s20"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/malasartes.wav" id="s19"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/wave_start.wav" id="s20"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/offering_sapo.wav" id="s21"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/offering_morcego.wav" id="s22"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/offering_onca.wav" id="s23"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/offering_saci.wav" id="s24"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/offering_curupira.wav" id="s25"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/offering_mula.wav" id="s26"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ui_move.wav" id="s27"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ui_click.wav" id="s28"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ui_back.wav" id="s29"]
 
 [sub_resource type="Resource" id="sfx_conversion"]
 script = ExtResource("2_sfx")
 id = &"conversion"
 stream = ExtResource("s0")
-volume_db = -8.0
+bus = &"SFX"
+volume_db = -9.0
 max_instances = 3
-min_interval = 0.06
-pitch_variation = 0.12
+min_interval = 0.07
+pitch_variation = 0.03
 plays_when_paused = false
 
 [sub_resource type="Resource" id="sfx_purification"]
 script = ExtResource("2_sfx")
 id = &"purification"
 stream = ExtResource("s1")
+bus = &"SFX"
 volume_db = 0.0
 max_instances = 1
-min_interval = 0.30
+min_interval = 0.3
 pitch_variation = 0.03
 plays_when_paused = true
 
@@ -48,6 +59,7 @@ plays_when_paused = true
 script = ExtResource("2_sfx")
 id = &"hit"
 stream = ExtResource("s2")
+bus = &"SFX"
 volume_db = -12.0
 max_instances = 3
 min_interval = 0.07
@@ -58,6 +70,7 @@ plays_when_paused = false
 script = ExtResource("2_sfx")
 id = &"death"
 stream = ExtResource("s3")
+bus = &"SFX"
 volume_db = -12.0
 max_instances = 3
 min_interval = 0.06
@@ -68,29 +81,32 @@ plays_when_paused = false
 script = ExtResource("2_sfx")
 id = &"luz_pickup"
 stream = ExtResource("s4")
-volume_db = -12.0
-max_instances = 2
-min_interval = 0.08
-pitch_variation = 0.10
+bus = &"SFX"
+volume_db = -14.0
+max_instances = 3
+min_interval = 0.05
+pitch_variation = 0.04
 plays_when_paused = false
 
 [sub_resource type="Resource" id="sfx_fusion"]
 script = ExtResource("2_sfx")
 id = &"fusion"
 stream = ExtResource("s5")
-volume_db = -4.0
+bus = &"SFX"
+volume_db = -6.0
 max_instances = 2
-min_interval = 0.15
-pitch_variation = 0.04
+min_interval = 0.12
+pitch_variation = 0.0
 plays_when_paused = false
 
 [sub_resource type="Resource" id="sfx_elite_fall"]
 script = ExtResource("2_sfx")
 id = &"elite_fall"
 stream = ExtResource("s6")
+bus = &"SFX"
 volume_db = -1.0
 max_instances = 2
-min_interval = 0.10
+min_interval = 0.1
 pitch_variation = 0.05
 plays_when_paused = true
 
@@ -98,9 +114,10 @@ plays_when_paused = true
 script = ExtResource("2_sfx")
 id = &"boss_growl"
 stream = ExtResource("s7")
+bus = &"SFX"
 volume_db = -2.0
 max_instances = 1
-min_interval = 0.50
+min_interval = 0.5
 pitch_variation = 0.03
 plays_when_paused = true
 
@@ -108,9 +125,10 @@ plays_when_paused = true
 script = ExtResource("2_sfx")
 id = &"boss_howl"
 stream = ExtResource("s8")
+bus = &"SFX"
 volume_db = -4.0
 max_instances = 1
-min_interval = 0.50
+min_interval = 0.5
 pitch_variation = 0.04
 plays_when_paused = true
 
@@ -118,46 +136,51 @@ plays_when_paused = true
 script = ExtResource("2_sfx")
 id = &"boss_joins"
 stream = ExtResource("s9")
+bus = &"SFX"
 volume_db = -2.0
 max_instances = 1
-min_interval = 0.50
-pitch_variation = 0.00
+min_interval = 0.5
+pitch_variation = 0.0
 plays_when_paused = true
 
 [sub_resource type="Resource" id="sfx_shop"]
 script = ExtResource("2_sfx")
 id = &"shop"
 stream = ExtResource("s10")
-volume_db = -6.0
-max_instances = 1
-min_interval = 0.20
-pitch_variation = 0.03
+bus = &"SFX"
+volume_db = -4.0
+max_instances = 2
+min_interval = 0.05
+pitch_variation = 0.02
 plays_when_paused = true
 
 [sub_resource type="Resource" id="sfx_warning"]
 script = ExtResource("2_sfx")
 id = &"warning"
 stream = ExtResource("s11")
-volume_db = -9.0
-max_instances = 2
-min_interval = 0.12
-pitch_variation = 0.04
+bus = &"SFX"
+volume_db = -7.0
+max_instances = 3
+min_interval = 0.08
+pitch_variation = 0.02
 plays_when_paused = false
 
 [sub_resource type="Resource" id="sfx_level_up"]
 script = ExtResource("2_sfx")
 id = &"level_up"
 stream = ExtResource("s12")
-volume_db = -4.0
+bus = &"SFX"
+volume_db = -3.0
 max_instances = 1
-min_interval = 0.20
-pitch_variation = 0.02
+min_interval = 0.3
+pitch_variation = 0.0
 plays_when_paused = true
 
 [sub_resource type="Resource" id="sfx_guardian_hurt"]
 script = ExtResource("2_sfx")
 id = &"guardian_hurt"
 stream = ExtResource("s13")
+bus = &"SFX"
 volume_db = -3.0
 max_instances = 2
 min_interval = 0.12
@@ -168,19 +191,21 @@ plays_when_paused = false
 script = ExtResource("2_sfx")
 id = &"corrupt"
 stream = ExtResource("s14")
+bus = &"SFX"
 volume_db = -8.0
 max_instances = 2
 min_interval = 0.12
-pitch_variation = 0.10
+pitch_variation = 0.1
 plays_when_paused = false
 
 [sub_resource type="Resource" id="sfx_cauldron_break"]
 script = ExtResource("2_sfx")
 id = &"cauldron_break"
 stream = ExtResource("s15")
+bus = &"SFX"
 volume_db = -1.0
 max_instances = 1
-min_interval = 0.30
+min_interval = 0.3
 pitch_variation = 0.03
 plays_when_paused = true
 
@@ -188,19 +213,21 @@ plays_when_paused = true
 script = ExtResource("2_sfx")
 id = &"mirror_rise"
 stream = ExtResource("s16")
+bus = &"SFX"
 volume_db = 0.0
 max_instances = 1
-min_interval = 1.00
-pitch_variation = 0.00
+min_interval = 1.0
+pitch_variation = 0.0
 plays_when_paused = true
 
 [sub_resource type="Resource" id="sfx_cuca_voice"]
 script = ExtResource("2_sfx")
 id = &"cuca_voice"
 stream = ExtResource("s17")
+bus = &"SFX"
 volume_db = -5.0
 max_instances = 1
-min_interval = 0.50
+min_interval = 0.5
 pitch_variation = 0.06
 plays_when_paused = true
 
@@ -208,33 +235,135 @@ plays_when_paused = true
 script = ExtResource("2_sfx")
 id = &"saci_laugh"
 stream = ExtResource("s18")
+bus = &"SFX"
 volume_db = -6.0
 max_instances = 1
-min_interval = 0.50
+min_interval = 0.5
 pitch_variation = 0.08
 plays_when_paused = false
 
-[sub_resource type="Resource" id="sfx_victory"]
+[sub_resource type="Resource" id="sfx_malasartes"]
 script = ExtResource("2_sfx")
-id = &"victory"
+id = &"malasartes"
 stream = ExtResource("s19")
-volume_db = 0.0
+bus = &"SFX"
+volume_db = -3.0
 max_instances = 1
-min_interval = 1.00
-pitch_variation = 0.00
+min_interval = 0.2
+pitch_variation = 0.04
 plays_when_paused = true
 
-[sub_resource type="Resource" id="sfx_defeat"]
+[sub_resource type="Resource" id="sfx_wave_start"]
 script = ExtResource("2_sfx")
-id = &"defeat"
+id = &"wave_start"
 stream = ExtResource("s20")
-volume_db = -1.0
+bus = &"SFX"
+volume_db = -5.0
 max_instances = 1
-min_interval = 1.00
-pitch_variation = 0.00
+min_interval = 0.5
+pitch_variation = 0.0
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_offering_sapo"]
+script = ExtResource("2_sfx")
+id = &"offering_sapo"
+stream = ExtResource("s21")
+bus = &"SFX"
+volume_db = 0.0
+max_instances = 1
+min_interval = 0.3
+pitch_variation = 0.02
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_offering_morcego"]
+script = ExtResource("2_sfx")
+id = &"offering_morcego"
+stream = ExtResource("s22")
+bus = &"SFX"
+volume_db = 0.0
+max_instances = 1
+min_interval = 0.3
+pitch_variation = 0.02
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_offering_onca"]
+script = ExtResource("2_sfx")
+id = &"offering_onca"
+stream = ExtResource("s23")
+bus = &"SFX"
+volume_db = 0.0
+max_instances = 1
+min_interval = 0.3
+pitch_variation = 0.02
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_offering_saci"]
+script = ExtResource("2_sfx")
+id = &"offering_saci"
+stream = ExtResource("s24")
+bus = &"SFX"
+volume_db = 0.0
+max_instances = 1
+min_interval = 0.3
+pitch_variation = 0.02
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_offering_curupira"]
+script = ExtResource("2_sfx")
+id = &"offering_curupira"
+stream = ExtResource("s25")
+bus = &"SFX"
+volume_db = 0.0
+max_instances = 1
+min_interval = 0.3
+pitch_variation = 0.02
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_offering_mula"]
+script = ExtResource("2_sfx")
+id = &"offering_mula"
+stream = ExtResource("s26")
+bus = &"SFX"
+volume_db = 0.0
+max_instances = 1
+min_interval = 0.3
+pitch_variation = 0.02
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_ui_move"]
+script = ExtResource("2_sfx")
+id = &"ui_move"
+stream = ExtResource("s27")
+bus = &"UI"
+volume_db = -10.0
+max_instances = 2
+min_interval = 0.04
+pitch_variation = 0.02
+plays_when_paused = true
+
+[sub_resource type="Resource" id="sfx_ui_click"]
+script = ExtResource("2_sfx")
+id = &"ui_click"
+stream = ExtResource("s28")
+bus = &"UI"
+volume_db = -7.0
+max_instances = 2
+min_interval = 0.03
+pitch_variation = 0.0
+plays_when_paused = true
+
+[sub_resource type="Resource" id="sfx_ui_back"]
+script = ExtResource("2_sfx")
+id = &"ui_back"
+stream = ExtResource("s29")
+bus = &"UI"
+volume_db = -8.0
+max_instances = 2
+min_interval = 0.03
+pitch_variation = 0.0
 plays_when_paused = true
 
 [resource]
 script = ExtResource("1_lib")
-sounds = Array[ExtResource("2_sfx")]([SubResource("sfx_conversion"), SubResource("sfx_purification"), SubResource("sfx_hit"), SubResource("sfx_death"), SubResource("sfx_luz_pickup"), SubResource("sfx_fusion"), SubResource("sfx_elite_fall"), SubResource("sfx_boss_growl"), SubResource("sfx_boss_howl"), SubResource("sfx_boss_joins"), SubResource("sfx_shop"), SubResource("sfx_warning"), SubResource("sfx_level_up"), SubResource("sfx_guardian_hurt"), SubResource("sfx_corrupt"), SubResource("sfx_cauldron_break"), SubResource("sfx_mirror_rise"), SubResource("sfx_cuca_voice"), SubResource("sfx_saci_laugh"), SubResource("sfx_victory"), SubResource("sfx_defeat")])
+sounds = Array[ExtResource("2_sfx")]([SubResource("sfx_conversion"), SubResource("sfx_purification"), SubResource("sfx_hit"), SubResource("sfx_death"), SubResource("sfx_luz_pickup"), SubResource("sfx_fusion"), SubResource("sfx_elite_fall"), SubResource("sfx_boss_growl"), SubResource("sfx_boss_howl"), SubResource("sfx_boss_joins"), SubResource("sfx_shop"), SubResource("sfx_warning"), SubResource("sfx_level_up"), SubResource("sfx_guardian_hurt"), SubResource("sfx_corrupt"), SubResource("sfx_cauldron_break"), SubResource("sfx_mirror_rise"), SubResource("sfx_cuca_voice"), SubResource("sfx_saci_laugh"), SubResource("sfx_malasartes"), SubResource("sfx_wave_start"), SubResource("sfx_offering_sapo"), SubResource("sfx_offering_morcego"), SubResource("sfx_offering_onca"), SubResource("sfx_offering_saci"), SubResource("sfx_offering_curupira"), SubResource("sfx_offering_mula"), SubResource("sfx_ui_move"), SubResource("sfx_ui_click"), SubResource("sfx_ui_back")])
 pool_size = 16

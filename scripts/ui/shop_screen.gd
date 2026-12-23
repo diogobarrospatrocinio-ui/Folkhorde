@@ -156,6 +156,7 @@ func say(lines: Array[StringName]) -> void:
 	_last_line = key
 	_line.text = "\u201c%s\u201d" % tr(key)
 	_portrait.speak()
+	AudioManager.play_sfx(&"malasartes")
 
 
 ## The Luz counter jumps when it changes.

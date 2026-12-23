@@ -6,6 +6,8 @@ extends Resource
 
 @export var id: StringName = &""
 @export var stream: AudioStream
+## Audio bus: "SFX" for the game, "UI" for the menus.
+@export var bus: StringName = &"SFX"
 @export_range(-40.0, 12.0, 0.5, "suffix:dB") var volume_db: float = 0.0
 @export_range(1, 16, 1) var max_instances: int = 3
 @export_range(0.0, 2.0, 0.01, "suffix:s") var min_interval: float = 0.05

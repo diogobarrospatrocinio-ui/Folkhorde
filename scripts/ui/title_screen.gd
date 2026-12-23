@@ -33,6 +33,7 @@ var _card_buttons: Array[Button] = []
 func _ready() -> void:
 	get_tree().paused = false
 	Engine.time_scale = 1.0
+	AudioManager.music.play(&"menu")
 	if GameState.chosen_mode != null and not SaveSystem.is_unlocked(GameState.chosen_mode.id):
 		GameState.chosen_mode = null
 	if GameState.chosen_guardian != null and not SaveSystem.is_unlocked(GameState.chosen_guardian.id):
@@ -52,7 +53,7 @@ func _ready() -> void:
 	SaveSystem.changed.connect(refresh)
 	refresh()
 	_play.grab_focus.call_deferred()
-	if AutoplayBot.requested():
+	if DebugArgs.robot():
 		# The Web build always starts here (debug builds only).
 		open_game()
 

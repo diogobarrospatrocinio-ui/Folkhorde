@@ -6,3 +6,5 @@ extends Resource
 ## Name shown in big letters when it is used ("Chuva Ácida").
 @export var name_key: StringName = &""
 @export var action: EffectActionData
+## The voice of the tribe (sfx_library.tres).
+@export var sfx: StringName = &"purification"

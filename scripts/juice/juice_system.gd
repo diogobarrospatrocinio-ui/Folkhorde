@@ -224,14 +224,14 @@ func play_defeat() -> void:
 		overlay.flash(config.defeat_flash_alpha, config.end_screen_delay + 0.4, config.defeat_flash_color)
 	if camera != null:
 		camera.add_trauma(1.0)
-	AudioManager.play_sfx(&"defeat")
+	AudioManager.music.play(&"menu", &"defeat")
 
 
-## Victory: the sun behind everything and a fanfare.
+## Victory: the sun behind everything and the theme of the morning.
 func play_victory() -> void:
 	if overlay != null:
 		overlay.show_sun(true)
-	AudioManager.play_sfx(&"victory")
+	AudioManager.music.play(&"menu", &"victory")
 
 
 func _impact(at: Vector3, body: float, color: Color) -> void:

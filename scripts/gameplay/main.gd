@@ -95,13 +95,12 @@ func _enter_tree() -> void:
 func _ready() -> void:
 	# A level-up in the last tick of the run before can leave the pause on.
 	get_tree().paused = false
-	var wanted_seed: int = AutoplayBot.seed_from_args() if OS.is_debug_build() else -1
+	var wanted_seed: int = DebugArgs.seed_value()
 	GameState.start_run(wanted_seed if wanted_seed >= 0 else GameState.new_run_seed())
-	if AutoplayBot.requested():
-		var bot: AutoplayBot = AutoplayBot.new()
-		bot.name = "AutoplayBot"
-		bot.main = self
-		add_child(bot)
+	var robot: Node = DebugArgs.make_robot()
+	if robot != null:
+		robot.set(&"main", self)
+		add_child(robot)
 	var crowd: CrowdManager = arena.crowd
 	guardian.arena_half_size = arena.half_size()
 	guardian.crowd = crowd
@@ -186,6 +185,8 @@ func _ready() -> void:
 	hud.set_touch_layout(touch_controls.enabled)
 	toast.overlay = effects.overlay
 	spawn_starting_allies()
+	AudioManager.music.set_force(float(arena.crowd.legion_force))
+	AudioManager.music.play(&"run")
 	print("[run] started, seed=%d guardian=%s mode=%s locked=%d" % [GameState.run_seed, guardian.data.id,
 		GameState.chosen_mode.id if GameState.chosen_mode != null else &"normal", level_up.build.locked.size()])
 	start_next_wave()
@@ -207,6 +208,7 @@ func _physics_process(delta: float) -> void:
 
 func _process(_delta: float) -> void:
 	camera.set_legion_force(arena.crowd.legion_force)
+	AudioManager.music.set_force(float(arena.crowd.legion_force))
 
 
 ## Quick start (design section 2): the run begins with a few allies around the Guardian.
@@ -265,6 +267,8 @@ func start_next_wave() -> void:
 		return
 	if waves.current.is_boss_wave and waves.current.boss != null and waves.current.boss.scene != null:
 		start_boss(waves.current.boss)
+	else:
+		AudioManager.play_sfx(&"wave_start")
 	if not formations_unlocked and formation_config != null and number >= formation_config.unlock_wave:
 		formations_unlocked = true
 		hud.formation_key = current_formation().name_key
@@ -339,6 +343,7 @@ func _play_boss_entrance(node: Boss) -> void:
 	effects.overlay.name_card(tr(node.data.name_key), maxf(node.data.entrance_seconds - 0.3, 0.5))
 	camera.target = node
 	AudioManager.play_sfx(node.data.entrance_sfx)
+	AudioManager.music.play(node.data.fight_music, node.data.entrance_music)
 	if node is CucaBoss:
 		cuca_balloon.speaker = node
 		cuca_voice.speak(VoiceLineData.Moment.CUCA_ENTERS)
@@ -381,6 +386,7 @@ func _on_boss_defeated(node: Boss) -> void:
 	camera.add_trauma(RECRUIT_TRAUMA)
 	effects.overlay.big_text(tr(&"BOSS_JOINS") % tr(data.joins_name_key), data.recruit_text_seconds, RECRUIT_TEXT_COLOR, RECRUIT_FONT_SIZE)
 	AudioManager.play_sfx(data.recruit_sfx)
+	AudioManager.music.play(&"run")
 	arena.crowd.boss = null
 	await get_tree().create_timer(data.recruit_freeze_seconds, true, false, true).timeout
 	if not is_instance_valid(node) or _run_over:
@@ -424,6 +430,7 @@ func _play_sunrise(node: Boss) -> void:
 	effects.time_scale.freeze(data.recruit_freeze_seconds)
 	camera.add_trauma(RECRUIT_TRAUMA)
 	AudioManager.play_sfx(data.recruit_sfx)
+	AudioManager.music.play(&"")
 	await get_tree().create_timer(data.recruit_freeze_seconds, true, false, true).timeout
 	if not is_instance_valid(node) or _run_over:
 		return
@@ -507,6 +514,7 @@ func back_to_title() -> void:
 func _on_boss_timed_out(node: Boss) -> void:
 	node.flee()
 	arena.crowd.boss = null
+	AudioManager.music.play(&"run")
 
 
 func _on_boss_fled(node: Boss) -> void:

@@ -46,6 +46,9 @@ extends Resource
 ## Where it appears: this far from the arena centre, on the side opposite the Guardian.
 @export_range(0.0, 40.0, 0.5, "suffix:m") var spawn_distance: float = 16.0
 @export var entrance_sfx: StringName = &"boss_growl"
+## Music (AudioConfig): the stinger of the entrance and the track of the fight.
+@export var entrance_music: StringName = &"boss_entrance"
+@export var fight_music: StringName = &"boss"
 
 @export_group("Timeout and recruitment")
 ## If the boss wave times out, the boss runs to the border at this speed and leaves

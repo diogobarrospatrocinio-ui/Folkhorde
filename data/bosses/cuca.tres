@@ -116,6 +116,7 @@ fury_gap_multiplier = 0.8
 fury_eye_color = Color(1.0, 0.2, 0.9, 1.0)
 entrance_seconds = 3.2
 spawn_distance = 13.0
+fight_music = &"cuca"
 entrance_sfx = &"boss_howl"
 recruitable = false
 recruit_freeze_seconds = 1.4

@@ -1,223 +1,434 @@
 #!/usr/bin/env python3
-"""Generates the placeholder sound effects of Etapa 5 into assets/audio/sfx/.
+"""Renders the sound effects of Folkhorde into assets/audio/sfx/ (final set, Etapa 10).
 
-Simple synthesised tones (no samples, no third-party assets), released as CC0 with the
-project. Run from the project root: python3 tools/generate_sfx.py
-Deterministic: a fixed numpy seed, so the files are the same every run.
+Made with the instruments of audio_kit.py, in the key of the music (D), so that the bells of
+the conversions and the drums of the hits belong to the same band. No samples, no
+third-party audio; CC0. Run from the project root: python3 tools/generate_sfx.py [name ...]
+Needs numpy. Deterministic: every sound has its own seed.
 """
 import os
-import wave
+import sys
+import zlib
 
 import numpy as np
 
-RATE = 22050
-OUT = os.path.join(os.path.dirname(__file__), "..", "assets", "audio", "sfx")
-rng = np.random.default_rng(20251)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import audio_kit as kit  # noqa: E402
+from audio_kit import RATE, TAU, band, envelope, gate, note, tone  # noqa: E402
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "audio", "sfx")
+SOUNDS = {}
 
 
-def t_axis(seconds):
-    return np.arange(int(RATE * seconds)) / RATE
+class Mix:
+    """Mono canvas of a few seconds."""
+
+    def __init__(self, seconds, rng):
+        self.x = np.zeros(int(RATE * seconds))
+        self.rng = rng
+
+    def add(self, sound, at=0.0, gain=1.0):
+        start = int(at * RATE)
+        end = min(start + len(sound), len(self.x))
+        if end > start:
+            self.x[start:end] += sound[: end - start] * gain
+        return self
+
+    def room(self, seconds=0.8, wet=0.25, low=250.0, high=4500.0):
+        t = kit.axis(seconds)
+        impulse = band(self.rng.standard_normal(len(t)) * np.exp(-t * 6.9 / seconds), low, high, 1)
+        impulse /= np.sqrt(np.sum(impulse ** 2))
+        n = len(self.x) + len(impulse)
+        self.x = self.x + wet * np.fft.irfft(np.fft.rfft(self.x, n) * np.fft.rfft(impulse, n), n)[: len(self.x)]
+        return self
 
 
-def env(t, attack, decay):
-    a = np.clip(t / max(attack, 1e-4), 0.0, 1.0)
-    return a * np.exp(-np.maximum(t - attack, 0.0) / max(decay, 1e-4))
+def sound(gain):
+    def register(make):
+        SOUNDS[make.__name__] = (make, gain)
+        return make
+    return register
 
 
-def lowpass(x, cutoff):
-    # One-pole low-pass filter.
-    k = np.exp(-2.0 * np.pi * cutoff / RATE)
-    y = np.empty_like(x)
-    acc = 0.0
-    for i, v in enumerate(x):
-        acc = (1.0 - k) * v + k * acc
-        y[i] = acc
-    return y
+def voice(rng, pitch, t, formants, rough=0.0):
+    """A creature or a person: harmonics shaped by formants that can move with time."""
+    wobble = 1.0 + rough * band(rng.standard_normal(len(t)), 8.0, 70.0, 1)
+    phase = TAU * np.cumsum(pitch * wobble) / RATE
+    x = np.zeros_like(t)
+    top = float(np.min(pitch))
+    for n in range(1, 60):
+        if top * n > 5200.0:
+            break
+        f = pitch * n
+        level = sum(gain * np.exp(-0.5 * ((f - centre) / width) ** 2) for centre, width, gain in formants)
+        x += (level + 0.015) / n ** 0.2 * np.sin(n * phase + rng.uniform(0.0, TAU))
+    return x
 
 
-def saw(phase):
-    return 2.0 * (phase - np.floor(phase + 0.5))
+# --- The horde ---
+
+@sound(0.55)
+def conversion_bell(r):
+    m = Mix(0.75, r)
+    m.add(kit.bell(note("D6"), 0.9, 0.3, 0.7, ((1.0, 1.0), (2.0, 0.45), (2.99, 0.25), (4.2, 0.1))))
+    m.add(kit.bell(note("A6"), 0.5, 0.22, 0.6, ((1.0, 1.0), (2.0, 0.3))), 0.055)
+    m.add(kit.choir(r, note("A4"), 0.16, 0.5, "a", 3, 0.03, 0.2), 0.0, 0.35)
+    return m.room(0.6, 0.22).x
 
 
-def bell(t, f0, decay):
-    partials = [(1.0, 1.0), (2.76, 0.5), (5.4, 0.25), (8.93, 0.12)]
-    s = sum(a * np.sin(2 * np.pi * f0 * m * t) * np.exp(-t * m / decay) for m, a in partials)
-    return s * env(t, 0.003, 10.0)
+@sound(0.88)
+def purification_choir(r):
+    m = Mix(2.9, r)
+    for k, name in enumerate(("D3", "A3", "D4", "F#4", "A4", "D5")):
+        m.add(kit.choir(r, note(name), 1.35, 0.9, "a", 4, 0.1, 0.95), 0.02 * k, 0.34)
+    for k, name in enumerate(("D5", "F#5", "A5", "D6", "F#6", "A6")):
+        m.add(kit.bell(note(name), 0.8, 0.45, 1.3, ((1.0, 1.0), (2.0, 0.4), (3.01, 0.2))), 0.05 + 0.07 * k, 0.34)
+    m.add(kit.alfaia(r, note("D2"), 1.0, 1.0), 0.0, 0.55)
+    return m.room(1.6, 0.4).x
 
 
-def write(name, x, gain=0.8):
-    x = np.asarray(x, dtype=np.float64)
-    peak = np.max(np.abs(x)) or 1.0
-    x = x / peak * gain
-    # Short fade-out so nothing clicks at the end.
-    fade = min(len(x), int(RATE * 0.01))
-    x[-fade:] *= np.linspace(1.0, 0.0, fade)
-    data = (x * 32767.0).astype("<i2").tobytes()
-    path = os.path.join(OUT, name + ".wav")
-    with wave.open(path, "wb") as w:
-        w.setnchannels(1)
-        w.setsampwidth(2)
-        w.setframerate(RATE)
-        w.writeframes(data)
-    print("wrote", os.path.normpath(path), round(len(x) / RATE, 2), "s")
+@sound(0.5)
+def hit(r):
+    t = kit.axis(0.11)
+    skin = tone(190.0 * (1.0 + 0.8 * np.exp(-t / 0.01)), t) * envelope(t, 0.0008, 0.022)
+    wood = 0.5 * tone(620.0, t) * envelope(t, 0.0005, 0.008)
+    return skin + wood + 0.9 * band(kit.noise(r, 0.11), 500.0, 3200.0) * envelope(t, 0.0008, 0.014)
+
+
+@sound(0.5)
+def death(r):
+    t = kit.axis(0.28)
+    pop = tone(90.0 + 470.0 * np.exp(-t * 17.0), t) * envelope(t, 0.002, 0.05)
+    puff = band(kit.noise(r, 0.28), 350.0, 2200.0) * envelope(t, 0.012, 0.055)
+    return pop + 0.9 * puff
+
+
+@sound(0.42)
+def luz_pickup(r):
+    m = Mix(0.3, r)
+    m.add(kit.bell(note("A6"), 0.8, 0.09, 0.25, ((1.0, 1.0), (2.0, 0.35))))
+    m.add(kit.bell(note("D7"), 0.8, 0.1, 0.25, ((1.0, 1.0), (2.0, 0.25))), 0.045)
+    return m.x
+
+
+@sound(0.6)
+def fusion(r):
+    m = Mix(1.0, r)
+    for k, name in enumerate(("D5", "F5", "A5", "D6")):
+        m.add(kit.marimba(note(name), 0.9, 0.6), 0.075 * k, 0.8)
+    m.add(kit.bell(note("D6"), 0.8, 0.35, 0.7), 0.225, 0.45)
+    m.add(kit.choir(r, note("D4"), 0.35, 0.8, "a", 3, 0.08, 0.3), 0.18, 0.4)
+    return m.room(0.7, 0.2).x
+
+
+@sound(0.95)
+def elite_fall(r):
+    m = Mix(1.5, r)
+    t = kit.axis(1.3)
+    m.add(tone(34.0 + 62.0 * np.exp(-t * 5.0), t) * envelope(t, 0.003, 0.4), 0.0, 1.0)
+    m.add(kit.alfaia(r, 62.0, 1.0, 1.1), 0.0, 0.9)
+    m.add(band(kit.noise(r, 1.3), 180.0, 1500.0) * envelope(t, 0.002, 0.13), 0.0, 1.6)
+    for k in range(7):
+        m.add(kit.bell(r.uniform(250.0, 700.0), 0.5, 0.03, 0.12), 0.16 + 0.06 * k + r.uniform(0.0, 0.03), 0.16)
+    return m.room(1.2, 0.3, 80.0, 2400.0).x
+
+
+@sound(0.75)
+def guardian_hurt(r):
+    m = Mix(0.42, r)
+    t = kit.axis(0.34)
+    m.add(kit.alfaia(r, 92.0, 0.9, 0.35), 0.0, 0.9)
+    m.add(tone(130.0 + 330.0 * np.exp(-t * 10.0), t) * envelope(t, 0.003, 0.08), 0.0, 0.7)
+    m.add(band(kit.noise(r, 0.34), 700.0, 3600.0) * envelope(t, 0.001, 0.025), 0.0, 1.0)
+    return m.x
+
+
+# --- Bosses and the Cuca ---
+
+@sound(0.9)
+def boss_growl(r):
+    t = kit.axis(1.5)
+    pitch = 74.0 + 20.0 * np.sin(np.pi * t / 1.5) + 5.0 * np.sin(TAU * 7.0 * t)
+    x = voice(r, pitch, t, ((330.0, 120.0, 1.0), (760.0, 180.0, 0.7), (1700.0, 350.0, 0.25)), 0.5)
+    x = kit.soft_clip(x * (0.7 + 0.3 * np.sin(TAU * 26.0 * t)), 2.0)
+    m = Mix(1.7, r).add((x + 0.5 * band(kit.noise(r, 1.5), 200.0, 1300.0)) * gate(t, 0.12, 0.95, 0.5))
+    return m.room(1.0, 0.25, 120.0, 2600.0).x
+
+
+@sound(0.75)
+def boss_howl(r):
+    t = kit.axis(1.9)
+    rise = np.interp(t, (0.0, 0.35, 0.6, 1.3, 1.9), (300.0, 520.0, 610.0, 585.0, 380.0))
+    pitch = rise * (1.0 + 0.012 * np.sin(TAU * 5.6 * t) * np.clip(t - 0.4, 0.0, 1.0))
+    x = voice(r, pitch, t, ((600.0, 170.0, 1.0), (1150.0, 200.0, 0.35), (2500.0, 400.0, 0.08)), 0.02)
+    m = Mix(2.4, r).add((x + 0.12 * band(kit.noise(r, 1.9), 500.0, 1800.0)) * gate(t, 0.22, 1.35, 0.5))
+    return m.room(2.0, 0.42, 300.0, 3000.0).x
+
+
+@sound(0.88)
+def boss_joins(r):
+    m = Mix(3.0, r)
+    for k in range(5):
+        m.add(kit.alfaia(r, note("A2"), 0.4 + 0.12 * k, 0.4), 0.07 * k, 0.6)
+    for name, gain in (("D3", 0.3), ("A3", 0.24), ("D4", 0.22), ("F#4", 0.2), ("A4", 0.14)):
+        m.add(kit.brass(r, note(name), 1.35, 1.0, 0.04), 0.36, gain)
+        m.add(kit.choir(r, note(name), 1.5, 0.9, "a", 3, 0.08, 0.8), 0.36, gain * 1.2)
+    m.add(kit.alfaia(r, note("D2"), 1.0, 1.2), 0.36, 1.0)
+    for k, name in enumerate(("D6", "D6", "A5", "D6")):
+        m.add(kit.bell(note(name), 0.8, 0.14, 0.4), 0.72 + 0.144 * k, 0.2)
+    return m.room(1.6, 0.32).x
+
+
+@sound(0.6)
+def corrupt(r):
+    t = kit.axis(0.7)
+    pitch = 95.0 + 500.0 * np.exp(-t * 3.4)
+    x = voice(r, pitch, t, ((420.0, 150.0, 1.0), (900.0, 200.0, 0.6)), 0.12) * gate(t, 0.06, 0.3, 0.35)
+    ring = kit.bell(note("Eb5"), 0.7, 0.25, 0.7)[::-1] * 0.5
+    return Mix(0.95, r).add(x).add(ring, 0.0, 0.5).room(0.7, 0.25).x
+
+
+@sound(0.95)
+def cauldron_break(r):
+    m = Mix(1.5, r)
+    t = kit.axis(1.2)
+    m.add(kit.bell(187.0, 1.0, 0.5, 1.2, ((1.0, 1.0), (1.66, 0.7), (2.8, 0.5), (4.1, 0.35), (6.6, 0.2))), 0.0, 1.2)
+    m.add(band(kit.noise(r, 1.2), 350.0, 2600.0) * envelope(np.maximum(t - 0.05, 0.0), 0.02, 0.2), 0.0, 1.8)
+    m.add(kit.alfaia(r, 70.0, 1.0, 0.9), 0.0, 0.8)
+    for k in range(9):
+        m.add(tone(r.uniform(300.0, 900.0) * (1.0 + 1.5 * kit.axis(0.06) / 0.06), kit.axis(0.06)) * envelope(kit.axis(0.06), 0.01, 0.02), 0.2 + r.uniform(0.0, 0.6), 0.22)
+    return m.room(1.2, 0.3).x
+
+
+@sound(0.9)
+def mirror_rise(r):
+    t = kit.axis(2.5)
+    m = Mix(3.0, r)
+    swell = np.clip(t / 1.5, 0.0, 1.0) ** 1.7 * gate(t, 0.05, 1.75, 0.7)
+    for name in ("D3", "Eb3", "A3", "Bb3", "D4"):
+        # 2.2 s and its release are exactly as long as the swell.
+        m.add(kit.choir(r, note(name), 2.2, 1.0, "o", 4, 0.4, 0.3, 22.0)[: len(t)] * swell, 0.0, 0.4)
+    m.add(tone(36.0 + 30.0 * t / 2.5, t) * swell, 0.0, 0.8)
+    m.add(band(kit.noise(r, 2.5), 1200.0, 6000.0) * swell ** 2, 0.0, 0.5)
+    for k in range(10):
+        m.add(kit.alfaia(r, note("A2"), 0.25 + 0.07 * k, 0.4), 0.55 + 1.0 * (k / 10.0) ** 0.8, 0.5)
+    m.add(kit.alfaia(r, note("D2"), 1.0, 1.0), 1.62, 1.0)
+    return m.room(1.4, 0.3).x
+
+
+@sound(0.68)
+def cuca_voice(r):
+    """She does not speak a language: five croaked syllables."""
+    m = Mix(1.15, r)
+    shapes = (((430.0, 110.0, 1.0), (1050.0, 160.0, 0.7), (2500.0, 300.0, 0.3)), ((760.0, 130.0, 1.0), (1300.0, 180.0, 0.7), (2700.0, 300.0, 0.3)), ((340.0, 100.0, 1.0), (2000.0, 220.0, 0.6), (2900.0, 300.0, 0.3)))
+    at = 0.0
+    for k, (pitch, seconds) in enumerate(((196.0, 0.14), (238.0, 0.17), (170.0, 0.12), (255.0, 0.2), (150.0, 0.26))):
+        t = kit.axis(seconds + 0.05)
+        glide = pitch * (1.0 + 0.16 * np.sin(np.pi * t / seconds) - 0.1 * t / seconds)
+        x = voice(r, glide, t, shapes[(k * 2) % 3], 0.35)
+        m.add(kit.soft_clip(x, 1.6) * gate(t, 0.018, seconds * 0.8, 0.06) * (0.8 + 0.2 * np.sin(TAU * 41.0 * t)), at)
+        at += seconds + 0.035
+    return m.room(0.5, 0.18).x
+
+
+# --- The Guardian's business ---
+
+@sound(0.55)
+def shop(r):
+    m = Mix(0.7, r)
+    for k in range(6):
+        m.add(kit.bell(r.uniform(2300.0, 4200.0), 0.7, 0.07, 0.25, ((1.0, 1.0), (1.47, 0.6), (2.31, 0.4))), 0.035 * k + r.uniform(0.0, 0.02), 0.35)
+    m.add(kit.marimba(note("A5"), 0.8, 0.5), 0.0, 0.7)
+    m.add(kit.marimba(note("D6"), 0.9, 0.5), 0.11, 0.7)
+    return m.x
+
+
+@sound(0.6)
+def malasartes(r):
+    """The trickster chuckles while he pockets the Luz."""
+    m = Mix(0.95, r)
+    for k, pitch in enumerate((205.0, 188.0, 172.0, 150.0)):
+        t = kit.axis(0.13)
+        x = voice(r, pitch * (1.0 + 0.1 * np.exp(-t * 30.0)), t, ((690.0, 130.0, 1.0), (1220.0, 170.0, 0.7), (2600.0, 300.0, 0.2)), 0.04)
+        m.add((x + 0.5 * band(kit.noise(r, 0.13), 900.0, 2800.0) * np.exp(-t / 0.02)) * gate(t, 0.02, 0.06, 0.06), 0.02 + 0.135 * k)
+    for k in range(4):
+        m.add(kit.bell(r.uniform(2600.0, 4200.0), 0.6, 0.07, 0.25, ((1.0, 1.0), (1.47, 0.6))), 0.56 + 0.045 * k, 0.45)
+    return m.room(0.4, 0.12).x
+
+
+@sound(0.6)
+def level_up(r):
+    m = Mix(1.5, r)
+    for k, name in enumerate(("D5", "F#5", "A5", "D6", "F#6")):
+        m.add(kit.marimba(note(name), 0.9, 0.7), 0.06 * k, 0.7)
+        m.add(kit.bell(note(name), 0.6, 0.25, 0.6, ((1.0, 1.0), (2.0, 0.4))), 0.06 * k, 0.3)
+    for name in ("D4", "A4", "F#4"):
+        m.add(kit.choir(r, note(name), 0.6, 0.8, "a", 3, 0.09, 0.4), 0.22, 0.3)
+    m.add(kit.triangle(r, 1.0), 0.3, 0.6)
+    return m.room(0.9, 0.25).x
+
+
+@sound(0.5)
+def warning(r):
+    m = Mix(0.34, r)
+    m.add(kit.bell(note("Eb5"), 1.0, 0.05, 0.16, ((1.0, 1.0), (1.51, 0.5), (2.6, 0.3))))
+    m.add(kit.bell(note("A5"), 1.0, 0.07, 0.2, ((1.0, 1.0), (1.51, 0.5), (2.6, 0.3))), 0.105)
+    return m.x
+
+
+@sound(0.5)
+def saci_laugh(r):
+    m = Mix(0.95, r)
+    for k in range(5):
+        t = kit.axis(0.1)
+        pitch = (930.0 - 75.0 * k) * (1.0 + 0.28 * np.exp(-t * 34.0))
+        x = voice(r, pitch, t, ((950.0, 260.0, 1.0), (2300.0, 350.0, 0.5)), 0.01) + 0.25 * band(kit.noise(r, 0.1), 1500.0, 4000.0) * np.exp(-t / 0.015)
+        m.add(x * gate(t, 0.012, 0.045, 0.05), 0.112 * k)
+    t = kit.axis(0.3)
+    m.add(tone(1500.0 + 1300.0 * t / 0.3, t) * gate(t, 0.05, 0.16, 0.12), 0.58, 0.3)
+    return m.room(0.5, 0.2).x
+
+
+@sound(0.8)
+def wave_start(r):
+    m = Mix(1.3, r)
+    for k in range(6):
+        m.add(kit.caixa(r, 0.3 + 0.1 * k), 0.048 * k, 0.5)
+    m.add(kit.alfaia(r, note("A2"), 0.8, 0.5), 0.29, 0.7)
+    m.add(kit.alfaia(r, note("A2"), 0.8, 0.5), 0.43, 0.7)
+    m.add(kit.alfaia(r, note("D2"), 1.0, 0.9), 0.58, 1.0)
+    return m.room(0.8, 0.2).x
+
+
+# --- Oferendas, one voice per tribe ---
+
+@sound(0.85)
+def offering_sapo(r):
+    """Dozens of toads burst: croaks, a splash and bubbles of acid."""
+    m = Mix(1.6, r)
+    for k in range(4):
+        t = kit.axis(0.2)
+        m.add(voice(r, 120.0 + 30.0 * k + 70.0 * np.exp(-t * 20.0), t, ((480.0, 140.0, 1.0), (1100.0, 200.0, 0.4)), 0.2) * (0.5 + 0.5 * np.sin(TAU * 48.0 * t)) * gate(t, 0.02, 0.1, 0.08), 0.07 * k, 0.7)
+    t = kit.axis(1.0)
+    m.add(band(kit.noise(r, 1.0), 300.0, 2400.0) * envelope(t, 0.02, 0.22), 0.34, 2.0)
+    m.add(kit.alfaia(r, 70.0, 1.0, 0.9), 0.34, 0.7)
+    for k in range(14):
+        b = kit.axis(0.07)
+        m.add(tone(r.uniform(260.0, 700.0) * (1.0 + 1.6 * b / 0.07), b) * envelope(b, 0.012, 0.02), 0.45 + r.uniform(0.0, 0.85), 0.3)
+    return m.room(0.8, 0.2).x
+
+
+@sound(0.8)
+def offering_morcego(r):
+    """A cloud of wings that closes in and shrieks."""
+    m = Mix(1.6, r)
+    for k in range(22):
+        t = kit.axis(0.06)
+        m.add(band(kit.noise(r, 0.06), 300.0, 1700.0) * gate(t, 0.02, 0.025, 0.03), 0.045 * k + r.uniform(0.0, 0.02), 0.6 + 0.04 * k)
+    for k in range(5):
+        t = kit.axis(0.24)
+        pitch = r.uniform(1900.0, 2700.0) * (1.0 + 0.3 * np.sin(np.pi * t / 0.24))
+        m.add(voice(r, pitch, t, ((2400.0, 700.0, 1.0), (4800.0, 900.0, 0.4)), 0.12) * gate(t, 0.02, 0.12, 0.1), 0.1 + 0.19 * k, 0.3)
+    t = kit.axis(0.6)
+    m.add(tone(320.0 - 220.0 * t / 0.6, t) * envelope(t, 0.02, 0.18), 0.95, 0.7)
+    return m.room(1.0, 0.28).x
+
+
+@sound(0.9)
+def offering_onca(r):
+    """The jaguar: a sawing roar and the weight of the leap."""
+    m = Mix(1.7, r)
+    for at, seconds, pitch in ((0.0, 0.42, 88.0), (0.4, 0.85, 104.0)):
+        t = kit.axis(seconds)
+        x = voice(r, pitch * (1.0 + 0.22 * np.sin(np.pi * t / seconds)), t, ((520.0, 170.0, 1.0), (1050.0, 220.0, 0.8), (2300.0, 420.0, 0.35)), 0.55)
+        x = kit.soft_clip(x + 0.6 * band(kit.noise(r, seconds), 400.0, 2600.0), 2.2) * (0.65 + 0.35 * np.sin(TAU * 31.0 * t))
+        m.add(x * gate(t, 0.05, seconds * 0.6, seconds * 0.38), at, 0.8)
+    m.add(kit.alfaia(r, 64.0, 1.0, 1.0), 0.42, 0.9)
+    return m.room(1.0, 0.25, 150.0, 3200.0).x
+
+
+@sound(0.8)
+def offering_saci(r):
+    """The whirlwind spins up around a whistle."""
+    m = Mix(1.8, r)
+    t = kit.axis(1.6)
+    spin = 0.55 + 0.45 * np.sin(TAU * np.cumsum(3.0 + 7.0 * np.clip(t / 1.0, 0.0, 1.0)) / RATE)
+    wind = band(kit.noise(r, 1.6), 450.0, 1500.0) * spin + 0.7 * band(kit.noise(r, 1.6), 1500.0, 4200.0) * (1.0 - spin)
+    m.add(wind * gate(t, 0.45, 0.95, 0.6), 0.0, 2.2)
+    whistle = 880.0 * 2.0 ** (np.clip(t / 0.9, 0.0, 1.0) * 1.0) * (1.0 + 0.03 * np.sin(TAU * 9.0 * t))
+    m.add(tone(whistle, t) * gate(t, 0.2, 0.85, 0.35), 0.0, 0.32)
+    m.add(kit.alfaia(r, note("D2"), 0.9, 0.9), 0.62, 0.7)
+    return m.room(1.0, 0.25).x
+
+
+@sound(0.82)
+def offering_curupira(r):
+    """The forest answers: a backwards whistle, roots that crack, a deep breath."""
+    m = Mix(1.8, r)
+    call = kit.flute(r, note("A5"), 0.34, 1.0, note("D5"))[::-1]
+    m.add(call, 0.0, 0.5)
+    m.add(kit.flute(r, note("D5"), 0.4, 0.9, note("A5"))[::-1], 0.3, 0.45)
+    for k in range(18):
+        t = kit.axis(0.05)
+        m.add((band(kit.noise(r, 0.05), 700.0, 3400.0) * np.exp(-t / 0.006) + 0.6 * tone(r.uniform(240.0, 520.0), t) * np.exp(-t / 0.012)), 0.5 + 0.8 * (k / 18.0) ** 1.3 + r.uniform(0.0, 0.03), r.uniform(0.5, 1.1))
+    t = kit.axis(1.0)
+    m.add(tone(48.0 + 34.0 * t, t) * gate(t, 0.2, 0.55, 0.4), 0.5, 0.8)
+    m.add(kit.choir(r, note("D3"), 0.8, 0.9, "u", 4, 0.2, 0.4), 0.5, 0.5)
+    return m.room(1.1, 0.28).x
+
+
+@sound(0.9)
+def offering_mula(r):
+    """Hooves at full gallop and a wall of fire."""
+    m = Mix(1.8, r)
+    for k in range(4):
+        for beat, power in ((0.0, 0.8), (0.075, 0.65), (0.17, 1.0)):
+            m.add(kit.alfaia(r, 118.0, power, 0.18), 0.27 * k + beat, 0.55)
+    t = kit.axis(1.3)
+    crackle = (r.random(len(t)) > 0.9985) * r.uniform(-1.0, 1.0, len(t))
+    fire = band(kit.noise(r, 1.3), 140.0, 1400.0) * (0.8 + 0.3 * band(r.standard_normal(len(t)), 0.0, 14.0, 1) * 6.0)
+    m.add(fire * gate(t, 0.4, 0.75, 0.55), 0.4, 2.0)
+    m.add(band(crackle, 900.0, 6000.0) * gate(t, 0.2, 0.9, 0.4), 0.4, 5.0)
+    return m.room(0.9, 0.2, 120.0, 3500.0).x
+
+
+# --- Interface ---
+
+@sound(0.3)
+def ui_move(r):
+    t = kit.axis(0.05)
+    return tone(note("D6"), t) * envelope(t, 0.001, 0.008) + 0.5 * band(kit.noise(r, 0.05), 1500.0, 4000.0) * envelope(t, 0.0005, 0.004)
+
+
+@sound(0.45)
+def ui_click(r):
+    m = Mix(0.3, r)
+    m.add(kit.marimba(note("A5"), 0.9, 0.25), 0.0, 0.8)
+    m.add(kit.marimba(note("D6"), 0.7, 0.25), 0.03, 0.6)
+    return m.x
+
+
+@sound(0.42)
+def ui_back(r):
+    m = Mix(0.3, r)
+    m.add(kit.marimba(note("D5"), 0.9, 0.25), 0.0, 0.8)
+    m.add(kit.marimba(note("A4"), 0.7, 0.25), 0.035, 0.7)
+    return m.x
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-
-    # Conversion: a small bright bell.
-    t = t_axis(0.6)
-    write("conversion_bell", bell(t, 1318.5, 0.9), 0.6)
-
-    # Onda de Purificação: bells over a soft choir chord (A major, detuned voices).
-    t = t_axis(2.2)
-    choir = np.zeros_like(t)
-    for f in (220.0, 277.18, 329.63, 440.0, 554.37):
-        for detune in (-0.6, 0.0, 0.7):
-            vib = 1.0 + 0.004 * np.sin(2 * np.pi * 5.0 * t + f)
-            choir += np.sin(2 * np.pi * (f + detune) * vib * t) * 0.3
-            choir += 0.12 * np.sin(2 * np.pi * 2 * (f + detune) * t)
-    choir *= np.clip(t / 0.25, 0, 1) * np.exp(-np.maximum(t - 0.6, 0) / 0.8)
-    bells = bell(t, 880.0, 1.2) + 0.7 * bell(np.maximum(t - 0.12, 0), 1108.7, 1.1) * (t > 0.12)
-    write("purification_choir", choir * 0.5 + bells, 0.85)
-
-    # Hit: a short thump of filtered noise.
-    t = t_axis(0.09)
-    noise = rng.uniform(-1, 1, t.size)
-    write("hit", lowpass(noise, 1800.0) * env(t, 0.002, 0.025) + 0.5 * np.sin(2 * np.pi * 140 * t) * env(t, 0.001, 0.03), 0.55)
-
-    # Death: a falling "pop".
-    t = t_axis(0.2)
-    f = 620.0 * np.exp(-t * 9.0) + 90.0
-    phase = np.cumsum(f) / RATE
-    write("death", np.sin(2 * np.pi * phase) * env(t, 0.002, 0.06), 0.5)
-
-    # Luz pickup: a quick rising chirp.
-    t = t_axis(0.12)
-    f = 1200.0 + 1400.0 * t / 0.12
-    phase = np.cumsum(f) / RATE
-    write("luz_pickup", np.sin(2 * np.pi * phase) * env(t, 0.004, 0.05), 0.45)
-
-    # Fusion: a rising arpeggio.
-    t = t_axis(0.55)
-    x = np.zeros_like(t)
-    for k, f in enumerate((523.25, 659.25, 783.99, 1046.5)):
-        start = k * 0.09
-        tk = np.maximum(t - start, 0)
-        x += (t >= start) * np.sin(2 * np.pi * f * tk) * env(tk, 0.004, 0.12)
-    write("fusion", x, 0.6)
-
-    # Elite falling: a deep impact.
-    t = t_axis(1.0)
-    f = 70.0 * np.exp(-t * 2.0) + 32.0
-    phase = np.cumsum(f) / RATE
-    boom = np.sin(2 * np.pi * phase) * env(t, 0.004, 0.35)
-    crack = lowpass(rng.uniform(-1, 1, t.size), 900.0) * env(t, 0.001, 0.08)
-    write("elite_fall", boom + 0.6 * crack, 0.95)
-
-    # Boss growl: low rough noise with a tremolo and a low saw.
-    t = t_axis(1.4)
-    rough = lowpass(rng.uniform(-1, 1, t.size), 380.0)
-    tremolo = 0.6 + 0.4 * np.sin(2 * np.pi * 13.0 * t)
-    low = saw(np.cumsum(62.0 + 8.0 * np.sin(2 * np.pi * 1.5 * t)) / RATE)
-    shape = np.clip(t / 0.15, 0, 1) * np.exp(-np.maximum(t - 0.8, 0) / 0.25)
-    write("boss_growl", (rough * 2.5 + lowpass(low, 500.0)) * tremolo * shape, 0.9)
-
-    # Boss howl: a sweeping sine with vibrato.
-    t = t_axis(1.7)
-    f = 330.0 + 260.0 * np.sin(np.pi * np.clip(t / 1.5, 0, 1)) ** 0.7
-    f *= 1.0 + 0.015 * np.sin(2 * np.pi * 6.0 * t)
-    phase = np.cumsum(f) / RATE
-    howl = np.sin(2 * np.pi * phase) + 0.3 * np.sin(4 * np.pi * phase)
-    write("boss_howl", howl * np.clip(t / 0.2, 0, 1) * np.exp(-np.maximum(t - 1.2, 0) / 0.2), 0.75)
-
-    # Boss joins the legion: a bright major chord, brass-like.
-    t = t_axis(2.2)
-    x = np.zeros_like(t)
-    for f in (261.63, 329.63, 392.0, 523.25):
-        x += lowpass(saw(f * t), 2400.0) * 0.4
-    x *= np.clip(t / 0.08, 0, 1) * np.exp(-np.maximum(t - 0.9, 0) / 0.6)
-    write("boss_joins", x + 0.6 * bell(t, 1046.5, 1.4), 0.85)
-
-    # Shop: a two-note chime.
-    t = t_axis(0.5)
-    x = bell(t, 987.77, 0.5) + (t > 0.12) * bell(np.maximum(t - 0.12, 0), 1318.5, 0.5)
-    write("shop", x, 0.55)
-
-    # A mark on the ground (Etapa 8): two short dry pips that go up.
-    t = t_axis(0.26)
-    x = np.sin(2 * np.pi * 620.0 * t) * env(t, 0.003, 0.05)
-    late = np.maximum(t - 0.11, 0)
-    x += (t > 0.11) * np.sin(2 * np.pi * 930.0 * late) * env(late, 0.003, 0.06)
-    write("warning", lowpass(x, 3500.0), 0.5)
-
-    # --- Etapa 9 ---
-    # Level-up: a bright rising run with a shimmer.
-    t = t_axis(0.9)
-    x = np.zeros_like(t)
-    for k, f in enumerate((587.33, 739.99, 880.0, 1174.66, 1479.98)):
-        tk = np.maximum(t - k * 0.06, 0)
-        x += (t >= k * 0.06) * (np.sin(2 * np.pi * f * tk) + 0.3 * np.sin(4 * np.pi * f * tk)) * env(tk, 0.004, 0.22)
-    write("level_up", x, 0.6)
-
-    # The Guardian takes a hit: a dull punch with a falling tone.
-    t = t_axis(0.28)
-    phase = np.cumsum(300.0 * np.exp(-t * 7.0) + 60.0) / RATE
-    x = np.sin(2 * np.pi * phase) * env(t, 0.002, 0.09) + 0.7 * lowpass(rng.uniform(-1, 1, t.size), 1100.0) * env(t, 0.001, 0.04)
-    write("guardian_hurt", x, 0.75)
-
-    # A cauldron takes an ally back: a bell turned upside down.
-    t = t_axis(0.55)
-    phase = np.cumsum(520.0 * np.exp(-t * 2.6) + 90.0 + 14.0 * np.sin(2 * np.pi * 19.0 * t)) / RATE
-    write("corrupt", (np.sin(2 * np.pi * phase) + 0.4 * saw(phase * 0.5)) * env(t, 0.03, 0.18), 0.6)
-
-    # A cauldron breaks: iron, glass and a splash.
-    t = t_axis(1.1)
-    iron = sum(a * np.sin(2 * np.pi * f * t) * np.exp(-t / d) for f, a, d in ((187.0, 1.0, 0.3), (311.0, 0.7, 0.22), (523.0, 0.5, 0.16), (1240.0, 0.3, 0.08)))
-    splash = lowpass(rng.uniform(-1, 1, t.size), 1500.0) * env(np.maximum(t - 0.06, 0), 0.02, 0.24)
-    write("cauldron_break", iron * env(t, 0.001, 10.0) + 1.4 * splash, 0.95)
-
-    # The mirror army rises: a deep swell with a dissonant choir.
-    t = t_axis(2.4)
-    x = 0.8 * np.sin(2 * np.pi * np.cumsum(38.0 + 24.0 * t / 2.4) / RATE)
-    for f in (146.83, 155.56, 220.0, 233.08):
-        x += 0.35 * np.sin(2 * np.pi * f * (1.0 + 0.003 * np.sin(2 * np.pi * 4.0 * t + f)) * t)
-    x *= np.clip(t / 1.1, 0, 1) ** 1.5 * np.exp(-np.maximum(t - 1.5, 0) / 0.3)
-    write("mirror_rise", x + 0.3 * lowpass(rng.uniform(-1, 1, t.size), 300.0) * np.clip(t / 1.2, 0, 1) * np.exp(-np.maximum(t - 1.4, 0) / 0.2), 0.9)
-
-    # The Cuca talks: a croaky babble of five syllables.
-    t = t_axis(1.0)
-    x = np.zeros_like(t)
-    for k, f in enumerate((168.0, 214.0, 150.0, 236.0, 132.0)):
-        tk = np.maximum(t - k * 0.17, 0)
-        phase = np.cumsum(f * (1.0 + 0.05 * np.sin(2 * np.pi * 27.0 * t))) / RATE
-        x += (t >= k * 0.17) * lowpass(saw(phase), 900.0 + 260.0 * (k % 3)) * env(tk, 0.015, 0.055)
-    write("cuca_voice", x, 0.7)
-
-    # The Saci laughs: four quick high chirps going down.
-    t = t_axis(0.7)
-    x = np.zeros_like(t)
-    for k in range(4):
-        tk = np.maximum(t - k * 0.13, 0)
-        f = (1250.0 - 130.0 * k) * (1.0 + 0.35 * np.exp(-tk * 26.0))
-        x += (t >= k * 0.13) * np.sin(2 * np.pi * np.cumsum(f) / RATE) * env(tk, 0.006, 0.035)
-    write("saci_laugh", x, 0.5)
-
-    # Victory: a short fanfare that opens into a chord.
-    t = t_axis(3.2)
-    x = np.zeros_like(t)
-    for start, f, d in ((0.0, 392.0, 0.16), (0.18, 392.0, 0.16), (0.36, 523.25, 0.3), (0.72, 659.25, 1.3), (0.72, 523.25, 1.3), (0.72, 783.99, 1.3), (0.72, 1046.5, 1.0)):
-        tk = np.maximum(t - start, 0)
-        x += (t >= start) * lowpass(saw(f * tk), 2600.0) * env(tk, 0.02, d)
-    write("victory", x + 0.4 * bell(np.maximum(t - 0.72, 0), 1567.98, 1.6) * (t > 0.72), 0.85)
-
-    # Defeat: three notes that fall into the dark.
-    t = t_axis(2.2)
-    x = np.zeros_like(t)
-    for start, f, d in ((0.0, 293.66, 0.3), (0.34, 246.94, 0.35), (0.72, 174.61, 0.8)):
-        tk = np.maximum(t - start, 0)
-        x += (t >= start) * (np.sin(2 * np.pi * f * tk) + 0.35 * lowpass(saw(f * 0.5 * tk), 700.0)) * env(tk, 0.02, d)
-    write("defeat", x, 0.8)
+    wanted = sys.argv[1:]
+    for name, (make, gain) in SOUNDS.items():
+        if wanted and name not in wanted:
+            continue
+        x = make(np.random.default_rng(zlib.crc32(name.encode())))
+        x = band(x, 32.0, 15000.0, 1)
+        x = x / (np.max(np.abs(x)) or 1.0) * gain
+        edge = int(RATE * 0.012)
+        x[-edge:] *= np.linspace(1.0, 0.0, edge)
+        kit.write_wav(os.path.join(OUT, name + ".wav"), x)
+        print("wrote %-22s %.2f s  rms %.3f" % (name, len(x) / RATE, float(np.sqrt(np.mean(x ** 2)))))
 
 
 if __name__ == "__main__":

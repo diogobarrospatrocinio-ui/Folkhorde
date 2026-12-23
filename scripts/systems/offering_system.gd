@@ -81,4 +81,4 @@ func _show(offering: OfferingData) -> void:
 	effects.overlay.big_text(tr(offering.name_key), config.text_seconds, config.text_color, config.text_font_size)
 	if effects.juice.camera != null:
 		effects.juice.camera.add_trauma(config.trauma)
-	AudioManager.play_sfx(&"purification", 0.8)
+	AudioManager.play_sfx(offering.sfx)

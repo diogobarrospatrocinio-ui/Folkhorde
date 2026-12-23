@@ -1,0 +1,163 @@
+[gd_resource type="Resource" script_class="AudioConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/audio_config.gd" id="1_config"]
+[ext_resource type="Script" path="res://scripts/data/music_track_data.gd" id="2_track"]
+[ext_resource type="Script" path="res://scripts/data/music_layer_data.gd" id="3_layer"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/run_1_base.ogg" id="m_run_1_base"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/run_2_percussion.ogg" id="m_run_2_percussion"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/run_3_melody.ogg" id="m_run_3_melody"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/run_4_festive.ogg" id="m_run_4_festive"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/menu.ogg" id="m_menu"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/boss.ogg" id="m_boss"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/cuca.ogg" id="m_cuca"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/boss_entrance.ogg" id="m_boss_entrance"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/victory.ogg" id="m_victory"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/defeat.ogg" id="m_defeat"]
+
+[sub_resource type="Resource" id="layer_run_1_base"]
+script = ExtResource("3_layer")
+stream = ExtResource("m_run_1_base")
+volume_db = 0.0
+force_start = 0
+force_full = 0
+
+[sub_resource type="Resource" id="layer_run_2_percussion"]
+script = ExtResource("3_layer")
+stream = ExtResource("m_run_2_percussion")
+volume_db = 0.0
+force_start = 10
+force_full = 32
+
+[sub_resource type="Resource" id="layer_run_3_melody"]
+script = ExtResource("3_layer")
+stream = ExtResource("m_run_3_melody")
+volume_db = 0.0
+force_start = 45
+force_full = 90
+
+[sub_resource type="Resource" id="layer_run_4_festive"]
+script = ExtResource("3_layer")
+stream = ExtResource("m_run_4_festive")
+volume_db = 0.0
+force_start = 170
+force_full = 320
+
+[sub_resource type="Resource" id="layer_menu"]
+script = ExtResource("3_layer")
+stream = ExtResource("m_menu")
+volume_db = 0.0
+force_start = 0
+force_full = 0
+
+[sub_resource type="Resource" id="layer_boss"]
+script = ExtResource("3_layer")
+stream = ExtResource("m_boss")
+volume_db = 0.0
+force_start = 0
+force_full = 0
+
+[sub_resource type="Resource" id="layer_cuca"]
+script = ExtResource("3_layer")
+stream = ExtResource("m_cuca")
+volume_db = 0.0
+force_start = 0
+force_full = 0
+
+[sub_resource type="Resource" id="layer_boss_entrance"]
+script = ExtResource("3_layer")
+stream = ExtResource("m_boss_entrance")
+volume_db = 0.0
+force_start = 0
+force_full = 0
+
+[sub_resource type="Resource" id="layer_victory"]
+script = ExtResource("3_layer")
+stream = ExtResource("m_victory")
+volume_db = 0.0
+force_start = 0
+force_full = 0
+
+[sub_resource type="Resource" id="layer_defeat"]
+script = ExtResource("3_layer")
+stream = ExtResource("m_defeat")
+volume_db = 0.0
+force_start = 0
+force_full = 0
+
+[sub_resource type="Resource" id="track_run"]
+script = ExtResource("2_track")
+id = &"run"
+layers = Array[ExtResource("3_layer")]([SubResource("layer_run_1_base"), SubResource("layer_run_2_percussion"), SubResource("layer_run_3_melody"), SubResource("layer_run_4_festive")])
+loops = true
+volume_db = -7.0
+fade_in = 1.2
+fade_out = 1.0
+next_after = 0.0
+
+[sub_resource type="Resource" id="track_menu"]
+script = ExtResource("2_track")
+id = &"menu"
+layers = Array[ExtResource("3_layer")]([SubResource("layer_menu")])
+loops = true
+volume_db = -6.0
+fade_in = 1.5
+fade_out = 0.8
+next_after = 0.0
+
+[sub_resource type="Resource" id="track_boss"]
+script = ExtResource("2_track")
+id = &"boss"
+layers = Array[ExtResource("3_layer")]([SubResource("layer_boss")])
+loops = true
+volume_db = -6.0
+fade_in = 0.3
+fade_out = 1.2
+next_after = 0.0
+
+[sub_resource type="Resource" id="track_cuca"]
+script = ExtResource("2_track")
+id = &"cuca"
+layers = Array[ExtResource("3_layer")]([SubResource("layer_cuca")])
+loops = true
+volume_db = -6.0
+fade_in = 0.3
+fade_out = 1.2
+next_after = 0.0
+
+[sub_resource type="Resource" id="track_boss_entrance"]
+script = ExtResource("2_track")
+id = &"boss_entrance"
+layers = Array[ExtResource("3_layer")]([SubResource("layer_boss_entrance")])
+loops = false
+volume_db = -3.0
+fade_in = 0.0
+fade_out = 0.3
+next_after = 2.6
+
+[sub_resource type="Resource" id="track_victory"]
+script = ExtResource("2_track")
+id = &"victory"
+layers = Array[ExtResource("3_layer")]([SubResource("layer_victory")])
+loops = false
+volume_db = -3.0
+fade_in = 0.0
+fade_out = 0.3
+next_after = 11.5
+
+[sub_resource type="Resource" id="track_defeat"]
+script = ExtResource("2_track")
+id = &"defeat"
+layers = Array[ExtResource("3_layer")]([SubResource("layer_defeat")])
+loops = false
+volume_db = -3.0
+fade_in = 0.0
+fade_out = 0.3
+next_after = 7.5
+
+[resource]
+script = ExtResource("1_config")
+tracks = Array[ExtResource("2_track")]([SubResource("track_run"), SubResource("track_menu"), SubResource("track_boss"), SubResource("track_cuca"), SubResource("track_boss_entrance"), SubResource("track_victory"), SubResource("track_defeat")])
+layer_in_seconds = 2.5
+layer_out_seconds = 6.0
+paused_volume = 0.55
+pause_fade_seconds = 0.35

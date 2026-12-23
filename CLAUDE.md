@@ -22,7 +22,7 @@ Deliver all user-facing responses in natural, fluent Brazilian Portuguese (PT-BR
 
 - Design document: `docs/Folkhorde_Design_v3.1.pdf` or `docs/Folkhorde_Design_v3.1.md` (version 3.1, final; same content, use whichever exists, and if both exist the PDF wins). Section numbers in prompts refer to it. Sections 19 and 20 are context only and never create tasks. If the file is missing, ask Diogo to place it there before continuing.
 - The work is split into 12 stages: **Etapa 1 … Etapa 12**. Wherever the design document says "dia N", read "Etapa N". Stages are milestones, not dates: Diogo moves to the next stage as soon as the current stage's done criteria are met.
-- Work only on the stage you were given. Do not start the next stage in the same session, even if you finish early. Report and stop. (Exception recorded from the coordinator, 2026-12-22: Etapas 6 and 7 are done in sequence in the same session, without tags. It does not apply to later stages.)
+- Work only on the stage you were given. Do not start the next stage in the same session, even if you finish early. Report and stop. (Exception recorded from the coordinator, 2026-12-22: Etapas 6 and 7 are done in sequence in the same session, without tags. It does not apply to later stages. Exception recorded from the coordinator, 2026-12-23: Etapas 10 and 11 are done in sequence in the same session, without tags. It does not apply to Etapa 12.)
 - Everything listed for the competition version (section 13) is in scope across the stages. Everything marked "Versão Steam" is out of scope, but the architecture must not block it.
 
 ## 4. Engine (fixed)

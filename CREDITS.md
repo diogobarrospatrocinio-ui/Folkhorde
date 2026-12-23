@@ -6,35 +6,44 @@
 - Código: escrito com o Claude Code, sob a direção do Diogo e do coordenador do projeto.
 - Motor: [Godot Engine 4.8](https://godotengine.org) (licença MIT). © Juan Linietsky, Ariel Manzur e os contribuidores da Godot.
 
-## Sons (provisórios, Etapa 5)
+## Música (Etapa 10)
 
-Todos os efeitos sonoros em `assets/audio/sfx/` foram **gerados pelo próprio projeto** com o script `tools/generate_sfx.py` (síntese simples com numpy, sem amostras de terceiros). Eles são **CC0 (domínio público)** e podem ser trocados à vontade na Etapa 10.
+Toda a música em `assets/audio/music/` é **original, composta e sintetizada para o jogo** por código, com `tools/generate_music.py` e os instrumentos de `tools/audio_kit.py` (ondas, ruído e filtros). Não há amostras, loops nem melodias de terceiros. Licença: **CC0 (domínio público)**.
 
 | Arquivo | Onde toca |
 |---|---|
-| `conversion_bell.wav` | Conversão pela Aura (sino curto) |
-| `purification_choir.wav` | Onda de Purificação (sino + "coral") |
-| `hit.wav` | Golpes (no máximo alguns por segundo) |
-| `death.wav` | Morte de inimigo e de aliado (tom mais grave) |
-| `luz_pickup.wav` | Luz recolhida |
-| `fusion.wav` | Fusão em veterano |
-| `elite_fall.wav` | Elite derrotada |
-| `boss_growl.wav` | Entrada do Lobisomem e o pouso do salto |
-| `boss_howl.wav` | Uivo do Lobisomem (inimigo e aliado) |
-| `boss_joins.wav` | "O LOBISOMEM SE JUNTA À LEGIÃO" |
-| `shop.wav` | Compra na loja |
-| `warning.wav` | Aviso de ataque marcado no chão |
-| `level_up.wav` | Subir de nível |
-| `guardian_hurt.wav` | O Guardião leva um golpe |
-| `corrupt.wav` | Caldeirão rouba um aliado |
-| `cauldron_break.wav` | Caldeirão destruído |
-| `mirror_rise.wav` | O exército espelho aparece |
-| `cuca_voice.wav` | A Cuca fala (balão) |
-| `saci_laugh.wav` | Risada do Saci que roubou o gorro |
-| `victory.wav` | O amanhecer |
-| `defeat.wav` | Derrota |
+| `run_1_base.ogg` | Partida, sempre: alfaias, berimbau, ganzá e um fundo escuro |
+| `run_2_percussion.ogg` | Partida, com a horda crescendo: caixa, gonguê e abê |
+| `run_3_melody.ogg` | Partida, horda média: pífano, marimba e rabeca |
+| `run_4_festive.ogg` | Partida, horda grande: coro, metais, agogô, triângulo, palmas e surdo |
+| `menu.ogg` | Tela de título e depois do resultado |
+| `boss_entrance.ogg` | Entrada de cada chefe |
+| `boss.ogg` | Luta contra o Lobisomem e o Boitatá |
+| `cuca.ogg` | Luta contra a Cuca (uma cantiga de ninar que desafina) |
+| `victory.ogg`, `defeat.ogg` | O amanhecer e a derrota |
 
-Para gerar de novo (resultado sempre igual): `python3 tools/generate_sfx.py` na raiz do projeto.
+Para gerar de novo (resultado sempre igual; precisa de numpy e ffmpeg): `python3 tools/generate_music.py` na raiz do projeto.
+
+## Sons (finais, Etapa 10)
+
+Todos os efeitos em `assets/audio/sfx/` foram **gerados pelo próprio projeto** com `tools/generate_sfx.py` e os mesmos instrumentos da música, no mesmo tom. Sem amostras de terceiros. Licença: **CC0 (domínio público)**.
+
+| Arquivo | Onde toca |
+|---|---|
+| `conversion_bell.wav`, `purification_choir.wav` | Conversão pela Aura e Onda de Purificação |
+| `hit.wav`, `death.wav`, `guardian_hurt.wav` | Golpes, mortes e golpe no Guardião |
+| `luz_pickup.wav`, `fusion.wav`, `level_up.wav` | Luz recolhida, fusão em veterano e subir de nível |
+| `elite_fall.wav` | Elite derrotada |
+| `boss_growl.wav`, `boss_howl.wav`, `boss_joins.wav` | Chefes: entrada, uivo e "SE JUNTA À LEGIÃO" |
+| `warning.wav` | Aviso de ataque marcado no chão |
+| `corrupt.wav`, `cauldron_break.wav`, `mirror_rise.wav`, `cuca_voice.wav` | Luta e falas da Cuca |
+| `saci_laugh.wav` | Risada do Saci que roubou o gorro |
+| `shop.wav`, `malasartes.wav` | Compra na loja e a risada do Pedro Malasartes |
+| `wave_start.wav` | Começo de cada onda |
+| `offering_sapo.wav`, `_morcego`, `_onca`, `_saci`, `_curupira`, `_mula` | A Oferenda de cada tribo |
+| `ui_move.wav`, `ui_click.wav`, `ui_back.wav` | Menus |
+
+Para gerar de novo: `python3 tools/generate_sfx.py` na raiz do projeto.
 
 ## Modelos 3D, materiais e shaders (Etapa 7)
 

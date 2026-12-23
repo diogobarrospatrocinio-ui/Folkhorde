@@ -21,5 +21,6 @@ NAME="${1:-folkhorde-web-etapa$(printf '%02d' "$((10#$STAGE))")$SUFFIX.zip}"
 mkdir -p "$ROOT_DIR/releases"
 rm -f "$ROOT_DIR/releases/$NAME"
 (cd "$ROOT_DIR/builds/web" && zip -q -9 -r "$ROOT_DIR/releases/$NAME" .)
+python3 "$ROOT_DIR/tools/check_export.py" web "$MODE" "$ROOT_DIR/releases/$NAME"
 echo "ZIP OK: releases/$NAME ($(du -h "$ROOT_DIR/releases/$NAME" | cut -f1))"
 unzip -l "$ROOT_DIR/releases/$NAME"

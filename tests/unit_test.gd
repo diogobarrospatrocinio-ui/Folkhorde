@@ -54,3 +54,10 @@ func assert_almost(actual: float, expected: float, tolerance: float, message: St
 func wait_physics_frames(count: int) -> void:
 	for i: int in count:
 		await tree().physics_frame
+
+
+## Waits by the clock on the wall (audio, which does not follow --fixed-fps).
+func wait_seconds_real(seconds: float) -> void:
+	var until: int = Time.get_ticks_msec() + int(seconds * 1000.0)
+	while Time.get_ticks_msec() < until:
+		await tree().process_frame

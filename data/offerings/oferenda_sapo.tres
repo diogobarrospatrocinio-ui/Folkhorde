@@ -22,3 +22,4 @@ script = ExtResource("1_offering_data")
 unit = ExtResource("2_sapo")
 name_key = &"OFFERING_SAPO"
 action = SubResource("Sub_2")
+sfx = &"offering_sapo"

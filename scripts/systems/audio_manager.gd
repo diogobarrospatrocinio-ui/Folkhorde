@@ -1,14 +1,22 @@
 extends Node
-## Central audio playback (autoload). Etapa 5: pooled placeholder sound effects from
-## data/audio/sfx_library.tres. A fixed pool of AudioStreamPlayers is created once; each
-## SfxData limits its simultaneous instances and its rate and varies its pitch a little
-## (cosmetic RNG stream). Buses, music and volume options arrive in Etapa 10.
+## Central audio playback (autoload). Sound effects: data/audio/sfx_library.tres, played by a
+## fixed pool of AudioStreamPlayers created once; each SfxData has its bus, limits its
+## simultaneous instances and its rate and varies its pitch a little (cosmetic RNG stream).
+## Music: the MusicPlayer child, with data/audio/audio_config.tres. Buses: Master > Music,
+## SFX, UI (default_bus_layout.tres); the volumes come from Settings.
 
 const LIBRARY_PATH: String = "res://data/audio/sfx_library.tres"
+const CONFIG_PATH: String = "res://data/audio/audio_config.tres"
+const BUS_MASTER: StringName = &"Master"
+const BUS_MUSIC: StringName = &"Music"
+const BUS_SFX: StringName = &"SFX"
+const BUS_UI: StringName = &"UI"
 ## Real-time wait between stopping every sound and quitting (quit_after_silence()).
 const QUIT_SILENCE_SECONDS: float = 0.3
+const EXIT_SILENCE_MSEC: int = 80
 
 var library: SfxLibrary
+var music: MusicPlayer
 ## Plays started and skipped by the limits (tests, debugging).
 var played_total: int = 0
 var skipped_total: int = 0
@@ -37,6 +45,19 @@ func _ready() -> void:
 		add_child(player)
 		_players.append(player)
 		_player_sound.append(&"")
+	music = MusicPlayer.new()
+	music.name = "Music"
+	add_child(music)
+	music.setup(load(CONFIG_PATH) as AudioConfig if ResourceLoader.exists(CONFIG_PATH) else AudioConfig.new())
+
+
+## Volume of a bus, 0 (mute) to 1.
+func set_bus_volume(bus: StringName, level: float) -> void:
+	var index: int = AudioServer.get_bus_index(bus)
+	if index < 0:
+		return
+	AudioServer.set_bus_volume_linear(index, clampf(level, 0.0, 1.0))
+	AudioServer.set_bus_mute(index, level <= 0.001)
 
 
 ## At quit: stop every player and drop the streams, so no playback outlives the engine.
@@ -44,8 +65,11 @@ func _exit_tree() -> void:
 	for player: AudioStreamPlayer in _players:
 		player.stop()
 		player.stream = null
+	music.shut_down()
 	_by_id.clear()
 	library = null
+	# The audio thread lets go of the stopped music in its next mixes.
+	OS.delay_msec(EXIT_SILENCE_MSEC)
 
 
 ## Stops every sound, waits a few real-time frames so the audio server lets go of the
@@ -57,6 +81,7 @@ func quit_after_silence(exit_code: int) -> void:
 	for player: AudioStreamPlayer in _players:
 		player.stop()
 		player.stream = null
+	music.shut_down()
 	# The audio thread drops stopped playbacks on its next mix: give it a moment of wall
 	# clock time (a timer would count fixed frames with --fixed-fps, far too fast).
 	var until: int = Time.get_ticks_msec() + int(QUIT_SILENCE_SECONDS * 1000.0)
@@ -87,6 +112,7 @@ func play_sfx(sfx_id: StringName, pitch_scale: float = 1.0) -> bool:
 	var index: int = _players.find(player)
 	_player_sound[index] = sfx_id
 	player.stream = sound.stream
+	player.bus = sound.bus
 	player.volume_db = sound.volume_db
 	var spread: float = sound.pitch_variation
 	player.pitch_scale = maxf(pitch_scale * (1.0 + GameState.rng_cosmetic.randf_range(-spread, spread)), 0.05)

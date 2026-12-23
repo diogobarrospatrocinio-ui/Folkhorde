@@ -104,17 +104,6 @@ func _ready() -> void:
 
 
 ## Reads --seed=N (Main calls it before starting the run). Returns -1 when absent.
-static func seed_from_args() -> int:
-	for arg: String in OS.get_cmdline_user_args():
-		if arg.begins_with("--seed="):
-			return arg.trim_prefix("--seed=").to_int()
-	return -1
-
-
-static func requested() -> bool:
-	return OS.is_debug_build() and OS.get_cmdline_user_args().has("--autoplay")
-
-
 func _physics_process(delta: float) -> void:
 	if main == null or main.is_run_over():
 		return

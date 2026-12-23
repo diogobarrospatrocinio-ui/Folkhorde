@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://du2nmlj6t2frl"
-path="res://.godot/imported/victory.wav-d747c65c83bb1dc7254ad538b97f6989.sample"
+uid="uid://d2v7n8dow35q"
+path="res://.godot/imported/ui_click.wav-54748830a592cc10bdad7a9be0146cc6.sample"
 
 [deps]
 
-source_file="res://assets/audio/sfx/victory.wav"
-dest_files=["res://.godot/imported/victory.wav-d747c65c83bb1dc7254ad538b97f6989.sample"]
+source_file="res://assets/audio/sfx/ui_click.wav"
+dest_files=["res://.godot/imported/ui_click.wav-54748830a592cc10bdad7a9be0146cc6.sample"]
 
 [params]
 

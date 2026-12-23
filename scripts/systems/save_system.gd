@@ -36,7 +36,7 @@ var _dirty: bool = false
 
 func _ready() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
-	if args.has(NO_SAVE_ARG) or AutoplayBot.requested():
+	if args.has(NO_SAVE_ARG) or DebugArgs.robot():
 		use_memory()
 		if args.has(UNLOCK_ALL_ARG):
 			unlock_everything()
