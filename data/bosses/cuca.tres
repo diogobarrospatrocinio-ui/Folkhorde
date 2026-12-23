@@ -96,6 +96,7 @@ recover_seconds = 0.5
 script = ExtResource("1_cuca_boss_data")
 id = &"cuca"
 name_key = &"BOSS_CUCA"
+tag_key = &"BOSS_CUCA_TAG"
 joins_name_key = &"BOSS_CUCA"
 scene = ExtResource("2_cuca")
 max_hp = 42000.0

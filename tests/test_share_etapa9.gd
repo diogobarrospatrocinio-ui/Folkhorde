@@ -126,10 +126,10 @@ func test_the_daily_appears_after_a_victory_and_keeps_its_record() -> void:
 	SaveSystem.reset_progress()
 	var title: TitleScreen = TITLE.instantiate() as TitleScreen
 	runner.add_child(title)
-	assert_false(title._daily.visible, "locked before the first victory")
+	assert_true(title._daily.disabled, "locked before the first victory")
 	SaveSystem.complete(SaveSystem.CHALLENGES.challenge_for(DailyChallenge.CONTENT_ID))
 	title.refresh()
-	assert_true(title._daily.visible, "there after it")
+	assert_false(title._daily.disabled, "open after it")
 	var date: String = DailyChallenge.today()
 	assert_true(SaveSystem.set_daily_record(date, 512), "first record")
 	assert_false(SaveSystem.set_daily_record(date, 400), "a worse run is no record")

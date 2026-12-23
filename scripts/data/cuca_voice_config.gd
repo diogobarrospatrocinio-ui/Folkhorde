@@ -16,4 +16,4 @@ extends Resource
 @export var ink: Color = Color(0.2, 0.05, 0.28)
 @export var border: Color = Color(0.55, 0.15, 0.75)
 ## Height of her head over the ground (the tail of the balloon points there).
-@export_range(0.0, 10.0, 0.1, "suffix:m") var head_height: float = 3.6
+@export_range(0.0, 10.0, 0.1, "suffix:m") var head_height: float = 4.6

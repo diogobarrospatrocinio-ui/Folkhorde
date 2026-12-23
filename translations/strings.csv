@@ -1,8 +1,7 @@
 keys,pt_BR,en
 GAME_TITLE,Folkhorde: A Noite da Cuca,Folkhorde: The Night of the Cuca
 GUARDIAN_IBERE_NAME,Iberê,Iberê
-GUARDIAN_IBERE_DESC,Guardião da floresta cuja Aura de Luz converte inimigos em aliados.,Forest guardian whose Aura of Light turns enemies into allies.
-AURA_OF_LIGHT,Aura de Luz,Aura of Light
+GUARDIAN_IBERE_DESC,Guardião da floresta cuja Aura de Luz converte inimigos em aliados.,Guardian of the forest. Enemies that fall inside his Aura of Light become allies.
 UNIT_SAPO_NAME,Sapo-Cururu,Cane Toad
 UNIT_MORCEGO_NAME,Morcego-Vampiro,Vampire Bat
 HUD_LEGION_FORCE,FORÇA DA LEGIÃO,LEGION FORCE
@@ -18,7 +17,6 @@ UNIT_ONCA_NAME,Onça-Pintada,Jaguar
 UNIT_SACI_NAME,Saci,Saci
 HUD_TIME_LEFT,faltam %s,%s left
 HUD_LEVEL,Nível %d,Level %d
-HUD_FORMATION,Formação: %s  (Q / E),Formation: %s  (Q / E)
 FORMATION_ESCUDO,Escudo,Shield
 FORMATION_INVESTIDA,Investida,Charge
 FORMATION_CACADA,Caçada,Hunt
@@ -47,7 +45,7 @@ BOON_COURO_GROSSO_DESC,Aliados têm +10% de vida por nível.,Allies have +10% li
 RELIC_DENTE_DO_LOBISOMEM_NAME,Dente do Lobisomem,Werewolf Fang
 RELIC_DENTE_DO_LOBISOMEM_DESC,Aliados atacam 10% mais rápido.,Allies attack 10% faster.
 RELIC_ESCAMA_DA_IARA_NAME,Escama da Iara,Iara's Scale
-RELIC_ESCAMA_DA_IARA_DESC,Aura de Luz +1 m.,Aura of Light +1 m.
+RELIC_ESCAMA_DA_IARA_DESC,Aura de Luz +1 m.,"From the Iara, the mermaid of the rivers. Aura of Light +1 m."
 RELIC_CASCO_DO_JABUTI_NAME,Casco do Jabuti,Tortoise Shell
 RELIC_CASCO_DO_JABUTI_DESC,O Guardião recebe 20% menos dano e ganha +10 de vida.,The Guardian takes 20% less damage and gains +10 life.
 RELIC_OLHO_DA_CORUJA_NAME,Olho da Coruja,Owl's Eye
@@ -70,8 +68,6 @@ PURIFICATION_COUNT,+%d!,+%d!
 BOSS_LOBISOMEM,LOBISOMEM,WEREWOLF
 BOSS_LOBISOMEM_WITH_ARTICLE,O LOBISOMEM,THE WEREWOLF
 BOSS_JOINS,%s SE JUNTA À LEGIÃO,%s JOINS THE LEGION
-OPTION_DAMAGE_NUMBERS_ON,Números de dano: ligados,Damage numbers: on
-OPTION_DAMAGE_NUMBERS_OFF,Números de dano: desligados,Damage numbers: off
 TOTEM_SAPO_NAME,Totem do Sapo,Toad Totem
 TOTEM_MORCEGO_NAME,Totem do Morcego,Bat Totem
 TOTEM_ONCA_NAME,Totem da Onça,Jaguar Totem
@@ -107,11 +103,8 @@ TRIBE_MULA_9,imunes a lentidão,immune to slowing
 TRIBE_MULA_27,estouro a cada 12 s,stampede every 12 s
 HUD_TRIBE_NEAR,%s %d/%d: %s,%s %d/%d: %s
 HUD_TRIBE_REACHED,%s com %d de Força: %s!,%s at %d Force: %s!
-HUD_READY,pronto,ready
-HUD_SECONDS,%d s,%d s
-HUD_NEEDS_FORCE,precisa de %d de Força de um tipo,needs %d Force of one kind
-HUD_ABILITY,%s: %s,%s: %s
-HUD_OFFERING,Oferenda: %s,Offering: %s
+HUD_NEEDS_FORCE,Precisa de %d,Needs %d
+HUD_OFFERING,Oferenda,Offering
 TOAST_OFFERING,Oferenda liberada! Shift (ou X) sacrifica 10 de Força por um efeito enorme,Offering unlocked! Shift (or X) sacrifices 10 Force for a huge effect
 OFFERING_SAPO,Chuva Ácida!,Acid Rain!
 OFFERING_MORCEGO,Revoada!,Great Flock!
@@ -122,9 +115,9 @@ OFFERING_MULA,Estouro da Boiada!,Fire Stampede!
 TRAIN_NAME,Treinar %s,Train %s
 TRAIN_DESC,"Conta como +%d de Força de %s para os bônus de tribo (3, 9 e 27).","Counts as +%d Force of %s for the tribe bonuses (3, 9 and 27)."
 RELIC_PENA_DO_UIRAPURU_NAME,Pena do Uirapuru,Uirapuru Feather
-RELIC_PENA_DO_UIRAPURU_DESC,Habilidade do Guardião e Oferenda recarregam 20% mais rápido.,The Guardian ability and the Offering recharge 20% faster.
+RELIC_PENA_DO_UIRAPURU_DESC,Habilidade do Guardião e Oferenda recarregam 20% mais rápido.,From the bird whose song silences the forest. The Guardian ability and the Offering recharge 20% faster.
 RELIC_GORRO_DO_SACI_NAME,Gorro do Saci,Saci's Cap
-RELIC_GORRO_DO_SACI_DESC,1 de cada 5 inimigos mortos fora da aura também vira aliado.,1 in 5 enemies killed outside the aura also joins you.
+RELIC_GORRO_DO_SACI_DESC,1 de cada 5 inimigos mortos fora da aura também vira aliado.,The magic cap of the one-legged trickster. 1 in 5 enemies killed outside the aura also joins you.
 ABILITY_GRITO_DA_MATA,Grito da Mata,Cry of the Woods
 BOON_PASSO_LIGEIRO_NAME,Passo Ligeiro,Light Step
 BOON_PASSO_LIGEIRO_DESC,Aliados andam 8% mais rápido por nível.,Allies move 8% faster per level.
@@ -159,14 +152,12 @@ END_BIGGEST_PURIFICATION,Maior Onda de Purificação,Biggest Purification Wave
 END_KILLS,Inimigos derrotados,Enemies defeated
 END_CONVERSIONS,Criaturas purificadas,Creatures purified
 END_BOSSES,Chefes na Legião,Bosses in the Legion
-TOAST_MARKS,Saia das marcas no chão! A horda não segura esses golpes,Leave the marks on the ground! The horde cannot block those blows
+TOAST_MARKS,Saia das marcas no chão! A horda não segura esses golpes,Get off the marks on the ground! The horde cannot block those blows
 TOAST_HUNTERS,"Caçadores! Os vermelhos ignoram a horda e só querem você","Hunters! The red ones ignore the horde and only want you"
 TOAST_STAMPEDE,Estouro da boiada! Ache a faixa livre,Stampede! Find the free lane
 TOAST_RAIN,Chuva de feitiços! Não pare de andar,Rain of spells! Keep moving
 TOAST_AMBUSH,Cerco! Saia pela abertura,Ambush! Leave through the opening
 TOAST_HUNTER_PACK,Matilha de caçadores!,Pack of hunters!
-OPTION_QUALITY_HIGH,Qualidade: Alta,Quality: High
-OPTION_QUALITY_LOW,Qualidade: Baixa,Quality: Low
 PAUSE_TITLE,Pausa,Paused
 PAUSE_CONTINUE,Continuar,Continue
 PAUSE_RESTART,Recomeçar a partida,Restart the run
@@ -217,7 +208,7 @@ GOLDEN_ELITE_TITLE,ELITE DOURADA!,GOLDEN ELITE!
 GOLDEN_ELITE_SHORT,Elite Dourada,Golden Elite
 CURSE_TITLE,MALDIÇÃO DA CUCA!,CUCA'S CURSE!
 VENDOR_NAME,Pedro Malasartes,Pedro Malasartes
-SHOP_TITLE_OF,Loja do %s,%s's Shop
+SHOP_TITLE_OF,Loja do %s,"Shop of %s, the trickster"
 SHOP_FREE,De graça!,Free!
 VENDOR_HELLO_1,"Chega mais, freguês! Tudo legítimo. Quase tudo.","Come closer, friend! All genuine. Almost all."
 VENDOR_HELLO_2,Cansou de apanhar? Eu vendo coragem em potinho.,Tired of getting beaten? I sell courage by the jar.
@@ -259,7 +250,6 @@ KIND_LOOK,Visual,Look
 LEGENDS_TITLE,Caderno de Lendas,Book of Legends
 LEGENDS_LOCKED,%s: ???,%s: ???
 LEGENDS_UNLOCKED,%s: %s,%s: %s
-LEGENDS_DAILY_SOON,(o Desafio Diário chega na próxima etapa),(the Daily Challenge comes in the next stage)
 LEGENDS_LOOK_ON,Usando,On
 LEGENDS_LOOK_OFF,Guardado,Off
 LEGENDS_EVOLUTIONS,Evoluções de arma,Weapon evolutions
@@ -319,7 +309,7 @@ END_DAILY,"Desafio Diário de %s · recorde do dia: %d","Daily Challenge of %s �
 END_BEST_MOMENT,"Melhor momento · Onda %d","Best moment · Wave %d"
 CARD_TITLE,"Card da Partida","Run Card"
 CARD_SLOGAN,"Derrote. Recrute.","Beat them. Keep them."
-CARD_GAME_SUBTITLE,"A Noite da Cuca","Night of the Cuca"
+CARD_GAME_SUBTITLE,A Noite da Cuca,The Night of the Cuca
 CARD_BIGGEST,"numa só Onda de Purificação","in a single Purification Wave"
 CARD_ALL_PURIFIED,"criaturas purificadas","creatures purified"
 CARD_ALL_BEATEN,"inimigos derrotados","enemies defeated"
@@ -338,3 +328,38 @@ CARD_SAVED,"Imagem salva em: %s","Picture saved to: %s"
 CARD_DOWNLOADED,"Imagem baixada: %s","Picture downloaded: %s"
 CARD_SAVE_FAILED,"Não foi possível salvar a imagem.","The picture could not be saved."
 CARD_OPEN_FOLDER,"Abrir pasta","Open folder"
+OPTIONS_TITLE,Opções,Options
+OPTION_MASTER,Volume geral,Master volume
+OPTION_MUSIC,Música,Music
+OPTION_SFX,Efeitos sonoros,Sound effects
+OPTION_LANGUAGE,Idioma,Language
+LANGUAGE_PT_BR,Português,Português
+LANGUAGE_EN,English,English
+OPTION_FULLSCREEN,Tela cheia,Full screen
+OPTION_QUALITY,Qualidade gráfica,Graphics quality
+OPTION_HIGH,Alta,High
+OPTION_LOW,Baixa,Low
+OPTION_DAMAGE_NUMBERS,Números de dano,Damage numbers
+OPTION_REDUCED_SHAKE,Tremor de tela reduzido,Reduced screen shake
+OPTION_FPS,Mostrar FPS,Show FPS
+OPTION_ON,Ligado,On
+OPTION_OFF,Desligado,Off
+PAUSE_GIVE_UP,Desistir (voltar ao menu),Give up (back to the menu)
+MENU_DAILY_LOCKED,Desafio Diário: vença uma vez,Daily Challenge: win once
+MENU_UNLOCK_BY,Para liberar: %s,To unlock: %s
+HUD_KEY_ABILITY,Espaço,Space
+HUD_KEY_OFFERING,Shift,Shift
+HUD_KEY_FORMATION,Q / E,Q / E
+HUD_PAD_ABILITY,A,A
+HUD_PAD_OFFERING,X,X
+HUD_PAD_FORMATION,LB / RB,LB / RB
+BOSS_LOBISOMEM_TAG,o amaldiçoado da lua cheia,the man cursed by the full moon
+BOSS_BOITATA_TAG,a serpente de fogo que guarda os campos,the serpent of fire that guards the fields
+BOSS_CUCA_TAG,a bruxa jacaré que rouba os sonhos,the alligator witch who steals dreams
+UNIT_SAPO_TAG,o sapo da beira do rio,the big toad of the river bank
+UNIT_MORCEGO_TAG,o vampiro da noite,the little vampire of the night
+UNIT_ONCA_TAG,a rainha da mata,the queen of the forest
+UNIT_SACI_TAG,o travesso de uma perna só,the one-legged trickster
+UNIT_CURUPIRA_TAG,o guardião de pés virados para trás,the backward-footed guardian of the forest
+UNIT_MULA_TAG,a mula que tem fogo no lugar da cabeça,the cursed mule with fire for a head
+TOAST_RECRUIT,%s na sua horda: %s!,%s joins your horde: %s!

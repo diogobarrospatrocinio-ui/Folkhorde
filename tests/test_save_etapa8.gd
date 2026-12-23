@@ -235,11 +235,12 @@ func test_title_offers_the_mode_only_when_unlocked() -> void:
 	_forget()
 	var title: TitleScreen = TITLE_SCENE.instantiate() as TitleScreen
 	runner.add_child(title)
-	assert_true(title.unlocked_modes().is_empty(), "no mode for a new player")
+	assert_true(title.select.unlocked_modes().is_empty(), "no mode for a new player")
 	SaveSystem.unlock_everything()
-	title.press_mode()
+	title.press_play()
+	title.select.press_mode()
 	assert_eq(GameState.chosen_mode, NOITE, "Noite Eterna")
-	title.press_mode()
+	title.select.press_mode()
 	assert_true(GameState.chosen_mode == null, "back to normal")
 	title.queue_free()
 	await tree().process_frame

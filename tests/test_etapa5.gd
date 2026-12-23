@@ -492,13 +492,10 @@ func test_main_scene_has_the_effects_and_boss_bar() -> void:
 	assert_true(main.boss_bar != null, "boss bar")
 	assert_true(main.arena.crowd.elite_config != null and main.arena.crowd.juice_config != null, "crowd configs")
 	assert_true(main.guardian.weapons.damage_numbers != null, "weapons show damage numbers")
-	# The damage numbers switch lives in the pause menu (Etapa 8).
-	var switch: Button = main.pause_screen.find_child("DamageNumbers", true, false) as Button
-	assert_true(switch != null, "damage numbers switch in the pause menu")
 	var before: bool = Settings.show_damage_numbers
-	main.pause_screen.press_damage_numbers()
-	assert_eq(Settings.show_damage_numbers, not before, "the switch turns the numbers off / on")
-	main.pause_screen.press_damage_numbers()
+	main.options.press_toggle(&"damage_numbers")
+	assert_eq(Settings.show_damage_numbers, not before, "the switch of the options turns the numbers off / on")
+	main.options.press_toggle(&"damage_numbers")
 	assert_eq(Settings.show_damage_numbers, before, "and back")
 	main.queue_free()
 	await tree().process_frame

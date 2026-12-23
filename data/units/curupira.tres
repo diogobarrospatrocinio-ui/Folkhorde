@@ -11,6 +11,7 @@
 script = ExtResource("1_unit_data")
 id = &"curupira"
 display_name_key = &"UNIT_CURUPIRA_NAME"
+tag_key = &"UNIT_CURUPIRA_TAG"
 role = 3
 first_wave = 8
 max_hp = 35.0

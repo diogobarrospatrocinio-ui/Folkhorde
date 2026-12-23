@@ -4,6 +4,8 @@ extends Node3D
 ## hits: a fixed ring of Label3D nodes created once and reused (the oldest is taken when all
 ## are busy). Off when Settings.show_damage_numbers is false.
 
+const OUTLINE: Color = Color(0.1, 0.05, 0.0)
+
 @export var config: JuiceConfig
 
 ## Numbers shown (tests).
@@ -35,7 +37,7 @@ func _ready() -> void:
 		label.font_size = config.damage_number_font_size
 		label.outline_size = 8
 		label.modulate = config.damage_number_color
-		label.outline_modulate = Color(0.1, 0.05, 0.0, 1.0)
+		label.outline_modulate = OUTLINE
 		label.render_priority = 10
 		label.outline_render_priority = 9
 		label.top_level = true
@@ -69,6 +71,7 @@ func show_number(at: Vector3, amount: float, color: Color = Color(0, 0, 0, 0), a
 	_amount[k] = amount
 	label.text = _text(amount)
 	label.modulate = tint
+	label.outline_modulate = OUTLINE
 	label.global_position = _origin[k]
 	label.visible = true
 	shown_total += 1
@@ -117,4 +120,6 @@ func _process(delta: float) -> void:
 		var c: Color = label.modulate
 		c.a = 1.0 - u * u
 		label.modulate = c
+		# The outline fades with the number: alone it would stay behind as a dark blot.
+		label.outline_modulate = Color(OUTLINE, c.a)
 	PerfProbe.finish(PerfProbe.Slot.EFFECTS, tp)

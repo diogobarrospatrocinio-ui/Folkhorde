@@ -17,7 +17,9 @@ var build: RunBuild
 var tiers: PackedInt32Array = PackedInt32Array()
 
 var _timer: float = 0.0
-var _reached_line: String = ""
+## The bonus shown as just reached (kept as data: the language may change meanwhile).
+var _reached_bonus: TribeBonusData
+var _reached_tier: TribeTierData
 var _reached_left: float = 0.0
 var _values: PackedFloat32Array = PackedFloat32Array()
 
@@ -88,7 +90,8 @@ func update() -> void:
 			continue
 		if tier > tiers[k]:
 			var reached: TribeTierData = bonus.tiers[tier - 1]
-			_reached_line = tr(&"HUD_TRIBE_REACHED") % [tr(bonus.name_key), reached.threshold, tr(reached.description_key)]
+			_reached_bonus = bonus
+			_reached_tier = reached
 			_reached_left = config.reached_seconds
 			print("[tribe] %s reached %d" % [bonus.unit.id, reached.threshold])
 		tiers[k] = tier
@@ -113,7 +116,7 @@ func hud_lines() -> PackedStringArray:
 	if crowd == null:
 		return lines
 	if _reached_left > 0.0:
-		lines.append(_reached_line)
+		lines.append(tr(&"HUD_TRIBE_REACHED") % [tr(_reached_bonus.name_key), _reached_tier.threshold, tr(_reached_tier.description_key)])
 	var used: PackedInt32Array = PackedInt32Array()
 	while lines.size() < config.max_lines:
 		var best: int = -1

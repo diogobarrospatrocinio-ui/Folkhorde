@@ -9,10 +9,10 @@ signal chosen(run: ChallengeCode.Run)
 
 const KEY_ROWS: Array[String] = ["ABCDEFGHI", "JKLMNOPQR", "STUVWXYZ", "1234567890"]
 const KEY_SIZE: Vector2 = Vector2(92.0, 74.0)
-const BACKGROUND: Color = Color(0.045, 0.02, 0.085)
-const GOLD: Color = Color(1.0, 0.85, 0.4)
-const WRONG: Color = Color(1.0, 0.45, 0.4)
-const HINT: Color = Color(0.82, 0.8, 0.95)
+const BACKGROUND: Color = Color(UiStyle.NIGHT, 0.97)
+const GOLD: Color = UiStyle.GOLD
+const WRONG: Color = UiStyle.RED
+const HINT: Color = UiStyle.MUTED
 
 var _typed: String = ""
 var _field: Label
@@ -90,7 +90,7 @@ func refresh() -> void:
 	var next: String = ChallengeCode.next_keys(_typed)
 	for letter: String in _keys:
 		_keys[letter].disabled = not next.contains(letter)
-		_keys[letter].modulate = Color(1.0, 0.9, 0.55) if next.contains(letter) else Color(1.0, 1.0, 1.0, 0.45)
+		_keys[letter].modulate.a = 1.0 if next.contains(letter) else 0.45
 	_erase.disabled = _typed == ""
 	var full: bool = next == ""
 	var run: ChallengeCode.Run = ChallengeCode.decode(_typed) if full else null
@@ -109,15 +109,15 @@ func refresh() -> void:
 ## The controller never stays on a key that is off.
 func _keep_focus(next: String) -> void:
 	if not _start.disabled:
-		_start.grab_focus.call_deferred()
+		UiStyle.focus(_start)
 		return
 	var owner_now: Button = get_viewport().gui_get_focus_owner() as Button
 	if owner_now != null and not owner_now.disabled and is_ancestor_of(owner_now):
 		return
 	if next != "":
-		_keys[next[0]].grab_focus.call_deferred()
+		UiStyle.focus(_keys[next[0]])
 	else:
-		_erase.grab_focus.call_deferred()
+		UiStyle.focus(_erase)
 
 
 func _complete_word() -> void:
@@ -125,6 +125,19 @@ func _complete_word() -> void:
 	while next.length() == 1 and next[0] >= "A":
 		_typed += next
 		next = ChallengeCode.next_keys(_typed)
+
+
+## B on the controller goes back.
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event is InputEventJoypadButton and (event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause")):
+		get_viewport().set_input_as_handled()
+		AudioManager.play_sfx(&"ui_back")
+		close_screen()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and _start != null:
+		refresh()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -137,6 +150,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if key.keycode == KEY_ESCAPE:
+		AudioManager.play_sfx(&"ui_back")
 		close_screen()
 	elif key.keycode == KEY_BACKSPACE:
 		press_erase()
@@ -154,13 +168,9 @@ func _build() -> void:
 	var dim: ColorRect = UiStyle.dim()
 	dim.color = BACKGROUND
 	add_child(dim)
-	var center: CenterContainer = CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	var box: VBoxContainer = VBoxContainer.new()
-	box.add_theme_constant_override(&"separation", 16)
-	center.add_child(box)
-	box.add_child(_line(tr(&"CODE_TITLE"), 46, GOLD))
+	var box: VBoxContainer = UiStyle.column(16)
+	add_child(UiStyle.fit(box))
+	box.add_child(UiStyle.heading_key(&"CODE_TITLE", 72))
 	var panel: PanelContainer = PanelContainer.new()
 	panel.add_theme_stylebox_override(&"panel", UiStyle.panel_style(GOLD))
 	panel.custom_minimum_size = Vector2(760.0, 0.0)
@@ -187,15 +197,15 @@ func _build() -> void:
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override(&"separation", 20)
 	box.add_child(buttons)
-	_erase = UiStyle.button(tr(&"CODE_ERASE"), 28, Vector2(240.0, 70.0))
+	_erase = UiStyle.button_key(&"CODE_ERASE", 28, Vector2(240.0, 70.0))
 	_erase.name = "Erase"
 	_erase.pressed.connect(press_erase)
 	buttons.add_child(_erase)
-	_start = UiStyle.button(tr(&"MENU_PLAY"), 32, Vector2(360.0, 70.0))
+	_start = UiStyle.button_key(&"MENU_PLAY", 32, Vector2(360.0, 70.0))
 	_start.name = "Start"
 	_start.pressed.connect(press_start)
 	buttons.add_child(_start)
-	var back: Button = UiStyle.button(tr(&"LEGENDS_BACK"), 28, Vector2(240.0, 70.0))
+	var back: Button = UiStyle.button_key(&"LEGENDS_BACK", 28, Vector2(240.0, 70.0), &"ui_back")
 	back.name = "Back"
 	back.pressed.connect(close_screen)
 	buttons.add_child(back)

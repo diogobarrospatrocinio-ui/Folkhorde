@@ -1,5 +1,6 @@
 // Next pass of the unit material: the outline (inverted hull: the model pushed out along its
-// smooth normals, seen from inside). Allies: thin and pale gold. Enemies outside the Aura de Luz:
+// smooth normals, seen from inside). Allies: thin and dark, so
+// that each one stands apart from the next in a full horde (Etapa 10). Enemies outside the Aura de Luz:
 // pale lilac. Inside it: thick, pulsing and gold, so a convertible enemy (purple + gold outline)
 // never looks like an ally (gold all over), even in the middle of the crowd.
 shader_type spatial;
@@ -7,7 +8,7 @@ render_mode cull_front, unshaded, shadows_disabled;
 
 #include "res://assets/shaders/unit_common.gdshaderinc"
 
-uniform vec4 ally_outline_color : source_color = vec4(1.0, 0.9, 0.58, 1.0);
+uniform vec4 ally_outline_color : source_color = vec4(0.16, 0.06, 0.03, 1.0);
 uniform vec4 convertible_outline_color : source_color = vec4(1.0, 0.82, 0.25, 1.0);
 uniform vec4 outside_outline_color : source_color = vec4(0.84, 0.74, 1.0, 1.0);
 // Enemy elites get a purple outline (inside the aura the gold one still wins: it converts).
@@ -17,7 +18,7 @@ uniform vec4 hunter_color : source_color = vec4(1.0, 0.2, 0.12, 1.0);
 uniform float hunter_width = 0.06;
 // Thickness in metres seen from near_distance; further away it grows with the distance, so
 // it keeps the same width on the screen.
-uniform float ally_width = 0.028;
+uniform float ally_width = 0.032;
 uniform float outside_width = 0.03;
 uniform float convertible_width = 0.06;
 uniform float elite_width = 0.045;

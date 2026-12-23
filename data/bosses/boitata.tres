@@ -78,6 +78,7 @@ recover_seconds = 0.4
 script = ExtResource("1_serpent_boss_data")
 id = &"boitata"
 name_key = &"BOSS_BOITATA"
+tag_key = &"BOSS_BOITATA_TAG"
 joins_name_key = &"BOSS_BOITATA_WITH_ARTICLE"
 scene = ExtResource("2_boitata")
 max_hp = 26000.0

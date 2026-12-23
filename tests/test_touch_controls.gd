@@ -117,7 +117,11 @@ func test_main_scene_has_touch_controls_and_an_fps_counter() -> void:
 	assert_true(controls != null, "TouchControls node in the main scene")
 	assert_eq(controls.enabled, DisplayServer.is_touchscreen_available(), "follows the touch screen detection")
 	var hud: Hud = main.get_node("Hud") as Hud
-	assert_true(hud.fps_text().begins_with("FPS: "), "FPS counter visible: '%s'" % hud.fps_text())
+	assert_eq(hud.fps_text(), "", "the FPS counter is off by default")
+	Settings.set_show_fps(true)
+	hud._refresh_fps()
+	assert_true(hud.fps_text().begins_with("FPS: "), "and visible when it is turned on: '%s'" % hud.fps_text())
+	Settings.set_show_fps(false)
 	main.queue_free()
 	await tree().process_frame
 	GameState.start_run(0)

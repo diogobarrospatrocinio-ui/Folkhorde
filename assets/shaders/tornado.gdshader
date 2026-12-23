@@ -12,6 +12,7 @@ void vertex() {
 
 void fragment() {
 	float stripe = 0.5 + 0.5 * sin((UV.x * 3.0 + UV.y * 2.5 - TIME * 2.4) * 6.2831853);
+	// Thin bands with almost nothing between them: the horde under it must stay readable (Etapa 10).
 	ALBEDO = mix(color.rgb * 0.75, vec3(1.0), stripe * 0.35);
-	ALPHA = (0.18 + 0.5 * smoothstep(0.35, 0.9, stripe)) * smoothstep(0.0, 0.15, UV.y) * (1.0 - smoothstep(0.9, 1.0, UV.y));
+	ALPHA = (0.03 + 0.4 * smoothstep(0.72, 0.97, stripe)) * smoothstep(0.0, 0.15, UV.y) * (1.0 - smoothstep(0.9, 1.0, UV.y));
 }

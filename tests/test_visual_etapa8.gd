@@ -159,7 +159,7 @@ func test_no_text_of_the_interface_overlaps_another() -> void:
 	await tree().process_frame
 	main.toast.show_message("Saia das marcas no chão! A horda não segura esses golpes", 5.0)
 	main.offering.unlocked = true
-	main.hud.formation_key = &"FORMATION_ESCUDO"
+	main.hud.formation = main.current_formation()
 	main.hud.refresh()
 	await tree().process_frame
 	await tree().process_frame
@@ -181,10 +181,13 @@ func test_pause_menu_and_quality_switch() -> void:
 	var before: Settings.Quality = Settings.quality
 	main.touch_controls.pause_pressed.emit()
 	assert_true(tree().paused and main.pause_screen.visible, "the touch button pauses")
-	main.pause_screen.press_quality()
+	main.pause_screen.options_requested.emit()
+	assert_true(main.options.visible, "the options open over the pause")
+	main.options.press_toggle(&"quality")
 	assert_true(Settings.quality != before, "the switch changes the quality")
-	main.pause_screen.press_quality()
+	main.options.press_toggle(&"quality")
 	assert_eq(Settings.quality, before, "and back")
+	main.options.close_screen()
 	main.pause_screen.close_screen()
 	assert_false(tree().paused, "the game goes on")
 	main._open_shop()

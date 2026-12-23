@@ -1,13 +1,14 @@
 class_name RewardIcon
 extends Control
-## Small drawn icon of a kind of content (placeholder art): coloured when unlocked, a dark
-## silhouette with a question mark while it is locked.
+## Small drawn icon of a kind of content: coloured when unlocked, a dark silhouette with a
+## question mark while it is locked.
 
-enum Shape { RELIC, WEAPON, GUARDIAN, MODE, LOOK, EVOLUTION }
+enum Shape { RELIC, WEAPON, GUARDIAN, MODE, LOOK, EVOLUTION, BOON, TOTEM, TRAINING }
 
 const COLORS: Array[Color] = [
 	Color(0.45, 0.85, 1.0), Color(1.0, 0.6, 0.3), Color(0.6, 1.0, 0.65),
-	Color(0.75, 0.6, 1.0), Color(1.0, 0.85, 0.35), Color(1.0, 0.8, 0.25)]
+	Color(0.75, 0.6, 1.0), Color(1.0, 0.85, 0.35), Color(1.0, 0.8, 0.25),
+	Color(0.6, 0.95, 0.6), Color(0.95, 0.7, 0.4), Color(0.6, 0.85, 1.0)]
 const SILHOUETTE: Color = Color(0.2, 0.17, 0.3)
 const BACK: Color = Color(0.1, 0.08, 0.17)
 
@@ -61,6 +62,28 @@ func _draw() -> void:
 				var a: float = TAU * float(k) / float(tips * 2) - PI * 0.5
 				points.append(Vector2(cos(a), sin(a)) * r)
 			_poly(c, u, points, color)
+		Shape.BOON:
+			# A leaf with its vein.
+			_poly(c, u, [Vector2(-22.0, 26.0), Vector2(-26.0, -4.0), Vector2(-10.0, -26.0), Vector2(26.0, -30.0), Vector2(24.0, 4.0), Vector2(6.0, 22.0)], color)
+			draw_line(c + Vector2(-32.0, 34.0) * u, c + Vector2(16.0, -20.0) * u, BACK, 4.0 * u, true)
+			for k: int in 3:
+				var at: Vector2 = Vector2(-18.0, 18.0).lerp(Vector2(10.0, -13.0), float(k) / 2.6)
+				draw_line(c + at * u, c + (at + Vector2(16.0, 0.0)) * u, BACK, 3.0 * u, true)
+				draw_line(c + at * u, c + (at + Vector2(0.0, -15.0)) * u, BACK, 3.0 * u, true)
+		Shape.TOTEM:
+			# Two carved faces, one over the other, with wings.
+			_poly(c, u, [Vector2(-36.0, -22.0), Vector2(-14.0, -14.0), Vector2(-14.0, -2.0), Vector2(-30.0, -8.0)], color.darkened(0.25))
+			_poly(c, u, [Vector2(36.0, -22.0), Vector2(14.0, -14.0), Vector2(14.0, -2.0), Vector2(30.0, -8.0)], color.darkened(0.25))
+			for k: int in 2:
+				var top: float = -34.0 + 34.0 * float(k)
+				draw_rect(Rect2(c + Vector2(-16.0, top) * u, Vector2(32.0, 31.0) * u), color if k == 0 else color.darkened(0.12))
+				for side: float in [-1.0, 1.0]:
+					draw_circle(c + Vector2(7.0 * side, top + 11.0) * u, 4.0 * u, BACK)
+				draw_rect(Rect2(c + Vector2(-9.0, top + 20.0) * u, Vector2(18.0, 5.0) * u), BACK)
+		Shape.TRAINING:
+			for k: int in 3:
+				var y: float = 22.0 - 20.0 * float(k)
+				_poly(c, u, [Vector2(-24.0, y), Vector2(0.0, y - 20.0), Vector2(24.0, y), Vector2(24.0, y + 11.0), Vector2(0.0, y - 9.0), Vector2(-24.0, y + 11.0)], color.darkened(0.3 - 0.15 * float(k)))
 	if locked:
 		var font: Font = get_theme_default_font()
 		var font_size: int = maxi(roundi(46.0 * u), 8)

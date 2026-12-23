@@ -1,6 +1,6 @@
 class_name LevelUpScreen
 extends CanvasLayer
-## Level-up choice (placeholder UI): 3 cards picked with 1/2/3 (choice_1..3), the mouse or
+## Level-up choice: 3 cards picked with 1/2/3 (choice_1..3), the mouse or
 ## the controller (focus + A), one free reroll and "Pular" (+10 Luz). Runs while the game
 ## is paused (PROCESS_MODE_ALWAYS).
 
@@ -9,6 +9,8 @@ var system: LevelUpSystem
 ## The light of the level-up shows for a moment before the background gets dark.
 const DIM_SECONDS: float = 0.55
 const CARD_POP_SECONDS: float = 0.28
+const CARD_SIZE: Vector2 = Vector2(400.0, 420.0)
+const GOLDEN_BACKGROUND: Color = Color(0.36, 0.25, 0.05, 0.97)
 
 var _dim: ColorRect
 var _sparks: UiSparks
@@ -39,25 +41,7 @@ func show_cards(cards: Array[LevelUpCard]) -> void:
 	_title.text = tr(&"LEVELUP_TITLE") % (system.level - system.pending + 1)
 	for k: int in cards.size():
 		var card: LevelUpCard = cards[k]
-		var level_text: String = tr(&"LEVELUP_NEW") if card.new_level == 1 else tr(&"LEVELUP_LEVEL") % card.new_level
-		var kind_text: String = tr(&"LEVELUP_WEAPON") if card.kind == LevelUpCard.Kind.WEAPON else tr(&"LEVELUP_BOON")
-		var kind_line: String = "%s · %s" % [kind_text, level_text]
-		if card.kind == LevelUpCard.Kind.EVOLUTION:
-			kind_line = tr(&"LEVELUP_EVOLUTION") % tr(card.evolution.weapon.name_key)
-		var text: String = "%d\n%s\n%s\n\n%s" % [k + 1, tr(card.name_key()), kind_line, tr(card.description_key())]
-		var b: Button = UiStyle.button(text, 24, Vector2(330.0, 300.0))
-		b.name = "Card%d" % (k + 1)
-		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		var normal: StyleBoxFlat = UiStyle.panel_style(card.color())
-		if card.kind == LevelUpCard.Kind.EVOLUTION:
-			# The golden card: filled with gold and a thick border.
-			normal.bg_color = Color(0.36, 0.25, 0.05, 0.97)
-			normal.set_border_width_all(6)
-		b.add_theme_stylebox_override(&"normal", normal)
-		var focus: StyleBoxFlat = UiStyle.panel_style(Color.WHITE)
-		focus.bg_color = Color(0.2, 0.16, 0.28, 0.95)
-		b.add_theme_stylebox_override(&"focus", focus)
-		b.add_theme_stylebox_override(&"hover", focus)
+		var b: Button = _make_card(card, k)
 		b.pressed.connect(choose.bind(k))
 		_cards_box.add_child(b)
 		_card_buttons.append(b)
@@ -67,7 +51,42 @@ func show_cards(cards: Array[LevelUpCard]) -> void:
 	_play_opening(not visible)
 	visible = true
 	if not _card_buttons.is_empty():
-		_card_buttons[0].grab_focus.call_deferred()
+		UiStyle.focus(_card_buttons[0])
+
+
+## A card: icon, name, what it is (new, level, evolution) and what it does. The golden card of
+## an evolution is filled with gold.
+func _make_card(card: LevelUpCard, index: int) -> Button:
+	var golden: bool = card.kind == LevelUpCard.Kind.EVOLUTION
+	var b: Button = UiStyle.button("", 24, CARD_SIZE, &"")
+	b.name = "Card%d" % (index + 1)
+	UiStyle.card_button(b, card.color(), GOLDEN_BACKGROUND if golden else UiStyle.PANEL)
+	var box: VBoxContainer = UiStyle.column(8, BoxContainer.ALIGNMENT_BEGIN)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 24)
+	b.add_child(box)
+	var shape: RewardIcon.Shape = RewardIcon.Shape.WEAPON
+	if golden:
+		shape = RewardIcon.Shape.EVOLUTION
+	elif card.kind == LevelUpCard.Kind.BOON:
+		shape = RewardIcon.Shape.BOON
+	var icon: RewardIcon = RewardIcon.make(shape, false, 104.0)
+	icon.tint = card.color()
+	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	box.add_child(icon)
+	var kind_line: String = "%s · %s" % [tr(&"LEVELUP_WEAPON") if card.kind == LevelUpCard.Kind.WEAPON else tr(&"LEVELUP_BOON"),
+		tr(&"LEVELUP_NEW") if card.new_level == 1 else tr(&"LEVELUP_LEVEL") % card.new_level]
+	if golden:
+		kind_line = tr(&"LEVELUP_EVOLUTION") % tr(card.evolution.weapon.name_key)
+	for line: Array in [[tr(card.name_key()), 33, UiStyle.BONE], [kind_line, 23, card.color().lightened(0.25)], [tr(card.description_key()), 24, UiStyle.BONE]]:
+		var words: Label = UiStyle.label(line[0] as String, line[1] as int, line[2] as Color)
+		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(words)
+	var number: Label = UiStyle.label(str(index + 1), 26, UiStyle.MUTED)
+	number.position = Vector2(18.0, 8.0)
+	b.add_child(number)
+	return b
 
 
 ## The background darkens (only when the screen opens) and the cards jump in, one by one.
@@ -127,16 +146,11 @@ func _unhandled_input(event: InputEvent) -> void:
 func _build() -> void:
 	_dim = UiStyle.dim()
 	add_child(_dim)
-	var center: CenterContainer = CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	var box: VBoxContainer = VBoxContainer.new()
-	box.add_theme_constant_override(&"separation", 22)
-	center.add_child(box)
-	_title = UiStyle.label("", 56, Color(1.0, 0.85, 0.4))
-	_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var box: VBoxContainer = UiStyle.column(22)
+	add_child(UiStyle.fit(box))
+	_title = UiStyle.heading("", 84)
 	box.add_child(_title)
-	var hint: Label = UiStyle.label(tr(&"LEVELUP_HINT"), 22, Color(0.85, 0.85, 0.95))
+	var hint: Label = UiStyle.label_key(&"LEVELUP_HINT", 25, UiStyle.MUTED)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(hint)
 	_cards_box = HBoxContainer.new()
@@ -147,11 +161,11 @@ func _build() -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override(&"separation", 24)
 	box.add_child(row)
-	_reroll = UiStyle.button("", 26, Vector2(320.0, 60.0))
+	_reroll = UiStyle.button("", 27, Vector2(380.0, 64.0))
 	_reroll.name = "Reroll"
 	_reroll.pressed.connect(press_reroll)
 	row.add_child(_reroll)
-	_skip = UiStyle.button("", 26, Vector2(320.0, 60.0))
+	_skip = UiStyle.button("", 27, Vector2(340.0, 64.0), &"ui_back")
 	_skip.name = "Skip"
 	_skip.pressed.connect(press_skip)
 	row.add_child(_skip)

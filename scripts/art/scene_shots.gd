@@ -7,7 +7,7 @@ extends Node
 ## --boss starts the wave's boss, --mirror also brings the Cuca's second phase, --clean hides
 ## the interface, --threats starts the marked attacks, hunters and first event of the wave.
 ## --altars raises the four altars around the Guardian, --golden brings an Elite Dourada,
-## --legends=N opens the Caderno de Lendas with N challenges done, --title takes the title menu,
+## --legends=N opens the Caderno de Lendas with N challenges done, --title takes the title and its menus,
 ## --looks wears the looks of the Caderno, --end shows the end screen,
 ## --curse the Maldição da Cuca and --shop opens the shop.
 ## --say=N shows the line N of the Cuca, --sunrise makes the Cuca fall (with --boss), --prank
@@ -285,23 +285,49 @@ func _fill_save(done: int) -> void:
 
 
 func _picture_of_the_title() -> void:
-	_fill_save(9)
-	SaveSystem.set_daily_record(DailyChallenge.today(), 512)
 	var title: TitleScreen = (load("res://scenes/main/title.tscn") as PackedScene).instantiate() as TitleScreen
 	add_child(title)
-	await get_tree().create_timer(0.5).timeout
-	await _picture("titulo")
+	await _wait(1.0)
+	await _picture("titulo_novo")
+	title.press_play()
+	await _wait(0.4)
+	await _picture("guardioes_novo")
+	title.select.close_screen()
+	_fill_save(9)
+	SaveSystem.set_daily_record(DailyChallenge.today(), 512)
 	title.press_code()
 	title.code_screen.set_typed("CA")
-	await get_tree().create_timer(0.3).timeout
+	await _wait(0.3)
 	await _picture("codigo_a")
 	title.code_screen.set_typed(ChallengeCode.encode(4821, title.guardians[0]))
-	await get_tree().create_timer(0.3).timeout
+	await _wait(0.3)
 	await _picture("codigo_b")
 	title.code_screen.close_screen()
+	title.press_options()
+	await _wait(0.3)
+	await _picture("opcoes_pt")
+	title.options.press_language("en")
+	await _wait(0.2)
+	await _picture("opcoes_en")
+	title.options.close_screen()
+	await _wait(0.2)
+	await _picture("titulo_en")
+	title.press_legends()
+	await _wait(0.3)
+	await _picture("caderno_en")
+	title.legends.close_screen()
+	Settings.set_language("pt_BR")
+	title.press_legends()
+	await _wait(0.3)
+	await _picture("caderno")
+	title.legends.close_screen()
 	title.press_play()
-	await get_tree().create_timer(0.5).timeout
+	await _wait(0.4)
 	await _picture("guardioes")
+
+
+func _wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds, true, false, true).timeout
 
 
 func _picture(tag: String) -> void:

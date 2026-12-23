@@ -1,5 +1,6 @@
 extends Node
-## Player options, kept in the save file (SaveSystem). The options menu arrives in Etapa 10.
+## Player options (OptionsScreen). They are kept in the save file, user://save.json, under
+## "settings" (SaveSystem), and applied when the game starts. Resetting the progress keeps them.
 
 ## Etapa 8: LOW has no outline on the creatures, light meshes and less scenery; it is the
 ## default on phones and tablets.
@@ -27,32 +28,124 @@ const BROWSER_FACTS: String = """(function () {
 const HANDHELD_SHORT_SIDE: float = 700.0
 const MOBILE_AGENTS: Array[String] = ["android", "iphone", "ipad", "ipod", "mobile", "tablet", "silk", "kindle"]
 
+## The languages of the game, in the order of the options.
+const LOCALES: Array[String] = ["pt_BR", "en"]
+## How much bigger the menus are on a phone or tablet (same as TouchControls.ui_scale_on_touch).
+const HANDHELD_MENU_SCALE: float = 1.4
+
+## 0..1, as in the options.
 var master_volume: float = 1.0
+var music_volume: float = 1.0
+## Effects and menus.
+var sfx_volume: float = 1.0
 var fullscreen: bool = false
 var locale: String = DEFAULT_LOCALE
 var show_damage_numbers: bool = true
-## Weaker camera shake (JuiceConfig.reduced_shake_factor). The switch arrives in Etapa 10.
+## Weaker camera shake (JuiceConfig.reduced_shake_factor).
 var reduced_shake: bool = false
-## On-screen FPS counter (provisional, on by default for the phone playtest; the options menu comes in Etapa 10).
-var show_fps: bool = true
+## On-screen FPS counter.
+var show_fps: bool = false
 var quality: Quality = Quality.HIGH
+## Phone or tablet; found once, at the start.
+var handheld: bool = false
+var menu_scale: float = 1.0
+
+
+func _enter_tree() -> void:
+	UiStyle.install()
 
 
 func _ready() -> void:
+	handheld = is_mobile()
+	menu_scale = HANDHELD_MENU_SCALE if handheld else 1.0
 	load_from_save()
-	apply_locale()
 
 
-## Reads the options kept in the save (the defaults of this device if there are none).
+## Reads the options kept in the save (the defaults of this device if there are none) and
+## applies them all: volumes, window, language.
 func load_from_save() -> void:
 	var kept: int = SaveSystem.setting("quality", int(default_quality()))
 	quality = Quality.LOW if kept == Quality.LOW else Quality.HIGH
 	show_damage_numbers = SaveSystem.setting("damage_numbers", true)
 	reduced_shake = SaveSystem.setting("reduced_shake", false)
+	show_fps = SaveSystem.setting("show_fps", false)
+	master_volume = _volume("master_volume")
+	music_volume = _volume("music_volume")
+	sfx_volume = _volume("sfx_volume")
+	fullscreen = SaveSystem.setting("fullscreen", false)
+	var language: String = SaveSystem.setting("locale", DEFAULT_LOCALE)
+	locale = language if LOCALES.has(language) else DEFAULT_LOCALE
+	apply_volumes()
+	if fullscreen:
+		apply_fullscreen()
+	apply_locale()
+
+
+## Volumes are kept as whole percents, so that they come back exactly as they were.
+func _volume(key: String) -> float:
+	var percent: int = SaveSystem.setting(key, 100)
+	return clampf(float(percent) / 100.0, 0.0, 1.0)
+
+
+func set_master_volume(value: float) -> void:
+	master_volume = clampf(value, 0.0, 1.0)
+	SaveSystem.set_setting("master_volume", roundi(master_volume * 100.0))
+	apply_volumes()
+
+
+func set_music_volume(value: float) -> void:
+	music_volume = clampf(value, 0.0, 1.0)
+	SaveSystem.set_setting("music_volume", roundi(music_volume * 100.0))
+	apply_volumes()
+
+
+func set_sfx_volume(value: float) -> void:
+	sfx_volume = clampf(value, 0.0, 1.0)
+	SaveSystem.set_setting("sfx_volume", roundi(sfx_volume * 100.0))
+	apply_volumes()
+
+
+## The ear hears volume in steps that grow: the square makes the middle of the slider sound
+## like the middle.
+func apply_volumes() -> void:
+	AudioManager.set_bus_volume(AudioManager.BUS_MASTER, master_volume * master_volume)
+	AudioManager.set_bus_volume(AudioManager.BUS_MUSIC, music_volume * music_volume)
+	AudioManager.set_bus_volume(AudioManager.BUS_SFX, sfx_volume * sfx_volume)
+	AudioManager.set_bus_volume(AudioManager.BUS_UI, sfx_volume * sfx_volume)
+
+
+## Full screen is an option of the computer versions only: in the browser the page decides.
+func can_change_window() -> bool:
+	return not OS.has_feature("web") and not handheld
+
+
+func set_fullscreen(on: bool) -> void:
+	fullscreen = on
+	SaveSystem.set_setting("fullscreen", on)
+	apply_fullscreen()
+
+
+func apply_fullscreen() -> void:
+	if can_change_window() and DisplayServer.get_name() != "headless":
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED)
+
+
+## Every text on the screen changes at once (NOTIFICATION_TRANSLATION_CHANGED).
+func set_language(value: String) -> void:
+	if not LOCALES.has(value):
+		return
+	locale = value
+	SaveSystem.set_setting("locale", value)
+	apply_locale()
+
+
+func set_show_fps(on: bool) -> void:
+	show_fps = on
+	SaveSystem.set_setting("show_fps", on)
 
 
 func default_quality() -> Quality:
-	return Quality.LOW if is_mobile() else Quality.HIGH
+	return Quality.LOW if handheld else Quality.HIGH
 
 
 ## Phone or tablet, also when the game runs in its browser.
@@ -113,3 +206,5 @@ func is_low_quality() -> bool:
 
 func apply_locale() -> void:
 	TranslationServer.set_locale(locale)
+	if DisplayServer.get_name() != "headless":
+		get_window().title = tr(&"GAME_TITLE")

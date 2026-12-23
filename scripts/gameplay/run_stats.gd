@@ -36,6 +36,7 @@ var bosses_defeated: Array[StringName] = []
 ## Etapa 9: the MVP of the horde: the type of ally that did the most damage in the whole run.
 var mvp: StringName = &""
 var mvp_name_key: StringName = &""
+var mvp_tag_key: StringName = &""
 var mvp_kills: int = 0
 ## The sunrise purifies everyone; that one is not a record.
 var count_purifications: bool = true
@@ -73,6 +74,7 @@ func find_mvp(crowd: CrowdManager) -> void:
 			best = crowd.damage_by_type[t]
 			mvp = crowd.unit_types[t].id
 			mvp_name_key = crowd.unit_types[t].display_name_key
+			mvp_tag_key = crowd.unit_types[t].tag_key
 			mvp_kills = crowd.kills_by_type[t]
 
 
@@ -123,6 +125,7 @@ func _numbers() -> Dictionary:
 		"tribe_force_at_end": tribe_force_at_end,
 		"mvp": mvp,
 		"mvp_name": tr(mvp_name_key) if mvp != &"" else "",
+		"mvp_tag": tr(mvp_tag_key) if mvp_tag_key != &"" else "",
 		"mvp_kills": mvp_kills,
 	}
 

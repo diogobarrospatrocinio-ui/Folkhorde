@@ -1,15 +1,15 @@
 class_name Toast
 extends CanvasLayer
-## Short pop-up messages above the formation name ("3 iguais = 1 veterano!", "Formações
+## Short pop-up messages above the bottom of the HUD ("3 iguais = 1 veterano!", "Formações
 ## liberadas!"). They never overlap anything (Etapa 8): one at a time, the next ones wait in a
 ## queue, and all of them wait while a menu, the giant text or a boss entrance is on screen.
 ## Warnings of the wave (urgent) pass in front and are dropped when they arrive too late.
 
 const MAX_WIDTH: float = 1000.0
 const SIDE_MARGIN: float = 40.0
-## The free band between the bottom texts of the HUD and the touch buttons.
-const BAND_TOP: float = -196.0
-const BAND_BOTTOM: float = -90.0
+## The free band above the skill slots, the life and the bar of the boss.
+const BAND_TOP: float = -238.0
+const BAND_BOTTOM: float = -142.0
 const FADE_SECONDS: float = 0.3
 const GAP_SECONDS: float = 0.25
 const MAX_WAITING: int = 4
@@ -30,7 +30,7 @@ var _waiting: Array[Array] = []
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_label = UiStyle.label("", 36, Color(1.0, 0.9, 0.5))
+	_label = UiStyle.label("", 36, UiStyle.GOLD)
 	_label.name = "Message"
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM

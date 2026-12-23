@@ -18,6 +18,7 @@ shader_parameter/flame_sway = 0.08
 render_priority = 0
 next_pass = SubResource("outline")
 shader = ExtResource("1_unit")
+shader_parameter/ally_body = Color(0.84, 0.52, 0.22, 1)
 shader_parameter/hop_height = 0.13
 shader_parameter/hop_speed = 6.5
 shader_parameter/squash_amount = 0.06

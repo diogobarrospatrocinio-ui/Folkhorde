@@ -91,3 +91,17 @@ func test_diagonal_input_is_normalised() -> void:
 	Input.action_release(&"move_up")
 	assert_almost(vector.length(), 1.0, 0.001, "diagonal length")
 	assert_true(vector.x > 0.0 and vector.y < 0.0, "diagonal direction")
+
+
+## Godot gives no controller button to "accept" and "cancel": without these the menus would only
+## work with the keyboard.
+func test_menus_answer_to_a_and_b() -> void:
+	for pair: Array in [[&"ui_accept", JOY_BUTTON_A, KEY_ENTER], [&"ui_cancel", JOY_BUTTON_B, KEY_ESCAPE]]:
+		var button: InputEventJoypadButton = InputEventJoypadButton.new()
+		button.button_index = pair[1] as JoyButton
+		button.pressed = true
+		assert_true(button.is_action_pressed(pair[0] as StringName), "%s on the controller" % pair[0])
+		var key: InputEventKey = InputEventKey.new()
+		key.keycode = pair[2] as Key
+		key.pressed = true
+		assert_true(key.is_action_pressed(pair[0] as StringName), "%s on the keyboard" % pair[0])

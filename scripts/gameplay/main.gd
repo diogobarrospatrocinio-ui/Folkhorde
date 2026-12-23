@@ -9,6 +9,7 @@ extends Node3D
 ## recruitment (freeze frame, giant text, the boss joins the legion) or, on timeout, the
 ## boss flees. The boss flow is the same for every BossData.
 
+const RECRUIT_TOAST_SECONDS: float = 3.0
 const FUSION_TOAST_SECONDS: float = 2.0
 const FORMATION_TOAST_SECONDS: float = 3.0
 const THREAT_TOAST_SECONDS: float = 2.6
@@ -61,6 +62,7 @@ const LOOK_GUARDIAN: StringName = &"guardiao_dourado"
 @onready var altar_markers: AltarMarkers = $AltarMarkers
 @onready var challenges: ChallengeTracker = $Challenges
 @onready var legends: LegendsScreen = $Legends
+@onready var options: OptionsScreen = $Options
 @onready var cuca_voice: CucaVoice = $CucaVoice
 @onready var cuca_balloon: CucaBalloon = $CucaBalloon
 @onready var saci_prank: SaciPrank = $SaciPrank
@@ -72,6 +74,8 @@ var formation_index: int = 0
 var _run_over: bool = false
 var _shop_pending: bool = false
 var _fusion_hint_shown: bool = false
+## Kinds of creature already presented in this run (the first of each one that joins).
+var _met: Dictionary[StringName, bool] = {}
 ## The boss of the current boss wave (fighting, recruiting or fleeing), or null.
 var boss: Boss
 ## Bosses that joined the legion (they stay for the rest of the run).
@@ -118,6 +122,8 @@ func _ready() -> void:
 	effects.setup(crowd, camera)
 	guardian.weapons.damage_numbers = effects.damage_numbers
 	cuca_balloon.camera = camera
+	boss_bar.camera = camera
+	effects.overlay.boss_is_behind = boss_bar.boss_is_behind
 	cuca_voice.setup(crowd, cuca_balloon)
 	saci_prank.setup(crowd, effects.juice.config, effects.particles)
 	sun_sweep.finished.connect(_on_sun_swept)
@@ -161,6 +167,8 @@ func _ready() -> void:
 	challenges.completed.connect(_on_challenge_completed)
 	legends.closed.connect(_on_legends_closed)
 	pause_screen.legends_requested.connect(legends.open_screen)
+	pause_screen.options_requested.connect(options.open_screen)
+	options.closed.connect(pause_screen.take_focus)
 	defeat_screen.legends_requested.connect(legends.open_screen)
 	pause_screen.menu_requested.connect(back_to_title)
 	defeat_screen.menu_requested.connect(back_to_title)
@@ -170,6 +178,9 @@ func _ready() -> void:
 	GameState.stats.changed.connect(apply_stats)
 	apply_stats()
 	EventBus.units_merged.connect(_on_units_merged)
+	EventBus.unit_converted.connect(_on_unit_converted)
+	if guardian.data.starting_unit != null:
+		_met[guardian.data.starting_unit.id] = true
 	EventBus.boss_phase_changed.connect(_on_boss_phase_changed)
 	formation_index = formation_config.default_index if formation_config != null else 0
 	crowd.set_formation(current_formation())
@@ -182,6 +193,7 @@ func _ready() -> void:
 	pause_screen.closed.connect(_update_pause)
 	pause_screen.restart_requested.connect(restart_run)
 	touch_controls.pause_pressed.connect(open_pause)
+	touch_controls.setup(ability, offering, hud)
 	hud.set_touch_layout(touch_controls.enabled)
 	toast.overlay = effects.overlay
 	spawn_starting_allies()
@@ -209,6 +221,7 @@ func _physics_process(delta: float) -> void:
 func _process(_delta: float) -> void:
 	camera.set_legion_force(arena.crowd.legion_force)
 	AudioManager.music.set_force(float(arena.crowd.legion_force))
+	hud.top_is_in_the_way = boss_bar.boss_is_behind(hud.top_block_rect())
 
 
 ## Quick start (design section 2): the run begins with a few allies around the Guardian.
@@ -257,7 +270,7 @@ func cycle_formation(step: int) -> void:
 	formation_index = posmod(formation_index + step, formation_config.formations.size())
 	var formation: FormationData = current_formation()
 	arena.crowd.set_formation(formation)
-	hud.formation_key = formation.name_key
+	hud.formation = formation
 	print("[formation] %s" % formation.id)
 
 
@@ -271,7 +284,7 @@ func start_next_wave() -> void:
 		AudioManager.play_sfx(&"wave_start")
 	if not formations_unlocked and formation_config != null and number >= formation_config.unlock_wave:
 		formations_unlocked = true
-		hud.formation_key = current_formation().name_key
+		hud.formation = current_formation()
 		toast.show_message(tr(&"TOAST_FORMATIONS"), FORMATION_TOAST_SECONDS)
 	if not offering.unlocked and number >= offering.config.unlock_wave:
 		offering.unlocked = true
@@ -340,7 +353,7 @@ func _play_boss_entrance(node: Boss) -> void:
 	_show_interface(false)
 	_update_pause()
 	effects.overlay.set_letterbox(true)
-	effects.overlay.name_card(tr(node.data.name_key), maxf(node.data.entrance_seconds - 0.3, 0.5))
+	effects.overlay.name_card(tr(node.data.name_key), maxf(node.data.entrance_seconds - 0.3, 0.5), tr(node.data.tag_key))
 	camera.target = node
 	AudioManager.play_sfx(node.data.entrance_sfx)
 	AudioManager.music.play(node.data.fight_music, node.data.entrance_music)
@@ -540,7 +553,10 @@ func restart_run() -> void:
 
 
 func _update_pause() -> void:
-	get_tree().paused = _run_over or is_paused_for_menu() or _cinematic
+	var stop: bool = _run_over or is_paused_for_menu() or _cinematic
+	if get_tree().paused and not stop:
+		ability.hold_input()
+	get_tree().paused = stop
 
 
 func _on_choice_needed(_cards: Array[LevelUpCard]) -> void:
@@ -586,6 +602,17 @@ func _on_shop_closed() -> void:
 	shop.close_shop()
 	_update_pause()
 	start_next_wave()
+
+
+## The first creature of each kind that joins is presented by name.
+func _on_unit_converted(unit_type: StringName, _position: Vector3, _source: StringName) -> void:
+	if _met.has(unit_type) or _run_over:
+		return
+	_met[unit_type] = true
+	var index: int = arena.crowd.type_index_of(unit_type)
+	if index >= 0 and arena.crowd.unit_types[index].tag_key != &"":
+		var unit: UnitData = arena.crowd.unit_types[index]
+		toast.show_message(tr(&"TOAST_RECRUIT") % [tr(unit.display_name_key), tr(unit.tag_key)], RECRUIT_TOAST_SECONDS)
 
 
 func _on_units_merged(_unit_type: StringName, _new_level: int) -> void:

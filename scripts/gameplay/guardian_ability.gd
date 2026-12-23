@@ -16,6 +16,8 @@ var last_hits: int = 0
 var cooldown_left: float = 0.0
 var active_left: float = 0.0
 var uses: int = 0
+## A menu just closed: the same button (A, Space) chose in it, so it must be released first.
+var _wait_for_release: bool = false
 
 
 func setup(guardian_node: Guardian, crowd_manager: CrowdManager, ground: GroundEffects) -> void:
@@ -30,8 +32,15 @@ func data() -> GuardianAbilityData:
 
 func _physics_process(delta: float) -> void:
 	step(delta)
-	if Input.is_action_just_pressed(&"ability"):
+	if _wait_for_release:
+		_wait_for_release = Input.is_action_pressed(&"ability")
+	elif Input.is_action_just_pressed(&"ability"):
 		use()
+
+
+## Main calls it when the game goes on after a menu.
+func hold_input() -> void:
+	_wait_for_release = true
 
 
 ## Timers. Public so tests can drive it.

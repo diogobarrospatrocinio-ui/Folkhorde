@@ -82,6 +82,14 @@ func sync_parts() -> void:
 	part_open[0] = 1 if global_position.y > HIDDEN_DEPTH else 0
 
 
+## The head and every segment.
+func outline_points() -> PackedVector3Array:
+	var points: PackedVector3Array = super()
+	for k: int in range(1, parts.size()):
+		points.append(parts[k] + Vector3(0.0, part_radius[k], 0.0))
+	return points
+
+
 ## Moves the head [param distance] metres along its heading, turned towards [param wanted].
 func steer(wanted: Vector2, speed: float, delta: float) -> void:
 	if wanted.length_squared() > 0.0001:

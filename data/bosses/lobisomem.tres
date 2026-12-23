@@ -61,6 +61,7 @@ value = 0.3
 script = ExtResource("1_boss")
 id = &"lobisomem"
 name_key = &"BOSS_LOBISOMEM"
+tag_key = &"BOSS_LOBISOMEM_TAG"
 joins_name_key = &"BOSS_LOBISOMEM_WITH_ARTICLE"
 scene = ExtResource("7_scene")
 max_hp = 3000.0

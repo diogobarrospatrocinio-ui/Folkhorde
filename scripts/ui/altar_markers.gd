@@ -7,7 +7,7 @@ extends CanvasLayer
 ## Free space for the HUD at the top, at the bottom and at the sides.
 const MARGIN_TOP: float = 190.0
 ## Above the band of the messages (Toast), name of the altar included.
-const MARGIN_BOTTOM: float = 256.0
+const MARGIN_BOTTOM: float = 298.0
 const MARGIN_SIDE: float = 70.0
 const ICON_RADIUS: float = 24.0
 const FONT_SIZE: int = 20

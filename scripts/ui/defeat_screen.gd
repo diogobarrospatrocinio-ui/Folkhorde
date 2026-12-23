@@ -9,8 +9,10 @@ signal retry_requested()
 signal legends_requested()
 signal menu_requested()
 
-const DEFEAT_DIM: Color = Color(0.02, 0.0, 0.03, 0.72)
-const VICTORY_DIM: Color = Color(0.32, 0.13, 0.02, 0.5)
+const DEFEAT_DIM: Color = Color(0.03, 0.01, 0.06, 0.8)
+const VICTORY_DIM: Color = Color(0.2, 0.08, 0.05, 0.66)
+## The numbers stand on an almost solid dark board, whatever is behind them.
+const BOARD: Color = Color(0.05, 0.03, 0.095, 0.97)
 ## Lines of the summary that can be a record (SaveSystem.RECORD_KEYS).
 const RECORD_LINES: Dictionary[StringName, String] = {
 	&"END_WAVE": "best_wave", &"END_MAX_FORCE": "max_force", &"END_BIGGEST_PURIFICATION": "biggest_purification"}
@@ -38,6 +40,7 @@ var _subtitle: Label
 var _retry: Button
 var _stats: Dictionary = {}
 var _row: HBoxContainer
+var _board: PanelContainer
 var _daily: Label
 var _code: Button
 var _card: Button
@@ -57,7 +60,7 @@ func _ready() -> void:
 ## [param delay]: the screen only appears (and takes the buttons) after so many real seconds.
 func show_stats(stats: Dictionary, victory: bool = false, broken: Array[String] = [], done: Array[ChallengeData] = [], delay: float = 0.0) -> void:
 	_title.text = tr(&"VICTORY_TITLE") if victory else tr(&"DEFEAT_TITLE")
-	_title.add_theme_color_override(&"font_color", Color(1.0, 0.85, 0.4) if victory else Color(1.0, 0.35, 0.3))
+	_title.add_theme_color_override(&"font_color", UiStyle.GOLD if victory else UiStyle.RED)
 	_subtitle.text = tr(&"VICTORY_SUBTITLE") if victory else tr(&"DEFEAT_SUBTITLE")
 	_dim.color = VICTORY_DIM if victory else DEFEAT_DIM
 	var names: PackedStringArray = PackedStringArray()
@@ -220,79 +223,64 @@ func _build() -> void:
 	_dim.color = DEFEAT_DIM
 	_dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(_dim)
-	var center: CenterContainer = CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_root.add_child(center)
-	var box: VBoxContainer = VBoxContainer.new()
-	box.add_theme_constant_override(&"separation", 18)
-	center.add_child(box)
-	_title = _label(tr(&"DEFEAT_TITLE"), 72, Color(1.0, 0.35, 0.3))
+	var box: VBoxContainer = UiStyle.column(18)
+	_root.add_child(UiStyle.fit(box))
+	_title = UiStyle.heading("", 116)
 	box.add_child(_title)
-	_subtitle = _label(tr(&"DEFEAT_SUBTITLE"), 26, Color(0.9, 0.9, 0.95))
+	_subtitle = _label("", 32, UiStyle.BONE)
 	box.add_child(_subtitle)
-	_row = HBoxContainer.new()
-	_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	_row.add_theme_constant_override(&"separation", 56)
+	_row = UiStyle.row(40)
 	box.add_child(_row)
-	var column: VBoxContainer = VBoxContainer.new()
-	column.alignment = BoxContainer.ALIGNMENT_CENTER
-	column.add_theme_constant_override(&"separation", 20)
-	_row.add_child(column)
-	var row: HBoxContainer = HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override(&"separation", 32)
+	_board = PanelContainer.new()
+	_board.name = "Board"
+	_board.add_theme_stylebox_override(&"panel", UiStyle.panel_style(UiStyle.EDGE, BOARD))
+	_row.add_child(_board)
+	var column: VBoxContainer = UiStyle.column(18)
+	_board.add_child(column)
+	var row: HBoxContainer = UiStyle.row(34)
 	column.add_child(row)
-	_names_label = _label("", 27, Color(0.95, 0.93, 0.9))
+	_names_label = _label("", 29, UiStyle.BONE)
 	_names_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	row.add_child(_names_label)
-	_values_label = _label("", 27, Color(1.0, 0.85, 0.45))
+	_values_label = _label("", 29, UiStyle.GOLD)
 	_values_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	row.add_child(_values_label)
-	_records_label = _label("", 27, Color(0.55, 1.0, 0.75))
+	_records_label = _label("", 29, UiStyle.MOSS)
 	_records_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	row.add_child(_records_label)
-	_code = UiStyle.button("", 28, Vector2(420.0, 58.0))
+	_code = UiStyle.button("", 28, Vector2(460.0, 62.0))
 	_code.name = "Code"
 	_code.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_code.pressed.connect(press_code)
 	column.add_child(_code)
-	_daily = _label("", 28, Color(0.6, 0.9, 1.0))
+	_daily = _label("", 30, Color(0.6, 0.9, 1.0))
 	box.add_child(_daily)
-	_unlocked = _label("", 26, Color(1.0, 0.85, 0.4))
+	_unlocked = _label("", 28, UiStyle.GOLD)
 	_unlocked.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_unlocked.custom_minimum_size = Vector2(900.0, 0.0)
+	_unlocked.custom_minimum_size = Vector2(1100.0, 0.0)
 	box.add_child(_unlocked)
-	var buttons: HBoxContainer = HBoxContainer.new()
-	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
-	buttons.add_theme_constant_override(&"separation", 20)
+	var buttons: HBoxContainer = UiStyle.row(18)
 	box.add_child(buttons)
-	_retry = Button.new()
-	_retry.name = "Retry"
-	_retry.text = tr(&"DEFEAT_RETRY")
-	_retry.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	_retry.add_theme_font_size_override(&"font_size", 32)
-	_retry.custom_minimum_size = Vector2(360.0, 64.0)
-	_retry.pressed.connect(press_retry)
-	buttons.add_child(_retry)
-	_card = UiStyle.button(tr(&"CARD_TITLE"), 30, Vector2(360.0, 64.0))
-	_card.name = "Card"
-	_card.pressed.connect(press_card)
-	buttons.add_child(_card)
-	for extra: Array in [["Legends", tr(&"LEGENDS_TITLE"), legends_requested], ["Menu", tr(&"MENU_BACK_TO_TITLE"), menu_requested]]:
-		var button: Button = UiStyle.button(extra[1] as String, 26, Vector2(320.0, 64.0))
-		button.name = extra[0] as String
-		var request: Signal = extra[2] as Signal
-		button.pressed.connect(request.emit)
-		buttons.add_child(button)
+	_retry = _add_button(buttons, "Retry", &"DEFEAT_RETRY", press_retry)
+	_card = _add_button(buttons, "Card", &"CARD_TITLE", press_card)
+	_add_button(buttons, "Legends", &"LEGENDS_TITLE", legends_requested.emit)
+	_add_button(buttons, "Menu", &"MENU_BACK_TO_TITLE", menu_requested.emit, &"ui_back")
+
+
+func _add_button(row: HBoxContainer, node_name: String, key: StringName, action: Callable, sound: StringName = &"ui_click") -> Button:
+	var button: Button = UiStyle.button_key(key, 30, Vector2(370.0, 72.0), sound)
+	button.name = node_name
+	button.pressed.connect(action)
+	row.add_child(button)
+	return button
+
+
+## The dark board behind the numbers (tests, pictures).
+func board_rect() -> Rect2:
+	return _board.get_global_rect()
 
 
 func _label(text: String, size: int, color: Color) -> Label:
-	var label: Label = Label.new()
-	label.text = text
+	var label: Label = UiStyle.label(text, size, color)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	label.add_theme_font_size_override(&"font_size", size)
-	label.add_theme_color_override(&"font_color", color)
-	label.add_theme_color_override(&"font_outline_color", Color(0.0, 0.0, 0.0, 0.9))
-	label.add_theme_constant_override(&"outline_size", maxi(int(size / 8.0), 3))
 	return label

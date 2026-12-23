@@ -16,6 +16,7 @@ shader_parameter/lean_amount = 0.12
 render_priority = 0
 next_pass = SubResource("outline")
 shader = ExtResource("1_unit")
+shader_parameter/ally_body = Color(0.74, 0.44, 0.2, 1)
 shader_parameter/hop_height = 0.3
 shader_parameter/hop_speed = 5.0
 shader_parameter/squash_amount = 0.13

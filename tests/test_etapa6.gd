@@ -184,7 +184,7 @@ func test_boss_bar_stays_below_the_legion_force_block() -> void:
 	hud._fury_label.visible = true
 	await tree().process_frame
 	var block: Rect2 = hud.top_block_rect()
-	assert_true(block.end.y <= bar.bar_rect().position.y, "the boss name starts below level and Fury (%.0f <= %.0f)" % [block.end.y, bar.bar_rect().position.y])
+	assert_true(block.end.y <= bar.place(true).position.y, "in its place at the top, the boss name starts below level and Fury (%.0f <= %.0f)" % [block.end.y, bar.place(true).position.y])
 	hud.free()
 	bar.free()
 

@@ -12,6 +12,7 @@
 script = ExtResource("1_unit_data")
 id = &"morcego"
 display_name_key = &"UNIT_MORCEGO_NAME"
+tag_key = &"UNIT_MORCEGO_TAG"
 role = 0
 first_wave = 1
 max_hp = 10.0

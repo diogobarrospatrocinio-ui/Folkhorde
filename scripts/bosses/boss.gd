@@ -609,6 +609,20 @@ func _top_height() -> float:
 	return body_radius * 2.6
 
 
+## Points around the body, from the ground to the head: what the interface must not cover.
+func outline_points() -> PackedVector3Array:
+	return column_points(global_position, body_radius, _top_height())
+
+
+static func column_points(at: Vector3, radius: float, height: float) -> PackedVector3Array:
+	var points: PackedVector3Array = PackedVector3Array()
+	for level: int in 4:
+		var y: float = height * float(level) / 3.0
+		for x: float in [-radius, 0.0, radius]:
+			points.append(Vector3(at.x + x, y, at.z))
+	return points
+
+
 ## Rows of this boss in a frame of the replay (ids of ReplayConfig.models).
 func write_replay(recorder: ReplayRecorder) -> void:
 	recorder.add_model(data.id, global_position, facing(), 1.0, state == State.ALLY)

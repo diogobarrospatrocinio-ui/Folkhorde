@@ -7,6 +7,8 @@ extends Resource
 @export var id: StringName = &""
 ## Name card of the cinematic entrance ("LOBISOMEM").
 @export var name_key: StringName = &""
+## Who it is, under the name ("o amaldiçoado da lua cheia").
+@export var tag_key: StringName = &""
 ## Name with its article for the recruitment text ("O LOBISOMEM"): BOSS_JOINS formats it.
 @export var joins_name_key: StringName = &""
 ## The boss node (root script: Boss or a subclass).

@@ -11,7 +11,7 @@
 [ext_resource type="Resource" path="res://data/waves/wave_set.tres" id="7_wave_set"]
 [ext_resource type="Resource" path="res://data/camera_config.tres" id="8_camera_config"]
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="9_hud"]
-[ext_resource type="Script" path="res://scripts/ui/defeat_screen.gd" id="10_defeat"]
+[ext_resource type="PackedScene" path="res://scenes/ui/result_screen.tscn" id="10_defeat"]
 [ext_resource type="Script" path="res://scripts/gameplay/run_stats.gd" id="11_stats"]
 [ext_resource type="Script" path="res://scripts/ui/touch_controls.gd" id="12_touch"]
 [ext_resource type="Resource" path="res://data/formations/formation_config.tres" id="13_formations"]
@@ -24,8 +24,8 @@
 [ext_resource type="Script" path="res://scripts/shop/shop_system.gd" id="20_shop"]
 [ext_resource type="Resource" path="res://data/shop_config.tres" id="21_shop_config"]
 [ext_resource type="Script" path="res://scripts/ui/toast.gd" id="22_toast"]
-[ext_resource type="Script" path="res://scripts/ui/level_up_screen.gd" id="23_levelup_screen"]
-[ext_resource type="Script" path="res://scripts/ui/shop_screen.gd" id="24_shop_screen"]
+[ext_resource type="PackedScene" path="res://scenes/ui/level_up_screen.tscn" id="23_levelup_screen"]
+[ext_resource type="PackedScene" path="res://scenes/ui/shop_screen.tscn" id="24_shop_screen"]
 [ext_resource type="PackedScene" path="res://scenes/main/effects.tscn" id="25_effects"]
 [ext_resource type="Script" path="res://scripts/ui/boss_bar.gd" id="26_boss_bar"]
 [ext_resource type="Script" path="res://scripts/systems/ground_effects.gd" id="27_ground"]
@@ -39,7 +39,7 @@
 [ext_resource type="Resource" path="res://data/offerings/offering_config.tres" id="35_offering_config"]
 [ext_resource type="Script" path="res://scripts/systems/hazard_system.gd" id="36_hazards"]
 [ext_resource type="Script" path="res://scripts/systems/threat_director.gd" id="37_threats"]
-[ext_resource type="Script" path="res://scripts/ui/pause_screen.gd" id="38_pause"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_screen.tscn" id="38_pause"]
 [ext_resource type="Script" path="res://scripts/systems/altar_system.gd" id="39_altars"]
 [ext_resource type="Resource" path="res://data/altar_config.tres" id="40_altar_config"]
 [ext_resource type="Script" path="res://scripts/systems/curse_system.gd" id="41_curse"]
@@ -47,7 +47,8 @@
 [ext_resource type="Script" path="res://scripts/gameplay/golden_elite.gd" id="43_golden"]
 [ext_resource type="Script" path="res://scripts/ui/altar_markers.gd" id="44_markers"]
 [ext_resource type="Script" path="res://scripts/progression/challenge_tracker.gd" id="45_challenges"]
-[ext_resource type="Script" path="res://scripts/ui/legends_screen.gd" id="46_legends"]
+[ext_resource type="PackedScene" path="res://scenes/ui/legends_screen.tscn" id="46_legends"]
+[ext_resource type="PackedScene" path="res://scenes/ui/options_screen.tscn" id="52_options"]
 [ext_resource type="Script" path="res://scripts/systems/cuca_voice.gd" id="47_voice"]
 [ext_resource type="Resource" path="res://data/cuca_voice.tres" id="48_voice_config"]
 [ext_resource type="Script" path="res://scripts/ui/cuca_balloon.gd" id="49_balloon"]
@@ -168,28 +169,20 @@ script = ExtResource("12_touch")
 layer = 30
 script = ExtResource("22_toast")
 
-[node name="LevelUpScreen" type="CanvasLayer" parent="."]
-layer = 40
-script = ExtResource("23_levelup_screen")
+[node name="LevelUpScreen" parent="." instance=ExtResource("23_levelup_screen")]
 
-[node name="ShopScreen" type="CanvasLayer" parent="."]
-layer = 40
-script = ExtResource("24_shop_screen")
+[node name="ShopScreen" parent="." instance=ExtResource("24_shop_screen")]
 
-[node name="PauseScreen" type="CanvasLayer" parent="."]
-layer = 45
-script = ExtResource("38_pause")
+[node name="PauseScreen" parent="." instance=ExtResource("38_pause")]
 
-[node name="DefeatScreen" type="CanvasLayer" parent="."]
-layer = 50
-script = ExtResource("10_defeat")
+[node name="DefeatScreen" parent="." instance=ExtResource("10_defeat")]
 
 [node name="Challenges" type="Node" parent="."]
 script = ExtResource("45_challenges")
 
-[node name="Legends" type="CanvasLayer" parent="."]
-layer = 60
-script = ExtResource("46_legends")
+[node name="Legends" parent="." instance=ExtResource("46_legends")]
+
+[node name="Options" parent="." instance=ExtResource("52_options")]
 
 [node name="DebugTools" type="CanvasLayer" parent="."]
 layer = 100

@@ -75,8 +75,8 @@ func _place_camera(stage: ReplayStage) -> void:
 
 func _build(portrait: Texture2D) -> void:
 	_bold = FontVariation.new()
-	_bold.base_font = ThemeDB.fallback_font
-	_bold.variation_embolden = 0.9
+	_bold.base_font = UiStyle.TEXT_FONT
+	_bold.variation_embolden = 0.35
 	_canvas = Control.new()
 	_canvas.name = "Canvas"
 	_canvas.size = Vector2(size)
@@ -100,7 +100,7 @@ func _build(portrait: Texture2D) -> void:
 func _build_wide(portrait: Texture2D) -> void:
 	_shade(Rect2(0.0, 0.0, 1300.0, 1080.0), Vector2(0.0, 0.0), Vector2(1.0, 0.0), 0.94)
 	_shade(Rect2(0.0, 760.0, 1920.0, 320.0), Vector2(0.0, 1.0), Vector2(0.0, 0.0), 0.8)
-	_text(TITLE, 118, GOLD, Rect2(76.0, 48.0, 900.0, 140.0), HORIZONTAL_ALIGNMENT_LEFT, true)
+	_text(TITLE, 118, GOLD, Rect2(76.0, 48.0, 900.0, 140.0), HORIZONTAL_ALIGNMENT_LEFT, true).add_theme_font_override(&"font", UiStyle.TITLE_FONT)
 	_text("%s  ·  %s" % [tr(&"CARD_GAME_SUBTITLE"), tr(&"CARD_SLOGAN")], 38, LILAC, Rect2(82.0, 188.0, 900.0, 54.0))
 	_peak(Rect2(76.0, 252.0, 860.0, 230.0), 200, HORIZONTAL_ALIGNMENT_LEFT)
 	_text(_peak_caption(), 40, CREAM, Rect2(82.0, 478.0, 860.0, 56.0))
@@ -114,7 +114,7 @@ func _build_wide(portrait: Texture2D) -> void:
 func _build_tall(portrait: Texture2D) -> void:
 	_shade(Rect2(0.0, 0.0, 1080.0, 560.0), Vector2(0.0, 0.0), Vector2(0.0, 1.0), 0.94)
 	_shade(Rect2(0.0, 900.0, 1080.0, 1020.0), Vector2(0.0, 0.72), Vector2(0.0, 0.0), 0.96)
-	_text(TITLE, 138, GOLD, Rect2(60.0, 64.0, 960.0, 170.0), HORIZONTAL_ALIGNMENT_CENTER, true)
+	_text(TITLE, 138, GOLD, Rect2(60.0, 64.0, 960.0, 170.0), HORIZONTAL_ALIGNMENT_CENTER, true).add_theme_font_override(&"font", UiStyle.TITLE_FONT)
 	_text(tr(&"CARD_GAME_SUBTITLE"), 48, LILAC, Rect2(60.0, 226.0, 960.0, 66.0), HORIZONTAL_ALIGNMENT_CENTER)
 	_text(tr(&"CARD_SLOGAN"), 44, CREAM, Rect2(60.0, 290.0, 960.0, 62.0), HORIZONTAL_ALIGNMENT_CENTER)
 	_peak(Rect2(60.0, 924.0, 960.0, 240.0), 214, HORIZONTAL_ALIGNMENT_CENTER)
@@ -200,10 +200,11 @@ func _mvp(portrait: Texture2D, rect: Rect2) -> void:
 	_canvas.add_child(picture)
 	var x: float = rect.position.x + side + 34.0
 	var width: float = rect.end.x - x
-	var top: float = rect.position.y + side * 0.5 - 100.0
+	var top: float = rect.position.y + side * 0.5 - 112.0
 	_text(tr(&"CARD_MVP"), 34, LILAC, Rect2(x, top, width, 46.0))
 	_text(unit_name, 66, GOLD, Rect2(x, top + 44.0, width, 90.0), HORIZONTAL_ALIGNMENT_LEFT, true)
-	_text(tr(&"CARD_MVP_KILLS") % int(info.get("mvp_kills", 0)), 36, CREAM, Rect2(x, top + 134.0, width, 50.0))
+	_text(info.get("mvp_tag", "") as String, 30, LILAC, Rect2(x, top + 128.0, width, 42.0))
+	_text(tr(&"CARD_MVP_KILLS") % int(info.get("mvp_kills", 0)), 36, CREAM, Rect2(x, top + 170.0, width, 50.0))
 
 
 func _code_box(rect: Rect2) -> void:
@@ -226,7 +227,7 @@ func _code_box(rect: Rect2) -> void:
 ## A label that shrinks until its text fits.
 func _text(text: String, font_size: int, color: Color, rect: Rect2, alignment: HorizontalAlignment = HORIZONTAL_ALIGNMENT_LEFT, bold: bool = false, outline: bool = true) -> Label:
 	var label: Label = Label.new()
-	var font: Font = _bold as Font if bold else ThemeDB.fallback_font
+	var font: Font = _bold as Font if bold else UiStyle.TEXT_FONT
 	var fitted: int = font_size
 	while fitted > 12 and font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, fitted).x > rect.size.x:
 		fitted -= 2

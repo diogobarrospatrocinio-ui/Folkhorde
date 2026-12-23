@@ -8,10 +8,9 @@ signal closed()
 
 const FOLDER: String = "user://cards"
 const PREVIEW_HEIGHT: float = 560.0
-const BACKGROUND: Color = Color(0.045, 0.02, 0.085)
-const GOLD: Color = Color(1.0, 0.85, 0.4)
-const GOOD: Color = Color(0.6, 1.0, 0.75)
-const BAD: Color = Color(1.0, 0.5, 0.45)
+const BACKGROUND: Color = UiStyle.NIGHT
+const GOOD: Color = UiStyle.MOSS
+const BAD: Color = UiStyle.RED
 
 ## Where the pictures are saved (the tests use another folder).
 var folder: String = FOLDER
@@ -92,6 +91,7 @@ func _say(text: String, color: Color) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and (event.is_action_pressed(&"ui_cancel") or event.is_action_pressed(&"pause")):
 		get_viewport().set_input_as_handled()
+		AudioManager.play_sfx(&"ui_back")
 		close()
 
 
@@ -102,15 +102,9 @@ func _build(summary: Dictionary, preview: ReplayPreview, portrait: UnitPortrait)
 	add_child(dim)
 	if portrait != null:
 		add_child(portrait)
-	var center: CenterContainer = CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	var box: VBoxContainer = VBoxContainer.new()
-	box.add_theme_constant_override(&"separation", 18)
-	center.add_child(box)
-	var title: Label = UiStyle.label(tr(&"CARD_TITLE"), 54, GOLD)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(title)
+	var box: VBoxContainer = UiStyle.column(18)
+	add_child(UiStyle.fit(box))
+	box.add_child(UiStyle.heading_key(&"CARD_TITLE", 76))
 	var row: HBoxContainer = HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override(&"separation", 56)
@@ -134,7 +128,7 @@ func _build(summary: Dictionary, preview: ReplayPreview, portrait: UnitPortrait)
 		save.pressed.connect(save_card.bind(cards.size() - 1))
 		column.add_child(save)
 		_save_buttons.append(save)
-	_status = UiStyle.label(tr(&"CARD_HINT_WEB") if OS.has_feature("web") else tr(&"CARD_HINT"), 24, Color(0.85, 0.82, 0.95))
+	_status = UiStyle.label(tr(&"CARD_HINT_WEB") if OS.has_feature("web") else tr(&"CARD_HINT"), 24, UiStyle.MUTED)
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.custom_minimum_size = Vector2(1300.0, 0.0)
@@ -143,12 +137,12 @@ func _build(summary: Dictionary, preview: ReplayPreview, portrait: UnitPortrait)
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override(&"separation", 20)
 	box.add_child(buttons)
-	_open_folder = UiStyle.button(tr(&"CARD_OPEN_FOLDER"), 26, Vector2(300.0, 62.0))
+	_open_folder = UiStyle.button_key(&"CARD_OPEN_FOLDER", 26, Vector2(300.0, 62.0))
 	_open_folder.name = "OpenFolder"
 	_open_folder.visible = not OS.has_feature("web")
 	_open_folder.pressed.connect(open_folder)
 	buttons.add_child(_open_folder)
-	_back = UiStyle.button(tr(&"LEGENDS_BACK"), 26, Vector2(300.0, 62.0))
+	_back = UiStyle.button_key(&"LEGENDS_BACK", 26, Vector2(300.0, 62.0), &"ui_back")
 	_back.name = "Back"
 	_back.pressed.connect(close)
 	buttons.add_child(_back)

@@ -7,11 +7,14 @@
 
 [ext_resource type="Resource" path="res://data/guardians/grito_da_mata.tres" id="4_grito"]
 
+[ext_resource type="ArrayMesh" path="res://assets/models/guardian/ibere.res" id="5_mesh"]
+
 [resource]
 script = ExtResource("1_guardian")
 id = &"ibere"
 display_name_key = &"GUARDIAN_IBERE_NAME"
 description_key = &"GUARDIAN_IBERE_DESC"
+mesh = ExtResource("5_mesh")
 max_hp = 30.0
 hit_invulnerability = 0.5
 max_hit_fraction = 0.3

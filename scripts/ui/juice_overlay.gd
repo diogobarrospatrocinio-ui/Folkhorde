@@ -7,19 +7,31 @@ extends CanvasLayer
 
 const LETTERBOX_FRACTION: float = 0.13
 const LETTERBOX_SECONDS: float = 0.35
-const NAME_CARD_COLOR: Color = Color(1.0, 0.35, 0.25)
+const NAME_CARD_COLOR: Color = UiStyle.RED
+## Height of the letters of the name card and of the line under it, as a part of the screen:
+## both stay inside the black bar at the bottom, so they never cover the boss.
+const NAME_FRACTION: float = 0.075
+const TAG_FRACTION: float = 0.028
 const POP_SECONDS: float = 0.18
 ## Band of the screen where the giant text is centred.
 const BIG_TEXT_TOP: float = 0.52
 const BIG_TEXT_BOTTOM: float = 0.88
+## Its other band, over the Guardian, when a boss is in the first one.
+const BIG_TEXT_HIGH_TOP: float = 0.16
+const BIG_TEXT_HIGH_BOTTOM: float = 0.44
 const SUN_SHADER: Shader = preload("res://assets/shaders/sun_rays.gdshader")
 const SUN_SECONDS: float = 2.4
+
+## Says whether a boss is behind an area of the screen (Main); not set = there is none.
+var boss_is_behind: Callable = Callable()
 
 var _flash: ColorRect
 var _big: Label
 var _top_bar: ColorRect
 var _bottom_bar: ColorRect
-var _name_card: Label
+var _name_card: VBoxContainer
+var _name: Label
+var _tag: Label
 var _flash_alpha: float = 0.0
 var _flash_left: float = 0.0
 var _flash_total: float = 1.0
@@ -67,14 +79,14 @@ func _ready() -> void:
 	_big.offset_right = -60.0
 	_big.visible = false
 	add_child(_big)
-	_name_card = UiStyle.label("", 110, NAME_CARD_COLOR)
+	_name_card = UiStyle.column(-6)
 	_name_card.name = "NameCard"
-	_name_card.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_name_card.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	_name_card.offset_left = -800.0
-	_name_card.offset_right = 800.0
-	_name_card.offset_top = -330.0
-	_name_card.offset_bottom = -180.0
+	_name_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_name = UiStyle.heading("", 80, NAME_CARD_COLOR)
+	_name_card.add_child(_name)
+	_tag = UiStyle.label("", 30, UiStyle.BONE)
+	_tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_name_card.add_child(_tag)
 	_name_card.visible = false
 	add_child(_name_card)
 
@@ -132,6 +144,9 @@ func big_text(text: String, seconds: float, color: Color, font_size: int) -> voi
 	_big.add_theme_font_size_override(&"font_size", font_size)
 	_big.add_theme_constant_override(&"outline_size", maxi(int(font_size / 10.0), 4))
 	_big.add_theme_color_override(&"font_color", color)
+	var high: bool = boss_is_behind.is_valid() and (boss_is_behind.call(_band(BIG_TEXT_TOP, BIG_TEXT_BOTTOM)) as bool)
+	_big.anchor_top = BIG_TEXT_HIGH_TOP if high else BIG_TEXT_TOP
+	_big.anchor_bottom = BIG_TEXT_HIGH_BOTTOM if high else BIG_TEXT_BOTTOM
 	_big_total = maxf(seconds, 0.1)
 	_big_left = _big_total
 	_big.modulate.a = 1.0
@@ -170,18 +185,40 @@ func letterbox_amount() -> float:
 	return _letterbox
 
 
-func name_card(text: String, seconds: float) -> void:
+## The name of the boss and who it is, inside the black bar at the bottom.
+func name_card(text: String, seconds: float, tag: String = "") -> void:
 	_big_left = 0.0
 	_big.visible = false
-	_name_card.text = text
+	_name.text = text
+	_tag.text = tag
+	_tag.visible = tag != ""
+	var view: Vector2 = _view()
+	_name.add_theme_font_size_override(&"font_size", int(view.y * NAME_FRACTION))
+	_tag.add_theme_font_size_override(&"font_size", int(view.y * TAG_FRACTION))
+	_name_card.position = Vector2(0.0, view.y * (1.0 - LETTERBOX_FRACTION))
+	_name_card.size = Vector2(view.x, view.y * LETTERBOX_FRACTION)
 	_name_left = seconds
 	_name_card.modulate.a = 1.0
 	_name_card.visible = true
 	print("[juice] name card: %s" % text)
 
 
+func name_card_rect() -> Rect2:
+	return _name_card.get_global_rect()
+
+
+## Part of the screen where a giant text with these limits is written (its middle).
+func _band(top: float, bottom: float) -> Rect2:
+	var view: Vector2 = _view()
+	return Rect2(view.x * 0.2, view.y * top, view.x * 0.6, view.y * (bottom - top))
+
+
+func _view() -> Vector2:
+	return get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(1280.0, 720.0)
+
+
 func name_card_shown() -> String:
-	return _name_card.text if _name_card.visible else ""
+	return _name.text if _name_card.visible else ""
 
 
 ## Hides everything at once (new run).
@@ -210,7 +247,7 @@ func _bar() -> ColorRect:
 
 
 func _layout_letterbox() -> void:
-	var view: Vector2 = get_viewport().get_visible_rect().size if is_inside_tree() else Vector2(1280.0, 720.0)
+	var view: Vector2 = _view()
 	var h: float = view.y * LETTERBOX_FRACTION * _letterbox
 	_top_bar.position = Vector2.ZERO
 	_top_bar.size = Vector2(view.x, h)

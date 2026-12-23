@@ -1,6 +1,6 @@
 class_name TouchControls
 extends CanvasLayer
-## Provisional touch controls (phone playtest): a floating virtual joystick on the left
+## Touch controls (phones and tablets): a floating virtual joystick on the left
 ## half of the screen for movement, an ability button on the right and, above it, a small
 ## formation button (formation_next, Etapa 4) and, once unlocked, the Oferenda button.
 ## Only enabled when the device reports a touch screen. They feed the same Input Map
@@ -11,6 +11,7 @@ extends CanvasLayer
 signal pause_pressed()
 
 const MOVE_ACTIONS: Array[StringName] = [&"move_left", &"move_right", &"move_up", &"move_down"]
+const NAME_SIZE: int = 26
 
 @export_group("Joystick")
 ## Radius of the joystick base, in canvas pixels (1920×1080 base).
@@ -59,7 +60,13 @@ var show_offering: bool = false:
 		if _canvas != null:
 			_canvas.queue_redraw()
 
+## What the buttons show (icons and cooldowns); null in tests of the controls alone.
+var ability: GuardianAbility
+var offering: OfferingSystem
+var hud: Hud
+
 var _canvas: Control
+var _shown_state: Vector4i = Vector4i(-1, -1, -1, -1)
 var _stick_finger: int = -1
 var _button_finger: int = -1
 var _formation_finger: int = -1
@@ -78,6 +85,37 @@ func _ready() -> void:
 	_canvas.draw.connect(_on_canvas_draw)
 	add_child(_canvas)
 	set_enabled(DisplayServer.is_touchscreen_available())
+
+
+func setup(the_ability: GuardianAbility, the_offering: OfferingSystem, the_hud: Hud) -> void:
+	ability = the_ability
+	offering = the_offering
+	hud = the_hud
+
+
+## The cooldowns move: the buttons are drawn again only when they look different.
+func _process(_delta: float) -> void:
+	if not enabled:
+		return
+	var state: Vector4i = Vector4i(roundi(_part_left(ability) * 60.0), roundi(_part_left(offering) * 60.0),
+		int(offering != null and offering.is_ready()), hash(hud.formation) if hud != null else 0)
+	if state != _shown_state:
+		_shown_state = state
+		_canvas.queue_redraw()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and _canvas != null:
+		_canvas.queue_redraw()
+
+
+## Part of a cooldown still to wait, 0 to 1. Both systems have the same two members.
+func _part_left(system: Node) -> float:
+	if system == null:
+		return 0.0
+	if system == ability:
+		return ability.cooldown_left / maxf(ability.cooldown_total(), 0.01) if ability.data() != null else 0.0
+	return offering.cooldown_left / maxf(offering.cooldown_total(), 0.01)
 
 
 ## Turns the controls on or off. Turning them off releases anything they were holding.
@@ -282,26 +320,27 @@ func _on_canvas_draw() -> void:
 	_canvas.draw_circle(center, joystick_radius, base_color)
 	_canvas.draw_arc(center, joystick_radius, 0.0, TAU, 48, Color(base_color, base_color.a * 2.0), 3.0)
 	_canvas.draw_circle(center + stick * joystick_radius, joystick_radius * 0.42, knob_color)
-	var button_fill: Color = button_pressed_color if ability_held else button_color
-	_canvas.draw_circle(button_center(), button_radius, button_fill)
-	_canvas.draw_arc(button_center(), button_radius, 0.0, TAU, 48, Color(knob_color, 0.8), 4.0)
-	var formation_fill: Color = button_pressed_color if formation_held else button_color
-	_canvas.draw_circle(formation_button_center(), formation_button_radius, formation_fill)
-	_canvas.draw_arc(formation_button_center(), formation_button_radius, 0.0, TAU, 40, Color(knob_color, 0.8), 3.0)
-	_draw_button_text(tr(&"TOUCH_FORMATION"), formation_button_center())
-	_draw_button_text(tr(&"TOUCH_ABILITY"), button_center())
+	_draw_button(button_center(), button_radius, SkillSlot.Kind.ABILITY, ability_held, _part_left(ability),
+		ceili(ability.cooldown_left) if ability != null else 0, true, tr(&"TOUCH_ABILITY"))
+	var formation: FormationData = hud.formation if hud != null else null
+	if hud == null or formation != null:
+		_draw_button(formation_button_center(), formation_button_radius, SkillSlot.Kind.FORMATION, formation_held, 0.0, 0, true,
+			tr(formation.name_key) if formation != null else tr(&"TOUCH_FORMATION"))
 	var pause_at: Vector2 = pause_button_center()
 	_canvas.draw_circle(pause_at, pause_button_radius, button_color)
 	for side: float in [-1.0, 1.0]:
 		_canvas.draw_rect(Rect2(pause_at + Vector2(side * 11.0 - 5.0, -16.0), Vector2(10.0, 32.0)), Color(1.0, 1.0, 1.0, 0.9))
 	if show_offering:
-		_canvas.draw_circle(offering_button_center(), offering_button_radius, button_pressed_color if offering_held else button_color)
-		_canvas.draw_arc(offering_button_center(), offering_button_radius, 0.0, TAU, 40, Color(knob_color, 0.8), 3.0)
-		_draw_button_text(tr(&"TOUCH_OFFERING"), offering_button_center())
+		_draw_button(offering_button_center(), offering_button_radius, SkillSlot.Kind.OFFERING, offering_held, _part_left(offering),
+			ceili(offering.cooldown_left) if offering != null else 0, offering == null or offering.has_enough_force(), tr(&"TOUCH_OFFERING"))
 
 
-func _draw_button_text(text: String, center: Vector2) -> void:
-	var font: Font = ThemeDB.fallback_font
-	var font_size: int = 26
-	var text_size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_CENTER, -1, font_size)
-	_canvas.draw_string(font, center + Vector2(-text_size.x * 0.5, font_size * 0.35), text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, Color(1.0, 1.0, 1.0, 0.9))
+## The same icon as in the HUD, with the name under it.
+func _draw_button(center: Vector2, radius: float, kind: SkillSlot.Kind, held: bool, left: float, seconds: int, usable: bool, text: String) -> void:
+	_canvas.draw_circle(center, radius + 6.0, button_pressed_color if held else button_color)
+	SkillSlot.paint(_canvas, center, radius, kind, left, seconds, usable and seconds == 0, hud.formation if hud != null else null)
+	var font: Font = UiStyle.TEXT_FONT
+	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, NAME_SIZE).x
+	var at: Vector2 = center + Vector2(-width * 0.5, radius + 2.0)
+	_canvas.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, NAME_SIZE, 8, UiStyle.OUTLINE)
+	_canvas.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, NAME_SIZE, UiStyle.BONE)

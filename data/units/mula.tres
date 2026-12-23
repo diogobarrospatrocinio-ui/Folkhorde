@@ -11,6 +11,7 @@
 script = ExtResource("1_unit_data")
 id = &"mula"
 display_name_key = &"UNIT_MULA_NAME"
+tag_key = &"UNIT_MULA_TAG"
 role = 2
 first_wave = 11
 max_hp = 80.0

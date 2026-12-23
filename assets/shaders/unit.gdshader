@@ -18,9 +18,13 @@ uniform vec3 fill_light = vec3(0.55, 0.55, 0.946);
 group_uniforms;
 
 group_uniforms palette;
-uniform float ally_emission = 0.44;
-// Lifts the gold above the night light.
-uniform float ally_brighten = 1.02;
+// Etapa 10: low, so that a full horde is a crowd of creatures and not a glowing stain.
+uniform float ally_emission = 0.24;
+uniform float ally_brighten = 1.04;
+// Colour of the body of this type as an ally, always inside the warm family of the team (gold,
+// olive, bronze, chestnut), so that each creature is recognised in the crowd. Alpha 0 = the plain
+// gold of the team. Set in the material of each type.
+uniform vec4 ally_body : source_color = vec4(1.0, 0.72, 0.2, 0.0);
 uniform float enemy_emission = 0.22;
 // How much the accents take from the team colour.
 uniform float ally_tint = 0.12;
@@ -32,7 +36,8 @@ uniform float enemy_eye_glow = 2.4;
 uniform vec4 enemy_fire_color : source_color = vec4(1.0, 0.12, 0.75, 1.0);
 uniform float fire_glow = 0.8;
 uniform float foot_shade = 0.62;
-uniform float veteran_glow = 0.07;
+uniform float ally_foot_shade = 0.5;
+uniform float veteran_glow = 0.03;
 group_uniforms;
 // Etapa 8: hunters are crimson all over (their COLOR) and burn at the edges, with a red
 // shadow, so they stand out in a purple crowd.
@@ -46,7 +51,8 @@ uniform float rim_power = 2.5;
 // Low quality (Etapa 8): no outline pass, so the body carries the signal by itself: a light edge
 // for each team and a golden pulse all over the convertible ones. Set by CrowdManager.
 uniform float no_outline = 0.0;
-uniform vec4 ally_edge_color : source_color = vec4(1.0, 0.9, 0.58, 1.0);
+// (the allies have a dark edge, like their outline).
+uniform float ally_edge_dark = 0.75;
 uniform vec4 enemy_edge_color : source_color = vec4(0.84, 0.74, 1.0, 1.0);
 uniform float edge_strength = 0.75;
 uniform float convertible_wash = 0.38;
@@ -124,22 +130,29 @@ void fragment() {
 	} else {
 		bool enemy = v_state > 0.5;
 		bool fire = is_kind(v_kind, KIND_FLAME) || is_kind(v_kind, KIND_GLOW);
+		vec3 team = enemy ? v_color.rgb : mix(v_color.rgb, ally_body.rgb, ally_body.a);
 		vec3 own = v_paint.rgb;
 		if (enemy && fire) {
 			own = mix(own, enemy_fire_color.rgb, 0.7);
 		} else {
-			own = mix(own, v_color.rgb, v_hunter > 0.5 ? hunter_tint : (enemy ? enemy_tint : ally_tint));
+			own = mix(own, team, v_hunter > 0.5 ? hunter_tint : (enemy ? enemy_tint : ally_tint));
 		}
-		vec3 albedo = mix(v_color.rgb * v_paint.rgb * 2.0, own, v_paint.a);
+		vec3 albedo = mix(team * v_paint.rgb * 2.0, own, v_paint.a);
 		// Darker near the ground: the body reads as a volume from above.
-		albedo *= mix(foot_shade, 1.08, clamp(v_height * 0.5 + 0.5, 0.0, 1.0));
+		albedo *= mix(enemy ? foot_shade : ally_foot_shade, 1.08, clamp(v_height * 0.5 + 0.5, 0.0, 1.0));
 		if (!enemy) {
 			albedo *= ally_brighten;
 		}
 		vec3 emission = albedo * (enemy ? enemy_emission : ally_emission);
 		if (no_outline > 0.5 && v_hunter < 0.5) {
-			float edge = pow(1.0 - clamp(dot(smooth_normal, VIEW), 0.0, 1.0), 3.0) * edge_strength;
-			emission += (enemy ? enemy_edge_color.rgb : ally_edge_color.rgb) * edge;
+			float edge = pow(1.0 - clamp(dot(smooth_normal, VIEW), 0.0, 1.0), 3.0);
+			if (enemy) {
+				emission += enemy_edge_color.rgb * edge * edge_strength;
+			} else {
+				float keep = 1.0 - ally_edge_dark * clamp(edge * 1.8, 0.0, 1.0);
+				albedo *= keep;
+				emission *= keep;
+			}
 		}
 		if (v_hunter > 0.5) {
 			float rim = pow(1.0 - clamp(dot(smooth_normal, VIEW), 0.0, 1.0), 2.0);
@@ -182,7 +195,9 @@ void fragment() {
 			albedo *= 0.25;
 			emission = own * fire_glow;
 		} else if (is_kind(v_kind, KIND_BLOOM) || is_kind(v_kind, KIND_CROWN)) {
-			emission += own * 0.2;
+			// The veteran's crown and flower: seen, but not a white dot that hides the creature.
+			albedo *= 0.82;
+			emission = albedo * 0.2;
 		} else if (is_kind(v_kind, KIND_EYE) && enemy) {
 			albedo = enemy_eye_color.rgb;
 			emission = enemy_eye_color.rgb * enemy_eye_glow;

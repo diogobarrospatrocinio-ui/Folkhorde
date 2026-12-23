@@ -11,6 +11,7 @@
 script = ExtResource("1_unit_data")
 id = &"onca"
 display_name_key = &"UNIT_ONCA_NAME"
+tag_key = &"UNIT_ONCA_TAG"
 role = 0
 first_wave = 4
 max_hp = 45.0
