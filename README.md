@@ -33,6 +33,7 @@ Folkhorde é um roguelite de sobrevivência em 3D low-poly, inspirado no folclor
 | `tools/benchmark.sh --no-outline` | Igual, mas com as unidades sem contorno: serve para medir quanto o contorno custa no seu computador. |
 | `tools/benchmark.sh --quality=low` | Igual, na qualidade Baixa (a do celular). |
 | `tools/build_models.sh` | Constrói de novo todos os modelos 3D em `assets/models/` a partir de formas simples (sai sempre igual). |
+| `python3 tools/generate_ground.py` e `python3 tools/generate_icons.py` | Pintam de novo as texturas do chão e os ícones (precisam do numpy e do Pillow; saem sempre iguais). |
 | `tools/screenshots.sh PASTA` | Tira fotos do jogo de verdade nas ondas 1, 8 e 15 (para conferir a legibilidade). |
 | `tools/robots.sh` | Os dois robôs da meta de dificuldade (um parado, outro que desvia), 10 sementes cada, sem invencibilidade, com a tabela no fim. Leva uns 5 minutos. `--mode=still` ou `--mode=dodge` roda só um. |
 | `tools/seeds.sh` | Robô sem invencibilidade em 10 sementes (várias ao mesmo tempo); mostra quantas passam da onda 5. `--waves=15` joga a partida inteira. |

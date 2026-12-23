@@ -45,20 +45,30 @@ Todos os efeitos em `assets/audio/sfx/` foram **gerados pelo próprio projeto** 
 
 Para gerar de novo: `python3 tools/generate_sfx.py` na raiz do projeto.
 
-## Modelos 3D, materiais e shaders (Etapa 7)
+## Modelos 3D, materiais e shaders (Etapa 7 e Etapa Visual)
 
-Nenhum pacote de terceiros foi usado. Todos os modelos em `assets/models/` foram **construídos pelo próprio projeto** a partir de formas simples (esferas, tubos, cones, caixas), por código, com `tools/build_models.sh` (scripts em `scripts/art/`). Eles são **CC0 (domínio público)**. Os shaders em `assets/shaders/` também foram escritos para o projeto e têm a mesma licença. Não há texturas: as cores estão nos vértices.
+Nenhum pacote de terceiros foi usado. Todos os modelos em `assets/models/` foram **construídos pelo próprio projeto** a partir de formas simples (esferas, tubos, cones, caixas), por código, com `tools/build_models.sh` (scripts em `scripts/art/`). Eles são **CC0 (domínio público)**. Os shaders em `assets/shaders/` também foram escritos para o projeto e têm a mesma licença. As cores dos modelos estão nos vértices; as únicas texturas são as do chão (abaixo).
 
 | Arquivos | O que são |
 |---|---|
 | `units/sapo.res`, `morcego.res`, `onca.res`, `saci.res`, `curupira.res`, `mula.res` | As 6 criaturas da horda, com a coroa de folhas (nível 2) e a flor (nível 3) |
-| `guardian/ibere.res` | Iberê, com o cocar e o cajado de luz |
+| `guardian/ibere.res`, `jaci.res` | Iberê, com o cocar e o cajado de luz, e Jaci, com o arco |
+| `guardian/*_rig.tres`, `bosses/*_rig.tres` | Articulações, poses e movimentos dos guardiões e dos chefes |
 | `bosses/lobisomem.res` | Lobisomem |
 | `bosses/boitata_head.res`, `boitata_segment.res` | Cabeça e corpo do Boitatá |
 | `bosses/cuca.res`, `cauldron_pot.res`, `cauldron_brew.res` | Cuca, caldeirão e a poção acesa |
-| `props/tree_broad.res`, `tree_tall.res`, `palm.res`, `bush.res`, `grass.res`, `fern.res`, `mushrooms.res`, `pebble.res` | Mata em volta e plantas da clareira |
+| `props/tree_broad.res`, `tree_tall.res`, `giant_tree.res`, `palm.res`, `bush.res`, `grass.res`, `fern.res`, `broad_leaves.res`, `mushrooms.res`, `mushrooms_glow.res`, `flowers_*.res`, `reeds.res`, `lilies.res`, `pebble.res`, `stepping_stone.res` | Mata em volta, riacho e plantas da clareira |
+| `props/column.res`, `column_broken.res`, `wall.res`, `gate.res`, `idol.res` | Ruínas com musgo, fora da clareira |
 | `props/rock_a.res`, `rock_b.res`, `log.res` | Pedras e troncos (obstáculos) |
 | `*/*_material.tres` | Materiais (cores, brilho, contorno e movimento) |
+
+## Texturas do chão (Etapa Visual)
+
+Relva, folhas secas, terra e pedra em `assets/textures/ground/` foram **pintadas por código para o projeto**, com `tools/generate_ground.py`. Sem fotos nem texturas de terceiros. Licença: **CC0 (domínio público)**.
+
+## Ícones (Etapa Visual)
+
+Os 39 ícones em `assets/icons/` (armas, evoluções, Dons, relíquias, Totens e Treinar) foram **desenhados por código para o projeto**, com `tools/generate_icons.py`. Sem pacotes de ícones de terceiros. Licença: **CC0 (domínio público)**.
 
 ## Fontes (Etapa 10)
 
