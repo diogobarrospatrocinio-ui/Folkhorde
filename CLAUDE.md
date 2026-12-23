@@ -191,6 +191,7 @@ Added in Etapa 11 (balance, performance, fixes; no new content):
 - `TribeConfig.first_wave`: the tribe lines of the HUD start in this wave (wave 1 teaches only movement and the aura; the altars start in wave 2).
 - `AudioConfig.headroom_db`: everything is mixed 5 dB lower, so that the fullest moments never clip (`AudioManager` applies it to the Master bus only once).
 - `LevelUpSystem.stop()` / `Main._close_choices()`: no card or shop may open over the end of a run.
+- `tools/export.sh` opens the exported pack by itself, outside the project, and refuses the build if anything is printed as an error or warning. A script that goes into a release may never name a class that is left out of it (load it by path, like `DebugTools.BENCHMARK_SCRIPT`).
 - `docs/screenshots/etapa-11/`: the furthest zoom (wave 14, the Cuca with her mirror army).
 
 ## 10. Autoloads

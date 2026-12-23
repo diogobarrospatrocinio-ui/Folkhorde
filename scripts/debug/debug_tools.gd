@@ -9,6 +9,9 @@ const DEBUG_SPAWN_COUNT: int = 100
 const DEBUG_ALLY_SPAWN_RADIUS: float = 6.0
 const DEBUG_EDGE_INSET: float = 1.0
 const BENCHMARK_SCENE: String = "res://scenes/benchmark/benchmark.tscn"
+## Loaded by path: a release build has no benchmark, and a script that names a class that is
+## not there does not load at all.
+const BENCHMARK_SCRIPT: String = "res://scripts/debug/benchmark.gd"
 
 @onready var _panel: PanelContainer = $Panel
 @onready var _label: Label = $Panel/Label
@@ -81,7 +84,7 @@ func handle_debug_key(keycode: Key) -> bool:
 			print("[debug] F8: Elite Dourada %s" % ("here it comes" if spawn_golden_elite() else "refused"))
 		KEY_F9:
 			print("[debug] F9: starting the benchmark scene")
-			Benchmark.interactive = true
+			(load(BENCHMARK_SCRIPT) as GDScript).set(&"interactive", true)
 			get_tree().change_scene_to_file.call_deferred(BENCHMARK_SCENE)
 		_:
 			return false

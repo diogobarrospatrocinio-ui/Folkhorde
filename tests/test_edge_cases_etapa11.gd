@@ -146,6 +146,16 @@ func test_the_mix_has_headroom() -> void:
 	assert_almost(AudioServer.get_bus_volume_db(master), config.headroom_db, 0.05, "same after coming back to the tab")
 
 
+## F9 may not name the Benchmark class (a release build does not have it), so it goes by path.
+func test_f9_finds_the_benchmark_by_path() -> void:
+	var before: bool = Benchmark.interactive
+	Benchmark.interactive = false
+	(load(DebugTools.BENCHMARK_SCRIPT) as GDScript).set(&"interactive", true)
+	assert_true(Benchmark.interactive, "the benchmark knows it was opened from the game")
+	assert_true(ResourceLoader.exists(DebugTools.BENCHMARK_SCENE), "the scene is there")
+	Benchmark.interactive = before
+
+
 func test_offering_with_too_few_units_spends_nothing() -> void:
 	var main: Main = await _game()
 	main.offering.unlocked = true

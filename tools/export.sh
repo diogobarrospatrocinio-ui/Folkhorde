@@ -59,4 +59,21 @@ if ! python3 "$ROOT_DIR/tools/check_export.py" "$TARGET" "$MODE" "$ROOT_DIR/$(di
 	echo "EXPORTAÇÃO RECUSADA: há arquivos que não são do jogo (veja acima)."
 	exit 1
 fi
-echo "EXPORTAÇÃO OK: $OUTPUT"
+# Opens the exported pack by itself, outside the project: a script that needs a file that was
+# left out only fails there.
+PACK="$ROOT_DIR/builds/web/index.pck"
+[[ "$TARGET" == windows ]] && PACK="$ROOT_DIR/$OUTPUT"
+EMPTY="$(mktemp -d)"
+for scene in res://scenes/main/title.tscn res://scenes/main/main.tscn; do
+	: > "$LOG"
+	(cd "$EMPTY" && GODOT_TIMEOUT=120 run_godot "$LOG" --headless --main-pack "$PACK" "$scene" --quit-after 200 -- --no-save)
+	code=$?
+	if [[ $code -ne 0 ]] || grep -qE 'ERROR|WARNING|Parse Error' "$LOG"; then
+		grep -E 'ERROR|WARNING|Parse Error| at: ' "$LOG" | head -n 20
+		echo "EXPORTAÇÃO RECUSADA: o pacote exportado abre com erros em $scene (código $code)."
+		rmdir "$EMPTY"
+		exit 1
+	fi
+done
+rmdir "$EMPTY"
+echo "EXPORTAÇÃO OK: $OUTPUT (o pacote abre sem erros)"
