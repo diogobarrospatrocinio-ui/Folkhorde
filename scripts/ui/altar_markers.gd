@@ -1,7 +1,9 @@
 class_name AltarMarkers
 extends CanvasLayer
 ## The altars on the screen. Those in view get a plate with their name (and, once the Guardian
-## is near, what they do), always at the same readable size, whatever the zoom. What is outside
+## is near, what they do), always at the same readable size, whatever the zoom. While there are
+## marks of attacks on the ground or a boss in the fight, only the name stays, without a plate:
+## a text never hides an attack. What is outside
 ## the view, the altars and the Elite Dourada, gets an arrow on the border. The direction comes
 ## from the ground, so it also works for places behind the camera. Plates and arrows never
 ## cover each other, nor the buttons of the touch screen.
@@ -23,6 +25,8 @@ const PLATE_PAD: Vector2 = Vector2(18.0, 10.0)
 const PLATE_BACK: Color = Color(0.05, 0.035, 0.09, 0.74)
 ## The plate of the nearest altar tells what it does from this distance on, in metres.
 const NEAR: float = 11.0
+## Seconds without marks nor boss until the plates come back.
+const CALM_SECONDS: float = 1.2
 ## Kept free for the counters at the top and for the messages at the bottom (Toast).
 const PLATE_TOP: float = 158.0
 const PLATE_BOTTOM: float = 246.0
@@ -40,11 +44,16 @@ var golden: GoldenElite
 var touch: TouchControls
 ## What the Cuca says is kept readable. May be null.
 var balloon: CucaBalloon
+## The marks of the attacks. May be null.
+var hazards: HazardSystem
+## Knows where the boss is on the screen. May be null.
+var boss_bar: BossBar
 
+var _calm: float = CALM_SECONDS
 var _canvas: Control
 ## What is drawn this frame: [screen position, direction, colour, text].
 var _marks: Array[Array] = []
-## Plates of this frame: [place, colour, name, line].
+## Plates of this frame: [place, colour, name, line, only the name].
 var _plates: Array[Array] = []
 var _plate_box: StyleBoxFlat
 ## Places already used this frame.
@@ -75,7 +84,8 @@ func mark_count() -> int:
 	return _marks.size()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_calm = 0.0 if _is_fight() else _calm + delta
 	var had: bool = not _marks.is_empty() or not _plates.is_empty()
 	_marks.clear()
 	_plates.clear()
@@ -101,6 +111,16 @@ func _process(_delta: float) -> void:
 		_canvas.queue_redraw()
 
 
+## Something on the ground or a boss must stay in sight.
+func _is_fight() -> bool:
+	return (hazards != null and hazards.active_count() > 0) or (boss_bar != null and boss_bar.is_bar_visible())
+
+
+## True while the plates tell only the names.
+func only_names() -> bool:
+	return _calm < CALM_SECONDS
+
+
 func plate_count() -> int:
 	return _plates.size()
 
@@ -124,6 +144,9 @@ func _nearest() -> Altar:
 func _add_plate(altar: Altar, whole: bool) -> void:
 	var font: Font = _canvas.get_theme_default_font()
 	var title: String = tr(altar.data.name_key)
+	if only_names():
+		_add_name(font, altar, title)
+		return
 	var line: String = altar.line if whole else ""
 	var top: Vector2 = camera.unproject_position(altar.position + Vector3.UP * Altar.LABEL_HEIGHT)
 	var guardian_at: Vector2 = camera.unproject_position(guardian.global_position)
@@ -131,7 +154,21 @@ func _add_plate(altar: Altar, whole: bool) -> void:
 	busy.append(Rect2(guardian_at + GUARDIAN_ROOM.position, GUARDIAN_ROOM.size))
 	var place: Rect2 = place_plate(top, plate_size(font, title, line), _canvas.size, busy)
 	_taken.append(place)
-	_plates.append([place, altar.data.color, title, line])
+	_plates.append([place, altar.data.color, title, line, false])
+
+
+## Just the name over the altar, and not even that in front of the boss.
+func _add_name(font: Font, altar: Altar, title: String) -> void:
+	var top: Vector2 = camera.unproject_position(altar.position + Vector3.UP * Altar.LABEL_HEIGHT)
+	var box: Vector2 = Vector2(font.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE).x, NAME_HEIGHT)
+	var place: Rect2 = Rect2(top - Vector2(box.x * 0.5, box.y), box)
+	for other: Rect2 in _taken:
+		if place.intersects(other):
+			return
+	if boss_bar != null and boss_bar.boss_is_behind(place.grow(12.0)):
+		return
+	_taken.append(place)
+	_plates.append([place, altar.data.color, title, "", true])
 
 
 static func plate_size(font: Font, title: String, line: String) -> Vector2:
@@ -221,6 +258,9 @@ func _on_draw() -> void:
 	for plate: Array in _plates:
 		var place: Rect2 = plate[0] as Rect2
 		var edge: Color = plate[1] as Color
+		if plate[4] as bool:
+			_draw_name(font, place.position + Vector2(0.0, 27.0), plate[2] as String, edge)
+			continue
 		_plate_box.border_color = Color(edge, 0.9)
 		_canvas.draw_style_box(_plate_box, place)
 		var at: Vector2 = place.position + PLATE_PAD
@@ -240,5 +280,9 @@ func _on_draw() -> void:
 		_canvas.draw_colored_polygon(PackedVector2Array([p + dir * 15.0, p - dir * 9.0 + side * 10.0, p - dir * 9.0 - side * 10.0]), color)
 		var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE).x
 		var at: Vector2 = Vector2(name_x(p.x, width, _canvas.size.x), p.y + ICON_RADIUS + 27.0)
-		_canvas.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE, 6, Color(0.0, 0.0, 0.0, 0.85))
-		_canvas.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE, color.lerp(Color.WHITE, 0.3))
+		_draw_name(font, at, text, color)
+
+
+func _draw_name(font: Font, at: Vector2, text: String, color: Color) -> void:
+	_canvas.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE, 6, Color(0.0, 0.0, 0.0, 0.85))
+	_canvas.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE, color.lerp(Color.WHITE, 0.3))

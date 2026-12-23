@@ -85,5 +85,13 @@ func test_altar_in_view_has_a_plate_and_far_ones_an_arrow() -> void:
 	main.altar_markers._process(0.016)
 	assert_eq(main.altar_markers.plate_count(), 1, "one plate")
 	assert_eq(main.altar_markers.mark_count(), 1, "one arrow")
+	assert_false(main.altar_markers.only_names(), "calm: the plate tells what the altar does")
+	# A marked attack: a text never covers it.
+	main.hazards.mark(load("res://data/hazards/bote_da_onca.tres") as HazardData, main.guardian.global_position)
+	main.altar_markers._process(0.016)
+	assert_true(main.altar_markers.only_names(), "only the name while there are marks on the ground")
+	main.hazards.clear()
+	main.altar_markers._process(AltarMarkers.CALM_SECONDS + 0.1)
+	assert_false(main.altar_markers.only_names(), "the plate comes back when it is calm")
 	main.queue_free()
 	await tree().process_frame

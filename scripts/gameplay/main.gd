@@ -173,6 +173,8 @@ func _ready() -> void:
 	altar_markers.setup(guardian, camera, altars, golden_elite)
 	altar_markers.touch = touch_controls
 	altar_markers.balloon = cuca_balloon
+	altar_markers.hazards = hazards
+	altar_markers.boss_bar = boss_bar
 	challenges.stats = stats
 	challenges.completed.connect(_on_challenge_completed)
 	legends.closed.connect(_on_legends_closed)
