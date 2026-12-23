@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="GuardianData" format=3]
 
+[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="stat_wd"]
 [ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="wd"]
 [ext_resource type="Resource" path="res://data/weapons/zarabatana.tres" id="sw_zarabatana"]
 [ext_resource type="Resource" path="res://data/weapons/borduna.tres" id="sw_borduna"]
@@ -13,6 +14,11 @@
 
 [ext_resource type="ArrayMesh" path="res://assets/models/guardian/ibere.res" id="5_mesh"]
 [ext_resource type="Resource" path="res://assets/models/guardian/ibere_rig.tres" id="rig"]
+
+[sub_resource type="Resource" id="Passive_wd"]
+script = ExtResource("stat_wd")
+stat = 12
+value = 1.0
 
 [resource]
 script = ExtResource("1_guardian")
@@ -38,6 +44,7 @@ starting_radius = 2.0
 ability = ExtResource("4_grito")
 passive_id = &"ibere_wide_aura"
 passive_aura_bonus = 1.0
+passive_modifiers = Array[ExtResource("stat_wd")]([SubResource("Passive_wd")])
 weapon_slots = 3
 ally_cap_base = 80
 max_hp = 36.0

@@ -7,7 +7,7 @@
 [sub_resource type="Resource" id="Mod_1"]
 script = ExtResource("2_stat")
 stat = 12
-value = 0.12
+value = 0.1
 
 [sub_resource type="Resource" id="Mod_2"]
 script = ExtResource("2_stat")
@@ -21,6 +21,6 @@ name_key = &"RELIC_PRESA_DE_ONCA_NAME"
 icon = ExtResource("icon")
 description_key = &""
 rarity = 0
-base_price = 17
+base_price = 16
 paths = Array[StringName]([&"armas"])
 modifiers = Array[ExtResource("2_stat")]([SubResource("Mod_1"), SubResource("Mod_2")])

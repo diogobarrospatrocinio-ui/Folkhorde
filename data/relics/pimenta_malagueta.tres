@@ -16,6 +16,6 @@ name_key = &"RELIC_PIMENTA_MALAGUETA_NAME"
 icon = ExtResource("icon")
 description_key = &""
 rarity = 0
-base_price = 17
+base_price = 16
 paths = Array[StringName]([&"oferenda"])
 modifiers = Array[ExtResource("2_stat")]([SubResource("Mod_1")])

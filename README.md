@@ -35,6 +35,7 @@ Folkhorde é um roguelite de sobrevivência em 3D low-poly, inspirado no folclor
 | `tools/build_models.sh` | Constrói de novo todos os modelos 3D em `assets/models/` a partir de formas simples (sai sempre igual). |
 | `python3 tools/generate_ground.py` e `python3 tools/generate_icons.py` | Pintam de novo as texturas do chão e os ícones (precisam do numpy e do Pillow; saem sempre iguais). |
 | `tools/screenshots.sh PASTA` | Tira fotos do jogo de verdade nas ondas 1, 8 e 15 (para conferir a legibilidade). |
+| `python3 tools/paths.py` | Prova de que as escolhas importam: o robô que desvia joga com as escolhas de cada caminho e ao acaso, e a tabela mostra quem vence. `--paths=`, `--seeds=1001-1010`, `--night=5`. |
 | `tools/robots.sh` | Os dois robôs da meta de dificuldade (um parado, outro que desvia), 10 sementes cada, sem invencibilidade, com a tabela no fim. Leva uns 5 minutos. `--mode=still` ou `--mode=dodge` roda só um. |
 | `tools/seeds.sh` | Robô sem invencibilidade em 10 sementes (várias ao mesmo tempo); mostra quantas passam da onda 5. `--waves=15` joga a partida inteira. |
 | `tools/export.sh windows` | Exporta `builds/windows/Folkhorde.exe` (precisa dos modelos de exportação da Godot 4.8). |
@@ -73,8 +74,11 @@ Movimento, formações (Q / E, a partir da onda 4) e as escolhas de carta (1 / 2
 - **Marcas vermelhas no chão são golpes que a horda não segura.** Saia de cima antes de encherem. Começam na onda 3.
 - A partir da onda 4, os **caçadores** (vermelhos) passam pela horda e perseguem só você. A partir da onda 6, cada onda tem uma surpresa: matilha, emboscada, chuva de feitiços, estouro da boiada.
 - **Altares da Mata** (da onda 2 em diante): 1 ou 2 por onda, com feixe de luz e seta na borda da tela. Fique dentro do círculo para ativar.
-- **Evoluções**: arma no nível 5 com a relíquia certa vira uma carta dourada na próxima subida de nível.
-- **Caderno de Lendas**: 12 desafios que liberam relíquias, armas, a guardiã **Jaci**, a **Noite Eterna** e dois visuais. Tudo fica salvo, junto com os recordes.
+- **Evoluções**: arma no nível 4 com a relíquia certa vira uma carta dourada na próxima subida de nível.
+- **Caderno de Lendas**: 12 desafios que liberam relíquias, armas, o Desafio Diário e dois visuais. Tudo fica salvo, junto com os recordes.
+- **Antes da partida** você escolhe o guardião (**Iberê**, o comandante da multidão, ou **Jaci**, a caçadora de 6 armas), a **arma inicial** entre 3 e a **Noite**.
+- **5 Noites**: vencer uma abre a próxima, e cada uma traz uma regra nova, somada às anteriores. A última é a **Noite Eterna**.
+- **Seis caminhos** para vencer: multidão, veteranos, armas, fogo, controle e Oferenda. As bolinhas coloridas nas ofertas dizem de qual caminho elas são, e a loja tende um pouco para o caminho que você já segue.
 - **Qualidade Alta ou Baixa** no menu inicial e na pausa (a Baixa é o padrão no celular).
 
 ### O que já existia
@@ -84,9 +88,9 @@ Movimento, formações (Q / E, a partir da onda 4) e as escolhas de carta (1 / 2
 - Inimigo derrotado **dentro do círculo** (Aura de Luz) vira aliado; **fora dele**, deixa **Luz no chão**. Passe perto (2 m) e ela vem até você.
 - Inimigo é **roxo com olhos brilhando** e contorno lilás; com **contorno dourado** ele está dentro da aura (vai virar aliado se morrer ali). Aliado é **dourado inteiro**, com borda clara. Veterano (fusão) é maior e usa uma **coroa de folhas** (nível 2) e também uma **flor branca** (nível 3).
 - Com a horda cheia (80 aliados), cada nova conversão junta **3 aliados iguais do mesmo nível em 1 veterano** do nível seguinte (até o nível 3). Se não der, ganha +1 de Luz.
-- Ao matar inimigos você ganha **XP** (barra azul embaixo da Força da Legião). A cada nível o jogo pausa e mostra **3 cartas** (Armas e Dons): escolha com 1 / 2 / 3, o mouse ou o controle. Uma troca grátis por nível; **"Pular"** dá +10 de Luz.
-- Armas: **Zarabatana** (a inicial, dardos nos mais próximos), **Borduna** (golpe giratório), **Fogo de Tocha** (rastro de fogo), **Maracá** (atordoa e acelera a horda), **Boleadeira** (prende inimigos) e **Tambor de Guerra** (+dano da horda). São 8 Dons para a horda e o Guardião.
-- Na **Loja**: 4 ofertas (relíquias, **Totens** e, da 3ª loja em diante, **Treinar**), **Comprar**, **Travar** (a oferta fica para a próxima loja) e **Trocar ofertas** (o preço da troca sobe a cada uso). Os preços sobem 16% por onda.
+- Ao matar inimigos você ganha **XP** (barra azul embaixo da Força da Legião). A cada nível o jogo pausa e mostra **3 cartas** (**Dons**, que ocupam 4 espaços e podem mudar regras, e **atributos**, que sempre sobem): escolha com 1 / 2 / 3, o mouse ou o controle. Uma troca grátis por nível; **"Pular"** dá +10 de Luz.
+- **Armas** (compradas na loja, níveis 1 a 4): **Zarabatana** (dardos), **Borduna** (golpe giratório), **Fogo de Tocha** (rastro de fogo), **Maracá** (atordoa e acelera a horda), **Boleadeira** (prende inimigos), **Tambor de Guerra** (+dano da horda) e o **Arco da Lua** da Jaci. Duas iguais do mesmo nível se **combinam** em uma do nível seguinte. São 16 Dons e 13 atributos.
+- Na **Loja**: 5 ofertas (armas, relíquias, **Totens** e, da 3ª loja em diante, **Treinar**). Toque numa oferta para ler; o painel ao lado mostra seus atributos **antes → depois**. Aí use **Comprar** ou **Travar** (a oferta fica para a próxima loja). **Trocar ofertas** fica mais caro a cada uso. Toque numa arma ou relíquia sua para **Vender** (metade do preço) ou **Combinar**. São 40 relíquias: as comuns acumulam, e mais da metade ajuda de um lado e atrapalha do outro. Os preços sobem 20% por onda.
 - A partir da **onda 4**: **formações** (Q / E ou LB / RB; no celular, o botão "Formação"): Escudo (anel, padrão), Investida (cunha à frente, mais dano) e Caçada (espalhada, caça até 12 m). Também chegam as **Onças** (dão bote). Na onda 6 chegam os **Sacis** (puxam inimigos com um redemoinho). Os **Morcegos** inimigos atiram no Guardião; aliados no caminho bloqueiam. Na onda 8 chegam os **Curupiras** (pegadas que confundem) e na 11 as **Mulas sem Cabeça** (galope com fogo).
 - **Tribos**: com 3, 9 e 27 de Força de uma tribo, ela ganha bônus. O aviso no canto aparece quando falta pouco.
 - **Grito da Mata** (Espaço): horda +50% mais rápida e forte por 5 s, a cada 15 s. **Oferenda** (Shift, da onda 6 em diante): gasta 10 de Força da tribo mais numerosa num efeito enorme, a cada 25 s.

@@ -23,4 +23,4 @@ whole_horde = true
 visual = ExtResource("v")
 damage = PackedFloat32Array(28)
 interval = PackedFloat32Array(5)
-ally_damage = PackedFloat32Array(0.6)
+ally_damage = PackedFloat32Array(0.45)

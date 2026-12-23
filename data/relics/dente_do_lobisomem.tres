@@ -7,7 +7,7 @@
 [sub_resource type="Resource" id="Mod_1"]
 script = ExtResource("2_stat")
 stat = 4
-value = 0.08
+value = 0.06
 
 [resource]
 script = ExtResource("1_relic")
@@ -16,6 +16,6 @@ name_key = &"RELIC_DENTE_DO_LOBISOMEM_NAME"
 icon = ExtResource("icon")
 description_key = &""
 rarity = 0
-base_price = 17
+base_price = 16
 paths = Array[StringName]([&"multidao"])
 modifiers = Array[ExtResource("2_stat")]([SubResource("Mod_1")])

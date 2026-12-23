@@ -69,13 +69,14 @@ func test_torch_leaves_fire_where_the_guardian_walks() -> void:
 	for k: int in 60:
 		runtime.tick(DT, _guardian.weapons)
 	assert_true(runtime.zones <= 8, "standing still leaves no more")
-	# 5 of damage per second at level 1.
+	# The damage per second of level 1, from one or two zones.
 	var enemy: int = _crowd.spawn_unit(1, ENEMY, Vector3(0.0, 0.0, 0.0))
 	_crowd.rebuild_grid()
 	for k: int in 60:
 		_ground.step(DT)
 	var lost: float = _crowd.get_max_hp(enemy) - _crowd.get_hp(enemy)
-	assert_true(lost >= 4.0 and lost <= 12.0, "burns about 5 per second and zone (%.1f)" % lost)
+	var dps: float = WeaponData.at_level(TORCH.damage_per_second, 1)
+	assert_true(lost >= dps * 0.8 and lost <= dps * 2.4, "burns about %.0f per second and zone (%.1f)" % [dps, lost])
 	_end()
 
 
@@ -107,14 +108,14 @@ func test_boleadeira_prefers_enemies_inside_the_aura() -> void:
 	_crowd.rebuild_grid()
 	var runtime: SnareWeaponRuntime = _weapon(BOLAS) as SnareWeaponRuntime
 	runtime.tick(DT, _guardian.weapons)
-	assert_eq(runtime.tied, 3, "3 targets at level 1")
+	assert_eq(runtime.tied, int(BOLAS.targets[0]), "all the targets of level 1")
 	for i: int in inside:
-		assert_almost(_crowd.status_left(i, CrowdManager.Status.ROOT), 1.6, 0.001, "inside the aura: tied for 1.6 s")
+		assert_almost(_crowd.status_left(i, CrowdManager.Status.ROOT), BOLAS.root_seconds[0], 0.001, "inside the aura: tied")
 	var tied_outside: int = 0
 	for i: int in outside:
 		if _crowd.status_left(i, CrowdManager.Status.ROOT) > 0.0:
 			tied_outside += 1
-	assert_eq(tied_outside, 1, "the third one comes from outside")
+	assert_eq(tied_outside, int(BOLAS.targets[0]) - 2, "only what is left goes outside")
 	_end()
 
 
@@ -125,7 +126,7 @@ func test_war_drum_buffs_only_allies_close_to_the_guardian() -> void:
 	_crowd.rebuild_grid()
 	var runtime: WeaponRuntime = _weapon(DRUM)
 	runtime.tick(DT, _guardian.weapons)
-	assert_almost(_crowd.damage_buff(near), 0.2, 0.001, "+20% damage within 5 m")
+	assert_almost(_crowd.damage_buff(near), DRUM.ally_damage[0], 0.001, "more damage near the drum")
 	assert_almost(_crowd.damage_buff(far), 0.0, 0.001, "far away: nothing")
 	for k: int in 3 * 60 + 2:
 		_crowd.step(DT)

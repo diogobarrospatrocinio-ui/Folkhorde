@@ -35,6 +35,8 @@ var _altars: bool = false
 var _golden: bool = false
 var _curse: bool = false
 var _shop: bool = false
+## --shop=armas: a build of that path half way through the run, with Luz to spend.
+var _shop_path: String = ""
 var _legends: int = -1
 var _title: bool = false
 var _end: bool = false
@@ -81,6 +83,7 @@ func _ready() -> void:
 				_curse = true
 			"--shop":
 				_shop = true
+				_shop_path = value
 			"--legends":
 				_legends = value.to_int()
 			"--title":
@@ -240,7 +243,10 @@ func _take_pictures() -> void:
 		await _play_and_end()
 	if _shop:
 		GameState.luz = 40
-		_main.altars.shop.gifts = 1
+		if _shop_path == "":
+			_main.altars.shop.gifts = 1
+		else:
+			_fill_build(StringName(_shop_path))
 		_main.shop.open_shop(_wave, _main.level_up.build)
 		_main.shop_screen.open_screen()
 		get_tree().paused = true
@@ -264,6 +270,22 @@ func _take_pictures() -> void:
 		await _picture("%02ds" % roundi(t) if is_equal_approx(t, roundf(t)) else "%.1fs" % t)
 	if _end:
 		await _pictures_of_the_card()
+
+
+## Weapons, relics and Dons of a path, as in the middle of a run.
+func _fill_build(path: StringName) -> void:
+	var build: RunBuild = _main.level_up.build
+	GameState.luz = 210
+	for weapon: WeaponData in _main.shop.guardian_weapons + _main.shop.config.weapons:
+		if weapon.paths.has(path) and build.has_weapon_room():
+			build.add_weapon(weapon, 2, 40)
+	if not build.weapons.is_empty() and build.has_weapon_room():
+		build.add_weapon(build.weapons[-1].data, 2, 40)
+	for relic: RelicData in _main.shop.config.relics:
+		if relic.paths.has(path) and build.relics.size() < 7:
+			build.add_relic(relic, 40)
+			if relic.rarity == RelicData.Rarity.COMMON:
+				build.add_relic(relic, 40)
 
 
 func _give_weapons() -> void:

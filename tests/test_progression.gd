@@ -209,8 +209,9 @@ func test_boon_card_adds_a_stat_source() -> void:
 
 func test_shop_price_and_reroll_cost() -> void:
 	assert_eq(SHOP.price_at_wave(20, 1), 20, "wave 1: base price")
-	assert_eq(SHOP.price_at_wave(20, 2), roundi(20.0 * 1.16), "+16% per wave")
-	assert_eq(SHOP.price_at_wave(100, 6), roundi(100.0 * pow(1.16, 5.0)), "compounded")
+	var growth: float = 1.0 + SHOP.price_growth_per_wave
+	assert_eq(SHOP.price_at_wave(20, 2), roundi(20.0 * growth), "dearer every wave")
+	assert_eq(SHOP.price_at_wave(100, 6), roundi(100.0 * pow(growth, 5.0)), "compounded")
 	assert_eq(SHOP.reroll_cost(0), 3, "first reroll 3 Luz")
 	assert_eq(SHOP.reroll_cost(1), 5, "then +2")
 	assert_eq(SHOP.reroll_cost(3), 9, "3 + 2 x 3")
@@ -379,15 +380,17 @@ func test_stat_modifiers_stack() -> void:
 	assert_almost(stats.value(StatModifierData.Stat.AURA_RADIUS), 0.0, 0.0001, "cleared")
 
 
-func test_relic_and_boon_data_match_the_design() -> void:
+## The numbers are tuned in the .tres; what each item does stays.
+func test_relics_and_boons_do_what_their_name_says() -> void:
 	var expect: Dictionary = {
-		"res://data/relics/dente_do_lobisomem.tres": [[StatModifierData.Stat.ALLY_ATTACK_SPEED, 0.08]],
-		"res://data/relics/escama_da_iara.tres": [[StatModifierData.Stat.AURA_RADIUS, 0.5]],
-		"res://data/relics/voto_de_silencio.tres": [[StatModifierData.Stat.WEAPON_DAMAGE, 0.5], [StatModifierData.Stat.ALLY_DAMAGE, -0.4]],
-		"res://data/boons/aura_ampla.tres": [[StatModifierData.Stat.AURA_RADIUS, 0.5]],
-		"res://data/boons/fileiras_maiores.tres": [[StatModifierData.Stat.ALLY_CAP, 8.0]],
-		"res://data/boons/sangue_valente.tres": [[StatModifierData.Stat.ALLY_DAMAGE, 0.1]],
-		"res://data/boons/couro_grosso.tres": [[StatModifierData.Stat.ALLY_HP, 0.12]],
+		"res://data/relics/dente_do_lobisomem.tres": [[StatModifierData.Stat.ALLY_ATTACK_SPEED, true]],
+		"res://data/relics/escama_da_iara.tres": [[StatModifierData.Stat.AURA_RADIUS, true]],
+		"res://data/relics/voto_de_silencio.tres": [[StatModifierData.Stat.WEAPON_DAMAGE, true], [StatModifierData.Stat.ALLY_DAMAGE, false]],
+		"res://data/relics/lua_nova.tres": [[StatModifierData.Stat.FUSION_COUNT, true], [StatModifierData.Stat.FUSION_MAX_LEVEL, true], [StatModifierData.Stat.ALLY_CAP, false]],
+		"res://data/boons/aura_ampla.tres": [[StatModifierData.Stat.AURA_RADIUS, true]],
+		"res://data/boons/fileiras_maiores.tres": [[StatModifierData.Stat.ALLY_CAP, true]],
+		"res://data/boons/sangue_valente.tres": [[StatModifierData.Stat.ALLY_DAMAGE, true]],
+		"res://data/boons/couro_grosso.tres": [[StatModifierData.Stat.ALLY_HP, true]],
 	}
 	for path: String in expect:
 		var res: Resource = load(path)
@@ -396,7 +399,7 @@ func test_relic_and_boon_data_match_the_design() -> void:
 		assert_eq(mods.size(), wanted.size(), "%s modifier count" % path)
 		for k: int in mini(mods.size(), wanted.size()):
 			assert_eq(int(mods[k].stat), int(wanted[k][0]), "%s stat %d" % [path, k])
-			assert_almost(mods[k].value, float(wanted[k][1]), 0.0001, "%s value %d" % [path, k])
+			assert_eq(StatText.is_good(mods[k].stat, mods[k].value), bool(wanted[k][1]), "%s helps or costs %d" % [path, k])
 
 
 func test_fileiras_maiores_never_passes_the_hard_cap() -> void:

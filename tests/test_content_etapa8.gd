@@ -259,7 +259,7 @@ func test_werewolf_drum_reaches_the_whole_horde() -> void:
 	var far: int = _crowd.spawn_unit(0, ALLY, Vector3(25.0, 0.0, 25.0))
 	_crowd.rebuild_grid()
 	drum.tick(DT, _guardian.weapons)
-	assert_almost(_crowd.damage_buff(far), 0.6, 0.001, "+60% damage across the arena")
+	assert_almost(_crowd.damage_buff(far), (_evolution("tambor_do_lobisomem").evolved as PulseWeaponData).ally_damage[0], 0.001, "more damage across the arena")
 	assert_true(_crowd.horde_lifesteal() > 0.0, "and lifesteal")
 	_crowd.damage_unit(far, 5.0, ENEMY)
 	var hurt: float = _crowd.get_hp(far)

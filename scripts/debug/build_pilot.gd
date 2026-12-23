@@ -23,7 +23,7 @@ const HELPERS: Dictionary[StringName, Array] = {
 	&"multidao": ["tambor_de_guerra", "maraca", "borduna"],
 	&"veteranos": ["tambor_de_guerra", "zarabatana", "borduna"],
 	&"armas": ["arco_da_lua", "zarabatana", "borduna"],
-	&"fogo": ["fogo_de_tocha"],
+	&"fogo": ["fogo_de_tocha", "zarabatana", "borduna"],
 	&"controle": ["boleadeira", "maraca"],
 	&"oferenda": ["zarabatana", "tambor_de_guerra", "maraca"],
 }
