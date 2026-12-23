@@ -50,7 +50,5 @@ func description_key() -> StringName:
 	return boon.description_key if kind == Kind.BOON else weapon.description_key
 
 
-func color() -> Color:
-	if kind == Kind.EVOLUTION:
-		return evolution.card_color
-	return boon.card_color if kind == Kind.BOON else weapon.card_color
+func icon() -> Texture2D:
+	return boon.icon if kind == Kind.BOON else weapon.icon

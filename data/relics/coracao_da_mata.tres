@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat_modifier_data"]
 [ext_resource type="Script" path="res://scripts/data/effects/trigger_effect_data.gd" id="3_trigger_effect_data"]
 [ext_resource type="Script" path="res://scripts/data/effects/purification_action.gd" id="a1_purification_action"]
+[ext_resource type="Texture2D" path="res://assets/icons/coracao_da_mata.svg" id="icon"]
 
 [sub_resource type="Resource" id="Action_1"]
 script = ExtResource("a1_purification_action")
@@ -20,6 +21,7 @@ action = SubResource("Action_1")
 script = ExtResource("1_relic_data")
 id = &"coracao_da_mata"
 name_key = &"RELIC_CORACAO_DA_MATA_NAME"
+icon = ExtResource("icon")
 description_key = &"RELIC_CORACAO_DA_MATA_DESC"
 rarity = 3
 base_price = 75

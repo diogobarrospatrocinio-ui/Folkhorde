@@ -42,3 +42,7 @@ func apply(build: RunBuild) -> void:
 func update_price(config: ShopConfig, wave: int, build: RunBuild) -> void:
 	var levels: int = build.training_level(bonus.unit.id) if build != null else 0
 	price = config.price_at_wave(training.base_price + training.level_price_step * levels, wave)
+
+
+func icon() -> Texture2D:
+	return training.icon

@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/data/effects/trigger_effect_data.gd" id="3_trigger_effect_data"]
 [ext_resource type="Script" path="res://scripts/data/effects/timed_modifiers_action.gd" id="a1_timed_modifiers_action"]
 [ext_resource type="Resource" path="res://data/ground/luar.tres" id="v_lua"]
+[ext_resource type="Texture2D" path="res://assets/icons/lua_cheia.svg" id="icon"]
 
 [sub_resource type="Resource" id="TimedMod_1"]
 script = ExtResource("2_stat_modifier_data")
@@ -30,6 +31,7 @@ action = SubResource("Action_1")
 script = ExtResource("1_relic_data")
 id = &"lua_cheia"
 name_key = &"RELIC_LUA_CHEIA_NAME"
+icon = ExtResource("icon")
 description_key = &"RELIC_LUA_CHEIA_DESC"
 rarity = 2
 base_price = 52

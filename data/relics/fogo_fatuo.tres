@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/data/effects/trigger_effect_data.gd" id="3_trigger_effect_data"]
 [ext_resource type="Script" path="res://scripts/data/effects/area_damage_action.gd" id="a1_area_damage_action"]
 [ext_resource type="Resource" path="res://data/ground/explosao_fogo_fatuo.tres" id="v_fogo"]
+[ext_resource type="Texture2D" path="res://assets/icons/fogo_fatuo.svg" id="icon"]
 
 [sub_resource type="Resource" id="Action_1"]
 script = ExtResource("a1_area_damage_action")
@@ -21,6 +22,7 @@ action = SubResource("Action_1")
 script = ExtResource("1_relic_data")
 id = &"fogo_fatuo"
 name_key = &"RELIC_FOGO_FATUO_NAME"
+icon = ExtResource("icon")
 description_key = &"RELIC_FOGO_FATUO_DESC"
 rarity = 2
 base_price = 48

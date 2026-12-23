@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="ChallengeData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/challenge_data.gd" id="1_challenge"]
+[ext_resource type="Resource" path="res://data/relics/pacto_com_a_noite.tres" id="reward"]
 
 [resource]
 script = ExtResource("1_challenge")
@@ -14,3 +15,4 @@ forbidden_stat = &"used_escudo"
 reward_kind = 0
 reward_ids = Array[StringName]([&"pacto_com_a_noite"])
 reward_name_key = &"RELIC_PACTO_COM_A_NOITE_NAME"
+reward_item = ExtResource("reward")

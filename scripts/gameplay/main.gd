@@ -170,6 +170,7 @@ func _ready() -> void:
 	EventBus.golden_elite_appeared.connect(_on_golden_elite)
 	altar_markers.setup(guardian, camera, altars, golden_elite)
 	altar_markers.touch = touch_controls
+	altar_markers.balloon = cuca_balloon
 	challenges.stats = stats
 	challenges.completed.connect(_on_challenge_completed)
 	legends.closed.connect(_on_legends_closed)

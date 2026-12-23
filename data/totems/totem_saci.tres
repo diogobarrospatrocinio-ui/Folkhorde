@@ -1,12 +1,14 @@
-[gd_resource type="Resource" script_class="TotemData" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="TotemData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/totem_data.gd" id="1_totem"]
 [ext_resource type="Resource" path="res://data/units/saci.tres" id="2_tribe"]
+[ext_resource type="Texture2D" path="res://assets/icons/totem_saci.svg" id="icon"]
 
 [resource]
 script = ExtResource("1_totem")
 id = &"saci"
 name_key = &"TOTEM_SACI_NAME"
+icon = ExtResource("icon")
 tribe = ExtResource("2_tribe")
 rarity = 1
 base_price = 26

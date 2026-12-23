@@ -81,6 +81,13 @@ func balloon_rect() -> Rect2:
 	return Rect2(_root.position, _root.size)
 
 
+## Everything it covers now, portrait included; empty while she is quiet.
+func used_rect() -> Rect2:
+	if not _root.visible:
+		return Rect2()
+	return balloon_rect().merge(Rect2(_portrait.position, _portrait.size)) if _portrait.visible else balloon_rect()
+
+
 func _process(delta: float) -> void:
 	if _left > 0.0:
 		advance(minf(TimeScaleController.unscaled(delta), 0.1))

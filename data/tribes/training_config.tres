@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="TrainingConfig" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/tribes/training_config.gd" id="1_training_config"]
+[ext_resource type="Texture2D" path="res://assets/icons/treinar.svg" id="icon"]
 
 [resource]
 script = ExtResource("1_training_config")
@@ -10,3 +11,4 @@ max_levels = 9
 rarity = 0
 base_price = 18
 level_price_step = 8
+icon = ExtResource("icon")

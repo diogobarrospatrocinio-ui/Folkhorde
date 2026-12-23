@@ -7,9 +7,11 @@ extends CanvasLayer
 var system: LevelUpSystem
 
 ## The light of the level-up shows for a moment before the background gets dark.
+const SHOP_CONFIG: ShopConfig = preload("res://data/shop_config.tres")
 const DIM_SECONDS: float = 0.55
 const CARD_POP_SECONDS: float = 0.28
-const CARD_SIZE: Vector2 = Vector2(400.0, 420.0)
+const CARD_SIZE: Vector2 = Vector2(400.0, 440.0)
+const ICON_SIDE: float = 128.0
 const GOLDEN_BACKGROUND: Color = Color(0.36, 0.25, 0.05, 0.97)
 
 var _dim: ColorRect
@@ -54,31 +56,27 @@ func show_cards(cards: Array[LevelUpCard]) -> void:
 		UiStyle.focus(_card_buttons[0])
 
 
-## A card: icon, name, what it is (new, level, evolution) and what it does. The golden card of
-## an evolution is filled with gold.
+## A card: its picture, name, what it is (new, level, evolution) and what it does, in the
+## colour of its level. The golden card of an evolution is filled with gold.
 func _make_card(card: LevelUpCard, index: int) -> Button:
 	var golden: bool = card.kind == LevelUpCard.Kind.EVOLUTION
 	var b: Button = UiStyle.button("", 24, CARD_SIZE, &"")
 	b.name = "Card%d" % (index + 1)
-	UiStyle.card_button(b, card.color(), GOLDEN_BACKGROUND if golden else UiStyle.PANEL)
+	var look: int = system.config.card_look(card)
+	var color: Color = SHOP_CONFIG.rarity_color(look)
+	UiStyle.card_button(b, color, GOLDEN_BACKGROUND if golden else UiStyle.PANEL)
 	var box: VBoxContainer = UiStyle.column(8, BoxContainer.ALIGNMENT_BEGIN)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 24)
 	b.add_child(box)
-	var shape: RewardIcon.Shape = RewardIcon.Shape.WEAPON
-	if golden:
-		shape = RewardIcon.Shape.EVOLUTION
-	elif card.kind == LevelUpCard.Kind.BOON:
-		shape = RewardIcon.Shape.BOON
-	var icon: RewardIcon = RewardIcon.make(shape, false, 104.0)
-	icon.tint = card.color()
+	var icon: RewardIcon = RewardIcon.picture_of(card.icon(), color, look, ICON_SIDE)
 	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(icon)
 	var kind_line: String = "%s · %s" % [tr(&"LEVELUP_WEAPON") if card.kind == LevelUpCard.Kind.WEAPON else tr(&"LEVELUP_BOON"),
 		tr(&"LEVELUP_NEW") if card.new_level == 1 else tr(&"LEVELUP_LEVEL") % card.new_level]
 	if golden:
 		kind_line = tr(&"LEVELUP_EVOLUTION") % tr(card.evolution.weapon.name_key)
-	for line: Array in [[tr(card.name_key()), 33, UiStyle.BONE], [kind_line, 23, card.color().lightened(0.25)], [tr(card.description_key()), 24, UiStyle.BONE]]:
+	for line: Array in [[tr(card.name_key()), 33, UiStyle.BONE], [kind_line, 23, color.lightened(0.15)], [tr(card.description_key()), 24, UiStyle.BONE]]:
 		var words: Label = UiStyle.label(line[0] as String, line[1] as int, line[2] as Color)
 		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

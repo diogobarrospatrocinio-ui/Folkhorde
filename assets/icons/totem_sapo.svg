@@ -1,0 +1,27 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 128 128'>
+<polygon points='44.0,74.0 84.0,74.0 80.0,118.0 48.0,118.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<polygon points='46.0,80.0 10.0,72.0 20.0,90.0 46.0,94.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<polygon points='82.0,80.0 118.0,72.0 108.0,90.0 82.0,94.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<polygon points='34.0,112.0 94.0,112.0 102.0,122.0 26.0,122.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<circle cx='40.0' cy='26.0' r='15.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<circle cx='88.0' cy='26.0' r='15.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<ellipse cx='64.0' cy='52.0' rx='42.0' ry='29.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<polygon points='44.0,74.0 84.0,74.0 80.0,118.0 48.0,118.0' fill='#a86b3a'/>
+<polygon points='64.0,74.0 84.0,74.0 80.0,118.0 64.0,118.0' fill='#754522'/>
+<path d='M48.0 92.0 L56.0 100.0 L64.0 92.0 L72.0 100.0 L80.0 92.0' fill='none' stroke='#f6e7c4' stroke-width='4.0' stroke-linecap='round' stroke-linejoin='round'/>
+<polygon points='46.0,80.0 10.0,72.0 20.0,90.0 46.0,94.0' fill='#57b944'/>
+<polygon points='82.0,80.0 118.0,72.0 108.0,90.0 82.0,94.0' fill='#2f7a34'/>
+<polygon points='34.0,112.0 94.0,112.0 102.0,122.0 26.0,122.0' fill='#5d6772'/>
+<circle cx='40.0' cy='26.0' r='15.0' fill='#57b944'/>
+<circle cx='88.0' cy='26.0' r='15.0' fill='#2f7a34'/>
+<ellipse cx='64.0' cy='52.0' rx='42.0' ry='29.0' fill='#57b944'/>
+<path d='M64 23 A42 29 0 0 1 64 81 Q86 52 64 23 Z' fill='#2f7a34'/>
+<ellipse cx='64.0' cy='66.0' rx='30.0' ry='13.0' fill='#a6e36b'/>
+<path d='M30 54 Q64 70 98 54' fill='none' stroke='#160d1c' stroke-width='5.0' stroke-linecap='round' stroke-linejoin='round'/>
+<circle cx='40.0' cy='25.0' r='9.0' fill='#ffc53d'/>
+<ellipse cx='40.0' cy='25.0' rx='3.0' ry='6.0' fill='#160d1c'/>
+<circle cx='88.0' cy='25.0' r='9.0' fill='#ffc53d'/>
+<ellipse cx='88.0' cy='25.0' rx='3.0' ry='6.0' fill='#160d1c'/>
+<circle cx='57.0' cy='44.0' r='2.4' fill='#160d1c'/>
+<circle cx='71.0' cy='44.0' r='2.4' fill='#160d1c'/>
+</svg>

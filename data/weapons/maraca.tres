@@ -2,12 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/data/pulse_weapon_data.gd" id="1_pulse_weapon_data"]
 [ext_resource type="Resource" path="res://data/ground/onda_do_maraca.tres" id="2_onda_do_maraca"]
+[ext_resource type="Texture2D" path="res://assets/icons/maraca.svg" id="icon"]
 
 [resource]
 script = ExtResource("1_pulse_weapon_data")
 id = &"maraca"
 motion = &"pound"
 name_key = &"WEAPON_MARACA_NAME"
+icon = ExtResource("icon")
 description_key = &"WEAPON_MARACA_DESC"
 max_level = 5
 interval = PackedFloat32Array(5.0, 5.0, 5.0, 5.0, 5.0)

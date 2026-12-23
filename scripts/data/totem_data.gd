@@ -8,6 +8,8 @@ extends Resource
 
 @export var id: StringName = &""
 @export var name_key: StringName = &""
+## Its own picture (assets/icons, made by tools/generate_icons.py).
+@export var icon: Texture2D
 @export var tribe: UnitData
 @export var rarity: RelicData.Rarity = RelicData.Rarity.COMMON
 ## Price in Luz at wave 1; every copy already owned adds copy_price_step.

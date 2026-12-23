@@ -25,6 +25,8 @@ enum RewardKind { RELIC, WEAPON, GUARDIAN, MODE, LOOK }
 ## Ids of the content that stays locked until then.
 @export var reward_ids: Array[StringName] = []
 @export var reward_name_key: StringName = &""
+## The relic or weapon itself, for its picture and rarity; empty = the drawing of the kind.
+@export var reward_item: Resource
 
 
 ## How far a run got, 0..target.
@@ -41,3 +43,13 @@ func progress(stats: Dictionary) -> int:
 ## Looks can be switched on and off in the Caderno.
 func is_look() -> bool:
 	return reward_kind == RewardKind.LOOK
+
+
+func reward_icon() -> Texture2D:
+	if reward_item is RelicData:
+		return (reward_item as RelicData).icon
+	return (reward_item as WeaponData).icon if reward_item is WeaponData else null
+
+
+func reward_rarity() -> int:
+	return (reward_item as RelicData).rarity if reward_item is RelicData else RelicData.Rarity.COMMON

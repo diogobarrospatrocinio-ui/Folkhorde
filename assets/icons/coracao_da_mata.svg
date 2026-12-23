@@ -1,0 +1,18 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 128 128'>
+<path d='M64 116 Q14 80 14 48 A27 27 0 0 1 64 36 A27 27 0 0 1 114 48 Q114 80 64 116 Z' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<circle cx='64.0' cy='62.0' r='15.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<path d='M64 38 Q62 22 70 12' fill='none' stroke='#160d1c' stroke-width='15.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M64 116 Q14 80 14 48 A27 27 0 0 1 64 36 A27 27 0 0 1 114 48 Q114 80 64 116 Z' fill='#57b944'/>
+<path d='M64 116 Q114 80 114 48 A27 27 0 0 0 64 36 Z' fill='#2f7a34'/>
+<path d='M64.0 40.0 L64.0 106.0' fill='none' stroke='#a6e36b' stroke-width='5.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M64.0 72.0 L28.0 52.0' fill='none' stroke='#a6e36b' stroke-width='4.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M64.0 72.0 L100.0 52.0' fill='none' stroke='#57b944' stroke-width='4.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M64.0 88.0 L30.0 68.0' fill='none' stroke='#a6e36b' stroke-width='4.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M64.0 88.0 L98.0 68.0' fill='none' stroke='#57b944' stroke-width='4.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M64.0 103.0 L44.0 83.0' fill='none' stroke='#a6e36b' stroke-width='4.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M64.0 103.0 L84.0 83.0' fill='none' stroke='#57b944' stroke-width='4.0' stroke-linecap='round' stroke-linejoin='round'/>
+<circle cx='64.0' cy='62.0' r='15.0' fill='#ffc53d'/>
+<circle cx='64.0' cy='62.0' r='10.0' fill='#fff0a8'/>
+<circle cx='61.0' cy='59.0' r='4.0' fill='#ffffff'/>
+<path d='M64 38 Q62 22 70 12' fill='none' stroke='#754522' stroke-width='6.0' stroke-linecap='round' stroke-linejoin='round'/>
+</svg>

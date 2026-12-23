@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat_modifier_data"]
 [ext_resource type="Script" path="res://scripts/data/effects/trigger_effect_data.gd" id="3_trigger_effect_data"]
 [ext_resource type="Script" path="res://scripts/data/effects/heal_around_action.gd" id="a1_heal_around_action"]
+[ext_resource type="Texture2D" path="res://assets/icons/fogueira_dos_ancestrais.svg" id="icon"]
 
 [sub_resource type="Resource" id="Action_1"]
 script = ExtResource("a1_heal_around_action")
@@ -20,6 +21,7 @@ action = SubResource("Action_1")
 script = ExtResource("1_relic_data")
 id = &"fogueira_dos_ancestrais"
 name_key = &"RELIC_FOGUEIRA_DOS_ANCESTRAIS_NAME"
+icon = ExtResource("icon")
 description_key = &"RELIC_FOGUEIRA_DOS_ANCESTRAIS_DESC"
 rarity = 1
 base_price = 30

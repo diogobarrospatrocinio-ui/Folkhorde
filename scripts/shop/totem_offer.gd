@@ -35,3 +35,7 @@ func apply(build: RunBuild) -> void:
 func update_price(config: ShopConfig, wave: int, build: RunBuild) -> void:
 	var copies: int = build.totem_count(totem.id) if build != null else 0
 	price = config.price_at_wave(totem.base_price + totem.copy_price_step * copies, wave)
+
+
+func icon() -> Texture2D:
+	return totem.icon

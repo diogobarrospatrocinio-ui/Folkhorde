@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/relic_data.gd" id="1_relic_data"]
 [ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat_modifier_data"]
 [ext_resource type="Script" path="res://scripts/data/effects/trigger_effect_data.gd" id="3_trigger_effect_data"]
+[ext_resource type="Texture2D" path="res://assets/icons/cocar_do_cacique.svg" id="icon"]
 
 [sub_resource type="Resource" id="Mod_1"]
 script = ExtResource("2_stat_modifier_data")
@@ -13,6 +14,7 @@ value = 15.0
 script = ExtResource("1_relic_data")
 id = &"cocar_do_cacique"
 name_key = &"RELIC_COCAR_DO_CACIQUE_NAME"
+icon = ExtResource("icon")
 description_key = &"RELIC_COCAR_DO_CACIQUE_DESC"
 rarity = 1
 base_price = 36

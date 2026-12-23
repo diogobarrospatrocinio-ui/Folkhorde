@@ -2,12 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/data/pulse_weapon_data.gd" id="1_pulse_weapon_data"]
 [ext_resource type="Resource" path="res://data/ground/batida_do_tambor.tres" id="2_batida_do_tambor"]
+[ext_resource type="Texture2D" path="res://assets/icons/tambor_de_guerra.svg" id="icon"]
 
 [resource]
 script = ExtResource("1_pulse_weapon_data")
 id = &"tambor_de_guerra"
 motion = &"pound"
 name_key = &"WEAPON_TAMBOR_DE_GUERRA_NAME"
+icon = ExtResource("icon")
 description_key = &"WEAPON_TAMBOR_DE_GUERRA_DESC"
 max_level = 5
 interval = PackedFloat32Array(6.0, 6.0, 6.0, 6.0, 6.0)

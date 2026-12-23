@@ -1,14 +1,14 @@
 class_name Altar
 extends Node3D
-## One altar on the map: its model, its circle with the work done, a column of light and a
-## line of text. AltarSystem ticks it and runs its effect.
+## One altar on the map: its model, its circle with the work done and a column of light.
+## AltarSystem ticks it and runs its effect; AltarMarkers writes its name and [member line].
 
 const MATERIAL: ShaderMaterial = preload("res://assets/models/bosses/cauldron_material.tres")
 const RING_SHADER: Shader = preload("res://assets/shaders/altar_ring.gdshader")
 const RING_HEIGHT: float = 0.035
 const BEAM_HEIGHT: float = 9.0
-const LABEL_HEIGHT: float = 3.1
-const LABEL_SCALE: float = 0.012
+## Where its plate of text points at (AltarMarkers writes it on the screen).
+const LABEL_HEIGHT: float = 2.7
 ## The model shrinks into the ground this fast once the altar is used.
 const LEAVE_SECONDS: float = 0.6
 const FLASH_SECONDS: float = 0.12
@@ -21,12 +21,13 @@ var progress: float = 0.0
 var done: bool = false
 ## Price now (AltarSystem sets it).
 var price: int = 0
+## What it does now, already translated ("20 de Luz: ...", "faltam 5 de Luz").
+var line: String = ""
 
 var _ring: ShaderMaterial
 var _look: ModelLook
 var _model: MeshInstance3D
 var _beam: LightBeam
-var _label: Label3D
 var _leaving: float = 0.0
 var _pulse: float = 0.0
 
@@ -54,24 +55,14 @@ func build(altar: AltarData, cost: int) -> void:
 	add_child(circle)
 	_beam = LightBeam.make(data.color, 0.55, BEAM_HEIGHT)
 	add_child(_beam)
-	_label = Label3D.new()
-	_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	_label.no_depth_test = true
-	_label.pixel_size = LABEL_SCALE
-	_label.font_size = 40
-	_label.outline_size = 14
-	_label.modulate = data.color.lerp(Color.WHITE, 0.45)
-	_label.position.y = LABEL_HEIGHT
-	add_child(_label)
 	refresh_text("")
 
 
 ## [param note] replaces the hint for a while (missing Luz).
 func refresh_text(note: String) -> void:
-	var line: String = note if note != "" else tr(data.hint_key)
+	line = note if note != "" else tr(data.hint_key)
 	if note == "" and price > 0:
 		line = tr(&"ALTAR_PRICE") % [price, line]
-	_label.text = "%s\n%s" % [tr(data.name_key), line]
 
 
 ## The Guardian and [param allies] of the horde work on it for [param delta] seconds.
@@ -96,7 +87,6 @@ func finish() -> void:
 	done = true
 	_leaving = LEAVE_SECONDS
 	_ring.set_shader_parameter(&"progress", 1.0)
-	_label.visible = false
 
 
 ## False when it is gone and can be freed.

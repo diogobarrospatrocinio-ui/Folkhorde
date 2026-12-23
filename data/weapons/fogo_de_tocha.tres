@@ -2,11 +2,13 @@
 
 [ext_resource type="Script" path="res://scripts/data/trail_weapon_data.gd" id="1_trail_weapon_data"]
 [ext_resource type="Resource" path="res://data/ground/fogo_de_tocha.tres" id="2_fogo_de_tocha"]
+[ext_resource type="Texture2D" path="res://assets/icons/fogo_de_tocha.svg" id="icon"]
 
 [resource]
 script = ExtResource("1_trail_weapon_data")
 id = &"fogo_de_tocha"
 name_key = &"WEAPON_FOGO_DE_TOCHA_NAME"
+icon = ExtResource("icon")
 description_key = &"WEAPON_FOGO_DE_TOCHA_DESC"
 max_level = 5
 effect = ExtResource("2_fogo_de_tocha")

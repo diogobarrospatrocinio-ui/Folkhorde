@@ -2,15 +2,16 @@
 
 [ext_resource type="Script" path="res://scripts/data/pulse_weapon_data.gd" id="1_pulse_weapon_data"]
 [ext_resource type="Resource" path="res://data/ground/uivo_do_lobisomem.tres" id="v"]
+[ext_resource type="Texture2D" path="res://assets/icons/tambor_do_lobisomem.svg" id="icon"]
 
 [resource]
 script = ExtResource("1_pulse_weapon_data")
 id = &"tambor_do_lobisomem"
 motion = &"pound"
 name_key = &"EVOLUTION_TAMBOR_DO_LOBISOMEM_NAME"
+icon = ExtResource("icon")
 description_key = &"EVOLUTION_TAMBOR_DO_LOBISOMEM_DESC"
 max_level = 1
-card_color = Color(1.0, 0.78, 0.2, 1)
 interval = PackedFloat32Array(6.0)
 radius = PackedFloat32Array(14.0)
 ally_damage = PackedFloat32Array(0.5)

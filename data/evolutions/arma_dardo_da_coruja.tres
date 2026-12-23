@@ -1,15 +1,16 @@
 [gd_resource type="Resource" script_class="DartWeaponData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/dart_weapon_data.gd" id="1_dart_weapon_data"]
+[ext_resource type="Texture2D" path="res://assets/icons/dardo_da_coruja.svg" id="icon"]
 
 [resource]
 script = ExtResource("1_dart_weapon_data")
 id = &"dardo_da_coruja"
 motion = &"thrust"
 name_key = &"EVOLUTION_DARDO_DA_CORUJA_NAME"
+icon = ExtResource("icon")
 description_key = &"EVOLUTION_DARDO_DA_CORUJA_DESC"
 max_level = 1
-card_color = Color(1.0, 0.78, 0.2, 1)
 darts = PackedFloat32Array(3)
 damage = PackedFloat32Array(16)
 interval = PackedFloat32Array(0.44)

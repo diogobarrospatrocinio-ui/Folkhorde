@@ -23,6 +23,10 @@ func description_key() -> StringName:
 	return &""
 
 
+func icon() -> Texture2D:
+	return null
+
+
 ## Player-visible name and description (already translated).
 func title() -> String:
 	return tr(name_key())

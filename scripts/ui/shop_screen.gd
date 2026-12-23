@@ -10,7 +10,8 @@ signal closed()
 var shop: ShopSystem
 
 const POOR_TINT: Color = Color(1.0, 1.0, 1.0, 0.5)
-const CARD_SIZE: Vector2 = Vector2(340.0, 440.0)
+const CARD_SIZE: Vector2 = Vector2(340.0, 470.0)
+const ICON_SIDE: float = 118.0
 const BUTTON_SIZE: Vector2 = Vector2(296.0, 58.0)
 const LOCK_SIZE: Vector2 = Vector2(296.0, 46.0)
 
@@ -98,8 +99,7 @@ func refresh() -> void:
 		else:
 			var color: Color = shop.rarity_color(offer)
 			panel.add_theme_stylebox_override(&"panel", UiStyle.panel_style(UiStyle.BONE if offer.locked else color))
-			var icon: RewardIcon = RewardIcon.make(icon_of(offer), false, 88.0)
-			icon.tint = color
+			var icon: RewardIcon = RewardIcon.picture_of(offer.icon(), color, offer.rarity, ICON_SIDE)
 			icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			col.add_child(icon)
 			for line: Array in [[offer.title(), 29, UiStyle.BONE], [tr(StringName("RARITY_%d" % offer.rarity)), 20, color], [offer.description(), 22, UiStyle.BONE]]:
@@ -127,12 +127,6 @@ func refresh() -> void:
 	if visible and focus_slot >= 0:
 		var target: Button = _buy_buttons[focus_slot] if shop.can_buy(focus_slot) else _next
 		UiStyle.focus(target)
-
-
-static func icon_of(offer: ShopOffer) -> RewardIcon.Shape:
-	if offer is TotemOffer:
-		return RewardIcon.Shape.TOTEM
-	return RewardIcon.Shape.TRAINING if offer is TrainingOffer else RewardIcon.Shape.RELIC
 
 
 func press_buy(slot: int) -> void:

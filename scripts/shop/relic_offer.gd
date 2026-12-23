@@ -28,3 +28,7 @@ func apply(build: RunBuild) -> void:
 
 func update_price(config: ShopConfig, wave: int, _build: RunBuild) -> void:
 	price = config.price_at_wave(relic.base_price, wave)
+
+
+func icon() -> Texture2D:
+	return relic.icon

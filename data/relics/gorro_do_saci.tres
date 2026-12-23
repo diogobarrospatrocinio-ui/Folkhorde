@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat_modifier_data"]
 [ext_resource type="Script" path="res://scripts/data/effects/trigger_effect_data.gd" id="3_trigger_effect_data"]
 [ext_resource type="Script" path="res://scripts/data/effects/convert_killed_action.gd" id="4_convert_killed_action"]
+[ext_resource type="Texture2D" path="res://assets/icons/gorro_do_saci.svg" id="icon"]
 
 [sub_resource type="Resource" id="Sub_1"]
 script = ExtResource("4_convert_killed_action")
@@ -19,6 +20,7 @@ action = SubResource("Sub_1")
 script = ExtResource("1_relic_data")
 id = &"gorro_do_saci"
 name_key = &"RELIC_GORRO_DO_SACI_NAME"
+icon = ExtResource("icon")
 description_key = &"RELIC_GORRO_DO_SACI_DESC"
 rarity = 1
 base_price = 34

@@ -6,6 +6,7 @@ extends CanvasLayer
 
 signal closed()
 
+const SHOP_CONFIG: ShopConfig = preload("res://data/shop_config.tres")
 const COLUMNS: int = 2
 const ROW_SIZE: Vector2 = Vector2(880.0, 104.0)
 const EVOLUTION_SIZE: Vector2 = Vector2(343.0, 118.0)
@@ -94,7 +95,12 @@ func _challenge_row(challenge: ChallengeData) -> PanelContainer:
 	var done: bool = SaveSystem.is_done(challenge.id)
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override(&"separation", 16)
-	row.add_child(RewardIcon.make(challenge.reward_kind as int as RewardIcon.Shape, not done, 72.0))
+	var icon: RewardIcon = RewardIcon.make(challenge.reward_kind as int as RewardIcon.Shape, not done, 72.0)
+	icon.picture = challenge.reward_icon()
+	if icon.picture != null:
+		icon.rank = challenge.reward_rarity()
+		icon.tint = SHOP_CONFIG.rarity_color(icon.rank)
+	row.add_child(icon)
 	var words: VBoxContainer = VBoxContainer.new()
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -130,7 +136,11 @@ func _evolution_card(evolution: EvolutionData) -> PanelContainer:
 	var found: bool = SaveSystem.has_found(evolution.id)
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override(&"separation", 12)
-	row.add_child(RewardIcon.make(RewardIcon.Shape.EVOLUTION, not found, 60.0))
+	var icon: RewardIcon = RewardIcon.make(RewardIcon.Shape.EVOLUTION, not found, 64.0)
+	icon.picture = evolution.evolved.icon
+	icon.rank = RelicData.Rarity.LEGENDARY
+	icon.tint = SHOP_CONFIG.rarity_color(icon.rank)
+	row.add_child(icon)
 	var words: VBoxContainer = VBoxContainer.new()
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.alignment = BoxContainer.ALIGNMENT_CENTER

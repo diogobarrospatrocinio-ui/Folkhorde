@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="BoonData" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="BoonData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/boon_data.gd" id="1_boon_data"]
 [ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat_modifier_data"]
+[ext_resource type="Texture2D" path="res://assets/icons/sangue_valente.svg" id="icon"]
 
 [sub_resource type="Resource" id="Sub_1"]
 script = ExtResource("2_stat_modifier_data")
@@ -12,7 +13,7 @@ value = 0.08
 script = ExtResource("1_boon_data")
 id = &"sangue_valente"
 name_key = &"BOON_SANGUE_VALENTE_NAME"
+icon = ExtResource("icon")
 description_key = &"BOON_SANGUE_VALENTE_DESC"
 max_level = 5
-card_color = Color(1, 0.5, 0.45, 1)
 modifiers_per_level = Array[ExtResource("2_stat_modifier_data")]([SubResource("Sub_1")])

@@ -2,14 +2,15 @@
 
 [ext_resource type="Script" path="res://scripts/data/serpent_weapon_data.gd" id="1_serpent_weapon_data"]
 [ext_resource type="Resource" path="res://data/ground/serpente_de_fogo.tres" id="v"]
+[ext_resource type="Texture2D" path="res://assets/icons/trilha_do_boitata.svg" id="icon"]
 
 [resource]
 script = ExtResource("1_serpent_weapon_data")
 id = &"trilha_do_boitata"
 name_key = &"EVOLUTION_TRILHA_DO_BOITATA_NAME"
+icon = ExtResource("icon")
 description_key = &"EVOLUTION_TRILHA_DO_BOITATA_DESC"
 max_level = 1
-card_color = Color(1.0, 0.78, 0.2, 1)
 speed = 9.0
 turn_speed = 240.0
 leash = 13.0

@@ -11,4 +11,3 @@ id = &"dardo_da_coruja"
 weapon = ExtResource("2_weapon")
 relic = ExtResource("3_relic")
 evolved = ExtResource("4_evolved")
-card_color = Color(1.0, 0.78, 0.2, 1)

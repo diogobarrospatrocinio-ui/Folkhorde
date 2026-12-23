@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="RelicData" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="RelicData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/relic_data.gd" id="1_relic_data"]
 [ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat_modifier_data"]
+[ext_resource type="Texture2D" path="res://assets/icons/olho_da_coruja.svg" id="icon"]
 
 [sub_resource type="Resource" id="Sub_1"]
 script = ExtResource("2_stat_modifier_data")
@@ -12,6 +13,7 @@ value = 0.6
 script = ExtResource("1_relic_data")
 id = &"olho_da_coruja"
 name_key = &"RELIC_OLHO_DA_CORUJA_NAME"
+icon = ExtResource("icon")
 description_key = &"RELIC_OLHO_DA_CORUJA_DESC"
 rarity = 0
 base_price = 16

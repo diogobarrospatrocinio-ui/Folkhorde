@@ -2,12 +2,14 @@
 
 [ext_resource type="Script" path="res://scripts/data/snare_weapon_data.gd" id="1_snare_weapon_data"]
 [ext_resource type="Resource" path="res://data/ground/laco_da_boleadeira.tres" id="2_laco_da_boleadeira"]
+[ext_resource type="Texture2D" path="res://assets/icons/boleadeira.svg" id="icon"]
 
 [resource]
 script = ExtResource("1_snare_weapon_data")
 id = &"boleadeira"
 motion = &"throw"
 name_key = &"WEAPON_BOLEADEIRA_NAME"
+icon = ExtResource("icon")
 description_key = &"WEAPON_BOLEADEIRA_DESC"
 max_level = 5
 reach = 9.0

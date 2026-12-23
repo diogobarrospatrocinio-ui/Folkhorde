@@ -1,15 +1,16 @@
 [gd_resource type="Resource" script_class="ArrowWeaponData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/arrow_weapon_data.gd" id="1_arrow_weapon_data"]
+[ext_resource type="Texture2D" path="res://assets/icons/arco_da_lua.svg" id="icon"]
 
 [resource]
 script = ExtResource("1_arrow_weapon_data")
 id = &"arco_da_lua"
 motion = &"thrust"
 name_key = &"WEAPON_ARCO_DA_LUA_NAME"
+icon = ExtResource("icon")
 description_key = &"WEAPON_ARCO_DA_LUA_DESC"
 max_level = 5
-card_color = Color(0.75, 0.85, 1, 1)
 arrows = PackedFloat32Array(1, 1, 2, 2, 3)
 pierce = PackedFloat32Array(4, 5, 5, 6, 8)
 damage = PackedFloat32Array(10, 12, 13, 15, 17)

@@ -8,7 +8,6 @@ extends Resource
 @export var weapon: WeaponData
 @export var relic: RelicData
 @export var evolved: WeaponData
-@export var card_color: Color = Color(1.0, 0.78, 0.2)
 
 
 ## The weapon is at its max level, the relic is owned and it has not evolved yet.

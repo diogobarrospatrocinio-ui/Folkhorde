@@ -7,6 +7,8 @@ enum Rarity { COMMON, RARE, EPIC, LEGENDARY }
 
 @export var id: StringName = &""
 @export var name_key: StringName = &""
+## Its own picture (assets/icons, made by tools/generate_icons.py).
+@export var icon: Texture2D
 @export var description_key: StringName = &""
 @export var rarity: Rarity = Rarity.COMMON
 ## Price in Luz at wave 1 (ShopConfig makes it grow every wave).

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/relic_data.gd" id="1_relic_data"]
 [ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat_modifier_data"]
 [ext_resource type="Script" path="res://scripts/data/effects/trigger_effect_data.gd" id="3_trigger_effect_data"]
+[ext_resource type="Texture2D" path="res://assets/icons/pacto_com_a_noite.svg" id="icon"]
 
 [sub_resource type="Resource" id="Mod_1"]
 script = ExtResource("2_stat_modifier_data")
@@ -18,6 +19,7 @@ value = -0.2
 script = ExtResource("1_relic_data")
 id = &"pacto_com_a_noite"
 name_key = &"RELIC_PACTO_COM_A_NOITE_NAME"
+icon = ExtResource("icon")
 description_key = &"RELIC_PACTO_COM_A_NOITE_DESC"
 rarity = 3
 base_price = 60

@@ -2,15 +2,16 @@
 
 [ext_resource type="Script" path="res://scripts/data/snare_weapon_data.gd" id="1_snare_weapon_data"]
 [ext_resource type="Resource" path="res://data/ground/rede_da_iara.tres" id="v"]
+[ext_resource type="Texture2D" path="res://assets/icons/rede_da_iara.svg" id="icon"]
 
 [resource]
 script = ExtResource("1_snare_weapon_data")
 id = &"rede_da_iara"
 motion = &"throw"
 name_key = &"EVOLUTION_REDE_DA_IARA_NAME"
+icon = ExtResource("icon")
 description_key = &"EVOLUTION_REDE_DA_IARA_DESC"
 max_level = 1
-card_color = Color(1.0, 0.78, 0.2, 1)
 reach = 12.0
 interval = PackedFloat32Array(6.0)
 root_seconds = PackedFloat32Array(2.4)
