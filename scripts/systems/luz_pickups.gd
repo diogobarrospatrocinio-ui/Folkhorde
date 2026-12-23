@@ -86,8 +86,8 @@ func drop(at: Vector3, amount: int) -> void:
 			continue
 		_free_count -= 1
 		var k: int = _free[_free_count]
-		var angle: float = GameState.rng_cosmetic.randf() * TAU
-		var radius: float = GameState.rng_cosmetic.randf() * config.scatter_radius
+		var angle: float = GameState.rng_pickups.randf() * TAU
+		var radius: float = GameState.rng_pickups.randf() * config.scatter_radius
 		_active[k] = 1
 		_flying[k] = 0
 		_reset[k] = 1

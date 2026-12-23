@@ -7,7 +7,8 @@ extends Node
 ## videos), --autoplay-waves=N (quit after
 ## wave N ends), --autoplay-seconds=S (quit after S seconds of play), --seed=N,
 ## --autoplay-perf (time every system with PerfProbe and print the breakdown at the end),
-## --autoplay-report=S (status line every S seconds, default 10), --autoplay-skip-to=N
+## --autoplay-report=S (status line every S seconds, default 10), --autoplay-digest (adds the
+## digest of the whole fight to it, to prove that two versions play the same run), --autoplay-skip-to=N
 ## (skips waves with F2 until wave N, to reach a boss quickly; the horde stays small),
 ## --autoplay-force=N (once there, adds a mixed horde up to N of Legion Force),
 ## --autoplay-level=N (starts with the cards of N levels, so that a late wave is a fair fight),
@@ -54,6 +55,7 @@ var _menu_wait: float = 0.0
 var _time: float = 0.0
 var _formation_timer: float = 0.0
 var _report_timer: float = 0.0
+var _digest: bool = false
 var _choices: int = 0
 var _shops: int = 0
 var _perf: bool = false
@@ -83,6 +85,8 @@ func _ready() -> void:
 			_perf = true
 		elif arg.begins_with("--autoplay-report="):
 			report_seconds = maxf(arg.trim_prefix("--autoplay-report=").to_float(), 0.5)
+		elif arg == "--autoplay-digest":
+			_digest = true
 		elif arg.begins_with("--autoplay-skip-to="):
 			skip_to_wave = arg.trim_prefix("--autoplay-skip-to=").to_int()
 		elif arg.begins_with("--autoplay-force="):
@@ -318,6 +322,8 @@ func _report() -> void:
 		GameState.run_time, GameState.wave, main.waves.time_left_in_wave(), crowd.ally_count, crowd.enemy_count,
 		crowd.legion_force, crowd.fusions_total, main.guardian.hp, main.guardian.max_hp(), main.level_up.level,
 		GameState.luz, main.luz_pickups.active_count(), main.projectiles.active_count(), main.current_formation().id])
+	if _digest:
+		print("[bot] digest=%d guardian=%s luz=%d combat=%d" % [crowd.state_digest(), var_to_str(main.guardian.global_position), GameState.luz_earned, GameState.rng_combat.state])
 	var boss: Boss = main.boss
 	if boss != null and is_instance_valid(boss):
 		var b: Vector3 = boss.global_position

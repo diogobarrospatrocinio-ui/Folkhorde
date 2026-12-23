@@ -1885,6 +1885,12 @@ func get_max_hp(index: int) -> float:
 	return _max_hp[index]
 
 
+## One number for everything that decides a fight: two runs are identical while it is equal
+## (robot option --autoplay-digest).
+func state_digest() -> int:
+	return hash([_alive_count, _position, _velocity, _hp, _max_hp, _type, _level, _team, _flags, _damage, _stun, _root, _confusion, _slow])
+
+
 func get_unit_position(index: int) -> Vector3:
 	return _position[index]
 

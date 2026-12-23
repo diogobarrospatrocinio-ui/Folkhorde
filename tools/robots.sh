@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The two robots of the balance goal (Etapa 8), without invincibility, on several seeds:
 #   still = never moves (it must die early), dodge = gets out of the marked attacks.
-#   tools/robots.sh [--mode=still|dodge|both] [--jobs=N] [--out=DIR] [--project=DIR] [seed ...]
+#   tools/robots.sh [--mode=still|dodge|both] [--guardian=ibere|jaci] [--jobs=N] [--out=DIR] [--project=DIR] [seed ...]
 # Default: both, seeds 1-10, 3 at a time (about 5 minutes; the logs stay in DIR).
 # Goal: still dies by wave 6 in 8 of 10 or more; dodge reaches wave 10 in 7 or more and wins 3 to 5.
 set -euo pipefail
@@ -11,6 +11,7 @@ MODE=both
 JOBS=3
 OUT=""
 PROJECT="$ROOT_DIR"
+GUARDIAN=ibere
 SEEDS=()
 for arg in "$@"; do
 	case "$arg" in
@@ -18,6 +19,7 @@ for arg in "$@"; do
 		--jobs=*) JOBS="${arg#*=}" ;;
 		--out=*) OUT="${arg#*=}" ;;
 		--project=*) PROJECT="${arg#*=}" ;;
+		--guardian=*) GUARDIAN="${arg#*=}" ;;
 		*) SEEDS+=("$arg") ;;
 	esac
 done
@@ -31,7 +33,7 @@ for mode in "${MODES[@]}"; do
 	for seed in "${SEEDS[@]}"; do
 		while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do wait -n || true; done
 		timeout 900 "$GODOT" --headless --fixed-fps 60 --path "$PROJECT" res://scenes/main/main.tscn -- \
-			--autoplay "--autoplay-$mode" --autoplay-waves=15 --seed="$seed" --autoplay-report=5 "--telemetry=$OUT/csv" > "$OUT/${mode}_$seed.log" 2>&1 &
+			--autoplay "--autoplay-$mode" --autoplay-waves=15 --seed="$seed" --autoplay-report=5 --autoplay-digest "--guardian=$GUARDIAN" "--telemetry=$OUT/csv" > "$OUT/${mode}_$seed.log" 2>&1 &
 	done
 done
 wait || true
