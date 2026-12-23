@@ -1,10 +1,12 @@
 class_name DebugArgs
 extends RefCounted
-## Command line of the debug tools. The only link between the game and the test robot, which is
-## not in the release builds (export_presets.cfg): in a release build everything here is off.
+## Command line of the debug tools. The only link between the game and the test robot and the
+## telemetry, which are not in the release builds (export_presets.cfg): in a release build everything here is off.
 
 const ROBOT_SCRIPT: String = "res://scripts/debug/autoplay_bot.gd"
 const ROBOT_ARG: String = "--autoplay"
+const TELEMETRY_SCRIPT: String = "res://scripts/debug/telemetry.gd"
+const TELEMETRY_ARG: String = "--telemetry="
 const SEED_ARG: String = "--seed="
 
 
@@ -19,6 +21,24 @@ static func make_robot() -> Node:
 		return null
 	var node: Node = (load(ROBOT_SCRIPT) as GDScript).new() as Node
 	node.name = "AutoplayBot"
+	return node
+
+
+## Notes of the balance of this run, or null: only in a debug build, for a person who plays with
+## the save on, or for a robot that got a folder to write in (--telemetry=FOLDER).
+static func make_telemetry() -> Node:
+	if not OS.is_debug_build():
+		return null
+	var wanted: String = ""
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with(TELEMETRY_ARG):
+			wanted = arg.trim_prefix(TELEMETRY_ARG)
+	if wanted == "" and SaveSystem.path == "":
+		return null
+	var node: Node = (load(TELEMETRY_SCRIPT) as GDScript).new() as Node
+	node.name = "Telemetry"
+	if wanted != "":
+		node.set(&"folder", wanted)
 	return node
 
 

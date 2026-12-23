@@ -31,7 +31,7 @@ for mode in "${MODES[@]}"; do
 	for seed in "${SEEDS[@]}"; do
 		while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do wait -n || true; done
 		timeout 900 "$GODOT" --headless --fixed-fps 60 --path "$PROJECT" res://scenes/main/main.tscn -- \
-			--autoplay "--autoplay-$mode" --autoplay-waves=15 --seed="$seed" --autoplay-report=5 > "$OUT/${mode}_$seed.log" 2>&1 &
+			--autoplay "--autoplay-$mode" --autoplay-waves=15 --seed="$seed" --autoplay-report=5 "--telemetry=$OUT/csv" > "$OUT/${mode}_$seed.log" 2>&1 &
 	done
 done
 wait || true

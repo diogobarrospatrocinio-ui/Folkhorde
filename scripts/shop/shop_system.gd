@@ -19,6 +19,7 @@ var is_open: bool = false
 ## One entry per slot; null = empty (bought, or nothing left to offer).
 var offers: Array[ShopOffer] = []
 var purchases: int = 0
+var rerolls_total: int = 0
 ## Free relics waiting for the next shop (Altar do Desafio, Baú do Malasartes).
 var gifts: int = 0
 
@@ -48,6 +49,7 @@ func reroll() -> bool:
 		return false
 	GameState.luz -= cost
 	rerolls_done += 1
+	rerolls_total += 1
 	_roll(false)
 	return true
 

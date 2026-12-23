@@ -105,6 +105,10 @@ func _ready() -> void:
 	if robot != null:
 		robot.set(&"main", self)
 		add_child(robot)
+	var telemetry: Node = DebugArgs.make_telemetry()
+	if telemetry != null:
+		telemetry.set(&"main", self)
+		add_child(telemetry)
 	var crowd: CrowdManager = arena.crowd
 	guardian.arena_half_size = arena.half_size()
 	guardian.crowd = crowd

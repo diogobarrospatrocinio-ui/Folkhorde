@@ -18,6 +18,8 @@ var weapons: WeaponSystem
 var build: RunBuild = RunBuild.new()
 var level: int = 1
 var xp: int = 0
+## XP of the whole run (telemetry).
+var xp_total: int = 0
 var pending: int = 0
 var cards: Array[LevelUpCard] = []
 var rerolls_left: int = 0
@@ -64,6 +66,7 @@ func add_xp(amount: int) -> void:
 	if amount <= 0:
 		return
 	xp += amount
+	xp_total += amount
 	while xp >= xp_to_next():
 		xp -= xp_to_next()
 		level += 1

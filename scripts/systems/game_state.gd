@@ -23,6 +23,8 @@ const STREAM_NAMES: Array[StringName] = [
 
 var run_seed: int = 0
 var luz: int = 0
+## Luz received in the whole run (telemetry).
+var luz_earned: int = 0
 ## Current wave (WaveManager sets it).
 var wave: int = 1
 ## Run-wide stat modifiers from Dons and relics (cleared by start_run).
@@ -59,6 +61,7 @@ func _ready() -> void:
 func start_run(seed_value: int) -> void:
 	run_seed = seed_value
 	luz = 0
+	luz_earned = 0
 	wave = 1
 	run_time = 0.0
 	# A slow motion or hit-stop never survives into a new run (TimeScaleController).
@@ -116,6 +119,7 @@ func new_run_seed() -> int:
 
 func add_luz(amount: int) -> void:
 	luz += amount
+	luz_earned += amount
 
 
 func set_guardian_invincible(enabled: bool) -> void:

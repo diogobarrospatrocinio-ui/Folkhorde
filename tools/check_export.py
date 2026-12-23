@@ -22,7 +22,7 @@ REQUIRED = {"web": {"index.html", "index.js", "index.wasm", "index.pck"}, "windo
 ## The console wrapper is only for debug builds.
 DEBUG_ONLY = {"Folkhorde.console.exe"}
 NEVER = ("tests/", "tools/", "docs/", "releases/", "benchmark/", "scripts/art/", "scenes/art/")
-NEVER_IN_RELEASE = ("scenes/benchmark/", "scripts/debug/benchmark", "scripts/debug/autoplay_bot", "scripts/debug/dodge_pilot", "scripts/debug/frame_probe")
+NEVER_IN_RELEASE = ("scenes/benchmark/", "scripts/debug/benchmark", "scripts/debug/autoplay_bot", "scripts/debug/dodge_pilot", "scripts/debug/frame_probe", "scripts/debug/telemetry")
 MUST_HAVE = ("project.binary", "scenes/main/title.tscn", "scenes/main/main.tscn")
 
 
