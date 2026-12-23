@@ -60,6 +60,13 @@ Nenhum pacote de terceiros foi usado. Todos os modelos em `assets/models/` foram
 | `props/rock_a.res`, `rock_b.res`, `log.res` | Pedras e troncos (obstáculos) |
 | `*/*_material.tres` | Materiais (cores, brilho, contorno e movimento) |
 
-## Fontes e músicas
+## Fontes (Etapa 10)
 
-Ainda não há fontes nem músicas de terceiros (a música vem na Etapa 10). Todo recurso de terceiros que entrar no projeto precisa ser listado aqui, com autor, licença e link.
+As duas únicas peças de terceiros do jogo, além do motor. As duas têm licença livre **SIL Open Font License 1.1** (uso comercial permitido), e o texto da licença está ao lado de cada arquivo.
+
+| Arquivo | Fonte | Autores | Onde aparece |
+|---|---|---|---|
+| `assets/fonts/fredoka_semibold.ttf` | [Fredoka](https://github.com/hafontia/Fredoka-One) (peso SemiBold) | The Fredoka Project Authors | Todos os textos e números |
+| `assets/fonts/new_rocker.ttf` | [New Rocker](https://fonts.google.com/specimen/New+Rocker) | Pablo Impallari, Brenda Gallo e Rodrigo Fuenzalida | Título do jogo, títulos das telas e nomes dos chefes |
+
+Todo recurso de terceiros que entrar no projeto precisa ser listado aqui, com autor, licença e link.

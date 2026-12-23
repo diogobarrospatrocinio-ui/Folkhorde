@@ -106,7 +106,7 @@ Added in Etapa 2:
 Added in Etapa 3:
 - `data/difficulty_config.tres` (`DifficultyConfig`, enemy growth per wave), `data/fury_config.tres` (`FuryConfig`), `data/camera_config.tres` (`CameraConfig`, zoom `Curve`).
 - `scripts/gameplay/fury_state.gd` (Fury hysteresis and blend) and `scripts/gameplay/run_stats.gd` (per-run stats, `[run]` console line).
-- `scripts/ui/hud.gd` (minimal HUD) and `scripts/ui/defeat_screen.gd` (placeholder defeat screen).
+- `scripts/ui/hud.gd` (minimal HUD, final since Etapa 10) and `scripts/ui/defeat_screen.gd` (placeholder defeat screen).
 - `assets/shaders/unit_common.gdshaderinc` (shared unit vertex code) and `assets/shaders/unit_outline.gdshader` (outline next pass).
 - `PLAYTEST.md` at the project root: playtest script and questions (PT-BR).
 - `scripts/ui/touch_controls.gd` (provisional touch joystick + ability button + formation button, only on touch screens; feeds the same Input Map actions).
@@ -170,6 +170,19 @@ Added in Etapa 9 (the last stage with new features; feature freeze after it):
 - Código de Desafio: `data/challenge_code.tres` (`ChallengeCodeConfig`; **never change or reorder its words, numbers, guardians or modes: every shared code would open another run; new ones only at the end**), `scripts/progression/challenge_code.gd` (`ChallengeCode`, the encoding is explained at the top), `scripts/ui/code_screen.gd` (`CodeScreen`, on-screen keys). The seeds of the game go from 0 to 79,999. `scripts/progression/daily_challenge.gd` (`DailyChallenge`). `GameState.choose_run()` says what the next run is (free, daily, code).
 - `scripts/progression/stable_draw.gd` (`StableDraw`): cards and shop draw with one roll per slot and a number per item, so content that is still locked does not change the other offers of a seed. Never draw offers in any other way.
 - `docs/screenshots/etapa-09/`: marks, result screen, code screen and Card da Partida.
+
+Added in Etapa 10 (audio, menus, options, translation):
+- Music and sounds are made by code: `tools/audio_kit.py` (instruments), `tools/generate_music.py` → `assets/audio/music/*.ogg`, `tools/generate_sfx.py` → `assets/audio/sfx/*.wav`. `data/audio/audio_config.tres` (`AudioConfig`: tracks, layers as `MusicTrackData` / `MusicLayerData`, thresholds of the Legion Force), `scripts/systems/music_player.gd` (`MusicPlayer`, under `AudioManager`). Buses: Master, Music, SFX, UI; only volumes, no bus effects (the Web plays samples).
+- `assets/fonts/` (Fredoka for text, New Rocker for titles, SIL OFL, licences beside them) and `assets/theme/folkhorde_theme.tres`, installed by `UiStyle.install()` when the game starts (never the project setting: a clean import would fail before the font exists).
+- `scripts/ui/ui_style.gd` (`UiStyle`: palette and every label, button, panel, bar; `UiStyle.focus()` is the only way to select something in a screen that just opened), `fit_box.gd` (`FitBox`, shrinks a screen that does not fit), `skill_slot.gd` (`SkillSlot`, icon + cooldown of formation, Oferenda and ability; also painted by the touch buttons), `model_portrait.gd`, `title_stage.gd` (the Cuca laughing on the title), `guardian_select.gd`, `options_screen.gd`. `scenes/ui/`: one thin scene per screen.
+- `Settings`: volumes, full screen, language, damage numbers, reduced shake, FPS counter (off by default). Saved by `SaveSystem`, applied at startup.
+- `BossBar.keep_clear()` moves the bar of the boss when it would cover the boss; the name of a boss is written inside the black band of its entrance. Never put text over a boss.
+- `UnitData.tag_key` / `BossData.tag_key`: the short description of a creature, also for foreigners. Each new creature is presented once per run.
+- The body colour of each allied creature is `ally_body` in `assets/models/units/*_material.tres` (always inside the warm family of the team); allies have a dark outline, enemies a pale lilac one.
+- `ui_accept` / `ui_cancel` are defined in `project.godot` because Godot gives them no controller button.
+- `tests/source_scan.gd`: finds visible text written in code or scenes and translation keys that nobody uses. `scripts/debug/debug_args.gd` (`DebugArgs`): the only reader of the debug command-line options; a release build ignores them all.
+- `tools/check_export.py`: run by `tools/export.sh` on every export; fails if a test, tool, debug page or any file outside the list is in the build. `export_presets.cfg` has 4 presets (Windows and Web, release and debug).
+- `docs/screenshots/etapa-10/`.
 
 ## 10. Autoloads
 
