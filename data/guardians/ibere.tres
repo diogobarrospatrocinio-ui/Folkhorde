@@ -23,7 +23,7 @@ value = 1.0
 [sub_resource type="Resource" id="Passive_ca"]
 script = ExtResource("stat_wd")
 stat = 34
-value = 0.035
+value = 0.03
 
 [resource]
 script = ExtResource("1_guardian")
