@@ -1,5 +1,7 @@
 # PROGRESSO — Folkhorde
 
+> **Branch atual do trabalho: `claude/admiring-maxwell-g4uf8i`** (desde 2026-12-23). Ela continua a `claude/eager-ptolemy-c5osbw`, que parou no fim da Etapa Visual. No GitHub Desktop, escolha esta em **Current branch** antes de clicar em **Pull origin**.
+
 ## Etapa atual: 11 e Etapa Visual — Arte da mata (status: pronta na nuvem; faltam o playtest e o FPS nos aparelhos do Diogo)
 
 > **Funcionalidades congeladas desde a Etapa 9.** A Etapa Visual mudou só a aparência.
