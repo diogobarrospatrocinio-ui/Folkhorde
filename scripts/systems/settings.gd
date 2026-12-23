@@ -7,6 +7,8 @@ extends Node
 enum Quality { LOW = 0, HIGH = 1 }
 
 signal quality_changed(quality: Quality)
+## Another window, tab or app is in front of the game (true), or the player came back.
+signal away_changed(away: bool)
 
 const DEFAULT_LOCALE: String = "pt_BR"
 ## What the browser says about the device; looks_mobile() decides. The user agent alone is not
@@ -49,6 +51,10 @@ var quality: Quality = Quality.HIGH
 ## Phone or tablet; found once, at the start.
 var handheld: bool = false
 var menu_scale: float = 1.0
+var away: bool = false
+
+## The browser calls it when the tab is hidden; it must stay referenced.
+var _on_tab_change: JavaScriptObject
 
 
 func _enter_tree() -> void:
@@ -59,6 +65,30 @@ func _ready() -> void:
 	handheld = is_mobile()
 	menu_scale = HANDHELD_MENU_SCALE if handheld else 1.0
 	load_from_save()
+	if OS.has_feature("web"):
+		# A phone that goes to another app hides the page without taking the focus from it.
+		_on_tab_change = JavaScriptBridge.create_callback(_read_tab)
+		var page: JavaScriptObject = JavaScriptBridge.get_interface("document")
+		page.addEventListener("visibilitychange", _on_tab_change)
+
+
+func _notification(what: int) -> void:
+	match what:
+		NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED:
+			set_away(true)
+		NOTIFICATION_APPLICATION_FOCUS_IN, NOTIFICATION_WM_WINDOW_FOCUS_IN, NOTIFICATION_APPLICATION_RESUMED:
+			set_away(false)
+
+
+func _read_tab(_event: Array) -> void:
+	set_away(str(JavaScriptBridge.eval("document.visibilityState", true)) == "hidden")
+
+
+func set_away(value: bool) -> void:
+	if away == value:
+		return
+	away = value
+	away_changed.emit(away)
 
 
 ## Reads the options kept in the save (the defaults of this device if there are none) and

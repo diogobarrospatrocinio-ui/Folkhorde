@@ -13,6 +13,7 @@ func _game() -> Main:
 
 
 func _leave(main: Main) -> void:
+	Settings.set_away(false)
 	main.queue_free()
 	await tree().process_frame
 	tree().paused = false
@@ -94,7 +95,7 @@ func test_pause_during_the_entrance_of_a_boss() -> void:
 	main.start_boss(data)
 	main.open_pause()
 	assert_false(main.pause_screen.visible, "the entrance cannot be paused")
-	main.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	Settings.set_away(true)
 	assert_false(main.pause_screen.visible, "not even by another window")
 	await _frames(40)
 	assert_false(main.is_cinematic(), "the entrance ended")
@@ -106,14 +107,14 @@ func test_pause_during_the_entrance_of_a_boss() -> void:
 
 func test_the_game_waits_when_the_window_loses_the_focus() -> void:
 	var main: Main = await _game()
-	main.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	Settings.set_away(true)
 	assert_true(main.pause_screen.visible and tree().paused, "paused")
-	main.notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+	Settings.set_away(false)
 	assert_true(main.pause_screen.visible, "the player decides when to go on")
 	main.pause_screen.close_screen()
 	assert_false(tree().paused, "goes on")
 	_level_up(main)
-	main.notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	Settings.set_away(true)
 	assert_false(main.pause_screen.visible, "the cards already wait")
 	main.level_up_screen.choose(0)
 	assert_false(tree().paused, "goes on after the cards")

@@ -51,6 +51,7 @@ func _ready() -> void:
 	music.name = "Music"
 	add_child(music)
 	music.setup(load(CONFIG_PATH) as AudioConfig if ResourceLoader.exists(CONFIG_PATH) else AudioConfig.new())
+	Settings.away_changed.connect(_on_away_changed)
 
 
 ## Volume of a bus, 0 (mute) to 1.
@@ -64,11 +65,8 @@ func set_bus_volume(bus: StringName, level: float) -> void:
 
 ## The browser goes on playing the music of a tab that nobody sees, so it is muted there. On a
 ## computer the window only pauses (Main) and the music gets low, like in the pause menu.
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and (OS.has_feature("web") or OS.has_feature("mobile")):
-		set_away(true)
-	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
-		set_away(false)
+func _on_away_changed(away: bool) -> void:
+	set_away(away and (OS.has_feature("web") or OS.has_feature("mobile")))
 
 
 func set_away(away: bool) -> void:

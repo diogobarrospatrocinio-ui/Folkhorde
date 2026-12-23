@@ -138,6 +138,7 @@ func _ready() -> void:
 	defeat_screen.guardian = guardian
 	defeat_screen.replay_config = replay.config
 	defeat_screen.juice_config = effects.juice.config
+	Settings.away_changed.connect(_on_away_changed)
 	waves.boss_timed_out.connect(_on_boss_timed_out)
 	waves.crowd = crowd
 	waves.arena_data = arena.data
@@ -314,14 +315,10 @@ func open_pause() -> void:
 
 ## Another window or tab, a call on the phone: the game waits. In the entrance of a boss the
 ## menu opens as soon as the entrance ends.
-func _notification(what: int) -> void:
-	if not is_node_ready() or DebugArgs.robot():
-		return
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		_pause_wanted = true
+func _on_away_changed(away: bool) -> void:
+	_pause_wanted = away and not DebugArgs.robot()
+	if _pause_wanted:
 		open_pause()
-	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
-		_pause_wanted = false
 
 
 func is_run_over() -> bool:
