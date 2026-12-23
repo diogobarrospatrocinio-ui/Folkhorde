@@ -26,13 +26,16 @@ uniform float convertible_width = 0.06;
 uniform float elite_width = 0.045;
 uniform float near_distance = 16.0;
 uniform float outline_pulse = 0.3;
+uniform float ally_far_shade = 0.82;
 
 varying flat float v_state;
 varying flat float v_elite;
 varying flat float v_hunter;
 varying flat float v_golden;
+varying flat float v_far;
 
 void vertex() {
+	v_far = clamp(length(MODELVIEW_MATRIX[3].xyz) / near_distance - 1.0, 0.0, 1.0);
 	float kind = floor(UV.x + 0.5);
 	v_state = unit_state(INSTANCE_CUSTOM, MODEL_MATRIX[3].xyz);
 	v_elite = unit_is_elite(INSTANCE_CUSTOM);
@@ -61,5 +64,8 @@ void fragment() {
 	if (v_golden > 0.5) {
 		outside = vec3(1.0, 0.97, 0.75);
 	}
-	ALBEDO = v_state < 0.5 ? ally_outline_color.rgb : (v_state < 1.5 ? convertible_outline_color.rgb : outside);
+	// From far away a full horde is a wall of outlines: the gold gets darker, so that the lines
+	// separate the creatures instead of joining them.
+	vec3 ally = ally_outline_color.rgb * mix(1.0, ally_far_shade, v_far);
+	ALBEDO = v_state < 0.5 ? ally : (v_state < 1.5 ? convertible_outline_color.rgb : outside);
 }

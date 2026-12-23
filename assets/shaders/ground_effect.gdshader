@@ -59,9 +59,13 @@ void fragment() {
 		float tongues = noise(q * 1.5 + vec2(sin(angle) * 0.6, -now * 2.6)) * 0.62 + noise(q * 3.4 - vec2(now * 0.7, now * 4.2)) * 0.38;
 		float heat = (1.0 - r * 0.95) + (tongues - 0.5) * 1.5;
 		heat *= 1.0 - smoothstep(0.8, 1.0, r);
-		float burnt = 0.45 * (1.0 - smoothstep(0.5, 0.92, r));
+		// Our own fire is mostly burnt ground with small flames: the horde that stands on it
+		// keeps its colours. The purple fire of the enemies hurts, so it burns whole.
+		float ours = step(v_color.b, v_color.g);
+		heat -= 0.3 * ours;
+		float burnt = mix(0.45, 0.5, ours) * (1.0 - smoothstep(0.5, 0.92, r));
 		float flame = smoothstep(0.36, 0.42, heat);
-		color = mix(color * 0.12, color * 0.8, flame);
+		color = mix(color * 0.12, color * mix(0.8, 0.72, ours), flame);
 		color = mix(color, v_color.rgb * 1.1, smoothstep(0.62, 0.68, heat));
 		color = mix(color, mix(v_color.rgb, vec3(1.0, 0.98, 0.72), 0.6), smoothstep(1.0, 1.06, heat));
 		alpha = max(burnt, flame * 0.88);
