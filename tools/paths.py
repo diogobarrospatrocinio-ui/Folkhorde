@@ -38,9 +38,11 @@ def play(job):
             command.append("--guardian=%s" % options["guardian"])
         with open(log, "w", encoding="utf-8") as f:
             try:
-                subprocess.run(command, stdout=f, stderr=subprocess.STDOUT, timeout=1200, check=False)
+                code = subprocess.run(command, stdout=f, stderr=subprocess.STDOUT, timeout=1200, check=False).returncode
+                if code != 0:
+                    f.write("\n[paths] the game closed with code %d\n" % code)
             except subprocess.TimeoutExpired:
-                pass
+                f.write("\n[paths] stopped after 1200 s\n")
     text = open(log, encoding="utf-8", errors="replace").read()
     run = re.findall(r"^\[run\] victory=.*$", text, re.M)
     if not run:
