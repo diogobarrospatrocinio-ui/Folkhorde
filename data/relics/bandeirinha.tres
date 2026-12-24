@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="RelicData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/relic_data.gd" id="relic"]
+[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="mod"]
+[ext_resource type="Texture2D" path="res://assets/icons/bandeirinha.svg" id="icon"]
+
+[sub_resource type="Resource" id="M0"]
+script = ExtResource("mod")
+stat = 1
+value = 14.0
+
+[sub_resource type="Resource" id="M1"]
+script = ExtResource("mod")
+stat = 29
+value = 0.02
+
+[resource]
+script = ExtResource("relic")
+id = &"bandeirinha"
+name_key = &"RELIC_BANDEIRINHA_NAME"
+icon = ExtResource("icon")
+description_key = &""
+rarity = 2
+base_price = 42
+guardians = Array[StringName]([&"general"])
+modifiers = Array[ExtResource("mod")]([SubResource("M0"), SubResource("M1")])

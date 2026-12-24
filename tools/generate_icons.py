@@ -1015,6 +1015,68 @@ def _(i):
     i.path("M64 100 C44 86 52 70 64 80 C76 70 84 86 64 100 Z", RED_L, False)
 
 
+@icon("cabo_de_guerra")
+def _(i):
+    i.line("M10 52 Q64 70 118 52", CREAM, 13).line("M10 52 Q64 70 118 52", CREAM_D, 4, False)
+    i.poly([(56, 60), (74, 60), (80, 108), (64, 96), (50, 108)], RED).disc(64, 60, 13, RED_L)
+    i.disc(18, 53, 13, TEAL).disc(110, 53, 13, ORANGE_WOOD)
+
+
+@icon("corda_de_pular")
+def _(i):
+    i.line("M30 40 C10 130 118 130 98 40", GOLD, 9)
+    i.line([(30, 42), (26, 14)], RED, 15).line([(98, 42), (102, 14)], RED, 15)
+    i.line([(29, 34), (27, 22)], RED_L, 5, False).line([(99, 34), (101, 22)], RED_L, 5, False)
+
+
+@icon("bandeirinha")
+def _(i):
+    i.line([(34, 120), (34, 10)], WOOD_L, 9).disc(34, 12, 8, GOLD)
+    i.path("M38 20 Q66 8 86 22 Q102 32 116 22 V74 Q100 86 84 74 Q62 62 38 74 Z", RED)
+    i.path("M74 30 l5 11 12 1 -9 8 3 12 -11 -6 -11 6 3 -12 -9 -8 12 -1 Z", GOLD_L, False)
+
+
+@icon("soldadinho_de_chumbo")
+def _(i):
+    i.path("M44 66 H84 L90 108 H38 Z", RED).poly([(34, 106), (94, 106), (98, 120), (30, 120)], GREEN_D)
+    i.disc(64, 50, 17, CREAM_D).path("M46 44 V16 Q64 4 82 16 V44 Z", DARK).line([(46, 42), (82, 42)], GOLD, 5, False)
+    i.line([(48, 68), (80, 104)], WOOL_L, 6, False).line([(80, 68), (48, 104)], WOOL_L, 6, False)
+    i.line([(98, 104), (98, 34)], STONE, 6).disc(58, 51, 3, INK, False).disc(71, 51, 3, INK, False)
+
+
+@icon("linha_magica")
+def _(i):
+    i.poly([(30, 22), (98, 22), (90, 38), (38, 38)], WOOD_L).poly([(38, 92), (90, 92), (98, 108), (30, 108)], WOOD_L)
+    i.poly([(40, 38), (88, 38), (88, 92), (40, 92)], GOLD)
+    for y in (48, 60, 72, 84):
+        i.line([(41, y), (87, y - 6)], GOLD_L, 4, False)
+    i.line("M88 80 Q118 84 108 58 Q104 40 116 26", GOLD, 5).path("M22 58 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4 Z", GOLD_L)
+
+
+@icon("buraco_sem_fundo")
+def _(i):
+    i.path("M14 26 Q64 10 114 26 L108 108 Q64 122 20 108 Z", STONE)
+    i.oval(64, 64, 34, 30, DARK).oval(64, 68, 22, 18, INK, False)
+    for x1, y1, x2, y2 in ((28, 46, 40, 52), (62, 26, 63, 38), (100, 46, 88, 52), (28, 86, 40, 80), (100, 86, 88, 80), (64, 104, 64, 92)):
+        i.line([(x1, y1), (x2, y2)], GOLD, 5, False)
+    i.disc(56, 62, 5, GOLD_L, False).disc(74, 66, 4, GOLD_L, False)
+
+
+@icon("chupeta")
+def _(i):
+    i.line("M42 84 A26 26 0 1 0 86 84", TEAL, 10)
+    i.path("M52 58 Q44 10 64 10 Q84 10 76 58 Z", CREAM_D).oval(64, 66, 48, 17, PINK).oval(64, 64, 14, 7, PINK_L, False)
+
+
+@icon("mamadeira")
+def _(i):
+    i.path("M54 30 Q54 8 64 8 Q74 8 74 30 Z", CREAM_D).poly([(42, 30), (86, 30), (86, 44), (42, 44)], TEAL)
+    i.path("M40 44 H88 Q94 64 92 110 Q64 124 36 110 Q34 64 40 44 Z", PAPER).path("M38 70 H91 L90 107 Q64 118 38 107 Z", WOOL_L, False)
+    for y in (58, 74, 90):
+        i.line([(76, y), (91, y)], BLUE, 4, False)
+    i.path("M56 100 C38 86 46 72 56 81 C66 72 74 86 56 100 Z", RED_L, False)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     drawn = {}

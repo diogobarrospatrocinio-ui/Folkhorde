@@ -37,6 +37,10 @@ static func describe(item: RelicData, owned: int) -> String:
 	var lines: PackedStringArray = StatText.rich_lines(item.modifiers)
 	if item.description_key != &"":
 		lines.append(TranslationServer.translate(item.description_key))
+	if not item.guardians.is_empty():
+		var sock: GuardianData = GameState.chosen_guardian
+		var sock_key: StringName = sock.display_name_key if sock != null else &"GUARDIAN_IBERE_NAME"
+		lines.append(StatText.paint(TranslationServer.translate(&"SHOP_ONLY_FOR") % TranslationServer.translate(sock_key), UiStyle.GOLD))
 	if owned > 0 and item.copy_limit() > 1:
 		lines.append(StatText.paint(TranslationServer.translate(&"SHOP_OWNED_COPIES") % owned, UiStyle.MUTED))
 	elif item.copy_limit() > 1:

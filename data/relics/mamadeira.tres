@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="RelicData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/relic_data.gd" id="relic"]
+[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="mod"]
+[ext_resource type="Texture2D" path="res://assets/icons/mamadeira.svg" id="icon"]
+
+[sub_resource type="Resource" id="M0"]
+script = ExtResource("mod")
+stat = 39
+value = 1.5
+
+[resource]
+script = ExtResource("relic")
+id = &"mamadeira"
+name_key = &"RELIC_MAMADEIRA_NAME"
+icon = ExtResource("icon")
+description_key = &""
+rarity = 1
+base_price = 30
+guardians = Array[StringName]([&"bebe"])
+modifiers = Array[ExtResource("mod")]([SubResource("M0")])

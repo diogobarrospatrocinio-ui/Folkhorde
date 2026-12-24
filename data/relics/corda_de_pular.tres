@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="RelicData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/relic_data.gd" id="relic"]
+[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="mod"]
+[ext_resource type="Script" path="res://scripts/data/effects/trigger_effect_data.gd" id="trigger"]
+[ext_resource type="Script" path="res://scripts/data/effects/timed_modifiers_action.gd" id="timed"]
+[ext_resource type="Texture2D" path="res://assets/icons/corda_de_pular.svg" id="icon"]
+
+[sub_resource type="Resource" id="T0"]
+script = ExtResource("mod")
+stat = 13
+value = 0.25
+
+[sub_resource type="Resource" id="T1"]
+script = ExtResource("mod")
+stat = 4
+value = 0.25
+
+[sub_resource type="Resource" id="Action"]
+script = ExtResource("timed")
+id = &"corda_de_pular"
+modifiers = Array[ExtResource("mod")]([SubResource("T0"), SubResource("T1")])
+seconds = 5.0
+
+[sub_resource type="Resource" id="Trigger"]
+script = ExtResource("trigger")
+when = 3
+every_nth = 10
+action = SubResource("Action")
+
+[resource]
+script = ExtResource("relic")
+id = &"corda_de_pular"
+name_key = &"RELIC_CORDA_DE_PULAR_NAME"
+icon = ExtResource("icon")
+description_key = &"RELIC_CORDA_DE_PULAR_DESC"
+rarity = 1
+base_price = 28
+guardians = Array[StringName]([&"ibere"])
+modifiers = Array[ExtResource("mod")]([])
+triggers = Array[ExtResource("trigger")]([SubResource("Trigger")])

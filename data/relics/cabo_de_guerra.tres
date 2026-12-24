@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="RelicData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/relic_data.gd" id="relic"]
+[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="mod"]
+[ext_resource type="Texture2D" path="res://assets/icons/cabo_de_guerra.svg" id="icon"]
+
+[sub_resource type="Resource" id="M0"]
+script = ExtResource("mod")
+stat = 40
+value = 0.09
+
+[resource]
+script = ExtResource("relic")
+id = &"cabo_de_guerra"
+name_key = &"RELIC_CABO_DE_GUERRA_NAME"
+icon = ExtResource("icon")
+description_key = &"RELIC_CABO_DE_GUERRA_DESC"
+rarity = 2
+base_price = 40
+guardians = Array[StringName]([&"ibere"])
+modifiers = Array[ExtResource("mod")]([SubResource("M0")])

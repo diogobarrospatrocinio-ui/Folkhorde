@@ -292,4 +292,7 @@ func _weight_of(offer: ShopOffer) -> float:
 	var weapon: WeaponOffer = offer as WeaponOffer
 	if weapon != null:
 		return weight * (config.owned_weapon_weight if build != null and build.weapon_level(weapon.weapon.id) > 0 else 1.0)
+	var find: RelicOffer = offer as RelicOffer
+	if find != null and not find.relic.guardians.is_empty():
+		weight *= config.sock_relic_weight
 	return weight * config.rarity_weight(offer.rarity, wave)

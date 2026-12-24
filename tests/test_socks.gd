@@ -216,3 +216,40 @@ func test_the_other_socks_do_not_explode() -> void:
 		_main.hazards.step(DT)
 	assert_eq(_main.dodge_blast.blasts, 0, "nothing")
 	_leave()
+
+
+func test_each_sock_has_two_finds_of_its_own() -> void:
+	for sock: GuardianData in [COMMON, GENERAL, HOLEY, BABY] as Array[GuardianData]:
+		var build: RunBuild = RunBuild.new()
+		build.guardian_id = sock.id
+		build.no_allies = sock.freed_power != null
+		var own: int = 0
+		for relic: RelicData in SHOP.relics:
+			if relic.guardians.is_empty():
+				continue
+			assert_eq(relic.fits(build), relic.guardians.has(sock.id), "%s and %s" % [relic.id, sock.id])
+			own += 1 if relic.fits(build) else 0
+			assert_true(relic.fits(build) == false or relic.modifiers.size() + relic.triggers.size() > 0, "%s does something" % relic.id)
+		assert_eq(own, 2, "two for %s" % sock.id)
+
+
+func test_the_tug_of_war_needs_crew_and_weapons() -> void:
+	await _play(COMMON)
+	var crowd: CrowdManager = _main.arena.crowd
+	crowd.teamwork = 0.1
+	crowd.weapons_in_hand = 3
+	for k: int in 60:
+		crowd.spawn_unit(0, ALLY, Vector3(float(k % 10), 0.0, float(k) * 0.2))
+	assert_almost(crowd.crowd_factor(), 1.3, 0.001, "3 weapons and 60 allies")
+	crowd.weapons_in_hand = 1
+	assert_almost(crowd.crowd_factor(), 1.1, 0.001, "one weapon alone: one pair")
+	_leave()
+
+
+func test_the_bottle_heals_on_a_perfect_dodge() -> void:
+	await _play(BABY)
+	GameState.stats.set_source(&"test:bottle", (load("res://data/relics/mamadeira.tres") as RelicData).modifiers)
+	_main.guardian.hp = 3.0
+	_main.dodge_blast.blast(Vector3.ZERO)
+	assert_almost(_main.guardian.hp, 4.5, 0.001, "a sip")
+	_leave()

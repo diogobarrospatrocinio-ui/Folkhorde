@@ -536,3 +536,15 @@ STAT_DODGE_HEAL,"Vida por desvio no último instante","Life per last-instant dod
 STAT_TEAMWORK,"Dano geral para cada par de 1 arma com 20 aliados","All damage for each pair of 1 weapon and 20 allies"
 MENU_BEST_NIGHT,"Melhor Noite vencida: %d · %s","Best Night won: %d · %s"
 MENU_BEST_NIGHT_NONE,"Melhor Noite vencida: nenhuma ainda","Best Night won: none yet"
+RELIC_CABO_DE_GUERRA_NAME,Cabo de Guerra,Tug-of-War
+RELIC_CABO_DE_GUERRA_DESC,"A turma puxa junto com as armas: com 3 armas e 60 aliados, o bônus vale por três.","The crew pulls along with the weapons: 3 weapons and 60 allies count three times."
+RELIC_CORDA_DE_PULAR_NAME,Corda de Pular,Jump Rope
+RELIC_CORDA_DE_PULAR_DESC,"A cada 10 brinquedos que entram na turma, armas e turma ficam 25% mais rápidas por 5 s.","Every 10 toys that join make weapons and crew 25% faster for 5 s."
+RELIC_BANDEIRINHA_NAME,Bandeirinha,Little Flag
+RELIC_SOLDADINHO_DE_CHUMBO_NAME,Soldadinho de Chumbo,Tin Soldier
+RELIC_SOLDADINHO_DE_CHUMBO_DESC,"A cada 9 s a turma avança: 60% mais dano e 40% mais passo por 3 s.","Every 9 s the crew charges: 60% more damage and 40% more speed for 3 s."
+RELIC_LINHA_MAGICA_NAME,Linha Mágica,Magic Thread
+RELIC_BURACO_SEM_FUNDO_NAME,Buraco Sem Fundo,Bottomless Hole
+RELIC_CHUPETA_NAME,Chupeta,Pacifier
+RELIC_MAMADEIRA_NAME,Mamadeira,Baby Bottle
+SHOP_ONLY_FOR,Só para a %s,Only for the %s

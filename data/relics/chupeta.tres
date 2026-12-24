@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="RelicData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/relic_data.gd" id="relic"]
+[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="mod"]
+[ext_resource type="Texture2D" path="res://assets/icons/chupeta.svg" id="icon"]
+
+[sub_resource type="Resource" id="M0"]
+script = ExtResource("mod")
+stat = 37
+value = 0.5
+
+[sub_resource type="Resource" id="M1"]
+script = ExtResource("mod")
+stat = 38
+value = 0.1
+
+[resource]
+script = ExtResource("relic")
+id = &"chupeta"
+name_key = &"RELIC_CHUPETA_NAME"
+icon = ExtResource("icon")
+description_key = &""
+rarity = 2
+base_price = 40
+guardians = Array[StringName]([&"bebe"])
+modifiers = Array[ExtResource("mod")]([SubResource("M0"), SubResource("M1")])

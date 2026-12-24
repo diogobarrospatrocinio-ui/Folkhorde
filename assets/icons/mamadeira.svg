@@ -1,0 +1,13 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 128 128'>
+<path d='M54 30 Q54 8 64 8 Q74 8 74 30 Z' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<polygon points='42.0,30.0 86.0,30.0 86.0,44.0 42.0,44.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<path d='M40 44 H88 Q94 64 92 110 Q64 124 36 110 Q34 64 40 44 Z' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<path d='M54 30 Q54 8 64 8 Q74 8 74 30 Z' fill='#d9bd8c'/>
+<polygon points='42.0,30.0 86.0,30.0 86.0,44.0 42.0,44.0' fill='#2fc4ad'/>
+<path d='M40 44 H88 Q94 64 92 110 Q64 124 36 110 Q34 64 40 44 Z' fill='#fdfaf0'/>
+<path d='M38 70 H91 L90 107 Q64 118 38 107 Z' fill='#fffaf0'/>
+<path d='M76.0 58.0 L91.0 58.0' fill='none' stroke='#3aa0e8' stroke-width='4.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M76.0 74.0 L91.0 74.0' fill='none' stroke='#3aa0e8' stroke-width='4.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M76.0 90.0 L91.0 90.0' fill='none' stroke='#3aa0e8' stroke-width='4.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M56 100 C38 86 46 72 56 81 C66 72 74 86 56 100 Z' fill='#ff7a5c'/>
+</svg>

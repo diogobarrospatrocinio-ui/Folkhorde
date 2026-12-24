@@ -19,6 +19,14 @@
 [ext_resource type="Resource" path="res://data/weapons/cabide.tres" id="w_cabide"]
 [ext_resource type="Resource" path="res://data/weapons/corneta.tres" id="w_corneta"]
 [ext_resource type="Resource" path="res://data/weapons/geleca.tres" id="w_geleca"]
+[ext_resource type="Resource" path="res://data/relics/cabo_de_guerra.tres" id="r_cabo_de_guerra"]
+[ext_resource type="Resource" path="res://data/relics/corda_de_pular.tres" id="r_corda_de_pular"]
+[ext_resource type="Resource" path="res://data/relics/bandeirinha.tres" id="r_bandeirinha"]
+[ext_resource type="Resource" path="res://data/relics/soldadinho_de_chumbo.tres" id="r_soldadinho_de_chumbo"]
+[ext_resource type="Resource" path="res://data/relics/linha_magica.tres" id="r_linha_magica"]
+[ext_resource type="Resource" path="res://data/relics/buraco_sem_fundo.tres" id="r_buraco_sem_fundo"]
+[ext_resource type="Resource" path="res://data/relics/chupeta.tres" id="r_chupeta"]
+[ext_resource type="Resource" path="res://data/relics/mamadeira.tres" id="r_mamadeira"]
 [ext_resource type="Resource" path="res://data/relics/dente_do_lobisomem.tres" id="r_dente_do_lobisomem"]
 [ext_resource type="Resource" path="res://data/relics/escama_da_iara.tres" id="r_escama_da_iara"]
 [ext_resource type="Resource" path="res://data/relics/casco_do_jabuti.tres" id="r_casco_do_jabuti"]
@@ -68,7 +76,7 @@
 
 [resource]
 script = ExtResource("1_config")
-relics = Array[ExtResource("2_relic")]([ExtResource("r_dente_do_lobisomem"), ExtResource("r_escama_da_iara"), ExtResource("r_casco_do_jabuti"), ExtResource("r_olho_da_coruja"), ExtResource("r_pena_do_uirapuru"), ExtResource("r_presa_de_onca"), ExtResource("r_seiva_de_jatoba"), ExtResource("r_corda_de_tucum"), ExtResource("r_brasa_de_angico"), ExtResource("r_cipo_trancado"), ExtResource("r_cuia_de_farinha"), ExtResource("r_esteira_de_palha"), ExtResource("r_osso_dos_antigos"), ExtResource("r_moeda_de_malasartes"), ExtResource("r_pimenta_malagueta"), ExtResource("r_gorro_do_saci"), ExtResource("r_cocar_do_cacique"), ExtResource("r_fogueira_dos_ancestrais"), ExtResource("r_figa_de_guine"), ExtResource("r_curare"), ExtResource("r_espelho_dagua"), ExtResource("r_tacho_de_barro"), ExtResource("r_berrante"), ExtResource("r_corrente_da_mula"), ExtResource("r_muiraquita"), ExtResource("r_cachimbo_do_saci"), ExtResource("r_ticao"), ExtResource("r_cesto_de_palha"), ExtResource("r_fogo_fatuo"), ExtResource("r_lua_cheia"), ExtResource("r_voto_de_silencio"), ExtResource("r_colar_de_dentes"), ExtResource("r_coracao_de_brasa"), ExtResource("r_mascara_da_caipora"), ExtResource("r_altar_portatil"), ExtResource("r_pele_de_sucuri"), ExtResource("r_pacto_com_a_noite"), ExtResource("r_coracao_da_mata"), ExtResource("r_olho_do_boitata"), ExtResource("r_lua_nova")])
+relics = Array[ExtResource("2_relic")]([ExtResource("r_dente_do_lobisomem"), ExtResource("r_escama_da_iara"), ExtResource("r_casco_do_jabuti"), ExtResource("r_olho_da_coruja"), ExtResource("r_pena_do_uirapuru"), ExtResource("r_presa_de_onca"), ExtResource("r_seiva_de_jatoba"), ExtResource("r_corda_de_tucum"), ExtResource("r_brasa_de_angico"), ExtResource("r_cipo_trancado"), ExtResource("r_cuia_de_farinha"), ExtResource("r_esteira_de_palha"), ExtResource("r_osso_dos_antigos"), ExtResource("r_moeda_de_malasartes"), ExtResource("r_pimenta_malagueta"), ExtResource("r_gorro_do_saci"), ExtResource("r_cocar_do_cacique"), ExtResource("r_fogueira_dos_ancestrais"), ExtResource("r_figa_de_guine"), ExtResource("r_curare"), ExtResource("r_espelho_dagua"), ExtResource("r_tacho_de_barro"), ExtResource("r_berrante"), ExtResource("r_corrente_da_mula"), ExtResource("r_muiraquita"), ExtResource("r_cachimbo_do_saci"), ExtResource("r_ticao"), ExtResource("r_cesto_de_palha"), ExtResource("r_fogo_fatuo"), ExtResource("r_lua_cheia"), ExtResource("r_voto_de_silencio"), ExtResource("r_colar_de_dentes"), ExtResource("r_coracao_de_brasa"), ExtResource("r_mascara_da_caipora"), ExtResource("r_altar_portatil"), ExtResource("r_pele_de_sucuri"), ExtResource("r_pacto_com_a_noite"), ExtResource("r_coracao_da_mata"), ExtResource("r_olho_do_boitata"), ExtResource("r_lua_nova"), ExtResource("r_cabo_de_guerra"), ExtResource("r_corda_de_pular"), ExtResource("r_bandeirinha"), ExtResource("r_soldadinho_de_chumbo"), ExtResource("r_linha_magica"), ExtResource("r_buraco_sem_fundo"), ExtResource("r_chupeta"), ExtResource("r_mamadeira")])
 totems = Array[ExtResource("3_totem")]([ExtResource("t_sapo"), ExtResource("t_morcego"), ExtResource("t_onca"), ExtResource("t_saci"), ExtResource("t_curupira"), ExtResource("t_mula")])
 tribes = ExtResource("tribes")
 vendor = ExtResource("vendor")
@@ -82,6 +90,7 @@ reroll_base = 3
 reroll_step = 2
 price_growth_per_wave = 0.22
 gift_luz = 40
+sock_relic_weight = 3.0
 weapon_weight = 0.8
 relic_weight = 1.0
 totem_weight = 0.45

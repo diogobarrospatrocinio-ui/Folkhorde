@@ -13,6 +13,8 @@ extends Resource
 @export_range(0.0, 1.0, 0.01) var price_growth_per_wave: float = 0.06
 ## Luz given for a free relic when the player already has them all.
 @export_range(0, 1000, 1) var gift_luz: int = 40
+## A find made for the sock that plays shows up this many times more often.
+@export_range(0.1, 20.0, 0.1) var sock_relic_weight: float = 3.0
 ## Relics and Totens that can be offered (a Totem only once its tribe can appear in the
 ## next wave).
 @export var relics: Array[RelicData] = []

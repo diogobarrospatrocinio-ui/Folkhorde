@@ -65,14 +65,14 @@ func _evolution(id: String) -> EvolutionData:
 	return load("res://data/evolutions/%s.tres" % id) as EvolutionData
 
 
-func test_shop_has_40_relics_and_half_of_them_cost_something() -> void:
-	assert_eq(SHOP.relics.size(), 40, "40 relics")
+func test_shop_has_48_relics_and_half_of_them_cost_something() -> void:
+	assert_eq(SHOP.relics.size(), 48, "40 for everybody and 2 for each sock")
 	var two_sided: int = 0
 	for relic: RelicData in SHOP.relics:
 		if relic.modifiers.any(func(m: StatModifierData) -> bool: return not StatText.is_good(m.stat, m.value)):
 			two_sided += 1
 		assert_eq(relic.copy_limit() > 1, relic.rarity == RelicData.Rarity.COMMON, "%s: only the common ones add up" % relic.id)
-	assert_true(two_sided >= 20, "at least half help and cost (%d of 40)" % two_sided)
+	assert_true(two_sided >= 20, "at least half help and cost (%d)" % two_sided)
 	var rarity: Dictionary[StringName, int] = {
 		&"fogueira_dos_ancestrais": 1, &"cocar_do_cacique": 1, &"fogo_fatuo": 2,
 		&"lua_cheia": 2, &"pacto_com_a_noite": 3, &"coracao_da_mata": 3}
