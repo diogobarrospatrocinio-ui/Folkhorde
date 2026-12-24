@@ -225,18 +225,19 @@ func test_outline_switch() -> void:
 	for id: String in UNIT_FILES:
 		crowd.unit_types.append(load("res://data/units/%s.tres" % id) as UnitData)
 	crowd.setup()
-	var looks: Array[ShaderMaterial] = []
+	var bodies: Array[MultiMeshInstance3D] = []
 	for child: Node in crowd.get_children():
 		var body: MultiMeshInstance3D = child as MultiMeshInstance3D
-		if body != null and body.material_override is ShaderMaterial:
-			var material: ShaderMaterial = body.material_override as ShaderMaterial
-			if material.next_pass != null:
-				looks.append(material)
-	assert_true(looks.size() >= UNIT_FILES.size(), "one outlined material per unit type (%d)" % looks.size())
-	crowd.set_outline_enabled(false)
-	for material: ShaderMaterial in looks:
-		assert_true(material.next_pass == null, "outline off")
-	crowd.set_outline_enabled(true)
-	for material: ShaderMaterial in looks:
-		assert_true(material.next_pass != null, "outline on again")
+		if body != null and String(body.name).begins_with("Units_"):
+			bodies.append(body)
+	assert_eq(bodies.size(), UNIT_FILES.size(), "one drawing per unit type")
+	for step: Array in [[true, 2], [false, 1], [true, 2]]:
+		crowd.set_outline_enabled(step[0] as bool)
+		for body: MultiMeshInstance3D in bodies:
+			assert_eq(body.multimesh.mesh.get_surface_count(), step[1] as int, "%s: outline %s" % [body.name, step[0]])
+	for body: MultiMeshInstance3D in bodies:
+		var mesh: Mesh = body.multimesh.mesh
+		var painted: int = (mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
+		var lined: int = (mesh.surface_get_arrays(1)[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
+		assert_true(painted - lined >= 3 * 120, "%s: the outline leaves out what it cannot show" % body.name)
 	crowd.free()

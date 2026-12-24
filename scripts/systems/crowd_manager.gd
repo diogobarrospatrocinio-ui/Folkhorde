@@ -414,6 +414,9 @@ var _charge_buffer: PackedInt32Array
 var _multimeshes: Array[MultiMesh] = []
 var _materials: Array[ShaderMaterial] = []
 var _outlines: Array[ShaderMaterial] = []
+var _outline_on: bool = true
+## The Low quality draws UnitData.mesh_simple.
+var _light_models: bool = false
 ## Unit that is not drawn right now (the Saci's prank), or -1. It stays in the simulation.
 var _hidden: int = -1
 var _buffers: Array[PackedFloat32Array] = []
@@ -482,8 +485,8 @@ func _process(_delta: float) -> void:
 	for material: ShaderMaterial in _materials:
 		material.set_shader_parameter(PARAM_GUARDIAN_POSITION, center)
 		material.set_shader_parameter(PARAM_AURA_RADIUS, aura_radius)
-		var outline: ShaderMaterial = material.next_pass as ShaderMaterial
-		if outline != null:
+	if _outline_on:
+		for outline: ShaderMaterial in _outlines:
 			outline.set_shader_parameter(PARAM_GUARDIAN_POSITION, center)
 			outline.set_shader_parameter(PARAM_AURA_RADIUS, aura_radius)
 	PerfProbe.finish(PerfProbe.Slot.CROWD_SHADER_PARAMS, tp)
@@ -492,9 +495,16 @@ func _process(_delta: float) -> void:
 ## Turns the outline of the common units on or off (CrowdConfig.unit_outline; the benchmark
 ## uses it to measure what the outline costs).
 func set_outline_enabled(enabled: bool) -> void:
+	_outline_on = enabled
 	for t: int in _materials.size():
-		_materials[t].next_pass = _outlines[t] if enabled else null
+		var unit: UnitData = unit_types[t]
+		var model: Mesh = unit.mesh_simple if _light_models and unit.mesh_simple != null else unit.mesh
+		_multimeshes[t].mesh = UnitSkin.build(model, _materials[t], _outlines[t] if enabled else null)
 		_materials[t].set_shader_parameter(PARAM_NO_OUTLINE, 0.0 if enabled else 1.0)
+
+
+func has_outline() -> bool:
+	return _outline_on
 
 
 ## Look "Horda Encantada" (challenge 10): lines of light run over the golden allies.
@@ -505,11 +515,8 @@ func set_ally_look(on: bool) -> void:
 
 ## High: full models with their outline. Low: light models without it. Nothing else changes.
 func apply_quality(quality: Settings.Quality) -> void:
-	var low: bool = quality == Settings.Quality.LOW
-	for t: int in _multimeshes.size():
-		var unit: UnitData = unit_types[t]
-		_multimeshes[t].mesh = unit.mesh_simple if low and unit.mesh_simple != null else unit.mesh
-	set_outline_enabled(config.unit_outline and not low)
+	_light_models = quality == Settings.Quality.LOW
+	set_outline_enabled(config.unit_outline and not _light_models)
 
 
 ## Colour of the enemies of type [param type_index].
@@ -520,8 +527,8 @@ func type_color(type_index: int) -> Color:
 ## A copy of the material of a unit type (replay, portrait of the Card da Partida).
 func copy_unit_material(type_index: int) -> ShaderMaterial:
 	var material: ShaderMaterial = _materials[type_index].duplicate() as ShaderMaterial
-	if material.next_pass != null:
-		material.next_pass = material.next_pass.duplicate() as ShaderMaterial
+	if _outline_on:
+		material.next_pass = _outlines[type_index].duplicate() as ShaderMaterial
 	return material
 
 
@@ -3353,6 +3360,7 @@ func _setup_rendering() -> void:
 		if unit.material != null and unit.mesh != null:
 			material = unit.material.duplicate() as ShaderMaterial
 			outline = material.next_pass.duplicate() as ShaderMaterial
+			material.next_pass = null
 		else:
 			push_error("CrowdManager: unit type %s has no mesh or material" % unit.id)
 		for pass_material: ShaderMaterial in [material, outline]:
@@ -3365,7 +3373,6 @@ func _setup_rendering() -> void:
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
 		mm.use_custom_data = true
-		mm.mesh = unit.mesh
 		mm.instance_count = n
 		mm.visible_instance_count = 0
 		mm.custom_aabb = bounds
@@ -3374,7 +3381,6 @@ func _setup_rendering() -> void:
 		var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
 		instance.name = "Units_%s" % unit_types[t].id
 		instance.multimesh = mm
-		instance.material_override = material
 		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(instance)
 		_multimeshes.append(mm)
