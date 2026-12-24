@@ -657,6 +657,18 @@ def horn(r):
     return m.x
 
 
+@sound(0.7)
+def baby_pop(r):
+    """The last-instant dodge of the baby sock: a big party popper."""
+    m = Mix(0.6, r)
+    t = kit.axis(0.45)
+    m.add(tone(320.0 + 900.0 * t / 0.45, t) * envelope(t, 0.002, 0.07), 0.0, 0.7)
+    m.add(band(r.standard_normal(len(t)), 300.0, 3800.0) * envelope(t, 0.002, 0.09), 0.02, 0.9)
+    m.add(kit.tick(r, 2900.0, 0.8), 0.12, 0.4)
+    m.add(kit.tick(r, 3500.0, 0.8), 0.19, 0.3)
+    return m.x
+
+
 @sound(0.6)
 def slime(r):
     """Splat."""

@@ -157,7 +157,10 @@ func spawn_allies(altar: Altar, count: int) -> int:
 	for k: int in count:
 		var a: float = TAU * float(k) / float(count)
 		var at: Vector3 = altar.position + Vector3(cos(a), 0.0, sin(a)) * 1.6
-		if not kinds.is_empty() and crowd.spawn_unit(kinds[k % kinds.size()], CrowdManager.TEAM_ALLY, at) >= 0:
+		if crowd.no_allies and not kinds.is_empty():
+			crowd.count_freed(kinds[k % kinds.size()], at, &"altar")
+			made += 1
+		elif not kinds.is_empty() and crowd.spawn_unit(kinds[k % kinds.size()], CrowdManager.TEAM_ALLY, at) >= 0:
 			made += 1
 	return made
 

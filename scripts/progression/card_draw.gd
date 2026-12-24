@@ -11,7 +11,7 @@ extends RefCounted
 static func candidates(config: LevelUpConfig, build: RunBuild) -> Array[LevelUpCard]:
 	var out: Array[LevelUpCard] = []
 	for boon: BoonData in config.boons:
-		if boon == null:
+		if boon == null or not boon.fits(build):
 			continue
 		var level: int = build.boon_level(boon.id)
 		if level == 0 and build.boons.size() >= config.boon_slots:
@@ -20,7 +20,7 @@ static func candidates(config: LevelUpConfig, build: RunBuild) -> Array[LevelUpC
 			continue
 		out.append(LevelUpCard.for_boon(boon, level + 1))
 	for attribute: BoonData in config.attributes:
-		if attribute != null and build.boon_level(attribute.id) < attribute.max_level:
+		if attribute != null and attribute.fits(build) and build.boon_level(attribute.id) < attribute.max_level:
 			out.append(LevelUpCard.for_boon(attribute, build.boon_level(attribute.id) + 1))
 	return out
 

@@ -6,6 +6,10 @@ extends Resource
 ## Allies allowed at the start of a run (relics and boons raise it up to ally_cap_hard).
 @export_range(0, 500, 1) var ally_cap_base: int = 80
 @export_range(0, 500, 1) var ally_cap_hard: int = 120
+## Highest limit any sock may ask for (the General).
+@export_range(1, 400, 1) var ally_cap_most: int = 150
+## Allies that make a pair with a weapon for the stat TEAMWORK.
+@export_range(1, 100, 1) var teamwork_allies: int = 20
 @export_range(0, 1000, 1) var enemy_cap: int = 250
 ## Extra slots beyond ally_cap_hard + enemy_cap (units dying this frame, future summons).
 @export_range(0, 500, 1) var capacity_margin: int = 30
@@ -14,6 +18,7 @@ extends Resource
 ## Lower caps for the Web build if the Web benchmark (Etapa 4) needs them.
 @export var use_web_overrides: bool = false
 @export_range(0, 500, 1) var web_ally_cap_hard: int = 120
+@export_range(1, 400, 1) var web_ally_cap_most: int = 150
 @export_range(0, 1000, 1) var web_enemy_cap: int = 250
 
 @export_group("Grid and targeting")
@@ -123,12 +128,17 @@ func effective_ally_cap_hard() -> int:
 	return web_ally_cap_hard if _web() else ally_cap_hard
 
 
+## Limit of the sock with the biggest horde (GuardianData.ally_cap_hard).
+func effective_ally_cap_most() -> int:
+	return web_ally_cap_most if _web() else ally_cap_most
+
+
 func effective_enemy_cap() -> int:
 	return web_enemy_cap if _web() else enemy_cap
 
 
 func capacity() -> int:
-	return maxi(ally_cap_hard, web_ally_cap_hard) + maxi(enemy_cap, web_enemy_cap) + capacity_margin
+	return maxi(maxi(ally_cap_hard, web_ally_cap_hard), effective_ally_cap_most()) + maxi(enemy_cap, web_enemy_cap) + capacity_margin
 
 
 func _web() -> bool:

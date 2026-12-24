@@ -44,11 +44,14 @@ func _ready() -> void:
 
 
 ## Starts the run's build with the starting weapon in one of [param slots] hands.
-func setup(weapon_system: WeaponSystem, crowd: CrowdManager, starting_weapon: WeaponData, slots: int = 4) -> void:
+func setup(weapon_system: WeaponSystem, crowd: CrowdManager, starting_weapon: WeaponData, slots: int = 4, guardian: GuardianData = null) -> void:
 	weapons = weapon_system
 	_crowd = crowd
 	build = RunBuild.new()
 	build.weapon_slots = slots
+	if guardian != null:
+		build.guardian_id = guardian.id
+		build.no_allies = guardian.freed_power != null
 	if weapons != null:
 		weapons.follow(build)
 	families.follow(build)

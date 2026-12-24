@@ -20,6 +20,12 @@ extends Resource
 ## Colour of the card in the guardian choice.
 @export var color: Color = Color(0.45, 0.95, 1.0)
 
+## What it is best at and what it pays for it (one short line each, on the clothesline).
+@export var pro_key: StringName = &""
+@export var con_key: StringName = &""
+## Size of the body on the field.
+@export_range(0.3, 2.0, 0.01) var body_scale: float = 1.0
+
 @export_group("Survival")
 @export_range(1.0, 500.0, 1.0) var max_hp: float = 30.0
 ## After a hit the Guardian ignores damage for this long (and blinks).
@@ -60,6 +66,15 @@ extends Resource
 @export_group("Horde")
 ## Limit of the horde before Dons and relics (0 = CrowdConfig.ally_cap_base).
 @export_range(0, 200, 1) var ally_cap_base: int = 0
+
+## Highest limit it can reach (0 = CrowdConfig.ally_cap_hard).
+@export_range(0, 200, 1) var ally_cap_hard: int = 0
+## Set = no allies at all: whoever would join goes home and strengthens the weapons.
+@export var freed_power: FreedPowerData
+
+@export_group("Dodge")
+## Set = leaving a mark at the last instant explodes.
+@export var dodge_blast: DodgeBlastData
 
 @export_group("Quick start")
 ## Allies the run starts with, placed around the Guardian (design section 2).

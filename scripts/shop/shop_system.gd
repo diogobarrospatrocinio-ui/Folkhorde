@@ -204,7 +204,7 @@ func _wrap_gifts(kept: Array[ShopOffer], shown: Array[StringName]) -> void:
 func _relic_pool(shown: Array[StringName]) -> Array[ShopOffer]:
 	var pool: Array[ShopOffer] = []
 	for relic: RelicData in config.relics:
-		if relic != null and not shown.has(relic.id) and (build == null or (build.relic_count(relic.id) < relic.copy_limit() and not build.is_locked(relic.id))):
+		if relic != null and relic.fits(build) and not shown.has(relic.id) and (build == null or (build.relic_count(relic.id) < relic.copy_limit() and not build.is_locked(relic.id))):
 			pool.append(RelicOffer.new(relic))
 	return pool
 
@@ -213,7 +213,7 @@ func _weapon_pool(shown: Array[StringName]) -> Array[ShopOffer]:
 	var pool: Array[ShopOffer] = []
 	var seen: Array[StringName] = []
 	for weapon: WeaponData in guardian_weapons + config.weapons:
-		if weapon == null or seen.has(weapon.id):
+		if weapon == null or seen.has(weapon.id) or not weapon.fits(build):
 			continue
 		seen.append(weapon.id)
 		if build != null and build.is_locked(weapon.id) and not guardian_weapons.has(weapon) and build.weapon_level(weapon.id) == 0:
@@ -227,6 +227,8 @@ func _weapon_pool(shown: Array[StringName]) -> Array[ShopOffer]:
 ## Totens of tribes that can already appear in the next wave, below their copy limit.
 func _totem_pool(shown: Array[StringName]) -> Array[ShopOffer]:
 	var pool: Array[ShopOffer] = []
+	if build != null and build.no_allies:
+		return pool
 	for totem: TotemData in config.totems:
 		if totem == null or totem.tribe == null or totem.tribe.first_wave > wave:
 			continue
@@ -242,7 +244,7 @@ func _totem_pool(shown: Array[StringName]) -> Array[ShopOffer]:
 ## tribes that can already appear.
 func _training_pool(shown: Array[StringName]) -> Array[ShopOffer]:
 	var pool: Array[ShopOffer] = []
-	if config.tribes == null or config.tribes.training == null or wave - 1 < config.tribes.training.first_shop:
+	if (build != null and build.no_allies) or config.tribes == null or config.tribes.training == null or wave - 1 < config.tribes.training.first_shop:
 		return pool
 	for bonus: TribeBonusData in config.tribes.bonuses:
 		if bonus == null or bonus.unit == null or bonus.unit.first_wave >= wave:

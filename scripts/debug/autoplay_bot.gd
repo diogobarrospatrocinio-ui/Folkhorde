@@ -195,9 +195,10 @@ func _use_skills() -> void:
 	var fighting: bool = crowd.get_nearest(g, CrowdManager.TEAM_ENEMY, 8.0) >= 0 or (main.boss != null and is_instance_valid(main.boss) and main.boss.is_hostile())
 	if not fighting:
 		return
-	if main.ability.is_ready():
+	var dashes: bool = main.ability.data() is DashAbilityData and pilot != null
+	if main.ability.is_ready() and (not dashes or pilot.wants_dash):
 		_tap(&"ability")
-	elif main.offering.is_ready() and crowd.legion_force >= OFFERING_MIN_FORCE and crowd.enemy_count >= OFFERING_MIN_ENEMIES:
+	elif main.offering.is_ready() and (crowd.no_allies or crowd.legion_force >= OFFERING_MIN_FORCE) and crowd.enemy_count >= OFFERING_MIN_ENEMIES:
 		_tap(&"offering")
 
 

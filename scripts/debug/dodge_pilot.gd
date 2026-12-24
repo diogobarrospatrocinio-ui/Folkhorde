@@ -11,6 +11,9 @@ const THINK_EVERY: int = 10
 const REACTION_SECONDS: float = 0.4
 ## ...and one in HazardSystem.SLIP_EVERY this much later: a person gets distracted.
 const SLIP_SECONDS: float = 0.45
+## The baby sock leaves a mark this long before the blow, not before: her dodge explodes.
+const LATE_SECONDS: float = 0.2
+const LATE_THINK_EVERY: int = 3
 const MARGIN: float = 0.35
 const LOOK_AHEAD: float = 2.2
 const FEAR_RADIUS: float = 3.4
@@ -21,6 +24,10 @@ const MAX_NEAR: int = 96
 
 var main: Main
 
+## The baby sock: a way out that needs the tumble was chosen (the robot presses the button).
+var wants_dash: bool = false
+## Distance of the way out found last.
+var _out_after: float = 0.0
 var _tick: int = 0
 var _dir: Vector2 = Vector2.ZERO
 var _near: PackedInt32Array = PackedInt32Array()
@@ -38,12 +45,22 @@ func _init(game: Main) -> void:
 ## Direction to walk to (length 0..1). [param goal] is where the robot would like to be.
 func steer(goal: Vector2) -> Vector2:
 	_tick += 1
-	if _tick % THINK_EVERY != 0:
+	var baby: bool = main.guardian.data.dodge_blast != null
+	if _tick % (LATE_THINK_EVERY if baby else THINK_EVERY) != 0:
 		return _dir
+	wants_dash = false
 	var g: Vector2 = _ground(main.guardian.global_position)
 	_look_around()
-	if _danger(g) < INF:
-		_dir = _way_out(g)
+	var left: float = _danger(g)
+	if left < INF:
+		var way: Vector2 = _way_out(g)
+		var needed: float = _out_after / maxf(main.guardian.data.move_speed, 0.1)
+		if baby and left > needed + LATE_SECONDS and _fear(g) < 1.5:
+			# Not yet: the later, the better.
+			_dir = way * 0.05
+			return _dir
+		_dir = way
+		wants_dash = left < needed + 0.05
 		return _dir
 	var best: Vector2 = Vector2.ZERO
 	var best_cost: float = _cost(g, g, goal, Vector2.ZERO)
@@ -73,6 +90,7 @@ func _way_out(g: Vector2) -> Vector2:
 			if cost < best_cost:
 				best_cost = cost
 				best = d
+				_out_after = ESCAPE_STEP * float(n)
 			break
 	return best
 

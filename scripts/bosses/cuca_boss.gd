@@ -212,10 +212,12 @@ func _plan_mirror_army() -> void:
 	var force: PackedInt32Array = PackedInt32Array()
 	for t: int in crowd.unit_types.size():
 		for level: int in range(1, levels + 1):
-			counts.append(crowd.count_allies(t, level))
+			# The holey sock has no horde: the threads catch the toys she set free.
+			counts.append((crowd.freed_by_type[t] if level == 1 else 0) if crowd.no_allies else crowd.count_allies(t, level))
 			force.append(crowd.force_for_level(level))
-	_mirror_plan = MirrorArmy.plan(counts, force, crowd.legion_force, cuca.mirror_force_fraction, cuca.mirror_max_bodies)
-	var full: float = clampf(float(crowd.ally_count) / float(maxi(crowd.config.ally_cap_base, 1)), 0.0, 1.0)
+	var alone: FreedPowerData = guardian.data.freed_power
+	_mirror_plan = MirrorArmy.plan(counts, force, alone.like_force if alone != null else crowd.legion_force, cuca.mirror_force_fraction, cuca.mirror_max_bodies)
+	var full: float = 1.0 if alone != null else clampf(float(crowd.ally_count) / float(maxi(crowd.config.ally_cap_base, 1)), 0.0, 1.0)
 	_mirror_plan = MirrorArmy.split_veterans(_mirror_plan, levels, crowd.config.fusion_count, roundi(float(cuca.mirror_min_bodies) * full), cuca.mirror_max_bodies)
 	_mirror_total = MirrorArmy.bodies_of(_mirror_plan)
 	_mirror_left = _mirror_total

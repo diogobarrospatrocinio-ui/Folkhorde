@@ -8,15 +8,20 @@ extends RefCounted
 
 const ARGUMENT: String = "--path="
 const RANDOM: StringName = &"random"
-const GUARDIANS: Array[StringName] = [&"ibere", &"jaci"]
+const GUARDIANS: Array[StringName] = [&"ibere", &"general", &"jaci", &"bebe"]
 ## Guardian and first weapon that suit each path.
 const STARTS: Dictionary[StringName, Array] = {
-	&"multidao": ["ibere", "zarabatana"],
+	&"multidao": ["general", "zarabatana"],
 	&"veteranos": ["ibere", "zarabatana"],
 	&"armas": ["jaci", "arco_da_lua"],
 	&"fogo": ["jaci", "fogo_de_tocha"],
 	&"controle": ["jaci", "boleadeira"],
 	&"oferenda": ["ibere", "zarabatana"],
+	# One good way of playing each sock.
+	&"comum": ["ibere", "zarabatana"],
+	&"general": ["general", "tambor_de_guerra"],
+	&"furada": ["jaci", "arco_da_lua"],
+	&"bebe": ["bebe", "boleadeira"],
 }
 ## Weapons worth having on a path that is not about weapons.
 const HELPERS: Dictionary[StringName, Array] = {
@@ -26,6 +31,10 @@ const HELPERS: Dictionary[StringName, Array] = {
 	&"fogo": ["fogo_de_tocha", "zarabatana", "borduna"],
 	&"controle": ["boleadeira", "maraca"],
 	&"oferenda": ["zarabatana", "tambor_de_guerra", "maraca"],
+	&"comum": ["zarabatana", "cabide", "boleadeira", "borduna"],
+	&"general": ["tambor_de_guerra"],
+	&"furada": ["arco_da_lua", "tesoura", "alfineteiro", "zarabatana", "cabide", "boleadeira"],
+	&"bebe": ["boleadeira", "zarabatana", "cabide", "alfineteiro"],
 }
 ## What each path wants from a stat (points for one good purchase).
 const LIKES: Dictionary[StringName, Dictionary] = {
@@ -35,7 +44,13 @@ const LIKES: Dictionary[StringName, Dictionary] = {
 	&"fogo": {"FIRE_DAMAGE": 1.3, "WEAPON_DAMAGE": 0.9, "WEAPON_SPEED": 0.6, "LONE_HUNTER": 0.7, "WEAPON_RANGE": 0.3},
 	&"controle": {"CONTROL_DURATION": 1.1, "CONTROLLED_DAMAGE": 1.2, "WEAPON_DAMAGE": 1.0, "WEAPON_SPEED": 0.9, "LONE_HUNTER": 0.6, "WEAPON_REPEAT": 0.8},
 	&"oferenda": {"OFFERING_POWER": 1.2, "OFFERING_ECHO": 1.2, "ABILITY_COOLDOWN": 1.1, "OFFERING_COST": 0.7, "TRIBE_FORCE": 0.8, "ALLY_CAP": 0.7, "ALLY_HP": 0.6, "ALLY_DAMAGE": 0.6},
+	&"comum": {"WEAPON_DAMAGE": 1.0, "WEAPON_SPEED": 1.0, "WEAPON_CRIT": 0.8, "WEAPON_REPEAT": 1.0, "WEAPON_RANGE": 0.5, "CROWD_ARMS": 1.3, "CROWD_BOND": 1.3, "TEAMWORK": 1.6, "ALLY_CAP": 0.8, "AURA_RADIUS": 0.7, "ALLY_DAMAGE": 0.5, "ALLY_HP": 0.6, "ALLY_ATTACK_SPEED": 0.5},
+	&"general": {"ALLY_CAP": 1.1, "AURA_RADIUS": 0.9, "ALLY_DAMAGE": 1.1, "ALLY_ATTACK_SPEED": 1.0, "ALLY_HP": 1.0, "CROWD_BOND": 1.4, "TRIBE_FORCE": 0.4, "ALLY_SPEED": 0.3, "VETERAN_POWER": 0.4, "ABILITY_COOLDOWN": 0.3},
+	&"furada": {"WEAPON_DAMAGE": 1.2, "WEAPON_SPEED": 1.2, "WEAPON_CRIT": 1.0, "WEAPON_REPEAT": 1.2, "WEAPON_RANGE": 0.5, "LONE_HUNTER": 1.3, "FREED_POWER": 1.6, "FREED_KEEP": 1.6, "AURA_RADIUS": 0.8, "ABILITY_COOLDOWN": 0.4},
+	&"bebe": {"WEAPON_DAMAGE": 1.2, "WEAPON_SPEED": 1.1, "WEAPON_CRIT": 0.9, "WEAPON_REPEAT": 1.1, "WEAPON_RANGE": 0.7, "DODGE_BLAST": 1.6, "DODGE_WINDOW": 1.0, "DODGE_HEAL": 1.6, "GUARDIAN_MAX_HP": 0.9, "GUARDIAN_DAMAGE_TAKEN": 0.7, "ALLY_CAP": 0.3, "AURA_RADIUS": 0.5},
 }
+## The good ways of playing look at the families of weapons and at the finds of the sock.
+const SOCKS: Array[StringName] = [&"comum", &"general", &"furada", &"bebe"]
 ## Every path needs to stay alive and to earn.
 const COMMON: Dictionary[String, float] = {
 	"GUARDIAN_MAX_HP": 0.45, "GUARDIAN_DAMAGE_TAKEN": 0.45, "WAVE_HEAL": 0.3, "LUZ_GAIN": 0.35,
@@ -266,6 +281,8 @@ func _offer_worth(offer: ShopOffer) -> float:
 		return worth
 	if offer is RelicOffer:
 		return _relic_worth((offer as RelicOffer).relic)
+	if SOCKS.has(path):
+		return {&"general": 1.1, &"comum": 0.7}.get(path, 0.2) as float
 	return 1.1 if offer.paths().has(path) else 0.2
 
 
@@ -276,6 +293,10 @@ func _weapon_worth(weapon: WeaponData, level: int) -> float:
 		worth = 1.5
 	elif place >= 0:
 		worth = 1.2 - 0.2 * float(place)
+	if SOCKS.has(path) and weapon.family != &"":
+		var build: RunBuild = main.level_up.build
+		if build.has_weapon_room() and WeaponFamilies.kinds(build, weapon.family, weapon) > WeaponFamilies.kinds(build, weapon.family):
+			worth += 0.2 * float(WeaponFamilies.kinds(build, weapon.family))
 	return worth * (1.0 + 0.35 * float(level - 1))
 
 
@@ -285,6 +306,12 @@ func _relic_worth(relic: RelicData) -> float:
 		worth = 0.4
 	if relic.paths.has(path):
 		worth = maxf(worth, 0.5) + 0.5
+	if SOCKS.has(path):
+		if not relic.guardians.is_empty():
+			worth = maxf(worth, 0.6) + 0.6
+		for evolution: EvolutionData in main.level_up.config.evolutions:
+			if evolution.relic == relic and main.level_up.build.weapon_level(evolution.weapon.id) >= 2 and not main.level_up.build.has_relic(relic.id):
+				worth = maxf(worth, 0.5) + 0.8
 	return worth * (1.0 + 0.3 * float(relic.rarity))
 
 

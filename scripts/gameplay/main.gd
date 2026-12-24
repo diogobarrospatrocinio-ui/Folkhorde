@@ -70,6 +70,8 @@ const LOOK_GUARDIAN: StringName = &"guardiao_dourado"
 @onready var challenge_note: ChallengeNote = $ChallengeNote
 @onready var saci_prank: SaciPrank = $SaciPrank
 @onready var sun_sweep: SunSweep = $SunSweep
+@onready var freed: FreedPower = $FreedPower
+@onready var dodge_blast: DodgeBlast = $DodgeBlast
 @onready var replay: ReplayRecorder = $Replay
 
 var formations_unlocked: bool = false
@@ -146,8 +148,11 @@ func _ready() -> void:
 	waves.arena_data = arena.data
 	waves.wave_finished.connect(_on_wave_finished)
 	var first_weapon: WeaponData = GameState.chosen_weapon if guardian.data.starting_weapons.has(GameState.chosen_weapon) else guardian.data.starting_weapon
-	level_up.setup(guardian.weapons, crowd, first_weapon, guardian.data.weapon_slots)
+	level_up.setup(guardian.weapons, crowd, first_weapon, guardian.data.weapon_slots, guardian.data)
 	level_up.triggers = triggers
+	crowd.no_allies = guardian.data.freed_power != null
+	crowd.ally_cap_hard = guardian.data.ally_cap_hard
+	freed.setup(guardian)
 	guardian.weapons.triggers = triggers
 	guardian.weapons.camera = camera
 	shop.guardian_weapons = guardian.data.starting_weapons
@@ -164,6 +169,9 @@ func _ready() -> void:
 	tribes.setup(crowd, triggers, level_up.build)
 	relics.setup(crowd, triggers, level_up.build)
 	offering.setup(crowd, guardian, actions, effects)
+	offering.freed = freed if crowd.no_allies else null
+	dodge_blast.setup(guardian, hazards, actions, effects)
+	hud.freed = freed if crowd.no_allies else null
 	ability.setup(guardian, crowd, ground_effects)
 	ability.actions = actions
 	if not guardian.data.passive_modifiers.is_empty():
@@ -200,7 +208,7 @@ func _ready() -> void:
 		StatModifierData.Stat.GUARDIAN_MAX_HP: guardian.data.max_hp,
 		StatModifierData.Stat.AURA_RADIUS: guardian.data.aura_radius,
 		StatModifierData.Stat.ALLY_CAP: float(ally_cap_base()),
-		StatModifierData.Stat.OFFERING_COST: float(offering.config.force_cost),
+		StatModifierData.Stat.OFFERING_COST: float(freed.data.show_cost if freed.data != null else offering.config.force_cost),
 	}
 	shop_screen.closed.connect(_on_shop_closed)
 	GameState.stats.changed.connect(apply_stats)
@@ -237,6 +245,7 @@ func _physics_process(delta: float) -> void:
 		return
 	GameState.run_time += delta
 	stats.track_force(arena.crowd.legion_force)
+	stats.max_freed = maxi(stats.max_freed, freed.count)
 	if formations_unlocked:
 		if Input.is_action_just_pressed(&"formation_next"):
 			cycle_formation(1)
@@ -247,8 +256,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(_delta: float) -> void:
-	camera.set_legion_force(arena.crowd.legion_force)
-	AudioManager.music.set_force(float(arena.crowd.legion_force))
+	var alone: FreedPowerData = freed.data
+	camera.set_legion_force(alone.like_force if alone != null else arena.crowd.legion_force)
+	AudioManager.music.set_force(float(freed.count if alone != null else arena.crowd.legion_force))
 	hud.top_is_in_the_way = boss_bar.boss_is_behind(hud.top_block_rect())
 
 
@@ -297,6 +307,8 @@ func apply_stats() -> void:
 		st.multiplier(StatModifierData.Stat.ALLY_ATTACK_SPEED),
 		st.multiplier(StatModifierData.Stat.ALLY_SPEED))
 	crowd.convert_level2_chance = st.value(StatModifierData.Stat.CONVERT_LEVEL2_CHANCE)
+	crowd.teamwork = st.value(StatModifierData.Stat.TEAMWORK)
+	crowd.weapons_in_hand = level_up.build.weapons.size()
 	crowd.crowd_bond = st.value(StatModifierData.Stat.CROWD_BOND)
 	crowd.control_duration = st.multiplier(StatModifierData.Stat.CONTROL_DURATION)
 	crowd.controlled_damage = maxf(st.value(StatModifierData.Stat.CONTROLLED_DAMAGE), 0.0)
@@ -335,14 +347,14 @@ func start_next_wave() -> void:
 		AudioManager.play_sfx(&"wave_start")
 	if number == 1:
 		toast.show_message(tr(&"TOAST_STORY"), STORY_TOAST_SECONDS)
-	if not formations_unlocked and formation_config != null and number >= formation_config.unlock_wave:
+	if not formations_unlocked and not arena.crowd.no_allies and formation_config != null and number >= formation_config.unlock_wave:
 		formations_unlocked = true
 		hud.formation = current_formation()
 		toast.show_message(tr(&"TOAST_FORMATIONS"), FORMATION_TOAST_SECONDS)
 	if not offering.unlocked and number >= offering.config.unlock_wave:
 		offering.unlocked = true
 		touch_controls.show_offering = true
-		toast.show_message(tr(&"TOAST_OFFERING"), FORMATION_TOAST_SECONDS)
+		toast.show_message(tr(&"TOAST_OFFERING_FREED" if arena.crowd.no_allies else &"TOAST_OFFERING"), FORMATION_TOAST_SECONDS)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -468,7 +480,7 @@ func _on_boss_defeated(node: Boss) -> void:
 	var juice: JuiceConfig = effects.juice.config
 	effects.overlay.flash(juice.recruit_flash_alpha, juice.recruit_flash_seconds, juice.flash_color)
 	camera.add_trauma(RECRUIT_TRAUMA)
-	effects.overlay.big_text(tr(&"BOSS_JOINS") % tr(data.joins_name_key), data.recruit_text_seconds, RECRUIT_TEXT_COLOR, RECRUIT_FONT_SIZE)
+	effects.overlay.big_text(tr(&"BOSS_FREED" if freed.data != null else &"BOSS_JOINS") % tr(data.joins_name_key), data.recruit_text_seconds, RECRUIT_TEXT_COLOR, RECRUIT_FONT_SIZE)
 	AudioManager.play_sfx(data.recruit_sfx)
 	AudioManager.music.play(&"run")
 	arena.crowd.boss = null
@@ -478,8 +490,12 @@ func _on_boss_defeated(node: Boss) -> void:
 	if not is_instance_valid(node):
 		level_up.release()
 		return
-	node.become_ally()
-	legendary_allies.append(node)
+	if freed.data != null:
+		freed.free_boss()
+		node.go_home()
+	else:
+		node.become_ally()
+		legendary_allies.append(node)
 	if boss == node:
 		boss = null
 	if waves.running:
@@ -687,7 +703,7 @@ func _on_unit_converted(unit_type: StringName, _position: Vector3, _source: Stri
 	var index: int = arena.crowd.type_index_of(unit_type)
 	if index >= 0 and arena.crowd.unit_types[index].tag_key != &"":
 		var unit: UnitData = arena.crowd.unit_types[index]
-		toast.show_message(tr(&"TOAST_RECRUIT") % [tr(unit.display_name_key), tr(unit.tag_key)], RECRUIT_TOAST_SECONDS)
+		toast.show_message(tr(&"TOAST_FREED" if freed.data != null else &"TOAST_RECRUIT") % [tr(unit.display_name_key), tr(unit.tag_key)], RECRUIT_TOAST_SECONDS)
 
 
 func _on_units_merged(_unit_type: StringName, _new_level: int) -> void:
@@ -713,6 +729,7 @@ func _end_run(victory: bool) -> void:
 	summary["damage_effects"] = roundi(arena.crowd.dealt[CrowdManager.Source.EFFECT])
 	summary["build"] = level_up.build.summary()
 	print(RunStats.format_line(summary))
+	summary["no_allies"] = freed.data != null
 	summary["last_wave"] = arena.lighting.last_wave
 	summary["code"] = ChallengeCode.encode(GameState.run_seed, guardian.data, GameState.chosen_mode)
 	# "Jaci, a Caçadora" is just "Jaci" on the card.
@@ -720,7 +737,7 @@ func _end_run(victory: bool) -> void:
 	summary["mode_name"] = tr(GameState.chosen_mode.name_key) if GameState.chosen_mode != null else ""
 	if GameState.run_kind == GameState.RunKind.DAILY:
 		summary["daily_date"] = GameState.daily_date
-		summary["daily_record"] = SaveSystem.set_daily_record(GameState.daily_date, stats.max_force)
+		summary["daily_record"] = SaveSystem.set_daily_record(GameState.daily_date, maxi(stats.max_force, stats.max_freed))
 	summary["night_opened"] = SaveSystem.win_night(NIGHTS.number_of(GameState.chosen_mode)) if victory else 0
 	challenges.finish(summary)
 	EventBus.run_ended.emit(victory, summary)

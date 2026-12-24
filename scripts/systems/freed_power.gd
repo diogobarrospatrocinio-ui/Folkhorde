@@ -1,0 +1,85 @@
+class_name FreedPower
+extends Node
+## Runs FreedPowerData: counts the toys set free in this wave and keeps the bonus of the
+## weapons in GameState.stats. Quiet for the socks that have allies.
+
+const SOURCE: StringName = &"freed_toys"
+const BOSS_SOURCE: StringName = &"freed_bosses"
+## The bonus follows the count at most this often (a great wave frees dozens in one tick).
+const REFRESH_SECONDS: float = 0.1
+
+var data: FreedPowerData
+## Worth of the toys of this wave, and how many of the run.
+var count: int = 0
+var total: int = 0
+var bosses: int = 0
+
+var _timer: float = 0.0
+var _shown: float = -1.0
+
+
+func setup(guardian: Guardian) -> void:
+	data = guardian.data.freed_power
+	set_physics_process(data != null)
+	if data == null:
+		return
+	EventBus.unit_converted.connect(_on_freed)
+	EventBus.wave_ended.connect(_on_wave_ended)
+
+
+func _on_freed(_unit_type: StringName, _at: Vector3, source: StringName) -> void:
+	total += 1
+	count += data.elite_worth if source == &"elite" else 1
+
+
+## Weapon damage given by the toys of this wave (0.5 = +50%).
+func bonus() -> float:
+	if data == null or count <= 0:
+		return 0.0
+	var each: float = data.per_toy * GameState.stats.multiplier(StatModifierData.Stat.FREED_POWER)
+	var most: float = data.most * GameState.stats.multiplier(StatModifierData.Stat.FREED_POWER)
+	return most * (1.0 - exp(-float(count) * each / most))
+
+
+func _physics_process(delta: float) -> void:
+	_timer -= delta
+	if _timer <= 0.0:
+		_timer = REFRESH_SECONDS
+		refresh()
+
+
+## Public so tests can drive it.
+func refresh() -> void:
+	var now: float = bonus()
+	if is_equal_approx(now, _shown):
+		return
+	_shown = now
+	if now > 0.0:
+		GameState.stats.set_source(SOURCE, [StatModifierData.make(StatModifierData.Stat.WEAPON_DAMAGE, now)] as Array[StatModifierData], 1.0, true)
+	else:
+		GameState.stats.remove_source(SOURCE)
+
+
+## A boss set free helps for the rest of the run.
+func free_boss() -> void:
+	bosses += 1
+	GameState.stats.set_source(BOSS_SOURCE, [StatModifierData.make(StatModifierData.Stat.WEAPON_DAMAGE, data.per_boss * float(bosses))] as Array[StatModifierData])
+
+
+## Cost of her Big Show in toys of this wave.
+func show_cost() -> int:
+	return maxi(data.show_cost + roundi(GameState.stats.value(StatModifierData.Stat.OFFERING_COST)), 5)
+
+
+func spend(amount: int) -> bool:
+	if count < amount:
+		return false
+	count -= amount
+	refresh()
+	return true
+
+
+## A new wave starts from zero (or from the part a find keeps).
+func _on_wave_ended(_wave: int) -> void:
+	count = floori(float(count) * clampf(GameState.stats.value(StatModifierData.Stat.FREED_KEEP), 0.0, 1.0))
+	refresh()

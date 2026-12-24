@@ -65,11 +65,28 @@ func test_invalid_codes_are_refused() -> void:
 		assert_true(ChallengeCode.decode(text) == null, "'%s' is no code" % text)
 	var refused: int = 0
 	for number: int in 400:
-		if ChallengeCode.decode("MEIA-%04d" % (number * 25)) == null:
+		if ChallengeCode.decode("MEIA-%04d11" % (number * 25)) == null:
 			refused += 1
-	assert_true(refused > 150, "codes of empty guardian slots are refused (%d of 400)" % refused)
+	assert_eq(refused, 400, "codes of socks that do not exist yet are refused")
 	assert_eq(ChallengeCode.encode(ChallengeCode.seed_count(), IBERE), "", "a seed out of range has no code")
 	assert_eq(ChallengeCode.encode(-1, IBERE), "", "nor a negative one")
+
+
+func test_the_codes_have_room_for_more_socks() -> void:
+	var config: ChallengeCodeConfig = ChallengeCode.CONFIG
+	var known: Array[GuardianData] = config.guardians.duplicate()
+	var old_code: String = ChallengeCode.encode(4821, JACI, NIGHT)
+	for k: int in 18:
+		var sock: GuardianData = IBERE.duplicate() as GuardianData
+		sock.id = StringName("future_%d" % k)
+		config.guardians.append(sock)
+	assert_eq(ChallengeCode.encode(4821, JACI, NIGHT), old_code, "the old codes stay the same")
+	for index: int in config.guardians.size():
+		for mode: RunModeData in [null, NIGHT, config.nights[1]] as Array[RunModeData]:
+			var code: String = ChallengeCode.encode(777, config.guardians[index], mode)
+			var run: ChallengeCode.Run = ChallengeCode.decode(code)
+			assert_true(run != null and run.guardian == config.guardians[index] and run.mode == mode and run.seed_value == 777, "%s opens sock %d" % [code, index])
+	config.guardians = known
 
 
 func test_new_runs_always_have_a_code() -> void:

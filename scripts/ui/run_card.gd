@@ -103,7 +103,7 @@ func _build_wide(portrait: Texture2D) -> void:
 	_text("%s  ·  %s" % [tr(&"CARD_GAME_SUBTITLE"), tr(&"CARD_SLOGAN")], 38, LILAC, Rect2(82.0, 188.0, 900.0, 54.0))
 	_peak(Rect2(76.0, 252.0, 860.0, 230.0), 200, HORIZONTAL_ALIGNMENT_LEFT)
 	_text(_peak_caption(), 40, CREAM, Rect2(82.0, 478.0, 860.0, 56.0))
-	_number(str(int(info.get("max_force", 0))), tr(&"CARD_MAX_FORCE"), Rect2(82.0, 560.0, 270.0, 150.0), HORIZONTAL_ALIGNMENT_LEFT)
+	_number(_force(), tr(_force_key()), Rect2(82.0, 560.0, 270.0, 150.0), HORIZONTAL_ALIGNMENT_LEFT)
 	_number(_waves_text(), tr(&"CARD_WAVES") if not _won() else tr(&"CARD_WON"), Rect2(370.0, 560.0, 270.0, 150.0), HORIZONTAL_ALIGNMENT_LEFT)
 	_number(info.get("guardian_name", "") as String, _guardian_caption(), Rect2(658.0, 560.0, 340.0, 150.0), HORIZONTAL_ALIGNMENT_LEFT)
 	_mvp(portrait, Rect2(76.0, 744.0, 860.0, 264.0))
@@ -118,7 +118,7 @@ func _build_tall(portrait: Texture2D) -> void:
 	_text(tr(&"CARD_SLOGAN"), 44, CREAM, Rect2(60.0, 290.0, 960.0, 62.0), HORIZONTAL_ALIGNMENT_CENTER)
 	_peak(Rect2(60.0, 924.0, 960.0, 240.0), 214, HORIZONTAL_ALIGNMENT_CENTER)
 	_text(_peak_caption(), 42, CREAM, Rect2(60.0, 1160.0, 960.0, 58.0), HORIZONTAL_ALIGNMENT_CENTER)
-	_number(str(int(info.get("max_force", 0))), tr(&"CARD_MAX_FORCE"), Rect2(56.0, 1236.0, 310.0, 150.0), HORIZONTAL_ALIGNMENT_CENTER)
+	_number(_force(), tr(_force_key()), Rect2(56.0, 1236.0, 310.0, 150.0), HORIZONTAL_ALIGNMENT_CENTER)
 	_number(_waves_text(), tr(&"CARD_WAVES") if not _won() else tr(&"CARD_WON"), Rect2(385.0, 1236.0, 310.0, 150.0), HORIZONTAL_ALIGNMENT_CENTER)
 	_number(info.get("guardian_name", "") as String, _guardian_caption(), Rect2(714.0, 1236.0, 310.0, 150.0), HORIZONTAL_ALIGNMENT_CENTER)
 	_mvp(portrait, Rect2(76.0, 1414.0, 928.0, 220.0))
@@ -263,3 +263,12 @@ func _shade(rect: Rect2, from: Vector2, to: Vector2, alpha: float) -> void:
 	shade.position = rect.position
 	shade.size = rect.size
 	_canvas.add_child(shade)
+
+
+## The holey sock has no horde: her number is how many toys she set free in one wave.
+func _force() -> String:
+	return str(int(info.get("max_freed" if info.get("no_allies", false) else "max_force", 0)))
+
+
+func _force_key() -> StringName:
+	return &"CARD_MAX_FREED" if info.get("no_allies", false) else &"CARD_MAX_FORCE"

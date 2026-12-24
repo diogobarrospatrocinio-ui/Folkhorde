@@ -29,6 +29,9 @@ var totems: Array[TotemData] = []
 var totem_counts: Dictionary[StringName, int] = {}
 ## Levels of Treinar per unit id (+3 of Force each for the tribe thresholds).
 var training: Dictionary[StringName, int] = {}
+## The sock that plays: it decides what is on offer (RelicData.guardians, needs_allies).
+var guardian_id: StringName = &""
+var no_allies: bool = false
 ## Content the Caderno de Lendas still locks (relic and weapon ids). Set once when the run
 ## starts, so a challenge completed half way does not change the offers of the seed.
 var locked: Dictionary[StringName, bool] = {}

@@ -18,6 +18,10 @@ enum Rarity { COMMON, RARE, EPIC, LEGENDARY }
 @export_range(0, 99, 1) var max_copies: int = 0
 ## Paths (PathData.id) this relic belongs to.
 @export var paths: Array[StringName] = []
+## Only useful with a horde: never offered to a sock without allies.
+@export var needs_allies: bool = false
+## Only these socks find it (GuardianData.id; empty = every one).
+@export var guardians: Array[StringName] = []
 @export var modifiers: Array[StatModifierData] = []
 ## The modifiers only count while the Legion Force is at least this (0 = always).
 @export_range(0, 10000, 1) var while_force_at_least: int = 0
@@ -31,3 +35,10 @@ func copy_limit() -> int:
 	if max_copies > 0:
 		return max_copies
 	return NO_LIMIT if rarity == Rarity.COMMON else 1
+
+
+## True if the sock of the run can use it.
+func fits(build: RunBuild) -> bool:
+	if not guardians.is_empty() and (build == null or not guardians.has(build.guardian_id)):
+		return false
+	return build == null or not build.no_allies or not (needs_allies or StatModifierData.about_horde(modifiers))

@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/data/challenge_code_config.gd" id="1_config"]
 [ext_resource type="Resource" path="res://data/guardians/ibere.tres" id="2_ibere"]
 [ext_resource type="Resource" path="res://data/guardians/jaci.tres" id="3_jaci"]
+[ext_resource type="Resource" path="res://data/guardians/general.tres" id="g_general"]
+[ext_resource type="Resource" path="res://data/guardians/bebe.tres" id="g_bebe"]
 [ext_resource type="Resource" path="res://data/modes/noite_eterna.tres" id="4_mode"]
 [ext_resource type="Script" path="res://scripts/data/guardian_data.gd" id="5_guardian"]
 [ext_resource type="Script" path="res://scripts/data/run_mode_data.gd" id="6_mode"]
@@ -18,7 +20,7 @@ numbers_per_word = 10000
 multiplier = 246913
 offset = 88117
 guardian_slots = 4
-guardians = Array[ExtResource("5_guardian")]([ExtResource("2_ibere"), ExtResource("3_jaci")])
+guardians = Array[ExtResource("5_guardian")]([ExtResource("2_ibere"), ExtResource("3_jaci"), ExtResource("g_general"), ExtResource("g_bebe")])
 mode_slots = 2
 modes = Array[ExtResource("6_mode")]([null, ExtResource("4_mode")])
 nights = Array[ExtResource("6_mode")]([ExtResource("noite_da_cacada"), ExtResource("noite_da_maldicao"), ExtResource("noite_das_gemeas")])

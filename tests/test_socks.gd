@@ -1,0 +1,218 @@
+extends UnitTest
+## Etapa Personagens: each sock has a rule of its own. The General's huge horde and single
+## weapon, the holey sock without allies, the last-instant dodge of the baby sock.
+
+const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
+const COMMON: GuardianData = preload("res://data/guardians/ibere.tres")
+const GENERAL: GuardianData = preload("res://data/guardians/general.tres")
+const HOLEY: GuardianData = preload("res://data/guardians/jaci.tres")
+const BABY: GuardianData = preload("res://data/guardians/bebe.tres")
+const SHOP: ShopConfig = preload("res://data/shop_config.tres")
+const LEVEL_UP: LevelUpConfig = preload("res://data/level_up_config.tres")
+const JUMP: HazardData = preload("res://data/hazards/salto_da_elite.tres")
+const ENEMY: int = CrowdManager.TEAM_ENEMY
+const ALLY: int = CrowdManager.TEAM_ALLY
+const DT: float = 1.0 / 60.0
+
+var _main: Main
+
+
+func _play(sock: GuardianData) -> void:
+	GameState.choose_run(GameState.RunKind.FREE)
+	GameState.chosen_guardian = sock
+	GameState.chosen_weapon = null
+	GameState.chosen_mode = null
+	_main = MAIN_SCENE.instantiate() as Main
+	runner.add_child(_main)
+	await runner.get_tree().process_frame
+	_main.set_physics_process(false)
+	_main.waves.set_physics_process(false)
+	_main.arena.crowd.set_physics_process(false)
+	_main.guardian.set_physics_process(false)
+	_main.guardian.weapons.set_physics_process(false)
+	_main.threats.set_physics_process(false)
+	_main.hazards.set_physics_process(false)
+
+
+func _leave() -> void:
+	_main.free()
+	runner.get_tree().paused = false
+	GameState.chosen_guardian = null
+	GameState.stats.clear()
+
+
+func _enemy(at: Vector3) -> int:
+	return _main.arena.crowd.spawn_unit(0, ENEMY, at)
+
+
+func test_every_sock_is_complete_and_different() -> void:
+	var socks: Array[GuardianData] = [COMMON, GENERAL, HOLEY, BABY]
+	var seen: Array[StringName] = []
+	for sock: GuardianData in socks:
+		assert_true(sock.mesh != null and sock.rig != null and sock.material != null, "%s has a body" % sock.id)
+		assert_eq(sock.starting_weapons.size(), 3, "%s chooses between 3 weapons" % sock.id)
+		for key: StringName in [sock.display_name_key, sock.description_key, sock.style_key, sock.pro_key, sock.con_key, sock.ability.name_key] as Array[StringName]:
+			assert_true(key != &"" and TranslationServer.translate(key) != key, "%s: text %s" % [sock.id, key])
+		assert_false(seen.has(sock.ability.id), "%s has its own ability" % sock.id)
+		seen.append(sock.ability.id)
+		assert_true(ChallengeCode.encode(12, sock) != "", "%s has a challenge code" % sock.id)
+
+
+func test_the_general_has_one_weapon_and_the_biggest_horde() -> void:
+	assert_eq(GENERAL.weapon_slots, 1, "one hand")
+	for other: GuardianData in [COMMON, HOLEY, BABY] as Array[GuardianData]:
+		assert_true(GENERAL.ally_cap_base >= other.ally_cap_base + 40, "a much bigger horde than %s" % other.id)
+	await _play(GENERAL)
+	var crowd: CrowdManager = _main.arena.crowd
+	crowd.set_ally_cap(400)
+	assert_eq(crowd.ally_cap, GENERAL.ally_cap_hard, "his own limit")
+	for k: int in 200:
+		crowd.spawn_unit(k % 6, ALLY, Vector3(float(k % 20) - 10.0, 0.0, float(k) * 0.1))
+	assert_eq(crowd.ally_count, GENERAL.ally_cap_hard, "and they all fit")
+	_leave()
+	await _play(COMMON)
+	_main.arena.crowd.set_ally_cap(400)
+	assert_eq(_main.arena.crowd.ally_cap, 120, "the others stop at 120")
+	_leave()
+
+
+func test_the_holey_sock_never_has_allies() -> void:
+	await _play(HOLEY)
+	var crowd: CrowdManager = _main.arena.crowd
+	assert_eq(crowd.ally_count, 0, "starts alone")
+	assert_eq(crowd.spawn_unit(0, ALLY, Vector3.ZERO), -1, "nobody can be made an ally")
+	var enemy: int = _enemy(Vector3(1.0, 0.0, 0.0))
+	var before: int = crowd.enemy_count
+	assert_true(crowd.convert_unit(enemy), "its thread is cut")
+	assert_eq([crowd.ally_count, crowd.enemy_count, crowd.is_alive(enemy)], [0, before - 1, false], "and it goes home")
+	assert_eq(_main.freed.count, 1, "counted")
+	_leave()
+
+
+func test_freed_toys_strengthen_her_weapons_until_the_wave_ends() -> void:
+	await _play(HOLEY)
+	var weapons: WeaponSystem = _main.guardian.weapons
+	var start: float = weapons.damage_multiplier()
+	var last: float = start
+	for step: int in 3:
+		for k: int in 10:
+			_main.arena.crowd.convert_unit(_enemy(Vector3(2.0, 0.0, 0.0)))
+		_main.freed.refresh()
+		assert_true(weapons.damage_multiplier() > last, "stronger after %d toys" % ((step + 1) * 10))
+		last = weapons.damage_multiplier()
+	assert_true(_main.freed.bonus() < _main.freed.data.most, "with a limit")
+	_main.freed._on_wave_ended(1)
+	assert_almost(weapons.damage_multiplier(), start, 0.001, "over with the wave")
+	GameState.stats.set_source(&"test:keep", [StatModifierData.make(StatModifierData.Stat.FREED_KEEP, 0.5)] as Array[StatModifierData])
+	for k: int in 10:
+		_main.arena.crowd.convert_unit(_enemy(Vector3(2.0, 0.0, 0.0)))
+	_main.freed._on_wave_ended(2)
+	assert_eq(_main.freed.count, 5, "unless a find keeps a part")
+	_leave()
+
+
+func test_a_freed_boss_helps_for_the_rest_of_the_run() -> void:
+	await _play(HOLEY)
+	var start: float = _main.guardian.weapons.damage_multiplier()
+	_main.freed.free_boss()
+	_main.freed._on_wave_ended(5)
+	assert_true(_main.guardian.weapons.damage_multiplier() > start, "it stays")
+	_leave()
+
+
+func test_her_big_show_spends_freed_toys() -> void:
+	await _play(HOLEY)
+	_main.offering.unlocked = true
+	assert_false(_main.offering.is_ready(), "nobody was freed yet")
+	for k: int in 16:
+		_main.arena.crowd.convert_unit(_enemy(Vector3(2.0, 0.0, 0.0)))
+	var victim: int = _enemy(Vector3(6.0, 0.0, 0.0))
+	_main.arena.crowd.rebuild_grid()
+	var hp: float = _main.arena.crowd.get_hp(victim)
+	assert_true(_main.offering.use(), "used")
+	assert_eq(_main.freed.count, 16 - HOLEY.freed_power.show_cost, "15 toys")
+	assert_true(not _main.arena.crowd.is_alive(victim) or _main.arena.crowd.get_hp(victim) < hp, "a blast all around")
+	_leave()
+
+
+func test_nothing_about_a_horde_is_offered_to_her() -> void:
+	var build: RunBuild = RunBuild.new()
+	build.guardian_id = HOLEY.id
+	build.no_allies = true
+	var shop: ShopSystem = ShopSystem.new()
+	shop.config = SHOP
+	shop.guardian_weapons = HOLEY.starting_weapons
+	var kinds: Array[StringName] = []
+	for wave: int in range(2, 16):
+		for run_seed: int in 12:
+			GameState.start_run(run_seed * 100 + wave)
+			shop.open_shop(wave, build)
+			for offer: ShopOffer in shop.offers:
+				if offer == null:
+					continue
+				assert_false(offer is TotemOffer or offer is TrainingOffer, "no posters nor training")
+				if not kinds.has(offer.offer_id()):
+					kinds.append(offer.offer_id())
+				if offer is RelicOffer:
+					assert_false(StatModifierData.about_horde((offer as RelicOffer).relic.modifiers), "find %s" % offer.offer_id())
+				if offer is WeaponOffer:
+					assert_false((offer as WeaponOffer).weapon.needs_allies, "weapon %s" % offer.offer_id())
+	assert_true(kinds.size() >= 25, "still many things to choose from (%d)" % kinds.size())
+	shop.free()
+	var cards: Array[LevelUpCard] = CardDraw.candidates(LEVEL_UP, build)
+	for card: LevelUpCard in cards:
+		assert_false(StatModifierData.about_horde(card.boon.modifiers_per_level), "card %s" % card.boon.id)
+	assert_true(cards.size() >= 12, "%d cards" % cards.size())
+
+
+func test_only_a_last_instant_dodge_explodes() -> void:
+	await _play(BABY)
+	var hazards: HazardSystem = _main.hazards
+	var sock: Guardian = _main.guardian
+	# [when it leaves, in seconds before the blow; blasts expected]
+	for plan: Array in [[0.7, 0], [0.2, 1], [-1.0, 0]]:
+		var leaves: float = plan[0] as float
+		_main.dodge_blast.blasts = 0
+		_main.dodge_blast._physics_process(5.0)
+		sock.hp = sock.max_hp()
+		sock.global_position = Vector3.ZERO
+		hazards.mark(JUMP, Vector3.ZERO)
+		var near: int = _enemy(Vector3(9.0, 0.0, 0.0))
+		_main.arena.crowd.rebuild_grid()
+		var hp: float = _main.arena.crowd.get_hp(near)
+		var time: float = 0.0
+		while time < JUMP.warning() + 0.2:
+			if leaves > 0.0 and time >= JUMP.warning() - leaves:
+				sock.global_position = Vector3(8.0, 0.0, 0.0)
+			_main.dodge_blast._physics_process(DT)
+			hazards.step(DT)
+			time += DT
+		assert_eq(_main.dodge_blast.blasts, plan[1] as int, "leaving %.1f s before the blow" % leaves)
+		var hurt: bool = not _main.arena.crowd.is_alive(near) or _main.arena.crowd.get_hp(near) < hp
+		assert_eq(hurt, (plan[1] as int) == 1, "only the blast hurts the enemy near it")
+		_main.arena.crowd.kill_unit(near, ALLY)
+	_leave()
+
+
+func test_the_baby_sock_is_fragile_and_fast() -> void:
+	assert_true(BABY.max_hp * 2.0 < COMMON.max_hp, "very little life")
+	assert_true(BABY.move_speed >= COMMON.move_speed * 1.3, "very fast")
+	assert_true(BABY.body_scale < 0.8 and BABY.body_radius < COMMON.body_radius, "small")
+	await _play(BABY)
+	var from: Vector3 = _main.guardian.global_position
+	assert_true(_main.ability.use(), "tumble")
+	for k: int in ceili(BABY.ability.duration / DT):
+		_main.guardian._physics_process(DT)
+	assert_true(from.distance_to(_main.guardian.global_position) > 3.0, "metres away at once")
+	_leave()
+
+
+func test_the_other_socks_do_not_explode() -> void:
+	await _play(COMMON)
+	_main.hazards.mark(JUMP, _main.guardian.global_position)
+	for k: int in 120:
+		if k == ceili((JUMP.warning() - 0.2) / DT):
+			_main.guardian.global_position += Vector3(8.0, 0.0, 0.0)
+		_main.hazards.step(DT)
+	assert_eq(_main.dodge_blast.blasts, 0, "nothing")
+	_leave()

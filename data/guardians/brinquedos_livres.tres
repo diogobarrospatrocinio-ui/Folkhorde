@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="FreedPowerData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/freed_power_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/offering_data.gd" id="offering"]
+[ext_resource type="Script" path="res://scripts/data/effects/effect_action_data.gd" id="action"]
+[ext_resource type="Script" path="res://scripts/data/effects/combo_action.gd" id="combo"]
+[ext_resource type="Script" path="res://scripts/data/effects/area_damage_action.gd" id="area"]
+[ext_resource type="Script" path="res://scripts/data/effects/timed_modifiers_action.gd" id="timed"]
+[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="mod"]
+[ext_resource type="Resource" path="res://data/ground/buraco.tres" id="hole"]
+
+[sub_resource type="Resource" id="Blast"]
+script = ExtResource("area")
+radius = 12.0
+damage = 45.0
+stun_seconds = 2.0
+visual = ExtResource("hole")
+
+[sub_resource type="Resource" id="Fast"]
+script = ExtResource("mod")
+stat = 13
+value = 0.4
+
+[sub_resource type="Resource" id="Rush"]
+script = ExtResource("timed")
+id = &"show_da_furada"
+modifiers = Array[ExtResource("mod")]([SubResource("Fast")])
+seconds = 5.0
+
+[sub_resource type="Resource" id="Both"]
+script = ExtResource("combo")
+actions_list = Array[ExtResource("action")]([SubResource("Blast"), SubResource("Rush")])
+
+[sub_resource type="Resource" id="Show"]
+script = ExtResource("offering")
+name_key = &"OFFERING_FREED"
+action = SubResource("Both")
+sfx = &"purification"
+
+[resource]
+script = ExtResource("1")
+per_toy = 0.02
+most = 1.5
+elite_worth = 6
+per_boss = 0.15
+show = SubResource("Show")
+show_cost = 15
+like_force = 60

@@ -56,6 +56,9 @@
 [ext_resource type="Script" path="res://scripts/juice/sun_sweep.gd" id="51_sweep"]
 [ext_resource type="Script" path="res://scripts/ui/challenge_note.gd" id="60_note"]
 
+[ext_resource type="Script" path="res://scripts/systems/freed_power.gd" id="p_freed"]
+[ext_resource type="Script" path="res://scripts/systems/dodge_blast.gd" id="p_dodge"]
+
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
 formation_config = ExtResource("13_formations")
@@ -204,3 +207,9 @@ theme_override_font_sizes/font_size = 18
 [node name="Replay" type="Node" parent="."]
 script = ExtResource("r1_replay")
 config = ExtResource("r2_replay")
+
+[node name="FreedPower" type="Node" parent="."]
+script = ExtResource("p_freed")
+
+[node name="DodgeBlast" type="Node" parent="."]
+script = ExtResource("p_dodge")

@@ -238,6 +238,13 @@ func flee() -> void:
 	if state != State.FIGHTING and state != State.ENTERING:
 		return
 	_end_attack()
+	print("[boss] %s fled (the wave timed out)" % data.id)
+	EventBus.boss_fled.emit(data.id)
+	_walk_away()
+
+
+## To the nearest border, and out.
+func _walk_away() -> void:
 	state = State.FLEEING
 	var p: Vector3 = global_position
 	var edge: float = arena_half_size + 4.0
@@ -245,8 +252,6 @@ func flee() -> void:
 		_flee_target = Vector3(signf(p.x) * edge if p.x != 0.0 else edge, 0.0, p.z)
 	else:
 		_flee_target = Vector3(p.x, 0.0, signf(p.z) * edge if p.z != 0.0 else edge)
-	print("[boss] %s fled (the wave timed out)" % data.id)
-	EventBus.boss_fled.emit(data.id)
 
 
 ## After the recruitment text: the boss joins the legion as a legendary ally and howls.
@@ -263,6 +268,16 @@ func become_ally() -> void:
 	print("[boss] %s joined the legion" % data.id)
 	EventBus.boss_recruited.emit(data.id)
 	howl()
+
+
+## The holey sock keeps nobody: the boss loses its thread, turns golden and walks away.
+func go_home() -> void:
+	if state != State.DEFEATED:
+		return
+	wear_gold(_look, data.ally_color)
+	print("[boss] %s went home free" % data.id)
+	EventBus.boss_recruited.emit(data.id)
+	_walk_away()
 
 
 ## The colours of a boss that joined the legion: [param color] in the place of the purple.
@@ -425,7 +440,10 @@ func area_hit(center: Vector3, radius: float, damage: float, to_guardian: float,
 			crowd.damage_unit(j, damage, CrowdManager.TEAM_ENEMY)
 			hit += 1
 	var g: Vector3 = guardian.global_position
-	if Vector2(g.x - center.x, g.z - center.z).length() <= radius + guardian.data.body_radius:
+	var struck: bool = Vector2(g.x - center.x, g.z - center.z).length() <= radius + guardian.data.body_radius
+	if crowd.hazards != null:
+		crowd.hazards.judge_boss_blow(struck)
+	if struck:
 		guardian.take_damage(to_guardian, _attack.id if _attack != null else data.id)
 	EventBus.strong_hit.emit(center, 1.0)
 	return hit
@@ -449,6 +467,8 @@ func show_telegraph(at: Vector3, radius: float) -> void:
 func update_telegraph(progress: float) -> void:
 	var r: float = _telegraph_radius * lerpf(0.2, 1.0, minf(progress * 1.6, 1.0))
 	_telegraph.scale = Vector3(r, 1.0, r)
+	if crowd != null and crowd.hazards != null:
+		crowd.hazards.watch_boss_circle(_telegraph.global_position, _telegraph_radius)
 	var pulse: float = 0.5 + 0.5 * sin(progress * (8.0 + 20.0 * progress))
 	_telegraph_material.albedo_color.a = lerpf(0.25, 0.6, pulse)
 

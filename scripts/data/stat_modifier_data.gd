@@ -63,9 +63,26 @@ enum Stat {
 	FUSION_MAX_LEVEL,
 	## Fraction of weapon damage for every ally alive (the way of the Iberê).
 	CROWD_ARMS,
+	## Etapa Personagens. Fractions: strength that each freed toy leaves (holey sock) and the
+	## part of it that stays for the next wave.
+	FREED_POWER,
+	FREED_KEEP,
+	## Fraction, seconds, hp: the blast of the last-instant dodge (baby sock), its window and
+	## what it heals.
+	DODGE_BLAST,
+	DODGE_WINDOW,
+	DODGE_HEAL,
+	## Fraction of damage (horde and weapons) for every pair of a weapon in hand and
+	## CrowdConfig.teamwork_allies allies.
+	TEAMWORK,
 }
 
-const STAT_COUNT: int = 35
+const STAT_COUNT: int = 41
+
+## The stats that only a horde can use.
+const HORDE_STATS: Array[Stat] = [Stat.ALLY_CAP, Stat.ALLY_DAMAGE, Stat.ALLY_HP, Stat.ALLY_ATTACK_SPEED, Stat.ALLY_SPEED,
+	Stat.TRIBE_FORCE, Stat.CONVERT_LEVEL2_CHANCE, Stat.VETERAN_POWER, Stat.CROWD_BOND, Stat.FUSE_ALWAYS, Stat.FUSION_COUNT,
+	Stat.FUSION_MAX_LEVEL, Stat.CROWD_ARMS, Stat.TEAMWORK]
 
 @export var stat: Stat = Stat.ALLY_DAMAGE
 @export_range(-1000.0, 1000.0, 0.01) var value: float = 0.0
@@ -76,3 +93,11 @@ static func make(which: Stat, amount: float) -> StatModifierData:
 	modifier.stat = which
 	modifier.value = amount
 	return modifier
+
+
+## True if any of these stats is about the horde: useless for a sock without allies.
+static func about_horde(modifiers: Array[StatModifierData]) -> bool:
+	for modifier: StatModifierData in modifiers:
+		if modifier != null and HORDE_STATS.has(modifier.stat):
+			return true
+	return false

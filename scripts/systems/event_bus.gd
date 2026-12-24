@@ -57,6 +57,9 @@ signal horde_cursed(count: int)
 ## Etapa 8: a challenge of the Caderno de Lendas was completed.
 signal challenge_completed(challenge_id: StringName)
 
+## Etapa Personagens: the baby sock left a marked attack at the last instant and it exploded.
+signal dodge_blast(position: Vector3, hits: int)
+
 ## Debug only (F2). WaveManager will listen to it from Etapa 4.
 signal debug_skip_wave_requested()
 

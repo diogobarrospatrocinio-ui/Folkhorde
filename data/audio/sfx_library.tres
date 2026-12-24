@@ -49,6 +49,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/hanger.wav" id="n2"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/horn.wav" id="n3"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/slime.wav" id="n4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/baby_pop.wav" id="n5"]
 
 [sub_resource type="Resource" id="sfx_conversion"]
 script = ExtResource("2_sfx")
@@ -567,7 +568,18 @@ min_interval = 0.12
 pitch_variation = 0.08
 plays_when_paused = false
 
+[sub_resource type="Resource" id="sfx_baby_pop"]
+script = ExtResource("2_sfx")
+id = &"baby_pop"
+stream = ExtResource("n5")
+bus = &"SFX"
+volume_db = -3.0
+max_instances = 2
+min_interval = 0.2
+pitch_variation = 0.06
+plays_when_paused = false
+
 [resource]
 script = ExtResource("1_lib")
-sounds = Array[ExtResource("2_sfx")]([SubResource("sfx_conversion"), SubResource("sfx_purification"), SubResource("sfx_hit"), SubResource("sfx_death"), SubResource("sfx_luz_pickup"), SubResource("sfx_fusion"), SubResource("sfx_elite_fall"), SubResource("sfx_boss_growl"), SubResource("sfx_boss_howl"), SubResource("sfx_boss_joins"), SubResource("sfx_shop"), SubResource("sfx_warning"), SubResource("sfx_level_up"), SubResource("sfx_guardian_hurt"), SubResource("sfx_corrupt"), SubResource("sfx_cauldron_break"), SubResource("sfx_mirror_rise"), SubResource("sfx_cuca_voice"), SubResource("sfx_saci_laugh"), SubResource("sfx_malasartes"), SubResource("sfx_wave_start"), SubResource("sfx_offering_sapo"), SubResource("sfx_offering_morcego"), SubResource("sfx_offering_onca"), SubResource("sfx_offering_saci"), SubResource("sfx_offering_curupira"), SubResource("sfx_offering_mula"), SubResource("sfx_ui_move"), SubResource("sfx_ui_click"), SubResource("sfx_ui_back"), SubResource("sfx_blowgun"), SubResource("sfx_club"), SubResource("sfx_bow"), SubResource("sfx_bolas"), SubResource("sfx_rattle"), SubResource("sfx_drum"), SubResource("sfx_fire"), SubResource("sfx_weapon_crit"), SubResource("sfx_stink_wave"), SubResource("sfx_whistle"), SubResource("sfx_train_whistle"), SubResource("sfx_puppet_laugh"), SubResource("sfx_scissors"), SubResource("sfx_pins"), SubResource("sfx_hanger"), SubResource("sfx_horn"), SubResource("sfx_slime")])
+sounds = Array[ExtResource("2_sfx")]([SubResource("sfx_conversion"), SubResource("sfx_purification"), SubResource("sfx_hit"), SubResource("sfx_death"), SubResource("sfx_luz_pickup"), SubResource("sfx_fusion"), SubResource("sfx_elite_fall"), SubResource("sfx_boss_growl"), SubResource("sfx_boss_howl"), SubResource("sfx_boss_joins"), SubResource("sfx_shop"), SubResource("sfx_warning"), SubResource("sfx_level_up"), SubResource("sfx_guardian_hurt"), SubResource("sfx_corrupt"), SubResource("sfx_cauldron_break"), SubResource("sfx_mirror_rise"), SubResource("sfx_cuca_voice"), SubResource("sfx_saci_laugh"), SubResource("sfx_malasartes"), SubResource("sfx_wave_start"), SubResource("sfx_offering_sapo"), SubResource("sfx_offering_morcego"), SubResource("sfx_offering_onca"), SubResource("sfx_offering_saci"), SubResource("sfx_offering_curupira"), SubResource("sfx_offering_mula"), SubResource("sfx_ui_move"), SubResource("sfx_ui_click"), SubResource("sfx_ui_back"), SubResource("sfx_blowgun"), SubResource("sfx_club"), SubResource("sfx_bow"), SubResource("sfx_bolas"), SubResource("sfx_rattle"), SubResource("sfx_drum"), SubResource("sfx_fire"), SubResource("sfx_weapon_crit"), SubResource("sfx_stink_wave"), SubResource("sfx_whistle"), SubResource("sfx_train_whistle"), SubResource("sfx_puppet_laugh"), SubResource("sfx_scissors"), SubResource("sfx_pins"), SubResource("sfx_hanger"), SubResource("sfx_horn"), SubResource("sfx_slime"), SubResource("sfx_baby_pop")])
 pool_size = 16

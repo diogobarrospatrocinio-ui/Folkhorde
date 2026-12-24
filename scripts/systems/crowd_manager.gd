@@ -206,6 +206,14 @@ var hunter_count: int = 0
 var ally_count: int = 0
 var enemy_count: int = 0
 var ally_cap: int = 0
+## Highest limit for this sock (GuardianData.ally_cap_hard; 0 = CrowdConfig.ally_cap_hard).
+var ally_cap_hard: int = 0
+## The holey sock: nobody joins, whoever is set free goes home (FreedPower counts them).
+var no_allies: bool = false
+var freed_by_type: PackedInt32Array = PackedInt32Array()
+## StatModifierData.Stat.TEAMWORK and the weapons in hand it looks at.
+var teamwork: float = 0.0
+var weapons_in_hand: int = 0
 var enemy_cap: int = 0
 ## Current wave for difficulty scaling (set_wave). Enemies spawned from now on use it.
 var wave: int = 1
@@ -448,6 +456,8 @@ func _ready() -> void:
 func setup() -> void:
 	assert(config != null and arena_data != null, "CrowdManager needs a CrowdConfig and an ArenaData")
 	_capacity = config.capacity()
+	freed_by_type.resize(unit_types.size())
+	freed_by_type.fill(0)
 	_type_count = unit_types.size()
 	ally_cap = mini(config.ally_cap_base, config.effective_ally_cap_hard())
 	enemy_cap = config.effective_enemy_cap()
@@ -581,7 +591,7 @@ func step(delta: float) -> void:
 func spawn_unit(type_index: int, team: int, at: Vector3, level: int = 1) -> int:
 	if not _is_setup or type_index < 0 or type_index >= _type_count:
 		return -1
-	if team == TEAM_ALLY and ally_count >= ally_cap:
+	if team == TEAM_ALLY and (ally_count >= ally_cap or no_allies):
 		return -1
 	if team == TEAM_ENEMY and enemy_count >= enemy_cap:
 		return -1
@@ -788,6 +798,8 @@ func purify_lit(direction: Vector2, front: float) -> int:
 	if _stepping:
 		return 0
 	var cap: int = ally_cap
+	# In the morning every toy stays to celebrate, also with the holey sock.
+	no_allies = false
 	ally_cap = _capacity
 	var made: int = 0
 	for i: int in _alive_list.slice(0, _alive_count):
@@ -1186,9 +1198,29 @@ func damage_unit(index: int, amount: float, attacker_team: int) -> bool:
 	return true
 
 
+## The horde of the holey sock (no_allies): the toy loses its thread and goes home at once.
+## It counts as a conversion for everything that listens.
+func _send_home(index: int, source: StringName) -> bool:
+	if not is_alive(index) or _team[index] != TEAM_ENEMY:
+		return false
+	var type_index: int = _type[index]
+	var p: Vector3 = _position[index]
+	_free_unit(index)
+	count_freed(type_index, p, source)
+	return true
+
+
+## A toy set free that never stood in the arena as an enemy (altars) counts the same.
+func count_freed(type_index: int, at: Vector3, source: StringName) -> void:
+	freed_by_type[type_index] += 1
+	EventBus.unit_converted.emit(unit_types[type_index].id, at, source)
+
+
 ## Turns an enemy into an ally at the same index: team, colour, level 1 and full hp from
 ## its UnitData (no wave difficulty bonus). Returns false if it cannot convert.
 func convert_unit(index: int, source: StringName = &"aura") -> bool:
+	if no_allies:
+		return _send_home(index, source)
 	if not is_alive(index) or _team[index] != TEAM_ENEMY or ally_count >= ally_cap:
 		return false
 	var type_index: int = _type[index]
@@ -1839,7 +1871,10 @@ func get_nearest(center: Vector3, team: int, max_radius: float) -> int:
 
 ## Raises (or lowers) the ally cap, never above the hard cap.
 func set_ally_cap(value: int) -> void:
-	ally_cap = clampi(value, 0, config.effective_ally_cap_hard())
+	var hard: int = config.effective_ally_cap_hard()
+	if ally_cap_hard > 0:
+		hard = mini(ally_cap_hard, config.effective_ally_cap_most())
+	ally_cap = clampi(value, 0, hard)
 
 
 ## Sets the wave used for enemy scaling. Units already alive keep their stats.
@@ -2692,7 +2727,8 @@ func _ally_damage_factor(i: int) -> float:
 
 ## Bond of the crowd: the horde and the weapons hit harder for every 10 allies alive.
 func crowd_factor() -> float:
-	return 1.0 + crowd_bond * float(ally_count) * 0.1
+	var pairs: int = mini(weapons_in_hand, floori(float(ally_count) / float(maxi(config.teamwork_allies, 1)))) if teamwork > 0.0 else 0
+	return 1.0 + crowd_bond * float(ally_count) * 0.1 + teamwork * float(pairs)
 
 
 func _ally_hp_factor(type_index: int, level: int = 1) -> float:

@@ -9,6 +9,8 @@ var kills_outside: int = 0
 var allies_lost: int = 0
 var damage_taken: float = 0.0
 var max_force: int = 0
+## Most toys set free in one wave (the holey sock has no Force).
+var max_freed: int = 0
 var fusions: int = 0
 var level: int = 1
 var waves_cleared: int = 0
@@ -99,6 +101,7 @@ func _numbers() -> Dictionary:
 		"duration_s": snappedf(GameState.run_time, 0.1),
 		"wave": GameState.wave,
 		"max_force": max_force,
+		"max_freed": max_freed,
 		"conversions": conversions,
 		"kills_inside": kills_inside,
 		"kills_outside": kills_outside,

@@ -17,6 +17,8 @@ var uses: int = 0
 
 var _echo: OfferingData
 var _echo_power: float = 0.0
+## Set for the holey sock: her Big Show spends freed toys instead of allies.
+var freed: FreedPower
 var _echo_left: float = 0.0
 var _places: PackedVector3Array = PackedVector3Array()
 
@@ -45,12 +47,16 @@ func is_ready() -> bool:
 
 
 func has_enough_force() -> bool:
+	if freed != null:
+		return freed.count >= force_cost()
 	var type_index: int = crowd.most_numerous_type() if crowd != null else -1
 	return type_index >= 0 and crowd.sacrificable_force(type_index) >= force_cost()
 
 
 ## Force of each Oferenda in this run (Dons and relics change it).
 func force_cost() -> int:
+	if freed != null:
+		return freed.show_cost()
 	return maxi(config.force_cost + roundi(GameState.stats.value(StatModifierData.Stat.OFFERING_COST)), config.min_force_cost)
 
 
@@ -66,6 +72,8 @@ func offering_for(unit_id: StringName) -> OfferingData:
 func use() -> bool:
 	if not is_ready() or guardian == null or guardian.is_dead():
 		return false
+	if freed != null:
+		return _use_freed()
 	var type_index: int = crowd.most_numerous_type()
 	var unit: UnitData = crowd.unit_types[type_index]
 	var offering: OfferingData = offering_for(unit.id)
@@ -74,18 +82,33 @@ func use() -> bool:
 	var cost: int = force_cost()
 	if crowd.sacrifice_force(type_index, cost, _places) <= 0:
 		return false
+	print("[offering] %s: %d of Force from %d units" % [unit.id, cost, _places.size()])
+	_perform(offering, unit.id, cost)
+	return true
+
+
+## The holey sock: the toys set free in this wave give the show.
+func _use_freed() -> bool:
+	var cost: int = force_cost()
+	if not freed.spend(cost):
+		return false
+	_places.clear()
+	print("[offering] freed: %d toys" % cost)
+	_perform(freed.data.show, &"", cost)
+	return true
+
+
+func _perform(offering: OfferingData, unit_id: StringName, cost: int) -> void:
 	cooldown_left = cooldown_total()
 	uses += 1
-	_run(offering, unit.id, 1.0)
-	EventBus.offering_used.emit(unit.id, cost)
-	print("[offering] %s: %d of Force from %d units" % [unit.id, cost, _places.size()])
+	_run(offering, unit_id, 1.0)
+	EventBus.offering_used.emit(unit_id, cost)
 	var echo: float = GameState.stats.value(StatModifierData.Stat.OFFERING_ECHO)
 	if echo > 0.0:
 		_echo = offering
 		_echo_power = echo
 		_echo_left = config.echo_seconds
 	_show(offering)
-	return true
 
 
 func _run(offering: OfferingData, unit_id: StringName, power: float) -> void:
@@ -105,7 +128,7 @@ func _tick_echo(delta: float) -> void:
 	_echo = null
 	if guardian.is_dead():
 		return
-	_run(offering, offering.unit.id, _echo_power)
+	_run(offering, offering.unit.id if offering.unit != null else &"", _echo_power)
 	AudioManager.play_sfx(offering.sfx, 1.15)
 
 

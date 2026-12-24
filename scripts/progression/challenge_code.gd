@@ -13,6 +13,10 @@ extends RefCounted
 ##
 ## The Noites 2 to 4 came later: their code is the one of Night 1 with the number of the night
 ## as a fifth digit ("MEIA-48213"), so every code already shared opens what it always did.
+##
+## The four guardian slots are full since the Etapa Personagens. The next socks use the same
+## slots again with a sixth digit, the page of the list ("MEIA-482111": Night 1, page 1), which
+## makes room for 40 of them.
 
 const CONFIG: ChallengeCodeConfig = preload("res://data/challenge_code.tres")
 const DIGITS: int = 4
@@ -34,14 +38,17 @@ static func seed_count() -> int:
 ## The code of a run, or "" if it has none (seed out of range, guardian without a slot).
 static func encode(seed_value: int, guardian: GuardianData, mode: RunModeData = null) -> String:
 	var g: int = _index_of(guardian.id if guardian != null else CONFIG.guardians[0].id)
+	var page: int = floori(float(g) / float(CONFIG.guardian_slots))
 	var night: int = CONFIG.nights.find(mode)
 	var m: int = 0 if night >= 0 else CONFIG.modes.find(mode)
-	if seed_value < 0 or seed_value >= seed_count() or g < 0 or m < 0:
+	if seed_value < 0 or seed_value >= seed_count() or g < 0 or m < 0 or page > 9:
 		return ""
-	var plain: int = (seed_value * CONFIG.guardian_slots + g) * CONFIG.mode_slots + m
+	var plain: int = (seed_value * CONFIG.guardian_slots + g % CONFIG.guardian_slots) * CONFIG.mode_slots + m
 	var mixed: int = (plain * CONFIG.multiplier + CONFIG.offset) % CONFIG.code_count()
-	return "%s%s%04d%s" % [CONFIG.words[int(float(mixed) / float(CONFIG.numbers_per_word))], SEPARATOR, mixed % CONFIG.numbers_per_word,
-		str(mode.number) if night >= 0 else ""]
+	var tail: String = str(mode.number) if night >= 0 else ""
+	if page > 0:
+		tail = "%s%d" % [tail if tail != "" else "1", page]
+	return "%s%s%04d%s" % [CONFIG.words[int(float(mixed) / float(CONFIG.numbers_per_word))], SEPARATOR, mixed % CONFIG.numbers_per_word, tail]
 
 
 ## The run of a code, or null if there is no such code. Accepts small letters, accents, spaces
@@ -51,6 +58,14 @@ static func decode(text: String) -> Run:
 	if clean.length() <= DIGITS:
 		return null
 	var night: RunModeData = null
+	var page: int = 0
+	if _count_digits(clean) == DIGITS + 2:
+		page = clean.right(1).to_int()
+		clean = clean.left(-1)
+		if page == 0:
+			return null
+		if clean.right(1) == "1":
+			clean = clean.left(-1)
 	if _count_digits(clean) == DIGITS + 1:
 		night = _night_of(clean.right(1))
 		if night == null:
@@ -65,7 +80,7 @@ static func decode(text: String) -> Run:
 	var plain: int = posmod(mixed - CONFIG.offset, total) * inverse(CONFIG.multiplier, total) % total
 	var mode: int = plain % CONFIG.mode_slots
 	var rest: int = int(float(plain) / float(CONFIG.mode_slots))
-	var guardian: int = rest % CONFIG.guardian_slots
+	var guardian: int = page * CONFIG.guardian_slots + rest % CONFIG.guardian_slots
 	if mode >= CONFIG.modes.size() or (night != null and mode != 0) or guardian >= CONFIG.guardians.size():
 		return null
 	var run: Run = Run.new()
@@ -114,6 +129,11 @@ static func next_keys(typed: String) -> String:
 				# Complete; the number of a night can still come after it.
 				for night: RunModeData in CONFIG.nights:
 					keys += str(night.number)
+				keys += "1" if CONFIG.guardians.size() > CONFIG.guardian_slots else ""
+			elif digits.length() == DIGITS + 1:
+				# The page of the socks that came after the first four.
+				for page: int in range(1, ceili(float(CONFIG.guardians.size()) / float(CONFIG.guardian_slots))):
+					keys += str(page)
 		elif word.begins_with(typed) and not keys.contains(word[typed.length()]):
 			keys += word[typed.length()]
 	return keys

@@ -5,9 +5,11 @@ const CONFIG: CrowdConfig = preload("res://data/crowd_config.tres")
 const ARENA: ArenaData = preload("res://data/arenas/arena_default.tres")
 const LEVEL_UP: LevelUpConfig = preload("res://data/level_up_config.tres")
 const JACI: GuardianData = preload("res://data/guardians/jaci.tres")
+const GENERAL: GuardianData = preload("res://data/guardians/general.tres")
 const IBERE: GuardianData = preload("res://data/guardians/ibere.tres")
 const BOW: ArrowWeaponData = preload("res://data/weapons/arco_da_lua.tres")
 const GUARDIAN_SCENE: PackedScene = preload("res://scenes/main/guardian.tscn")
+const CALL: RallyAbilityData = preload("res://data/guardians/chamado.tres")
 const DT: float = 1.0 / 60.0
 const ALLY: int = CrowdManager.TEAM_ALLY
 const ENEMY: int = CrowdManager.TEAM_ENEMY
@@ -49,8 +51,8 @@ func test_her_numbers_are_the_design_ones() -> void:
 	assert_almost(WeaponData.at_level(BOW.damage, 1), 10.0, 0.001, "10 of damage")
 	assert_almost(WeaponData.at_level(BOW.interval, 1), 1.0, 0.001, "one per second")
 	assert_almost(WeaponData.at_level(BOW.pierce, 1), 4.0, 0.001, "goes through 4")
-	assert_almost(JACI.ability.cooldown, 12.0, 0.001, "Chamado every 12 s")
-	assert_eq(JACI.passive_modifiers.size(), 1, "one passive")
+	assert_almost(CALL.cooldown, 12.0, 0.001, "Chamado every 12 s")
+	assert_true(JACI.freed_power != null and JACI.ally_cap_base <= 1, "no allies")
 	assert_eq(JACI.passive_modifiers[0].stat, StatModifierData.Stat.WEAPON_SPEED, "her weapons are faster")
 	assert_almost(JACI.passive_modifiers[0].value, 0.15, 0.001, "+15%")
 	assert_true(JACI.mesh != null and JACI.mesh != IBERE.mesh, "her own model")
@@ -86,6 +88,7 @@ func test_the_levels_of_the_bow_are_better() -> void:
 
 func test_the_call_sends_the_horde_ahead_and_hits_on_arrival() -> void:
 	_begin()
+	_guardian.data = GENERAL
 	var ground: GroundEffects = GroundEffects.new()
 	runner.add_child(ground)
 	ground.set_physics_process(false)
@@ -106,9 +109,9 @@ func test_the_call_sends_the_horde_ahead_and_hits_on_arrival() -> void:
 	var enemy: int = _crowd.spawn_unit(1, ENEMY, Vector3(9.5, 0.0, 0.0))
 	var before: float = _crowd.get_hp(enemy)
 	assert_true(ability.use(), "used")
-	assert_almost(ability.target.x, JACI.ability.get("distance") as float, 0.01, "ahead of her")
+	assert_almost(ability.target.x, CALL.get("distance") as float, 0.01, "ahead of her")
 	assert_true(_crowd.is_rallying(), "the horde is rushing")
-	var ticks: int = ceili(JACI.ability.duration / DT) + 1
+	var ticks: int = ceili(CALL.duration / DT) + 1
 	for k: int in ticks:
 		_crowd.step(DT)
 		ability.step(DT)
@@ -130,6 +133,7 @@ func test_the_call_sends_the_horde_ahead_and_hits_on_arrival() -> void:
 
 func test_the_call_never_leaves_the_arena() -> void:
 	_begin()
+	_guardian.data = GENERAL
 	var ability: GuardianAbility = GuardianAbility.new()
 	ability.setup(_guardian, _crowd, null)
 	_guardian.global_position = Vector3(ARENA.size * 0.5 - 1.0, 0.0, 0.0)

@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="GuardianData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/guardian_data.gd" id="script"]
+[ext_resource type="Script" path="res://scripts/data/weapon_data.gd" id="wd"]
+[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="mod"]
+[ext_resource type="ArrayMesh" path="res://assets/brinquedos/models/meia_general.res" id="mesh"]
+[ext_resource type="Resource" path="res://assets/brinquedos/models/meia_general_rig.tres" id="rig"]
+[ext_resource type="ShaderMaterial" path="res://assets/brinquedos/materials/meia_general_jogo.res" id="paint"]
+[ext_resource type="Resource" path="res://data/guardians/chamado.tres" id="ability"]
+[ext_resource type="Resource" path="res://data/units/sapo.tres" id="sapo"]
+[ext_resource type="Resource" path="res://data/weapons/tambor_de_guerra.tres" id="w_tambor_de_guerra"]
+[ext_resource type="Resource" path="res://data/weapons/corneta.tres" id="w_corneta"]
+[ext_resource type="Resource" path="res://data/weapons/borduna.tres" id="w_borduna"]
+
+[sub_resource type="Resource" id="P0"]
+script = ExtResource("mod")
+stat = 2
+value = 0.05
+
+[sub_resource type="Resource" id="P1"]
+script = ExtResource("mod")
+stat = 3
+value = 0.1
+
+[sub_resource type="Resource" id="P2"]
+script = ExtResource("mod")
+stat = 12
+value = -0.2
+
+[resource]
+script = ExtResource("script")
+id = &"general"
+display_name_key = &"GUARDIAN_GENERAL_NAME"
+description_key = &"GUARDIAN_GENERAL_DESC"
+style_key = &"GUARDIAN_GENERAL_STYLE"
+pro_key = &"GUARDIAN_GENERAL_PRO"
+con_key = &"GUARDIAN_GENERAL_CON"
+mesh = ExtResource("mesh")
+rig = ExtResource("rig")
+material = ExtResource("paint")
+color = Color(1, 0.6, 0.4, 1)
+starting_unit = ExtResource("sapo")
+max_hp = 32.0
+max_hit_fraction = 0.3
+wave_end_heal_fraction = 0.25
+move_speed = 5.6
+aura_radius = 4.8
+aura_radius_max = 7.5
+weapon_slots = 1
+ally_cap_base = 110
+ally_cap_hard = 150
+starting_count = 14
+starting_radius = 2.4
+passive_id = &"general_horde"
+hit_invulnerability = 0.5
+acceleration = 40.0
+deceleration = 50.0
+turn_speed = 14.0
+starting_weapon = ExtResource("w_tambor_de_guerra")
+starting_weapons = Array[ExtResource("wd")]([ExtResource("w_tambor_de_guerra"), ExtResource("w_corneta"), ExtResource("w_borduna")])
+ability = ExtResource("ability")
+passive_modifiers = Array[ExtResource("mod")]([SubResource("P0"), SubResource("P1"), SubResource("P2")])

@@ -191,7 +191,7 @@ static func summary_lines(stats: Dictionary) -> Array[Array]:
 	return [
 		[&"END_WAVE", str(int(stats["wave"]))],
 		[&"END_TIME", RunStats.format_time(float(stats["duration_s"]))],
-		[&"END_MAX_FORCE", str(int(stats["max_force"]))],
+		[&"END_MAX_FREED", str(int(stats.get("max_freed", 0)))] if stats.get("no_allies", false) else [&"END_MAX_FORCE", str(int(stats["max_force"]))],
 		[&"END_BIGGEST_PURIFICATION", "+%d" % int(stats.get("biggest_purification", 0))],
 		[&"END_KILLS", str(kills)],
 		[&"END_CONVERSIONS", str(int(stats["conversions"]))],

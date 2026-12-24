@@ -58,12 +58,14 @@ func _ready() -> void:
 ## Shows the stats now, or before and after taking [param offer].
 func show_stats(offer: ShopOffer = null, build: RunBuild = null) -> void:
 	var stats: StatModifiers = GameState.stats
+	var alone: bool = build != null and build.no_allies
 	for stat: StatModifierData.Stat in _values:
 		var now: float = stats.lasting(stat)
 		var then: float = now
 		if offer != null and offer.stat_source() != &"":
 			then = stats.value_with(stat, offer.stat_source(), offer.stat_modifiers(build), offer.stat_scale(build))
 		_write(stat, now, then)
+		(_names[stat].get_parent() as Control).visible = not (alone and StatModifierData.HORDE_STATS.has(stat))
 
 
 ## The families of weapons: how many different ones of each are in hand and, for the weapon
@@ -82,7 +84,8 @@ func show_families(build: RunBuild, chosen: WeaponOffer = null) -> void:
 		for count: int in [2, 3]:
 			var parts: PackedStringArray = PackedStringArray()
 			for modifier: StatModifierData in family.modifiers_for(count):
-				parts.append(StatText.line(modifier))
+				if not (build != null and build.no_allies and StatModifierData.HORDE_STATS.has(modifier.stat)):
+					parts.append(StatText.line(modifier))
 			gains.append(StatText.paint("%s %s" % [tr(&"FAMILY_WITH") % count, ", ".join(parts)], UiStyle.GOLD if mini(then, WeaponFamilyData.TOP) == count else UiStyle.MUTED))
 	if gains.is_empty():
 		gains.append(StatText.paint(tr(&"FAMILY_RULE"), UiStyle.MUTED))

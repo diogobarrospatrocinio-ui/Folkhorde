@@ -19,6 +19,10 @@ const SLIP_EVERY: int = 7
 
 @export_range(8, 512, 1) var pool_size: int = 96
 
+## The Guardian left an attack at the last instant (only while dodge_window > 0). Emitted when
+## the blow lands, with the place of the Guardian.
+signal perfect_dodge(at: Vector3)
+
 var crowd: CrowdManager
 var guardian: Guardian
 var ground_effects: GroundEffects
@@ -31,7 +35,14 @@ var guardian_hits_total: int = 0
 ## Marks that covered the Guardian at some point and did not hit it.
 var dodged_total: int = 0
 
+## How long before the blow the Guardian may still be inside the mark (DodgeBlast; 0 = off).
+var dodge_window: float = 0.0
+
 var _clock: float = 0.0
+## Last time the Guardian was inside each mark, ahead of the blow, and in the mark of a boss.
+var _inside_at: PackedFloat32Array
+var _judged: PackedByteArray
+var _boss_inside_at: float = -INF
 # --- Pool arrays (index = mark) ---
 var _data: Array[HazardData] = []
 var _at: PackedVector3Array
@@ -74,6 +85,8 @@ func _ready() -> void:
 	_serial.resize(n)
 	_struck.resize(n)
 	_covered.resize(n)
+	_inside_at.resize(n)
+	_judged.resize(n)
 	_jumped.resize(n)
 	_active.resize(n)
 	_free.resize(n)
@@ -156,6 +169,8 @@ func mark(data: HazardData, at: Vector3, direction: Vector2 = Vector2.ZERO, owne
 	_owner[z] = owner_unit
 	_struck[z] = 0
 	_covered[z] = 0
+	_inside_at[z] = -INF
+	_judged[z] = 0
 	_jumped[z] = 0
 	marked_total += 1
 	_serial[z] = marked_total
@@ -214,10 +229,43 @@ func step(delta: float) -> void:
 		if guardian != null and _covered[z] == 0 and _clock < _lands[z] and _covers(z, guardian.global_position, 0.0):
 			_covered[z] = 1
 		_move_owner(z, data)
+		if dodge_window > 0.0 and guardian != null:
+			_watch(z, data)
 		if _clock >= _lands[z] and _tick_blow(z, data, delta):
 			if _clock >= _ends(z, data) + FLASH_SECONDS:
 				_remove(k)
 		k = mini(k, _active_count) - 1
+
+
+## The last-instant dodge: remembers when the Guardian was still in the way of the blow and
+## judges it at the moment the blow passes.
+func _watch(z: int, data: HazardData) -> void:
+	if _judged[z] != 0:
+		return
+	var here: Vector3 = guardian.global_position
+	var ahead: bool = _clock < _lands[z]
+	if not ahead and data.shape == HazardData.Shape.LINE and data.sweep_speed > 0.0 and _clock < _ends(z, data):
+		ahead = _along(z, here) > (_clock - _lands[z]) * data.sweep_speed + SWEEP_REACH
+	if ahead:
+		if _covers(z, here, 0.0):
+			_inside_at[z] = _clock
+		return
+	_judged[z] = 1
+	if _struck[z] == 0 and not _covers(z, here, 0.0) and _clock - _inside_at[z] <= dodge_window and data.guardian_damage > 0.0:
+		perfect_dodge.emit(here)
+
+
+## The circle a boss shows before its own blow, on every tick (Boss.update_telegraph).
+func watch_boss_circle(at: Vector3, radius: float) -> void:
+	if dodge_window > 0.0 and guardian != null and Vector2(guardian.global_position.x - at.x, guardian.global_position.z - at.z).length() <= radius:
+		_boss_inside_at = _clock
+
+
+## The blow of the boss landed (Boss.area_hit).
+func judge_boss_blow(struck: bool) -> void:
+	if not struck and dodge_window > 0.0 and guardian != null and _clock - _boss_inside_at <= dodge_window:
+		perfect_dodge.emit(guardian.global_position)
+	_boss_inside_at = -INF
 
 
 func _process(_delta: float) -> void:

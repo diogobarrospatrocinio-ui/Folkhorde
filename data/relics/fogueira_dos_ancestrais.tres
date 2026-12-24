@@ -24,6 +24,7 @@ name_key = &"RELIC_FOGUEIRA_DOS_ANCESTRAIS_NAME"
 icon = ExtResource("icon")
 description_key = &"RELIC_FOGUEIRA_DOS_ANCESTRAIS_DESC"
 paths = Array[StringName]([&"multidao", &"veteranos"])
+needs_allies = true
 rarity = 1
 base_price = 30
 modifiers = Array[ExtResource("2_stat_modifier_data")]([])

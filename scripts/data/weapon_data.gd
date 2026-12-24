@@ -54,3 +54,8 @@ static func stat_line(lines: Array[Array], key: StringName, table: PackedFloat32
 	var value: float = at_level(table, level)
 	if value > 0.0:
 		lines.append([key, value, unit])
+
+
+## True if the sock of the run can use it.
+func fits(build: RunBuild) -> bool:
+	return not needs_allies or build == null or not build.no_allies

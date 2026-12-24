@@ -35,6 +35,8 @@ var _top: VBoxContainer
 var _right: PanelContainer
 var _force_label: Label
 var _force_caption: Label
+## The holey sock: toys set free in the wave take the place of the Legion Force.
+var freed: FreedPower
 var _fury_label: Label
 var _hp_bar: ProgressBar
 var _hp_label: Label
@@ -132,7 +134,9 @@ func fps_text() -> String:
 
 func refresh() -> void:
 	if crowd != null:
-		var force: int = crowd.legion_force
+		var force: int = freed.count if freed != null else crowd.legion_force
+		if freed != null:
+			_force_caption.text = tr(&"HUD_FREED") % roundi(freed.bonus() * 100.0)
 		if force != _shown_force:
 			if force > _shown_force and _shown_force >= 0:
 				_pulse_force()
@@ -176,7 +180,7 @@ func _refresh_slots() -> void:
 		var enough: bool = offering.has_enough_force()
 		_offering_slot.show_state(tr(&"HUD_OFFERING") if enough else tr(&"HUD_NEEDS_FORCE") % offering.force_cost(),
 			tr(&"HUD_PAD_OFFERING") if _gamepad else tr(&"HUD_KEY_OFFERING"), left / maxf(offering.cooldown_total(), 0.01), ceili(left), left <= 0.0 and enough)
-	_formation_slot.visible = formation != null
+	_formation_slot.visible = formation != null and freed == null
 	if _formation_slot.visible:
 		_formation_slot.show_state(tr(formation.name_key), tr(&"HUD_PAD_FORMATION") if _gamepad else tr(&"HUD_KEY_FORMATION"), 0.0, 0, true, formation)
 

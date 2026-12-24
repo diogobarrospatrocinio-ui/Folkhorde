@@ -6,7 +6,8 @@ extends RefCounted
 const FLAT: Array[StatModifierData.Stat] = [
 	StatModifierData.Stat.AURA_RADIUS, StatModifierData.Stat.ALLY_CAP, StatModifierData.Stat.GUARDIAN_MAX_HP,
 	StatModifierData.Stat.TRIBE_FORCE, StatModifierData.Stat.OFFERING_COST, StatModifierData.Stat.FUSION_COUNT,
-	StatModifierData.Stat.FUSION_MAX_LEVEL, StatModifierData.Stat.FUSE_ALWAYS]
+	StatModifierData.Stat.FUSION_MAX_LEVEL, StatModifierData.Stat.FUSE_ALWAYS, StatModifierData.Stat.DODGE_HEAL,
+	StatModifierData.Stat.DODGE_WINDOW]
 ## Less is better.
 const LOW_IS_GOOD: Array[StatModifierData.Stat] = [
 	StatModifierData.Stat.GUARDIAN_DAMAGE_TAKEN, StatModifierData.Stat.ABILITY_COOLDOWN, StatModifierData.Stat.OFFERING_COST,
@@ -31,6 +32,8 @@ static func amount(stat: StatModifierData.Stat, value: float, signed: bool = tru
 	if not FLAT.has(stat):
 		var percent: float = absf(value) * 100.0
 		text = "%s%%" % (number(percent) if percent < 1.0 else str(roundi(percent)))
+	elif stat == StatModifierData.Stat.DODGE_WINDOW:
+		text = "%s s" % ("%.2f" % absf(value)).replace(".", "," if TranslationServer.get_locale().begins_with("pt") else ".")
 	elif stat == StatModifierData.Stat.AURA_RADIUS:
 		text = "%s m" % number(absf(value))
 	else:

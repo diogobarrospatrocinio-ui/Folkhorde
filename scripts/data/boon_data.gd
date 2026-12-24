@@ -13,6 +13,8 @@ extends Resource
 @export var attribute: bool = false
 ## Paths (PathData.id) it belongs to.
 @export var paths: Array[StringName] = []
+## Only useful with a horde: never offered to a sock without allies.
+@export var needs_allies: bool = false
 ## A Dom of one tribe (Etapa 8): LevelUpConfig makes it more likely in the late waves.
 @export var tribal: bool = false
 ## Applied once per level (level 3 = 3 times these values).
@@ -31,3 +33,8 @@ func triggers_at(level: int) -> Array[TriggerEffectData]:
 		scaled.chance = clampf(trigger.chance * float(level), 0.0, 1.0)
 		out.append(scaled)
 	return out
+
+
+## True if the sock of the run can use it.
+func fits(build: RunBuild) -> bool:
+	return build == null or not build.no_allies or not (needs_allies or StatModifierData.about_horde(modifiers_per_level))

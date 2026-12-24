@@ -49,6 +49,8 @@ var _aura_boost_blend: float = 0.0
 ## What hit it last (run log, robots).
 var last_hit_source: StringName = &""
 
+var _dash_left: float = 0.0
+var _dash_velocity: Vector3 = Vector3.ZERO
 var _invulnerable_time: float = 0.0
 var _dead: bool = false
 var _applied_aura_radius: float = -1.0
@@ -79,6 +81,7 @@ func _ready() -> void:
 		_body.mesh = data.mesh
 	if data.material != null:
 		_body.material_override = data.material
+	_visual.scale = Vector3.ONE * data.body_scale
 	_look = ModelLook.new(_body.material_override as ShaderMaterial, data.rig)
 	var nodes: Array[GeometryInstance3D] = [_body]
 	_look.wear(nodes)
@@ -95,6 +98,9 @@ func _physics_process(delta: float) -> void:
 	if _dead:
 		input = Vector2.ZERO
 	velocity = GuardianMotor.step_velocity(velocity, input, data, delta, fury.speed_multiplier() * speed_bonus)
+	if _dash_left > 0.0 and not _dead:
+		_dash_left -= delta
+		velocity = _dash_velocity
 	move_and_slide()
 	if is_finite(arena_half_size):
 		global_position = GuardianMotor.clamp_to_arena(global_position, arena_half_size, data.body_radius)
@@ -184,6 +190,15 @@ func take_damage(amount: float, source: StringName = &"") -> void:
 		_dead = true
 		play_scene(&"fall", FALL_SECONDS)
 		died.emit()
+
+
+## Tumble in the direction the player walks (or faces). No protection meanwhile.
+func dash(distance: float, seconds: float) -> void:
+	var input: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	var way: Vector2 = input.normalized() if input.length() > 0.2 else facing()
+	_dash_left = maxf(seconds, 0.05)
+	_dash_velocity = Vector3(way.x, 0.0, way.y) * distance / _dash_left
+	play_motion(&"spin")
 
 
 func heal(amount: float) -> void:

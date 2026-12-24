@@ -1,7 +1,7 @@
 keys,pt_BR,en
 GAME_TITLE,Meia-Noite,Sock O'Clock
 GUARDIAN_IBERE_NAME,Meia Comum,Plain Sock
-GUARDIAN_IBERE_DESC,"Turma enorme, mas destreinada: as suas escolhas a deixam forte. 3 armas que crescem com cada aliado vivo.",A huge but untrained crew: your choices make it strong. 3 weapons that grow with every living ally.
+GUARDIAN_IBERE_DESC,"Equilibrada: 3 armas e uma turma média. As armas crescem com cada aliado vivo.","Balanced: 3 weapons and a medium crew. Weapons grow with every living ally."
 UNIT_SAPO_NAME,Sapo de Corda,Wind-Up Frog
 UNIT_MORCEGO_NAME,Aviãozinho de Papel,Paper Plane
 HUD_LEGION_FORCE,FORÇA DA TURMA,CREW FORCE
@@ -269,7 +269,7 @@ MENU_CHOOSE_GUARDIAN,Escolha a meia,Choose your sock
 MENU_DEBUG_RESET,[teste] Zerar progresso,[test] Reset progress
 MENU_DEBUG_UNLOCK,[teste] Liberar tudo,[test] Unlock everything
 GUARDIAN_JACI_NAME,Meia Furada,Holey Sock
-GUARDIAN_JACI_DESC,"6 armas, golpes 15% mais rápidos e uma turma pequena, que avança com o Assobio.","6 weapons, 15% faster blows and a small crew, sent ahead by the Whistle."
+GUARDIAN_JACI_DESC,"Luta sozinha com 6 armas. Quem perde o fio vai para casa e deixa as armas mais fortes até o fim da onda.","Fights alone with 6 weapons. Freed toys go home and make the weapons stronger until the wave ends."
 WEAPON_ARCO_DA_LUA_NAME,Agulha e Linha,Needle and Thread
 WEAPON_ARCO_DA_LUA_DESC,Agulha que atravessa os inimigos em linha.,A needle that goes through the enemies in a line.
 ABILITY_CHAMADO,Assobio,Whistle
@@ -412,8 +412,8 @@ BOON_UM_POR_TODOS_NAME,Um por Todos,One for All
 BOON_CACA_SOLITARIA_NAME,Meia Sem Par,Odd Sock
 BOON_BRASA_VIVA_NAME,Faísca na Ponta,Sparking Tip
 BOON_BRASA_VIVA_DESC,"Por nível, 5% dos golpes das armas deixam fogo no chão.","Per level, 5% of weapon blows leave fire on the ground."
-GUARDIAN_IBERE_STYLE,A líder: a turma luta por você.,The leader: the crew fights for you.
-GUARDIAN_JACI_STYLE,A valentona: as armas resolvem tudo.,The tough one: your weapons do the job.
+GUARDIAN_IBERE_STYLE,"Turma e armas crescem juntas.","Crew and weapons grow together."
+GUARDIAN_JACI_STYLE,"Sozinha, e cada vez mais forte.","Alone, and stronger every second."
 MENU_CHOOSE_WEAPON,Arma inicial,Starting weapon
 MENU_START,Começar,Start
 MENU_NIGHT,Noite %d: %s,Night %d: %s
@@ -507,3 +507,30 @@ SHOP_DOTS,Bolinhas = estilo de jogo. Junte itens da mesma cor:,Dots = play style
 MENU_SOON,em breve,coming soon
 GUARDIAN_GENERAL_NAME,Meia General,General Sock
 GUARDIAN_BEBE_NAME,Meia de Bebê,Baby Sock
+GUARDIAN_IBERE_PRO,"Forte em tudo um pouco","A bit of everything"
+GUARDIAN_IBERE_CON,"Não é a melhor em nada","Best at nothing"
+GUARDIAN_GENERAL_DESC,"Comanda até 150 brinquedos e os lança para a frente com o Assobio. Só tem mão para 1 arma.","Commands up to 150 toys and sends them ahead with the Whistle. Only 1 weapon."
+GUARDIAN_GENERAL_STYLE,"A turma é a arma.","The crew is the weapon."
+GUARDIAN_GENERAL_PRO,"Turma enorme: até 150 amigos","Huge crew: up to 150 friends"
+GUARDIAN_GENERAL_CON,"Só 1 arma","Only 1 weapon"
+GUARDIAN_JACI_PRO,"6 armas que crescem a cada brinquedo libertado","6 weapons that grow with every freed toy"
+GUARDIAN_JACI_CON,"Nenhum aliado, nunca","No allies, ever"
+GUARDIAN_BEBE_DESC,"Pequena e muito rápida. Saia de um ataque marcado no último instante e ele explode nos inimigos.","Tiny and very fast. Leave a marked attack at the last instant and it blows up on the enemies."
+GUARDIAN_BEBE_STYLE,"Perigo é munição.","Danger is ammunition."
+GUARDIAN_BEBE_PRO,"Desvio no último instante explode","Last-instant dodges explode"
+GUARDIAN_BEBE_CON,"Cai com 2 ou 3 golpes","Falls after 2 or 3 blows"
+ABILITY_REMENDO,"Remendo","Patch Up"
+ABILITY_CAMBALHOTA,"Cambalhota","Tumble"
+OFFERING_FREED,"O BURACÃO!","THE BIG HOLE!"
+TOAST_OFFERING_FREED,"Grande Show liberado! Shift (ou X) gasta 15 brinquedos libertados num estouro","Big Show unlocked! Shift (or X) spends 15 freed toys on a blast"
+TOAST_FREED,"%s foi para casa: %s. Suas armas ficam mais fortes!","%s went home: %s. Your weapons get stronger!"
+BOSS_FREED,"%s ESTÁ LIVRE!","%s IS FREE!"
+HUD_FREED,"LIVRES: ARMAS +%d%%","FREED: WEAPONS +%d%%"
+CARD_MAX_FREED,"Libertados numa onda","Freed in one wave"
+END_MAX_FREED,"Mais libertados numa onda","Most freed in one wave"
+STAT_FREED_POWER,"Força de cada brinquedo libertado","Strength of each freed toy"
+STAT_FREED_KEEP,"Força dos libertados que fica para a próxima onda","Freed strength kept for the next wave"
+STAT_DODGE_BLAST,"Dano da explosão do desvio","Damage of the dodge blast"
+STAT_DODGE_WINDOW,"Tempo para desviar no último instante","Time for a last-instant dodge"
+STAT_DODGE_HEAL,"Vida por desvio no último instante","Life per last-instant dodge"
+STAT_TEAMWORK,"Dano geral para cada par de 1 arma com 20 aliados","All damage for each pair of 1 weapon and 20 allies"
