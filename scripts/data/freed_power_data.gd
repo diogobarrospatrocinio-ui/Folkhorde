@@ -12,6 +12,10 @@ extends Resource
 @export_range(0.0, 5.0, 0.05) var heal_per_toy: float = 0.4
 ## Scraps that each freed toy gives her (0.5 = one for every two): she has six hands to fill.
 @export_range(0.0, 5.0, 0.05) var luz_per_toy: float = 0.5
+## Most hp and most scraps that the toys give in one wave: they carry her through the first waves,
+## and from then on she lives on what she buys.
+@export_range(0.0, 500.0, 1.0) var heal_most: float = 20.0
+@export_range(0, 500, 1) var luz_most: int = 30
 ## Weapon damage for the rest of the run for each boss set free.
 @export_range(0.0, 2.0, 0.01) var per_boss: float = 0.15
 

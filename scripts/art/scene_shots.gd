@@ -3,10 +3,11 @@ extends Node
 ## and enemies, saved as PNG. Run it with tools/screenshots.sh, or:
 ##   res://scenes/art/scene_shots.tscn -- --wave=8 --allies=100 --enemies=150 --out=/dir
 ##   [--boss] [--mirror] [--offering=onca] [--times=1,3] [--force=N] [--seed=N] [--clean] [--at=x,z]
-##   [--threats] [--altars] [--golden] [--curse] [--shop] [--legends=N] [--title] [--looks] [--end] [--quality=low] [--touch] [--toast=KEY] [--pause]
+##   [--threats] [--altars] [--golden] [--marked] [--curse] [--shop] [--legends=N] [--title] [--looks] [--end] [--quality=low] [--touch] [--toast=KEY] [--pause]
 ## --boss starts the wave's boss, --mirror also brings the Cuca's second phase, --clean hides
 ## the interface, --threats starts the marked attacks, hunters and first event of the wave.
 ## --altars raises the four altars around the Guardian, --golden brings an Elite Dourada,
+## --marked gives one kind of enemy the mark of a poster (golden thread),
 ## --legends=N opens the Caderno de Lendas with N challenges done, --title takes the title and its menus,
 ## --looks wears the looks of the Caderno, --end shows the end screen,
 ## --curse the Maldição da Cuca and --shop opens the shop.
@@ -33,6 +34,7 @@ var _touch: bool = false
 var _pause: bool = false
 var _altars: bool = false
 var _golden: bool = false
+var _marked: bool = false
 var _curse: bool = false
 var _shop: bool = false
 ## --shop=armas: a build of that path half way through the run, with Luz to spend.
@@ -77,6 +79,8 @@ func _ready() -> void:
 				_threats = true
 			"--altars":
 				_altars = true
+			"--marked":
+				_marked = true
 			"--golden":
 				_golden = true
 			"--curse":
@@ -181,7 +185,9 @@ func _set_the_scene() -> void:
 		var r: float = lerpf(RING_NEAR, RING_FAR, fmod(float(tries) * 0.618, 1.0))
 		var at: Vector3 = center + Vector3(cos(a), 0.0, sin(a)) * r
 		at = Vector3(clampf(at.x, -limit, limit), 0.0, clampf(at.z, -limit, limit))
-		crowd.spawn_unit(tries % types, CrowdManager.TEAM_ENEMY, at)
+		var made: int = crowd.spawn_unit(tries % types, CrowdManager.TEAM_ENEMY, at)
+		if _marked and made >= 0 and tries % types == 0:
+			crowd.bless_unit(made)
 		tries += 1
 	if _threats:
 		var threats: ThreatDirector = _main.threats

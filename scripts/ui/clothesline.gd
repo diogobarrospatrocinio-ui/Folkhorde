@@ -10,10 +10,11 @@ signal looked_at(guardian: GuardianData)
 
 const SLOT: Vector2 = Vector2(214.0, 366.0)
 const VIEW_WIDTH: float = 1520.0
-const PICTURE: Vector2 = Vector2(240.0, 290.0)
-## Room around the model in its picture (it moves), and where the pegs hold it.
-const ROOM: float = 1.32
-const PIXELS: Vector2i = Vector2i(480, 580)
+const PICTURE: Vector2 = Vector2(400.0, 480.0)
+## Room around the model in its picture (when it wakes up it stretches and opens its mouth to
+## the sky), and where the pegs hold it.
+const ROOM: float = 2.18
+const PIXELS: Vector2i = Vector2i(720, 864)
 const ROPE_TOP: float = 22.0
 const ROPE_SAG: float = 16.0
 ## Slots between two posts of the rope.
@@ -27,7 +28,7 @@ const ASLEEP: Color = Color(0.56, 0.55, 0.7)
 const LOCKED: Color = Color(0.13, 0.1, 0.22)
 const SPOT: Color = Color(1.0, 0.85, 0.5, 0.16)
 const SWING: float = 0.045
-const ALIVE_SCALE: float = 0.98
+const ALIVE_SCALE: float = 0.8
 const ARROW_ROOM: float = 26.0
 
 
@@ -203,8 +204,10 @@ func _process(delta: float) -> void:
 		var margin: float = PICTURE.y * (1.0 - 1.0 / ROOM) * 0.5
 		var rope: float = rope_at(peg.position.x + SLOT.x * 0.5)
 		peg.picture.pivot_offset = PICTURE * 0.5
+		# Its cuff stays right over its name, whatever its size.
+		var stand: float = SLOT.y - 46.0 - (PICTURE.y * 0.5 - margin) * ALIVE_SCALE - PICTURE.y * 0.5
 		var hop: float = absf(sin(_clock * 4.2)) * 6.0 * eased
-		var drop: float = lerpf(rope - margin - 6.0, SLOT.y - 42.0 - PICTURE.y + margin - 4.0 - hop, eased)
+		var drop: float = lerpf(rope - margin - 6.0, stand - hop, eased)
 		peg.picture.position = Vector2((SLOT.x - PICTURE.x) * 0.5, drop)
 		peg.picture.scale = Vector2.ONE * lerpf(1.0, ALIVE_SCALE, eased)
 		peg.picture.rotation = PI * (1.0 - eased) + sin(_clock * 1.4 + float(peg.index) * 1.9) * SWING * (1.0 - eased)

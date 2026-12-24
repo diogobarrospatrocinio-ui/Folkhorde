@@ -1,18 +1,22 @@
 class_name DodgePilot
 extends RefCounted
-## Steering of the test robot that dodges (--autoplay-dodge): plays like someone who reads
-## the marks on the ground. It walks out of a mark by the shortest way after a human reaction
-## time, runs from hunters and from enemies that get past the horde, keeps clear of bosses,
-## walls and rocks, and otherwise stays near the fight. It only uses what a player sees.
+## Steering of the test robot that dodges (--autoplay-dodge): plays like a person who reads the
+## marks on the ground. It walks out of a mark by the shortest way, runs from hunters and from
+## enemies that get past the horde, keeps clear of bosses, walls and rocks, and otherwise stays
+## near the fight. It only uses what a player sees, and it is as slow and clumsy as one: every
+## thing on the ground, enemy or attack of a boss is noticed 0.3 s late, one attack in five is
+## not noticed at all, and the last-instant dodge of the baby sock is timed by hand.
 
 const DIRECTIONS: int = 16
 const THINK_EVERY: int = 10
-## A mark is only noticed after being on the ground this long (reaction time)...
-const REACTION_SECONDS: float = 0.4
-## ...and one in HazardSystem.SLIP_EVERY this much later: a person gets distracted.
-const SLIP_SECONDS: float = 0.45
-## The baby sock leaves a mark this long before the blow, not before: her dodge explodes.
+## Reaction time: everything is seen this late.
+const REACTION_SECONDS: float = 0.3
+## Share of the attacks (marks and bosses) that it does not notice in time.
+const MISS_CHANCE: float = 0.2
+## The baby sock leaves a mark this long before the blow, not before: her dodge explodes. The
+## hand is never exact: each time it is early or late by up to LATE_ERROR.
 const LATE_SECONDS: float = 0.2
+const LATE_ERROR: float = 0.2
 const LATE_THINK_EVERY: int = 3
 const MARGIN: float = 0.35
 const LOOK_AHEAD: float = 2.2
@@ -30,16 +34,39 @@ var wants_dash: bool = false
 var _out_after: float = 0.0
 var _tick: int = 0
 var _dir: Vector2 = Vector2.ZERO
-var _near: PackedInt32Array = PackedInt32Array()
-var _near_at: PackedVector2Array = PackedVector2Array()
-var _near_fear: PackedFloat32Array = PackedFloat32Array()
+## Its own dice (the hand and the distractions): never the streams of the game.
+var _dice: RandomNumberGenerator = RandomNumberGenerator.new()
+var _late: float = LATE_SECONDS
+var _was_safe: bool = true
+## Since when the attack of the boss is in sight, and whether it was noticed.
+var _boss_seen: float = 0.0
+var _boss_missed: bool = false
+var _found: PackedInt32Array = PackedInt32Array()
+## What it saw in the last looks (a ring): it answers to the look of REACTION_SECONDS ago.
+var _looks: Array[Look] = []
+var _look: int = 0
+var _near_at: PackedVector2Array
+var _near_fear: PackedFloat32Array
 var _near_count: int = 0
+
+
+## The enemies around, as they were in one look.
+class Look:
+	extends RefCounted
+	var at: PackedVector2Array = PackedVector2Array()
+	var fear: PackedFloat32Array = PackedFloat32Array()
+	var count: int = 0
 
 
 func _init(game: Main) -> void:
 	main = game
-	_near_at.resize(MAX_NEAR)
-	_near_fear.resize(MAX_NEAR)
+	_dice.seed = GameState.run_seed * 15485863 + 7
+	var every: int = LATE_THINK_EVERY if game.guardian.data.dodge_blast != null else THINK_EVERY
+	for k: int in ceili(REACTION_SECONDS * float(Engine.physics_ticks_per_second) / float(every)) + 1:
+		var look: Look = Look.new()
+		look.at.resize(MAX_NEAR)
+		look.fear.resize(MAX_NEAR)
+		_looks.append(look)
 
 
 ## Direction to walk to (length 0..1). [param goal] is where the robot would like to be.
@@ -51,17 +78,22 @@ func steer(goal: Vector2) -> Vector2:
 	wants_dash = false
 	var g: Vector2 = _ground(main.guardian.global_position)
 	_look_around()
+	_watch_boss(float(LATE_THINK_EVERY if baby else THINK_EVERY) / float(Engine.physics_ticks_per_second))
 	var left: float = _danger(g)
 	if left < INF:
+		if _was_safe:
+			_late = LATE_SECONDS + _dice.randf_range(-LATE_ERROR, LATE_ERROR)
+		_was_safe = false
 		var way: Vector2 = _way_out(g)
 		var needed: float = _out_after / maxf(main.guardian.data.move_speed, 0.1)
-		if baby and left > needed + LATE_SECONDS and _fear(g) < 1.5:
+		if baby and left > needed + _late and _fear(g) < 1.5:
 			# Not yet: the later, the better.
 			_dir = way * 0.05
 			return _dir
 		_dir = way
 		wants_dash = left < needed + 0.05
 		return _dir
+	_was_safe = true
 	var best: Vector2 = Vector2.ZERO
 	var best_cost: float = _cost(g, g, goal, Vector2.ZERO)
 	for k: int in DIRECTIONS:
@@ -110,9 +142,9 @@ func _cost(at: Vector2, half_way: Vector2, goal: Vector2, d: Vector2) -> float:
 ## Seconds until a blow that covers the place (marks and boss attacks); INF = safe.
 func _danger(at: Vector2) -> float:
 	var p: Vector3 = Vector3(at.x, 0.0, at.y)
-	var soonest: float = main.hazards.danger_at(p, MARGIN, REACTION_SECONDS, SLIP_SECONDS)
+	var soonest: float = main.hazards.danger_at(p, MARGIN, REACTION_SECONDS, MISS_CHANCE)
 	var boss: Boss = main.boss
-	if boss != null and is_instance_valid(boss) and boss.is_hostile():
+	if boss != null and is_instance_valid(boss) and boss.is_hostile() and _boss_seen >= REACTION_SECONDS and not _boss_missed:
 		if boss.is_telegraph_visible() and at.distance_to(_ground(boss.attack_point)) < boss.telegraph_radius() + MARGIN:
 			soonest = minf(soonest, 0.5)
 		if boss.is_line_telegraph_visible():
@@ -153,18 +185,35 @@ func _fear(at: Vector2) -> float:
 	return total
 
 
+## The attack of the boss is noticed after the reaction time, or not at all.
+func _watch_boss(passed: float) -> void:
+	var boss: Boss = main.boss
+	if boss == null or not is_instance_valid(boss) or not (boss.is_telegraph_visible() or boss.is_line_telegraph_visible()):
+		_boss_seen = 0.0
+		return
+	if _boss_seen <= 0.0:
+		_boss_missed = _dice.randf() < MISS_CHANCE
+	_boss_seen += passed
+
+
 func _look_around() -> void:
 	var crowd: CrowdManager = main.arena.crowd
-	if _near.size() != crowd.unit_capacity():
-		_near.resize(crowd.unit_capacity())
-	_near_count = 0
-	for k: int in crowd.get_units_in_radius(main.guardian.global_position, FEAR_RADIUS + LOOK_AHEAD + 1.5, CrowdManager.TEAM_ENEMY, _near):
-		var unit: int = _near[k]
-		if not crowd.is_alive(unit) or _near_count >= MAX_NEAR:
+	if _found.size() != crowd.unit_capacity():
+		_found.resize(crowd.unit_capacity())
+	var now: Look = _looks[_look]
+	now.count = 0
+	for k: int in crowd.get_units_in_radius(main.guardian.global_position, FEAR_RADIUS + LOOK_AHEAD + 1.5, CrowdManager.TEAM_ENEMY, _found):
+		var unit: int = _found[k]
+		if not crowd.is_alive(unit) or now.count >= MAX_NEAR:
 			continue
-		_near_at[_near_count] = _ground(crowd.get_unit_position(unit))
-		_near_fear[_near_count] = 5.0 if crowd.is_hunter(unit) else (3.0 if crowd.is_elite(unit) else 1.0)
-		_near_count += 1
+		now.at[now.count] = _ground(crowd.get_unit_position(unit))
+		now.fear[now.count] = 5.0 if crowd.is_hunter(unit) else (3.0 if crowd.is_elite(unit) else 1.0)
+		now.count += 1
+	_look = (_look + 1) % _looks.size()
+	# The oldest look of the ring is the one it answers to.
+	_near_at = _looks[_look].at
+	_near_fear = _looks[_look].fear
+	_near_count = _looks[_look].count
 
 
 func _ground(p: Vector3) -> Vector2:

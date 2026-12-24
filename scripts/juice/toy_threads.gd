@@ -50,8 +50,8 @@ static func crowding(enemies: int) -> float:
 
 
 ## One thread. [param at]: the toy on the ground, [param knot]: height of the knot over it,
-## [param cut]: 0 = whole .. 1 = gone.
-func put(k: int, at: Vector3, thick: float, light: float, phase: float, cut: float, knot: float, length: float) -> void:
+## [param cut]: 0 = whole .. 1 = gone, [param marked]: golden (the mark of a poster).
+func put(k: int, at: Vector3, thick: float, light: float, phase: float, cut: float, knot: float, length: float, marked: bool = false) -> void:
 	var o: int = k * FLOATS
 	buffer[o] = thick
 	buffer[o + 3] = at.x
@@ -59,6 +59,7 @@ func put(k: int, at: Vector3, thick: float, light: float, phase: float, cut: flo
 	buffer[o + 7] = at.y
 	buffer[o + 10] = thick
 	buffer[o + 11] = at.z
+	buffer[o + 12] = 1.0 if marked else 0.0
 	buffer[o + 15] = light
 	buffer[o + 16] = phase
 	buffer[o + 17] = cut

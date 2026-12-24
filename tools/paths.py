@@ -6,6 +6,9 @@ choices (BuildPilot), and only the choices change. Prints one line per path.
       [--seeds=1001-1010] [--night=1] [--guardian=jaci] [--jobs=4] [--out=DIR] [--project=DIR]
       [--waves=15] [--detail]
 
+A path can also be a sock (comum, general, furada, bebe) or random_SOCK (choices by lot, always
+with that sock; plain "random" draws the sock too).
+
 Runs that are already in DIR are not played again, so a long proof can go on where it stopped.
 """
 import concurrent.futures
@@ -18,6 +21,7 @@ import tempfile
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PATHS = ["multidao", "veteranos", "armas", "fogo", "controle", "oferenda", "random"]
+SOCKS = {"comum": "ibere", "general": "general", "furada": "jaci", "bebe": "bebe"}
 
 
 def godot():
@@ -29,13 +33,16 @@ def godot():
 
 def play(job):
     path, seed, options = job
+    # "random_furada" = everything by lot, but always with this sock.
+    lot, _, sock = path.partition("_")
+    guardian = options["guardian"] or SOCKS.get(sock, "")
     log = os.path.join(options["out"], "%s_n%s_%s.log" % (path, options["night"], seed))
     if not (os.path.exists(log) and "[run] victory" in open(log, encoding="utf-8", errors="replace").read()):
         command = [godot(), "--headless", "--fixed-fps", "60", "--path", options["project"], "res://scenes/main/main.tscn", "--",
                    "--autoplay", "--autoplay-dodge", "--autoplay-blind", "--no-save", "--autoplay-unlocks", "--autoplay-waves=%s" % options["waves"], "--autoplay-report=20",
-                   "--seed=%s" % seed, "--path=%s" % path, "--night=%s" % options["night"]]
-        if options["guardian"]:
-            command.append("--guardian=%s" % options["guardian"])
+                   "--seed=%s" % seed, "--path=%s" % (lot if sock in SOCKS else path), "--night=%s" % options["night"]]
+        if guardian:
+            command.append("--guardian=%s" % guardian)
         with open(log, "w", encoding="utf-8") as f:
             try:
                 code = subprocess.run(command, stdout=f, stderr=subprocess.STDOUT, timeout=1200, check=False).returncode
@@ -72,7 +79,7 @@ def main():
             else:
                 results[path].append(fields)
     print("Noite %s, seeds %s, logs em %s" % (options["night"], options["seeds"], options["out"]))
-    print("%-10s %7s %6s %5s %6s %6s %6s %7s %7s  %s" % ("caminho", "venceu", "%", "onda", "armas%", "horda%", "efeit%", "compras", "por loja", "derrotas por onda"))
+    print("%-14s %7s %6s %5s %6s %6s %6s %7s %7s  %s" % ("caminho", "venceu", "%", "onda", "armas%", "horda%", "efeit%", "compras", "por loja", "derrotas por onda"))
     for path in paths:
         runs = results[path]
         if not runs:
@@ -88,7 +95,7 @@ def main():
             if r["victory"] != "true":
                 lost[int(r["wave"])] = lost.get(int(r["wave"]), 0) + 1
         shops = [n for r in runs for n in r["bought"][1:]]
-        print("%-10s %3d/%-3d %5.0f%% %5.1f %6.0f %6.0f %6.0f %7.1f %7.2f   %s%s" % (
+        print("%-14s %3d/%-3d %5.0f%% %5.1f %6.0f %6.0f %6.0f %7.1f %7.2f   %s%s" % (
             path, len(won), len(runs), 100.0 * len(won) / len(runs), statistics.mean(int(r["wave"]) for r in runs),
             statistics.mean(share["weapons"]), statistics.mean(share["horde"]), statistics.mean(share["effects"]),
             statistics.mean(int(r["purchases"]) for r in runs), statistics.mean(shops or [0]),

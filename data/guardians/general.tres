@@ -15,12 +15,12 @@
 [sub_resource type="Resource" id="P0"]
 script = ExtResource("mod")
 stat = 2
-value = 0.05
+value = 0.15
 
 [sub_resource type="Resource" id="P1"]
 script = ExtResource("mod")
 stat = 3
-value = 0.1
+value = 0.2
 
 [sub_resource type="Resource" id="P2"]
 script = ExtResource("mod")
@@ -40,7 +40,7 @@ rig = ExtResource("rig")
 material = ExtResource("paint")
 color = Color(1, 0.6, 0.4, 1)
 starting_unit = ExtResource("sapo")
-max_hp = 32.0
+max_hp = 36.0
 max_hit_fraction = 0.3
 wave_end_heal_fraction = 0.25
 move_speed = 5.6

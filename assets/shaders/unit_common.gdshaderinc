@@ -84,13 +84,14 @@ float unit_is_golden(vec4 custom) {
 	return floor(unit_code(custom) / 256.0);
 }
 
-// 0 = ally, 1 = enemy inside the aura (convertible), 2 = enemy outside the aura.
+// 0 = ally, 1 = enemy inside the aura (convertible), 2 = enemy outside the aura. Gold is only for
+// the light: an enemy marked by a poster (blessed) keeps the colours of an enemy and shows it in
+// its thread, which is golden and about to snap (thread.gdshader).
 float unit_state(vec4 custom, vec3 world_origin) {
 	if (unit_is_enemy(custom) < 0.5) {
 		return 0.0;
 	}
-	bool inside = distance(world_origin.xz, guardian_position.xz) <= aura_radius;
-	return (inside || unit_is_blessed(custom) > 0.5) ? 1.0 : 2.0;
+	return distance(world_origin.xz, guardian_position.xz) <= aura_radius ? 1.0 : 2.0;
 }
 
 // Parts that only veterans show (leaf crown at level 2, flower at level 3).

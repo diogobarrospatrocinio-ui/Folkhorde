@@ -65,7 +65,7 @@ TOTEM_ONCA_NAME,Pôster do Dinossauro,Dinosaur Poster
 TOTEM_SACI_NAME,Pôster do Pião,Spinning Top Poster
 TOTEM_CURUPIRA_NAME,Pôster do Macaco,Monkey Poster
 TOTEM_MULA_NAME,Pôster do Carrinho,Car Poster
-TOTEM_DESC,"%s aparece com o dobro da frequência nas próximas ondas, e parte já chega com brilho dourado: vira aliado onde cair.","%s shows up twice as often in the next waves, and some arrive glowing gold: they join you wherever they fall."
+TOTEM_DESC,"%s aparece com o dobro da frequência nas próximas ondas, e parte já chega com o fio dourado, quase solto: vira aliado onde cair.","%s shows up twice as often in the next waves, and some arrive with a golden thread, about to snap: they join you wherever they fall."
 UNIT_CURUPIRA_NAME,Macaco de Pratos,Cymbal Monkey
 UNIT_MULA_NAME,Carrinho de Fricção,Pull-Back Car
 TRIBE_SAPO,Sapos,Frogs

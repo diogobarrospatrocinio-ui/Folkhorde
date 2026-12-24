@@ -44,9 +44,9 @@ const LIKES: Dictionary[StringName, Dictionary] = {
 	&"fogo": {"FIRE_DAMAGE": 1.3, "WEAPON_DAMAGE": 0.9, "WEAPON_SPEED": 0.6, "LONE_HUNTER": 0.7, "WEAPON_RANGE": 0.3},
 	&"controle": {"CONTROL_DURATION": 1.1, "CONTROLLED_DAMAGE": 1.2, "WEAPON_DAMAGE": 1.0, "WEAPON_SPEED": 0.9, "LONE_HUNTER": 0.6, "WEAPON_REPEAT": 0.8},
 	&"oferenda": {"OFFERING_POWER": 1.2, "OFFERING_ECHO": 1.2, "ABILITY_COOLDOWN": 1.1, "OFFERING_COST": 0.7, "TRIBE_FORCE": 0.8, "ALLY_CAP": 0.7, "ALLY_HP": 0.6, "ALLY_DAMAGE": 0.6},
-	&"comum": {"WEAPON_DAMAGE": 1.0, "WEAPON_SPEED": 1.0, "WEAPON_CRIT": 0.8, "WEAPON_REPEAT": 1.0, "WEAPON_RANGE": 0.5, "CROWD_ARMS": 1.3, "CROWD_BOND": 1.3, "TEAMWORK": 1.6, "ALLY_CAP": 0.8, "AURA_RADIUS": 0.7, "ALLY_DAMAGE": 0.5, "ALLY_HP": 0.6, "ALLY_ATTACK_SPEED": 0.5},
-	&"general": {"ALLY_CAP": 1.1, "AURA_RADIUS": 0.9, "ALLY_DAMAGE": 1.1, "ALLY_ATTACK_SPEED": 1.0, "ALLY_HP": 1.0, "CROWD_BOND": 1.4, "TRIBE_FORCE": 0.4, "ALLY_SPEED": 0.3, "VETERAN_POWER": 0.4, "ABILITY_COOLDOWN": 0.3},
-	&"furada": {"WEAPON_DAMAGE": 1.2, "WEAPON_SPEED": 1.2, "WEAPON_CRIT": 1.0, "WEAPON_REPEAT": 1.2, "WEAPON_RANGE": 0.5, "LONE_HUNTER": 1.3, "FREED_POWER": 1.6, "FREED_KEEP": 1.6, "AURA_RADIUS": 0.8, "ABILITY_COOLDOWN": 0.4},
+	&"comum": {"GUARDIAN_MAX_HP": 0.7, "GUARDIAN_DAMAGE_TAKEN": 0.65, "WEAPON_DAMAGE": 1.0, "WEAPON_SPEED": 1.0, "WEAPON_CRIT": 0.8, "WEAPON_REPEAT": 1.0, "WEAPON_RANGE": 0.5, "CROWD_ARMS": 1.3, "CROWD_BOND": 1.3, "TEAMWORK": 1.6, "ALLY_CAP": 0.8, "AURA_RADIUS": 0.7, "ALLY_DAMAGE": 0.5, "ALLY_HP": 0.6, "ALLY_ATTACK_SPEED": 0.5},
+	&"general": {"GUARDIAN_MAX_HP": 0.8, "GUARDIAN_DAMAGE_TAKEN": 0.7, "ALLY_CAP": 1.1, "AURA_RADIUS": 1.2, "ALLY_DAMAGE": 1.1, "ALLY_ATTACK_SPEED": 1.0, "ALLY_HP": 1.0, "CROWD_BOND": 1.4, "TRIBE_FORCE": 0.4, "ALLY_SPEED": 0.3, "VETERAN_POWER": 0.4, "ABILITY_COOLDOWN": 0.3},
+	&"furada": {"GUARDIAN_MAX_HP": 0.7, "GUARDIAN_DAMAGE_TAKEN": 0.65, "WEAPON_DAMAGE": 1.2, "WEAPON_SPEED": 1.2, "WEAPON_CRIT": 1.0, "WEAPON_REPEAT": 1.2, "WEAPON_RANGE": 0.5, "LONE_HUNTER": 1.3, "FREED_POWER": 1.6, "FREED_KEEP": 1.6, "AURA_RADIUS": 0.8, "ABILITY_COOLDOWN": 0.4},
 	&"bebe": {"WEAPON_DAMAGE": 1.2, "WEAPON_SPEED": 1.1, "WEAPON_CRIT": 0.9, "WEAPON_REPEAT": 1.1, "WEAPON_RANGE": 0.7, "DODGE_BLAST": 1.6, "DODGE_WINDOW": 1.0, "DODGE_HEAL": 1.6, "GUARDIAN_MAX_HP": 0.9, "GUARDIAN_DAMAGE_TAKEN": 0.7, "ALLY_CAP": 0.3, "AURA_RADIUS": 0.5},
 }
 ## The good ways of playing look at the families of weapons and at the finds of the sock.
@@ -78,6 +78,8 @@ static func choose_start(path_id: StringName, run_seed: int) -> void:
 		var dice: RandomNumberGenerator = RandomNumberGenerator.new()
 		dice.seed = run_seed * 7919 + 17
 		guardian_id = GUARDIANS[dice.randi() % GUARDIANS.size()]
+		if DebugArgs.guardian() != null:
+			guardian_id = DebugArgs.guardian().id
 		var data: GuardianData = load("res://data/guardians/%s.tres" % guardian_id) as GuardianData
 		weapon_id = data.starting_weapons[dice.randi() % data.starting_weapons.size()].id
 	elif STARTS.has(path_id):

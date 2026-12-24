@@ -15,7 +15,7 @@ const SWEEP_REACH: float = 0.9
 ## The Guardian is only caught when this part of its body is inside (0 = its centre): a graze
 ## at the border does not count, so a mark is never bigger than it looks.
 const BODY_INSIDE: float = 0.35
-const SLIP_EVERY: int = 7
+const GOLDEN: float = 0.6180339887
 
 @export_range(8, 512, 1) var pool_size: int = 96
 
@@ -200,13 +200,13 @@ func clear_of(data: HazardData) -> void:
 
 ## Seconds until the first blow that covers [param at] (with [param margin] metres to spare)
 ## lands; INF when the place is safe. Marks younger than [param seen_for] seconds are ignored
-## (reaction time of the test robot), and one mark in SLIP_EVERY takes [param slip] seconds
-## more to be noticed. For the robot and for tests.
-func danger_at(at: Vector3, margin: float = 0.0, seen_for: float = 0.0, slip: float = 0.0) -> float:
+## (reaction time of the test robot), and the share [param missed] of the
+## marks is never seen. For the robot and for tests.
+func danger_at(at: Vector3, margin: float = 0.0, seen_for: float = 0.0, missed: float = 0.0) -> float:
 	var soonest: float = INF
 	for k: int in _active_count:
 		var z: int = _active[k]
-		if _struck[z] == 0 and _clock - _born[z] >= seen_for + (slip if _serial[z] % SLIP_EVERY == 0 else 0.0) and _covers(z, at, margin):
+		if _struck[z] == 0 and _clock - _born[z] >= seen_for and (missed <= 0.0 or fposmod(float(_serial[z]) * GOLDEN, 1.0) >= missed) and _covers(z, at, margin):
 			var left: float = _lands[z] - _clock
 			if _data[z].shape == HazardData.Shape.LINE and _data[z].sweep_speed > 0.0:
 				left += maxf(_along(z, at), 0.0) / _data[z].sweep_speed

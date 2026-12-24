@@ -19,6 +19,9 @@ var _timer: float = 0.0
 ## Part of a scrap still owed.
 var _scraps: float = 0.0
 var _shown: float = -1.0
+## Hp and scraps given in this wave.
+var _healed: float = 0.0
+var _paid: int = 0
 
 
 func setup(guardian: Guardian) -> void:
@@ -34,11 +37,16 @@ func setup(guardian: Guardian) -> void:
 func _on_freed(_unit_type: StringName, _at: Vector3, source: StringName) -> void:
 	total += 1
 	count += data.elite_worth if source == &"elite" else 1
-	_guardian.heal(data.heal_per_toy)
+	if _healed < data.heal_most:
+		_healed += data.heal_per_toy
+		_guardian.heal(data.heal_per_toy)
+	if _paid >= data.luz_most:
+		return
 	_scraps += data.luz_per_toy
 	if _scraps >= 1.0:
 		var whole: int = floori(_scraps)
 		_scraps -= float(whole)
+		_paid += whole
 		GameState.add_luz(whole)
 
 
@@ -92,4 +100,6 @@ func spend(amount: int) -> bool:
 ## A new wave starts from zero (or from the part a find keeps).
 func _on_wave_ended(_wave: int) -> void:
 	count = floori(float(count) * clampf(GameState.stats.value(StatModifierData.Stat.FREED_KEEP), 0.0, 1.0))
+	_healed = 0.0
+	_paid = 0
 	refresh()

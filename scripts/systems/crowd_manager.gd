@@ -3169,12 +3169,13 @@ func _write_threads() -> void:
 				continue
 			cut = clampf(1.0 - _drain_time[i] / _drain_total[i], 0.01, 1.0)
 		var elite: bool = (_flags[i] & FLAG_ELITE) != 0
+		var marked: bool = (_flags[i] & FLAG_BLESSED) != 0
 		var long: bool = elite or i % ToyThreads.LONG_ONE_IN == 0
 		var scale_now: float = _level_scale(i)
 		var half: float = _type_half_height[_type[i]] * scale_now
 		var p: Vector3 = _position[i]
 		p.y -= half
-		threads.put(i, p, 2.0 if elite else 1.0, 1.0 if elite else (long_light if long else short_light), _phase[i], cut, half * 2.04, ToyThreads.LONG * (1.4 if elite else 1.0) if long else short)
+		threads.put(i, p, 2.0 if elite else 1.0, 1.0 if elite else (long_light if long else short_light), _phase[i], cut, half * 2.04, ToyThreads.LONG * (1.4 if elite else 1.0) if long else short, marked)
 		used = i + 1
 	threads.send(used)
 

@@ -20,12 +20,12 @@ value = 0.15
 [sub_resource type="Resource" id="P1"]
 script = ExtResource("mod")
 stat = 12
-value = 2.2
+value = 1.6
 
 [sub_resource type="Resource" id="P2"]
 script = ExtResource("mod")
 stat = 6
-value = -0.45
+value = -0.4
 
 [sub_resource type="Resource" id="P3"]
 script = ExtResource("mod")
@@ -44,7 +44,7 @@ mesh = ExtResource("mesh")
 rig = ExtResource("rig")
 material = ExtResource("paint")
 color = Color(0.78, 0.74, 1, 1)
-max_hp = 56.0
+max_hp = 48.0
 max_hit_fraction = 0.3
 wave_end_heal_fraction = 0.25
 move_speed = 6.0
