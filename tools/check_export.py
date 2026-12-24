@@ -26,7 +26,8 @@ ALLOWED = {
 REQUIRED = {"web": {"index.html", "index.js", "index.wasm", "index.pck"}, "windows": {SLUG + ".exe"}}
 ## The console wrapper is only for debug builds.
 DEBUG_ONLY = {SLUG + ".console.exe"}
-NEVER = ("tests/", "tools/", "docs/", "releases/", "benchmark/", "scripts/art/", "scenes/art/", "assets/brinquedos/workshop/", "assets/brinquedos/puppets/", "scenes/prova_brinquedos/")
+NEVER = ("tests/", "tools/", "docs/", "releases/", "benchmark/", "scripts/art/", "scenes/art/", "assets/brinquedos/workshop/", "assets/brinquedos/puppets/", "scenes/prova_brinquedos/",
+         "assets/models/guardian/", "assets/textures/ground/")
 NEVER_IN_RELEASE = ("scenes/benchmark/", "scripts/debug/benchmark", "scripts/debug/autoplay_bot", "scripts/debug/build_pilot", "scripts/debug/film_cut", "scripts/debug/dodge_pilot", "scripts/debug/frame_probe", "scripts/debug/telemetry")
 MUST_HAVE = ("project.binary", "scenes/main/title.tscn", "scenes/main/main.tscn")
 
