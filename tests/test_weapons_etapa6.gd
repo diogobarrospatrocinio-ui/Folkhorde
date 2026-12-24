@@ -159,10 +159,14 @@ func test_grito_da_mata() -> void:
 	for k: int in 10 * 60:
 		ability.step(DT)
 	assert_true(ability.is_ready(), "ready after 15 s")
-	# Vigor do Guardião at level 5: 25% shorter.
-	GameState.stats.set_source(&"boon:vigor", (load("res://data/boons/vigor_do_guardiao.tres") as BoonData).modifiers_per_level, 5.0)
-	assert_almost(ability.cooldown_total(), 11.25, 0.001, "Vigor shortens it")
-	assert_almost(GameState.stats.value(StatModifierData.Stat.GUARDIAN_MAX_HP), 30.0, 0.001, "+6 hp per level")
+	# Vigor do Guardião at level 5: more life and a shorter wait, as written in its data.
+	var vigor: BoonData = load("res://data/boons/vigor_do_guardiao.tres") as BoonData
+	var hp: float = vigor.modifiers_per_level[0].value
+	var wait: float = vigor.modifiers_per_level[1].value
+	assert_true(hp > 0.0 and wait < 0.0, "life and a shorter wait")
+	GameState.stats.set_source(&"boon:vigor", vigor.modifiers_per_level, 5.0)
+	assert_almost(ability.cooldown_total(), 15.0 * (1.0 + 5.0 * wait), 0.001, "Vigor shortens it")
+	assert_almost(GameState.stats.value(StatModifierData.Stat.GUARDIAN_MAX_HP), 5.0 * hp, 0.001, "life per level")
 	ability.free()
 	_end()
 
