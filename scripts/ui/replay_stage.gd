@@ -35,6 +35,9 @@ var _count: PackedInt32Array = PackedInt32Array()
 var _models: Array[MeshInstance3D] = []
 var _model_looks: Array[ModelLook] = []
 var _golden_looks: Array[ModelLook] = []
+## The only model with painted copies: the wagons of the train, one look per paint.
+var _copies: Array[ModelLook] = []
+var _golden_copies: Array[ModelLook] = []
 var _models_time: float = 0.0
 var _guardian: Node3D
 var _guardian_body: Node3D
@@ -266,6 +269,7 @@ func _show_guardian(blend: float) -> void:
 	if look.length_squared() > 0.01:
 		_guardian_body.rotation.y = atan2(-look.x, -look.y)
 	var radius: float = lerpf(float(bytes[a + 10]), float(bytes[b + 10]), blend) / ReplayFormat.AURA_SCALE
+	RoomLight.set_lamp(_guardian.position, radius)
 	for node: Node3D in _aura:
 		node.scale = Vector3(radius / _aura_base, 1.0, radius / _aura_base)
 	for material: ShaderMaterial in _materials:
@@ -283,6 +287,7 @@ func _show_models(blend: float) -> void:
 	var next_count: int = bytes[b + 9]
 	var stepped: float = maxf(time - _models_time, 0.0)
 	_models_time = time
+	var copies: int = 0
 	for k: int in _models.size():
 		var node: MeshInstance3D = _models[k]
 		node.visible = k < count
@@ -301,6 +306,10 @@ func _show_models(blend: float) -> void:
 		node.mesh = config.models[kind].mesh
 		var model_look: ModelLook = _golden_looks[kind] if golden else _model_looks[kind]
 		node.material_override = model_look.material
+		if not config.models[kind].copy_colors.is_empty():
+			var paints: Array[ModelLook] = _golden_copies if golden else _copies
+			node.material_override = paints[copies % paints.size()].material
+			copies += 1
 		if config.models[kind].rig != null:
 			model_look.walk(at, stepped, BOSS_STRIDE, BOSS_SPEED)
 		node.position = at
@@ -361,6 +370,14 @@ func _build_models() -> void:
 		var golden: ModelLook = ModelLook.new(model.material, model.rig)
 		Boss.wear_gold(golden, model.ally_color)
 		_golden_looks.append(golden)
+		for paint: Color in model.copy_colors:
+			var copy: ModelLook = ModelLook.new(model.material)
+			copy.set_copy_color(paint)
+			_copies.append(copy)
+			var golden_copy: ModelLook = ModelLook.new(model.material)
+			golden_copy.set_copy_color(paint)
+			Boss.wear_gold(golden_copy, model.ally_color)
+			_golden_copies.append(golden_copy)
 	for k: int in ReplayFormat.MAX_MODELS:
 		var node: MeshInstance3D = MeshInstance3D.new()
 		node.name = "Model%d" % k

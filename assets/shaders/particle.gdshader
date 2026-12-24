@@ -32,7 +32,7 @@ void vertex() {
 	if (t < 0.0 || t > 1.0) {
 		VERTEX = (VIEW_MATRIX * vec4(origin, 1.0)).xyz;
 	} else {
-		// Leaves and feathers are light: they fall slowly and sway.
+		// Scraps of cloth are light: they fall slowly and sway.
 		float light = step(1.5, v_shape) * step(v_shape, 2.5);
 		vec3 world = origin + velocity * age * mix(1.0, 0.75, light) + vec3(0.0, -0.5 * gravity * mix(1.0, 0.45, light) * age * age, 0.0);
 		world.x += light * 0.18 * sin(age * 11.0 + velocity.z * 3.0);
@@ -61,12 +61,12 @@ void fragment() {
 		}
 		light = 1.0 - smoothstep(0.0, 0.45, length(p));
 	} else if (v_shape < 2.5) {
-		// Leaf, with its vein.
-		float half_width = 0.46 * (1.0 - p.y * p.y) * (1.0 - 0.35 * p.y);
-		if (q.x > half_width || q.y > 0.98) {
+		// A scrap of cloth, cut with pinking scissors, with a seam.
+		vec2 cut = q + 0.07 * abs(fract(p.yx * 4.0) * 2.0 - 1.0);
+		if (cut.x > 0.62 || cut.y > 0.8) {
 			discard;
 		}
-		light = 0.45 * step(q.x, 0.05) + 0.16 * step(p.x, 0.0);
+		light = 0.5 * step(abs(q.y - 0.5), 0.05) * step(0.4, fract(p.x * 4.0)) + 0.14 * step(p.x, 0.0);
 	} else {
 		// Drop of light.
 		float d = length(p);

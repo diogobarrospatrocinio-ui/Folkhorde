@@ -18,6 +18,8 @@ group_uniforms;
 group_uniforms game;
 uniform vec4 tint_color : source_color = vec4(1.0);
 uniform float tint_amount = 0.0;
+// Paint of this copy, for things painted white (the wagons in the replay).
+uniform vec3 copy_color = vec3(1.0);
 uniform float tint_purple_only = 0.0;
 uniform vec4 eye_color : source_color = vec4(1.0);
 uniform float eye_glow = 0.0;
@@ -32,7 +34,8 @@ varying vec2 v_fabric;
 varying flat float v_stuff;
 
 void vertex() {
-	v_paint = CUSTOM0.rgb;
+	// COLOR = the paint of each copy (wagons of the train); white for everything else.
+	v_paint = is_stuff(CUSTOM1.a, GLOW) ? CUSTOM0.rgb : CUSTOM0.rgb * COLOR.rgb * copy_color;
 	v_rest = VERTEX;
 	v_fabric = UV2;
 	v_stuff = CUSTOM1.a;

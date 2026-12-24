@@ -44,11 +44,11 @@ static func _eyes(k: ToyKit, at: Vector3, radius: float, look: Vector3) -> void:
 		var c: Vector3 = Vector3(at.x * side, at.y, at.z)
 		var dir: Vector3 = Vector3(look.x * side, look.y, look.z).normalized()
 		k.gloss(WHITE, TIN, MeshKit.Kind.EYE)
-		k.ball(c, Vector3(radius, radius * 1.1, radius), 7, 3)
+		k.ball(c, Vector3(radius, radius * 1.1, radius), 6, 3)
 		# The pupil: a painted disc just over the eye.
 		k.gloss(BLACK, POLISHED)
 		k.part(KIND_PUPIL)
-		k.lathe(c + dir * radius * 0.86, dir, PackedVector2Array([Vector2(radius * 0.62, 0.0), Vector2(0.0, radius * 0.24)]), 7)
+		k.lathe(c + dir * radius * 0.86, dir, PackedVector2Array([Vector2(radius * 0.62, 0.0), Vector2(0.0, radius * 0.24)]), 6)
 
 
 ## Painted tin, big eyes and a brass key that never stops turning.

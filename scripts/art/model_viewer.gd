@@ -28,13 +28,12 @@ func _ready() -> void:
 	RoomLight.set_lamp(Vector3(0.0, 0.0, -1.0), 9.0)
 	match _view:
 		"guardian":
-			_show_models([["guardian/ibere", "guardian/ibere"]], 2.0, 1.1)
+			_show_guardians()
 		"bosses":
 			_show_models([["bosses/lobisomem", "bosses/lobisomem"], ["bosses/boitata_head", "bosses/boitata"], ["bosses/boitata_segment", "bosses/boitata"],
 				["bosses/cuca", "bosses/cuca"], ["bosses/cauldron_pot", "bosses/cauldron"]], 5.0, 2.0)
-		"props":
-			_show_models([["props/tree_broad", "props/key_prop"], ["props/tree_tall", "props/key_prop"], ["props/palm", "props/key_prop"], ["props/bush", "props/key_prop"],
-				["props/grass", "props/key_prop"], ["props/fern", "props/key_prop"], ["props/mushrooms", "props/key_prop"], ["props/rock_a", "props/key_prop"], ["props/log", "props/key_prop"]], 4.0, 2.0)
+		"altars":
+			_show_models([["altars/altar_luz", "bosses/cauldron"], ["altars/altar_desafio", "bosses/cauldron"], ["altars/bau", "bosses/cauldron"], ["altars/altar_corrompido", "bosses/cauldron"], ["bosses/cauldron_brew", "bosses/cauldron"]], 3.4, 1.0)
 		"legends":
 			_show_legends()
 		_ when _view.begins_with("rig:"):
@@ -123,7 +122,7 @@ func _show_rig(model: String) -> void:
 	var mesh: Mesh = load(mesh_path) as Mesh
 	var material_path: String = "res://assets/models/%s_material.tres" % model
 	if not ResourceLoader.exists(material_path):
-		material_path = "res://assets/models/guardian/ibere_material.tres"
+		material_path = "res://assets/models/bosses/cuca_material.tres"
 	var size: float = mesh.get_aabb().size.y
 	var moments: Array[Array] = [["", 0.0], ["walk", 0.25], ["walk", 0.5], ["walk", 0.75]]
 	for id: StringName in rig.motions:
@@ -156,6 +155,23 @@ func _show_rig(model: String) -> void:
 
 ## Unique models ([mesh, material] without the suffixes), turned to the camera: from the
 ## front in the back row, from the side in the front row.
+func _show_guardians() -> void:
+	var at: float = -2.4
+	for id: String in ["ibere", "jaci"]:
+		var data: GuardianData = load("res://data/guardians/%s.tres" % id) as GuardianData
+		for turn: float in [180.0, 235.0]:
+			var body: MeshInstance3D = MeshInstance3D.new()
+			body.mesh = data.mesh
+			var look: ModelLook = ModelLook.new(data.material, data.rig)
+			look.wear([body] as Array[GeometryInstance3D])
+			body.position.x = at
+			body.rotation_degrees.y = turn
+			add_child(body)
+			at += 1.6
+	_camera.position = Vector3(0.0, 3.2, 5.6)
+	_camera.look_at(Vector3(0.0, 1.0, 0.0))
+
+
 func _show_models(models: Array[Array], gap: float, look_height: float) -> void:
 	for k: int in models.size():
 		for row: int in 2:

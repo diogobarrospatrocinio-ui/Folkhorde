@@ -51,6 +51,34 @@ func build() -> ArrayMesh:
 	return mesh
 
 
+## The same bear with the parts of RigData, for the boss of the game: the button that hangs is
+## its JAW and its ear follows the head.
+const GAME_BONES: Array[int] = [RigData.Bone.HIPS, RigData.Bone.TRUNK, RigData.Bone.HEAD, RigData.Bone.ARM_RIGHT, RigData.Bone.FOREARM_RIGHT,
+	RigData.Bone.ARM_LEFT, RigData.Bone.FOREARM_LEFT, RigData.Bone.LEG_RIGHT, RigData.Bone.LEG_LEFT, RigData.Bone.HEAD, RigData.Bone.JAW]
+
+
+func build_for_the_game(size: float) -> ArrayMesh:
+	build()
+	for v: int in _k._positions.size():
+		_k._positions[v] *= size
+		for share: int in 2:
+			_k._skin[v * 4 + share] = float(GAME_BONES[int(_k._skin[v * 4 + share])])
+	return _k.finish(true)
+
+
+## Joints of build_for_the_game(), one per part of RigData.
+func game_joints(size: float) -> PackedVector3Array:
+	var out: PackedVector3Array = PackedVector3Array()
+	out.resize(RigData.BONE_COUNT)
+	for k: int in GAME_BONES.size():
+		if k != EAR:
+			out[GAME_BONES[k]] = joints[k] * size
+	out[RigData.Bone.SHIN_RIGHT] = Vector3(1.1, 0.4, -0.2) * size
+	out[RigData.Bone.SHIN_LEFT] = Vector3(-1.1, 0.4, -0.2) * size
+	out[RigData.Bone.TAIL] = Vector3(0.0, 1.3, 1.2) * size
+	return out
+
+
 func triangles() -> int:
 	return _k.triangle_count()
 

@@ -119,7 +119,7 @@ func play_purification(at: Vector3, count: int) -> void:
 		camera.pull_back(config.purification_pull_back, config.pull_back_seconds)
 	if particles != null:
 		particles.burst(at + Vector3(0.0, 0.8, 0.0), config.conversion_particle_color, config.particles_per_death * 5, 3.0, 2.0, ParticlePool.Shape.SPARKLE)
-		particles.ring(Vector3(at.x, 0.4, at.z), config.leaf_color, config.particles_per_death * 4, config.particle_speed * 1.8, 4.0, 1.7, ParticlePool.Shape.LEAF)
+		particles.ring(Vector3(at.x, 0.4, at.z), config.leaf_color, config.particles_per_death * 4, config.particle_speed * 1.8, 4.0, 1.7, ParticlePool.Shape.SCRAP)
 	if strikes != null and crowd != null:
 		var radius: float = crowd.elite_config.purification_radius if crowd.elite_config != null else 10.0
 		strikes.draw(Strikes.Kind.WAVE, Vector3(at.x, Strikes.GROUND_HEIGHT, at.z), radius, config.wave_color, config.wave_seconds)
@@ -167,7 +167,7 @@ func _on_enemy_killed(_unit_type: StringName, position: Vector3, _inside_aura: b
 
 func _on_ally_died(_unit_type: StringName, position: Vector3) -> void:
 	if particles != null:
-		particles.burst(position, config.ally_fall_color, config.particles_per_death, 1.5, 1.1, ParticlePool.Shape.LEAF)
+		particles.burst(position, config.ally_fall_color, config.particles_per_death, 1.5, 1.1, ParticlePool.Shape.SCRAP)
 	AudioManager.play_sfx(&"death", ALLY_DEATH_PITCH)
 
 

@@ -20,16 +20,6 @@ func _ready() -> void:
 	if not workshop.build_all():
 		_failed = true
 	workshop.free()
-	_save(CharacterModels.lobisomem(), "bosses/lobisomem")
-	_save(CharacterModels.boitata_head(), "bosses/boitata_head")
-	_save(CharacterModels.boitata_segment(), "bosses/boitata_segment")
-	_save(CharacterModels.cuca(), "bosses/cuca")
-	_save(CharacterModels.cauldron_pot(), "bosses/cauldron_pot")
-	_save(CharacterModels.cauldron_brew(), "bosses/cauldron_brew")
-	_save(AltarModels.light(), "altars/altar_luz")
-	_save(AltarModels.challenge(), "altars/altar_desafio")
-	_save(AltarModels.chest(), "altars/bau")
-	_save(AltarModels.corrupted(), "altars/altar_corrompido")
 	get_tree().quit(1 if _failed else 0)
 
 

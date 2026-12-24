@@ -134,7 +134,7 @@ static func _monkey(k: ToyKit) -> void:
 	k.gloss(cloth, 0.2)
 	k.ball(Vector3(0.0, 0.42, 0.02), Vector3(0.25, 0.24, 0.22), 8, 4)
 	k.gloss(fur, 0.1)
-	k.ball(Vector3(0.0, 0.83, 0.0), Vector3(0.235, 0.215, 0.215), 8, 5)
+	k.ball(Vector3(0.0, 0.83, 0.0), Vector3(0.235, 0.215, 0.215), 8, 4)
 	k.gloss(cream, 0.1)
 	k.ball(Vector3(0.0, 0.77, -0.15), Vector3(0.17, 0.13, 0.12), 7, 3)
 	for side: float in [-1.0, 1.0]:
@@ -273,7 +273,7 @@ static func _wheel(k: ToyKit, at: Vector3, side: float, radius: float) -> void:
 
 ## Veterans: a crown cut from golden paper (level 2 and up) and, at level 3, its red jewels.
 static func _crown(k: ToyKit, at: Vector3, radius: float) -> void:
-	var points: int = 4 if MeshKit.simple else 6
+	var points: int = 4 if MeshKit.simple else 5
 	k.gloss(GOLD_PAPER, 0.5, MeshKit.Kind.CROWN)
 	for face: float in [-1.0, 1.0]:
 		var first: int = k._positions.size()
@@ -293,5 +293,5 @@ static func _crown(k: ToyKit, at: Vector3, radius: float) -> void:
 	k.gloss(JEWEL, 1.0, MeshKit.Kind.BLOOM)
 	for n: int in (2 if MeshKit.simple else 3):
 		var a: float = TAU * float(n) / 3.0
-		k.ball(at + Vector3(sin(a), 0.0, -cos(a)) * radius * 1.12 + Vector3(0.0, radius * 1.15, 0.0), Vector3.ONE * radius * 0.26, 4, 3)
-	k.ball(at + Vector3(0.0, radius * 0.75, 0.0), Vector3.ONE * radius * 0.6, 6 if not MeshKit.simple else 5, 3)
+		k.ball(at + Vector3(sin(a), 0.0, -cos(a)) * radius * 1.12 + Vector3(0.0, radius * 1.15, 0.0), Vector3.ONE * radius * 0.26, 4, 2)
+	k.ball(at + Vector3(0.0, radius * 0.75, 0.0), Vector3.ONE * radius * 0.6, 5, 2)

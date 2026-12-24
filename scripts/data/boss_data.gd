@@ -16,6 +16,14 @@ extends Resource
 ## How its model moves (walk, poses, blows).
 @export var rig: RigData
 
+@export_group("Threads of the Marionetista")
+## Where her threads hold it: the part (RigData.Bone) and the point of the model. Only looks;
+## they are cut when it is defeated.
+@export var thread_parts: PackedInt32Array = PackedInt32Array()
+@export var thread_points: PackedVector3Array = PackedVector3Array()
+## Size of the shadow on the ground (0 = none).
+@export var shadow_size: Vector2 = Vector2(4.0, 3.6)
+
 @export_group("Stats")
 @export_range(1.0, 100000.0, 1.0) var max_hp: float = 3000.0
 @export_range(0.2, 6.0, 0.05, "suffix:m") var body_radius: float = 1.2

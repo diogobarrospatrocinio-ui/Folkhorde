@@ -71,12 +71,9 @@ func _ready() -> void:
 	var material: StandardMaterial3D = StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.vertex_color_use_as_albedo = true
-	var mesh: SphereMesh = SphereMesh.new()
-	mesh.radius = visual_size * 0.5
-	mesh.height = visual_size
-	mesh.radial_segments = 6
-	mesh.rings = 2
-	mesh.material = material
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mesh: ArrayMesh = _button_mesh(visual_size * 0.62)
+	mesh.surface_set_material(0, material)
 	_multimesh = MultiMesh.new()
 	_multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	_multimesh.use_colors = true
@@ -170,6 +167,33 @@ func step(delta: float) -> void:
 			_active_count -= 1
 			_slot_used[_draw_slot[k]] = 0
 	_write_buffer()
+
+
+## What everybody throws in a bedroom: a button. A flat disc, darker in the middle, with a light
+## rim and two holes; the vertex colours multiply the colour of the shot.
+static func _button_mesh(radius: float) -> ArrayMesh:
+	var tool: SurfaceTool = SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_button_ring(tool, Vector3.ZERO, 0.0, radius * 0.68, Color(0.78, 0.78, 0.78), 9)
+	_button_ring(tool, Vector3.ZERO, radius * 0.68, radius, Color.WHITE, 9)
+	for side: float in [-1.0, 1.0]:
+		_button_ring(tool, Vector3(radius * 0.26 * side, 0.02, 0.0), 0.0, radius * 0.17, Color(0.16, 0.1, 0.14), 4)
+	return tool.commit()
+
+
+static func _button_ring(tool: SurfaceTool, at: Vector3, inside: float, outside: float, color: Color, sides: int) -> void:
+	tool.set_color(color)
+	tool.set_normal(Vector3.UP)
+	for k: int in sides:
+		var a: float = TAU * float(k) / float(sides)
+		var b: float = TAU * float(k + 1) / float(sides)
+		var from: Vector3 = Vector3(sin(a), 0.0, cos(a))
+		var to: Vector3 = Vector3(sin(b), 0.0, cos(b))
+		for corner: Vector3 in [from * inside, from * outside, to * outside] as Array[Vector3]:
+			tool.add_vertex(at + corner)
+		if inside > 0.0:
+			for corner: Vector3 in [from * inside, to * outside, to * inside] as Array[Vector3]:
+				tool.add_vertex(at + corner)
 
 
 func _write_buffer() -> void:

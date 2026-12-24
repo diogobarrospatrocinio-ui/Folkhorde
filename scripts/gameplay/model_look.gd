@@ -10,6 +10,7 @@ const PARAM_FLASH: StringName = &"flash"
 const PARAM_TINT_COLOR: StringName = &"tint_color"
 const PARAM_TINT_AMOUNT: StringName = &"tint_amount"
 const PARAM_TINT_PURPLE_ONLY: StringName = &"tint_purple_only"
+const PARAM_COPY_COLOR: StringName = &"copy_color"
 const PARAM_EYE_COLOR: StringName = &"eye_color"
 const PARAM_EYE_GLOW: StringName = &"eye_glow"
 const PARAM_AURA_COLOR: StringName = &"aura_color"
@@ -107,6 +108,11 @@ func set_tint(color: Color, amount: float, purple_only: bool = false) -> void:
 	material.set_shader_parameter(PARAM_TINT_PURPLE_ONLY, 1.0 if purple_only else 0.0)
 	material.set_shader_parameter(PARAM_TINT_COLOR, color)
 	material.set_shader_parameter(PARAM_TINT_AMOUNT, amount)
+
+
+## Paint of one copy of something modelled in white.
+func set_copy_color(color: Color) -> void:
+	material.set_shader_parameter(PARAM_COPY_COLOR, Vector3(color.r, color.g, color.b))
 
 
 func set_fire(color: Color, amount: float) -> void:

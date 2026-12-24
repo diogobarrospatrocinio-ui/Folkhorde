@@ -33,7 +33,9 @@ func _build(crowd: CrowdManager, type_index: int) -> void:
 	mm.buffer = row
 	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	node.multimesh = mm
-	node.material_override = crowd.copy_unit_material(type_index)
+	var paint: ShaderMaterial = crowd.copy_unit_material(type_index)
+	RoomLight.studio(paint)
+	node.material_override = paint
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(node)
 	var light: DirectionalLight3D = DirectionalLight3D.new()

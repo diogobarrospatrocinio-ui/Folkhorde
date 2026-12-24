@@ -33,6 +33,10 @@ const POSE_SQUASH: float = 0.35
 ## Above this height it is in the air (leap).
 const AIR_HEIGHT: float = 0.35
 const STRIDE_PER_RADIUS: float = 1.1
+## The threads of the Marionetista on it, and how long they take to burn once it falls.
+const THREAD_LENGTH: float = 13.0
+const THREAD_THICKNESS: float = 2.2
+const THREAD_CUT_SECONDS: float = 0.9
 
 @export var data: BossData
 
@@ -84,6 +88,9 @@ var _scene_time: float = 0.0
 var _found: PackedInt32Array = PackedInt32Array()
 ## Materials of the model and its walk.
 var _look: ModelLook
+var _threads: ToyThreads
+var _threads_cut: float = 0.0
+var _shadow: GroundShadow
 var _telegraph: MeshInstance3D
 var _telegraph_line: MeshInstance3D
 var _telegraph_material: StandardMaterial3D
@@ -318,6 +325,7 @@ func _process(delta: float) -> void:
 		if not in_air:
 			_look.play(&"land")
 	_look.walk(place, step, body_radius * STRIDE_PER_RADIUS, data.move_speed)
+	_show_threads(step)
 
 
 ## The howl of the entrance, seen while Main keeps the game paused.
@@ -331,6 +339,7 @@ func play_entrance(seconds: float) -> void:
 func _step_scene(at: float) -> void:
 	if get_tree().paused:
 		_look.step(maxf(at - _scene_time, 0.0))
+		_show_threads(0.0)
 	_scene_time = at
 
 
@@ -717,6 +726,43 @@ func _dress() -> void:
 	_look = ModelLook.new(body.material_override as ShaderMaterial, data.rig)
 	var nodes: Array[GeometryInstance3D] = [body]
 	_look.wear(nodes)
+	if data.shadow_size.x > 0.0:
+		_shadow = GroundShadow.make(data.shadow_size)
+		add_child(_shadow)
+	if thread_count() > 0:
+		_threads = ToyThreads.new()
+		_threads.setup(thread_count())
+		_threads.top_level = true
+		# Written once per frame, already between two steps.
+		_threads.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		add_child(_threads)
+
+
+func thread_count() -> int:
+	return mini(data.thread_parts.size(), data.thread_points.size())
+
+
+## Where thread [param n] holds the body now.
+func thread_place(n: int) -> Vector3:
+	var at: Vector3 = _look.pose.place(data.thread_parts[n], data.thread_points[n]) if _look.pose != null else data.thread_points[n]
+	return _visual.get_global_transform_interpolated() * at
+
+
+## The threads follow the body; when it falls they are cut and burn away.
+func _show_threads(delta: float) -> void:
+	if _shadow != null:
+		_shadow.position.y = GroundShadow.HEIGHT - position.y
+		_shadow.visible = position.y > -1.0
+	if _threads == null or not is_inside_tree():
+		return
+	if state == State.DEFEATED or state == State.ALLY:
+		_threads_cut = minf(_threads_cut + delta / THREAD_CUT_SECONDS, 1.0)
+	_threads.visible = _threads_cut < 1.0 and state != State.GONE
+	if not _threads.visible:
+		return
+	for n: int in thread_count():
+		_threads.put(n, thread_place(n), THREAD_THICKNESS, 1.0, float(n) * 0.37, _threads_cut, 0.0, THREAD_LENGTH)
+	_threads.send(thread_count())
 
 
 func _build_telegraph() -> void:

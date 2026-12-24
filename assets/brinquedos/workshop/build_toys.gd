@@ -7,9 +7,13 @@ const SockModels: GDScript = preload("res://assets/brinquedos/workshop/sock_mode
 const MassToys: GDScript = preload("res://assets/brinquedos/workshop/mass_toys.gd")
 const BearModel: GDScript = preload("res://assets/brinquedos/workshop/bear_model.gd")
 const RoomModels: GDScript = preload("res://assets/brinquedos/workshop/room_models.gd")
+const StageModels: GDScript = preload("res://assets/brinquedos/workshop/stage_models.gd")
+const AltarToys: GDScript = preload("res://assets/brinquedos/workshop/altar_toys.gd")
 const RoomPlan: GDScript = preload("res://assets/brinquedos/workshop/room_plan.gd")
 const RoomShadows: GDScript = preload("res://assets/brinquedos/workshop/room_shadows.gd")
 const SmallThings: GDScript = preload("res://assets/brinquedos/workshop/small_things.gd")
+## The teddy bear was modelled 7 m tall; the boss of the game is a little over 4 m.
+const BEAR_SIZE: float = 0.6
 const FOLDER: String = "res://assets/brinquedos/"
 ## Priority of the Guardian of the game: over the horde and the marks on the ground.
 const FRONT_PRIORITY: int = 8
@@ -50,6 +54,7 @@ func build_all() -> bool:
 	fur.set_shader_parameter(&"rim_strength", 0.7)
 	fur.set_shader_parameter(&"glow_strength", 1.25)
 	_save(fur, "materials/urso.tres")
+	_bosses(bear)
 	var room: ShaderMaterial = ShaderMaterial.new()
 	room.shader = load(FOLDER + "shaders/toy_character.gdshader") as Shader
 	room.set_shader_parameter(&"shade_height", 2.6)
@@ -77,6 +82,42 @@ func build_all() -> bool:
 		print("%-22s %5d triangles" % ["miudeza_%s" % name_of, small.triangle_count()])
 	_save(RoomShadows.paint(), "models/quarto_sombras.res")
 	return not _failed
+
+
+## The bosses, the boxes and the altars keep the files of the game (assets/models/).
+func _bosses(bear: BearModel) -> void:
+	_keep(bear.build_for_the_game(BEAR_SIZE), "bosses/lobisomem", 3.0 * BEAR_SIZE, 0.7)
+	var rig: RigData = load("res://assets/models/bosses/lobisomem_rig.tres") as RigData
+	rig.joints = bear.game_joints(BEAR_SIZE)
+	if ResourceSaver.save(rig) != OK:
+		_failed = true
+	for one: Array in [[StageModels.engine(), "bosses/boitata_head", 0.6], [StageModels.wagon(), "bosses/boitata_segment", 0.6], [StageModels.marionetista(), "bosses/cuca", 1.6], [StageModels.surprise_box(), "bosses/cauldron_pot", 0.8],
+			[StageModels.jester(), "bosses/cauldron_brew", 0.8], [AltarToys.night_light(), "altars/altar_luz", 0.8], [AltarToys.drum(), "altars/altar_desafio", 0.8],
+			[AltarToys.present(), "altars/bau", 0.8], [AltarToys.cursed_spool(), "altars/altar_corrompido", 0.8]]:
+		var kit: ToyKit = one[0]
+		print("%-22s %5d triangles" % [one[1], kit.triangle_count()])
+		_keep(kit.finish(true), one[1] as String, one[2] as float, 0.35)
+
+
+## [param path] inside assets/models; the bosses get a material each (the wagons share the one of
+## the engine, the altars the one of the boxes).
+func _keep(mesh: ArrayMesh, path: String, shade_height: float, rim: float) -> void:
+	if ResourceSaver.save(mesh, "res://assets/models/%s.res" % path, ResourceSaver.FLAG_COMPRESS) != OK:
+		_failed = true
+	var materials: Dictionary[String, String] = {"bosses/lobisomem": "lobisomem", "bosses/boitata_head": "boitata", "bosses/cuca": "cuca", "bosses/cauldron_pot": "cauldron"}
+	if not materials.has(path):
+		return
+	var paint: ShaderMaterial = _character(false, null, Color(0.62, 0.3, 0.95), 0.05 if path == "bosses/lobisomem" or path == "bosses/boitata_head" else 0.034)
+	# ModelLook turns the bones on for whoever has a rig.
+	for pass_material: ShaderMaterial in [paint, paint.next_pass]:
+		pass_material.set_shader_parameter(&"rigged", 0.0)
+	paint.set_shader_parameter(&"shade_height", shade_height)
+	paint.set_shader_parameter(&"rim_strength", rim)
+	paint.set_shader_parameter(&"glow_strength", 1.2)
+	# The dark dress of the Marionetista must read over the blue rug.
+	paint.set_shader_parameter(&"night_brightness", 1.55 if path == "bosses/cuca" else 1.25)
+	if ResourceSaver.save(paint, "res://assets/models/bosses/%s_material.tres" % materials[path]) != OK:
+		_failed = true
 
 
 func _side_of_the_room(side: StringName) -> ArrayMesh:

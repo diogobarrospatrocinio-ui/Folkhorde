@@ -1,50 +1,60 @@
 class_name TitleStage
 extends Node3D
-## What moves behind the title menu: the Cuca at the edge of the woods, stirring a cauldron
-## and laughing, with her creatures waiting around her. Only looks: made from the models, the
-## scenery and the light of the arena.
+## What moves behind the title menu: the bedroom at midnight, the Marionetista laughing over her
+## toys, and the sock in front of them all, with her own little light. Only looks: made from
+## the models and the room of the game.
 
 const ARENA: ArenaData = preload("res://data/arenas/arena_default.tres")
 const LIGHTING: LightingConfig = preload("res://data/lighting_config.tres")
-const CUCA_MESH: Mesh = preload("res://assets/models/bosses/cuca.res")
-const CUCA_MATERIAL: ShaderMaterial = preload("res://assets/models/bosses/cuca_material.tres")
-const CUCA_RIG: RigData = preload("res://assets/models/bosses/cuca_rig.tres")
+const VILLAIN_MESH: Mesh = preload("res://assets/models/bosses/cuca.res")
+const VILLAIN_MATERIAL: ShaderMaterial = preload("res://assets/models/bosses/cuca_material.tres")
+const VILLAIN_RIG: RigData = preload("res://assets/models/bosses/cuca_rig.tres")
 const FLOATS_PER_INSTANCE: int = 20
-## Creatures waiting around her: place on the ground (x, z), size.
+## Toys waiting around her: place on the ground (x, z), size.
 const GROUPS: Array[Vector3] = [
-	Vector3(-3.9, 0.4, 1.0), Vector3(-3.0, 1.9, 1.15), Vector3(-5.0, 1.6, 0.9), Vector3(3.6, 0.9, 1.0), Vector3(4.6, 2.2, 1.1),
-	Vector3(-2.2, -1.6, 0.95), Vector3(2.6, -1.4, 1.0), Vector3(5.6, 0.2, 0.95), Vector3(-6.3, 0.2, 1.05), Vector3(-1.3, 2.9, 0.9)]
-const WAVE_OF_THE_LIGHT: int = 4
+	Vector3(-4.6, 6.2, 1.1), Vector3(-2.6, 7.6, 1.15), Vector3(-6.4, 4.4, 1.05), Vector3(4.2, 5.6, 1.1), Vector3(5.8, 6.6, 1.1),
+	Vector3(-3.6, 3.4, 1.0), Vector3(2.4, 6.6, 1.0), Vector3(6.8, 3.6, 1.0), Vector3(-8.2, 5.6, 1.1), Vector3(-0.6, 5.4, 1.0)]
+const THREAD_LENGTH: float = 9.0
+const LAMP_RADIUS: float = 3.4
 
 ## Creatures of the picture (their light meshes).
 @export var units: Array[UnitData] = []
-@export var cuca_at: Vector3 = Vector3(1.35, 0.0, -21.5)
-@export_range(0.2, 6.0, 0.05) var cuca_size: float = 0.72
-@export var cuca_turn: float = 3.3
-@export var camera_at: Vector3 = Vector3(-1.9, 1.75, -11.2)
-@export var camera_target: Vector3 = Vector3(-1.9, 2.2, -21.0)
-@export_range(20.0, 90.0, 0.5) var camera_fov: float = 38.0
-## She laughs for this long, then stirs the cauldron for the rest of the period.
+## Who defies her.
+@export var heroine: GuardianData
+@export var villain_at: Vector3 = Vector3(6.2, 0.0, -13.0)
+@export_range(0.2, 6.0, 0.05) var villain_size: float = 2.3
+@export var villain_turn: float = 3.42
+@export var heroine_at: Vector3 = Vector3(3.6, 0.0, -0.2)
+@export_range(0.2, 6.0, 0.05) var heroine_size: float = 1.25
+@export var heroine_turn: float = 3.75
+@export var camera_at: Vector3 = Vector3(0.6, 2.0, 7.4)
+@export var camera_target: Vector3 = Vector3(0.9, 4.9, -12.0)
+@export_range(20.0, 90.0, 0.5) var camera_fov: float = 47.0
+## She laughs for this long, then waits for the rest of the period.
 @export_range(0.5, 10.0, 0.1) var laugh_seconds: float = 2.6
 @export_range(2.0, 60.0, 0.5) var laugh_period: float = 9.0
 
 var laughing: bool = false
 
-var _cuca: Node3D
-var _cuca_look: ModelLook
-var _cauldron: Cauldron
+var _villain: Node3D
+var _villain_look: ModelLook
+var _heroine_look: ModelLook
 var _camera: Camera3D
 var _time: float = 0.0
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_build_woods()
-	_build_cuca()
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_build_room()
+	_villain = _stand("Marionetista", villain_at, villain_size, villain_turn, Vector2(4.4, 4.4))
+	_villain_look = _dress(_villain, VILLAIN_MESH, VILLAIN_MATERIAL, VILLAIN_RIG)
+	if heroine != null:
+		_heroine_look = _dress(_stand("Heroine", heroine_at, heroine_size, heroine_turn, Vector2(1.9, 1.7)), heroine.mesh, heroine.material, heroine.rig)
 	_build_creatures()
 	_camera = Camera3D.new()
 	_camera.fov = camera_fov
-	_camera.far = 90.0
+	_camera.far = 120.0
 	add_child(_camera)
 	_camera.look_at_from_position(camera_at, camera_target)
 	_camera.current = true
@@ -58,73 +68,62 @@ func _process(delta: float) -> void:
 		laughing = laugh > 0.0
 		if laughing:
 			AudioManager.play_sfx(&"cuca_voice")
-			_cuca_look.play(&"laugh")
-	_cuca_look.step(minf(delta, 0.1))
-	# Laughing: she leans back and her shoulders shake (with the poses of her rig). Otherwise
-	# she sways over the pot.
+			_villain_look.play(&"laugh")
+	_villain_look.step(minf(delta, 0.1))
+	if _heroine_look != null:
+		_heroine_look.step(minf(delta, 0.1))
 	var shake: float = absf(sin(_time * 11.0))
-	_cuca.rotation.y = cuca_turn + 0.12 * sin(_time * 0.6)
-	_cuca.rotation.x = -lerpf(0.05 + 0.03 * sin(_time * 1.7), -0.1 + 0.03 * shake, laugh)
-	_cuca.rotation.z = 0.05 * sin(_time * 1.25) * (1.0 - laugh)
-	_cuca.scale = Vector3(1.0 + 0.03 * shake * laugh, 1.0 + 0.055 * shake * laugh, 1.0 + 0.03 * shake * laugh) * cuca_size
-	_cauldron.set_charge(0.3 * laugh)
-	# A very slow drift, so that the woods have depth.
+	_villain.rotation.y = villain_turn + 0.12 * sin(_time * 0.6)
+	_villain.rotation.x = -lerpf(0.05 + 0.03 * sin(_time * 1.7), -0.06 + 0.03 * shake, laugh)
+	_villain.rotation.z = 0.04 * sin(_time * 1.25) * (1.0 - laugh)
+	# The candle light of the sock trembles a little.
+	RoomLight.set_lamp(heroine_at, LAMP_RADIUS + 0.12 * sin(_time * 2.3))
+	# A very slow drift, so that the room has depth.
 	_camera.look_at_from_position(camera_at + Vector3(0.35 * sin(_time * 0.21), 0.08 * sin(_time * 0.33), 0.0), camera_target)
 
 
-func _build_woods() -> void:
+func _build_room() -> void:
 	var ground: Node3D = ArenaScenery.build_floor(ARENA)
 	ArenaScenery.set_floor_quality(ground, Settings.is_low_quality())
 	add_child(ground)
 	var decor: Node3D = ArenaScenery.build_decor(ARENA)
 	ArenaScenery.apply_quality(decor, ARENA, Settings.is_low_quality())
 	add_child(decor)
-	var u: float = LIGHTING.progress(WAVE_OF_THE_LIGHT)
-	RoomLight.set_hour(u, 0.0)
-	var moon: DirectionalLight3D = DirectionalLight3D.new()
-	moon.shadow_enabled = false
-	moon.light_color = LIGHTING.light_color.sample(u)
-	moon.light_energy = LIGHTING.light_energy.sample(u)
-	moon.rotation_degrees = Vector3(-38.0, 28.0, 0.0)
-	add_child(moon)
-	# The brew lights her from below.
-	var glow: OmniLight3D = OmniLight3D.new()
-	glow.light_color = Color(0.8, 0.35, 1.0)
-	glow.light_energy = 2.2
-	glow.omni_range = 6.0
-	glow.position = cuca_at + Vector3(-0.9, 1.6, 2.2)
-	add_child(glow)
+	add_child(ArenaScenery.build_obstacles(ARENA))
+	RoomLight.set_hour(0.0, 0.0)
 	var environment: Environment = Environment.new()
 	environment.background_mode = Environment.BG_COLOR
-	environment.background_color = LIGHTING.sky_color.sample(u)
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.ambient_light_color = LIGHTING.ambient_color.sample(u)
-	environment.ambient_light_energy = LIGHTING.ambient_energy.sample(u)
+	environment.background_color = LIGHTING.sky_color.sample(0.0)
 	var world: WorldEnvironment = WorldEnvironment.new()
 	world.environment = environment
 	add_child(world)
 
 
-func _build_cuca() -> void:
-	_cuca = Node3D.new()
-	_cuca.name = "Cuca"
-	_cuca.position = cuca_at
-	add_child(_cuca)
+func _stand(node_name: String, at: Vector3, size: float, turn: float, shadow: Vector2) -> Node3D:
+	var node: Node3D = Node3D.new()
+	node.name = node_name
+	node.position = at
+	node.rotation.y = turn
+	node.scale = Vector3.ONE * size
+	node.add_child(GroundShadow.make(shadow))
+	add_child(node)
+	return node
+
+
+func _dress(node: Node3D, mesh: Mesh, material: ShaderMaterial, rig: RigData) -> ModelLook:
 	var body: MeshInstance3D = MeshInstance3D.new()
-	body.mesh = CUCA_MESH
-	_cuca.add_child(body)
-	_cuca_look = ModelLook.new(CUCA_MATERIAL, CUCA_RIG)
-	var nodes: Array[GeometryInstance3D] = [body]
-	_cuca_look.wear(nodes)
-	_cauldron = Cauldron.new()
-	_cauldron.name = "Cauldron"
-	add_child(_cauldron)
-	_cauldron.build(0.62)
-	_cauldron.position = cuca_at + Vector3(-1.75, 0.0, 1.5)
+	body.mesh = mesh
+	node.add_child(body)
+	var look: ModelLook = ModelLook.new(material, rig)
+	look.wear([body] as Array[GeometryInstance3D])
+	return look
 
 
-## One MultiMesh per kind of creature, like in the crowd: purple, looking at the player.
+## One MultiMesh per kind of toy, like in the crowd, each hanging from its thread.
 func _build_creatures() -> void:
+	var threads: ToyThreads = ToyThreads.new()
+	threads.setup(GROUPS.size())
+	add_child(threads)
 	for k: int in units.size():
 		var unit: UnitData = units[k]
 		var places: Array[Vector3] = []
@@ -142,8 +141,9 @@ func _build_creatures() -> void:
 		var buffer: PackedFloat32Array = PackedFloat32Array()
 		var color: Color = unit.base_color
 		for place: Vector3 in places:
-			var at: Vector3 = cuca_at + Vector3(place.x, 0.0, place.y)
-			var look: Vector2 = Vector2(camera_at.x - at.x, camera_at.z - at.z).normalized()
+			var at: Vector3 = villain_at + Vector3(place.x, 0.0, place.y)
+			var look: Vector2 = Vector2(heroine_at.x - at.x, heroine_at.z - at.z).normalized()
+			threads.put(GROUPS.find(place), at + Vector3(0.0, unit.fly_height, 0.0), 1.0, 1.0, fposmod(place.x * 0.31, 1.0), 0.0, unit.body_height * place.z, THREAD_LENGTH)
 			at.y = unit.body_height * 0.5 * place.z + unit.fly_height
 			buffer.append_array([place.z, 0, 0, at.x, 0, place.z, 0, at.y, 0, 0, place.z, at.z, color.r, color.g, color.b, 0.0,
 				fposmod(place.x * 0.37 + place.y, 1.0), 1.0, look.x, look.y])
@@ -152,8 +152,10 @@ func _build_creatures() -> void:
 		node.multimesh = mm
 		node.material_override = _creature_material(unit)
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		node.custom_aabb = AABB(cuca_at - Vector3(12.0, 2.0, 12.0), Vector3(24.0, 8.0, 24.0))
+		node.custom_aabb = AABB(villain_at - Vector3(12.0, 2.0, 12.0), Vector3(24.0, 8.0, 24.0))
 		add_child(node)
+
+	threads.send(GROUPS.size())
 
 
 func _creature_material(unit: UnitData) -> ShaderMaterial:

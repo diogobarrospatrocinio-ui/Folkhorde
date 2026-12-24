@@ -3,6 +3,8 @@ extends BossData
 ## Boitatá: a fire serpent. The head moves and the segments follow its path; the body burns
 ## what touches it (contact_damage per contact_interval, at most contact_max_targets).
 
+## Paint of the wagons, one after the other.
+@export var wagon_colors: PackedColorArray = PackedColorArray()
 @export_group("Serpent body")
 @export_range(3, 40, 1) var segment_count: int = 22
 @export_range(0.3, 4.0, 0.05, "suffix:m") var segment_spacing: float = 1.25

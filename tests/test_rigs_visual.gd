@@ -92,10 +92,10 @@ func test_every_weapon_has_a_movement_of_the_guardians() -> void:
 func test_models_use_the_parts_of_their_rig() -> void:
 	for id: String in RIGS:
 		var mesh: ArrayMesh = load("res://assets/models/%s.res" % RIGS[id]) as ArrayMesh
-		var uv: PackedVector2Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
+		var skin: PackedFloat32Array = mesh.surface_get_arrays(0)[Mesh.ARRAY_CUSTOM1]
 		var used: Dictionary[int, bool] = {}
-		for v: Vector2 in uv:
-			used[int(v.x / 16.0)] = true
+		for v: int in range(0, skin.size(), 4):
+			used[int(skin[v])] = true
 		var wanted: int = 2 if id == "bosses/boitata" else RigData.Bone.FOREARM_LEFT + 1
 		assert_true(used.size() >= wanted, "%s: %d parts" % [id, used.size()])
 

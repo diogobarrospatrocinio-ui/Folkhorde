@@ -1,11 +1,12 @@
 class_name SerpentBoss
 extends Boss
-## Boitatá (design section 8): the head (this node) leaves a path and the segments follow it,
+## The electric train (boss "boitata", design section 8): the engine (this node) leaves a path and the wagons follow it,
 ## drawn by one MultiMesh. Every segment is a part that can be hit, and closes while it is
 ## under the ground (dive). As an ally it orbits the horde and burns what comes close.
 
 const SEGMENT_MESH: Mesh = preload("res://assets/models/bosses/boitata_segment.res")
 const FLOATS_PER_INSTANCE: int = 16
+const WAGONS_PER_THREAD: int = 4
 const PATH_STEP: float = 0.2
 ## Parts deeper than this cannot be hit and do not burn.
 const HIDDEN_DEPTH: float = -0.7
@@ -46,6 +47,23 @@ func _ready() -> void:
 ## Size of segment [param k] (1 = next to the head): thinner towards the tail.
 func segment_scale(k: int) -> float:
 	return lerpf(1.0, serpent.tail_scale, float(k - 1) / float(maxi(serpent.segment_count - 1, 1)))
+
+
+func wagon_color(k: int) -> Color:
+	return serpent.wagon_colors[(k - 1) % serpent.wagon_colors.size()] if not serpent.wagon_colors.is_empty() else Color.WHITE
+
+
+## Two threads on the engine and one on every fourth wagon.
+func thread_count() -> int:
+	return super() + floori(float((data as SerpentBossData).segment_count) / float(WAGONS_PER_THREAD))
+
+
+func thread_place(n: int) -> Vector3:
+	var own: int = super.thread_count()
+	if n < own:
+		return super(n)
+	var k: int = (n - own + 1) * WAGONS_PER_THREAD
+	return parts[k] + Vector3(0.0, part_radius[k] * 1.5, 0.0)
 
 
 func setup(crowd_manager: CrowdManager, guardian_node: Guardian, half_size: float, numbers: DamageNumbers) -> void:
@@ -240,10 +258,6 @@ func _write_segments() -> void:
 		_buffer[o + 9] = 0.0
 		_buffer[o + 10] = -d.y * r
 		_buffer[o + 11] = q.z
-		_buffer[o + 12] = 1.0
-		_buffer[o + 13] = 1.0
-		_buffer[o + 14] = 1.0
-		_buffer[o + 15] = 1.0
 	_multimesh.buffer = _buffer
 	if _needs_reset:
 		_needs_reset = false
@@ -260,6 +274,12 @@ func _build_segments() -> void:
 	_multimesh.custom_aabb = AABB(Vector3(-45.0, -6.0, -45.0), Vector3(90.0, 16.0, 90.0))
 	_buffer.resize(serpent.segment_count * FLOATS_PER_INSTANCE)
 	_buffer.fill(0.0)
+	for k: int in serpent.segment_count:
+		var paint: Color = wagon_color(k + 1)
+		_buffer[k * FLOATS_PER_INSTANCE + 12] = paint.r
+		_buffer[k * FLOATS_PER_INSTANCE + 13] = paint.g
+		_buffer[k * FLOATS_PER_INSTANCE + 14] = paint.b
+		_buffer[k * FLOATS_PER_INSTANCE + 15] = 1.0
 	var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
 	instance.name = "Segments"
 	instance.multimesh = _multimesh

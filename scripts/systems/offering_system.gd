@@ -114,7 +114,7 @@ func _show(offering: OfferingData) -> void:
 		return
 	var juice: JuiceConfig = effects.juice.config
 	for at: Vector3 in _places:
-		effects.particles.burst(at, juice.leaf_color, juice.particles_per_death, 4.0, 1.4, ParticlePool.Shape.LEAF)
+		effects.particles.burst(at, juice.leaf_color, juice.particles_per_death, 4.0, 1.4, ParticlePool.Shape.SCRAP)
 		effects.strikes.flower(at, juice.flower_radius, juice.flower_color, juice.flower_seconds)
 	var center: Vector3 = guardian.global_position
 	effects.light.play(center, juice.conversion_particle_color, juice.light_burst_radius, juice.light_burst_seconds)

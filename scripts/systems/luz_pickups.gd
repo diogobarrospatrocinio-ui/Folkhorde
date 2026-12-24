@@ -1,12 +1,15 @@
 class_name LuzPickups
 extends Node3D
-## Luz on the ground (design section 9). Enemies killed outside the Aura de Luz drop
+## Retalhos on the ground ("luz" in the code and the data; design section 9): small scraps of golden cloth. Enemies killed outside the Aura de Luz drop
 ## luz_drop_min..luz_drop_max pickups; pickups within the magnet radius of the Guardian fly
 ## to it and are collected. At the end of a wave everything left is collected at once.
 ## Pooled: fixed arrays and one MultiMesh, nothing allocated during gameplay.
 
 const FLOATS_PER_INSTANCE: int = 16
 const HEIGHT: float = 0.35
+## The cloths they were cut from.
+const CLOTHS: Array[Color] = [Color(1.0, 1.0, 1.0), Color(1.0, 0.82, 0.62), Color(1.0, 1.0, 1.35)]
+const TURN: float = 2.4
 
 @export var config: LuzPickupConfig
 
@@ -53,13 +56,10 @@ func _ready() -> void:
 	_buffer.fill(0.0)
 	var material: StandardMaterial3D = StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = config.color
-	var mesh: SphereMesh = SphereMesh.new()
-	mesh.radius = config.size * 0.5
-	mesh.height = config.size
-	mesh.radial_segments = 6
-	mesh.rings = 1
-	mesh.material = material
+	material.vertex_color_use_as_albedo = true
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mesh: ArrayMesh = _scrap_mesh(config.size)
+	mesh.surface_set_material(0, material)
 	_multimesh = MultiMesh.new()
 	_multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	_multimesh.use_colors = true
@@ -183,15 +183,20 @@ func _write_buffer() -> void:
 		var o: int = k * FLOATS_PER_INSTANCE
 		var sc: float = 1.0 if _active[k] != 0 else 0.0
 		var p: Vector3 = _position[k]
-		buf[o] = sc
+		# Each scrap lies in its own way (the place in the pool decides, nothing is drawn).
+		var turn: float = float(k) * TURN
+		buf[o] = cos(turn) * sc
+		buf[o + 2] = sin(turn) * sc
 		buf[o + 5] = sc
-		buf[o + 10] = sc
+		buf[o + 8] = -sin(turn) * sc
+		buf[o + 10] = cos(turn) * sc
 		buf[o + 3] = p.x
 		buf[o + 7] = p.y
 		buf[o + 11] = p.z
-		buf[o + 12] = config.color.r
-		buf[o + 13] = config.color.g
-		buf[o + 14] = config.color.b
+		var cloth: Color = CLOTHS[k % CLOTHS.size()]
+		buf[o + 12] = config.color.r * cloth.r
+		buf[o + 13] = config.color.g * cloth.g
+		buf[o + 14] = config.color.b * cloth.b
 		buf[o + 15] = 1.0
 	_buffer = buf
 	_multimesh.buffer = buf
@@ -203,6 +208,28 @@ func _write_buffer() -> void:
 		if _reset[k] != 0:
 			_reset[k] = 0
 			_multimesh.reset_instance_physics_interpolation(k)
+
+
+## A square of cloth with two raised corners, a darker hem and a cross stitch.
+static func _scrap_mesh(size: float) -> ArrayMesh:
+	var tool: SurfaceTool = SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	_scrap_quad(tool, Vector2.ZERO, Vector2.ONE * size, 0.0, 0.0, Color(0.62, 0.4, 0.2))
+	_scrap_quad(tool, Vector2.ZERO, Vector2.ONE * size * 0.78, 0.0, 0.012, Color.WHITE)
+	for turn: float in [PI * 0.25, -PI * 0.25]:
+		_scrap_quad(tool, Vector2.ZERO, Vector2(size * 0.09, size * 0.4), turn, 0.024, Color(0.55, 0.25, 0.12))
+	return tool.commit()
+
+
+static func _scrap_quad(tool: SurfaceTool, at: Vector2, half: Vector2, turn: float, lift: float, color: Color) -> void:
+	var corners: Array[Vector3] = []
+	for corner: Vector2 in [Vector2(-1.0, -1.0), Vector2(1.0, -1.0), Vector2(1.0, 1.0), Vector2(-1.0, 1.0)] as Array[Vector2]:
+		var place: Vector2 = at + (corner * half).rotated(turn)
+		corners.append(Vector3(place.x, lift + 0.9 * place.x * place.y / 0.22, place.y))
+	for k: int in [0, 1, 2, 0, 2, 3] as Array[int]:
+		tool.set_color(color)
+		tool.set_normal(Vector3.UP)
+		tool.add_vertex(corners[k])
 
 
 func _on_enemy_killed(unit_type: StringName, at: Vector3, inside_aura: bool) -> void:

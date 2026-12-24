@@ -1,7 +1,8 @@
 class_name Cauldron
 extends Node3D
-## One cauldron of the Cuca: only looks (CucaBoss owns its hp and its spell). Lit it glows
-## purple and boils; broken it lies dark on the ground.
+## One jack-in-the-box of the Marionetista ("cauldron" in the code and the data): only looks
+## (CucaBoss owns its hp and its spell). Lit, the jester is out and bounces on its spring;
+## broken, the box lies empty on its side.
 
 const POT_MESH: Mesh = preload("res://assets/models/bosses/cauldron_pot.res")
 const BREW_MESH: Mesh = preload("res://assets/models/bosses/cauldron_brew.res")
@@ -33,6 +34,7 @@ func build(radius: float) -> void:
 	_pot = Node3D.new()
 	_pot.scale = Vector3.ONE * radius
 	add_child(_pot)
+	add_child(GroundShadow.make(Vector2.ONE * radius * 3.0))
 	var iron: MeshInstance3D = MeshInstance3D.new()
 	iron.mesh = POT_MESH
 	_brew = MeshInstance3D.new()
@@ -81,7 +83,7 @@ func _process(delta: float) -> void:
 	_pulse = maxf(_pulse - delta, 0.0)
 	var kick: float = _pulse / PULSE_SECONDS
 	if lit:
-		# Quiet: it simmers. Charging: it shakes and boils over. The pulse: a jump and a flash.
+		# Quiet: it nods. Charging: it shakes and stretches. The pulse: a jump and a flash.
 		var shake: float = _charge * 0.05 * sin(_time * 46.0)
 		_pot.scale = Vector3(1.0 + shake + 0.35 * kick, 1.0 + 0.16 * _charge - shake + 0.5 * kick * kick, 1.0 + shake + 0.35 * kick) * _radius
 		_brew.scale = Vector3(1.0, 1.0 + 0.04 * sin(_time * 7.0) + 0.5 * _charge + kick, 1.0)

@@ -18,6 +18,7 @@ shader_parameter/rim_strength = 0.0
 shader_parameter/shade_height = 2.6
 shader_parameter/tint_color = null
 shader_parameter/tint_amount = null
+shader_parameter/copy_color = null
 shader_parameter/tint_purple_only = null
 shader_parameter/eye_color = null
 shader_parameter/eye_glow = null

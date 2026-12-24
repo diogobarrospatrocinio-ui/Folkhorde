@@ -6,9 +6,9 @@ extends Node3D
 ## when something was born. At most JuiceConfig.max_bursts_per_tick bursts start per physics
 ## tick (mass deaths are capped). Cosmetic RNG only.
 
-## SHARD: a piece of the darkness that breaks; SPARKLE: light; LEAF: the forest; DROP: a
+## SHARD: a piece of the darkness that breaks; SPARKLE: light; SCRAP: cloth; DROP: a
 ## spark of water, fire or magic.
-enum Shape { SHARD, SPARKLE, LEAF, DROP }
+enum Shape { SHARD, SPARKLE, SCRAP, DROP }
 
 const FLOATS_PER_INSTANCE: int = 16
 const SHADER: Shader = preload("res://assets/shaders/particle.gdshader")

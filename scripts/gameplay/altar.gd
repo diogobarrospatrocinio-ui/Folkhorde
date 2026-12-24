@@ -40,6 +40,7 @@ func build(altar: AltarData, cost: int) -> void:
 	_model = MeshInstance3D.new()
 	_model.mesh = data.mesh
 	add_child(_model)
+	add_child(GroundShadow.make(Vector2(3.0, 3.0)))
 	_look.wear([_model] as Array[GeometryInstance3D])
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2.ONE * data.radius * 2.0

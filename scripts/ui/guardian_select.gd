@@ -13,7 +13,6 @@ const PICTURE: Vector2i = Vector2i(270, 205)
 const WEAPON_SIZE: Vector2 = Vector2(458.0, 116.0)
 const WEAPON_ICON: float = 88.0
 const SHADOW_TINT: Color = Color(0.13, 0.1, 0.22)
-const GUARDIAN_MATERIAL: ShaderMaterial = preload("res://assets/models/guardian/ibere_material.tres")
 
 var guardians: Array[GuardianData] = []
 var daily: bool = false
@@ -214,7 +213,7 @@ func _card(item: GuardianData) -> Button:
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	picture.modulate = Color.WHITE if open else SHADOW_TINT
 	if item.mesh != null:
-		var portrait: ModelPortrait = ModelPortrait.create(item.mesh, GUARDIAN_MATERIAL, PICTURE * 2, item.rig)
+		var portrait: ModelPortrait = ModelPortrait.create(item.mesh, item.material, PICTURE * 2, item.rig)
 		card.add_child(portrait)
 		picture.texture = portrait.get_texture()
 		_portraits.append(portrait)

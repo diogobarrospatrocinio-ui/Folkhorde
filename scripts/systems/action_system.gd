@@ -479,7 +479,7 @@ func _throw_leaves(run: TornadoRun, delta: float) -> void:
 	run.leaves_left = LEAVES_INTERVAL
 	var out: Vector2 = Vector2.from_angle(GameState.rng_cosmetic.randf() * TAU) * run.data.radius * 0.5
 	var color: Color = particles.config.leaf_color if GameState.rng_cosmetic.randf() < 0.6 else particles.config.ally_fall_color
-	particles.burst(run.at + Vector3(out.x, 0.6, out.y), color, 2, 5.0, 1.5, ParticlePool.Shape.LEAF)
+	particles.burst(run.at + Vector3(out.x, 0.6, out.y), color, 2, 5.0, 1.5, ParticlePool.Shape.SCRAP)
 
 
 func _draw_ghosts() -> void:

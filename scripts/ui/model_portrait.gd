@@ -38,6 +38,7 @@ func _build(mesh: Mesh, base: ShaderMaterial, rig: RigData) -> void:
 	var nodes: Array[GeometryInstance3D] = [_body]
 	_look = ModelLook.new(base, rig)
 	_look.wear(nodes)
+	RoomLight.studio(_look.material)
 	# Seen from so close, the outline of the game would be too thick.
 	if _look.outline != null:
 		_look.outline.set_shader_parameter(&"outline_width", OUTLINE_WIDTH)

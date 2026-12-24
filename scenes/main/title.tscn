@@ -19,6 +19,7 @@ guardians = Array[ExtResource("2_guardian_data")]([ExtResource("3_ibere"), ExtRe
 
 [node name="Stage" type="Node3D" parent="."]
 script = ExtResource("7_stage")
+heroine = ExtResource("3_ibere")
 units = Array[ExtResource("8_unit")]([ExtResource("u1"), ExtResource("u2"), ExtResource("u3"), ExtResource("u4"), ExtResource("u5")])
 
 [node name="DebugTools" type="CanvasLayer" parent="."]
