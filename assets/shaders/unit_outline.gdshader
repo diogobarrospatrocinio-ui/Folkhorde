@@ -4,9 +4,9 @@
 // pale lilac. Inside it: thick, pulsing and gold around a purple body, so a convertible enemy
 // never looks like an ally, even in the middle of the crowd.
 shader_type spatial;
-render_mode cull_front, unshaded, shadows_disabled;
+render_mode cull_front, unshaded, shadows_disabled, fog_disabled;
 
-#include "res://assets/shaders/unit_common.gdshaderinc"
+#include "res://assets/brinquedos/shaders/toy_unit.gdshaderinc"
 
 uniform vec4 ally_outline_color : source_color = vec4(0.98, 0.7, 0.2, 1.0);
 uniform vec4 convertible_outline_color : source_color = vec4(1.0, 0.82, 0.25, 1.0);
@@ -41,7 +41,7 @@ void vertex() {
 	v_elite = unit_is_elite(INSTANCE_CUSTOM);
 	v_hunter = unit_is_hunter(INSTANCE_CUSTOM);
 	v_golden = unit_is_golden(INSTANCE_CUSTOM);
-	if (is_kind(kind, KIND_SHADOW) || is_kind(kind, KIND_EYE) || is_kind(kind, KIND_CROWN) || is_kind(kind, KIND_BLOOM)) {
+	if (is_kind(kind, KIND_SHADOW) || is_kind(kind, KIND_EYE) || is_kind(kind, KIND_PUPIL) || is_kind(kind, KIND_CROWN) || is_kind(kind, KIND_BLOOM)) {
 		VERTEX = vec3(0.0);
 	} else {
 		float width = ally_width;
@@ -55,7 +55,7 @@ void vertex() {
 			width = outside_width;
 		}
 		width *= clamp(length(MODELVIEW_MATRIX[3].xyz) / near_distance, 0.8, v_state < 0.5 ? ally_far_growth : 2.2);
-		VERTEX = unit_animate(VERTEX + NORMAL * width, kind, UV.y, INSTANCE_CUSTOM, TIME);
+		VERTEX = toy_animate(VERTEX + NORMAL * width, kind, UV.y, INSTANCE_CUSTOM, TIME);
 	}
 }
 

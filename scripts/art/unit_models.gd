@@ -1,219 +1,297 @@
 class_name UnitModels
 extends RefCounted
-## The six creatures of the folklore, made of primitives (see MeshKit). One mesh per type,
-## with the veteran crown already inside: the shader hides it below level 2 (leaves) and 3
-## (flower), so veterans cost no extra draw call.
+## The six toys of the horde, made of primitives (see ToyKit). One mesh per type, with the paper
+## crown of the veterans already inside: the shader hides it below level 2 (crown) and 3 (its
+## jewel), so veterans cost no extra draw call. The ids are the ones the game has always used:
+##   sapo = wind-up frog, morcego = paper plane, onca = plastic dinosaur, saci = spinning top,
+##   curupira = cymbal monkey, mula = friction car.
 
-const LEAF: Color = Color(0.35, 0.85, 0.3)
-const PETAL: Color = Color(1.0, 0.97, 0.75)
-const CAP_RED: Color = Color(0.95, 0.08, 0.08)
-const FIRE: Color = Color(1.0, 0.42, 0.05)
-const FIRE_CORE: Color = Color(1.0, 0.85, 0.3)
-const EYE: Color = Color(0.05, 0.03, 0.03)
+const ToyKit: GDScript = preload("res://assets/brinquedos/workshop/toy_kit.gd")
+const MassToys: GDScript = preload("res://assets/brinquedos/workshop/mass_toys.gd")
+
+const GOLD_PAPER: Color = Color(1.0, 0.82, 0.24)
+const JEWEL: Color = Color(0.95, 0.2, 0.14)
+const PAPER: Color = Color(0.98, 0.97, 0.92)
+const SPARK: Color = Color(1.0, 0.62, 0.12)
 
 
 ## [param simple] = the light version of the Low quality (Settings.quality).
-static func build(id: StringName, simple: bool = false) -> MeshKit:
+static func build(id: StringName, simple: bool = false) -> ToyKit:
 	MeshKit.simple = simple
-	var kit: MeshKit = _build(id)
-	MeshKit.simple = false
-	return kit.drop_underside() if kit != null else null
-
-
-static func _build(id: StringName) -> MeshKit:
+	var k: ToyKit = ToyKit.new()
 	match id:
 		&"sapo":
-			return sapo()
+			MassToys._frog(k)
+			_crown(k, Vector3(0.0, 0.54, -0.1), 0.17)
 		&"morcego":
-			return morcego()
+			_plane(k)
+			_crown(k, Vector3(0.0, 0.44, -0.18), 0.13)
 		&"onca":
-			return onca()
+			MassToys._dinosaur(k)
+			_crown(k, Vector3(0.0, 0.69, -0.6), 0.15)
 		&"saci":
-			return saci()
+			MassToys._top(k)
+			_crown(k, Vector3(0.0, 1.14, 0.02), 0.17)
 		&"curupira":
-			return curupira()
+			_monkey(k)
+			_crown(k, Vector3(0.0, 1.13, 0.0), 0.17)
 		&"mula":
-			return mula()
-	return null
-
-
-## Sapo-Cururu: a wide, chunky toad with big eyes on top.
-static func sapo() -> MeshKit:
-	var k: MeshKit = MeshKit.new()
-	k.ground_shadow(0.44)
-	k.team(0.95).ball(Vector3(0.0, 0.25, 0.06), Vector3(0.4, 0.25, 0.4), 9, 5)
-	k.team(1.12).ball(Vector3(0.0, 0.29, -0.26), Vector3(0.34, 0.17, 0.24), 8, 4)
-	# Wide mouth.
-	k.team(0.3).box(Vector3(0.0, 0.235, -0.41), Vector3(0.44, 0.035, 0.16), Vector3.ZERO, 0.9)
-	for side: float in [-1.0, 1.0]:
-		k.team(1.25).ball(Vector3(0.2 * side, 0.45, -0.26), Vector3(0.115, 0.115, 0.115), 6, 4)
-		k.color(EYE, MeshKit.Kind.EYE).ball(Vector3(0.225 * side, 0.485, -0.325), Vector3(0.075, 0.085, 0.07), 6, 2)
-		# Folded back legs and big feet.
-		k.team(0.8).ball(Vector3(0.38 * side, 0.17, 0.2), Vector3(0.13, 0.15, 0.24), 6, 3, Vector3(0.0, 18.0 * side, 0.0))
-		k.team(0.7).box(Vector3(0.43 * side, 0.035, 0.06), Vector3(0.18, 0.07, 0.26), Vector3(0.0, -25.0 * side, 0.0), 0.7)
-		k.team(0.8).limb(Vector3(0.28 * side, 0.2, -0.22), Vector3(0.36 * side, 0.02, -0.38), 0.07, 0.08, 4)
-	# Warts.
-	for wart: Vector3 in [] if MeshKit.simple else [Vector3(0.12, 0.47, 0.1), Vector3(-0.14, 0.45, 0.2), Vector3(0.02, 0.44, 0.29), Vector3(-0.2, 0.43, 0.02), Vector3(0.24, 0.39, 0.22)]:
-		k.team(0.55).cone(wart, wart * 1.0 + Vector3(0.0, 0.07, 0.0), 0.065, 5)
-	_crown(k, Vector3(0.0, 0.5, 0.0), 0.2)
+			_car(k)
+			_crown(k, Vector3(0.0, 1.04, 0.06), 0.24)
+	MeshKit.simple = false
+	k.drop_underside()
 	return k
 
 
-## Morcego-Vampiro: small body, wide wings that flap in the shader.
-static func morcego() -> MeshKit:
-	var k: MeshKit = MeshKit.new()
-	k.ground_shadow(0.34)
-	k.team(0.85).ball(Vector3(0.0, 0.3, 0.05), Vector3(0.17, 0.17, 0.26), 7, 5)
-	k.team(1.05).ball(Vector3(0.0, 0.4, -0.22), Vector3(0.16, 0.15, 0.15), 7, 4)
+## A plane folded from a sheet of a school notebook: two wings over a keel, ruled in blue, with
+## a face and a star drawn with crayons.
+static func _plane(k: ToyKit) -> void:
+	k.ground_shadow(0.36)
+	var nose: Vector3 = Vector3(0.0, 0.34, -0.72)
+	var tail: Vector3 = Vector3(0.0, 0.36, 0.5)
+	# The keel, folded down.
+	k.gloss(PAPER.darkened(0.14), 0.1)
+	_fold(k, [nose, tail, Vector3(0.0, 0.1, 0.42)] as Array[Vector3], Vector3.RIGHT)
 	for side: float in [-1.0, 1.0]:
-		k.team(1.1).cone(Vector3(0.1 * side, 0.48, -0.2), Vector3(0.18 * side, 0.74, -0.17), 0.085, 4)
-		k.color(EYE, MeshKit.Kind.EYE).ball(Vector3(0.075 * side, 0.44, -0.345), Vector3(0.05, 0.055, 0.04), 5, 2)
+		var root: Vector3 = Vector3(0.05 * side, 0.4, 0.5)
+		var tip: Vector3 = Vector3(0.62 * side, 0.46, 0.46)
+		# Inner half of the wing, turned up a little, and the outer one.
+		var middle: Vector3 = Vector3(0.3 * side, 0.45, 0.5)
+		k.gloss(PAPER, 0.1, MeshKit.Kind.WING)
+		_wing(k, [nose, root, middle] as Array[Vector3], [0.0, 0.0, 0.4] as Array[float], true)
+		k.gloss(Color(0.84, 0.92, 0.98), 0.1, MeshKit.Kind.WING)
+		_wing(k, [nose, middle, tip] as Array[Vector3], [0.0, 0.4, 1.0] as Array[float], true)
+		# Edge of the wing painted with a crayon, and the ruled lines of the page.
+		k.gloss(Color(0.94, 0.26, 0.18), 0.2, MeshKit.Kind.WING)
+		_wing(k, [tip + Vector3(0.02 * side, 0.012, 0.04), tip + Vector3(-0.16 * side, 0.012, 0.05), nose.lerp(tip, 0.72) + Vector3(0.0, 0.012, 0.0)] as Array[Vector3], [1.0, 0.8, 0.7] as Array[float])
 		if not MeshKit.simple:
-			k.color(Color(1.0, 1.0, 0.95)).cone(Vector3(0.04 * side, 0.33, -0.34), Vector3(0.04 * side, 0.23, -0.35), 0.022, 3)
-		# Membrane: a scalloped plate lying flat, wing bones on top.
-		var at: Transform3D = Transform3D(Basis(Vector3(side, 0.0, 0.0), Vector3(0.0, 0.0, -1.0), Vector3(0.0, side, 0.0)), Vector3(0.1 * side, 0.34, 0.0))
-		var shape: PackedVector2Array = PackedVector2Array([Vector2(0.0, 0.14), Vector2(0.36, 0.3), Vector2(0.78, 0.12), Vector2(0.72, -0.14), Vector2(0.5, -0.06), Vector2(0.44, -0.3), Vector2(0.24, -0.14), Vector2(0.0, -0.26)])
-		if side < 0.0:
-			shape.reverse()
-		var weights: PackedFloat32Array = PackedFloat32Array()
-		for p: Vector2 in shape:
-			weights.append(clampf(p.x / 0.78, 0.0, 1.0))
-		k.team(0.62, MeshKit.Kind.WING).slab(shape, 0.03, at, weights)
-		if not MeshKit.simple:
-			k.team(1.2, MeshKit.Kind.WING).tube(PackedVector3Array([Vector3(0.1 * side, 0.36, -0.13), Vector3(0.46 * side, 0.375, -0.3), Vector3(0.9 * side, 0.36, -0.12)]),
-				PackedFloat32Array([0.045, 0.035, 0.0]), 4, PackedFloat32Array([0.0, 0.46, 1.0]))
-	_crown(k, Vector3(0.0, 0.53, -0.2), 0.15)
-	return k
-
-
-## Onça-Pintada: a low, long cat with dark rosettes.
-static func onca() -> MeshKit:
-	var k: MeshKit = MeshKit.new()
-	k.ground_shadow(0.5)
-	k.team(1.0).tube(PackedVector3Array([Vector3(0.0, 0.42, 0.5), Vector3(0.0, 0.44, 0.38), Vector3(0.0, 0.43, 0.05), Vector3(0.0, 0.48, -0.3), Vector3(0.0, 0.52, -0.44)]),
-		PackedFloat32Array([0.1, 0.2, 0.2, 0.24, 0.14]), 7)
-	k.team(1.12).ball(Vector3(0.0, 0.6, -0.56), Vector3(0.2, 0.18, 0.2), 8, 4)
-	k.team(1.5).box(Vector3(0.0, 0.54, -0.74), Vector3(0.17, 0.12, 0.14), Vector3.ZERO, 0.8)
-	k.color(EYE).box(Vector3(0.0, 0.595, -0.81), Vector3(0.08, 0.04, 0.03))
-	for side: float in [-1.0, 1.0]:
-		k.team(0.8).cone(Vector3(0.13 * side, 0.7, -0.52), Vector3(0.18 * side, 0.86, -0.49), 0.075, 4)
-		k.color(EYE, MeshKit.Kind.EYE).ball(Vector3(0.1 * side, 0.65, -0.72), Vector3(0.05, 0.05, 0.04), 5, 2)
-		for front: float in [-1.0, 1.0]:
-			# Diagonal legs move together.
-			var w: float = side * front
-			var z: float = 0.32 * front - 0.02
-			k.team(0.92, MeshKit.Kind.LEG).tube(PackedVector3Array([Vector3(0.15 * side, 0.42, z), Vector3(0.17 * side, 0.18, z + 0.02), Vector3(0.17 * side, 0.0, z - 0.03)]),
-				PackedFloat32Array([0.1, 0.07, 0.085]), 4, PackedFloat32Array([0.0, 0.5 * w, w]))
-	k.team(1.0, MeshKit.Kind.TAIL).tube(PackedVector3Array([Vector3(0.0, 0.46, 0.46), Vector3(0.0, 0.5, 0.7), Vector3(0.0, 0.68, 0.84), Vector3(0.0, 0.82, 0.8)]),
-		PackedFloat32Array([0.06, 0.05, 0.05, 0.06]), 5, PackedFloat32Array([0.0, 0.4, 0.8, 1.0]))
-	k.team(0.25, MeshKit.Kind.TAIL).ball(Vector3(0.0, 0.84, 0.79), Vector3(0.075, 0.075, 0.075), 5, 3, Vector3.ZERO, 1.0)
-	# Rosettes: flat dark spots just above the fur.
-	var spots: Array[Vector3] = [Vector3(0.08, 0.66, -0.28), Vector3(-0.1, 0.65, -0.18), Vector3(0.07, 0.625, -0.06), Vector3(-0.08, 0.62, 0.08), Vector3(0.09, 0.625, 0.16), Vector3(-0.06, 0.635, 0.28), Vector3(0.07, 0.62, 0.36),
-			Vector3(0.185, 0.54, 0.02), Vector3(-0.185, 0.54, -0.04), Vector3(0.19, 0.53, 0.27), Vector3(-0.19, 0.53, 0.2), Vector3(0.21, 0.58, -0.2), Vector3(-0.21, 0.58, -0.32)]
-	for n: int in (5 if MeshKit.simple else spots.size()):
-		var spot: Vector3 = spots[n]
-		var out: Vector3 = Vector3(spot.x, spot.y - 0.44, 0.0).normalized()
-		k.team(0.18).cone(spot - out * 0.02, spot + out * 0.025, 0.06, 5)
-	_crown(k, Vector3(0.0, 0.76, -0.55), 0.18)
-	return k
-
-
-## Saci: red cap, pipe and only one leg.
-static func saci() -> MeshKit:
-	var k: MeshKit = MeshKit.new()
-	k.ground_shadow(0.32)
-	# The leg, right in the middle.
-	k.team(0.8).tube(PackedVector3Array([Vector3(0.0, 0.42, 0.0), Vector3(0.0, 0.2, -0.03), Vector3(0.0, 0.03, 0.02)]), PackedFloat32Array([0.1, 0.075, 0.075]), 6)
-	k.team(0.7).box(Vector3(0.0, 0.045, -0.08), Vector3(0.17, 0.09, 0.3), Vector3.ZERO, 0.75)
-	k.color(CAP_RED, MeshKit.Kind.BODY, 0.85).tube(PackedVector3Array([Vector3(0.0, 0.36, 0.0), Vector3(0.0, 0.52, 0.0)]), PackedFloat32Array([0.17, 0.155]), 7)
-	k.team(0.95).tube(PackedVector3Array([Vector3(0.0, 0.5, 0.0), Vector3(0.0, 0.66, 0.0), Vector3(0.0, 0.76, 0.0)]), PackedFloat32Array([0.14, 0.185, 0.1]), 7)
-	k.team(1.05).ball(Vector3(0.0, 0.92, -0.02), Vector3(0.19, 0.19, 0.19), 8, 5)
-	for side: float in [-1.0, 1.0]:
-		k.color(EYE, MeshKit.Kind.EYE).ball(Vector3(0.08 * side, 0.94, -0.185), Vector3(0.05, 0.055, 0.04), 5, 2)
-		if not MeshKit.simple:
-			k.team(0.95).ball(Vector3(0.19 * side, 0.91, 0.0), Vector3(0.04, 0.06, 0.05), 4, 3)
-	# One hand on the hip, the other in the air.
-	k.team(0.9).tube(PackedVector3Array([Vector3(0.17, 0.68, 0.0), Vector3(0.34, 0.56, 0.02), Vector3(0.2, 0.46, -0.03)]), PackedFloat32Array([0.065, 0.055, 0.05]), 5)
-	k.team(0.9).tube(PackedVector3Array([Vector3(-0.17, 0.68, 0.0), Vector3(-0.34, 0.74, -0.05), Vector3(-0.4, 0.95, -0.08)]), PackedFloat32Array([0.065, 0.055, 0.06]), 5)
-	# Pipe with a glowing ember.
+			k.gloss(Color(0.32, 0.56, 0.9), 0.1, MeshKit.Kind.WING)
+			for n: int in 4:
+				var u: float = 0.42 + 0.15 * float(n)
+				var a: Vector3 = nose.lerp(root, u) + Vector3(0.0, 0.012, 0.0)
+				var b: Vector3 = nose.lerp(middle, u) + Vector3(0.0, 0.014, 0.0)
+				var c: Vector3 = nose.lerp(tip, u) + Vector3(0.0, 0.014, 0.0)
+				_wing(k, [a, b, b + Vector3(0.0, 0.0, 0.028)] as Array[Vector3], [0.0, 0.4 * u, 0.4 * u] as Array[float])
+				_wing(k, [b, c, c + Vector3(0.0, 0.0, 0.028)] as Array[Vector3], [0.4 * u, u, u] as Array[float])
+	MassToys._eyes(k, Vector3(0.095, 0.43, -0.16), 0.085, Vector3(0.3, 0.75, -0.6))
 	if not MeshKit.simple:
-		k.color(Color(0.35, 0.2, 0.1)).limb(Vector3(0.05, 0.84, -0.18), Vector3(0.09, 0.8, -0.36), 0.02, 0.02, 4)
-		k.color(Color(0.35, 0.2, 0.1)).limb(Vector3(0.09, 0.78, -0.37), Vector3(0.09, 0.88, -0.37), 0.045, 0.05, 5)
-		k.color(FIRE_CORE, MeshKit.Kind.GLOW).cone(Vector3(0.09, 0.87, -0.37), Vector3(0.09, 0.92, -0.37), 0.04, 4)
-	# The famous cap, folded back.
-	k.color(CAP_RED, MeshKit.Kind.BODY, 1.0).tube(PackedVector3Array([Vector3(0.0, 0.97, 0.0), Vector3(0.0, 1.03, 0.0), Vector3(0.0, 1.2, 0.05), Vector3(0.0, 1.28, 0.2), Vector3(0.0, 1.2, 0.34)]),
-		PackedFloat32Array([0.225, 0.225, 0.15, 0.09, 0.0]), 8)
-	_crown(k, Vector3(0.0, 1.05, 0.0), 0.24)
-	return k
+		# A star on each wing.
+		for side: float in [-1.0, 1.0]:
+			k.gloss(Color(1.0, 0.76, 0.16), 0.2, MeshKit.Kind.WING)
+			_star(k, Vector3(0.3 * side, 0.475, 0.24), 0.1, 0.4)
 
 
-## Curupira: hair of fire and feet turned backwards.
-static func curupira() -> MeshKit:
-	var k: MeshKit = MeshKit.new()
-	k.ground_shadow(0.34)
+## A folded sheet seen from both sides.
+static func _fold(k: ToyKit, corners: Array[Vector3], out: Vector3) -> void:
 	for side: float in [-1.0, 1.0]:
-		k.team(0.85, MeshKit.Kind.LEG).tube(PackedVector3Array([Vector3(0.09 * side, 0.4, 0.0), Vector3(0.12 * side, 0.22, -0.03), Vector3(0.12 * side, 0.05, 0.0)]),
-			PackedFloat32Array([0.085, 0.07, 0.06]), 4, PackedFloat32Array([0.0, 0.5 * side, side]))
-		# Big feet pointing to its back.
-		k.team(1.25, MeshKit.Kind.LEG).box(Vector3(0.13 * side, 0.05, 0.14), Vector3(0.17, 0.1, 0.4), Vector3(0.0, 8.0 * side, 0.0), 0.75, side)
-		k.team(0.95).tube(PackedVector3Array([Vector3(0.16 * side, 0.6, 0.0), Vector3(0.31 * side, 0.45, -0.05), Vector3(0.28 * side, 0.32, -0.16)]), PackedFloat32Array([0.06, 0.05, 0.055]), 4)
-		k.color(EYE, MeshKit.Kind.EYE).ball(Vector3(0.085 * side, 0.8, -0.18), Vector3(0.055, 0.06, 0.04), 5, 2)
-		k.team(1.1).cone(Vector3(0.17 * side, 0.78, 0.0), Vector3(0.32 * side, 0.86, 0.03), 0.06, 4)
-	k.team(1.0).tube(PackedVector3Array([Vector3(0.0, 0.36, 0.0), Vector3(0.0, 0.52, 0.0), Vector3(0.0, 0.68, 0.0)]), PackedFloat32Array([0.15, 0.17, 0.09]), 7)
-	# Skirt of leaves.
-	for n: int in 6:
-		var a: float = TAU * float(n) / 6.0
-		var dir: Vector3 = Vector3(cos(a), 0.0, sin(a))
-		k.color(LEAF * 0.7, MeshKit.Kind.BODY, 0.8).leaf(Vector3(0.0, 0.42, 0.0) + dir * 0.13, Vector3(0.0, 0.24, 0.0) + dir * 0.23, 0.14, dir)
-	k.team(1.1).ball(Vector3(0.0, 0.78, 0.0), Vector3(0.18, 0.17, 0.18), 8, 5)
-	# Hair of fire: a mane of flames swept back.
-	k.color(FIRE, MeshKit.Kind.FLAME)
-	for f: Array in [[0.0, 0.02, 0.0, 1.32, 0.1, 0.13], [0.13, 0.04, 0.2, 1.2, 0.12, 0.1], [-0.13, 0.04, -0.2, 1.2, 0.12, 0.1], [0.08, 0.13, 0.12, 1.12, 0.32, 0.1], [-0.08, 0.13, -0.12, 1.12, 0.32, 0.1], [0.0, 0.16, 0.0, 0.98, 0.42, 0.1]]:
-		k.flame(Vector3(f[0] as float, 0.86, f[1] as float), Vector3(f[2] as float, f[3] as float, f[4] as float), f[5] as float)
-	k.color(FIRE_CORE, MeshKit.Kind.FLAME).flame(Vector3(0.0, 0.9, -0.09), Vector3(0.0, 1.2, -0.08), 0.09)
-	_crown(k, Vector3(0.0, 0.9, 0.0), 0.24)
-	return k
+		var first: int = k._positions.size()
+		for c: Vector3 in corners:
+			k._vertex(c + out * 0.012 * side, 0.0)
+		k._face(first, first + 1, first + 2, corners[0] - out * side)
+		k._finish(first)
 
 
-## Mula sem Cabeça: a mule with flames where the head should be.
-static func mula() -> MeshKit:
-	var k: MeshKit = MeshKit.new()
-	k.ground_shadow(0.52)
-	k.team(0.9).tube(PackedVector3Array([Vector3(0.0, 0.74, 0.56), Vector3(0.0, 0.76, 0.42), Vector3(0.0, 0.72, 0.05), Vector3(0.0, 0.76, -0.32), Vector3(0.0, 0.8, -0.46)]),
-		PackedFloat32Array([0.14, 0.26, 0.25, 0.27, 0.16]), 8)
-	k.team(1.0).tube(PackedVector3Array([Vector3(0.0, 0.82, -0.34), Vector3(0.0, 1.02, -0.52), Vector3(0.0, 1.14, -0.6)]), PackedFloat32Array([0.19, 0.13, 0.12]), 7)
+## [param edge]: the normals lean outwards, so that the outline shows around the thin paper.
+static func _wing(k: ToyKit, corners: Array[Vector3], weights: Array[float], edge: bool = false) -> void:
+	for side: float in ([1.0] if MeshKit.simple else [-1.0, 1.0]):
+		var first: int = k._positions.size()
+		for n: int in 3:
+			k._vertex(corners[n] + Vector3(0.0, 0.006 * side, 0.0), weights[n])
+		k._face(first, first + 1, first + 2, corners[0] - Vector3(0.0, side * 5.0, 0.0))
+		k._finish(first)
+		if edge:
+			for n: int in 3:
+				var out: Vector3 = Vector3(corners[n].x * 1.6, 0.0, corners[n].z).normalized()
+				k._normals[first + n] = (k._normals[first + n] * 0.7 + out).normalized()
+
+
+## A flat star lying on a wing: 5 triangles and a pentagon.
+static func _star(k: ToyKit, at: Vector3, size: float, weight: float) -> void:
+	var first: int = k._positions.size()
+	for n: int in 10:
+		var a: float = TAU * float(n) / 10.0
+		var r: float = size if n % 2 == 0 else size * 0.45
+		k._vertex(at + Vector3(sin(a) * r, 0.0, -cos(a) * r), weight)
+	var below: Vector3 = at - Vector3(0.0, 1.0, 0.0)
+	for n: int in 5:
+		k._face(first + n * 2, first + n * 2 + 1, first + (n * 2 + 9) % 10, below)
+	for n: int in 3:
+		k._face(first + 1, first + 3 + n * 2, first + 5 + n * 2 if n < 3 else first, below)
+	k._finish(first)
+
+
+## A little plush monkey of a music box band: dungarees, a bobble cap and two brass cymbals.
+static func _monkey(k: ToyKit) -> void:
+	var fur: Color = Color(0.62, 0.38, 0.2)
+	var cream: Color = Color(0.97, 0.82, 0.6)
+	var cloth: Color = Color(0.1, 0.5, 0.56)
+	k.ground_shadow(0.36)
 	for side: float in [-1.0, 1.0]:
-		for front: float in [-1.0, 1.0]:
-			var w: float = side * front
-			var z: float = 0.36 * front - 0.02
-			k.team(0.8, MeshKit.Kind.LEG).tube(PackedVector3Array([Vector3(0.17 * side, 0.68, z), Vector3(0.18 * side, 0.36, z + 0.03 * front), Vector3(0.18 * side, 0.12, z)]),
-				PackedFloat32Array([0.12, 0.07, 0.06]), 4, PackedFloat32Array([0.0, 0.5 * w, 0.9 * w]))
-			k.color(FIRE, MeshKit.Kind.LEG, 0.9).tube(PackedVector3Array([Vector3(0.18 * side, 0.13, z), Vector3(0.18 * side, 0.0, z - 0.02)]), PackedFloat32Array([0.07, 0.1]), 5, PackedFloat32Array([0.9 * w, w]))
-	# Head of fire.
-	k.color(FIRE, MeshKit.Kind.FLAME)
-	for f: Array in [[0.0, -0.6, 0.0, 1.78, -0.62, 0.2], [0.09, -0.66, 0.2, 1.56, -0.8, 0.14], [-0.09, -0.66, -0.2, 1.56, -0.8, 0.14], [0.0, -0.7, 0.0, 1.42, -1.04, 0.15], [0.0, -0.52, 0.0, 1.5, -0.34, 0.14]]:
-		k.flame(Vector3(f[0] as float, 1.1, f[1] as float), Vector3(f[2] as float, f[3] as float, f[4] as float), f[5] as float, 6)
-	k.color(FIRE_CORE, MeshKit.Kind.FLAME).flame(Vector3(0.0, 1.12, -0.68), Vector3(0.0, 1.5, -0.74), 0.13, 6)
-	# Mane and tail.
-	k.color(FIRE, MeshKit.Kind.FLAME)
-	k.flame(Vector3(0.0, 0.98, -0.34), Vector3(0.0, 1.22, -0.12), 0.09)
-	k.flame(Vector3(0.0, 0.92, -0.2), Vector3(0.0, 1.12, 0.06), 0.08)
-	k.flame(Vector3(0.0, 0.8, 0.52), Vector3(0.0, 0.72, 1.05), 0.13)
-	_crown(k, Vector3(0.0, 1.0, -0.42), 0.27)
-	return k
+		k.gloss(fur, 0.1, MeshKit.Kind.LEG)
+		k.tube(PackedVector3Array([Vector3(0.12 * side, 0.3, 0.0), Vector3(0.15 * side, 0.06, -0.02)]), PackedFloat32Array([0.105, 0.09]), 5, PackedFloat32Array([0.0, side]))
+		k.gloss(cream, 0.1, MeshKit.Kind.LEG)
+		k.box(Vector3(0.15 * side, 0.045, -0.08), Vector3(0.17, 0.09, 0.28), Vector3(0.0, -10.0 * side, 0.0), 0.75, side)
+	k.gloss(cloth, 0.2)
+	k.ball(Vector3(0.0, 0.42, 0.02), Vector3(0.25, 0.24, 0.22), 8, 4)
+	k.gloss(fur, 0.1)
+	k.ball(Vector3(0.0, 0.83, 0.0), Vector3(0.235, 0.215, 0.215), 8, 5)
+	k.gloss(cream, 0.1)
+	k.ball(Vector3(0.0, 0.77, -0.15), Vector3(0.17, 0.13, 0.12), 7, 3)
+	for side: float in [-1.0, 1.0]:
+		k.gloss(cream, 0.1)
+		k.ball(Vector3(0.255 * side, 0.84, 0.0), Vector3(0.085, 0.1, 0.05), 6, 3)
+		if not MeshKit.simple:
+			k.gloss(Color(1.0, 0.76, 0.16), 0.6)
+			k.cone(Vector3(0.1 * side, 0.53, -0.16), Vector3(0.1 * side, 0.55, -0.23), 0.045, 5)
+		# Arms open in front, a cymbal in each hand: they clap (KIND_CLAP).
+		k.gloss(fur, 0.1)
+		k.part(ToyKit.KIND_CLAP)
+		k.tube(PackedVector3Array([Vector3(0.21 * side, 0.55, -0.02), Vector3(0.35 * side, 0.52, -0.2), Vector3(0.29 * side, 0.56, -0.36)]), PackedFloat32Array([0.075, 0.06, 0.06]), 4, PackedFloat32Array([0.0, 0.5, 1.0]))
+		_cymbal(k, Vector3(0.24 * side, 0.58, -0.4), Vector3(-side, 0.22, 0.0).normalized())
+	MassToys._eyes(k, Vector3(0.09, 0.88, -0.19), 0.072, Vector3(0.12, 0.35, -1.0))
+	# The cap of the band and its bobble.
+	k.gloss(Color(0.94, 0.66, 0.14), 0.2)
+	k.tube(PackedVector3Array([Vector3(0.0, 0.95, 0.03), Vector3(0.0, 1.06, 0.04), Vector3(0.0, 1.12, 0.04)]), PackedFloat32Array([0.215, 0.15, 0.0]), 8)
+	k.gloss(Color(0.98, 0.95, 0.86), 0.1)
+	k.ball(Vector3(0.0, 1.13, 0.04), Vector3(0.065, 0.065, 0.065), 5, 2)
 
 
-## Veterans: a crown of leaves (level 2 and up) and, at level 3, a flower that glows.
-static func _crown(k: MeshKit, at: Vector3, radius: float) -> void:
-	var leaves: int = 4 if MeshKit.simple else 5
-	for n: int in leaves:
-		var a: float = TAU * (float(n) + 0.5) / float(leaves)
-		var dir: Vector3 = Vector3(cos(a), 0.0, sin(a))
-		var up: Vector3 = (Vector3.UP - dir * 0.6).normalized()
-		k.color(LEAF, MeshKit.Kind.CROWN).leaf(at + dir * radius * 0.45, at + dir * radius * 1.45 + Vector3(0.0, radius * 0.75, 0.0), radius * 0.85, up)
-	var petals: int = 3 if MeshKit.simple else 5
-	for n: int in petals:
-		var a: float = TAU * float(n) / float(petals)
-		var dir: Vector3 = Vector3(cos(a), 0.0, sin(a))
-		k.color(PETAL, MeshKit.Kind.BLOOM).leaf(at + Vector3(0.0, radius * 0.5, 0.0), at + dir * radius * 0.95 + Vector3(0.0, radius * 1.5, 0.0), radius * 0.8, (Vector3.UP - dir).normalized())
-	k.color(FIRE_CORE, MeshKit.Kind.BLOOM).cone(at + Vector3(0.0, radius * 0.7, 0.0), at + Vector3(0.0, radius * 1.25, 0.0), radius * 0.35, 4)
+static func _cymbal(k: ToyKit, at: Vector3, out: Vector3) -> void:
+	k.gloss(Color(1.0, 0.78, 0.28), 1.0)
+	k.part(ToyKit.KIND_CLAP)
+	var up: Vector3 = out
+	var side: Vector3 = up.cross(Vector3.BACK).normalized()
+	var other: Vector3 = up.cross(side)
+	var sides: int = 6 if MeshKit.simple else 9
+	for face: float in [-1.0, 1.0]:
+		var first: int = k._positions.size()
+		k._vertex(at + up * (0.05 if face > 0.0 else -0.02), 1.0)
+		for s: int in sides:
+			var a: float = TAU * float(s) / float(sides)
+			k._vertex(at + (side * cos(a) + other * sin(a)) * 0.2 + up * 0.008 * face, 1.0)
+		for s: int in sides:
+			k._face(first, first + 1 + s, first + 1 + (s + 1) % sides, at - up * face)
+		k._finish(first)
+
+
+## A tin friction car: it is pulled back and shoots away. Headlights for eyes.
+static func _car(k: ToyKit) -> void:
+	var blue: Color = Color(0.12, 0.42, 0.9)
+	var cream: Color = Color(1.0, 0.93, 0.76)
+	var rubber: Color = Color(0.13, 0.12, 0.15)
+	k.ground_shadow(0.62)
+	# The body, rounded like pressed tin: rows of points from the nose to the tail.
+	k.gloss(blue, 0.8)
+	_shell(k, [[-0.8, 0.26, 0.48, 0.36], [0.0, 0.22, 0.7, 0.48], [0.8, 0.3, 0.56, 0.36]] if MeshKit.simple else [[-0.82, 0.3, 0.42, 0.3], [-0.72, 0.24, 0.6, 0.42], [0.0, 0.22, 0.68, 0.48], [0.7, 0.26, 0.66, 0.42], [0.82, 0.34, 0.54, 0.3]])
+	# The cabin.
+	k.gloss(Color(0.36, 0.72, 0.86), 1.0)
+	_shell(k, [[-0.28, 0.62, 0.7, 0.35], [0.12, 0.62, 0.94, 0.34], [0.58, 0.62, 0.7, 0.34]] if MeshKit.simple else [[-0.3, 0.62, 0.66, 0.36], [-0.12, 0.62, 0.92, 0.33], [0.34, 0.62, 0.94, 0.33], [0.6, 0.62, 0.68, 0.34]])
+	k.gloss(cream, 0.7)
+	k.box(Vector3(0.0, 0.955, 0.12), Vector3(0.54, 0.07, 0.5), Vector3.ZERO, 0.86)
+	# A stripe and a number plate of a race that nobody remembers.
+	k.box(Vector3(0.0, 0.645, -0.5), Vector3(0.17, 0.03, 0.46), Vector3(-7.0, 0.0, 0.0))
+	if not MeshKit.simple:
+		k.gloss(Color(0.86, 0.88, 0.92), 1.0)
+		k.box(Vector3(0.0, 0.27, -0.84), Vector3(0.74, 0.09, 0.07))
+		k.box(Vector3(0.0, 0.29, 0.84), Vector3(0.7, 0.09, 0.07))
+		# Pull-back wing.
+		k.gloss(Color(0.96, 0.7, 0.14), 0.7)
+		k.box(Vector3(0.0, 0.82, 0.74), Vector3(0.78, 0.04, 0.18), Vector3(8.0, 0.0, 0.0))
+		for side: float in [-1.0, 1.0]:
+			k.box(Vector3(0.28 * side, 0.73, 0.72), Vector3(0.04, 0.16, 0.1))
+	for side: float in [-1.0, 1.0]:
+		for z: float in [-0.46, 0.46]:
+			k.gloss(rubber, 0.15)
+			k.part(ToyKit.KIND_WHEEL)
+			_wheel(k, Vector3(0.44 * side, 0.2, z), side, 0.2)
+	MassToys._eyes(k, Vector3(0.25, 0.47, -0.76), 0.115, Vector3(0.1, 0.3, -1.0))
+	# Sparks of the friction motor.
+	k.color(SPARK, MeshKit.Kind.FLAME)
+	for side: float in ([1.0] if MeshKit.simple else [-1.0, 1.0]):
+		k.flame(Vector3(0.2 * side, 0.24, 0.84), Vector3(0.24 * side, 0.3, 1.2), 0.07, 4)
+
+
+## Smooth hull through rows [z, bottom, top, half width]: sides, bevel and roof.
+static func _shell(k: ToyKit, rows: Array) -> void:
+	var first: int = k._positions.size()
+	for row: Array in rows:
+		var z: float = row[0]
+		var low: float = row[1]
+		var high: float = row[2]
+		var wide: float = row[3]
+		for p: Vector2 in [Vector2(-wide, low), Vector2(-wide, lerpf(low, high, 0.62)), Vector2(-wide * 0.72, high), Vector2(wide * 0.72, high), Vector2(wide, lerpf(low, high, 0.62)), Vector2(wide, low)] as Array[Vector2]:
+			k._vertex(Vector3(p.x, p.y, z), 0.0)
+	for r: int in rows.size() - 1:
+		var a: Array = rows[r]
+		var b: Array = rows[r + 1]
+		var inside: Vector3 = Vector3(0.0, ((a[1] as float) + (b[1] as float) + (a[2] as float) + (b[2] as float)) * 0.25, ((a[0] as float) + (b[0] as float)) * 0.5)
+		for s: int in 5:
+			var v: int = first + r * 6 + s
+			k._face(v, v + 6, v + 1, inside)
+			k._face(v + 1, v + 6, v + 7, inside)
+	for end: int in 2:
+		var v: int = first if end == 0 else first + (rows.size() - 1) * 6
+		var next: Array = rows[1] if end == 0 else rows[rows.size() - 2]
+		var inside: Vector3 = Vector3(0.0, ((next[1] as float) + (next[2] as float)) * 0.5, next[0] as float)
+		for s: int in range(1, 5):
+			k._face(v, v + s, v + s + 1, inside)
+	k._finish(first)
+
+
+## [param at]: the hub. The weight of every vertex says where the axle is (KIND_WHEEL).
+static func _wheel(k: ToyKit, at: Vector3, side: float, radius: float) -> void:
+	var sides: int = 5 if MeshKit.simple else 8
+	var first: int = k._positions.size()
+	for ring: Vector2 in [Vector2(-0.09, radius), Vector2(0.07, radius), Vector2(0.09, radius * 0.6)] as Array[Vector2]:
+		for s: int in sides:
+			var a: float = TAU * float(s) / float(sides)
+			k._vertex(at + Vector3(ring.x * side, cos(a) * ring.y, sin(a) * ring.y), at.z)
+	for r: int in 2:
+		for s: int in sides:
+			var next: int = (s + 1) % sides
+			var v: int = first + r * sides
+			k._face(v + s, v + sides + s, v + next, at - Vector3(0.1 * side, 0.0, 0.0))
+			k._face(v + next, v + sides + s, v + sides + next, at - Vector3(0.1 * side, 0.0, 0.0))
+	k._finish(first)
+	if MeshKit.simple:
+		return
+	# The hub cap: two colours, so that the turn is seen.
+	var hub: int = 0
+	for paint: Color in [Color(0.96, 0.7, 0.14), Color(1.0, 0.93, 0.76)] as Array[Color]:
+		k.gloss(paint, 0.9)
+		k.part(ToyKit.KIND_WHEEL)
+		for n: int in 2:
+			first = k._positions.size()
+			k._vertex(at + Vector3(0.12 * side, 0.0, 0.0), at.z)
+			for e: int in 2:
+				var a: float = TAU * float(hub + e + n * 2) / 4.0
+				k._vertex(at + Vector3(0.09 * side, cos(a) * radius * 0.62, sin(a) * radius * 0.62), at.z)
+			k._face(first, first + 1, first + 2, at)
+			k._finish(first)
+		hub += 1
+
+
+## Veterans: a crown cut from golden paper (level 2 and up) and, at level 3, its red jewels.
+static func _crown(k: ToyKit, at: Vector3, radius: float) -> void:
+	var points: int = 4 if MeshKit.simple else 6
+	k.gloss(GOLD_PAPER, 0.5, MeshKit.Kind.CROWN)
+	for face: float in [-1.0, 1.0]:
+		var first: int = k._positions.size()
+		for n: int in points * 2:
+			var a: float = TAU * float(n) / float(points * 2)
+			var dir: Vector3 = Vector3(sin(a), 0.0, -cos(a))
+			k._vertex(at + dir * (radius + 0.004 * face), 0.0)
+			k._vertex(at + dir * (radius * 1.18 + 0.004 * face) + Vector3(0.0, radius * (1.05 if n % 2 == 0 else 0.5), 0.0), 0.0)
+		for n: int in points * 2:
+			var v: int = first + n * 2
+			var w: int = first + ((n + 1) % (points * 2)) * 2
+			var middle: Vector3 = (k._positions[v] + k._positions[w]) * 0.5
+			var behind: Vector3 = middle - (middle - at) * face * 0.5
+			k._face(v, w, v + 1, behind)
+			k._face(w, w + 1, v + 1, behind)
+		k._finish(first)
+	k.gloss(JEWEL, 1.0, MeshKit.Kind.BLOOM)
+	for n: int in (2 if MeshKit.simple else 3):
+		var a: float = TAU * float(n) / 3.0
+		k.ball(at + Vector3(sin(a), 0.0, -cos(a)) * radius * 1.12 + Vector3(0.0, radius * 1.15, 0.0), Vector3.ONE * radius * 0.26, 4, 3)
+	k.ball(at + Vector3(0.0, radius * 0.75, 0.0), Vector3.ONE * radius * 0.6, 6 if not MeshKit.simple else 5, 3)

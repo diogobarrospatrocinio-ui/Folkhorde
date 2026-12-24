@@ -5,6 +5,6 @@
 [resource]
 render_priority = -10
 shader = ExtResource("1_firefly")
-shader_parameter/glow_color = Color(0.86, 1, 0.42, 1)
-shader_parameter/size = 0.62
+shader_parameter/glow_color = Color(0.8, 0.9, 1, 1)
+shader_parameter/size = 0.24
 shader_parameter/night = 1.0

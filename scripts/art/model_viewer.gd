@@ -25,6 +25,7 @@ func _ready() -> void:
 			_shot = arg.trim_prefix("--shot=")
 		elif arg.begins_with("--view="):
 			_view = arg.trim_prefix("--view=")
+	RoomLight.set_lamp(Vector3(0.0, 0.0, -1.0), 9.0)
 	match _view:
 		"guardian":
 			_show_models([["guardian/ibere", "guardian/ibere"]], 2.0, 1.1)

@@ -6,7 +6,7 @@ const CONFIG: CrowdConfig = preload("res://data/crowd_config.tres")
 const ARENA: ArenaData = preload("res://data/arenas/arena_default.tres")
 const CUCA: CucaBossData = preload("res://data/bosses/cuca.tres")
 const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
-const GUARDIAN_MATERIAL: ShaderMaterial = preload("res://assets/models/guardian/ibere_material.tres")
+const SOCKS: Array[String] = ["comum", "furada", "general", "bebe"]
 const UNITS: Array[StringName] = [&"sapo", &"morcego", &"onca", &"saci", &"curupira", &"mula"]
 const DT: float = 1.0 / 60.0
 
@@ -49,22 +49,43 @@ func test_the_guardian_has_a_free_space_around() -> void:
 
 
 func test_the_guardian_is_drawn_over_the_horde_and_the_marks() -> void:
-	var outline: ShaderMaterial = GUARDIAN_MATERIAL.next_pass as ShaderMaterial
-	for material: ShaderMaterial in [GUARDIAN_MATERIAL, outline]:
-		assert_true(material.shader.code.contains("#define IN_FRONT"), "drawn in front of the horde")
-		assert_true(material.render_priority > 5, "after the marks on the ground (priority 5)")
-	var color: Color = outline.get_shader_parameter(&"outline_color") as Color
-	assert_true(color.get_luminance() > 0.8, "a light outline")
+	for sock: String in SOCKS:
+		var paint: ShaderMaterial = load("res://assets/brinquedos/materials/meia_%s_jogo.res" % sock) as ShaderMaterial
+		var outline: ShaderMaterial = paint.next_pass as ShaderMaterial
+		for material: ShaderMaterial in [paint, outline]:
+			assert_true(material.shader.code.contains("#define IN_FRONT"), "drawn in front of the horde")
+			assert_true(material.render_priority > 5, "after the marks on the ground (priority 5)")
+		var color: Color = outline.get_shader_parameter(&"outline_color") as Color
+		assert_true(color.get_luminance() > 0.8, "a light outline")
 	var guardian: Guardian = (load("res://scenes/main/guardian.tscn") as PackedScene).instantiate() as Guardian
 	assert_true(guardian.has_node(^"Marker"), "a marker on the ground")
 	guardian.free()
 
 
-## The units use their own fixed light: the sunrise cannot turn the purple enemies brown.
-func test_team_colours_ignore_the_light_of_the_wave() -> void:
+## The light of the room is one function in the shaders, without lights and without fog, and the
+## eyes and edges of each team are drawn over it.
+func test_the_toys_use_the_light_of_the_room() -> void:
 	var code: String = (load("res://assets/shaders/unit.gdshader") as Shader).code
-	assert_true(code.contains("ambient_light_disabled") and code.contains("fog_disabled"), "no ambient light, no fog")
-	assert_true(code.contains("void light()") and not code.contains("LIGHT_COLOR"), "only the direction of the light")
+	assert_true(code.contains("unshaded") and code.contains("fog_disabled"), "no lights of the engine, no fog")
+	assert_true(code.contains("night(paint") and code.contains("enemy_eye_color"), "the light of the room and the eyes of the enemies")
+	for id: StringName in [RoomLight.LAMP, RoomLight.LAMP_RADIUS, RoomLight.LAMP_COLOR, RoomLight.DAWN, RoomLight.SUN]:
+		assert_true(ProjectSettings.has_setting("shader_globals/%s" % id), "%s is a global of the project" % id)
+
+
+func test_the_threads_belong_to_the_enemies() -> void:
+	var crowd: CrowdManager = _new_crowd()
+	crowd.juice_config = load("res://data/juice_config.tres") as JuiceConfig
+	var enemy: int = crowd.spawn_unit(0, CrowdManager.TEAM_ENEMY, Vector3(3.0, 0.0, 0.0))
+	crowd.spawn_unit(0, CrowdManager.TEAM_ALLY, Vector3(-3.0, 0.0, 0.0))
+	crowd.step(DT)
+	assert_eq(crowd._threads.shown_count(), 1, "only the enemy hangs from a thread")
+	assert_true(crowd.convert_unit(enemy, &"aura"), "it is freed")
+	crowd.step(DT)
+	assert_eq(crowd._threads.shown_count(), 1, "the cut thread goes up")
+	for n: int in 240:
+		crowd.step(DT)
+	assert_eq(crowd._threads.shown_count(), 0, "and is gone")
+	crowd.free()
 
 
 func test_mirror_army_has_100_bodies_when_the_horde_is_full() -> void:
@@ -110,13 +131,16 @@ func test_low_quality_draws_part_of_the_scenery_all_around() -> void:
 	var full: Array = ArenaScenery.sector_meshes(ARENA, false)
 	var light: Array = ArenaScenery.sector_meshes(ARENA, true)
 	ArenaScenery.apply_quality(decor, ARENA, true)
+	var totals: Vector2i = Vector2i.ZERO
 	for k: int in full.size():
 		if full[k] == null:
 			continue
 		var less: int = (light[k] as Mesh).surface_get_array_index_len(0)
 		var more: int = (full[k] as Mesh).surface_get_array_index_len(0)
-		assert_true(less > 0 and less < more, "sector %d: fewer plants (%d of %d)" % [k, less, more])
+		assert_true(less > 0 and less <= more, "sector %d: fewer things (%d of %d)" % [k, less, more])
+		totals += Vector2i(less, more)
 		assert_eq((decor.get_node("Sector%d" % k) as MeshInstance3D).mesh, light[k], "Low: the light one")
+	assert_true(totals.x * 3 < totals.y * 2, "much less of it in Low (%d of %d)" % [totals.x, totals.y])
 	ArenaScenery.apply_quality(decor, ARENA, false)
 	assert_eq((decor.get_node(^"Sector5") as MeshInstance3D).mesh, full[5], "all of them in High")
 	assert_true(full == ArenaScenery.sector_meshes(ARENA, false), "built only once")

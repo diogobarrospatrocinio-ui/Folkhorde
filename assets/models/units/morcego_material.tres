@@ -6,25 +6,26 @@
 [sub_resource type="ShaderMaterial" id="outline"]
 render_priority = 0
 shader = ExtResource("2_outline")
-shader_parameter/hop_height = 0.1
-shader_parameter/hop_speed = 4.5
-shader_parameter/squash_amount = 0.04
-shader_parameter/sway_amount = 0.14
-shader_parameter/lean_amount = 0.18
-shader_parameter/wing_flap = 0.34
-shader_parameter/wing_speed = 15.0
+shader_parameter/hop_height = 0.05
+shader_parameter/hop_speed = 3.0
+shader_parameter/squash_amount = 0.0
+shader_parameter/sway_amount = 0.3
+shader_parameter/lean_amount = 0.0
+shader_parameter/breathe_amount = 0.0
+shader_parameter/wing_flap = 0.1
+shader_parameter/wing_speed = 9.0
+shader_parameter/jerk = 0.2
 
 [resource]
 render_priority = 0
 next_pass = SubResource("outline")
 shader = ExtResource("1_unit")
-shader_parameter/ally_body = Color(0.84, 0.47, 0.2, 1)
-shader_parameter/ally_belly = Color(0.98, 0.78, 0.5, 1)
-shader_parameter/ally_dark = Color(0.33, 0.14, 0.07, 1)
-shader_parameter/hop_height = 0.1
-shader_parameter/hop_speed = 4.5
-shader_parameter/squash_amount = 0.04
-shader_parameter/sway_amount = 0.14
-shader_parameter/lean_amount = 0.18
-shader_parameter/wing_flap = 0.34
-shader_parameter/wing_speed = 15.0
+shader_parameter/hop_height = 0.05
+shader_parameter/hop_speed = 3.0
+shader_parameter/squash_amount = 0.0
+shader_parameter/sway_amount = 0.3
+shader_parameter/lean_amount = 0.0
+shader_parameter/breathe_amount = 0.0
+shader_parameter/wing_flap = 0.1
+shader_parameter/wing_speed = 9.0
+shader_parameter/jerk = 0.2

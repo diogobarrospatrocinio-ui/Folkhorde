@@ -422,6 +422,8 @@ var _slot_clear: PackedByteArray
 var _slot_free: PackedInt32Array
 var _slot_free_count: PackedInt32Array
 var _slot_high: PackedInt32Array
+## The purple threads of the enemies (one place per unit).
+var _threads: ToyThreads
 var _pending_reset_type: PackedInt32Array
 var _pending_reset_slot: PackedInt32Array
 var _pending_reset_count: int = 0
@@ -3091,6 +3093,37 @@ func _write_render_buffers() -> void:
 		_slot_reset_pending[reset_type * _capacity + reset_slot] = 0
 		_multimeshes[reset_type].reset_instance_physics_interpolation(reset_slot)
 	_pending_reset_count = 0
+	_write_threads()
+
+
+## The thread of each enemy; the one of a toy that was just freed is cut while its colours come
+## back (the drain).
+func _write_threads() -> void:
+	var crowding: float = ToyThreads.crowding(enemy_count)
+	var short: float = lerpf(ToyThreads.LONG, ToyThreads.SHORT, crowding)
+	var short_light: float = lerpf(1.0, 0.8, crowding)
+	var long_light: float = lerpf(1.0, 0.7, crowding)
+	var used: int = 0
+	var threads: ToyThreads = _threads
+	for i: int in _capacity:
+		var cut: float = 0.0
+		if _alive[i] == 0 or i == _hidden:
+			threads.hide_thread(i)
+			continue
+		if _team[i] != TEAM_ENEMY:
+			if _drain_total[i] <= 0.0 or _drain_time[i] <= 0.0:
+				threads.hide_thread(i)
+				continue
+			cut = clampf(1.0 - _drain_time[i] / _drain_total[i], 0.01, 1.0)
+		var elite: bool = (_flags[i] & FLAG_ELITE) != 0
+		var long: bool = elite or i % ToyThreads.LONG_ONE_IN == 0
+		var scale_now: float = _level_scale(i)
+		var half: float = _type_half_height[_type[i]] * scale_now
+		var p: Vector3 = _position[i]
+		p.y -= half
+		threads.put(i, p, 2.0 if elite else 1.0, 1.0 if elite else (long_light if long else short_light), _phase[i], cut, half * 2.04, ToyThreads.LONG * (1.4 if elite else 1.0) if long else short)
+		used = i + 1
+	threads.send(used)
 
 
 # ---------------------------------------------------------------------------
@@ -3347,6 +3380,9 @@ func _setup_rendering() -> void:
 		_multimeshes.append(mm)
 		_materials.append(material)
 		_buffers.append(buf)
+	_threads = ToyThreads.new()
+	_threads.setup(n)
+	add_child(_threads)
 	apply_quality(Settings.quality)
 	if not Settings.quality_changed.is_connected(apply_quality):
 		Settings.quality_changed.connect(apply_quality)

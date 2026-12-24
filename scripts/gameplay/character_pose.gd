@@ -10,6 +10,9 @@ var rig: RigData
 ## The matrices, column by column, 16 numbers per part.
 var matrices: PackedFloat32Array = PackedFloat32Array()
 
+## Where the camera is, seen from the front of the body (radians); only the socks use it.
+var camera_yaw: float = 0.0
+
 var _turns: PackedVector3Array = PackedVector3Array()
 var _move: Vector3 = Vector3.ZERO
 ## Poses of the rig, ready to use.
@@ -185,24 +188,28 @@ func _write() -> void:
 			_frames[k] = local
 		else:
 			_frames[k] = _frames[parent] * local
-		var f: Transform3D = _frames[k]
-		var o: int = k * FLOATS_PER_BONE
-		matrices[o] = f.basis.x.x
-		matrices[o + 1] = f.basis.x.y
-		matrices[o + 2] = f.basis.x.z
-		matrices[o + 3] = 0.0
-		matrices[o + 4] = f.basis.y.x
-		matrices[o + 5] = f.basis.y.y
-		matrices[o + 6] = f.basis.y.z
-		matrices[o + 7] = 0.0
-		matrices[o + 8] = f.basis.z.x
-		matrices[o + 9] = f.basis.z.y
-		matrices[o + 10] = f.basis.z.z
-		matrices[o + 11] = 0.0
-		matrices[o + 12] = f.origin.x
-		matrices[o + 13] = f.origin.y
-		matrices[o + 14] = f.origin.z
-		matrices[o + 15] = 1.0
+		_store(k, _frames[k])
+
+
+## One matrix, column by column.
+func _store(k: int, f: Transform3D) -> void:
+	var o: int = k * FLOATS_PER_BONE
+	matrices[o] = f.basis.x.x
+	matrices[o + 1] = f.basis.x.y
+	matrices[o + 2] = f.basis.x.z
+	matrices[o + 3] = 0.0
+	matrices[o + 4] = f.basis.y.x
+	matrices[o + 5] = f.basis.y.y
+	matrices[o + 6] = f.basis.y.z
+	matrices[o + 7] = 0.0
+	matrices[o + 8] = f.basis.z.x
+	matrices[o + 9] = f.basis.z.y
+	matrices[o + 10] = f.basis.z.z
+	matrices[o + 11] = 0.0
+	matrices[o + 12] = f.origin.x
+	matrices[o + 13] = f.origin.y
+	matrices[o + 14] = f.origin.z
+	matrices[o + 15] = 1.0
 
 
 ## Where a point of the model is now ([param part]: RigData.Bone), for effects and tests.

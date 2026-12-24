@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="SockRigData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/motion_data.gd" id="1_2a3ns"]
+[ext_resource type="Script" path="res://scripts/data/pose_data.gd" id="2_ujfxg"]
+[ext_resource type="Script" path="res://scripts/data/sock_rig_data.gd" id="3_o7ayv"]
+
+[resource]
+script = ExtResource("3_o7ayv")
+joints = PackedVector3Array(0, 0, 0.05, 0, 0.3, 0.05, 0, 0.619, 0.05, 0, 0.88, 0.05, 0, 1.17, -0.02, 0, 1.31, -0.22, 0, 1.31, -0.22, 0, 1.47, 0.25, 0.29063532, 1.7978089, -0.31276432, -0.28488976, 1.6709658, -0.5103327, 0.2598501, 1.5045005, -0.47431457, -0.25864157, 1.4579961, -0.59037846, 0, 0, 0)

@@ -1,6 +1,6 @@
 extends UnitTest
 ## Etapa 7: the art follows the rules (one mesh and one material per type, triangle budget,
-## no skeletons), the scenery matches the collisions and the light goes from night to dawn.
+## no skeletons), the obstacles match the collisions and the light goes from night to dawn.
 
 const UNIT_FILES: Array[String] = ["sapo", "morcego", "onca", "saci", "curupira", "mula"]
 const ARENA: ArenaData = preload("res://data/arenas/arena_default.tres")
@@ -10,7 +10,7 @@ const ARENA_SCENE: PackedScene = preload("res://scenes/arena/arena.tscn")
 const MAX_UNIT_TRIANGLES: int = 500
 ## Triangles of all the scenery together.
 const MAX_SCENERY_TRIANGLES: int = 72000
-const MAX_HEIGHT_INSIDE: float = 0.75
+const MAX_HEIGHT_INSIDE: float = 0.4
 
 
 func _triangles(mesh: Mesh) -> int:
@@ -51,8 +51,7 @@ func test_unit_meshes_carry_the_paint_and_level_parts() -> void:
 		var kinds: Dictionary[int, bool] = {}
 		for uv: Vector2 in uvs:
 			kinds[roundi(uv.x)] = true
-		# The Mula sem Cabeça has fire where the others have a face.
-		for wanted: int in [MeshKit.Kind.FLAME if id == "mula" else MeshKit.Kind.EYE, MeshKit.Kind.CROWN, MeshKit.Kind.BLOOM, MeshKit.Kind.SHADOW]:
+		for wanted: int in [MeshKit.Kind.EYE, MeshKit.Kind.CROWN, MeshKit.Kind.BLOOM, MeshKit.Kind.SHADOW]:
 			assert_true(kinds.has(wanted), "%s has no part of kind %d" % [id, wanted])
 		assert_true((arrays[Mesh.ARRAY_CUSTOM0] as PackedByteArray).size() == uvs.size() * 4, "%s paint" % id)
 
@@ -107,8 +106,7 @@ func test_decor_stays_out_of_the_way() -> void:
 				wrong += int(outside < 0.0)
 				# Nothing tall between the camera (south) and the clearing.
 				wrong += int(absf(p.x) < half and p.z > 0.0 and p.z - half < layer.south_near - 0.01)
-			# Whatever looks like a wall or a tree is outside the clearing: inside, only flowers,
-			# grass and flat stones, lower than the knees of a Sapo.
+			# Whatever looks like an obstacle is one: loose on the rug there are only flat things.
 			if outside < 0.5 and place.basis.y.length() * layer.mesh.get_aabb().end.y > MAX_HEIGHT_INSIDE:
 				wrong += 1
 		assert_eq(wrong, 0, "%s: copies in the wrong place" % layer.id)
@@ -124,24 +122,27 @@ func test_decor_stays_out_of_the_way() -> void:
 	root.free()
 
 
-func test_brook_and_trails_are_only_painted() -> void:
-	# The brook crosses the clearing, but nothing of it stops anybody: no body, no height.
-	assert_true(ARENA.brook != null and ARENA.trails.size() >= 2, "brook and trails")
+func test_the_furniture_stays_off_the_rug() -> void:
 	var root: Node3D = ArenaScenery.build_floor(ARENA)
 	assert_true(root.find_children("*", "CollisionObject3D", true, false).is_empty(), "no collision")
-	var water: AABB = (root.get_node(^"Brook") as MeshInstance3D).get_aabb()
-	assert_true(water.end.y < 0.02, "under the shadows and the marks")
-	assert_true(water.size.x > ARENA.size, "from one side to the other")
-	var mist: Mesh = (root.get_node(^"Mist") as MeshInstance3D).mesh
-	for p: Vector3 in mist.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
-		assert_true(maxf(absf(p.x), absf(p.z)) > ARENA.half_size(), "sheets of mist only among the trees")
+	assert_eq(ARENA.furniture.size(), 4, "one mesh per side of the room")
+	var triangles: int = 0
+	for mesh: Mesh in ARENA.furniture:
+		triangles += _triangles(mesh)
+		var inside: int = 0
+		var tall: int = 0
+		for p: Vector3 in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array:
+			inside += int(maxf(absf(p.x), absf(p.z)) < ARENA.half_size())
+			# The camera looks from the south: only low things there.
+			tall += int(p.z > ARENA.half_size() + 1.0 and absf(p.x) < ARENA.half_size() and p.y > 4.0)
+		assert_eq(inside, 0, "%s stands on the rug, but nobody bumps into it" % mesh.resource_path)
+		assert_eq(tall, 0, "%s hides the south of the arena" % mesh.resource_path)
+	assert_true(triangles <= 20000, "furniture: %d triangles" % triangles)
 	root.free()
-	for spot: Vector3 in ARENA.paving:
-		assert_true(spot.z > 0.0, "paving with a size")
 
 
-func test_no_purple_in_the_forest() -> void:
-	# Purple and magenta belong to the enemies and to the magic of the Cuca.
+func test_no_purple_in_the_room() -> void:
+	# Purple and magenta belong to the enemies and to the threads of the Marionetista.
 	var meshes: Array[Mesh] = ArenaScenery.obstacle_meshes()
 	for layer: DecorLayer in ARENA.decor:
 		meshes.append(layer.mesh)

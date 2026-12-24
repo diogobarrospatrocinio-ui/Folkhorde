@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/brinquedos/shaders/toy_character.gdshader" id="1_5jmqq"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_5jmqq")
+shader_parameter/night_brightness = null
+shader_parameter/studio = null
+shader_parameter/rigged = null
+shader_parameter/bones = null
+shader_parameter/chart_size = null
+shader_parameter/glow_color = null
+shader_parameter/glow_strength = null
+shader_parameter/flash = null
+shader_parameter/rim_color = null
+shader_parameter/rim_strength = 0.0
+shader_parameter/shade_height = 2.6
+shader_parameter/tint_color = null
+shader_parameter/tint_amount = null
+shader_parameter/tint_purple_only = null
+shader_parameter/eye_color = null
+shader_parameter/eye_glow = null
+shader_parameter/aura_color = null
+shader_parameter/aura_amount = null

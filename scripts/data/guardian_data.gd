@@ -11,6 +11,8 @@ extends Resource
 
 ## The model (empty = the one in guardian.tscn).
 @export var mesh: Mesh
+## The paint of the model: each sock has its own knitting chart.
+@export var material: ShaderMaterial
 ## How the model moves (walk, poses, blows).
 @export var rig: RigData
 ## One sentence about the style of play (choice of the guardian).

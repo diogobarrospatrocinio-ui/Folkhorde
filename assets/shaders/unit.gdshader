@@ -1,89 +1,54 @@
-// Main pass for every common unit type. See unit_common.gdshaderinc for the instance data
-// and the animation. Fixed palette: allies have the natural colours of the creature and a thin
-// golden outline; enemies are purple and magenta with glowing eyes. Accents (red cap, fire, leaves) keep
-// their own colour, pulled a little towards the team. Outside the Aura de Luz enemies get a
-// grey outline and look a little dull; inside it they get a gold rim here plus a thick
-// pulsing gold outline (unit_outline.gdshader, next pass), the "convertible" signal.
+// Main pass for every common unit type: the toys of the horde. See unit_common.gdshaderinc for
+// the instance data and the animation, and night.gdshaderinc for the light of the bedroom.
+//   Enemy: the paint faded to a cold mauve, eyes that are only purple light, jerks of a puppet.
+//   Ally: the bright paint of the toy, painted eyes, a thin golden outline (unit_outline).
+// During the conversion (drain 1 to 0) the colours come back from the top to the feet. Purple
+// and magenta belong to the enemies only.
 shader_type spatial;
-// Etapa 8: the team colours never change with the light of the wave. The units answer to the
-// direction of the light but use their own fixed colour for it, and ignore the fog.
-render_mode cull_back, specular_disabled, ambient_light_disabled, fog_disabled;
+render_mode cull_back, unshaded, shadows_disabled, fog_disabled;
 
-#include "res://assets/shaders/unit_common.gdshaderinc"
-
-group_uniforms team_light;
-// sRGB values, as the Compatibility renderer shades.
-uniform vec3 key_light = vec3(0.777, 0.756, 1.05);
-uniform vec3 fill_light = vec3(0.55, 0.55, 0.946);
-// The purified ones: a clean light, so that green is green and brown is brown.
-uniform vec3 ally_key_light = vec3(0.86, 0.83, 0.74);
-uniform vec3 ally_fill_light = vec3(0.6, 0.62, 0.62);
-group_uniforms;
+#include "res://assets/brinquedos/shaders/toy_unit.gdshaderinc"
+#include "res://assets/brinquedos/shaders/night.gdshaderinc"
 
 group_uniforms palette;
-// Etapa 10: low, so that a full horde is a crowd of creatures and not a glowing stain.
-uniform float ally_emission = 0.24;
-uniform float ally_brighten = 1.04;
-// Natural colours of this type as an ally: body, belly (the light parts of the paint) and spots,
-// folds (the dark parts). Never purple or magenta. Alpha 0 of the body = the plain gold of the
-// team. Set in the material of each type.
-uniform vec4 ally_body : source_color = vec4(1.0, 0.72, 0.2, 0.0);
-uniform vec4 ally_belly : source_color = vec4(1.0, 0.92, 0.7, 1.0);
-uniform vec4 ally_dark : source_color = vec4(0.25, 0.14, 0.06, 1.0);
-uniform float enemy_emission = 0.22;
-// How much the accents take from the team colour.
-uniform float ally_tint = 0.12;
-uniform float enemy_tint = 0.38;
-// The eyes of the corrupted glow; purified ones are dark and alive.
-uniform vec4 enemy_eye_color : source_color = vec4(1.0, 0.62, 1.0, 1.0);
-uniform float enemy_eye_glow = 2.4;
-// Corrupted fire is magenta.
+uniform vec4 enemy_cloth : source_color = vec4(0.62, 0.52, 0.78, 1.0);
+uniform float enemy_own_colour = 0.26;
+uniform float enemy_dark = 1.08;
+uniform vec4 enemy_eye_color : source_color = vec4(0.72, 0.22, 1.0, 1.0);
+uniform float ally_light = 0.18;
+// Sparks of an enemy are magenta.
 uniform vec4 enemy_fire_color : source_color = vec4(1.0, 0.12, 0.75, 1.0);
-uniform float fire_glow = 0.8;
-uniform float foot_shade = 0.62;
-uniform float ally_foot_shade = 0.5;
-uniform float veteran_glow = 0.03;
+uniform float veteran_glow = 0.05;
 group_uniforms;
 // Etapa 8: hunters are crimson all over (their COLOR) and burn at the edges, with a red
 // shadow, so they stand out in a purple crowd.
-uniform float hunter_tint = 0.85;
-uniform float hunter_rim_strength = 1.6;
+uniform float hunter_tint = 0.8;
+uniform float hunter_rim_strength = 0.9;
 uniform vec4 hunter_shadow_color : source_color = vec4(0.85, 0.05, 0.03, 1.0);
+// The toys whose thread can be cut now (inside the light) have a golden edge here plus a thick
+// pulsing outline (next pass).
 uniform vec4 convertible_glow : source_color = vec4(1.0, 0.8, 0.3, 1.0);
-// Fresnel rim on convertible enemies (edges only, the body stays its own colour).
-uniform float rim_strength = 1.3;
+uniform float rim_strength = 0.6;
 uniform float rim_power = 2.5;
 // Low quality (Etapa 8): no outline pass, so the body carries the signal by itself: a light edge
 // for each team and a golden pulse all over the convertible ones. Set by CrowdManager.
 uniform float no_outline = 0.0;
-// (the allies a golden one). In both qualities a darker fold just inside the golden line keeps
-// each creature apart from the next, so that a full horde is not one yellow stain.
 uniform vec4 ally_edge_color : source_color = vec4(1.0, 0.76, 0.26, 1.0);
-uniform float ally_edge_dark = 0.5;
 uniform vec4 enemy_edge_color : source_color = vec4(0.84, 0.74, 1.0, 1.0);
-uniform float edge_strength = 0.75;
-uniform float convertible_wash = 0.38;
-// Convertible enemies are lifted a little so they read as "lit by the aura".
-uniform float inside_brighten = 1.25;
-uniform float outside_grey_amount = 0.2;
-uniform float outside_darken = 0.9;
+uniform float edge_strength = 0.5;
+uniform float convertible_wash = 0.26;
 uniform vec4 flash_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
-// Etapa 5. enemy_color = the type's purple (set per material by CrowdManager): a freshly
-// converted ally is purple below a gold line that sweeps down the body ("o roxo escorre").
+// The purple of the type (set per material by CrowdManager).
 uniform vec4 enemy_color : source_color = vec4(0.55, 0.2, 0.75, 1.0);
 uniform vec4 drain_line_color : source_color = vec4(1.0, 0.95, 0.6, 1.0);
-uniform float drain_line_width = 0.18;
-// The colours come back stronger just above the line, then settle.
-uniform float bloom_height = 0.9;
-uniform float bloom_amount = 0.75;
-// Elites: a pulsing purple aura (fresnel rim) on the body, plus a purple outline.
+uniform float drain_line_width = 0.24;
+// Elites: a pulsing purple edge on the body, plus a purple outline.
 uniform vec4 elite_color : source_color = vec4(0.75, 0.25, 1.0, 1.0);
-uniform float elite_rim_strength = 2.2;
-// Elite Dourada: polished gold with a white-hot rim (allies are matt gold and never glow so).
+uniform float elite_rim_strength = 1.3;
+// Golden elite: polished gold with a white-hot edge.
 uniform vec4 golden_color : source_color = vec4(1.0, 0.8, 0.18, 1.0);
-uniform float golden_rim_strength = 1.1;
-// Look "Horda Encantada" (Etapa 8, challenge 10): body paint of moonlight that flows over the
-// allies. The body stays gold, so the team still reads.
+uniform float golden_rim_strength = 0.8;
+// Look of the horde (Etapa 8, challenge 10): glitter that flows over the allies.
 uniform float ally_look = 0.0;
 uniform vec4 look_color : source_color = vec4(0.1, 0.85, 0.75, 1.0);
 // Etapa 6: colour of the status a unit is under (held, confused, slowed).
@@ -93,11 +58,12 @@ uniform vec4 slowed_color : source_color = vec4(0.4, 0.7, 1.0, 1.0);
 
 varying vec4 v_color;
 varying vec4 v_paint;
+varying vec3 v_world;
+varying vec3 v_model;
+varying float v_height;
 varying flat float v_kind;
 varying flat float v_state;
 varying flat float v_level;
-varying float v_height;
-varying vec3 v_model;
 varying flat float v_drain;
 varying flat float v_elite;
 varying flat float v_status;
@@ -121,138 +87,87 @@ void vertex() {
 		// Stays flat on the ground whatever the unit does.
 		VERTEX = unit_turn(VERTEX, INSTANCE_CUSTOM);
 		VERTEX.y = (0.02 - MODEL_MATRIX[3].y) / max(length(MODEL_MATRIX[1].xyz), 0.001);
-	} else if (unit_part_hidden(v_kind, v_level)) {
+	} else if (unit_part_hidden(v_kind, v_level) || (is_kind(v_kind, KIND_PUPIL) && v_state > 0.5)) {
 		VERTEX = vec3(0.0);
 	} else {
-		VERTEX = unit_animate(VERTEX, v_kind, UV.y, INSTANCE_CUSTOM, TIME);
+		NORMAL = toy_part(NORMAL, 0.0, v_kind, UV.y, INSTANCE_CUSTOM, TIME);
+		VERTEX = toy_animate(VERTEX, v_kind, UV.y, INSTANCE_CUSTOM, TIME);
 	}
 	NORMAL = unit_turn(NORMAL, INSTANCE_CUSTOM);
+	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
-	vec3 smooth_normal = normalize(NORMAL);
-	// Flat shading: the normal of the triangle itself, turned to the viewer.
-	vec3 flat_normal = normalize(cross(dFdx(VERTEX), dFdy(VERTEX)));
-	NORMAL = dot(flat_normal, VIEW) < 0.0 ? -flat_normal : flat_normal;
+	vec3 world_n = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	vec3 to_eye = normalize(CAMERA_POSITION_WORLD - v_world);
 	if (is_kind(v_kind, KIND_SHADOW)) {
-		ALBEDO = v_hunter > 0.5 ? hunter_shadow_color.rgb : v_paint.rgb;
-		EMISSION = v_hunter > 0.5 ? hunter_shadow_color.rgb * 0.8 : v_paint.rgb * ally_fill_light;
+		vec3 dark = vec3(0.045, 0.065, 0.105) * (1.0 + 1.6 * lamp_light(v_world) * (1.0 - studio)) * (1.0 + 1.5 * night_sun);
+		ALBEDO = v_hunter > 0.5 ? hunter_shadow_color.rgb * 0.85 : dark;
 	} else {
 		bool enemy = v_state > 0.5;
-		bool fire = is_kind(v_kind, KIND_FLAME) || is_kind(v_kind, KIND_GLOW);
-		vec3 team = enemy ? v_color.rgb : mix(v_color.rgb, ally_body.rgb, ally_body.a);
-		vec3 own = v_paint.rgb;
-		if (enemy && fire) {
-			own = mix(own, enemy_fire_color.rgb, 0.7);
-		} else {
-			own = mix(own, team, v_hunter > 0.5 ? hunter_tint : (enemy ? enemy_tint : ally_tint));
-		}
-		vec3 shade = team * v_paint.rgb * 2.0;
-		if (!enemy && ally_body.a > 0.5) {
-			// The grey of the paint chooses between the three colours of the creature.
-			float g = v_paint.r * 2.0;
-			shade = g < 1.0 ? mix(ally_dark.rgb, ally_body.rgb, smoothstep(0.1, 0.95, g)) : mix(ally_body.rgb, ally_belly.rgb, clamp((g - 1.0) * 2.2, 0.0, 1.0));
-		}
-		vec3 albedo = mix(shade, own, v_paint.a);
-		// Darker near the ground: the body reads as a volume from above.
-		albedo *= mix(enemy ? foot_shade : ally_foot_shade, 1.08, clamp(v_height * 0.5 + 0.5, 0.0, 1.0));
-		if (!enemy) {
-			albedo *= ally_brighten;
-		}
-		vec3 emission = albedo * (enemy ? enemy_emission : ally_emission);
-		if (no_outline > 0.5 && v_hunter < 0.5) {
-			float edge = pow(1.0 - clamp(dot(smooth_normal, VIEW), 0.0, 1.0), 3.0);
-			if (enemy) {
-				emission += enemy_edge_color.rgb * edge * edge_strength;
-			}
-		}
-		if (!enemy) {
-			float turned = 1.0 - clamp(dot(smooth_normal, VIEW), 0.0, 1.0);
-			float keep = 1.0 - ally_edge_dark * smoothstep(0.42, 0.72, turned);
-			albedo *= keep;
-			emission *= keep;
-			float line = no_outline * smoothstep(0.7, 0.82, turned);
-			albedo = mix(albedo, ally_edge_color.rgb, line * 0.8);
-			emission += ally_edge_color.rgb * line * 0.35;
-		}
+		bool spark = is_kind(v_kind, KIND_FLAME) || is_kind(v_kind, KIND_GLOW);
+		float turned = 1.0 - clamp(dot(world_n, to_eye), 0.0, 1.0);
+		float grey = dot(v_paint.rgb, vec3(0.3, 0.59, 0.11));
+		vec3 faded = mix(vec3(0.3 + 0.75 * grey) * mix(enemy_cloth.rgb, v_color.rgb, enemy ? 0.16 : 0.0) * 1.25, v_paint.rgb, enemy_own_colour) * enemy_dark;
+		vec3 paint = enemy ? faded : v_paint.rgb;
 		if (v_hunter > 0.5) {
-			float rim = pow(1.0 - clamp(dot(smooth_normal, VIEW), 0.0, 1.0), 2.0);
-			emission += v_color.rgb * (0.35 + rim * hunter_rim_strength * (0.7 + 0.3 * sin(TIME * 9.0)));
+			paint = mix(paint, v_color.rgb * (0.45 + 0.9 * grey), hunter_tint);
 		}
-		if (v_state > 1.5 && v_hunter > 0.5) {
-			// Not greyed outside the aura: it must be seen coming.
-		} else if (v_state > 1.5) {
-			float grey = dot(albedo, vec3(0.3, 0.59, 0.11));
-			albedo = mix(albedo, vec3(grey), outside_grey_amount) * outside_darken;
-		} else if (enemy) {
-			float pulse = 0.7 + 0.3 * sin(TIME * 6.0);
-			float rim = pow(1.0 - clamp(dot(smooth_normal, VIEW), 0.0, 1.0), rim_power);
-			albedo = albedo * inside_brighten;
-			emission += convertible_glow.rgb * rim * rim_strength * pulse;
-			emission += convertible_glow.rgb * no_outline * convertible_wash * (0.5 + 0.5 * sin(TIME * 6.0));
-		} else {
-			if (v_level > 1.5) {
-				emission += v_color.rgb * veteran_glow * (v_level - 1.0) * (0.75 + 0.25 * sin(TIME * 3.0));
-			}
+		if (v_golden > 0.5 && enemy) {
+			paint = mix(paint, golden_color.rgb * (0.55 + 0.6 * grey), 0.88);
+		}
+		float drain_line = 0.0;
+		if (!enemy) {
 			if (ally_look > 0.5) {
 				vec3 at = v_model * 5.0;
 				float wave = sin(at.y * 2.2 + sin(at.x * 1.7 + TIME * 1.3) * 1.4 + sin(at.z * 1.9 - TIME) * 1.2 - TIME * 2.0);
-				float line = smoothstep(0.62, 0.82, wave);
-				albedo = mix(albedo, look_color.rgb, line * 0.9);
-				emission = mix(emission, look_color.rgb * 0.45, line);
+				paint = mix(paint, look_color.rgb, smoothstep(0.62, 0.82, wave) * 0.9);
 			}
 			if (v_drain > 0.0) {
-				// The gold line moves from the top (drain 1) to the feet (drain 0).
-				float line = -1.25 + 2.5 * v_drain;
-				float below = step(v_height, line);
-				albedo = mix(albedo, enemy_color.rgb, below);
-				emission = mix(emission, enemy_color.rgb * 0.35, below);
-				float back = (1.0 - below) * (1.0 - smoothstep(0.0, bloom_height, v_height - line)) * smoothstep(0.0, 0.2, v_drain);
-				float soft = dot(albedo, vec3(0.3, 0.59, 0.11));
-				albedo = max(mix(vec3(soft), albedo, 1.0 + bloom_amount * back), vec3(0.0));
-				emission += albedo * back * bloom_amount * 0.7;
-				float edge = 1.0 - smoothstep(0.0, drain_line_width, abs(v_height - line));
-				emission += drain_line_color.rgb * edge * 1.5;
+				// The light runs down the toy: its colours are back above the line.
+				float line = -1.2 + 2.6 * v_drain;
+				paint = mix(paint * 1.12, faded, step(v_height, line));
+				drain_line = 1.0 - smoothstep(0.0, drain_line_width, abs(v_height - line));
 			}
-		}
-		if (fire) {
-			// Fire makes its own light: the moon barely changes it.
-			albedo *= 0.25;
-			emission = own * fire_glow;
-		} else if (is_kind(v_kind, KIND_BLOOM) || is_kind(v_kind, KIND_CROWN)) {
-			// The veteran's crown and flower: seen, but not a white dot that hides the creature.
-			albedo *= 0.82;
-			emission = albedo * 0.2;
-		} else if (is_kind(v_kind, KIND_EYE) && enemy) {
-			albedo = enemy_eye_color.rgb;
-			emission = enemy_eye_color.rgb * enemy_eye_glow;
-		}
-		if (v_golden > 0.5 && enemy) {
-			float rim = pow(1.0 - clamp(dot(smooth_normal, VIEW), 0.0, 1.0), 1.6);
-			float shine = 0.7 + 0.3 * sin(TIME * 7.0 + v_height * 3.0);
-			if (!is_kind(v_kind, KIND_EYE)) {
-				albedo = mix(albedo, golden_color.rgb, 0.85);
-			}
-			emission += golden_color.rgb * 0.12 * shine + vec3(1.0, 0.95, 0.7) * rim * golden_rim_strength * shine;
-		} else if (v_elite > 0.5 && enemy) {
-			float rim = pow(1.0 - clamp(dot(smooth_normal, VIEW), 0.0, 1.0), 2.0);
-			float pulse = 0.75 + 0.25 * sin(TIME * 4.0);
-			emission += elite_color.rgb * rim * elite_rim_strength * pulse;
 		}
 		if (v_status > 0.5) {
 			vec3 tint = v_status < 1.5 ? held_color.rgb : (v_status < 2.5 ? confused_color.rgb : slowed_color.rgb);
 			// A moving stripe up the body, so it does not depend on the colour alone.
-			// Mixed, not added: gold plus blue would turn white and hide the team.
-			float stripe = 0.65 * step(0.68, fract(v_height * 1.2 - TIME * 1.5));
-			albedo = mix(albedo, tint, stripe);
-			emission = mix(emission, tint * 0.45, stripe);
+			paint = mix(paint, tint, 0.65 * step(0.68, fract(v_height * 1.2 - TIME * 1.5)));
 		}
-		float flash = clamp(v_color.a, 0.0, 1.0);
-		ALBEDO = mix(albedo, flash_color.rgb, flash);
-		EMISSION = emission + ALBEDO * (enemy ? fill_light : ally_fill_light) + flash_color.rgb * flash * 0.8;
+		float shade = mix(0.55, 1.0, clamp(v_height * 0.5 + 0.55, 0.0, 1.0));
+		float shine = v_paint.a * (enemy ? 0.55 : 0.8);
+		vec3 color = night(paint, world_n, v_world, to_eye, shine, shade);
+		if (!enemy) {
+			color += paint * (ally_light + veteran_glow * (v_level - 1.0)) * shade;
+			color = mix(color, ally_edge_color.rgb, no_outline * smoothstep(0.68, 0.82, turned) * 0.85);
+		} else {
+			float rim = pow(turned, 2.0);
+			if (v_hunter > 0.5) {
+				color += v_color.rgb * (0.16 + rim * hunter_rim_strength * (0.7 + 0.3 * sin(TIME * 9.0)));
+			} else if (no_outline > 0.5) {
+				color += enemy_edge_color.rgb * pow(turned, 3.0) * edge_strength;
+			}
+			if (v_state < 1.5) {
+				float pulse = 0.7 + 0.3 * sin(TIME * 6.0);
+				color += convertible_glow.rgb * pow(turned, rim_power) * rim_strength * pulse;
+				color += convertible_glow.rgb * no_outline * convertible_wash * (0.5 + 0.5 * sin(TIME * 6.0));
+			}
+			if (v_golden > 0.5) {
+				float shimmer = 0.7 + 0.3 * sin(TIME * 7.0 + v_height * 3.0);
+				color += golden_color.rgb * 0.22 * shimmer + vec3(1.0, 0.95, 0.7) * rim * golden_rim_strength * shimmer;
+			} else if (v_elite > 0.5) {
+				color += elite_color.rgb * rim * elite_rim_strength * (0.75 + 0.25 * sin(TIME * 4.0));
+			}
+			if (is_kind(v_kind, KIND_EYE)) {
+				float center = clamp(dot(world_n, to_eye), 0.0, 1.0);
+				color = mix(enemy_eye_color.rgb, vec3(0.96, 0.82, 1.0), pow(center, 6.0));
+			}
+		}
+		if (spark) {
+			color = enemy ? mix(v_paint.rgb, enemy_fire_color.rgb, 0.7) : v_paint.rgb;
+		}
+		color += drain_line_color.rgb * drain_line;
+		ALBEDO = mix(color, flash_color.rgb, clamp(v_color.a, 0.0, 1.0));
 	}
-}
-
-void light() {
-	DIFFUSE_LIGHT += (v_state > 0.5 ? key_light : ally_key_light) * clamp(dot(NORMAL, LIGHT), 0.0, 1.0);
 }

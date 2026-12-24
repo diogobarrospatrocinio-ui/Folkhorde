@@ -9,8 +9,11 @@ extends Resource
 @export_group("Look")
 ## How far the floor goes on outside the clearing.
 @export_range(0.0, 100.0, 0.5, "suffix:m") var outside_margin: float = 30.0
-## Colours, tiles and light line of the border: see this material.
+## The rug and the boards: see this material.
 @export var ground_material: ShaderMaterial
+## What stands around the arena, already in its place (one mesh per side of the room).
+@export var furniture: Array[Mesh] = []
+@export var furniture_material: ShaderMaterial
 @export var water_material: ShaderMaterial
 ## Trails of bare earth.
 @export var trails: Array[ArenaPath] = []
@@ -22,9 +25,9 @@ extends Resource
 @export var decor: Array[DecorLayer] = []
 ## Side of the sectors in which the scenery is joined: only the sectors in sight are drawn.
 @export_range(5.0, 120.0, 1.0, "suffix:m") var sector_size: float = 30.0
-@export_range(0, 400, 1) var fireflies: int = 72
-## How far into the clearing the fireflies come.
-@export_range(0.0, 30.0, 0.5, "suffix:m") var fireflies_inside: float = 5.0
+@export_range(0, 400, 1) var dust: int = 72
+## How far over the rug the specks of dust come.
+@export_range(0.0, 30.0, 0.5, "suffix:m") var dust_inside: float = 5.0
 ## The scenery is always the same, whatever the run seed.
 @export var decor_seed: int = 7
 

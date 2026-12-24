@@ -35,7 +35,7 @@ func _init(base: ShaderMaterial, rig: RigData = null) -> void:
 	outline = material.next_pass.duplicate() as ShaderMaterial if material.next_pass != null else null
 	material.next_pass = outline
 	if rig != null:
-		pose = CharacterPose.new(rig)
+		pose = rig.create_pose()
 		_set_both(PARAM_RIGGED, 1.0)
 		_set_both(PARAM_BONES, pose.matrices)
 
@@ -76,6 +76,13 @@ func step(delta: float) -> void:
 		return
 	pose.step(delta, _phase, _amount)
 	_set_both(PARAM_BONES, pose.matrices)
+
+
+## The body looks at the camera while it rests: [param yaw] = how far the camera is to the side
+## of its front (radians).
+func look_aside(yaw: float) -> void:
+	if pose != null:
+		pose.camera_yaw = yaw
 
 
 ## A short movement of the rig: a blow, a howl, a hit taken.

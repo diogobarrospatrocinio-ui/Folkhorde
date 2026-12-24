@@ -8,9 +8,10 @@
 [ext_resource type="Resource" path="res://data/units/sapo.tres" id="2_sapo"]
 [ext_resource type="Resource" path="res://data/weapons/arco_da_lua.tres" id="3_arco"]
 [ext_resource type="Resource" path="res://data/guardians/chamado.tres" id="4_chamado"]
-[ext_resource type="ArrayMesh" path="res://assets/models/guardian/jaci.res" id="5_mesh"]
+[ext_resource type="ArrayMesh" path="res://assets/brinquedos/models/meia_furada.res" id="5_mesh"]
 [ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="6_modifier"]
-[ext_resource type="Resource" path="res://assets/models/guardian/jaci_rig.tres" id="rig"]
+[ext_resource type="Resource" path="res://assets/brinquedos/models/meia_furada_rig.tres" id="rig"]
+[ext_resource type="ShaderMaterial" path="res://assets/brinquedos/materials/meia_furada_jogo.res" id="paint"]
 
 [sub_resource type="Resource" id="Passive"]
 script = ExtResource("6_modifier")
@@ -24,6 +25,7 @@ display_name_key = &"GUARDIAN_JACI_NAME"
 description_key = &"GUARDIAN_JACI_DESC"
 mesh = ExtResource("5_mesh")
 rig = ExtResource("rig")
+material = ExtResource("paint")
 color = Color(0.78, 0.74, 1, 1)
 hit_invulnerability = 0.5
 max_hit_fraction = 0.3

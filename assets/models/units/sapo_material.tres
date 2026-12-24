@@ -6,23 +6,26 @@
 [sub_resource type="ShaderMaterial" id="outline"]
 render_priority = 0
 shader = ExtResource("2_outline")
-shader_parameter/hop_height = 0.24
+shader_parameter/hop_height = 0.26
 shader_parameter/hop_speed = 5.5
-shader_parameter/squash_amount = 0.17
+shader_parameter/squash_amount = 0.14
 shader_parameter/sway_amount = 0.04
 shader_parameter/lean_amount = 0.05
-shader_parameter/breathe_amount = 0.05
+shader_parameter/breathe_amount = 0.03
+shader_parameter/key_origin = Vector3(0, 0.195, 0.24)
+shader_parameter/key_axis = Vector3(0, 0.72198826, 0.6919054)
+shader_parameter/jerk = 0.16
 
 [resource]
 render_priority = 0
 next_pass = SubResource("outline")
 shader = ExtResource("1_unit")
-shader_parameter/ally_body = Color(0.42, 0.72, 0.2, 1)
-shader_parameter/ally_belly = Color(0.86, 0.9, 0.5, 1)
-shader_parameter/ally_dark = Color(0.1, 0.27, 0.08, 1)
-shader_parameter/hop_height = 0.24
+shader_parameter/hop_height = 0.26
 shader_parameter/hop_speed = 5.5
-shader_parameter/squash_amount = 0.17
+shader_parameter/squash_amount = 0.14
 shader_parameter/sway_amount = 0.04
 shader_parameter/lean_amount = 0.05
-shader_parameter/breathe_amount = 0.05
+shader_parameter/breathe_amount = 0.03
+shader_parameter/key_origin = Vector3(0, 0.195, 0.24)
+shader_parameter/key_axis = Vector3(0, 0.72198826, 0.6919054)
+shader_parameter/jerk = 0.16

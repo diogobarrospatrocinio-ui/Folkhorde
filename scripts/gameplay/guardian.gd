@@ -7,17 +7,17 @@ extends CharacterBody3D
 
 signal died()
 
-## Metres covered by one step of the walk.
-const STEP_LENGTH: float = 1.1
-## Rim light of the body during the Fury.
-const FURY_GLOW: float = 1.2
+## Metres covered by half a hop.
+const STEP_LENGTH: float = 1.5
+## Light around the body during the Fury.
+const FURY_GLOW: float = 0.8
 const MIN_FACING_SPEED: float = 0.15
 const BLINK_PERIOD: float = 0.1
 ## The fall goes on while the result screen pauses the game.
 const FALL_SECONDS: float = 1.4
 ## Look "Guardião Dourado".
 const GOLDEN_TINT: Color = Color(1.0, 0.76, 0.2)
-const GOLDEN_TINT_AMOUNT: float = 0.8
+const GOLDEN_TINT_AMOUNT: float = 0.85
 const GOLDEN_FEATHERS: Color = Color(1.0, 0.7, 0.1)
 const GOLDEN_FEATHERS_AMOUNT: float = 0.92
 ## Seconds for the aura of an Altar de Luz to open or close.
@@ -77,6 +77,8 @@ func _ready() -> void:
 	fury = FuryState.new(fury_config)
 	if data.mesh != null:
 		_body.mesh = data.mesh
+	if data.material != null:
+		_body.material_override = data.material
 	_look = ModelLook.new(_body.material_override as ShaderMaterial, data.rig)
 	var nodes: Array[GeometryInstance3D] = [_body]
 	_look.wear(nodes)
@@ -122,6 +124,7 @@ func play_scene(id: StringName, seconds: float) -> void:
 ## While the tree is paused _process is quiet and the scene moves the body by itself.
 func _step_scene(at: float) -> void:
 	if get_tree().paused:
+		_look.look_aside(PI - _visual.rotation.y)
 		_look.step(maxf(at - _scene_time, 0.0))
 	_scene_time = at
 
@@ -151,7 +154,11 @@ func _process(delta: float) -> void:
 	if fury == null:
 		return
 	_apply_aura(fury.blend)
-	_look.walk(get_global_transform_interpolated().origin, delta, STEP_LENGTH, data.move_speed)
+	var place: Vector3 = get_global_transform_interpolated().origin
+	# Her light is the lamp of the whole room.
+	RoomLight.set_lamp(place, aura_radius(), RoomLight.CANDLE.lerp(fury_config.aura_color, fury.blend * 0.7))
+	_look.look_aside(PI - _visual.rotation.y)
+	_look.walk(place, delta, STEP_LENGTH, data.move_speed)
 	_look.set_aura(fury_config.aura_color, fury.blend * FURY_GLOW)
 	# Blink while invulnerable after a hit.
 	_visual.visible = _dead or _invulnerable_time <= 0.0 or fmod(_invulnerable_time, BLINK_PERIOD) > BLINK_PERIOD * 0.5

@@ -12,8 +12,9 @@
 
 [ext_resource type="Resource" path="res://data/guardians/grito_da_mata.tres" id="4_grito"]
 
-[ext_resource type="ArrayMesh" path="res://assets/models/guardian/ibere.res" id="5_mesh"]
-[ext_resource type="Resource" path="res://assets/models/guardian/ibere_rig.tres" id="rig"]
+[ext_resource type="ArrayMesh" path="res://assets/brinquedos/models/meia_comum.res" id="5_mesh"]
+[ext_resource type="Resource" path="res://assets/brinquedos/models/meia_comum_rig.tres" id="rig"]
+[ext_resource type="ShaderMaterial" path="res://assets/brinquedos/materials/meia_comum_jogo.res" id="paint"]
 
 [sub_resource type="Resource" id="Passive_wd"]
 script = ExtResource("stat_wd")
@@ -42,6 +43,7 @@ display_name_key = &"GUARDIAN_IBERE_NAME"
 description_key = &"GUARDIAN_IBERE_DESC"
 mesh = ExtResource("5_mesh")
 rig = ExtResource("rig")
+material = ExtResource("paint")
 hit_invulnerability = 0.5
 max_hit_fraction = 0.3
 wave_end_heal_fraction = 0.25

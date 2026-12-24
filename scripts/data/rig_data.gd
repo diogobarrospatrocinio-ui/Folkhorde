@@ -35,3 +35,12 @@ const PARENTS: PackedInt32Array = [-1, 0, 1, 2, 1, 4, 1, 6, 0, 8, 0, 10, 0]
 @export_group("Movements")
 @export var poses: Dictionary[StringName, PoseData] = {}
 @export var motions: Dictionary[StringName, MotionData] = {}
+
+
+## Who turns the parts of this character.
+func create_pose() -> CharacterPose:
+	return CharacterPose.new(self)
+
+
+func has_motion(id: StringName) -> bool:
+	return motions.has(id)

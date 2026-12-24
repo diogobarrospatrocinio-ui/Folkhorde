@@ -1,6 +1,6 @@
 class_name LightingConfig
 extends Resource
-## Light of the arena (design section 12.1): from the purple night of the first wave to the
+## Light of the bedroom (design section 12.1): from the midnight of the first wave to the
 ## orange dawn of the last one, and the sunrise of the victory. The gradients and curves go
 ## from 0 (wave 1) to 1 (last_wave).
 
@@ -14,10 +14,8 @@ extends Resource
 @export var ambient_energy: Curve
 ## Background and fog.
 @export var sky_color: Gradient
-## Low mist over the ground and among the trees.
-@export var mist_color: Gradient
-## How strong the fireflies are at the last wave (1 = like in the first night).
-@export_range(0.0, 1.0, 0.05) var fireflies_at_dawn: float = 0.35
+## How bright the dust in the air is at the last wave (1 = like in the first one).
+@export_range(0.0, 1.0, 0.05) var dust_at_dawn: float = 0.6
 ## Turn and drop of the light until the last wave (moon high, sun low).
 @export_range(-180.0, 180.0, 1.0, "suffix:°") var sun_yaw_degrees: float = 40.0
 @export_range(-60.0, 60.0, 1.0, "suffix:°") var sun_drop_degrees: float = 12.0
@@ -29,7 +27,6 @@ extends Resource
 @export var sunrise_ambient_color: Color = Color(1.0, 0.72, 0.42)
 @export_range(0.0, 8.0, 0.05) var sunrise_ambient_energy: float = 1.2
 @export var sunrise_sky_color: Color = Color(0.95, 0.55, 0.25)
-@export var sunrise_mist_color: Color = Color(0.95, 0.72, 0.42)
 @export var sunrise_flash_color: Color = Color(1.0, 0.85, 0.45)
 @export_range(0.0, 1.0, 0.01) var sunrise_flash_alpha: float = 0.45
 @export_range(0.05, 5.0, 0.05, "suffix:s") var sunrise_flash_seconds: float = 1.4

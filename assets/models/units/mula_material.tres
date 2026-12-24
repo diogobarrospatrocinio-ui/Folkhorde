@@ -6,25 +6,26 @@
 [sub_resource type="ShaderMaterial" id="outline"]
 render_priority = 0
 shader = ExtResource("2_outline")
-shader_parameter/hop_height = 0.13
-shader_parameter/hop_speed = 6.5
-shader_parameter/squash_amount = 0.06
-shader_parameter/sway_amount = 0.04
-shader_parameter/lean_amount = 0.04
-shader_parameter/leg_swing = 0.24
-shader_parameter/flame_sway = 0.08
+shader_parameter/hop_height = 0.04
+shader_parameter/hop_speed = 9.0
+shader_parameter/squash_amount = 0.03
+shader_parameter/sway_amount = 0.02
+shader_parameter/lean_amount = 0.0
+shader_parameter/breathe_amount = 0.012
+shader_parameter/flame_sway = 0.06
+shader_parameter/axle_height = -0.35000000000000003
+shader_parameter/jerk = 0.1
 
 [resource]
 render_priority = 0
 next_pass = SubResource("outline")
 shader = ExtResource("1_unit")
-shader_parameter/ally_body = Color(0.66, 0.4, 0.2, 1)
-shader_parameter/ally_belly = Color(0.88, 0.66, 0.42, 1)
-shader_parameter/ally_dark = Color(0.22, 0.11, 0.06, 1)
-shader_parameter/hop_height = 0.13
-shader_parameter/hop_speed = 6.5
-shader_parameter/squash_amount = 0.06
-shader_parameter/sway_amount = 0.04
-shader_parameter/lean_amount = 0.04
-shader_parameter/leg_swing = 0.24
-shader_parameter/flame_sway = 0.08
+shader_parameter/hop_height = 0.04
+shader_parameter/hop_speed = 9.0
+shader_parameter/squash_amount = 0.03
+shader_parameter/sway_amount = 0.02
+shader_parameter/lean_amount = 0.0
+shader_parameter/breathe_amount = 0.012
+shader_parameter/flame_sway = 0.06
+shader_parameter/axle_height = -0.35000000000000003
+shader_parameter/jerk = 0.1

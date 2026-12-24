@@ -80,7 +80,7 @@ func _build_woods() -> void:
 	ArenaScenery.apply_quality(decor, ARENA, Settings.is_low_quality())
 	add_child(decor)
 	var u: float = LIGHTING.progress(WAVE_OF_THE_LIGHT)
-	ArenaScenery.set_mist_color(ground, LIGHTING.mist_color.sample(u))
+	RoomLight.set_hour(u, 0.0)
 	var moon: DirectionalLight3D = DirectionalLight3D.new()
 	moon.shadow_enabled = false
 	moon.light_color = LIGHTING.light_color.sample(u)

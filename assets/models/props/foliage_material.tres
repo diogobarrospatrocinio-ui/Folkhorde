@@ -5,9 +5,4 @@
 [resource]
 render_priority = 0
 shader = ExtResource("1_foliage")
-shader_parameter/wind_amount = 0.12
-shader_parameter/wind_speed = 1.6
-shader_parameter/foot_shade = 0.55
-shader_parameter/emission_amount = 0.1
-shader_parameter/top_light = 0.32
-shader_parameter/glow_amount = 1.0
+shader_parameter/foot_shade = 0.7

@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://assets/brinquedos/shaders/rug.gdshader" id="1_rug"]
+[ext_resource type="Texture2D" path="res://assets/brinquedos/models/quarto_sombras.res" id="2_shadows"]
+
+[resource]
+render_priority = 0
+shader = ExtResource("1_rug")
+shader_parameter/shadows = ExtResource("2_shadows")
+shader_parameter/shadow_size = 128.0
+shader_parameter/rug_half = Vector2(30.8, 30.8)
+shader_parameter/detail = 1.0

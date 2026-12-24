@@ -1,10 +1,10 @@
-// Fireflies: small warm lights that wander over the forest. One MultiMesh of quads.
-//   INSTANCE_CUSTOM = four random numbers of the firefly
+// Dust that dances in the light of the window. One MultiMesh of quads.
+//   INSTANCE_CUSTOM = four random numbers of the speck
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled, fog_disabled;
 
-uniform vec3 glow_color : source_color = vec3(0.86, 1.0, 0.42);
-uniform float size = 0.17;
+uniform vec3 glow_color : source_color = vec3(0.8, 0.88, 1.0);
+uniform float size = 0.09;
 // 1 in the night, less at dawn (written by Arena).
 uniform float night = 1.0;
 

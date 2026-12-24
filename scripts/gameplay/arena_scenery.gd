@@ -1,29 +1,34 @@
 class_name ArenaScenery
 extends RefCounted
-## Looks of the arena, built from ArenaData: the ground with its trails, the brook, the mist,
-## the rocks and logs of the obstacles and the forest around the clearing. No collisions here
-## (see Arena), and nothing here changes the game.
+## Looks of the arena, built from ArenaData: the rug over the boards of the bedroom, the furniture
+## around it, the blocks and pencils of the obstacles and the little things lost on the floor.
+## No collisions here (see Arena), and nothing here changes the game.
 ## The copies of every DecorLayer are joined in one mesh per sector of the ground: one draw call
-## per sector, however many kinds of plants there are, and only the sectors in sight are drawn.
+## per sector, however many kinds of things there are, and only the sectors in sight are drawn.
 
-const ROCK_MESHES: Array[Mesh] = [preload("res://assets/models/props/rock_a.res"), preload("res://assets/models/props/rock_b.res")]
-const LOG_MESH: Mesh = preload("res://assets/models/props/log.res")
-const KEY_PROP_MATERIAL: ShaderMaterial = preload("res://assets/models/props/key_prop_material.tres")
-const FOLIAGE_MATERIAL: ShaderMaterial = preload("res://assets/models/props/foliage_material.tres")
-const MIST_MATERIAL: ShaderMaterial = preload("res://assets/models/props/mist_material.tres")
-const FIREFLY_MATERIAL: ShaderMaterial = preload("res://assets/models/props/firefly_material.tres")
+const BLOCK_MESHES: Array[Mesh] = [preload("res://assets/brinquedos/models/arena_bloco_estrela.res"), preload("res://assets/brinquedos/models/arena_bloco_lua.res"), preload("res://assets/brinquedos/models/arena_bloco_coracao.res")]
+const PENCILS_MESH: Mesh = preload("res://assets/brinquedos/models/arena_lapis.res")
+const OBSTACLE_MATERIAL: ShaderMaterial = preload("res://assets/brinquedos/materials/arena_obstaculos.tres")
+const SMALL_THINGS_MATERIAL: ShaderMaterial = preload("res://assets/models/props/foliage_material.tres")
+const DUST_MATERIAL: ShaderMaterial = preload("res://assets/models/props/firefly_material.tres")
+const BEAM_SHADER: Shader = preload("res://assets/brinquedos/shaders/glow.gdshader")
 ## Free space around an obstacle.
 const OBSTACLE_GAP: float = 0.3
 const PLACE_ATTEMPTS: int = 8
-## The brook lies this much above the ground, under every shadow and mark.
-const WATER_HEIGHT: float = 0.008
+## The pile is a little higher than what the data says of a log: thin pencils do not read.
+const PENCILS_HEIGHT: float = 1.35
 const PARAM_DETAIL: StringName = &"detail"
-const PARAM_MIST: StringName = &"mist_color"
 const PARAM_NIGHT: StringName = &"night"
 ## Children of the ground and of the scenery.
 const GROUND: NodePath = ^"Ground"
-const MIST: NodePath = ^"Mist"
-const FIREFLIES: NodePath = ^"Fireflies"
+const DUST: NodePath = ^"Dust"
+## Panels of light between the window and the floor (glow.gdshader, mode 1).
+const BEAM_PANELS: int = 6
+const BEAM_STRENGTH: float = 0.035
+const WINDOW_LEFT: Vector3 = Vector3(0.5, 31.0, -52.0)
+const WINDOW_WIDTH: float = 17.0
+const WINDOW_HEIGHT: float = 21.0
+const BEAM: Vector3 = Vector3(-11.3, -42.3, 59.6)
 
 
 ## What one sector is made of while it is being joined.
@@ -37,27 +42,23 @@ class Sector:
 	var indices: PackedInt32Array = PackedInt32Array()
 
 
-## The ground (one square with its own copy of the material), the brook and the mist.
+## The floor (one square with its own copy of the material), the furniture and the light that
+## comes in through the window.
 static func build_floor(data: ArenaData) -> Node3D:
 	var root: Node3D = Node3D.new()
 	root.name = "Floor"
 	var reach: float = data.half_size() + data.outside_margin
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2(reach * 2.0, reach * 2.0)
-	var material: ShaderMaterial = data.ground_material.duplicate() as ShaderMaterial
-	material.set_shader_parameter(&"map_size", reach * 2.0)
-	material.set_shader_parameter(&"half_size", data.half_size())
-	root.add_child(_picture("Ground", plane, material))
-	if data.brook != null:
-		root.add_child(_picture("Brook", _ribbon(data.brook), data.water_material))
-	root.add_child(_picture("Mist", _mist_sheets(data), MIST_MATERIAL.duplicate() as ShaderMaterial))
+	root.add_child(_picture("Ground", plane, data.ground_material.duplicate() as ShaderMaterial))
+	for k: int in data.furniture.size():
+		root.add_child(_picture("Furniture%d" % k, data.furniture[k], data.furniture_material))
+	var beam: ShaderMaterial = ShaderMaterial.new()
+	beam.shader = BEAM_SHADER
+	beam.set_shader_parameter(&"mode", 1)
+	beam.set_shader_parameter(&"strength", BEAM_STRENGTH)
+	root.add_child(_picture("Beam", _beam_panels(), beam))
 	return root
-
-
-## The colour of the mist follows the light of the wave.
-static func set_mist_color(floor_root: Node3D, color: Color) -> void:
-	for path: NodePath in [GROUND, MIST]:
-		((floor_root.get_node(path) as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter(PARAM_MIST, color)
 
 
 ## Less detail on the ground of the Low quality.
@@ -65,26 +66,26 @@ static func set_floor_quality(floor_root: Node3D, low: bool) -> void:
 	((floor_root.get_node(GROUND) as MeshInstance3D).material_override as ShaderMaterial).set_shader_parameter(PARAM_DETAIL, 0.0 if low else 1.0)
 
 
-## The models used by the obstacles; the last one is the log.
+## The models used by the obstacles; the last one is the pile of pencils.
 static func obstacle_meshes() -> Array[Mesh]:
-	var meshes: Array[Mesh] = ROCK_MESHES.duplicate()
-	meshes.append(LOG_MESH)
+	var meshes: Array[Mesh] = BLOCK_MESHES.duplicate()
+	meshes.append(PENCILS_MESH)
 	return meshes
 
 
 ## Where the obstacles that use model [param m] stand, exactly over the collision circles:
-## the rock fills the circle, the log is as long as its diameter.
+## the block fills the circle, the pencils are as long as its diameter.
 static func obstacle_places(data: ArenaData, m: int) -> Array[Transform3D]:
 	var places: Array[Transform3D] = []
 	for k: int in data.obstacles.size():
 		var obstacle: ArenaObstacle = data.obstacles[k]
 		if obstacle == null:
 			continue
-		var fallen: bool = obstacle.kind == ArenaObstacle.Kind.LOG
-		if m != (ROCK_MESHES.size() if fallen else k % ROCK_MESHES.size()):
+		var pencils: bool = obstacle.kind == ArenaObstacle.Kind.LOG
+		if m != (BLOCK_MESHES.size() if pencils else k % BLOCK_MESHES.size()):
 			continue
-		var size: Vector3 = Vector3(obstacle.radius, obstacle.height, obstacle.height if fallen else obstacle.radius)
-		var yaw: float = deg_to_rad(obstacle.yaw_degrees) if fallen else float(k) * 1.3
+		var size: Vector3 = Vector3(obstacle.radius, obstacle.height * (PENCILS_HEIGHT if pencils else 1.0), obstacle.radius)
+		var yaw: float = deg_to_rad(obstacle.yaw_degrees) if pencils else float(k) * 1.3 + 0.35
 		places.append(Transform3D(Basis(Vector3.UP, yaw) * Basis.from_scale(size), Vector3(obstacle.center.x, 0.0, obstacle.center.y)))
 	return places
 
@@ -105,7 +106,7 @@ static func build_obstacles(data: ArenaData) -> Node3D:
 		for k: int in places.size():
 			mm.set_instance_transform(k, places[k])
 		mm.custom_aabb = AABB(Vector3(-reach, -1.0, -reach), Vector3(reach * 2.0, 6.0, reach * 2.0))
-		root.add_child(_still("Obstacles%d" % m, mm, KEY_PROP_MATERIAL))
+		root.add_child(_still("Obstacles%d" % m, mm, OBSTACLE_MATERIAL))
 	return root
 
 
@@ -145,16 +146,16 @@ static func decor_places(data: ArenaData, k: int, tints: Array[Color]) -> Array[
 	return places
 
 
-## The scenery: one node per sector, plus the fireflies.
+## The scenery: one node per sector, plus the dust in the air.
 static func build_decor(data: ArenaData) -> Node3D:
 	var root: Node3D = Node3D.new()
 	root.name = "Decor"
 	var side: int = _sectors_per_side(data)
 	for k: int in side * side:
-		var node: MeshInstance3D = _picture("Sector%d" % k, null, FOLIAGE_MATERIAL)
+		var node: MeshInstance3D = _picture("Sector%d" % k, null, SMALL_THINGS_MATERIAL)
 		node.extra_cull_margin = 1.0
 		root.add_child(node)
-	root.add_child(_fireflies(data))
+	root.add_child(_dust(data))
 	apply_quality(root, data, false)
 	return root
 
@@ -164,13 +165,13 @@ static func apply_quality(root: Node3D, data: ArenaData, low: bool) -> void:
 	var meshes: Array = sector_meshes(data, low)
 	for k: int in meshes.size():
 		(root.get_node("Sector%d" % k) as MeshInstance3D).mesh = meshes[k] as Mesh
-	var flies: MultiMesh = (root.get_node(FIREFLIES) as MultiMeshInstance3D).multimesh
+	var flies: MultiMesh = (root.get_node(DUST) as MultiMeshInstance3D).multimesh
 	flies.visible_instance_count = int(float(flies.instance_count) * 0.5) if low else -1
 
 
-## The fireflies fade when the day comes ([param night]: 1 = deep night).
+## How bright the dust in the air is.
 static func set_night(root: Node3D, night: float) -> void:
-	((root.get_node(FIREFLIES) as MultiMeshInstance3D).material_override as ShaderMaterial).set_shader_parameter(PARAM_NIGHT, night)
+	((root.get_node(DUST) as MultiMeshInstance3D).material_override as ShaderMaterial).set_shader_parameter(PARAM_NIGHT, night)
 
 
 ## One mesh per sector (null = empty). Built once per quality and kept in the ArenaData.
@@ -329,51 +330,18 @@ static func _bank_point(data: ArenaData, layer: DecorLayer, rng: RandomNumberGen
 	return Vector3(p.x, 0.0, p.y)
 
 
-## The surface of the brook. UV.x = metres from its middle, UV.y = metres along it.
-static func _ribbon(path: ArenaPath) -> Mesh:
-	var line: PackedVector2Array = path.curve()
-	# A little wider: the shader draws the uneven shore.
-	var half: float = path.width * 0.5 + 0.35
+## The light of the window in the air: panels from the glass to the rug.
+static func _beam_panels() -> Mesh:
 	var points: PackedVector3Array = PackedVector3Array()
 	var uvs: PackedVector2Array = PackedVector2Array()
 	var indices: PackedInt32Array = PackedInt32Array()
-	var walked: float = 0.0
-	for k: int in line.size():
-		var ahead: Vector2 = (line[mini(k + 1, line.size() - 1)] - line[maxi(k - 1, 0)]).normalized()
-		var side: Vector2 = ahead.orthogonal()
-		if k > 0:
-			walked += line[k].distance_to(line[k - 1])
-		for s: float in [-1.0, 1.0]:
-			var p: Vector2 = line[k] + side * half * s
-			points.append(Vector3(p.x, WATER_HEIGHT, p.y))
-			uvs.append(Vector2(half * s, walked))
-		if k > 0:
-			var b: int = k * 2
-			indices.append_array(PackedInt32Array([b - 2, b - 1, b, b, b - 1, b + 1]))
-	return _flat_mesh(points, uvs, indices)
-
-
-## Sheets of mist among the trees, all outside the clearing.
-static func _mist_sheets(data: ArenaData) -> Mesh:
-	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
-	rng.seed = data.decor_seed + 77
-	var half: float = data.half_size()
-	var points: PackedVector3Array = PackedVector3Array()
-	var uvs: PackedVector2Array = PackedVector2Array()
-	var indices: PackedInt32Array = PackedInt32Array()
-	for side: int in 4:
-		var turn: Basis = Basis(Vector3.UP, -float(side) * PI * 0.5)
-		for n: int in 6:
-			var along: float = lerpf(-half - 12.0, half + 12.0, (float(n) + rng.randf_range(0.2, 0.8)) / 6.0)
-			var wide: float = rng.randf_range(9.0, 13.0)
-			var deep: float = rng.randf_range(4.0, 6.5)
-			var out: float = half + deep + rng.randf_range(1.0, 7.0)
-			var high: float = rng.randf_range(0.5, 1.5)
-			var first: int = points.size()
-			for corner: Vector2 in [Vector2(-1.0, -1.0), Vector2(1.0, -1.0), Vector2(1.0, 1.0), Vector2(-1.0, 1.0)]:
-				points.append(turn * Vector3(along + corner.x * wide, high, -out + corner.y * deep))
-				uvs.append(corner * 0.5 + Vector2(0.5, 0.5))
-			indices.append_array(PackedInt32Array([first, first + 1, first + 2, first, first + 2, first + 3]))
+	for n: int in BEAM_PANELS:
+		var top: Vector3 = WINDOW_LEFT + Vector3(WINDOW_WIDTH * float(n) / float(BEAM_PANELS - 1), 0.0, 0.0)
+		var first: int = points.size()
+		for corner: Vector2 in [Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 1.0), Vector2(0.0, 1.0)] as Array[Vector2]:
+			points.append(top + BEAM * corner.x + Vector3(0.0, (0.5 - corner.y) * WINDOW_HEIGHT, 0.0))
+			uvs.append(corner)
+		indices.append_array(PackedInt32Array([first, first + 1, first + 2, first, first + 2, first + 3]))
 	return _flat_mesh(points, uvs, indices)
 
 
@@ -392,24 +360,24 @@ static func _flat_mesh(points: PackedVector3Array, uvs: PackedVector2Array, indi
 	return mesh
 
 
-## Fireflies: most of them in the forest, a few over the border of the clearing.
-static func _fireflies(data: ArenaData) -> MultiMeshInstance3D:
+## Specks of dust: a few over the rug, most of them around it.
+static func _dust(data: ArenaData) -> MultiMeshInstance3D:
 	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	rng.seed = data.decor_seed + 99
 	var mm: MultiMesh = MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_custom_data = true
 	mm.mesh = QuadMesh.new()
-	mm.instance_count = data.fireflies
-	for n: int in data.fireflies:
-		var out: float = data.half_size() + rng.randf_range(-data.fireflies_inside, 12.0)
+	mm.instance_count = data.dust
+	for n: int in data.dust:
+		var out: float = data.half_size() + rng.randf_range(-data.dust_inside, 12.0)
 		var along: float = rng.randf_range(-1.0, 1.0) * out
 		var p: Vector3 = Basis(Vector3.UP, float(n % 4) * PI * 0.5) * Vector3(along, 0.0, -out)
 		mm.set_instance_transform(n, Transform3D(Basis.IDENTITY, p + Vector3(0.0, rng.randf_range(0.7, 2.6), 0.0)))
 		mm.set_instance_custom_data(n, Color(rng.randf(), rng.randf(), rng.randf(), rng.randf()))
 	var reach: float = data.half_size() + data.outside_margin
 	mm.custom_aabb = AABB(Vector3(-reach, -1.0, -reach), Vector3(reach * 2.0, 8.0, reach * 2.0))
-	return _still("Fireflies", mm, FIREFLY_MATERIAL.duplicate() as ShaderMaterial)
+	return _still("Dust", mm, DUST_MATERIAL.duplicate() as ShaderMaterial)
 
 
 static func _picture(node_name: String, mesh: Mesh, material: Material) -> MeshInstance3D:

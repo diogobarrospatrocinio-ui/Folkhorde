@@ -677,3 +677,26 @@ common/physics_interpolation=true
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+
+[shader_globals]
+
+night_lamp={
+"type": "vec3",
+"value": Vector3(0, 0, 1000)
+}
+night_lamp_radius={
+"type": "float",
+"value": 4.0
+}
+night_lamp_color={
+"type": "vec3",
+"value": Vector3(1, 0.74, 0.4)
+}
+night_dawn={
+"type": "float",
+"value": 0.0
+}
+night_sun={
+"type": "float",
+"value": 0.0
+}

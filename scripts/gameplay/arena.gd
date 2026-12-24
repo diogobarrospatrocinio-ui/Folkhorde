@@ -1,8 +1,8 @@
 class_name Arena
 extends Node3D
 ## Builds the arena from an ArenaData resource: scenery (ArenaScenery), invisible border walls
-## and circular obstacles (rocks and logs). It also moves the light from the moonlit night of
-## wave 1 to the orange dawn of wave 15 (LightingConfig).
+## and circular obstacles (blocks and pencils). It also moves the light from the midnight of
+## wave 1 to the orange dawn of wave 15 (LightingConfig, RoomLight).
 
 const WALL_THICKNESS: float = 2.0
 const WALL_HEIGHT: float = 4.0
@@ -14,9 +14,10 @@ const WORLD_COLLISION_LAYER: int = 1
 var _light_tween: Tween
 var _floor: Node3D
 var _decor: Node3D
-## Mist and fireflies follow the light too: what they show now.
-var _mist: Color = Color.BLACK
-var _night: float = 1.0
+## What the room shows now: dust in the air, how close the morning is, sun in the window.
+var _dust: float = 1.0
+var _dawn: float = 0.0
+var _sun: float = 0.0
 var _moon_basis: Basis = Basis.IDENTITY
 
 @onready var _generated: Node3D = $Generated
@@ -55,7 +56,7 @@ func light_wave(wave: int, seconds: float) -> void:
 	var u: float = lighting.progress(wave)
 	_change_light(lighting.light_color.sample(u), lighting.light_energy.sample(u), lighting.ambient_color.sample(u),
 		lighting.ambient_energy.sample(u), lighting.sky_color.sample(u), u, seconds, false)
-	_change_mist(lighting.mist_color.sample(u), lerpf(1.0, lighting.fireflies_at_dawn, u), seconds)
+	_change_hour(lerpf(1.0, lighting.dust_at_dawn, u), u, 0.0, seconds)
 
 
 ## Victory: the sun comes up over the arena (it keeps playing while the game is paused).
@@ -64,7 +65,7 @@ func sunrise() -> void:
 		return
 	_change_light(lighting.sunrise_light_color, lighting.sunrise_light_energy, lighting.sunrise_ambient_color,
 		lighting.sunrise_ambient_energy, lighting.sunrise_sky_color, 1.0, lighting.sunrise_seconds, true)
-	_change_mist(lighting.sunrise_mist_color, 0.0, lighting.sunrise_seconds)
+	_change_hour(1.0, 1.0, 1.0, lighting.sunrise_seconds)
 
 
 func _on_wave_started(wave: int) -> void:
@@ -94,18 +95,19 @@ func _change_light(color: Color, energy: float, ambient: Color, ambient_energy: 
 	_light_tween.tween_property(_environment, "fog_light_color", sky, seconds)
 
 
-func _change_mist(color: Color, night: float, seconds: float) -> void:
+func _change_hour(dust: float, dawn: float, sun: float, seconds: float) -> void:
 	if seconds <= 0.0 or _light_tween == null:
-		_show_mist(1.0, color, night, color, night)
+		_show_hour(1.0, dust, dawn, sun, dust, dawn, sun)
 		return
-	_light_tween.tween_method(_show_mist.bind(_mist, _night, color, night), 0.0, 1.0, seconds)
+	_light_tween.tween_method(_show_hour.bind(_dust, _dawn, _sun, dust, dawn, sun), 0.0, 1.0, seconds)
 
 
-func _show_mist(t: float, from: Color, from_night: float, to: Color, to_night: float) -> void:
-	_mist = from.lerp(to, t)
-	_night = lerpf(from_night, to_night, t)
-	ArenaScenery.set_mist_color(_floor, _mist)
-	ArenaScenery.set_night(_decor, _night)
+func _show_hour(t: float, from_dust: float, from_dawn: float, from_sun: float, dust: float, dawn: float, sun: float) -> void:
+	_dust = lerpf(from_dust, dust, t)
+	_dawn = lerpf(from_dawn, dawn, t)
+	_sun = lerpf(from_sun, sun, t)
+	RoomLight.set_hour(_dawn, _sun)
+	ArenaScenery.set_night(_decor, _dust)
 
 
 ## The light comes from lower and more from the side as the sun gets closer.
@@ -143,8 +145,8 @@ func copy_for_picture(wave: int) -> Node3D:
 		light.light_color = lighting.light_color.sample(u)
 		light.light_energy = lighting.light_energy.sample(u)
 		light.basis = _light_basis(u)
-		ArenaScenery.set_mist_color(ground, lighting.mist_color.sample(u))
-		ArenaScenery.set_night(decor, lerpf(1.0, lighting.fireflies_at_dawn, u))
+		RoomLight.set_hour(u, 0.0)
+		ArenaScenery.set_night(decor, lerpf(1.0, lighting.dust_at_dawn, u))
 		_dress_environment(world.environment, lighting.ambient_color.sample(u), lighting.ambient_energy.sample(u), lighting.sky_color.sample(u))
 	return root
 

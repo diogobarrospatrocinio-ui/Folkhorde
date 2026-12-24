@@ -1,0 +1,75 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/brinquedos/shaders/toy_unit_outline.gdshader" id="1_6bokd"]
+[ext_resource type="Shader" path="res://assets/brinquedos/shaders/toy_unit.gdshader" id="2_1fm1a"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_p07ox"]
+render_priority = 0
+shader = ExtResource("1_6bokd")
+shader_parameter/guardian_position = null
+shader_parameter/aura_radius = null
+shader_parameter/body_half_height = 0.43
+shader_parameter/conversion_pop = null
+shader_parameter/ally_color = null
+shader_parameter/enemy_line = null
+shader_parameter/convertible_line = null
+shader_parameter/ally_width = null
+shader_parameter/enemy_width = null
+shader_parameter/near_distance = null
+shader_parameter/hop_height = 0.1
+shader_parameter/hop_speed = 7.0
+shader_parameter/squash_amount = 0.05
+shader_parameter/sway_amount = 0.16
+shader_parameter/lean_amount = 0.04
+shader_parameter/breathe_amount = 0.02
+shader_parameter/leg_swing = 0.2
+shader_parameter/tail_swing = null
+shader_parameter/wing_flap = null
+shader_parameter/wing_speed = null
+shader_parameter/flame_sway = null
+shader_parameter/key_origin = null
+shader_parameter/key_axis = null
+shader_parameter/key_speed = null
+shader_parameter/spin_speed = null
+shader_parameter/wobble = null
+shader_parameter/jerk = 0.15
+shader_parameter/clap_speed = null
+shader_parameter/clap_reach = null
+shader_parameter/axle_height = null
+
+[resource]
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_p07ox")
+shader = ExtResource("2_1fm1a")
+shader_parameter/guardian_position = null
+shader_parameter/aura_radius = null
+shader_parameter/body_half_height = 0.43
+shader_parameter/conversion_pop = null
+shader_parameter/night_brightness = null
+shader_parameter/studio = null
+shader_parameter/hop_height = 0.1
+shader_parameter/hop_speed = 7.0
+shader_parameter/squash_amount = 0.05
+shader_parameter/sway_amount = 0.16
+shader_parameter/lean_amount = 0.04
+shader_parameter/breathe_amount = 0.02
+shader_parameter/leg_swing = 0.2
+shader_parameter/tail_swing = null
+shader_parameter/wing_flap = null
+shader_parameter/wing_speed = null
+shader_parameter/flame_sway = null
+shader_parameter/key_origin = null
+shader_parameter/key_axis = null
+shader_parameter/key_speed = null
+shader_parameter/spin_speed = null
+shader_parameter/wobble = null
+shader_parameter/jerk = 0.15
+shader_parameter/clap_speed = null
+shader_parameter/clap_reach = null
+shader_parameter/axle_height = null
+shader_parameter/enemy_cloth = null
+shader_parameter/enemy_own_colour = null
+shader_parameter/enemy_dark = null
+shader_parameter/enemy_eye = null
+shader_parameter/drain_line = null
+shader_parameter/ally_light = null
