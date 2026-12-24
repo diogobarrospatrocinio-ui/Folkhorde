@@ -84,22 +84,6 @@ func test_the_levels_of_the_bow_are_better() -> void:
 		assert_true(BOW.arrows[level] + BOW.pierce[level] + BOW.damage[level] > BOW.arrows[level - 1] + BOW.pierce[level - 1] + BOW.damage[level - 1], "level %d is better" % (level + 1))
 
 
-func test_the_bow_is_hers_alone() -> void:
-	var shop: ShopSystem = ShopSystem.new()
-	shop.config = load("res://data/shop_config.tres") as ShopConfig
-	assert_false(shop.config.weapons.has(BOW), "not in the general list")
-	shop.build = RunBuild.new()
-	shop.guardian_weapons = IBERE.starting_weapons
-	assert_false(_sells_bow(shop), "never offered to Iberê")
-	shop.guardian_weapons = JACI.starting_weapons
-	assert_true(_sells_bow(shop), "on sale for Jaci")
-	shop.free()
-
-
-func _sells_bow(shop: ShopSystem) -> bool:
-	return shop._weapon_pool([]).any(func(offer: ShopOffer) -> bool: return (offer as WeaponOffer).weapon == BOW)
-
-
 func test_the_call_sends_the_horde_ahead_and_hits_on_arrival() -> void:
 	_begin()
 	var ground: GroundEffects = GroundEffects.new()

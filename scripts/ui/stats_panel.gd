@@ -21,13 +21,19 @@ const COLUMN_WIDTH: float = 338.0
 var bases: Dictionary = {}
 
 var _values: Dictionary[StatModifierData.Stat, RichTextLabel] = {}
+var _families: RichTextLabel
 var _names: Dictionary[StatModifierData.Stat, Label] = {}
 
 
 func _ready() -> void:
 	add_theme_stylebox_override(&"panel", UiStyle.panel_style(UiStyle.EDGE))
+	var page: VBoxContainer = UiStyle.column(10, BoxContainer.ALIGNMENT_BEGIN)
+	add_child(page)
 	var row: HBoxContainer = UiStyle.row(26)
-	add_child(row)
+	page.add_child(row)
+	_families = UiStyle.rich(FONT_SIZE)
+	_families.name = "Families"
+	page.add_child(_families)
 	for stats: Array in COLUMNS:
 		var column: VBoxContainer = UiStyle.column(3, BoxContainer.ALIGNMENT_BEGIN)
 		column.custom_minimum_size = Vector2(COLUMN_WIDTH, 0.0)
@@ -56,8 +62,31 @@ func show_stats(offer: ShopOffer = null, build: RunBuild = null) -> void:
 		var now: float = stats.lasting(stat)
 		var then: float = now
 		if offer != null and offer.stat_source() != &"":
-			then = stats.value_with(stat, offer.stat_source(), offer.stat_modifiers(), offer.stat_scale(build))
+			then = stats.value_with(stat, offer.stat_source(), offer.stat_modifiers(build), offer.stat_scale(build))
 		_write(stat, now, then)
+
+
+## The families of weapons: how many different ones of each are in hand and, for the weapon
+## selected, what two and three of them give.
+func show_families(build: RunBuild, chosen: WeaponOffer = null) -> void:
+	var counts: PackedStringArray = PackedStringArray()
+	var gains: PackedStringArray = PackedStringArray()
+	for family: WeaponFamilyData in WeaponFamilies.SET.families:
+		var now: int = WeaponFamilies.kinds(build, family.id)
+		var mine: bool = chosen != null and chosen.weapon.family == family.id
+		var then: int = WeaponFamilies.kinds(build, family.id, chosen.weapon) if mine and (build == null or build.has_weapon_room()) else now
+		var text: String = "%s %s/%d" % [tr(family.name_key), str(now) if then == now else "%d → %d" % [now, then], WeaponFamilyData.TOP]
+		counts.append(StatText.paint(text, family.color if now > 0 or mine else UiStyle.MUTED))
+		if not mine:
+			continue
+		for count: int in [2, 3]:
+			var parts: PackedStringArray = PackedStringArray()
+			for modifier: StatModifierData in family.modifiers_for(count):
+				parts.append(StatText.line(modifier))
+			gains.append(StatText.paint("%s %s" % [tr(&"FAMILY_WITH") % count, ", ".join(parts)], UiStyle.GOLD if mini(then, WeaponFamilyData.TOP) == count else UiStyle.MUTED))
+	if gains.is_empty():
+		gains.append(StatText.paint(tr(&"FAMILY_RULE"), UiStyle.MUTED))
+	_families.text = "%s\n%s" % ["   ".join(counts), "\n".join(gains)]
 
 
 func _write(stat: StatModifierData.Stat, now: float, then: float) -> void:

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="GroundEffectData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/ground_effect_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"geleca"
+radius = 1.7
+lifetime = 4.0
+tick_interval = 0.25
+max_active = 24
+damage_per_second = 14.0
+slow_seconds = 0.6
+look = 2
+ally_color = Color(0.5, 0.92, 0.3, 1)
+enemy_color = Color(0.8, 0.3, 0.9, 1)

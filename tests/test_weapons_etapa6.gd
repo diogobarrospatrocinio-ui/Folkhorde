@@ -49,9 +49,9 @@ func _weapon(weapon: WeaponData, level: int = 1) -> WeaponRuntime:
 	return _guardian.weapons.find_runtime(weapon.id)
 
 
-func test_pools_have_6_weapons_16_dons_and_13_attributes() -> void:
+func test_pools_have_12_weapons_16_dons_and_13_attributes() -> void:
 	var shop: ShopConfig = load("res://data/shop_config.tres") as ShopConfig
-	assert_eq(shop.weapons.size(), 6, "6 weapons")
+	assert_eq(shop.weapons.size(), 12, "12 weapons")
 	assert_eq(LEVEL_UP.boons.size(), 16, "16 Dons")
 	assert_eq(LEVEL_UP.attributes.size(), 13, "13 attributes")
 	for weapon: WeaponData in shop.weapons:

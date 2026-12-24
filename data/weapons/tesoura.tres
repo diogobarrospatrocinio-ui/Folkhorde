@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="ConeWeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/cone_weapon_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/tesoura.svg" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = &"tesoura"
+name_key = &"WEAPON_TESOURA_NAME"
+icon = ExtResource("icon")
+description_key = &"WEAPON_TESOURA_DESC"
+max_level = 4
+paths = Array[StringName]([&"armas"])
+family = &"alfaiataria"
+base_price = 16
+crit_bonus = 0.2
+sfx = &"scissors"
+motion = &"strike"
+strike_color = Color(0.92, 0.97, 1, 1)
+interval = PackedFloat32Array(0.62, 0.58, 0.54, 0.5)
+damage = PackedFloat32Array(11, 14, 19, 26)
+reach = PackedFloat32Array(3.0, 3.2, 3.5, 3.8)
+angle = 90.0

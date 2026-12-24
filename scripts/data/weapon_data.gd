@@ -12,8 +12,14 @@ extends Resource
 @export_range(1, 10, 1) var max_level: int = 4
 ## Paths (PathData.id) this weapon belongs to.
 @export var paths: Array[StringName] = []
+## Family of the arsenal (WeaponFamilyData.id): different weapons of one family help each other.
+@export var family: StringName = &""
+## Only useful with a horde: never offered to a sock without allies.
+@export var needs_allies: bool = false
 ## Price in Luz of a copy of level 1 at wave 1; every level doubles it (ShopConfig).
 @export_range(0, 1000, 1) var base_price: int = 20
+## Chance of a critical blow of its own, added to the one of the run.
+@export_range(0.0, 1.0, 0.01) var crit_bonus: float = 0.0
 @export_group("Blow")
 ## Its own sound, with how loud it is among the others.
 @export var sfx: StringName = &""

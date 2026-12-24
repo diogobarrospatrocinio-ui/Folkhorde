@@ -107,6 +107,26 @@ void fragment() {
 		// Swirl: the vortex of a Saci, three arms that close on the centre.
 		float arms = 0.5 + 0.5 * sin(a * 3.0 + r * 7.0 - t * 16.0);
 		alpha = smoothstep(0.55, 0.95, arms) * (1.0 - smoothstep(0.75, 1.0, r)) * smoothstep(0.05, 0.2, r) * min(left * 2.5, 1.0) * 0.7;
+	} else if (kind == 8) {
+		// Hanger: the wire of a clothes hanger, spinning.
+		float turned = (now - v_life.x) * 17.0;
+		vec2 q = mat2(vec2(cos(turned), sin(turned)), vec2(-sin(turned), cos(turned))) * p;
+		q.x = abs(q.x);
+		float shoulder = abs(dot(q - vec2(0.0, 0.18), normalize(vec2(0.62, 0.8)))) + step(0.86, q.x) + step(0.3, q.y);
+		float bar = abs(q.y + 0.5) + step(0.86, q.x);
+		float hook = abs(length(vec2(q.x, q.y - 0.42)) - 0.2) + step(q.y, 0.2);
+		float wire = min(min(shoulder, bar), hook);
+		alpha = 1.0 - smoothstep(0.09, 0.15, wire);
+		hot = 1.0 - smoothstep(0.0, 0.07, wire);
+		float blur_ring = smoothstep(0.55, 0.95, r) * (1.0 - smoothstep(0.95, 1.0, r));
+		alpha = max(alpha, blur_ring * 0.35);
+	} else if (kind == 9) {
+		// Cone of sound: arcs that run away from the mouth of the horn.
+		float side = 1.0 - smoothstep(0.82, 0.98, abs(a));
+		float front = 1.0 - pow(left, 2.0);
+		float arcs = smoothstep(0.55, 0.8, sin((r - front) * 26.0)) * step(r, front) * smoothstep(front - 0.6, front, r);
+		alpha = side * (arcs + smoothstep(front - 0.4, front, r) * step(r, front) * 0.22) * min(left * 2.0, 1.0);
+		hot = arcs * 0.5;
 	} else {
 		// Dust of a charge: puffs that grow and thin out, with a lighter side.
 		vec2 q = vec2(p.x * 5.0, p.y * 2.0) + vec2(fract(v_life.x * 3.7) * 40.0, -t * 0.8);

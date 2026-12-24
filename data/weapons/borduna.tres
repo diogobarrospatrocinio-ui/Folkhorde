@@ -10,6 +10,7 @@ motion = &"spin"
 strike_color = Color(1, 0.72, 0.34, 1)
 strike_width = 0.3
 paths = Array[StringName]([&"armas", &"multidao"])
+family = &"bagunca"
 base_price = 16
 sfx = &"club"
 trauma = 0.12

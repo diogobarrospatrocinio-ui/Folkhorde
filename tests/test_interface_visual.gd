@@ -20,7 +20,7 @@ func test_every_item_has_its_own_picture() -> void:
 			assert_false(seen.has(picture.resource_path), "%s repeats the picture of %s" % [file, seen.get(picture.resource_path, "")])
 			seen[picture.resource_path] = file
 			count += 1
-	assert_eq(count, 87, "7 weapons, 5 evolutions, 16 Dons, 13 attributes, 40 relics and 6 Totens")
+	assert_eq(count, 92, "12 weapons, 5 evolutions, 16 Dons, 13 attributes, 40 relics and 6 Totens")
 	var training: TrainingConfig = load("res://data/tribes/training_config.tres") as TrainingConfig
 	assert_true(training.icon != null and not seen.has(training.icon.resource_path), "Treinar too")
 

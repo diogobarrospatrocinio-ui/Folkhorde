@@ -14,6 +14,7 @@ const CRIT_HEIGHT: float = 1.0
 const CRIT_STAR: float = 0.95
 ## Seconds between the first blows of two copies of the same weapon.
 const COPY_DELAY: float = 0.21
+const CONE_SECONDS: float = 0.4
 const SPIN_HEIGHT: float = 0.6
 ## How long a spin lasts when nothing draws it (tests).
 const SPIN_SECONDS: float = 0.36
@@ -37,6 +38,8 @@ var particles: ParticlePool
 ## Size of the drawings of the weapon being ticked: they grow with its level.
 var strike_scale: float = 1.0
 var _bursts: int = 0
+## Critical chance of the weapon being ticked (WeaponData.crit_bonus).
+var _own_crit: float = 0.0
 
 ## The copies of the build (OwnedWeapon -> its runtime).
 var _hands: Dictionary[OwnedWeapon, WeaponRuntime] = {}
@@ -57,7 +60,9 @@ func _physics_process(delta: float) -> void:
 	_bursts = 0
 	for runtime: WeaponRuntime in runtimes:
 		strike_scale = 1.0 + STRIKE_GROWTH * float(runtime.level - 1)
+		_own_crit = runtime.data.crit_bonus
 		runtime.tick(delta, self)
+	_own_crit = 0.0
 	crowd.damage_source = source_before
 	PerfProbe.finish(PerfProbe.Slot.WEAPONS, tp)
 
@@ -216,7 +221,7 @@ func hit_enemy(target: int, amount: float) -> void:
 
 
 func _rolls_critical() -> bool:
-	var chance: float = minf(GameState.stats.value(StatModifierData.Stat.WEAPON_CRIT), StatModifiers.LIMITS.max_crit)
+	var chance: float = minf(GameState.stats.value(StatModifierData.Stat.WEAPON_CRIT) + _own_crit, StatModifiers.LIMITS.max_crit)
 	return chance > 0.0 and GameState.rng_combat.randf() < chance
 
 
@@ -260,6 +265,36 @@ func show_streak(weapon: WeaponData, from: Vector3, to: Vector3, star: bool = tr
 func show_pulse(weapon: WeaponData, at: Vector3, radius: float) -> void:
 	if strikes != null:
 		strikes.draw(Strikes.Kind.WAVE, Vector3(at.x, Strikes.GROUND_HEIGHT, at.z), radius, Color(weapon.strike_color, 0.7), 0.35)
+
+
+## The blow of a cone: two crossed claws of the scissors, or the arcs of the horn.
+func show_cone(weapon: WeaponData, from: Vector3, direction: Vector2, reach: float, sound: bool) -> void:
+	if strikes == null:
+		return
+	if sound:
+		strikes.draw(Strikes.Kind.CONE, Vector3(from.x, CRIT_HEIGHT, from.z), reach, Color(weapon.strike_color, 0.85), CONE_SECONDS, direction)
+		return
+	var at: Vector3 = Vector3(from.x + direction.x * reach * 0.55, CRIT_HEIGHT, from.z + direction.y * reach * 0.55)
+	for side: float in [-0.5, 0.5]:
+		strikes.draw(Strikes.Kind.CLAWS, at, reach * 0.5, weapon.strike_color, strikes.config.star_seconds, direction.rotated(side))
+
+
+## Something that flies for a while (the hanger). Returns its ticket for move and end.
+func show_flying(weapon: WeaponData, at: Vector3, radius: float, seconds: float) -> Vector2i:
+	if strikes == null:
+		return Vector2i(-1, 0)
+	var index: int = strikes.draw(Strikes.Kind.HANGER, at, radius * strike_scale, weapon.strike_color, seconds)
+	return Vector2i(index, strikes.drawn_total)
+
+
+func move_flying(ticket: Vector2i, at: Vector3) -> void:
+	if ticket.x >= 0 and strikes.still_there(ticket.y):
+		strikes.move(ticket.x, at)
+
+
+func end_flying(ticket: Vector2i) -> void:
+	if ticket.x >= 0 and strikes.still_there(ticket.y):
+		strikes.erase(ticket.x)
 
 
 ## The cut that goes around the Guardian.

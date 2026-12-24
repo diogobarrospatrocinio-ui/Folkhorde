@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ConeWeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/cone_weapon_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/corneta.svg" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = &"corneta"
+name_key = &"WEAPON_CORNETA_NAME"
+icon = ExtResource("icon")
+description_key = &"WEAPON_CORNETA_DESC"
+max_level = 4
+paths = Array[StringName]([&"controle", &"multidao"])
+family = &"barulho"
+base_price = 16
+sfx = &"horn"
+trauma = 0.08
+motion = &"call"
+strike_color = Color(1, 0.82, 0.4, 1)
+interval = PackedFloat32Array(3.0, 2.9, 2.8, 2.7)
+damage = PackedFloat32Array(14, 19, 27, 38)
+reach = PackedFloat32Array(5, 5.5, 6, 6.8)
+angle = 110.0
+stun_seconds = PackedFloat32Array(0.45, 0.5, 0.6, 0.7)
+knockback = PackedFloat32Array(3, 4, 5, 6)
+ally_damage = PackedFloat32Array(0.1, 0.13, 0.17, 0.22)
+buff_seconds = PackedFloat32Array(3, 3, 3, 3)
+sound_wave = true

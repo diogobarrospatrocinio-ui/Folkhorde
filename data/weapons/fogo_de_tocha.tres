@@ -8,6 +8,7 @@
 script = ExtResource("1_trail_weapon_data")
 id = &"fogo_de_tocha"
 paths = Array[StringName]([&"fogo"])
+family = &"bagunca"
 base_price = 16
 sfx = &"fire"
 name_key = &"WEAPON_FOGO_DE_TOCHA_NAME"

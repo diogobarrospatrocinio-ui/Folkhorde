@@ -11,6 +11,7 @@ motion = &"throw"
 strike_color = Color(0.98, 0.84, 0.56, 1)
 strike_width = 0.24
 paths = Array[StringName]([&"controle"])
+family = &"arremesso"
 base_price = 14
 sfx = &"bolas"
 name_key = &"WEAPON_BOLEADEIRA_NAME"

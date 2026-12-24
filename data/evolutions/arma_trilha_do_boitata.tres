@@ -8,6 +8,7 @@
 script = ExtResource("1_serpent_weapon_data")
 id = &"trilha_do_boitata"
 paths = Array[StringName]([&"fogo"])
+family = &"bagunca"
 base_price = 150
 sfx = &"fire"
 name_key = &"EVOLUTION_TRILHA_DO_BOITATA_NAME"

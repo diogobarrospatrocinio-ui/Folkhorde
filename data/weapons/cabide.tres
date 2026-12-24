@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BoomerangWeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/boomerang_weapon_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/cabide.svg" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = &"cabide"
+name_key = &"WEAPON_CABIDE_NAME"
+icon = ExtResource("icon")
+description_key = &"WEAPON_CABIDE_DESC"
+max_level = 4
+paths = Array[StringName]([&"armas", &"controle"])
+family = &"arremesso"
+base_price = 16
+sfx = &"hanger"
+motion = &"throw"
+strike_color = Color(1, 0.86, 0.5, 1)
+interval = PackedFloat32Array(2.3, 2.2, 2.1, 2.0)
+damage = PackedFloat32Array(13, 17, 23, 31)
+shot_range = PackedFloat32Array(9, 9.5, 10, 11)
+width = PackedFloat32Array(0.9, 1.0, 1.1, 1.25)
+speed = 15.0

@@ -7,7 +7,7 @@ extends Node3D
 ## under it); the shader draws and fades them, so the CPU only writes a row when one is born.
 ## Always drawn under the marks of the attacks (HazardSystem), so it never hides one. Looks only.
 
-enum Kind { STREAK, SPIN, STAR, FLOWER, WAVE, CLAWS, DUST, SWIRL }
+enum Kind { STREAK, SPIN, STAR, FLOWER, WAVE, CLAWS, DUST, SWIRL, HANGER, CONE }
 
 const FLOATS_PER_INSTANCE: int = 16
 const OVER_SHADER: Shader = preload("res://assets/shaders/strike.gdshader")
@@ -136,6 +136,18 @@ func move(index: int, at: Vector3) -> void:
 	_over.buffer[o + 3] = at.x
 	_over.buffer[o + 7] = at.y
 	_over.buffer[o + 11] = at.z
+	_over.dirty = true
+
+
+## True while the drawing number [param serial] (drawn_total when it was made) has not given its
+## row to another one.
+func still_there(serial: int) -> bool:
+	return drawn_total - serial < _count
+
+
+## Takes a drawing away before its time.
+func erase(index: int) -> void:
+	_over.buffer[index * FLOATS_PER_INSTANCE + 5] = 0.02
 	_over.dirty = true
 
 

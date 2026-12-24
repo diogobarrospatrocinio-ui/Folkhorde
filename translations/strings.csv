@@ -158,6 +158,22 @@ RELIC_PACTO_COM_A_NOITE_NAME,Lanterna de Bolso,Pocket Flashlight
 RELIC_CORACAO_DA_MATA_NAME,Tesoura Encantada,Enchanted Scissors
 RELIC_CORACAO_DA_MATA_DESC,"Com 100 de Força, uma Tesourada grátis a cada 20 s.","At 100 Force, a free Snip every 20 s."
 LEVELUP_EVOLUTION,EVOLUÇÃO de %s,EVOLUTION of %s
+WEAPON_TESOURA_NAME,Tesoura de Picotar,Pinking Shears
+WEAPON_TESOURA_DESC,Cortes rápidos em quem está na sua frente. Faz muitos críticos.,Quick cuts at whoever is in front of you. Many critical blows.
+WEAPON_ALFINETEIRO_NAME,Alfineteiro,Pincushion
+WEAPON_ALFINETEIRO_DESC,Punhados de alfinetes que quase não param. Faz muitos críticos.,Handfuls of pins that hardly ever stop. Many critical blows.
+WEAPON_CABIDE_NAME,Cabide Bumerangue,Boomerang Hanger
+WEAPON_CABIDE_DESC,"Voa longe, volta para a Meia e acerta na ida e na volta.","Flies far, comes back to the Sock and hits both ways."
+WEAPON_CORNETA_NAME,Corneta de Festa,Party Horn
+WEAPON_CORNETA_DESC,"Sopro largo que fere, atordoa e empurra. Anima os aliados em volta.","Wide blast that hurts, stuns and pushes. Cheers nearby allies on."
+WEAPON_GELECA_NAME,Pote de Geleca,Jar of Slime
+WEAPON_GELECA_DESC,Joga poças grudentas onde há mais inimigos: ferem e deixam lento.,Throws sticky puddles where most enemies are: they hurt and slow.
+FAMILY_ALFAIATARIA,Alfaiataria,Tailoring
+FAMILY_ARREMESSO,Arremesso,Throwing
+FAMILY_BARULHO,Barulho,Noise
+FAMILY_BAGUNCA,Bagunça,Mess
+FAMILY_RULE,"Tenha 2 ou 3 armas diferentes da mesma família para ganhar um bônus.","Hold 2 or 3 different weapons of one family to earn a bonus."
+FAMILY_WITH,Com %d diferentes:,With %d different:
 EVOLUTION_CANTO_DO_UIRAPURU_NAME,Canção de Ninar,Lullaby
 EVOLUTION_CANTO_DO_UIRAPURU_DESC,Inimigos atordoados com menos de 30% de vida passam para o seu lado.,Stunned enemies below 30% life join your side.
 EVOLUTION_TAMBOR_DO_LOBISOMEM_NAME,Tambor do Urso,Bear Drum
@@ -447,6 +463,8 @@ WSTAT_TARGETS,Alvos,Targets
 WSTAT_ALLY_SPEED,Ritmo dos aliados,Ally speed
 WSTAT_ALLY_DAMAGE,Dano dos aliados,Ally damage
 WSTAT_LIFESTEAL,Roubo de vida,Life steal
+WSTAT_PUDDLES,Poças,Puddles
+WSTAT_CRIT,Crítico,Critical
 WSTAT_FIRE,Fogo,Fire
 WSTAT_LASTS,Dura,Lasts
 STAT_AURA_RADIUS,Tamanho da luz,Size of the light

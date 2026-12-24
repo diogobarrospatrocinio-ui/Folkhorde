@@ -53,7 +53,7 @@ func stat_source() -> StringName:
 	return &""
 
 
-func stat_modifiers() -> Array[StatModifierData]:
+func stat_modifiers(_build: RunBuild = null) -> Array[StatModifierData]:
 	return []
 
 

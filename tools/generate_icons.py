@@ -17,6 +17,7 @@ OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 
 SIDE = 160
 INK = "#160d1c"
 WOOD, WOOD_D, WOOD_L = "#a86b3a", "#754522", "#d09a5c"
+ORANGE_WOOD = "#e08a3c"
 CREAM, CREAM_D = "#f6e7c4", "#d9bd8c"
 GOLD, GOLD_D, GOLD_L = "#ffc53d", "#d98a17", "#fff0a8"
 RED, RED_D, RED_L = "#e2402f", "#a4231f", "#ff7a5c"
@@ -278,6 +279,49 @@ def _(i):
     i.line("M30 32 Q2 60 34 74 Q74 88 56 110 Q44 122 24 108", RED, 6)
     needle(i, (22, 22), (108, 108), 9)
     shine(i, [(92, 36, 15), (110, 62, 8)])
+
+
+@icon("tesoura")
+def _(i):
+    i.poly([(60, 70), (92, 8), (106, 16), (72, 78)], STONE_L).poly([(60, 78), (26, 14), (40, 8), (74, 70)], STONE)
+    for k in range(4):
+        i.poly([(66 + 7 * k, 60 - 13 * k), (72 + 7 * k, 58 - 13 * k), (68 + 7 * k, 50 - 13 * k)], STONE_D, False)
+        i.poly([(62 - 7 * k, 60 - 13 * k), (56 - 7 * k, 58 - 13 * k), (60 - 7 * k, 50 - 13 * k)], STONE_D, False)
+    i.disc(66, 72, 6, GOLD)
+    i.line("M60 78 Q30 70 26 92 Q26 114 46 110 Q62 104 60 78 Z", RED, 11).line("M72 78 Q102 70 106 92 Q106 114 86 110 Q70 104 72 78 Z", RED_D, 11)
+
+
+@icon("alfineteiro")
+def _(i):
+    for a, b, c in (((58, 60), (30, 22), RED), ((66, 56), (66, 12), GOLD), ((76, 60), (104, 26), BLUE), ((46, 68), (12, 50), TEAL), ((86, 70), (118, 58), PINK)):
+        i.line([a, b], STONE_L, 5).disc(b[0], b[1], 9, c)
+    i.path("M14 88 Q16 54 66 52 Q114 54 116 88 Q112 116 66 116 Q18 116 14 88 Z", GREEN)
+    i.path("M66 52 Q114 54 116 88 Q112 116 66 116 Q96 90 66 52 Z", GREEN_D, False)
+    i.line("M66 54 Q44 84 62 114", GREEN_L, 5, False)
+
+
+@icon("cabide")
+def _(i):
+    i.line("M64 50 V38 Q82 34 78 20 Q72 8 58 14 Q50 18 52 28", STONE_L, 7)
+    i.path("M64 46 L118 88 Q122 100 108 100 H20 Q6 100 10 88 Z M64 64 L34 87 H94 Z", ORANGE_WOOD)
+    i.line([(26, 93), (102, 93)], WOOD_L, 4, False)
+    i.line("M14 62 Q18 40 38 30", GOLD_L, 6, False).line("M114 62 Q110 40 92 30", GOLD_L, 6, False)
+
+
+@icon("corneta")
+def _(i):
+    i.poly([(18, 92), (30, 108), (96, 70), (66, 34)], TEAL)
+    i.poly([(30, 81), (42, 100), (56, 92), (42, 69)], GOLD, False).poly([(54, 56), (72, 83), (86, 75), (62, 40)], RED, False)
+    i.oval(81, 52, 13, 26, CREAM, True, -40).oval(81, 52, 7, 18, DARK, False, -40)
+    i.line([(16, 88), (30, 112)], WOOL_L, 9)
+    i.line("M98 26 Q110 18 108 6", GOLD, 6).line("M106 46 Q118 46 122 36", RED, 6).line("M100 74 Q112 80 122 74", BLUE_L, 6)
+
+
+@icon("geleca")
+def _(i):
+    i.path("M22 44 H106 L98 112 Q64 122 30 112 Z", BLUE_L).path("M70 44 H106 L98 112 Q84 118 66 118 Z", BLUE, False)
+    i.path("M14 44 Q10 22 34 26 Q40 6 64 14 Q88 4 94 26 Q118 24 114 46 Q112 72 102 70 Q94 68 94 56 Q88 54 86 66 Q86 96 76 96 Q66 96 66 72 Q64 58 54 62 Q46 64 46 76 Q44 88 36 86 Q28 84 28 62 Q16 60 14 44 Z", GREEN)
+    i.disc(46, 32, 8, GREEN_L, False).disc(66, 26, 5, GREEN_L, False).disc(88, 40, 6, GREEN_D, False)
 
 
 @icon("dardo_da_coruja")

@@ -52,7 +52,7 @@ func stat_source() -> StringName:
 	return RelicSystem.source_of(relic) if relic.while_force_at_least <= 0 else &""
 
 
-func stat_modifiers() -> Array[StatModifierData]:
+func stat_modifiers(_build: RunBuild = null) -> Array[StatModifierData]:
 	return relic.modifiers
 
 

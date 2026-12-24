@@ -10,6 +10,7 @@ motion = &"thrust"
 strike_color = Color(0.86, 1, 0.5, 1)
 strike_width = 0.34
 paths = Array[StringName]([&"armas"])
+family = &"arremesso"
 base_price = 14
 sfx = &"blowgun"
 name_key = &"WEAPON_ZARABATANA_NAME"

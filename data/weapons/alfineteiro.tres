@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="DartWeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dart_weapon_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/alfineteiro.svg" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = &"alfineteiro"
+name_key = &"WEAPON_ALFINETEIRO_NAME"
+icon = ExtResource("icon")
+description_key = &"WEAPON_ALFINETEIRO_DESC"
+max_level = 4
+paths = Array[StringName]([&"armas"])
+family = &"alfaiataria"
+base_price = 14
+crit_bonus = 0.15
+sfx = &"pins"
+motion = &"thrust"
+strike_color = Color(1, 0.72, 0.66, 1)
+strike_width = 0.18
+darts = PackedFloat32Array(2, 3, 3, 4)
+damage = PackedFloat32Array(2.6, 3.4, 5.5, 8)
+interval = PackedFloat32Array(0.36, 0.34, 0.31, 0.28)
+shot_range = PackedFloat32Array(6.5, 6.8, 7.1, 7.5)

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="LobWeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/lob_weapon_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/geleca.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/ground/geleca.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"geleca"
+name_key = &"WEAPON_GELECA_NAME"
+icon = ExtResource("icon")
+description_key = &"WEAPON_GELECA_DESC"
+max_level = 4
+paths = Array[StringName]([&"controle"])
+family = &"bagunca"
+base_price = 14
+sfx = &"slime"
+motion = &"throw"
+strike_color = Color(0.6, 0.95, 0.35, 1)
+strike_width = 0.4
+interval = PackedFloat32Array(2.8, 2.7, 2.5, 2.3)
+count = PackedFloat32Array(1, 1, 2, 2)
+damage_per_second = PackedFloat32Array(14, 20, 24, 36)
+radius = PackedFloat32Array(1.7, 1.9, 2.0, 2.3)
+seconds = PackedFloat32Array(4, 4, 4, 4.5)
+reach = 9.0
+effect = ExtResource("2")

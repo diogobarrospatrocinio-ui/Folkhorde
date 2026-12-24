@@ -9,6 +9,7 @@ script = ExtResource("1_pulse_weapon_data")
 id = &"maraca"
 motion = &"pound"
 paths = Array[StringName]([&"controle", &"multidao"])
+family = &"barulho"
 base_price = 14
 sfx = &"rattle"
 name_key = &"WEAPON_MARACA_NAME"

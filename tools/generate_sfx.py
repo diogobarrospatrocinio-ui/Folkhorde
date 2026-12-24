@@ -618,6 +618,55 @@ def drum(r):
     return m.x
 
 
+@sound(0.55)
+def scissors(r):
+    """Snip: the pinking shears."""
+    m = Mix(0.24, r)
+    m.add(kit.snip(r, 1.0), 0.0, 0.9)
+    m.add(kit.tick(r, 3100.0, 0.7), 0.05, 0.4)
+    return m.x
+
+
+@sound(0.45)
+def pins(r):
+    """A handful of pins."""
+    m = Mix(0.2, r)
+    for k in range(3):
+        m.add(kit.tick(r, 3600.0 + 500.0 * k, 0.9), 0.022 * k, 0.8)
+    t = kit.axis(0.09)
+    m.add(band(r.standard_normal(len(t)), 3000.0, 9000.0) * envelope(t, 0.004, 0.02), 0.0, 0.35)
+    return m.x
+
+
+@sound(0.6)
+def hanger(r):
+    """The hanger spins through the air."""
+    m = Mix(0.5, r)
+    t = kit.axis(0.45)
+    m.add(band(r.standard_normal(len(t)), 600.0, 2600.0) * (0.5 + 0.5 * np.sin(TAU * 11.0 * t)) * gate(t, 0.02, 0.3, 0.12), 0.0, 0.7)
+    m.add(kit.woodblock(980.0, 0.7), 0.0, 0.6)
+    return m.x
+
+
+@sound(0.75)
+def horn(r):
+    """The party horn."""
+    m = Mix(0.6, r)
+    m.add(kit.kazoo(r, note("G4"), 0.42, 1.0, note("D4")), 0.0, 0.9)
+    m.add(kit.kazoo(r, note("D5"), 0.36, 0.6, note("A4")), 0.02, 0.5)
+    return m.x
+
+
+@sound(0.6)
+def slime(r):
+    """Splat."""
+    m = Mix(0.4, r)
+    t = kit.axis(0.3)
+    m.add(tone(210.0 - 120.0 * t / 0.3, t) * (0.5 + 0.5 * np.sin(TAU * 27.0 * t)) * envelope(t, 0.004, 0.08), 0.0, 0.8)
+    m.add(band(r.standard_normal(len(t)), 250.0, 1700.0) * envelope(t, 0.006, 0.05), 0.0, 0.8)
+    return m.x
+
+
 @sound(0.4)
 def fire(r):
     m = Mix(0.5, r)

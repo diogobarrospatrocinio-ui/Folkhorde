@@ -44,6 +44,11 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/whistle.wav" id="s39"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/train_whistle.wav" id="s40"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/puppet_laugh.wav" id="s41"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/scissors.wav" id="n0"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/pins.wav" id="n1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/hanger.wav" id="n2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/horn.wav" id="n3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/slime.wav" id="n4"]
 
 [sub_resource type="Resource" id="sfx_conversion"]
 script = ExtResource("2_sfx")
@@ -507,7 +512,62 @@ min_interval = 0.5
 pitch_variation = 0.04
 plays_when_paused = true
 
+[sub_resource type="Resource" id="sfx_scissors"]
+script = ExtResource("2_sfx")
+id = &"scissors"
+stream = ExtResource("n0")
+bus = &"SFX"
+volume_db = -9.0
+max_instances = 2
+min_interval = 0.12
+pitch_variation = 0.08
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_pins"]
+script = ExtResource("2_sfx")
+id = &"pins"
+stream = ExtResource("n1")
+bus = &"SFX"
+volume_db = -14.0
+max_instances = 2
+min_interval = 0.12
+pitch_variation = 0.08
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_hanger"]
+script = ExtResource("2_sfx")
+id = &"hanger"
+stream = ExtResource("n2")
+bus = &"SFX"
+volume_db = -9.0
+max_instances = 2
+min_interval = 0.12
+pitch_variation = 0.08
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_horn"]
+script = ExtResource("2_sfx")
+id = &"horn"
+stream = ExtResource("n3")
+bus = &"SFX"
+volume_db = -9.0
+max_instances = 2
+min_interval = 0.12
+pitch_variation = 0.08
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_slime"]
+script = ExtResource("2_sfx")
+id = &"slime"
+stream = ExtResource("n4")
+bus = &"SFX"
+volume_db = -9.0
+max_instances = 2
+min_interval = 0.12
+pitch_variation = 0.08
+plays_when_paused = false
+
 [resource]
 script = ExtResource("1_lib")
-sounds = Array[ExtResource("2_sfx")]([SubResource("sfx_conversion"), SubResource("sfx_purification"), SubResource("sfx_hit"), SubResource("sfx_death"), SubResource("sfx_luz_pickup"), SubResource("sfx_fusion"), SubResource("sfx_elite_fall"), SubResource("sfx_boss_growl"), SubResource("sfx_boss_howl"), SubResource("sfx_boss_joins"), SubResource("sfx_shop"), SubResource("sfx_warning"), SubResource("sfx_level_up"), SubResource("sfx_guardian_hurt"), SubResource("sfx_corrupt"), SubResource("sfx_cauldron_break"), SubResource("sfx_mirror_rise"), SubResource("sfx_cuca_voice"), SubResource("sfx_saci_laugh"), SubResource("sfx_malasartes"), SubResource("sfx_wave_start"), SubResource("sfx_offering_sapo"), SubResource("sfx_offering_morcego"), SubResource("sfx_offering_onca"), SubResource("sfx_offering_saci"), SubResource("sfx_offering_curupira"), SubResource("sfx_offering_mula"), SubResource("sfx_ui_move"), SubResource("sfx_ui_click"), SubResource("sfx_ui_back"), SubResource("sfx_blowgun"), SubResource("sfx_club"), SubResource("sfx_bow"), SubResource("sfx_bolas"), SubResource("sfx_rattle"), SubResource("sfx_drum"), SubResource("sfx_fire"), SubResource("sfx_weapon_crit"), SubResource("sfx_stink_wave"), SubResource("sfx_whistle"), SubResource("sfx_train_whistle"), SubResource("sfx_puppet_laugh")])
+sounds = Array[ExtResource("2_sfx")]([SubResource("sfx_conversion"), SubResource("sfx_purification"), SubResource("sfx_hit"), SubResource("sfx_death"), SubResource("sfx_luz_pickup"), SubResource("sfx_fusion"), SubResource("sfx_elite_fall"), SubResource("sfx_boss_growl"), SubResource("sfx_boss_howl"), SubResource("sfx_boss_joins"), SubResource("sfx_shop"), SubResource("sfx_warning"), SubResource("sfx_level_up"), SubResource("sfx_guardian_hurt"), SubResource("sfx_corrupt"), SubResource("sfx_cauldron_break"), SubResource("sfx_mirror_rise"), SubResource("sfx_cuca_voice"), SubResource("sfx_saci_laugh"), SubResource("sfx_malasartes"), SubResource("sfx_wave_start"), SubResource("sfx_offering_sapo"), SubResource("sfx_offering_morcego"), SubResource("sfx_offering_onca"), SubResource("sfx_offering_saci"), SubResource("sfx_offering_curupira"), SubResource("sfx_offering_mula"), SubResource("sfx_ui_move"), SubResource("sfx_ui_click"), SubResource("sfx_ui_back"), SubResource("sfx_blowgun"), SubResource("sfx_club"), SubResource("sfx_bow"), SubResource("sfx_bolas"), SubResource("sfx_rattle"), SubResource("sfx_drum"), SubResource("sfx_fire"), SubResource("sfx_weapon_crit"), SubResource("sfx_stink_wave"), SubResource("sfx_whistle"), SubResource("sfx_train_whistle"), SubResource("sfx_puppet_laugh"), SubResource("sfx_scissors"), SubResource("sfx_pins"), SubResource("sfx_hanger"), SubResource("sfx_horn"), SubResource("sfx_slime")])
 pool_size = 16

@@ -28,7 +28,13 @@ func description_key() -> StringName:
 
 
 func kind_line() -> String:
-	return "%s · %s" % [tr(&"SHOP_KIND_WEAPON"), tr(&"LEVELUP_LEVEL") % level]
+	return kind_of(weapon, level)
+
+
+## "Alfaiataria · Nível 2".
+static func kind_of(item: WeaponData, item_level: int) -> String:
+	var family: WeaponFamilyData = WeaponFamilies.SET.find(item.family)
+	return "%s · %s" % [TranslationServer.translate(family.name_key if family != null else &"SHOP_KIND_WEAPON"), TranslationServer.translate(&"LEVELUP_LEVEL") % item_level]
 
 
 func description(build: RunBuild = null) -> String:
@@ -45,7 +51,20 @@ static func describe(item: WeaponData, item_level: int) -> String:
 		var unit: String = line[2] as String
 		var number: String = "+%d%%" % roundi(value * 100.0) if unit == "%" else StatText.number(value) + ("" if unit == "" else (unit if unit.begins_with("/") else " " + unit))
 		parts.append("%s %s" % [TranslationServer.translate(line[0] as StringName), StatText.paint(number, UiStyle.GOLD)])
+	if item.crit_bonus > 0.0:
+		parts.append("%s %s" % [TranslationServer.translate(&"WSTAT_CRIT"), StatText.paint("+%d%%" % roundi(item.crit_bonus * 100.0), UiStyle.GOLD)])
 	return "%s\n%s" % [TranslationServer.translate(item.description_key), "  ·  ".join(parts)]
+
+
+## The bonus of the family with this weapon in hand too (StatsPanel shows before and after).
+func stat_source() -> StringName:
+	return WeaponFamilies.source_of(weapon.family)
+
+
+func stat_modifiers(build: RunBuild = null) -> Array[StatModifierData]:
+	var family: WeaponFamilyData = WeaponFamilies.SET.find(weapon.family)
+	var takes_a_hand: bool = build == null or build.has_weapon_room()
+	return family.modifiers_for(WeaponFamilies.kinds(build, family.id, weapon if takes_a_hand else null)) if family != null else [] as Array[StatModifierData]
 
 
 func paths() -> Array[StringName]:

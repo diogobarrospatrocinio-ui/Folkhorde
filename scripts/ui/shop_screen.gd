@@ -147,6 +147,7 @@ func refresh() -> void:
 	_fill_owned()
 	_fill_detail()
 	stats_panel.show_stats(selected_offer(), shop.build)
+	stats_panel.show_families(shop.build, _family_selected())
 	_reroll.text = tr(&"SHOP_REROLL") % shop.reroll_cost()
 	_reroll.modulate = Color.WHITE if GameState.luz >= shop.reroll_cost() else POOR_TINT
 	if not visible:
@@ -325,7 +326,7 @@ func _fill_detail() -> void:
 		_second.text = tr(&"SHOP_UNLOCK") if offer.locked else tr(&"SHOP_LOCK")
 	elif selected_weapon != null:
 		_detail_title.text = tr(selected_weapon.data.name_key)
-		_detail_kind.text = _kind_and_paths(tr(&"LEVELUP_LEVEL") % selected_weapon.level, selected_weapon.data.paths)
+		_detail_kind.text = _kind_and_paths(WeaponOffer.kind_of(selected_weapon.data, selected_weapon.level), selected_weapon.data.paths)
 		_detail_text.text = WeaponOffer.describe(selected_weapon.data, selected_weapon.level)
 		_action.text = tr(&"SHOP_SELL") % shop.sell_price_of(selected_weapon)
 		_action.disabled = not shop.can_sell_weapon(selected_weapon)
@@ -343,6 +344,13 @@ func _fill_detail() -> void:
 		_detail_kind.text = ""
 		_detail_text.text = ""
 		_action.text = "—"
+
+
+## The weapon whose family is explained: the one for sale or in hand that is selected.
+func _family_selected() -> WeaponOffer:
+	if selected_weapon != null:
+		return WeaponOffer.new(selected_weapon.data, selected_weapon.level)
+	return selected_offer() as WeaponOffer
 
 
 func _kind_and_paths(kind: String, ids: Array[StringName]) -> String:

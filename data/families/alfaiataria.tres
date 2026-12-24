@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="WeaponFamilyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/weapon_family_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="m"]
+
+[sub_resource type="Resource" id="two0"]
+script = ExtResource("m")
+stat = 15
+value = 0.1
+
+[sub_resource type="Resource" id="two1"]
+script = ExtResource("m")
+stat = 13
+value = 0.05
+
+[sub_resource type="Resource" id="three0"]
+script = ExtResource("m")
+stat = 15
+value = 0.2
+
+[sub_resource type="Resource" id="three1"]
+script = ExtResource("m")
+stat = 13
+value = 0.12
+
+[resource]
+script = ExtResource("1")
+id = &"alfaiataria"
+name_key = &"FAMILY_ALFAIATARIA"
+color = Color(1.0, 0.5, 0.42, 1)
+with_two = Array[ExtResource("m")]([SubResource("two0"), SubResource("two1")])
+with_three = Array[ExtResource("m")]([SubResource("three0"), SubResource("three1")])

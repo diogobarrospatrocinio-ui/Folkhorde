@@ -15,6 +15,8 @@ const BOON_SOURCE_PREFIX: String = "boon:"
 @export var config: LevelUpConfig
 
 var weapons: WeaponSystem
+## Bonus of the families of weapons in hand.
+var families: WeaponFamilies = WeaponFamilies.new()
 ## Runs the rules of the Dons (Main sets it; null = none).
 var triggers: TriggerSystem
 var build: RunBuild = RunBuild.new()
@@ -49,6 +51,7 @@ func setup(weapon_system: WeaponSystem, crowd: CrowdManager, starting_weapon: We
 	build.weapon_slots = slots
 	if weapons != null:
 		weapons.follow(build)
+	families.follow(build)
 	level = 1
 	xp = 0
 	pending = 0
