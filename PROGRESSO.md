@@ -91,8 +91,8 @@ Etapa Personagens e Arsenal: 12 armas em 4 famílias, quatro meias que se jogam 
 | Conferência | Resultado |
 |---|---|
 | Validação | zero erros, zero avisos |
-| Testes | em execução |
-| Partida completa com tela, uma por meia (varal, loja e cartas) | em execução |
+| Testes | 437 passaram, 0 falharam |
+| Partida completa com tela, uma por meia (varal, loja e cartas) | as 4 chegaram ao fim da onda 15, sem erros nem avisos (o robô joga invencível aqui) |
 | Luta final com 150 aliados | 4,2 ms de multidão (limite 6), 6,7 ms de processador (limite 8), 79 chamadas de desenho (limite 100) |
 | Os 6 piores casos | multidão entre 3,4 e 3,9 ms |
 | Zip da Web | abre no navegador, sem erros |
