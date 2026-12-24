@@ -16,7 +16,12 @@
 [sub_resource type="Resource" id="P0"]
 script = ExtResource("mod")
 stat = 12
-value = 0.6
+value = 1.0
+
+[sub_resource type="Resource" id="P1"]
+script = ExtResource("mod")
+stat = 6
+value = -0.2
 
 [resource]
 script = ExtResource("script")
@@ -31,7 +36,7 @@ rig = ExtResource("rig")
 material = ExtResource("paint")
 color = Color(1, 0.86, 0.55, 1)
 starting_unit = ExtResource("sapo")
-max_hp = 14.0
+max_hp = 16.0
 max_hit_fraction = 0.5
 wave_end_heal_fraction = 0.5
 move_speed = 8.2
@@ -41,14 +46,14 @@ body_radius = 0.32
 body_scale = 0.72
 weapon_slots = 3
 ally_cap_base = 45
-starting_count = 5
+starting_count = 10
 passive_id = &"bebe_dodge"
-hit_invulnerability = 0.5
+hit_invulnerability = 0.9
 acceleration = 70.0
 deceleration = 80.0
 turn_speed = 14.0
 starting_weapon = ExtResource("w_boleadeira")
 starting_weapons = Array[ExtResource("wd")]([ExtResource("w_boleadeira"), ExtResource("w_alfineteiro"), ExtResource("w_geleca")])
 ability = ExtResource("ability")
-passive_modifiers = Array[ExtResource("mod")]([SubResource("P0")])
+passive_modifiers = Array[ExtResource("mod")]([SubResource("P0"), SubResource("P1")])
 dodge_blast = ExtResource("blast")

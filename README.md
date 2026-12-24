@@ -35,9 +35,10 @@ O projeto nasceu com o nome **Folkhorde** e outro tema. O nome da pasta, do repo
 | `tools/benchmark.sh --no-outline` | Igual, mas com as unidades sem contorno: serve para medir quanto o contorno custa no seu computador. |
 | `tools/benchmark.sh --quality=low` | Igual, na qualidade Baixa (a do celular). |
 | `tools/build_models.sh` | Constrói de novo todos os modelos 3D em `assets/models/` a partir de formas simples (sai sempre igual). |
+| `tools/build_brand.sh` | Faz de novo o ícone do jogo e a tela de carregamento. |
 | `python3 tools/generate_icons.py` | Desenha de novo os ícones (sai sempre igual). |
 | `tools/screenshots.sh PASTA` | Tira fotos do jogo de verdade nas ondas 1, 8 e 15 (para conferir a legibilidade). |
-| `python3 tools/paths.py` | Prova de que as escolhas importam: o robô que desvia joga com as escolhas de cada caminho e ao acaso, e a tabela mostra quem vence. `--paths=`, `--seeds=1001-1010`, `--night=5`. |
+| `python3 tools/paths.py` | Prova de que as escolhas importam: o robô que desvia joga com as escolhas de cada caminho e ao acaso, e a tabela mostra quem vence. `--paths=comum,general,furada,bebe,random` compara as quatro meias; `--paths=`, `--seeds=1001-1010`, `--night=5`. |
 | `tools/robots.sh` | Os dois robôs da meta de dificuldade (um parado, outro que desvia), 10 sementes cada, sem invencibilidade, com a tabela no fim. Leva uns 5 minutos. `--mode=still` ou `--mode=dodge` roda só um. |
 | `tools/seeds.sh` | Robô sem invencibilidade em 10 sementes (várias ao mesmo tempo); mostra quantas passam da onda 5. `--waves=15` joga a partida inteira. |
 | `tools/export.sh windows` | Exporta o `.exe` em `builds/windows/` (precisa dos modelos de exportação da Godot 4.8). |

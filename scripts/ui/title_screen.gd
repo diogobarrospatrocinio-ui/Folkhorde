@@ -56,6 +56,11 @@ func _robot_opens_a_run(seconds: float) -> void:
 	_play.pressed.emit()
 	await get_tree().create_timer(seconds * 0.5).timeout
 	var wanted: GuardianData = DebugArgs.guardian()
+	# Every sock of the clothesline wakes up once; the one that plays comes last.
+	for sock: GuardianData in socks.socks:
+		if sock != wanted:
+			select.choose(sock)
+			await get_tree().create_timer(seconds * 0.8).timeout
 	select.choose(wanted if wanted != null else socks.socks[0])
 	await get_tree().create_timer(seconds).timeout
 	select.weapon_buttons()[0].pressed.emit()

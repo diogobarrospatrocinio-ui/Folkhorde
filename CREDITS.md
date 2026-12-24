@@ -35,6 +35,8 @@ Os 42 efeitos em `assets/audio/sfx/` foram **gerados pelo próprio projeto** com
 | `luz_pickup.wav`, `fusion.wav`, `level_up.wav` | Retalho recolhido, costura de três brinquedos em um e subir de nível |
 | `elite_fall.wav` | Um brinquedo gigante derrotado |
 | `blowgun.wav`, `club.wav`, `bow.wav`, `bolas.wav`, `rattle.wav`, `drum.wav`, `fire.wav`, `weapon_crit.wav` | Estilingue, régua, agulha, ioiô, chocalho, tambor, fogo e o golpe crítico |
+| `scissors.wav`, `slime.wav`, `horn.wav`, `hanger.wav`, `pins.wav` | Tesourinha, geleca, corneta, cabide e alfineteiro |
+| `baby_pop.wav` | O estouro do desvio perfeito da Meia de Bebê |
 | `boss_growl.wav`, `boss_howl.wav`, `boss_joins.wav` | O Urso Rasgado e a fanfarra de um chefe que vira amigo |
 | `train_whistle.wav` | O apito do Trem Elétrico |
 | `puppet_laugh.wav`, `cuca_voice.wav`, `corrupt.wav`, `cauldron_break.wav`, `mirror_rise.wav` | Risada, falas e luta da Marionetista |
@@ -62,9 +64,13 @@ Nenhum pacote de terceiros foi usado. Os brinquedos, as meias, os chefes e o qua
 
 Os modelos e as texturas do tema anterior (mata, `assets/models/guardian/`, `assets/models/props/`, `assets/textures/ground/`) continuam no repositório, sem uso, e ficam fora do jogo exportado. Também foram feitos por código para o projeto (CC0).
 
-## Ícones (Etapa Tema)
+## Ícones (Etapa Tema e Etapa Personagens e Arsenal)
 
-Os 88 ícones em `assets/icons/` foram **desenhados por código para o projeto**, com `tools/generate_icons.py`. Sem pacotes de terceiros. Licença: **CC0 (domínio público)**.
+Os 101 ícones em `assets/icons/` foram **desenhados por código para o projeto**, com `tools/generate_icons.py`. Sem pacotes de terceiros. Licença: **CC0 (domínio público)**.
+
+## Ícone do jogo e tela de carregamento
+
+`assets/brand/` (ícone e tela de carregamento) foi **feito pelo próprio projeto** com os modelos das meias e a fonte Griffy, por `tools/build_brand.sh`. Licença: **CC0 (domínio público)**, menos a fonte, que segue a licença dela (abaixo).
 
 ## Fontes
 

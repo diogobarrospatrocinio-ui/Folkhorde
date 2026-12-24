@@ -9,17 +9,21 @@ const BOSS_SOURCE: StringName = &"freed_bosses"
 const REFRESH_SECONDS: float = 0.1
 
 var data: FreedPowerData
+var _guardian: Guardian
 ## Worth of the toys of this wave, and how many of the run.
 var count: int = 0
 var total: int = 0
 var bosses: int = 0
 
 var _timer: float = 0.0
+## Part of a scrap still owed.
+var _scraps: float = 0.0
 var _shown: float = -1.0
 
 
 func setup(guardian: Guardian) -> void:
 	data = guardian.data.freed_power
+	_guardian = guardian
 	set_physics_process(data != null)
 	if data == null:
 		return
@@ -30,6 +34,12 @@ func setup(guardian: Guardian) -> void:
 func _on_freed(_unit_type: StringName, _at: Vector3, source: StringName) -> void:
 	total += 1
 	count += data.elite_worth if source == &"elite" else 1
+	_guardian.heal(data.heal_per_toy)
+	_scraps += data.luz_per_toy
+	if _scraps >= 1.0:
+		var whole: int = floori(_scraps)
+		_scraps -= float(whole)
+		GameState.add_luz(whole)
 
 
 ## Weapon damage given by the toys of this wave (0.5 = +50%).

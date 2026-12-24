@@ -51,7 +51,7 @@ The **Guardian, bosses (Lobisomem, Boitatá, Cuca), cameras, UI, altars and othe
 - **Movement:** simple steering = seek target / formation slot + separation from grid neighbours + obstacle push. Obstacles (rocks, logs) are circles.
 - **Staggered targeting:** each unit re-evaluates its target every 0.2–0.3 s; units are split into batches processed on different frames.
 - **Pooling** for projectiles, particles, floating damage numbers and any other short-lived effect.
-- **Caps:** 120 allies (the base is `GuardianData.ally_cap_base`: 68 for the Iberê, 30 for the Jaci since the choices stage; raised by relics and boons), 250 living enemies. Cuca's mirror army: `min(60% of Legion Force, 150 bodies)`. Caps live in a `.tres`; the Web build may use lower caps if the benchmark requires it.
+- **Caps:** 120 allies, 150 only for the General (the base is `GuardianData.ally_cap_base`; raised by relics and boons), 250 living enemies. Cuca's mirror army: `min(60% of Legion Force, 150 bodies)`. Caps live in a `.tres`; the Web build may use lower caps if the benchmark requires it.
 - Simulation runs at a fixed rate in `_physics_process` of `CrowdManager` only. Gameplay systems read and write crowd data through `CrowdManager` methods, never by touching its arrays from outside.
 - Unit behaviour is data-driven: abilities are reusable ability kinds (leap, dash, pull vortex, confusion trail, fire charge…) parameterised by `.tres` data, not `if unit_type == "saci"` branches scattered around the code.
 
@@ -225,6 +225,16 @@ Added in the theme stage ("Etapa Tema", after the choices stage, by the coordina
 - Superseded and out of the build (listed in `export_presets.cfg` and refused by `tools/check_export.py`): `assets/models/guardian/`, the forest of `assets/models/props/`, `assets/textures/ground/`, `assets/fonts/new_rocker*`.
 - `docs/screenshots/etapa-tema/`.
 
+Added in the characters and arsenal stage ("Etapa Personagens e Arsenal", after the theme stage and before Etapa 12, by the coordinator's correction, another exception to the feature freeze):
+- **Families of weapons:** 12 weapons, 3 per family (`WeaponData.family`; an evolution keeps the family). `data/families/` (`WeaponFamilyData` ×4, `WeaponFamilySet`), `scripts/progression/weapon_families.gd` (`WeaponFamilies`: counts the different weapons of a family in hand, 2 or 3, and keeps the bonus in `GameState.stats`). The shop shows it in the stats panel (`StatsPanel.show_families`). New blows: `ConeWeaponData`, `BoomerangWeaponData`, `LobWeaponData` with their runtimes.
+- **Socks:** the four playable ones are `data/guardians/ibere.tres` (Common), `general.tres`, `jaci.tres` (Holey) and `bebe.tres` (Baby), all unlocked. The rule of a sock is data in `GuardianData`, never an `if guardian == …`: `ally_cap_hard` (the General goes up to 150; `CrowdConfig.ally_cap_most`), `freed_power` (`FreedPowerData`, `scripts/systems/freed_power.gd`: no allies, freed toys strengthen the weapons until the wave ends, own Big Show; `CrowdManager.no_allies`), `dodge_blast` (`DodgeBlastData`, `scripts/systems/dodge_blast.gd`: `HazardSystem.perfect_dodge` and the circles of the bosses).
+- What a sock can find: `RunBuild.guardian_id` and `no_allies`; `RelicData.fits()`, `BoonData.fits()`, `WeaponData.fits()`. Anything with a stat of `StatModifierData.HORDE_STATS`, or with `needs_allies`, is never offered to a sock without allies. `RelicData.guardians` = a find of only these socks (two each).
+- **Clothesline:** `scripts/ui/clothesline.gd` + `scripts/ui/guardian_select.gd`. The list is `data/guardians/sock_set.tres` (`SockSet`): a new sock is one more `GuardianData` there **and at the end of `data/challenge_code.tres`** (the first four slots are full; the next ones use a sixth digit, there is room for 40). `SaveSystem.sock_night(id)` = best Noite won with each sock.
+- Icon and loading picture: `scripts/art/brand_art.gd`, `tools/build_brand.sh` → `assets/brand/`.
+- `ChallengeNote` (`scripts/ui/challenge_note.gd`): the note of a finished challenge, small, in the corner that covers nothing.
+- `UnitSkin` (`scripts/systems/unit_skin.gd`): leaves out the inner faces of the outline, which freed about 50 k triangles in the final battle.
+- `docs/screenshots/etapa-personagens/`.
+
 ## 10. Autoloads
 
 `GameState` (run state, seed and RNG streams), `EventBus` (global signals), `SaveSystem`, `AudioManager`, `Settings`. Do not add autoloads without recording them here.
@@ -261,6 +271,7 @@ Added in the theme stage ("Etapa Tema", after the choices stage, by the coordina
 | `golden_elite_appeared` | `unit_type: StringName, position: Vector3` |
 | `horde_cursed` | `count: int` (the Maldição da Cuca falls on this many allies) |
 | `challenge_completed` | `challenge_id: StringName` (Caderno de Lendas) |
+| `dodge_blast` | `position: Vector3, hits: int` (the baby sock left an attack at the last instant) |
 
 New signals are allowed; add them to this table in the same commit. Never emit signals per unit per frame; emit on events (kill, conversion, merge…).
 
@@ -303,6 +314,8 @@ Working commands (run from the project root):
 - `tools/seeds.sh [--waves=N] [--jobs=N] [--out=DIR] [seed ...]` → runs the test robot without invincibility on several seeds in parallel (default 1–10) and prints how many passed wave 5. The balance goal since Etapa 8 (coordinator): `--waves=15 --autoplay-still` dies by wave 6 in 8 of 10 seeds or more; `--waves=15 --autoplay-dodge` reaches wave 10 in 7 or more and wins 3 to 5.
 - `tools/robots.sh [--mode=still|dodge|both] [--jobs=N] [--out=DIR] [seed ...]` → the two robots of the balance goal of Etapa 8 on 10 seeds (still / dodging), with a table and the totals of the goal. About 5 minutes; to keep editing meanwhile, run it on a copy with `--project=DIR`.
 - `python3 tools/paths.py [--paths=armas,fogo,random] [--seeds=1001-1040] [--night=1] [--jobs=4] [--out=DIR] [--project=DIR] [--detail]` → the robot that dodges plays with the choices of each path and at random; one line per path (victories, damage shares, purchases). Goals: Night 1, random ≤ 15 % and each path 30–60 %; Night 5, the best path ≤ 15 %. Runs already in DIR are not played again; a run that closed by itself leaves a `[paths]` line in its log. Tune with a few seeds, freeze the numbers and commit, then prove them once with seeds never used (last proof: 3001-3040); never repeat a proof with other seeds until it passes.
+- `python3 tools/paths.py --paths=comum,general,furada,bebe,random` → the same robot with the good choices of each sock (`BuildPilot.SOCKS`); `random` draws the sock too. Goals of the characters stage, Night 1: each sock 30–60 %, random ≤ 15 %.
+- `tools/build_brand.sh` → rebuilds the icon and the loading picture.
 - `tools/export.sh windows|web [release|debug]` → `--export-release`/`--export-debug` with the presets; release builds have no debug keys.
 - `tools/install_godot_linux.sh` → downloads Godot 4.8 stable for Linux into `/opt/godot` and checks its SHA-512 (cloud sessions only).
 - `tools/install_export_templates_linux.sh` → downloads the Godot 4.8 stable export templates into `~/.local/share/godot/export_templates/4.8.stable` and checks their SHA-512 (cloud sessions only).
@@ -313,6 +326,7 @@ Working commands (run from the project root):
 - `tools/benchmark.sh --final` → final battle: the Cuca fighting with 150 bodies of mirror army inside the 250 enemies, and one of the six Oferendas every 2 s. Combine with `--headless` / `--sim-only`.
 - `tools/benchmark.sh --replay` → records the best moment during the first half and plays it in the second one, like on the result screen (`PERF replay` line: capture, memory, playback, triangles).
 - `tools/benchmark.sh --quality=low` → the Low quality (the default of the tool is High). Checks the peak of triangles of each one.
+- `tools/benchmark.sh --allies=150` → the full horde of the General (combine with `--final`).
 - `tools/benchmark.sh --no-outline` → the units without their outline, to measure what the outline costs.
 - `tools/build_models.sh` → rebuilds every mesh in `assets/models/` from primitives (deterministic; run it after changing `scripts/art/`, then commit the `.res` files).
 - `python3 tools/generate_ground.py` → paints the textures of the ground (needs numpy and Pillow; deterministic); `python3 tools/generate_icons.py [--sheet F.png]` → the icons (the sheet needs cairosvg).

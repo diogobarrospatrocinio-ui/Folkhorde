@@ -166,6 +166,7 @@ func _ready() -> void:
 	_projectiles.crowd = _crowd
 	_projectiles.guardian = _guardian
 	_ground_effects.setup(_crowd, _guardian)
+	_crowd.ally_cap_hard = maxi(allies, 0)
 	_crowd.set_ally_cap(allies)
 	_effects = EFFECTS_SCENE.instantiate() as Effects
 	add_child(_effects)
@@ -668,6 +669,8 @@ func _read_args() -> void:
 			_final_battle = true
 		elif arg.begins_with("--quality="):
 			Settings.set_quality(Settings.Quality.LOW if arg.trim_prefix("--quality=") == "low" else Settings.Quality.HIGH, false)
+		elif arg.begins_with("--allies="):
+			allies = clampi(arg.trim_prefix("--allies=").to_int(), 0, 500)
 		elif arg == "--no-unit-outline":
 			_no_unit_outline = true
 		elif arg.begins_with("--purify-every="):

@@ -14,6 +14,7 @@
 #                                   one of the worst moments of the game (Etapa 11)
 #   tools/benchmark.sh --all        the normal battle and every scenario, with a table at the end
 #   tools/benchmark.sh --quality=low  the Low quality (default: high)
+#   tools/benchmark.sh --allies=150 the horde of the General (default: 120)
 #   tools/benchmark.sh --no-outline the units without their outline: what the outline costs
 # Extra: --duration=SECONDS (default 30). Thresholds can be overridden with the
 # environment variables BENCH_MIN_AVG_FPS, BENCH_MIN_MIN_FPS and BENCH_MAX_CROWD_MS.
@@ -35,6 +36,7 @@ SCENARIO=""
 SCENARIOS=(wave14 final chain offerings relics replay)
 NO_OUTLINE=0
 QUALITY=high
+ALLIES=""
 if [[ " $* " == *" --all "* ]]; then
 	rest=()
 	for arg in "$@"; do [[ "$arg" == --all ]] || rest+=("$arg"); done
@@ -64,6 +66,7 @@ for arg in "$@"; do
 		--final) FINAL=1 ;;
 		--replay) REPLAY=1 ;;
 		--no-outline) NO_OUTLINE=1 ;;
+		--allies=*) ALLIES="${arg#--allies=}" ;;
 		--quality=low|--quality=high) QUALITY="${arg#--quality=}" ;;
 		*) echo "Opção desconhecida: $arg" >&2; exit 2 ;;
 	esac
@@ -122,6 +125,10 @@ if [[ -n "$SCENARIO" ]]; then
 	MACHINE="$MACHINE-$SCENARIO"
 fi
 EXTRA_ARGS+=("--quality=$QUALITY")
+if [[ -n "$ALLIES" ]]; then
+	EXTRA_ARGS+=("--allies=$ALLIES")
+	MACHINE="$MACHINE-allies$ALLIES"
+fi
 if [[ "$QUALITY" == low ]]; then
 	MACHINE="$MACHINE-low"
 fi

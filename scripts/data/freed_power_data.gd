@@ -8,6 +8,10 @@ extends Resource
 @export_range(0.1, 10.0, 0.05) var most: float = 1.5
 ## An elite is worth this many toys.
 @export_range(1, 50, 1) var elite_worth: int = 6
+## Each freed toy sews a stitch of hers (hp): she has nobody to take the blows for her.
+@export_range(0.0, 5.0, 0.05) var heal_per_toy: float = 0.4
+## Scraps that each freed toy gives her (0.5 = one for every two): she has six hands to fill.
+@export_range(0.0, 5.0, 0.05) var luz_per_toy: float = 0.5
 ## Weapon damage for the rest of the run for each boss set free.
 @export_range(0.0, 2.0, 0.01) var per_boss: float = 0.15
 

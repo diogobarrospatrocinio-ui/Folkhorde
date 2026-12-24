@@ -1,6 +1,6 @@
 # PROGRESSO — Meia-Noite (antes: Folkhorde)
 
-> **Branch atual do trabalho: `claude/affectionate-carson-j8nbbp`** (desde 2026-12-24). Ela continua a `claude/admiring-maxwell-g4uf8i`, que parou no fim da Etapa de Escolhas. No GitHub Desktop, clique em **Fetch origin**, escolha esta em **Current branch** e clique em **Pull origin**.
+> **Branch atual do trabalho: `claude/gracious-mayer-6fwlt1`** (desde 2026-12-24). Ela continua a `claude/affectionate-carson-j8nbbp`, que parou no fim da Etapa Tema. No GitHub Desktop, clique em **Fetch origin**, escolha esta em **Current branch** e clique em **Pull origin**.
 
 > **Como voltar ao tema antigo:** no GitHub Desktop, escolha `claude/admiring-maxwell-g4uf8i` em **Current branch**. É o jogo do folclore, com as mesmas regras de hoje. Nada foi apagado.
 
@@ -11,15 +11,15 @@
 > 1. No GitHub Desktop, clique em **Fetch origin**.
 > 2. Clique em **Current branch** e escolha `claude/eager-ptolemy-c5osbw`. A pasta passa a mostrar o jogo antigo, e o trabalho novo continua guardado na outra branch.
 > 3. Abra o projeto na Godot e jogue. Não faça commit nessa branch.
-> 4. Para voltar ao trabalho novo, clique em **Current branch** e escolha `claude/affectionate-carson-j8nbbp`.
+> 4. Para voltar ao trabalho novo, clique em **Current branch** e escolha `claude/gracious-mayer-6fwlt1`.
 >
 > Se decidir ficar de vez com a versão antiga, peça ao Claude: "crie uma branch nova a partir do commit 86cd49e e continue nela". Nada é apagado.
 
-## Etapa atual: 11, Etapa Visual, Etapa de Escolhas e Etapa Tema (status: pronta na nuvem; faltam o playtest e o FPS nos aparelhos do Diogo)
+## Etapa atual: 11, Etapa Visual, Etapa de Escolhas, Etapa Tema (prontas na nuvem) e Etapa Personagens e Arsenal (status: em andamento; faltam a prova, o playtest e o FPS nos aparelhos do Diogo)
 
-> **Funcionalidades congeladas desde a Etapa 9**, com uma exceção autorizada pelo coordenador: a Etapa de Escolhas.
+> **Funcionalidades congeladas desde a Etapa 9**, com duas exceções autorizadas pelo coordenador: a Etapa de Escolhas e a Etapa Personagens e Arsenal.
 
-A Etapa Tema troca o folclore por brinquedos, sem tag, pela correção do coordenador. **Parei antes da Etapa 12.**
+A Etapa Personagens e Arsenal traz 12 armas em 4 famílias, 4 meias com regras próprias, o varal e 8 achados, sem tag, pela correção do coordenador. **Parei antes da Etapa 12.**
 
 > Daqui para baixo, os textos das etapas antigas usam os nomes de antes. A tradução está em "Decisões da Etapa Tema".
 
@@ -39,8 +39,13 @@ A Etapa Tema troca o folclore por brinquedos, sem tag, pela correção do coorde
 - 2026-12-23, sem tag (pendente): Etapa Visual concluída na nuvem (mata viva, criaturas nas cores naturais com contorno dourado, personagens articulados, 39 ícones, efeitos novos; partidas dos robôs idênticas à base aprovada).
 - 2026-12-23, sem tag (pendente): Etapa de Escolhas concluída na nuvem (armas compradas e combinadas na loja, 40 relíquias, 16 Dons, 13 atributos, 6 caminhos, 2 guardiões com estilos próprios, 5 Noites, prova com o robô).
 - 2026-12-24, sem tag (pendente): Etapa Tema concluída na nuvem (o folclore virou brinquedos à meia-noite: arte, nome, textos, 88 ícones, música e sons; regras e partidas idênticas).
+- 2026-12-24, sem tag (pendente): Etapa Personagens e Arsenal em andamento na nuvem (12 armas em 4 famílias, 4 meias jogáveis com regras próprias, tela em forma de varal, 8 achados exclusivos, ícone e tela de carregamento próprios, folga de triângulos, prova com o robô).
 
 ## O que foi feito nesta etapa
+
+Relatório em andamento: faltam o ajuste final das quatro meias e a prova com 40 seeds novas.
+
+## Etapa Tema (relatório anterior)
 
 Etapa Tema: troca completa do folclore por **brinquedos à meia-noite**. Só mudaram aparência, nomes, textos e sons. Mesma Godot **4.8.stable.official.6b1d9928d**.
 
