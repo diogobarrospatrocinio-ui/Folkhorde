@@ -1,7 +1,7 @@
 class_name SaciPrank
 extends Node3D
-## Personality (design section 7): now and then an allied Saci steals the cap of an enemy
-## nearby, laughs and vanishes in a little vortex for a moment. Only looks: it uses the
+## Personality (design section 7): now and then an allied top (id "saci") steals the wind-up
+## key of an enemy nearby, laughs and vanishes in a little vortex for a moment. Only looks: it uses the
 ## cosmetic RNG and the units go on fighting as if nothing had happened.
 
 enum Step { WAITING, THEFT, VORTEX }
@@ -9,7 +9,7 @@ enum Step { WAITING, THEFT, VORTEX }
 const SACI: StringName = &"saci"
 const TRIES: int = 6
 const RETRY_SECONDS: float = 1.5
-const CAP_COLOR: Color = Color(0.95, 0.1, 0.12)
+const KEY_COLOR: Color = Color(1.0, 0.78, 0.25)
 const VORTEX_SCALE: float = 0.55
 const ARC_HEIGHT: float = 2.2
 ## Part of the vortex during which the Saci cannot be seen.
@@ -28,7 +28,7 @@ var _time: float = 0.0
 var _saci: int = -1
 var _from: Vector3 = Vector3.ZERO
 var _last_place: Vector3 = Vector3.ZERO
-var _cap: Node3D
+var _key: Node3D
 var _vortex: MeshInstance3D
 var _laugh: Label3D
 var _found: PackedInt32Array = PackedInt32Array()
@@ -67,8 +67,8 @@ func advance(delta: float) -> void:
 	if _step == Step.THEFT:
 		var u: float = clampf(_time / config.prank_theft_seconds, 0.0, 1.0)
 		var to: Vector3 = _head()
-		_cap.position = _from.lerp(to, u) + Vector3(0.0, sin(u * PI) * ARC_HEIGHT, 0.0)
-		_cap.rotation = Vector3(0.0, u * 5.0, sin(u * TAU) * 0.6)
+		_key.position = _from.lerp(to, u) + Vector3(0.0, sin(u * PI) * ARC_HEIGHT, 0.0)
+		_key.rotation = Vector3(0.0, u * 5.0, sin(u * TAU) * 0.6)
 		if u >= 1.0:
 			_laugh_now()
 		return
@@ -76,8 +76,8 @@ func advance(delta: float) -> void:
 	var grow: float = sin(v * PI)
 	_vortex.position = Vector3(_last_place.x, ActionSystem.TORNADO_HEIGHT * 0.5 * VORTEX_SCALE, _last_place.z)
 	_vortex.scale = Vector3(0.4 + 0.9 * grow, grow, 0.4 + 0.9 * grow) * VORTEX_SCALE
-	_cap.visible = v < GONE_FROM
-	_cap.position = _head()
+	_key.visible = v < GONE_FROM
+	_key.position = _head()
 	_laugh.position = _last_place + Vector3(0.0, 2.3 + v * 1.2, 0.0)
 	_laugh.modulate.a = 1.0 - smoothstep(0.7, 1.0, v)
 	crowd.hide_unit(_saci if v > GONE_FROM and v < GONE_TO else -1)
@@ -85,7 +85,7 @@ func advance(delta: float) -> void:
 		_finish()
 
 
-## Looks for a Saci of the legion with an enemy within reach. False if there is none now.
+## Looks for a top of the crew with an enemy within reach. False if there is none now.
 func try_prank() -> bool:
 	var saci_type: int = crowd.type_index_of(SACI)
 	var count: int = crowd.living_units(CrowdManager.TEAM_ALLY, _found)
@@ -114,10 +114,10 @@ func _begin(saci: int, victim: int) -> void:
 	_from = crowd.get_unit_position(victim)
 	_from.y = crowd.get_unit_top(victim)
 	_last_place = crowd.get_unit_position(saci)
-	_cap.position = _from
-	_cap.scale = Vector3.ONE
-	_cap.visible = true
-	print("[saci] stole the cap of a %s" % crowd.unit_types[crowd.get_type_index(victim)].id)
+	_key.position = _from
+	_key.scale = Vector3.ONE
+	_key.visible = true
+	print("[saci] stole the key of a %s" % crowd.unit_types[crowd.get_type_index(victim)].id)
 
 
 func _laugh_now() -> void:
@@ -140,40 +140,38 @@ func _finish() -> void:
 	_wait = GameState.rng_cosmetic.randf_range(config.prank_min_seconds, maxf(config.prank_max_seconds, config.prank_min_seconds))
 	_saci = -1
 	crowd.hide_unit(-1)
-	_cap.visible = false
+	_key.visible = false
 	_vortex.visible = false
 	_laugh.visible = false
 
 
 func _build() -> void:
-	_cap = Node3D.new()
-	_cap.name = "Cap"
-	add_child(_cap)
-	var red: StandardMaterial3D = StandardMaterial3D.new()
-	red.albedo_color = CAP_COLOR
-	red.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	var cone: CylinderMesh = CylinderMesh.new()
-	cone.top_radius = 0.03
-	cone.bottom_radius = 0.3
-	cone.height = 0.55
-	cone.radial_segments = 10
-	cone.rings = 1
-	cone.material = red
-	var band: CylinderMesh = CylinderMesh.new()
-	band.top_radius = 0.34
-	band.bottom_radius = 0.36
-	band.height = 0.14
-	band.radial_segments = 10
-	band.rings = 1
-	var white: StandardMaterial3D = red.duplicate() as StandardMaterial3D
-	white.albedo_color = Color(1.0, 0.95, 0.85)
-	band.material = white
-	for part: Array in [[cone, 0.32], [band, 0.05]]:
+	_key = Node3D.new()
+	_key.name = "Key"
+	add_child(_key)
+	var brass: StandardMaterial3D = StandardMaterial3D.new()
+	brass.albedo_color = KEY_COLOR
+	brass.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	var stem: CylinderMesh = CylinderMesh.new()
+	stem.top_radius = 0.06
+	stem.bottom_radius = 0.06
+	stem.height = 0.4
+	stem.radial_segments = 8
+	stem.rings = 1
+	stem.material = brass
+	var wing: TorusMesh = TorusMesh.new()
+	wing.inner_radius = 0.1
+	wing.outer_radius = 0.24
+	wing.rings = 12
+	wing.ring_segments = 6
+	wing.material = brass
+	for part: Array in [[stem, Vector3(0.0, 0.2, 0.0)], [wing, Vector3(-0.2, 0.52, 0.0)], [wing, Vector3(0.2, 0.52, 0.0)]]:
 		var node: MeshInstance3D = MeshInstance3D.new()
 		node.mesh = part[0] as Mesh
-		node.position.y = part[1] as float
+		node.position = part[1] as Vector3
+		node.rotation.x = PI * 0.5 if part[0] == wing else 0.0
 		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_cap.add_child(node)
+		_key.add_child(node)
 	_vortex = MeshInstance3D.new()
 	_vortex.name = "Vortex"
 	_vortex.mesh = ActionSystem.tornado_mesh()
@@ -190,6 +188,6 @@ func _build() -> void:
 	_laugh.pixel_size = 0.011
 	_laugh.modulate = Color(1.0, 0.9, 0.5)
 	add_child(_laugh)
-	_cap.visible = false
+	_key.visible = false
 	_vortex.visible = false
 	_laugh.visible = false

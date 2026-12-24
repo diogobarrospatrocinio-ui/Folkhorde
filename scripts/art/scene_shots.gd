@@ -11,7 +11,7 @@ extends Node
 ## --looks wears the looks of the Caderno, --end shows the end screen,
 ## --curse the Maldição da Cuca and --shop opens the shop.
 ## --say=N shows the line N of the Cuca, --sunrise makes the Cuca fall (with --boss), --prank
-## lets a Saci steal a cap, --cards opens a level-up.
+## lets a top steal a key, --cards opens a level-up.
 ## --purify sets off an Onda de Purificação, --weapons=all (or ids separated by commas) gives
 ## weapons at their last level, --evolve shows the light of an evolution.
 ## --touch turns the phone layout on, --toast shows a message, --pause opens the pause menu.
