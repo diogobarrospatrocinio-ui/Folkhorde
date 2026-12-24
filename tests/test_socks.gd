@@ -126,6 +126,16 @@ func test_freed_toys_give_hp_and_scraps_up_to_a_limit_per_wave() -> void:
 	_leave()
 
 
+func test_the_help_of_the_first_waves_fades_away() -> void:
+	await _play(HOLEY)
+	var last: float = INF
+	for wave: int in range(1, HOLEY.freed_power.early_waves + 1):
+		assert_true(_main.freed.early_bonus(wave) < last, "less in wave %d" % wave)
+		last = _main.freed.early_bonus(wave)
+	assert_eq(_main.freed.early_bonus(HOLEY.freed_power.early_waves + 1), 0.0, "then she lives on her purchases")
+	_leave()
+
+
 func test_a_freed_boss_helps_for_the_rest_of_the_run() -> void:
 	await _play(HOLEY)
 	var start: float = _main.guardian.weapons.damage_multiplier()

@@ -5,6 +5,7 @@ extends Node
 
 const SOURCE: StringName = &"freed_toys"
 const BOSS_SOURCE: StringName = &"freed_bosses"
+const EARLY_SOURCE: StringName = &"early_waves"
 ## The bonus follows the count at most this often (a great wave frees dozens in one tick).
 const REFRESH_SECONDS: float = 0.1
 
@@ -19,6 +20,7 @@ var _timer: float = 0.0
 ## Part of a scrap still owed.
 var _scraps: float = 0.0
 var _shown: float = -1.0
+var _early_shown: float = 0.0
 ## Hp and scraps given in this wave.
 var _healed: float = 0.0
 var _paid: int = 0
@@ -66,8 +68,19 @@ func _physics_process(delta: float) -> void:
 		refresh()
 
 
+## Help of the first waves: all of it in wave 1, less in each wave, nothing after early_waves.
+func early_bonus(wave: int) -> float:
+	if data == null:
+		return 0.0
+	return data.early_bonus * clampf(1.0 - float(maxi(wave, 1) - 1) / float(data.early_waves), 0.0, 1.0)
+
+
 ## Public so tests can drive it.
 func refresh() -> void:
+	var early: float = early_bonus(GameState.wave)
+	if not is_equal_approx(early, _early_shown):
+		_early_shown = early
+		GameState.stats.set_source(EARLY_SOURCE, [StatModifierData.make(StatModifierData.Stat.WEAPON_DAMAGE, early)] as Array[StatModifierData], 1.0, true)
 	var now: float = bonus()
 	if is_equal_approx(now, _shown):
 		return

@@ -19,6 +19,11 @@ extends Resource
 ## Weapon damage for the rest of the run for each boss set free.
 @export_range(0.0, 2.0, 0.01) var per_boss: float = 0.15
 
+## Weapon damage she starts the run with, on top of her own (she fights the first waves alone and
+## with one weapon). It fades to nothing in `early_waves` waves: from then on only purchases count.
+@export_range(0.0, 10.0, 0.05) var early_bonus: float = 0.0
+@export_range(1, 15, 1) var early_waves: int = 8
+
 @export_group("Big Show")
 ## Her own Big Show: it spends this many of the freed toys of the wave.
 @export var show: OfferingData

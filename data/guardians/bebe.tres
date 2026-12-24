@@ -16,7 +16,7 @@
 [sub_resource type="Resource" id="P0"]
 script = ExtResource("mod")
 stat = 12
-value = 0.7
+value = 0.6
 
 [sub_resource type="Resource" id="P1"]
 script = ExtResource("mod")
