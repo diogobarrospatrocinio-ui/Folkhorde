@@ -85,6 +85,7 @@ func test_obstacle_models_match_the_collision_circles() -> void:
 func test_decor_stays_out_of_the_way() -> void:
 	var half: float = ARENA.half_size()
 	var triangles: int = 0
+	var bottoms: int = 0
 	for k: int in ARENA.decor.size():
 		var layer: DecorLayer = ARENA.decor[k]
 		var tints: Array[Color] = []
@@ -96,6 +97,7 @@ func test_decor_stays_out_of_the_way() -> void:
 		triangles += _triangles(layer.mesh) * places.size()
 		var wrong: int = 0
 		for place: Transform3D in places:
+			bottoms += _faces_down(layer.mesh, place)
 			var p: Vector3 = place.origin
 			var outside: float = maxf(absf(p.x), absf(p.z)) - half
 			if layer.zone == DecorLayer.Zone.INSIDE or layer.zone == DecorLayer.Zone.BANK:
@@ -118,8 +120,18 @@ func test_decor_stays_out_of_the_way() -> void:
 		assert_eq((child as GeometryInstance3D).cast_shadow, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, "no shadows")
 		if child is MeshInstance3D and (child as MeshInstance3D).mesh != null:
 			joined += _triangles((child as MeshInstance3D).mesh)
-	assert_eq(joined, triangles, "the sectors have every copy")
+	assert_eq(joined, triangles - bottoms, "the sectors have every copy, without the faces that lie on the floor")
 	root.free()
+
+
+func _faces_down(mesh: Mesh, place: Transform3D) -> int:
+	var faces: PackedVector3Array = mesh.get_faces()
+	var down: int = 0
+	for k: int in range(0, faces.size(), 3):
+		var a: Vector3 = place * faces[k]
+		var normal: Vector3 = (place * faces[k + 2] - a).cross(place * faces[k + 1] - a).normalized()
+		down += int(normal.y <= ArenaScenery.BOTTOM)
+	return down
 
 
 func test_the_furniture_stays_off_the_rug() -> void:
