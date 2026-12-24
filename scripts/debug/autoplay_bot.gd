@@ -16,6 +16,7 @@ extends Node
 ## --autoplay-title=S (starts on the title screen and opens the run through the menus after S
 ## seconds, for videos: run title.tscn), --autoplay-end=S (after the run, S seconds of the end screen and then the Card, for videos).
 ##
+## --autoplay-blind (with --headless: skips all the drawing work, about a third of the time; same run),
 ## --film (with --write-movie: draws only the pieces of the run that go into the video, FilmCut).
 ## --path=ID (chooses like a player of that path, or at random: BuildPilot).
 ##
@@ -102,6 +103,8 @@ func _ready() -> void:
 			wanted_level = arg.trim_prefix("--autoplay-level=").to_int()
 		elif arg.begins_with("--autoplay-end="):
 			end_seconds = arg.trim_prefix("--autoplay-end=").to_float()
+		elif arg == "--autoplay-blind":
+			_close_eyes()
 		elif arg == "--film":
 			var film: FilmCut = FilmCut.new()
 			film.main = main
@@ -119,6 +122,20 @@ func _ready() -> void:
 	EventBus.run_ended.connect(_on_run_ended)
 	EventBus.guardian_damaged.connect(_on_guardian_damaged)
 	print("[bot] autoplay on (quit after wave %d, %.0f s; invincible %s)" % [quit_after_wave, quit_after_seconds, GameState.guardian_invincible])
+
+
+## --autoplay-blind: nobody is watching, so nothing that is only seen is worked out. The run is
+## the same tick by tick (compare it with --autoplay-digest).
+func _close_eyes() -> void:
+	if DisplayServer.get_name() != "headless":
+		return
+	main.arena.crowd.drawing = false
+	main.arena.crowd.set_process(false)
+	var only_seen: Array[Node] = [main.hud, main.boss_bar, main.altar_markers, main.touch_controls, main.camera,
+		main.ground_effects, main.hazards, main.actions, main.guardian.weapons, main.effects.particles,
+		main.effects.damage_numbers, main.effects.elite_bars, main.effects.strikes, AudioManager.music, main]
+	for node: Node in only_seen:
+		node.set_process(false)
 
 
 ## Reads --seed=N (Main calls it before starting the run). Returns -1 when absent.

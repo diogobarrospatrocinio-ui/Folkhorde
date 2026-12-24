@@ -32,7 +32,7 @@ def play(job):
     log = os.path.join(options["out"], "%s_n%s_%s.log" % (path, options["night"], seed))
     if not (os.path.exists(log) and "[run] victory" in open(log, encoding="utf-8", errors="replace").read()):
         command = [godot(), "--headless", "--fixed-fps", "60", "--path", options["project"], "res://scenes/main/main.tscn", "--",
-                   "--autoplay", "--autoplay-dodge", "--no-save", "--autoplay-unlocks", "--autoplay-waves=%s" % options["waves"], "--autoplay-report=20",
+                   "--autoplay", "--autoplay-dodge", "--autoplay-blind", "--no-save", "--autoplay-unlocks", "--autoplay-waves=%s" % options["waves"], "--autoplay-report=20",
                    "--seed=%s" % seed, "--path=%s" % path, "--night=%s" % options["night"]]
         if options["guardian"]:
             command.append("--guardian=%s" % options["guardian"])

@@ -26,7 +26,7 @@ mkdir -p "$OUT"
 
 run_seed() {
 	timeout 1500 "$GODOT" --headless --fixed-fps 60 --path "$ROOT_DIR" res://scenes/main/main.tscn -- \
-		--autoplay --autoplay-waves="$WAVES" --seed="$1" --autoplay-report=5 "${EXTRA[@]}" > "$OUT/seed_$1.log" 2>&1
+		--autoplay --autoplay-blind --autoplay-waves="$WAVES" --seed="$1" --autoplay-report=5 "${EXTRA[@]}" > "$OUT/seed_$1.log" 2>&1
 }
 
 for seed in "${SEEDS[@]}"; do

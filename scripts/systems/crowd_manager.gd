@@ -542,6 +542,11 @@ func copy_unit_material(type_index: int) -> ShaderMaterial:
 	return material
 
 
+## False only for the robot that plays without a screen (--autoplay-blind): the simulation is the
+## same, but nothing is written for the video card.
+var drawing: bool = true
+
+
 ## One fixed simulation tick plus the render buffer write. Public so tests can drive it.
 func step(delta: float) -> void:
 	var t0: int = Time.get_ticks_usec()
@@ -3054,6 +3059,11 @@ func _release_render_slot(i: int) -> void:
 
 
 func _write_render_buffers() -> void:
+	if not drawing:
+		for k: int in _pending_reset_count:
+			_slot_reset_pending[_pending_reset_type[k] * _capacity + _pending_reset_slot[k]] = 0
+		_pending_reset_count = 0
+		return
 	var ally_color: Color = config.ally_color
 	var flash_scale: float = 1.0 / maxf(config.absorb_flash_seconds, 0.001)
 	for ty: int in _type_count:
