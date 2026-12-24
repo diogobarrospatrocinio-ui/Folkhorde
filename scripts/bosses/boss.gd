@@ -273,7 +273,7 @@ func howl() -> void:
 	_look.play(&"call")
 	_howl_buff_left = data.ally_howl_seconds
 	if not data.ally_howl_modifiers.is_empty():
-		GameState.stats.set_source(_howl_source(), data.ally_howl_modifiers)
+		GameState.stats.set_source(_howl_source(), data.ally_howl_modifiers, 1.0, true)
 	if crowd != null:
 		crowd.flash_allies(data.ally_howl_flash_seconds)
 	AudioManager.play_sfx(data.ally_howl_sfx)

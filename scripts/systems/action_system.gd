@@ -240,7 +240,7 @@ func start_scatter(data: ScatterAction, _at: Vector3) -> bool:
 ## Turns the modifiers of [param data] on for its seconds (or renews them) and grows the horde.
 func start_timed_modifiers(data: TimedModifiersAction) -> void:
 	_timed_left[data.id] = data.seconds
-	GameState.stats.set_source(_timed_source(data.id), data.modifiers)
+	GameState.stats.set_source(_timed_source(data.id), data.modifiers, 1.0, true)
 	if not is_equal_approx(data.ally_size, 1.0):
 		crowd.grow_allies(data.ally_size, data.seconds)
 

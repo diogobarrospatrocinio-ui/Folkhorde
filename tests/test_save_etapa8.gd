@@ -261,9 +261,11 @@ func test_eternal_night_brings_30_percent_more_enemies() -> void:
 	var main: Main = MAIN_SCENE.instantiate() as Main
 	runner.add_child(main)
 	tree().paused = true
-	main.waves.current = main.waves.wave_set.wave(4)
 	main.waves.time_in_wave = 1.0
-	assert_eq(main.waves.max_alive(), roundi(float(main.waves.current.max_alive_at(1.0)) * 1.3), "30% more")
+	assert_eq(main.waves.max_alive(), main.waves.current.max_alive_at(1.0), "wave 1 is the normal one")
+	main.waves.start_wave(NOITE.full_power_wave)
+	main.waves.time_in_wave = 1.0
+	assert_eq(main.waves.max_alive(), mini(roundi(float(main.waves.current.max_alive_at(1.0)) * 1.3), main.arena.crowd.enemy_cap), "30% more")
 	assert_true(main.level_up.build.is_locked(&"fogo_de_tocha"), "the run starts with the locks of the save")
 	tree().paused = false
 	main.queue_free()

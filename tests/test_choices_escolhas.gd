@@ -249,6 +249,18 @@ func test_every_path_has_things_to_buy() -> void:
 			assert_true(SHOP.paths.find(id) != null, "%s: %s exists" % [relic.id, id])
 
 
+func test_the_shop_does_not_show_what_lasts_a_few_seconds() -> void:
+	var stats: StatModifiers = StatModifiers.new()
+	var damage: StatModifierData.Stat = StatModifierData.Stat.ALLY_DAMAGE
+	stats.set_source(&"passive", [StatModifierData.make(damage, -0.25)] as Array[StatModifierData])
+	stats.set_source(&"shout", [StatModifierData.make(damage, 0.5)] as Array[StatModifierData], 1.0, true)
+	assert_almost(stats.value(damage), 0.25, 0.001, "the fight counts both")
+	assert_almost(stats.lasting(damage), -0.25, 0.001, "the shop shows only what stays")
+	assert_almost(stats.value_with(damage, &"relic", [StatModifierData.make(damage, 0.1)] as Array[StatModifierData], 1.0), -0.15, 0.001, "and what stays after buying")
+	stats.remove_source(&"shout")
+	assert_almost(stats.lasting(damage), -0.25, 0.001, "nothing changes when the shout ends")
+
+
 func test_every_stat_has_a_name_and_a_limit() -> void:
 	for stat: int in StatModifierData.STAT_COUNT:
 		var key: StringName = StatText.name_key(stat as StatModifierData.Stat)

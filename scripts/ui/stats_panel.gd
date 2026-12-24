@@ -53,7 +53,7 @@ func _ready() -> void:
 func show_stats(offer: ShopOffer = null, build: RunBuild = null) -> void:
 	var stats: StatModifiers = GameState.stats
 	for stat: StatModifierData.Stat in _values:
-		var now: float = stats.value(stat)
+		var now: float = stats.lasting(stat)
 		var then: float = now
 		if offer != null and offer.stat_source() != &"":
 			then = stats.value_with(stat, offer.stat_source(), offer.stat_modifiers(), offer.stat_scale(build))

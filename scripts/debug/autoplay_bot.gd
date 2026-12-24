@@ -16,6 +16,7 @@ extends Node
 ## --autoplay-title=S (starts on the title screen and opens the run through the menus after S
 ## seconds, for videos: run title.tscn), --autoplay-end=S (after the run, S seconds of the end screen and then the Card, for videos).
 ##
+## --film (with --write-movie: draws only the pieces of the run that go into the video, FilmCut).
 ## --path=ID (chooses like a player of that path, or at random: BuildPilot).
 ##
 ## It walks slow circles around the centre, picks level-up cards (an evolution first, then
@@ -101,6 +102,10 @@ func _ready() -> void:
 			wanted_level = arg.trim_prefix("--autoplay-level=").to_int()
 		elif arg.begins_with("--autoplay-end="):
 			end_seconds = arg.trim_prefix("--autoplay-end=").to_float()
+		elif arg == "--film":
+			var film: FilmCut = FilmCut.new()
+			film.main = main
+			add_child(film)
 	if BuildPilot.wanted() != &"":
 		chooser = BuildPilot.new(BuildPilot.wanted(), main)
 	if _perf:

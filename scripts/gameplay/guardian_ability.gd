@@ -77,7 +77,7 @@ func use() -> bool:
 	cooldown_left = cooldown_total()
 	active_left = ability.duration
 	uses += 1
-	GameState.stats.set_source(SOURCE, ability.modifiers)
+	GameState.stats.set_source(SOURCE, ability.modifiers, 1.0, true)
 	crowd.flash_allies(0.3)
 	ability.begin(self)
 	AudioManager.play_sfx(ability.sfx, 1.2)

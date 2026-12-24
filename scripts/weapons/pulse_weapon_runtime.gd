@@ -74,7 +74,7 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 	var haste: float = WeaponData.at_level(_pulse.ally_attack_speed, level)
 	if haste > 0.0:
 		_buff_left = seconds
-		GameState.stats.set_source(_source(), [StatModifierData.make(StatModifierData.Stat.ALLY_ATTACK_SPEED, haste)] as Array[StatModifierData])
+		GameState.stats.set_source(_source(), [StatModifierData.make(StatModifierData.Stat.ALLY_ATTACK_SPEED, haste)] as Array[StatModifierData], 1.0, true)
 	var damage: float = WeaponData.at_level(_pulse.ally_damage, level)
 	if damage > 0.0:
 		crowd.buff_allies(from, WHOLE_ARENA if _pulse.whole_horde else radius, damage, seconds)
