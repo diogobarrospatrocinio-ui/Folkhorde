@@ -7,7 +7,12 @@
 [sub_resource type="Resource" id="Mod_1"]
 script = ExtResource("2_stat")
 stat = 20
-value = 0.45
+value = 0.32
+
+[sub_resource type="Resource" id="Mod_2"]
+script = ExtResource("2_stat")
+stat = 3
+value = 0.07
 
 [resource]
 script = ExtResource("1_boon")
@@ -18,4 +23,4 @@ description_key = &""
 max_level = 20
 attribute = true
 paths = Array[StringName]([&"oferenda"])
-modifiers_per_level = Array[ExtResource("2_stat")]([SubResource("Mod_1")])
+modifiers_per_level = Array[ExtResource("2_stat")]([SubResource("Mod_1"), SubResource("Mod_2")])
