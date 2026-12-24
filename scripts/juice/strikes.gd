@@ -7,7 +7,7 @@ extends Node3D
 ## under it); the shader draws and fades them, so the CPU only writes a row when one is born.
 ## Always drawn under the marks of the attacks (HazardSystem), so it never hides one. Looks only.
 
-enum Kind { STREAK, SPIN, STAR, FLOWER, WAVE, CLAWS, DUST, SWIRL, HANGER, CONE, CLOUD, RING, PULL }
+enum Kind { STREAK, SPIN, STAR, FLOWER, WAVE, CLAWS, DUST, SWIRL, HANGER, CONE, CLOUD, RING, PULL, THREAD }
 
 const FLOATS_PER_INSTANCE: int = 16
 const OVER_SHADER: Shader = preload("res://assets/shaders/strike.gdshader")
@@ -105,6 +105,14 @@ func streak(from: Vector3, to: Vector3, color: Color, width: float, seconds: flo
 	along /= length
 	var across: Vector3 = Vector3(-along.z, 0.0, along.x)
 	_write(Kind.STREAK, (from + to) * 0.5, across * width * 0.5, along * length * 0.5, color, seconds)
+
+
+## A piece of yarn between two places, as strong at its end as at its start. Returns its row.
+func thread(from: Vector3, to: Vector3, color: Color, width: float, seconds: float) -> int:
+	var half: Vector3 = Vector3(to.x - from.x, 0.0, to.z - from.z) * 0.5
+	var across: Vector3 = Vector3(-half.z, 0.0, half.x).normalized() * width * 0.5
+	# A little longer than the step, so that the pieces join.
+	return _write(Kind.THREAD, (from + to) * 0.5, across, half * 1.25, color, seconds)
 
 
 ## A drawing of [param radius] metres around [param at]; [param facing] turns it.

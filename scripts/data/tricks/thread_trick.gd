@@ -25,11 +25,15 @@ extends TrickData
 
 const STEP: float = 0.35
 const THICKNESS: float = 0.28
+const YARN: float = 0.45
 ## Whoever touches the thread when it closes is cut too.
 const EDGE: float = 0.6
 
 var _path: PackedVector2Array = PackedVector2Array()
 var _length: float = 0.0
+## The pieces drawn on the floor (rows and serials of Strikes).
+var _yarn: PackedInt32Array = PackedInt32Array()
+var _yarn_serial: PackedInt32Array = PackedInt32Array()
 var _touch: float = 0.0
 
 
@@ -46,7 +50,8 @@ func step(runner: GuardianAbility, delta: float) -> void:
 		_length += here.distance_to(last)
 		_path.append(here)
 		if runner.strikes() != null:
-			runner.strikes().streak(_up(last), _up(here), color, THICKNESS, maxf(runner.active_left, 0.2))
+			_yarn.append(runner.strikes().thread(_up(last), _up(here), color, YARN, maxf(runner.active_left, 0.2)))
+			_yarn_serial.append(runner.strikes().drawn_total)
 		var from: int = closing_point(_path, close_distance, shortest)
 		if from >= 0:
 			_cut(runner, _path.slice(from))
@@ -61,9 +66,24 @@ func step(runner: GuardianAbility, delta: float) -> void:
 
 
 func finish(runner: GuardianAbility) -> void:
+	_wind_up(runner)
 	if closes_itself and _path.size() >= 3 and _length >= shortest * 0.5:
 		_cut(runner, _path)
 	_path.clear()
+
+
+func cancel(runner: GuardianAbility) -> void:
+	_wind_up(runner)
+	_path.clear()
+
+
+## What is left of the thread leaves the floor.
+func _wind_up(runner: GuardianAbility) -> void:
+	for k: int in _yarn.size():
+		if runner.strikes() != null and runner.strikes().still_there(_yarn_serial[k]):
+			runner.strikes().erase(_yarn[k])
+	_yarn.clear()
+	_yarn_serial.clear()
 
 
 ## Where the last point of the thread meets it again: the index of the oldest point close enough,

@@ -52,6 +52,11 @@ void fragment() {
 		float head = 1.0 - smoothstep(0.0, 0.1, abs(along - 0.95));
 		alpha = body * smoothstep(t * 1.15 - 0.25, t * 1.15 + 0.15, along) * left * 1.3;
 		hot = clamp(1.0 - abs(p.x) * 3.0, 0.0, 1.0) * along + head * 0.5;
+	} else if (kind == 13) {
+		// Thread: twisted yarn, whole until its last moment.
+		float twist = fract(UV.y * 2.0 + p.x * 0.35);
+		alpha = (1.0 - smoothstep(0.8, 1.0, abs(p.x))) * min(left * 12.0, 1.0);
+		hot = 0.55 * smoothstep(0.35, 0.5, twist) * (1.0 - smoothstep(0.7, 0.95, twist)) * (1.0 - abs(p.x));
 	} else if (kind == 1) {
 		// Spin: a blade that goes around and leaves its cut in the air.
 		float behind = fract(t * 1.25 - a / TURN);

@@ -37,6 +37,8 @@ var _golden: bool = false
 var _marked: bool = false
 var _curse: bool = false
 var _shop: bool = false
+## --stats: with --shop, the 14 attributes open and one of them explained.
+var _stats: bool = false
 ## --shop=armas: a build of that path half way through the run, with Luz to spend.
 var _shop_path: String = ""
 var _legends: int = -1
@@ -89,6 +91,8 @@ func _ready() -> void:
 			"--shop":
 				_shop = true
 				_shop_path = value
+			"--stats":
+				_stats = true
 			"--legends":
 				_legends = value.to_int()
 			"--title":
@@ -256,6 +260,10 @@ func _take_pictures() -> void:
 		else:
 			_fill_build(StringName(_shop_path))
 		_main.shop.open_shop(_wave, _main.level_up.build)
+		if _stats:
+			var panel: StatsPanel = _main.find_children("*", "StatsPanel", true, false)[0] as StatsPanel
+			panel.press_more()
+			panel.press_stat(StatModifierData.Stat.WEAPON_SPEED)
 		_main.shop_screen.open_screen()
 		get_tree().paused = true
 	if _pause:
