@@ -146,9 +146,9 @@ func test_the_call_never_leaves_the_arena() -> void:
 func test_title_offers_both_and_both_are_free() -> void:
 	SaveSystem.reset_progress()
 	var title: TitleScreen = (load("res://scenes/main/title.tscn") as PackedScene).instantiate() as TitleScreen
-	assert_eq(title.guardians.size(), 2, "two guardians")
-	assert_eq(title.guardians[0], IBERE, "Iberê first")
-	assert_eq(title.guardians[1], JACI, "then Jaci")
+	assert_eq(title.socks.socks.size(), 4, "four socks")
+	assert_eq(title.socks.socks[0], IBERE, "the common one first")
+	assert_true(title.socks.socks.has(JACI), "and the holey one")
 	title.free()
 	assert_true(SaveSystem.is_unlocked(&"ibere"), "Iberê is free")
 	assert_true(SaveSystem.is_unlocked(&"jaci"), "and so is Jaci")

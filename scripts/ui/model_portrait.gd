@@ -19,19 +19,19 @@ var _look: ModelLook
 var _angle: float = REST_ANGLE
 
 
-static func create(mesh: Mesh, base: ShaderMaterial, pixels: Vector2i, rig: RigData = null) -> ModelPortrait:
+static func create(mesh: Mesh, base: ShaderMaterial, pixels: Vector2i, rig: RigData = null, room: float = 1.12) -> ModelPortrait:
 	var out: ModelPortrait = ModelPortrait.new()
 	out.name = "ModelPortrait"
 	out.size = pixels
 	out.transparent_bg = true
 	out.world_3d = World3D.new()
 	out.msaa_3d = Viewport.MSAA_4X
-	out._build(mesh, base, rig)
+	out._build(mesh, base, rig, room)
 	out.turning = false
 	return out
 
 
-func _build(mesh: Mesh, base: ShaderMaterial, rig: RigData) -> void:
+func _build(mesh: Mesh, base: ShaderMaterial, rig: RigData, room: float) -> void:
 	_body = MeshInstance3D.new()
 	_body.mesh = mesh
 	add_child(_body)
@@ -57,15 +57,33 @@ func _build(mesh: Mesh, base: ShaderMaterial, rig: RigData) -> void:
 	var box: AABB = mesh.get_aabb()
 	var camera: Camera3D = Camera3D.new()
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
-	camera.size = box.size.y * 1.12
+	camera.size = box.size.y * room
 	add_child(camera)
 	var middle: Vector3 = Vector3(0.0, box.get_center().y, 0.0)
 	camera.look_at_from_position(middle + Vector3(0.0, 1.0, -6.0), middle)
 	_body.rotation.y = _angle
 
 
+## Only turns from side to side, so that the face is always seen.
+var sways: bool = false
+
+
+## The sock says hello when it is chosen.
+func wake() -> void:
+	_look.play(&"call")
+
+
+## Hangs limp from the clothesline, drawn once.
+func sleep() -> void:
+	_look.play(&"hang")
+	_look.step(1.0)
+	_angle = REST_ANGLE
+	_body.rotation.y = _angle
+	turning = false
+
+
 func _process(delta: float) -> void:
 	if turning:
 		_look.step(delta)
 		_angle += delta * TURN_SPEED
-		_body.rotation.y = _angle
+		_body.rotation.y = _angle if not sways else REST_ANGLE + sin((_angle - REST_ANGLE) * 1.6) * 0.5

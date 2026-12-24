@@ -91,11 +91,10 @@ func test_no_old_word_on_the_screens() -> void:
 	title.free()
 
 
-func test_the_coming_socks_are_only_shown() -> void:
+func test_the_empty_pegs_cannot_be_chosen() -> void:
 	var title: TitleScreen = TITLE.instantiate() as TitleScreen
 	runner.add_child(title)
-	assert_eq(title.soon.size(), 2, "General and baby")
 	title.press_play()
-	assert_eq(title.select.buttons().size(), 2, "only two socks can be chosen")
-	assert_eq(title.select.find_children("Soon_*", "Control", true, false).size(), 2, "two cards of what is coming")
+	assert_eq(title.select.buttons().size(), 4, "four socks can be chosen")
+	assert_eq(title.select.line.pegs.size(), 4 + title.socks.empty_pegs, "and there are empty pegs for the next ones")
 	title.free()

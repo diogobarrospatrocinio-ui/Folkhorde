@@ -346,6 +346,11 @@ func _picture_of_the_title() -> void:
 	title.press_play()
 	await _wait(0.4)
 	await _picture("guardioes_novo")
+	# The clothesline with each of the other socks selected.
+	for sock: GuardianData in title.socks.socks.slice(1):
+		title.select.look_at_sock(sock)
+		await _wait(1.5)
+		await _picture("varal_%s" % sock.id)
 	title.select.close_screen()
 	_fill_save(9)
 	SaveSystem.set_daily_record(DailyChallenge.today(), 512)
@@ -353,7 +358,7 @@ func _picture_of_the_title() -> void:
 	title.code_screen.set_typed("CA")
 	await _wait(0.3)
 	await _picture("codigo_a")
-	title.code_screen.set_typed(ChallengeCode.encode(4821, title.guardians[0]))
+	title.code_screen.set_typed(ChallengeCode.encode(4821, title.socks.socks[0]))
 	await _wait(0.3)
 	await _picture("codigo_b")
 	title.code_screen.close_screen()

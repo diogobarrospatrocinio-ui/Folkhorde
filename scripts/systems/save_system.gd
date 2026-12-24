@@ -31,6 +31,8 @@ var _evolutions: Dictionary[StringName, bool] = {}
 var _records: Dictionary[String, int] = {}
 ## The last night open (winning one opens the next).
 var _night: int = 1
+## Best Noite won with each sock (GuardianData.id).
+var _sock_nights: Dictionary[StringName, int] = {}
 var _daily: Dictionary[String, int] = {}
 var _looks: Dictionary[StringName, bool] = {}
 var _settings: Dictionary[String, Variant] = {}
@@ -122,7 +124,11 @@ func to_dictionary() -> Dictionary:
 	var found: Array[String] = []
 	for evolution: StringName in _evolutions:
 		found.append(String(evolution))
+	var sock_nights: Dictionary = {}
+	for sock: StringName in _sock_nights:
+		sock_nights[String(sock)] = _sock_nights[sock]
 	return {
+		"sock_nights": sock_nights,
 		"version": VERSION, "unlocked": unlocked, "challenges": challenges, "evolutions": found,
 		"night": _night, "records": records, "looks": looks, "settings": _settings.duplicate(),
 	}
@@ -152,6 +158,10 @@ func from_dictionary(data: Dictionary) -> void:
 			_daily[date as String] = _int_of(daily, date as String)
 	# A save from before the Noites: who has already won starts with the second one open.
 	_night = clampi(_int_of(data, "night"), 2 if record("wins") > 0 else 1, NIGHTS.count())
+	var sock_nights: Dictionary = _dictionary_of(data, "sock_nights")
+	for sock: Variant in sock_nights:
+		if sock is String and _int_of(sock_nights, sock as String) > 0:
+			_sock_nights[StringName(sock as String)] = mini(_int_of(sock_nights, sock as String), NIGHTS.count())
 	var looks: Dictionary = _dictionary_of(data, "looks")
 	for look: Variant in looks:
 		if look is String and looks[look] is bool:
@@ -236,8 +246,16 @@ func open_night() -> int:
 	return _night
 
 
+## Best night won with this sock (0 = none yet).
+func sock_night(sock: StringName) -> int:
+	return _sock_nights.get(sock, 0)
+
+
 ## Winning a night opens the next one. Returns the number of the night that opened, or 0.
-func win_night(number: int) -> int:
+func win_night(number: int, sock: StringName = &"") -> int:
+	if sock != &"" and number > sock_night(sock):
+		_sock_nights[sock] = number
+		_dirty = true
 	if number < _night or _night >= NIGHTS.count():
 		return 0
 	_night = number + 1
@@ -346,6 +364,7 @@ func unlock_everything() -> void:
 
 func _clear() -> void:
 	_night = 1
+	_sock_nights.clear()
 	_done.clear()
 	_progress.clear()
 	_evolutions.clear()

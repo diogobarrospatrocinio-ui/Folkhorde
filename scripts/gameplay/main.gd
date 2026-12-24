@@ -738,7 +738,7 @@ func _end_run(victory: bool) -> void:
 	if GameState.run_kind == GameState.RunKind.DAILY:
 		summary["daily_date"] = GameState.daily_date
 		summary["daily_record"] = SaveSystem.set_daily_record(GameState.daily_date, maxi(stats.max_force, stats.max_freed))
-	summary["night_opened"] = SaveSystem.win_night(NIGHTS.number_of(GameState.chosen_mode)) if victory else 0
+	summary["night_opened"] = SaveSystem.win_night(NIGHTS.number_of(GameState.chosen_mode), guardian.data.id) if victory else 0
 	challenges.finish(summary)
 	EventBus.run_ended.emit(victory, summary)
 	if not victory:

@@ -8,10 +8,8 @@ const GAME_SCENE: String = "res://scenes/main/main.tscn"
 const BUTTON_SIZE: Vector2 = Vector2(560.0, 70.0)
 const LOCKED_TINT: Color = Color(1.0, 1.0, 1.0, 0.75)
 
-## The playable guardians, the first one free from the start.
-@export var guardians: Array[GuardianData] = []
-## Shown as "coming soon", never playable.
-@export var soon: Array[SockPreviewData] = []
+## The socks on the clothesline, the first one chosen in a new game.
+@export var socks: SockSet
 
 var legends: LegendsScreen
 var code_screen: CodeScreen
@@ -58,7 +56,7 @@ func _robot_opens_a_run(seconds: float) -> void:
 	_play.pressed.emit()
 	await get_tree().create_timer(seconds * 0.5).timeout
 	var wanted: GuardianData = DebugArgs.guardian()
-	select.choose(wanted if wanted != null else guardians[0])
+	select.choose(wanted if wanted != null else socks.socks[0])
 	await get_tree().create_timer(seconds).timeout
 	select.weapon_buttons()[0].pressed.emit()
 	await get_tree().create_timer(seconds * 0.5).timeout
@@ -170,8 +168,7 @@ func _build() -> void:
 		_front.add_child(_debug_buttons())
 	select = GuardianSelect.new()
 	select.name = "GuardianSelect"
-	select.guardians = guardians
-	select.soon = soon
+	select.socks = socks
 	add_child(select)
 	select.closed.connect(_come_back.bind(_play))
 	select.chosen.connect(start_game)

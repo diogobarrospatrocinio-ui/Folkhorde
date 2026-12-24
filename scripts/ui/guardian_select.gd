@@ -1,34 +1,31 @@
 class_name GuardianSelect
 extends Control
-## What to play: the guardian (one card each, with a sentence about the style), one of the
-## three starting weapons of that guardian and the Noite. The Desafio Diário is always the
+## What to play: the socks on the clothesline (Clothesline) with what is good and bad about the
+## one selected, one of its three starting weapons and the Noite. The Desafio Diário is always the
 ## first night.
 
 signal closed()
 signal chosen(guardian: GuardianData)
 
 const NIGHTS: NightSet = preload("res://data/modes/night_set.tres")
-const CARD_SIZE: Vector2 = Vector2(610.0, 490.0)
-const SOON_SIZE: Vector2 = Vector2(250.0, 490.0)
-## A sock that is coming is seen in the half dark.
-const SOON_TINT: Color = Color(0.5, 0.46, 0.66)
-const PICTURE: Vector2i = Vector2i(270, 205)
-const WEAPON_SIZE: Vector2 = Vector2(458.0, 116.0)
-const WEAPON_ICON: float = 88.0
-const SHADOW_TINT: Color = Color(0.13, 0.1, 0.22)
+const WEAPON_SIZE: Vector2 = Vector2(640.0, 84.0)
+const TEXT_WIDTH: float = 840.0
+const WEAPON_ICON: float = 64.0
 
-var guardians: Array[GuardianData] = []
-var soon: Array[SockPreviewData] = []
+var socks: SockSet
+var line: Clothesline
 var daily: bool = false
 ## What is chosen on the screen.
 var guardian: GuardianData
 var weapon: WeaponData
 
 var _title: Label
-var _cards: HBoxContainer
-var _buttons: Array[Button] = []
-var _portraits: Array[ModelPortrait] = []
-var _weapons: HBoxContainer
+var _name: Label
+var _style: Label
+var _pro: Label
+var _con: Label
+var _best: Label
+var _weapons: VBoxContainer
 var _weapon_buttons: Array[Button] = []
 var _hint: Label
 var _mode: Button
@@ -40,16 +37,36 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var back: ColorRect = UiStyle.dim()
 	add_child(back)
-	var box: VBoxContainer = UiStyle.column(14)
+	var box: VBoxContainer = UiStyle.column(10)
 	add_child(UiStyle.fit(box))
-	_title = UiStyle.heading("", 62)
+	_title = UiStyle.heading("", 54)
 	box.add_child(_title)
-	_cards = UiStyle.row(26)
-	box.add_child(_cards)
-	box.add_child(UiStyle.heading_key(&"MENU_CHOOSE_WEAPON", 38, UiStyle.BONE))
-	_weapons = UiStyle.row(30)
-	box.add_child(_weapons)
-	_hint = UiStyle.label("", 29, UiStyle.MUTED)
+	line = Clothesline.new()
+	line.name = "Clothesline"
+	line.picked.connect(choose)
+	line.looked_at.connect(look_at_sock)
+	box.add_child(line)
+	var middle: HBoxContainer = UiStyle.row(30)
+	box.add_child(middle)
+	var about: PanelContainer = PanelContainer.new()
+	about.name = "About"
+	about.add_theme_stylebox_override(&"panel", UiStyle.panel_style(UiStyle.GOLD))
+	middle.add_child(about)
+	var words: VBoxContainer = UiStyle.column(6)
+	words.custom_minimum_size = Vector2(TEXT_WIDTH, 0.0)
+	about.add_child(words)
+	_name = UiStyle.heading("", 48)
+	words.add_child(_name)
+	_style = _line_of(words, 28, UiStyle.MUTED)
+	_pro = _line_of(words, 31, UiStyle.MOSS)
+	_con = _line_of(words, 31, UiStyle.RED)
+	_best = _line_of(words, 28, UiStyle.BONE)
+	var side: VBoxContainer = UiStyle.column(8)
+	middle.add_child(side)
+	side.add_child(UiStyle.heading_key(&"MENU_CHOOSE_WEAPON", 34, UiStyle.BONE))
+	_weapons = UiStyle.column(8)
+	side.add_child(_weapons)
+	_hint = UiStyle.label("", 27, UiStyle.MUTED)
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_hint)
 	var row: HBoxContainer = UiStyle.row(24)
@@ -76,12 +93,12 @@ func open_screen(for_daily: bool) -> void:
 	daily = for_daily
 	visible = true
 	var last: GuardianData = GameState.chosen_guardian
-	guardian = last if guardians.has(last) and SaveSystem.is_unlocked(last.id) else guardians[0]
+	guardian = last if socks.socks.has(last) and SaveSystem.is_unlocked(last.id) else socks.socks[0]
 	weapon = GameState.chosen_weapon if guardian.starting_weapons.has(GameState.chosen_weapon) else guardian.starting_weapon
 	if GameState.chosen_mode != null and NIGHTS.number_of(GameState.chosen_mode) > SaveSystem.open_night():
 		GameState.chosen_mode = null
 	_fill()
-	UiStyle.focus(_buttons[guardians.find(guardian)])
+	UiStyle.focus(line.peg_of(guardian))
 
 
 func close_screen() -> void:
@@ -133,17 +150,23 @@ func weapon_buttons() -> Array[Button]:
 
 
 func buttons() -> Array[Button]:
-	return _buttons
+	return line.buttons()
 
 
-## A guardian that is still locked cannot be chosen.
-func choose(wanted: GuardianData) -> void:
-	if not SaveSystem.is_unlocked(wanted.id):
+## The sock under the focus: it comes alive and tells what it is good and bad at.
+func look_at_sock(wanted: GuardianData) -> void:
+	if wanted == guardian or not visible:
 		return
 	guardian = wanted
 	weapon = guardian.starting_weapon
-	_fill()
-	UiStyle.focus(_weapon_buttons[0] if not _weapon_buttons.is_empty() else _start)
+	_show_sock()
+
+
+## Chosen with a click, a tap or the A button; a sock that is still locked cannot be chosen.
+func choose(wanted: GuardianData) -> void:
+	look_at_sock(wanted)
+	if SaveSystem.is_unlocked(wanted.id):
+		UiStyle.focus(_weapon_buttons[0] if not _weapon_buttons.is_empty() else _start)
 
 
 func choose_weapon(wanted: WeaponData) -> void:
@@ -153,23 +176,39 @@ func choose_weapon(wanted: WeaponData) -> void:
 
 
 func press_start() -> void:
+	if not SaveSystem.is_unlocked(guardian.id):
+		return
 	GameState.chosen_weapon = weapon
 	chosen.emit(guardian)
 
 
 func _fill() -> void:
 	_title.text = TitleScreen.daily_text(DailyChallenge.today()) if daily else tr(&"MENU_CHOOSE_GUARDIAN")
-	for old: Node in _cards.get_children():
-		_cards.remove_child(old)
-		old.queue_free()
-	_buttons.clear()
-	_portraits.clear()
-	for item: GuardianData in guardians:
-		_cards.add_child(_card(item))
-	for item: SockPreviewData in soon:
-		_cards.add_child(_soon_card(item))
-	_fill_weapons()
+	line.fill(socks)
+	_show_sock()
 	refresh_mode()
+
+
+func _show_sock() -> void:
+	var open: bool = SaveSystem.is_unlocked(guardian.id)
+	line.select(guardian)
+	_name.text = tr(guardian.display_name_key) if open else "???"
+	_name.add_theme_color_override(&"font_color", guardian.color if open else UiStyle.MUTED)
+	_style.text = tr(guardian.style_key) if open else tr(&"MENU_UNLOCK_BY") % tr(SaveSystem.CHALLENGES.challenge_for(guardian.id).goal_key)
+	_pro.text = "+  %s" % tr(guardian.pro_key) if open else ""
+	_con.text = "–  %s" % tr(guardian.con_key) if open else ""
+	var best: int = SaveSystem.sock_night(guardian.id)
+	_best.text = tr(&"MENU_BEST_NIGHT") % [best, tr(NIGHTS.night(best).name_key)] if best > 0 else tr(&"MENU_BEST_NIGHT_NONE")
+	_start.disabled = not open
+	_fill_weapons()
+
+
+func _line_of(box: VBoxContainer, font_size: int, color: Color) -> Label:
+	var out: Label = UiStyle.label("", font_size, color)
+	out.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	out.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(out)
+	return out
 
 
 func _fill_weapons() -> void:
@@ -190,7 +229,7 @@ func _weapon_button(item: WeaponData) -> Button:
 	b.pressed.connect(choose_weapon.bind(item))
 	var row: HBoxContainer = UiStyle.row(14, BoxContainer.ALIGNMENT_BEGIN)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 10)
 	b.add_child(row)
 	row.add_child(RewardIcon.picture_of(item.icon, UiStyle.GOLD if picked else UiStyle.MUTED, 0, WEAPON_ICON))
 	var words: Label = UiStyle.label(tr(item.name_key), 29, UiStyle.GOLD if picked else UiStyle.BONE)
@@ -200,74 +239,3 @@ func _weapon_button(item: WeaponData) -> Button:
 	row.add_child(words)
 	_weapon_buttons.append(b)
 	return b
-
-
-## Only to look at: it takes no focus and no click.
-func _soon_card(item: SockPreviewData) -> Control:
-	var card: PanelContainer = PanelContainer.new()
-	card.name = "Soon_%s" % String(item.name_key).to_lower()
-	card.custom_minimum_size = SOON_SIZE
-	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.add_theme_stylebox_override(&"panel", UiStyle.panel_style(UiStyle.EDGE.darkened(0.45), Color(0.04, 0.025, 0.08, 0.9)))
-	var box: VBoxContainer = UiStyle.column(10)
-	card.add_child(box)
-	var portrait: ModelPortrait = ModelPortrait.create(item.mesh, item.material, PICTURE * 2, item.rig)
-	card.add_child(portrait)
-	var picture: TextureRect = TextureRect.new()
-	picture.custom_minimum_size = Vector2(SOON_SIZE.x - 40.0, float(PICTURE.y))
-	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	picture.modulate = SOON_TINT
-	picture.texture = portrait.get_texture()
-	box.add_child(picture)
-	var title: Label = UiStyle.heading(tr(item.name_key), 36, UiStyle.MUTED)
-	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(title)
-	var words: Label = UiStyle.label(tr(&"MENU_SOON"), 28, UiStyle.VIOLET)
-	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(words)
-	return card
-
-
-func _card(item: GuardianData) -> Button:
-	var open: bool = SaveSystem.is_unlocked(item.id)
-	var card: Button = UiStyle.button("", 28, CARD_SIZE, &"ui_click" if open else &"ui_back")
-	card.name = "Card_%s" % item.id
-	UiStyle.card_button(card, UiStyle.GOLD if item == guardian else UiStyle.EDGE)
-	card.pressed.connect(choose.bind(item))
-	var box: VBoxContainer = UiStyle.column(6)
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 18)
-	card.add_child(box)
-	var picture: TextureRect = TextureRect.new()
-	picture.custom_minimum_size = Vector2(PICTURE)
-	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	picture.modulate = Color.WHITE if open else SHADOW_TINT
-	if item.mesh != null:
-		var portrait: ModelPortrait = ModelPortrait.create(item.mesh, item.material, PICTURE * 2, item.rig)
-		card.add_child(portrait)
-		picture.texture = portrait.get_texture()
-		_portraits.append(portrait)
-		if open:
-			card.focus_entered.connect(portrait.set.bind(&"turning", true))
-			card.focus_exited.connect(portrait.set.bind(&"turning", false))
-	box.add_child(picture)
-	box.add_child(UiStyle.heading(tr(item.display_name_key) if open else "???", 48, item.color if open else UiStyle.MUTED))
-	var challenge: ChallengeData = SaveSystem.CHALLENGES.challenge_for(item.id)
-	if open:
-		var style: Label = UiStyle.label(tr(item.style_key), 31, UiStyle.GOLD)
-		style.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		style.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		box.add_child(style)
-	var text: String = tr(item.description_key) if open else tr(&"MENU_UNLOCK_BY") % tr(challenge.goal_key)
-	var words: Label = UiStyle.label(text, 29, UiStyle.BONE if open else UiStyle.MUTED)
-	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	words.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	box.add_child(words)
-	_buttons.append(card)
-	return card

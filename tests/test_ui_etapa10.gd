@@ -153,7 +153,7 @@ func test_the_whole_menu_with_the_keyboard_and_with_the_controller() -> void:
 		assert_true(opened.is_empty(), "%s: not yet in the game" % way)
 		await _press(KEY_ENTER, ok)
 		assert_eq(opened.size(), 1, "%s: the game opens" % way)
-		assert_eq(GameState.chosen_guardian, title.guardians[0], "%s: with Iberê" % way)
+		assert_eq(GameState.chosen_guardian, title.socks.socks[0], "%s: with Iberê" % way)
 		await _close(title)
 
 

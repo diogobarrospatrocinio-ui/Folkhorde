@@ -134,6 +134,15 @@ const CLIPS: Dictionary[StringName, Dictionary] = {
 		"brow_up": [Vector2(0.0, 0.0), Vector2(0.24, 0.09), Vector2(0.8, 0.05), Vector2(1.1, 0.0)],
 		"tuft": [Vector2(0.0, 24.0), Vector2(0.2, -26.0), Vector2(0.5, 18.0), Vector2(0.84, -16.0), Vector2(1.1, 24.0)]}},
 	# The hand that was never there leaves her: she sways and falls flat, an ordinary sock.
+	# On the clothesline (seen upside down): the head is heavy and the mouth hangs open.
+	&"hang": {"length": 0.1, "stays": true, "keys": {
+		"squash": [Vector2(0.0, 1.1)],
+		"neck": [Vector2(0.0, 10.0)],
+		"head": [Vector2(0.0, 24.0)],
+		"up": [Vector2(0.0, 6.0)],
+		"down": [Vector2(0.0, 0.0)],
+		"brow": [Vector2(0.0, -20.0)],
+		"tuft": [Vector2(0.0, 60.0)]}},
 	&"fall": {"length": 1.0, "stays": true, "keys": {
 		"squash": [Vector2(0.0, 1.0), Vector2(0.22, 1.12), Vector2(0.62, 0.5), Vector2(0.74, 0.56), Vector2(1.0, 0.46)],
 		"push": [Vector2(0.0, 0.0), Vector2(0.62, 0.1), Vector2(1.0, 0.1)],

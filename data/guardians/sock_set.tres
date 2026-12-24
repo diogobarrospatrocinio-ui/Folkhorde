@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SockSet" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/sock_set.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/guardian_data.gd" id="sock"]
+[ext_resource type="Resource" path="res://data/guardians/ibere.tres" id="ibere"]
+[ext_resource type="Resource" path="res://data/guardians/general.tres" id="general"]
+[ext_resource type="Resource" path="res://data/guardians/jaci.tres" id="jaci"]
+[ext_resource type="Resource" path="res://data/guardians/bebe.tres" id="bebe"]
+
+[resource]
+script = ExtResource("1")
+socks = Array[ExtResource("sock")]([ExtResource("ibere"), ExtResource("general"), ExtResource("jaci"), ExtResource("bebe")])
+empty_pegs = 3
