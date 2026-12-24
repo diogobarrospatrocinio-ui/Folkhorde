@@ -4,5 +4,5 @@
 
 [resource]
 script = ExtResource("1_ee5h6")
-hp_growth_per_wave = 1.095
+hp_growth_per_wave = 1.08
 damage_growth_per_wave = 1.08

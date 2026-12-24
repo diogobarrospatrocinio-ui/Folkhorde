@@ -22,6 +22,8 @@ extends Resource
 ## Weapon damage she starts the run with, on top of her own (she fights the first waves alone and
 ## with one weapon). It fades to nothing in `early_waves` waves: from then on only purchases count.
 @export_range(0.0, 10.0, 0.05) var early_bonus: float = 0.0
+## Damage she does not take in the first wave (0.25 = 25% less); it fades with the same waves.
+@export_range(0.0, 0.9, 0.01) var early_guard: float = 0.0
 @export_range(1, 15, 1) var early_waves: int = 8
 
 @export_group("Big Show")

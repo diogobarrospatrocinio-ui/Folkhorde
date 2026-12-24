@@ -130,9 +130,9 @@ func test_the_help_of_the_first_waves_fades_away() -> void:
 	await _play(HOLEY)
 	var last: float = INF
 	for wave: int in range(1, HOLEY.freed_power.early_waves + 1):
-		assert_true(_main.freed.early_bonus(wave) < last, "less in wave %d" % wave)
-		last = _main.freed.early_bonus(wave)
-	assert_eq(_main.freed.early_bonus(HOLEY.freed_power.early_waves + 1), 0.0, "then she lives on her purchases")
+		assert_true(_main.freed.early_share(wave) < last, "less in wave %d" % wave)
+		last = _main.freed.early_share(wave)
+	assert_eq(_main.freed.early_share(HOLEY.freed_power.early_waves + 1), 0.0, "then she lives on her purchases")
 	_leave()
 
 

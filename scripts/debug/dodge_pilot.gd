@@ -21,10 +21,19 @@ const LATE_THINK_EVERY: int = 3
 const MARGIN: float = 0.35
 const LOOK_AHEAD: float = 2.2
 const FEAR_RADIUS: float = 3.4
+## Nobody stands next to a mob without friends around: with no allies the enemies weigh this
+## much more, and with FRIENDS of them as usual.
+const ALONE_FEAR: float = 3.0
+const FRIENDS: float = 25.0
+const ALONE_CAUTION: float = 1.8
 const WALL_ROOM: float = 4.0
+## Alone, it walks to the emptiest side of what the screen shows, this far away.
+const SIGHT: float = 13.0
+const OPEN_STEP: float = 7.0
+const OPEN_RADIUS: float = 5.0
 const ESCAPE_STEP: float = 0.5
 const ESCAPE_STEPS: int = 14
-const MAX_NEAR: int = 96
+const MAX_NEAR: int = 160
 
 var main: Main
 
@@ -48,6 +57,7 @@ var _look: int = 0
 var _near_at: PackedVector2Array
 var _near_fear: PackedFloat32Array
 var _near_count: int = 0
+var _caution: float = 1.0
 
 
 ## The enemies around, as they were in one look.
@@ -94,6 +104,8 @@ func steer(goal: Vector2) -> Vector2:
 		wants_dash = left < needed + 0.05
 		return _dir
 	_was_safe = true
+	if _caution > ALONE_CAUTION:
+		goal = _open_side(g, goal)
 	var best: Vector2 = Vector2.ZERO
 	var best_cost: float = _cost(g, g, goal, Vector2.ZERO)
 	for k: int in DIRECTIONS:
@@ -127,13 +139,35 @@ func _way_out(g: Vector2) -> Vector2:
 	return best
 
 
+## Where someone alone runs to: the side with the fewest enemies, on the way and there.
+func _open_side(g: Vector2, goal: Vector2) -> Vector2:
+	var best: Vector2 = goal
+	var least: float = INF
+	var limit: float = main.arena.half_size() - WALL_ROOM
+	for k: int in DIRECTIONS:
+		var d: Vector2 = Vector2.from_angle(TAU * float(k) / float(DIRECTIONS))
+		var there: Vector2 = g + d * OPEN_STEP
+		if absf(there.x) > limit or absf(there.y) > limit:
+			continue
+		var middle: Vector2 = g + d * OPEN_STEP * 0.5
+		var crowded: float = 0.02 * there.distance_to(goal) - 0.6 * d.dot(_dir)
+		for n: int in _near_count:
+			var away: float = minf(_near_at[n].distance_to(there), _near_at[n].distance_to(middle) + OPEN_RADIUS * 0.3)
+			if away < OPEN_RADIUS:
+				crowded += _near_fear[n] * (1.0 - away / OPEN_RADIUS)
+		if crowded < least:
+			least = crowded
+			best = there
+	return best
+
+
 func _cost(at: Vector2, half_way: Vector2, goal: Vector2, d: Vector2) -> float:
 	if _blocked(at) or _blocked(half_way):
 		return 1000.0
 	var cost: float = 0.3 * at.distance_to(goal) - 0.35 * d.dot(_dir)
 	if _danger(at) < 1.2 or _danger(half_way) < 0.8:
 		cost += 60.0
-	cost += _fear(at) * 1.6 + _fear(half_way)
+	cost += (_fear(at) * 1.6 + _fear(half_way)) * _caution
 	var limit: float = main.arena.half_size() - WALL_ROOM
 	cost += maxf(absf(at.x) - limit, 0.0) * 1.5 + maxf(absf(at.y) - limit, 0.0) * 1.5
 	return cost
@@ -200,9 +234,10 @@ func _look_around() -> void:
 	var crowd: CrowdManager = main.arena.crowd
 	if _found.size() != crowd.unit_capacity():
 		_found.resize(crowd.unit_capacity())
+	_caution = lerpf(ALONE_FEAR, 1.0, clampf(float(crowd.ally_count) / FRIENDS, 0.0, 1.0))
 	var now: Look = _looks[_look]
 	now.count = 0
-	for k: int in crowd.get_units_in_radius(main.guardian.global_position, FEAR_RADIUS + LOOK_AHEAD + 1.5, CrowdManager.TEAM_ENEMY, _found):
+	for k: int in crowd.get_units_in_radius(main.guardian.global_position, SIGHT, CrowdManager.TEAM_ENEMY, _found):
 		var unit: int = _found[k]
 		if not crowd.is_alive(unit) or now.count >= MAX_NEAR:
 			continue

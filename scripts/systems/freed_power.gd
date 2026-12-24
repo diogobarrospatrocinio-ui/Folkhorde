@@ -68,19 +68,22 @@ func _physics_process(delta: float) -> void:
 		refresh()
 
 
-## Help of the first waves: all of it in wave 1, less in each wave, nothing after early_waves.
-func early_bonus(wave: int) -> float:
+## Help of the first waves: 1 in wave 1, less in each wave, 0 after early_waves.
+func early_share(wave: int) -> float:
 	if data == null:
 		return 0.0
-	return data.early_bonus * clampf(1.0 - float(maxi(wave, 1) - 1) / float(data.early_waves), 0.0, 1.0)
+	return clampf(1.0 - float(maxi(wave, 1) - 1) / float(data.early_waves), 0.0, 1.0)
 
 
 ## Public so tests can drive it.
 func refresh() -> void:
-	var early: float = early_bonus(GameState.wave)
+	var early: float = early_share(GameState.wave)
 	if not is_equal_approx(early, _early_shown):
 		_early_shown = early
-		GameState.stats.set_source(EARLY_SOURCE, [StatModifierData.make(StatModifierData.Stat.WEAPON_DAMAGE, early)] as Array[StatModifierData], 1.0, true)
+		GameState.stats.set_source(EARLY_SOURCE, [
+			StatModifierData.make(StatModifierData.Stat.WEAPON_DAMAGE, data.early_bonus),
+			StatModifierData.make(StatModifierData.Stat.GUARDIAN_DAMAGE_TAKEN, -data.early_guard),
+		] as Array[StatModifierData], early, true)
 	var now: float = bonus()
 	if is_equal_approx(now, _shown):
 		return

@@ -66,8 +66,8 @@ func test_legion_force_follows_spawns_conversions_and_deaths() -> void:
 
 func test_difficulty_multiplier_per_wave() -> void:
 	assert_almost(DIFFICULTY.hp_multiplier(1), 1.0, 0.00001, "wave 1")
-	assert_almost(DIFFICULTY.hp_multiplier(2), 1.095, 0.00001, "wave 2")
-	assert_almost(DIFFICULTY.hp_multiplier(5), pow(1.095, 4.0), 0.00001, "wave 5")
+	assert_almost(DIFFICULTY.hp_multiplier(2), 1.08, 0.00001, "wave 2")
+	assert_almost(DIFFICULTY.hp_multiplier(5), pow(1.08, 4.0), 0.00001, "wave 5")
 	assert_almost(DIFFICULTY.damage_multiplier(15), pow(1.08, 14.0), 0.0001, "wave 15")
 	assert_almost(DIFFICULTY.hp_multiplier(0), 1.0, 0.00001, "wave 0 clamps to 1")
 
@@ -77,7 +77,7 @@ func test_enemies_scale_allies_do_not() -> void:
 	crowd.aura_center = Vector3.ZERO
 	crowd.aura_radius = 5.0
 	crowd.set_wave(3)
-	var m: float = pow(1.095, 2.0)
+	var m: float = pow(1.08, 2.0)
 	var enemy: int = crowd.spawn_unit(0, ENEMY, Vector3(1.0, 0.0, 0.0))
 	assert_almost(crowd.get_max_hp(enemy), 20.0 * m, 0.001, "enemy hp at wave 3")
 	assert_almost(crowd.get_damage(enemy), 4.0 * pow(1.08, 2.0), 0.001, "enemy damage at wave 3")
@@ -167,7 +167,7 @@ func test_guardian_hp_invulnerability_and_death() -> void:
 	runner.add_child(guardian)
 	GameState.set_guardian_invincible(false)
 	var hp: float = guardian.data.max_hp
-	assert_almost(guardian.hp, 38.0, 0.001, "38 hp (30 in the design; the last two stages raised it)")
+	assert_almost(guardian.hp, 42.0, 0.001, "42 hp (30 in the design; the last two stages raised it)")
 	guardian.take_damage(5.0)
 	assert_almost(guardian.hp, hp - 5.0, 0.001, "hit applied")
 	assert_true(guardian.is_invulnerable(), "briefly invulnerable")
