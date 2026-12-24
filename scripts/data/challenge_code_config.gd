@@ -5,8 +5,11 @@ extends Resource
 ## order or the numbers makes every code already shared open another run. New guardians and
 ## modes only go at the end.
 
-## 64 words from Brazilian folklore and forests, no accents, at most 10 letters.
+## 64 words of a bedroom full of toys, no accents, at most 10 letters.
 @export var words: PackedStringArray = PackedStringArray()
+## The words of the first codes ever shared, in the same places: they still open the same runs.
+## Never shown by the game.
+@export var old_words: PackedStringArray = PackedStringArray()
 ## Numbers after each word (4 digits).
 @export var numbers_per_word: int = 10000
 ## Scramble: must share no factor with words × numbers.
@@ -19,6 +22,12 @@ extends Resource
 @export var modes: Array[RunModeData] = []
 ## Nights written as a fifth digit (2 to 4).
 @export var nights: Array[RunModeData] = []
+
+
+## Place of a word in the table, or -1.
+func word_index(word: String) -> int:
+	var at: int = words.find(word)
+	return at if at >= 0 else old_words.find(word)
 
 
 func code_count() -> int:

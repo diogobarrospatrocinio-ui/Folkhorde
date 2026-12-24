@@ -1,20 +1,20 @@
 keys,pt_BR,en
-GAME_TITLE,Folkhorde: A Noite da Cuca,Folkhorde: The Night of the Cuca
-GUARDIAN_IBERE_NAME,Iberê,Iberê
-GUARDIAN_IBERE_DESC,"Horda enorme, mas destreinada: as suas escolhas a deixam forte. 3 armas que crescem com cada aliado vivo.",A huge but untrained horde: your choices make it strong. 3 weapons that grow with every living ally.
-UNIT_SAPO_NAME,Sapo-Cururu,Cane Toad
-UNIT_MORCEGO_NAME,Morcego-Vampiro,Vampire Bat
-HUD_LEGION_FORCE,FORÇA DA LEGIÃO,LEGION FORCE
+GAME_TITLE,Meia-Noite,Sock O'Clock
+GUARDIAN_IBERE_NAME,Meia Comum,Plain Sock
+GUARDIAN_IBERE_DESC,"Turma enorme, mas destreinada: as suas escolhas a deixam forte. 3 armas que crescem com cada aliado vivo.",A huge but untrained crew: your choices make it strong. 3 weapons that grow with every living ally.
+UNIT_SAPO_NAME,Sapo de Corda,Wind-Up Frog
+UNIT_MORCEGO_NAME,Aviãozinho de Papel,Paper Plane
+HUD_LEGION_FORCE,FORÇA DA TURMA,CREW FORCE
 HUD_HP,Vida %d / %d,Life %d / %d
 HUD_WAVE,Onda %d,Wave %d
-HUD_LUZ,Luz: %d,Light: %d
+HUD_LUZ,Retalhos: %d,Scraps: %d
 HUD_FURY,FÚRIA!,FURY!
 HUD_FPS,FPS: %d,FPS: %d
 DEFEAT_TITLE,Derrota,Defeat
-DEFEAT_SUBTITLE,O Guardião caiu.,The Guardian has fallen.
+DEFEAT_SUBTITLE,A Meia caiu da mão.,The Sock slipped off the hand.
 DEFEAT_RETRY,Jogar de novo,Play again
-UNIT_ONCA_NAME,Onça-Pintada,Jaguar
-UNIT_SACI_NAME,Saci,Saci
+UNIT_ONCA_NAME,Dinossauro de Plástico,Plastic Dinosaur
+UNIT_SACI_NAME,Pião,Spinning Top
 HUD_TIME_LEFT,faltam %s,%s left
 HUD_LEVEL,Nível %d,Level %d
 FORMATION_ESCUDO,Escudo,Shield
@@ -26,277 +26,277 @@ LEVELUP_TITLE,Nível %d!,Level %d!
 LEVELUP_HINT,"Escolha uma carta: 1, 2, 3, o mouse ou o controle","Pick a card: 1, 2, 3, the mouse or the controller"
 LEVELUP_NEW,Novo!,New!
 LEVELUP_LEVEL,Nível %d,Level %d
-LEVELUP_BOON,Dom,Boon
+LEVELUP_BOON,Costura,Stitch
 LEVELUP_REROLL,Trocar cartas (grátis: %d),Reroll (free: %d)
-LEVELUP_SKIP,Pular (+%d de Luz),Skip (+%d Light)
-WEAPON_ZARABATANA_NAME,Zarabatana,Blowgun
-WEAPON_ZARABATANA_DESC,Dardos nos inimigos mais próximos.,Darts at the nearest enemies.
-WEAPON_BORDUNA_NAME,Borduna,War Club
-WEAPON_BORDUNA_DESC,Golpe giratório em volta do Guardião.,Spinning blow around the Guardian.
-BOON_AURA_AMPLA_NAME,Aura Ampla,Wide Aura
-BOON_FILEIRAS_MAIORES_NAME,Fileiras Maiores,Bigger Ranks
-BOON_SANGUE_VALENTE_NAME,Sangue Valente,Brave Blood
-BOON_COURO_GROSSO_NAME,Couro Grosso,Thick Hide
-RELIC_DENTE_DO_LOBISOMEM_NAME,Dente do Lobisomem,Werewolf Fang
-RELIC_ESCAMA_DA_IARA_NAME,Escama da Iara,Iara's Scale
-RELIC_CASCO_DO_JABUTI_NAME,Casco do Jabuti,Tortoise Shell
-RELIC_OLHO_DA_CORUJA_NAME,Olho da Coruja,Owl's Eye
+LEVELUP_SKIP,Pular (+%d Retalhos),Skip (+%d Scraps)
+WEAPON_ZARABATANA_NAME,Estilingue de Botões,Button Slingshot
+WEAPON_ZARABATANA_DESC,Botões nos inimigos mais próximos.,Buttons at the nearest enemies.
+WEAPON_BORDUNA_NAME,Régua de Madeira,Wooden Ruler
+WEAPON_BORDUNA_DESC,Golpe giratório em volta da Meia.,Spinning blow around the Sock.
+BOON_AURA_AMPLA_NAME,Luz Mais Forte,Brighter Light
+BOON_FILEIRAS_MAIORES_NAME,Caixa de Brinquedos,Toy Box
+BOON_SANGUE_VALENTE_NAME,Corda Toda,Fully Wound
+BOON_COURO_GROSSO_NAME,Costura Dupla,Double Seam
+RELIC_DENTE_DO_LOBISOMEM_NAME,Garra do Urso,Bear Claw
+RELIC_ESCAMA_DA_IARA_NAME,Fita Luminosa,Glowing Ribbon
+RELIC_CASCO_DO_JABUTI_NAME,Dedal,Thimble
+RELIC_OLHO_DA_CORUJA_NAME,Lupa,Magnifying Glass
 RARITY_0,Comum,Common
-RARITY_1,Rara,Rare
-RARITY_2,Épica,Epic
-RARITY_3,Lendária,Legendary
+RARITY_1,Raro,Rare
+RARITY_2,Épico,Epic
+RARITY_3,Lendário,Legendary
 SHOP_TITLE,Loja,Shop
 SHOP_EMPTY,Esgotado,Sold out
-SHOP_BUY,Comprar: %d de Luz,Buy: %d Light
+SHOP_BUY,Comprar: %d Retalhos,Buy: %d Scraps
 SHOP_LOCK,Travar,Lock
 SHOP_UNLOCK,Destravar,Unlock
-SHOP_REROLL,Trocar ofertas: %d de Luz,Reroll: %d Light
+SHOP_REROLL,Trocar ofertas: %d Retalhos,Reroll: %d Scraps
 SHOP_NEXT_WAVE,Próxima onda,Next wave
 VICTORY_TITLE,Amanhecer!,Dawn!
-VICTORY_SUBTITLE,A Cuca caiu e a Noite Sem Fim acabou.,The Cuca has fallen and the Endless Night is over.
+VICTORY_SUBTITLE,Os fios caíram e o quarto é dos brinquedos outra vez.,The threads fell and the room belongs to the toys again.
 TOUCH_FORMATION,Formação,Formation
 PURIFICATION_COUNT,+%d!,+%d!
-BOSS_LOBISOMEM,LOBISOMEM,WEREWOLF
-BOSS_LOBISOMEM_WITH_ARTICLE,O LOBISOMEM,THE WEREWOLF
-BOSS_JOINS,%s SE JUNTA À LEGIÃO,%s JOINS THE LEGION
-TOTEM_SAPO_NAME,Totem do Sapo,Toad Totem
-TOTEM_MORCEGO_NAME,Totem do Morcego,Bat Totem
-TOTEM_ONCA_NAME,Totem da Onça,Jaguar Totem
-TOTEM_SACI_NAME,Totem do Saci,Saci Totem
-TOTEM_CURUPIRA_NAME,Totem do Curupira,Curupira Totem
-TOTEM_MULA_NAME,Totem da Mula,Headless Mule Totem
+BOSS_LOBISOMEM,URSO RASGADO,TORN TEDDY
+BOSS_LOBISOMEM_WITH_ARTICLE,O URSO RASGADO,THE TORN TEDDY
+BOSS_JOINS,%s ENTRA NA TURMA,%s JOINS THE CREW
+TOTEM_SAPO_NAME,Pôster do Sapo,Frog Poster
+TOTEM_MORCEGO_NAME,Pôster do Aviãozinho,Plane Poster
+TOTEM_ONCA_NAME,Pôster do Dinossauro,Dinosaur Poster
+TOTEM_SACI_NAME,Pôster do Pião,Spinning Top Poster
+TOTEM_CURUPIRA_NAME,Pôster do Macaco,Monkey Poster
+TOTEM_MULA_NAME,Pôster do Carrinho,Car Poster
 TOTEM_DESC,"%s aparece com o dobro da frequência nas próximas ondas, e parte já chega com brilho dourado: vira aliado onde cair.","%s shows up twice as often in the next waves, and some arrive glowing gold: they join you wherever they fall."
-UNIT_CURUPIRA_NAME,Curupira,Curupira
-UNIT_MULA_NAME,Mula sem Cabeça,Headless Mule
-TRIBE_SAPO,Sapos,Toads
-TRIBE_MORCEGO,Morcegos,Bats
-TRIBE_ONCA,Onças,Jaguars
-TRIBE_SACI,Sacis,Sacis
-TRIBE_CURUPIRA,Curupiras,Curupiras
-TRIBE_MULA,Mulas,Mules
+UNIT_CURUPIRA_NAME,Macaco de Pratos,Cymbal Monkey
+UNIT_MULA_NAME,Carrinho de Fricção,Pull-Back Car
+TRIBE_SAPO,Sapos,Frogs
+TRIBE_MORCEGO,Aviões,Planes
+TRIBE_ONCA,Dinos,Dinos
+TRIBE_SACI,Piões,Tops
+TRIBE_CURUPIRA,Macacos,Monkeys
+TRIBE_MULA,Carrinhos,Cars
 TRIBE_SAPO_3,+20% de vida,+20% life
-TRIBE_SAPO_9,explodem em ácido ao morrer,burst into acid when they die
-TRIBE_SAPO_27,metade dos que morrem volta como girino,half of the fallen come back as tadpoles
+TRIBE_SAPO_9,estouram em cola ao cair,burst into glue when they fall
+TRIBE_SAPO_27,metade dos que caem volta como sapinho,half of the fallen come back as little frogs
 TRIBE_MORCEGO_3,+20% de velocidade,+20% speed
 TRIBE_MORCEGO_9,roubo de vida dobrado,double lifesteal
-TRIBE_MORCEGO_27,revoada a cada 10 s,a flock sweeps by every 10 s
+TRIBE_MORCEGO_27,uma esquadrilha a cada 10 s,a squadron flies by every 10 s
 TRIBE_ONCA_3,+15% de dano,+15% damage
-TRIBE_ONCA_9,"bote a cada 2,5 s",pounce every 2.5 s
-TRIBE_ONCA_27,o bote atordoa,the pounce stuns
+TRIBE_ONCA_9,"pulo a cada 2,5 s",leap every 2.5 s
+TRIBE_ONCA_27,o pulo atordoa,the leap stuns
 TRIBE_SACI_3,redemoinho maior,bigger whirlwind
 TRIBE_SACI_9,redemoinhos causam dano,whirlwinds deal damage
 TRIBE_SACI_27,redemoinhos juntos viram tornado,whirlwinds together become a tornado
 TRIBE_CURUPIRA_3,a confusão dura 3 s,confusion lasts 3 s
 TRIBE_CURUPIRA_9,confusos levam +30% de dano,the confused take +30% damage
-TRIBE_CURUPIRA_27,pegadas viram armadilhas,footprints become traps
+TRIBE_CURUPIRA_27,notas viram armadilhas,notes become traps
 TRIBE_MULA_3,rastro de fogo maior,bigger fire trail
 TRIBE_MULA_9,imunes a lentidão,immune to slowing
-TRIBE_MULA_27,estouro a cada 12 s,stampede every 12 s
+TRIBE_MULA_27,corrida a cada 12 s,race every 12 s
 HUD_TRIBE_NEAR,%s %d/%d: %s,%s %d/%d: %s
 HUD_TRIBE_REACHED,%s com %d de Força: %s!,%s at %d Force: %s!
 HUD_NEEDS_FORCE,Precisa de %d,Needs %d
-HUD_OFFERING,Oferenda,Offering
-TOAST_OFFERING,Oferenda liberada! Shift (ou X) sacrifica 10 de Força por um efeito enorme,Offering unlocked! Shift (or X) sacrifices 10 Force for a huge effect
-OFFERING_SAPO,Chuva Ácida!,Acid Rain!
-OFFERING_MORCEGO,Revoada!,Great Flock!
-OFFERING_ONCA,Estouro de Onças!,Jaguar Stampede!
+HUD_OFFERING,Grande Show,Big Show
+TOAST_OFFERING,Grande Show liberado! Shift (ou X) gasta 10 de Força num número enorme,Big Show unlocked! Shift (or X) spends 10 Force on a huge number
+OFFERING_SAPO,Chuva de Cola!,Glue Rain!
+OFFERING_MORCEGO,Esquadrilha!,Squadron!
+OFFERING_ONCA,Estouro de Dinos!,Dino Stampede!
 OFFERING_SACI,Tornado!,Tornado!
-OFFERING_CURUPIRA,Mata Viva!,Living Woods!
-OFFERING_MULA,Estouro da Boiada!,Fire Stampede!
+OFFERING_CURUPIRA,Novelo Vivo!,Living Yarn!
+OFFERING_MULA,Grande Corrida!,Big Race!
 TRAIN_NAME,Treinar %s,Train %s
-TRAIN_DESC,"Conta como +%d de Força de %s para os bônus de tribo (3, 9 e 27).","Counts as +%d Force of %s for the tribe bonuses (3, 9 and 27)."
-RELIC_PENA_DO_UIRAPURU_NAME,Pena do Uirapuru,Uirapuru Feather
-RELIC_GORRO_DO_SACI_NAME,Gorro do Saci,Saci's Cap
-RELIC_GORRO_DO_SACI_DESC,1 de cada 5 inimigos mortos fora da aura também vira aliado.,The magic cap of the one-legged trickster. 1 in 5 enemies killed outside the aura also joins you.
-ABILITY_GRITO_DA_MATA,Grito da Mata,Cry of the Woods
-BOON_PASSO_LIGEIRO_NAME,Passo Ligeiro,Light Step
-BOON_ELO_DA_TRIBO_NAME,Elo da Tribo,Tribe Bond
-BOON_BENCAO_DA_FUSAO_NAME,Bênção da Fusão,Blessing of Fusion
-BOON_VIGOR_DO_GUARDIAO_NAME,Vigor do Guardião,Guardian's Vigor
-TOUCH_OFFERING,Oferenda,Offering
-WEAPON_FOGO_DE_TOCHA_NAME,Fogo de Tocha,Torch Fire
+TRAIN_DESC,"Conta como +%d de Força de %s para os bônus de coleção (3, 9 e 27).","Counts as +%d Force of %s for the collection bonuses (3, 9 and 27)."
+RELIC_PENA_DO_UIRAPURU_NAME,Bailarina da Caixinha,Music Box Dancer
+RELIC_GORRO_DO_SACI_NAME,Gorro de Dormir,Sleeping Cap
+RELIC_GORRO_DO_SACI_DESC,1 de cada 5 inimigos derrotados fora da luz também vira aliado.,1 in 5 enemies defeated outside the light also joins you.
+ABILITY_GRITO_DA_MATA,Chulé,Stinky Wave
+BOON_PASSO_LIGEIRO_NAME,Rodinhas,Little Wheels
+BOON_ELO_DA_TRIBO_NAME,Colecionador,Collector
+BOON_BENCAO_DA_FUSAO_NAME,Remendo Caprichado,Careful Patch
+BOON_VIGOR_DO_GUARDIAO_NAME,Lã Grossa,Thick Wool
+TOUCH_OFFERING,Grande Show,Big Show
+WEAPON_FOGO_DE_TOCHA_NAME,Vela de Aniversário,Birthday Candle
 WEAPON_FOGO_DE_TOCHA_DESC,Deixa um rastro de fogo por onde você anda.,Leaves a trail of fire where you walk.
-WEAPON_MARACA_NAME,Maracá,Maraca
+WEAPON_MARACA_NAME,Chocalho,Baby Rattle
 WEAPON_MARACA_DESC,Onda de som que fere e atordoa. Os aliados perto atacam mais rápido.,Sound wave that hurts and stuns. Nearby allies attack faster.
-WEAPON_BOLEADEIRA_NAME,Boleadeira,Bolas
-WEAPON_BOLEADEIRA_DESC,"Fere e prende inimigos no lugar, primeiro os de dentro da aura.","Hurts enemies and ties them to the spot, first those inside the aura."
-WEAPON_TAMBOR_DE_GUERRA_NAME,Tambor de Guerra,War Drum
+WEAPON_BOLEADEIRA_NAME,Ioiô,Yo-Yo
+WEAPON_BOLEADEIRA_DESC,"Fere e prende inimigos no lugar, primeiro os de dentro da luz.","Hurts enemies and ties them to the spot, first those inside the light."
+WEAPON_TAMBOR_DE_GUERRA_NAME,Tambor de Lata,Tin Drum
 WEAPON_TAMBOR_DE_GUERRA_DESC,Cada batida fere os inimigos e fortalece os aliados perto.,Every beat hurts the enemies and strengthens nearby allies.
 TOUCH_ABILITY,Habilidade,Ability
-BOSS_BOITATA,BOITATÁ,BOITATÁ
-BOSS_BOITATA_WITH_ARTICLE,O BOITATÁ,THE BOITATÁ
-BOSS_CUCA,CUCA,CUCA
-BOSS_CUCA_PHASE2,EXÉRCITO ESPELHO!,MIRROR ARMY!
-BOSS_CUCA_CAULDRONS,Caldeirões acesos: %d,Cauldrons lit: %d
-BOSS_CUCA_MIRROR,Caldeirões acesos: %d · Exército espelho: %d,Cauldrons lit: %d · Mirror army: %d
+BOSS_BOITATA,TREM ELÉTRICO,ELECTRIC TRAIN
+BOSS_BOITATA_WITH_ARTICLE,O TREM ELÉTRICO,THE ELECTRIC TRAIN
+BOSS_CUCA,MARIONETISTA,THE PUPPETEER
+BOSS_CUCA_PHASE2,TURMA ESPELHO!,MIRROR CREW!
+BOSS_CUCA_CAULDRONS,Caixas-surpresa abertas: %d,Jack-in-the-boxes open: %d
+BOSS_CUCA_MIRROR,Caixas-surpresa abertas: %d · Turma espelho: %d,Jack-in-the-boxes open: %d · Mirror crew: %d
 VICTORY_SUNRISE,AMANHECEU!,THE SUN RISES!
 HUD_TIME_ENDLESS,Até o fim,To the end
 END_WAVE,Onda alcançada,Wave reached
 END_TIME,Tempo,Time
-END_MAX_FORCE,Maior Força da Legião,Highest Legion Force
-END_BIGGEST_PURIFICATION,Maior Onda de Purificação,Biggest Purification Wave
+END_MAX_FORCE,Maior Força da Turma,Highest Crew Force
+END_BIGGEST_PURIFICATION,Maior Tesourada,Biggest Snip
 END_KILLS,Inimigos derrotados,Enemies defeated
-END_CONVERSIONS,Criaturas purificadas,Creatures purified
-END_BOSSES,Chefes na Legião,Bosses in the Legion
-TOAST_MARKS,Saia das marcas no chão! A horda não segura esses golpes,Get off the marks on the ground! The horde cannot block those blows
-TOAST_HUNTERS,Caçadores! Os vermelhos ignoram a horda e só querem você,Hunters! The red ones ignore the horde and only want you
-TOAST_STAMPEDE,Estouro da boiada! Ache a faixa livre,Stampede! Find the free lane
-TOAST_RAIN,Chuva de feitiços! Não pare de andar,Rain of spells! Keep moving
+END_CONVERSIONS,Fios cortados,Threads cut
+END_BOSSES,Chefes na turma,Bosses in the crew
+TOAST_MARKS,Saia das marcas no chão! A turma não segura esses golpes,Get off the marks on the floor! The crew cannot block those blows
+TOAST_HUNTERS,Caçadores! Os vermelhos ignoram a turma e só querem você,Hunters! The red ones ignore the crew and only want you
+TOAST_STAMPEDE,Corrida maluca! Ache a faixa livre,Crazy race! Find the free lane
+TOAST_RAIN,Chuva de alfinetes! Não pare de andar,Rain of pins! Keep moving
 TOAST_AMBUSH,Cerco! Saia pela abertura,Ambush! Leave through the opening
-TOAST_HUNTER_PACK,Matilha de caçadores!,Pack of hunters!
+TOAST_HUNTER_PACK,Bando de caçadores!,Pack of hunters!
 PAUSE_TITLE,Pausa,Paused
 PAUSE_CONTINUE,Continuar,Continue
 PAUSE_RESTART,Recomeçar a partida,Restart the run
-RELIC_FOGUEIRA_DOS_ANCESTRAIS_NAME,Fogueira dos Ancestrais,Ancestors' Bonfire
+RELIC_FOGUEIRA_DOS_ANCESTRAIS_NAME,Bolsa de Água Quente,Hot Water Bottle
 RELIC_FOGUEIRA_DOS_ANCESTRAIS_DESC,Aliados perto de você recuperam 1 de vida por segundo.,Allies near you regain 1 life per second.
-RELIC_COCAR_DO_CACIQUE_NAME,Cocar do Cacique,Chief's Headdress
-RELIC_FOGO_FATUO_NAME,Fogo-Fátuo,Will-o'-the-Wisp
-RELIC_FOGO_FATUO_DESC,Aliados que morrem explodem em chamas.,Allies that die burst into flames.
-RELIC_LUA_CHEIA_NAME,Lua Cheia,Full Moon
-RELIC_LUA_CHEIA_DESC,"A cada 30 s, a horda fica 50% maior e mais forte por 5 s.",Every 30 s the horde grows 50% bigger and stronger for 5 s.
-RELIC_PACTO_COM_A_NOITE_NAME,Pacto com a Noite,Pact with the Night
-RELIC_CORACAO_DA_MATA_NAME,Coração da Mata,Heart of the Woods
-RELIC_CORACAO_DA_MATA_DESC,"Com 100 de Força, uma Onda de Purificação grátis a cada 20 s.","At 100 Force, a free Purification Wave every 20 s."
+RELIC_COCAR_DO_CACIQUE_NAME,Chapéu de Jornal,Newspaper Hat
+RELIC_FOGO_FATUO_NAME,Vela Estrelinha,Sparkler
+RELIC_FOGO_FATUO_DESC,Aliados que caem explodem em chamas.,Allies that fall burst into flames.
+RELIC_LUA_CHEIA_NAME,Despertador,Alarm Clock
+RELIC_LUA_CHEIA_DESC,"A cada 30 s, a turma fica 50% maior e mais forte por 5 s.",Every 30 s the crew grows 50% bigger and stronger for 5 s.
+RELIC_PACTO_COM_A_NOITE_NAME,Lanterna de Bolso,Pocket Flashlight
+RELIC_CORACAO_DA_MATA_NAME,Tesoura Encantada,Enchanted Scissors
+RELIC_CORACAO_DA_MATA_DESC,"Com 100 de Força, uma Tesourada grátis a cada 20 s.","At 100 Force, a free Snip every 20 s."
 LEVELUP_EVOLUTION,EVOLUÇÃO de %s,EVOLUTION of %s
-EVOLUTION_CANTO_DO_UIRAPURU_NAME,Canto do Uirapuru,Song of the Uirapuru
+EVOLUTION_CANTO_DO_UIRAPURU_NAME,Canção de Ninar,Lullaby
 EVOLUTION_CANTO_DO_UIRAPURU_DESC,Inimigos atordoados com menos de 30% de vida passam para o seu lado.,Stunned enemies below 30% life join your side.
-EVOLUTION_TAMBOR_DO_LOBISOMEM_NAME,Tambor do Lobisomem,Werewolf Drum
-EVOLUTION_TAMBOR_DO_LOBISOMEM_DESC,Cada batida é um uivo: toda a horda ganha +50% de dano e rouba vida.,Every beat is a howl: the whole horde gains +50% damage and steals life.
-EVOLUTION_REDE_DA_IARA_NAME,Rede da Iara,Iara's Net
-EVOLUTION_REDE_DA_IARA_DESC,Prende todos os inimigos em volta e os puxa para dentro da aura.,Ties every enemy around you and drags them into the aura.
-EVOLUTION_TRILHA_DO_BOITATA_NAME,Trilha do Boitatá,Boitatá's Trail
-EVOLUTION_TRILHA_DO_BOITATA_DESC,O rastro vira uma serpente de fogo que caça os inimigos.,The trail becomes a serpent of fire that hunts enemies.
-EVOLUTION_DARDO_DA_CORUJA_NAME,Dardo da Coruja,Owl Dart
-EVOLUTION_DARDO_DA_CORUJA_DESC,Cada dardo ricocheteia entre 3 inimigos.,Each dart ricochets between 3 enemies.
-ALTAR_LUZ_NAME,Altar de Luz,Altar of Light
-ALTAR_LUZ_HINT,fique aqui: a aura dobra por 10 s,stay here: the aura doubles for 10 s
-ALTAR_LUZ_DONE,A Aura de Luz dobrou de tamanho!,The Aura of Light doubled in size!
-ALTAR_DESAFIO_NAME,Altar do Desafio,Altar of Challenge
-ALTAR_DESAFIO_HINT,chama uma elite: vença e ganhe uma relíquia,calls an elite: win and earn a relic
+EVOLUTION_TAMBOR_DO_LOBISOMEM_NAME,Tambor do Urso,Bear Drum
+EVOLUTION_TAMBOR_DO_LOBISOMEM_DESC,Cada batida é um rugido: toda a turma ganha +50% de dano e rouba vida.,Every beat is a roar: the whole crew gains +50% damage and steals life.
+EVOLUTION_REDE_DA_IARA_NAME,Cama de Gato,Cat's Cradle
+EVOLUTION_REDE_DA_IARA_DESC,Prende todos os inimigos em volta e os puxa para dentro da luz.,Ties every enemy around you and drags them into the light.
+EVOLUTION_TRILHA_DO_BOITATA_NAME,Trem de Faíscas,Spark Train
+EVOLUTION_TRILHA_DO_BOITATA_DESC,O rastro vira um trem de fogo que caça os inimigos.,The trail becomes a train of fire that hunts enemies.
+EVOLUTION_DARDO_DA_CORUJA_NAME,Botão Saltitante,Bouncing Button
+EVOLUTION_DARDO_DA_CORUJA_DESC,Cada botão ricocheteia entre 3 inimigos.,Each button ricochets between 3 enemies.
+ALTAR_LUZ_NAME,Abajur de Estrela,Star Night Light
+ALTAR_LUZ_HINT,fique aqui: a sua luz dobra por 10 s,stay here: your light doubles for 10 s
+ALTAR_LUZ_DONE,A sua luz dobrou de tamanho!,Your light doubled in size!
+ALTAR_DESAFIO_NAME,Tambor do Desafio,Challenge Drum
+ALTAR_DESAFIO_HINT,chama uma elite: vença e ganhe um achado,calls an elite: win and earn a find
 ALTAR_DESAFIO_DONE,Uma elite aceitou o desafio! Derrote-a nesta onda,An elite took the challenge! Defeat it this wave
-ALTAR_CHALLENGE_WON,Desafio vencido! Relíquia grátis na próxima loja,Challenge won! Free relic in the next shop
-ALTAR_BAU_NAME,Baú do Malasartes,Malasartes' Chest
+ALTAR_CHALLENGE_WON,Desafio vencido! Achado grátis na próxima loja,Challenge won! Free find in the next shop
+ALTAR_BAU_NAME,Presente Misterioso,Mystery Present
 ALTAR_BAU_HINT,o que será que tem dentro?,what could be inside?
-ALTAR_CORROMPIDO_NAME,Altar Corrompido,Corrupted Altar
-ALTAR_CORROMPIDO_HINT,"destrua com a horda: 20 de Luz, mas eles vêm","tear it down with the horde: 20 Light, but they come"
-ALTAR_CORROMPIDO_DONE,Altar destruído: +20 de Luz! Aí vêm eles...,Altar destroyed: +20 Light! Here they come...
-ALTAR_PRICE,%d de Luz: %s,%d Light: %s
-ALTAR_MISSING_LUZ,faltam %d de Luz,%d Light missing
-TOAST_ALTAR,Um altar surgiu na mata! Siga a seta na borda da tela,An altar rose in the woods! Follow the arrow on the edge of the screen
-CHEST_LUZ,O baú estava cheio de Luz: +45!,The chest was full of Light: +45!
-CHEST_HEAL,Água fresca da Iara: você se curou,Iara's fresh water: you are healed
-CHEST_ALLIES,Tinha gente morando no baú! Novos aliados,Someone was living in the chest! New allies
-CHEST_RELIC,Um vale-relíquia: grátis na próxima loja,A relic voucher: free in the next shop
-CHEST_STONE,Era só uma pedra. Valeu!,It was only a stone. Thanks!
+ALTAR_CORROMPIDO_NAME,Carretel Amaldiçoado,Cursed Spool
+ALTAR_CORROMPIDO_HINT,"destrua com a turma: 20 Retalhos, mas eles vêm","tear it down with the crew: 20 Scraps, but they come"
+ALTAR_CORROMPIDO_DONE,Carretel destruído: +20 Retalhos! Aí vêm eles...,Spool destroyed: +20 Scraps! Here they come...
+ALTAR_PRICE,%d Retalhos: %s,%d Scraps: %s
+ALTAR_MISSING_LUZ,faltam %d Retalhos,%d Scraps missing
+TOAST_ALTAR,Apareceu algo mágico no quarto! Siga a seta na borda da tela,Something magical showed up in the room! Follow the arrow on the edge of the screen
+CHEST_LUZ,O presente estava cheio de Retalhos: +45!,The present was full of Scraps: +45!
+CHEST_HEAL,Biscoito com leite: você se curou,Milk and cookies: you are healed
+CHEST_ALLIES,Tinha gente morando no presente! Novos aliados,Someone was living in the present! New allies
+CHEST_RELIC,Um vale-achado: grátis na próxima loja,A find voucher: free in the next shop
+CHEST_STONE,Era só outra meia. Valeu!,It was only another sock. Thanks!
 GOLDEN_ELITE_TITLE,ELITE DOURADA!,GOLDEN ELITE!
 GOLDEN_ELITE_SHORT,Elite Dourada,Golden Elite
-CURSE_TITLE,MALDIÇÃO DA CUCA!,CUCA'S CURSE!
-VENDOR_NAME,Pedro Malasartes,Pedro Malasartes
-SHOP_TITLE_OF,Loja do %s,"Shop of %s, the trickster"
+CURSE_TITLE,O NÓ DA MARIONETISTA!,THE PUPPETEER'S KNOT!
+VENDOR_NAME,Cofrinho Rabugento,Grumpy Piggy Bank
+SHOP_TITLE_OF,Loja do %s,The %s's shop
 SHOP_FREE,De graça!,Free!
-VENDOR_HELLO_1,"Chega mais, freguês! Tudo legítimo. Quase tudo.","Come closer, friend! All genuine. Almost all."
-VENDOR_HELLO_2,Cansou de apanhar? Eu vendo coragem em potinho.,Tired of getting beaten? I sell courage by the jar.
-VENDOR_HELLO_3,Olha só quem sobreviveu! Perdi a aposta.,Look who survived! I lost the bet.
-VENDOR_BOUGHT_1,"Valeu, otário!","Thanks, sucker!"
-VENDOR_BOUGHT_2,Essa relíquia era da minha avó... juro.,That relic was my grandma's... I swear.
-VENDOR_BOUGHT_3,"Sem troca, sem devolução e sem garantia.","No exchanges, no returns and no warranty."
-VENDOR_BOUGHT_4,Ótima escolha! Eu teria pago a metade.,Great choice! I would have paid half.
-VENDOR_REROLL_1,Quer ver mais? Então paga o ingresso.,Want to see more? Then pay the ticket.
-VENDOR_REROLL_2,Embaralhei tudo. O bom ficou no meu bolso.,All shuffled. The good one stayed in my pocket.
-VENDOR_REROLL_3,Mudei as coisas de lugar. Isso dá trabalho!,I moved things around. That is hard work!
-VENDOR_BROKE_1,"Volte sempre, freguês sem dinheiro!","Come again, penniless customer!"
-VENDOR_BROKE_2,Fiado só amanhã.,Credit? Only tomorrow.
-VENDOR_BROKE_3,Pode olhar. Olhar ainda é de graça.,You may look. Looking is still free.
-VENDOR_GIFT_1,Essa é de graça. Nem acredito que eu disse isso.,This one is free. I cannot believe I said that.
+VENDOR_HELLO_1,O que foi agora? Eu estava contando moedas!,What now? I was counting coins!
+VENDOR_HELLO_2,Entra logo e não encosta em nada.,Come in quick and do not touch anything.
+VENDOR_HELLO_3,"Sobreviveu, é? Lá se foi a minha aposta.",You survived? There goes my bet.
+VENDOR_BOUGHT_1,Hunf. Agora some daqui.,Hmph. Now shoo.
+VENDOR_BOUGHT_2,Doeu vender isso. Doeu mesmo.,It hurt to sell that. It really hurt.
+VENDOR_BOUGHT_3,"Sem troca, sem devolução e sem choro.","No exchanges, no returns and no crying."
+VENDOR_BOUGHT_4,Boa escolha. Devia ter cobrado o dobro.,Good choice. I should have charged double.
+VENDOR_REROLL_1,Quer ver mais? Põe na fenda.,Want to see more? Put it in the slot.
+VENDOR_REROLL_2,"Pronto, sacudi tudo. Feliz agora?","There, I shook everything. Happy now?"
+VENDOR_REROLL_3,Achei isso embaixo da cama. Não pergunte.,I found this under the bed. Do not ask.
+VENDOR_BROKE_1,Sem retalhos? Então está atrapalhando a vitrine.,No scraps? Then you are blocking the view.
+VENDOR_BROKE_2,Fiado? Só quando porco voar.,Credit? When pigs fly.
+VENDOR_BROKE_3,Olhar é de graça. Por enquanto.,Looking is free. For now.
+VENDOR_GIFT_1,Leva. De graça. Não conta pra ninguém.,Take it. Free. Tell nobody.
 CHALLENGE_ONDA_5,Chegar à onda 5,Reach wave 5
-CHALLENGE_FORCA_50,Ter 50 de Força da Legião,Reach 50 Legion Force
-CHALLENGE_LOBISOMEM,Derrotar o Lobisomem,Defeat the Werewolf
-CHALLENGE_PURIFICAR_25,Converter 25 de uma vez numa Onda de Purificação,Convert 25 at once in a Purification Wave
-CHALLENGE_VETERANO,Ter uma unidade nível 3,Own a level 3 unit
-CHALLENGE_OFERENDAS_5,Usar a Oferenda 5 vezes numa partida,Use the Offering 5 times in one run
-CHALLENGE_BOITATA,Derrotar o Boitatá,Defeat the Boitatá
-CHALLENGE_ALTARES_3,Ativar 3 Altares numa partida,Use 3 Altars in one run
+CHALLENGE_FORCA_50,Ter 50 de Força da Turma,Reach 50 Crew Force
+CHALLENGE_LOBISOMEM,Derrotar o Urso Rasgado,Defeat the Torn Teddy
+CHALLENGE_PURIFICAR_25,Cortar 25 fios de uma vez numa Tesourada,Cut 25 threads at once in one Snip
+CHALLENGE_VETERANO,Ter um brinquedo nível 3,Own a level 3 toy
+CHALLENGE_OFERENDAS_5,Fazer 5 Grandes Shows numa partida,Put on 5 Big Shows in one run
+CHALLENGE_BOITATA,Derrotar o Trem Elétrico,Defeat the Electric Train
+CHALLENGE_ALTARES_3,Usar 3 objetos mágicos numa partida,Use 3 magical objects in one run
 CHALLENGE_VITORIA,Vencer a partida,Win the run
-CHALLENGE_TRIBO_27,Vencer com 27 de Força de uma mesma tribo,Win with 27 Force of a single tribe
+CHALLENGE_TRIBO_27,Vencer com 27 de Força de uma mesma coleção,Win with 27 Force of a single collection
 CHALLENGE_SEM_ESCUDO,Vencer sem nunca usar a formação Escudo,Win without ever using the Shield formation
 CHALLENGE_ELITE_DOURADA,Ver uma Elite Dourada,See a Golden Elite
-LOOK_HORDA_ENCANTADA,Horda Encantada,Enchanted Horde
-LOOK_GUARDIAO_DOURADO,Guardião Dourado,Golden Guardian
-KIND_RELIC,Relíquia,Relic
+LOOK_HORDA_ENCANTADA,Turma Encantada,Enchanted Crew
+LOOK_GUARDIAO_DOURADO,Meia Dourada,Golden Sock
+KIND_RELIC,Achado,Find
 KIND_WEAPON,Arma,Weapon
-KIND_GUARDIAN,Guardião,Guardian
+KIND_GUARDIAN,Meia,Sock
 KIND_MODE,Modo de jogo,Game mode
 KIND_LOOK,Visual,Look
-LEGENDS_TITLE,Caderno de Lendas,Book of Legends
+LEGENDS_TITLE,Álbum de Figurinhas,Sticker Album
 LEGENDS_LOCKED,%s: ???,%s: ???
 LEGENDS_UNLOCKED,%s: %s,%s: %s
 LEGENDS_LOOK_ON,Usando,On
 LEGENDS_LOOK_OFF,Guardado,Off
 LEGENDS_EVOLUTIONS,Evoluções de arma,Weapon evolutions
-LEGENDS_RECORDS,Maior Força: %d   ·   Maior Purificação: +%d   ·   Melhor onda: %d   ·   Vitórias: %d   ·   Partidas: %d,Best Force: %d   ·   Biggest Purification: +%d   ·   Best wave: %d   ·   Wins: %d   ·   Runs: %d
+LEGENDS_RECORDS,Maior Força: %d   ·   Maior Tesourada: +%d   ·   Melhor onda: %d   ·   Vitórias: %d   ·   Partidas: %d,Best Force: %d   ·   Biggest Snip: +%d   ·   Best wave: %d   ·   Wins: %d   ·   Runs: %d
 LEGENDS_COUNT,%d de %d desafios,%d of %d challenges
 LEGENDS_BACK,Voltar,Back
-EVO_HINT_CANTO_DO_UIRAPURU,Um Maracá no máximo e a pena do pássaro que encanta a mata,A maxed Maracá and the feather of the bird that charms the woods
-EVO_HINT_TAMBOR_DO_LOBISOMEM,Um Tambor no máximo e o dente de quem uiva para a lua,A maxed War Drum and the tooth of the one who howls at the moon
-EVO_HINT_REDE_DA_IARA,Uma Boleadeira no máximo e a escama da mãe das águas,A maxed Bolas and the scale of the mother of waters
-EVO_HINT_TRILHA_DO_BOITATA,Um Fogo de Tocha no máximo e a chama que anda sozinha,A maxed Torch Fire and the flame that walks alone
-EVO_HINT_DARDO_DA_CORUJA,Uma Zarabatana no máximo e os olhos que veem no escuro,A maxed Blowgun and the eyes that see in the dark
+EVO_HINT_CANTO_DO_UIRAPURU,Um Chocalho no máximo e quem dança dentro da caixinha,A maxed Baby Rattle and the one who dances inside the box
+EVO_HINT_TAMBOR_DO_LOBISOMEM,Um Tambor de Lata no máximo e a garra de quem dá abraço forte demais,A maxed Tin Drum and the claw of the one who hugs too hard
+EVO_HINT_REDE_DA_IARA,Um Ioiô no máximo e a fita que brilha no escuro,A maxed Yo-Yo and the ribbon that glows in the dark
+EVO_HINT_TRILHA_DO_BOITATA,Uma Vela de Aniversário no máximo e a vela que solta estrelas,A maxed Birthday Candle and the one that throws stars
+EVO_HINT_DARDO_DA_CORUJA,Um Estilingue no máximo e a lente que vê tudo de perto,A maxed Slingshot and the lens that sees everything up close
 TOAST_CHALLENGE,Desafio cumprido! Liberou: %s,Challenge done! Unlocked: %s
 END_UNLOCKED,Liberado para a próxima partida: %s,Unlocked for the next run: %s
 END_NEW_RECORD,novo recorde!,new record!
 MENU_PLAY,Jogar,Play
-MENU_SUBTITLE,A Noite da Cuca,The Night of the Cuca
-MENU_LEGENDS,Caderno de Lendas (%d de %d),Book of Legends (%d of %d)
+MENU_SUBTITLE,A noite é dos brinquedos,The night belongs to the toys
+MENU_LEGENDS,Álbum de Figurinhas (%d de %d),Sticker Album (%d of %d)
 MENU_BACK_TO_TITLE,Voltar ao menu,Back to the menu
 MENU_QUIT,Sair,Quit
-MENU_CHOOSE_GUARDIAN,Escolha o guardião,Choose the guardian
+MENU_CHOOSE_GUARDIAN,Escolha a meia,Choose your sock
 MENU_DEBUG_RESET,[teste] Zerar progresso,[test] Reset progress
 MENU_DEBUG_UNLOCK,[teste] Liberar tudo,[test] Unlock everything
-GUARDIAN_JACI_NAME,"Jaci, a Caçadora","Jaci, the Huntress"
-GUARDIAN_JACI_DESC,"6 armas, golpes 15% mais rápidos e um bando pequeno, lançado à frente pelo Chamado.","6 weapons, 15% faster blows and a small pack, hurled ahead by the Call."
-WEAPON_ARCO_DA_LUA_NAME,Arco da Lua,Moon Bow
-WEAPON_ARCO_DA_LUA_DESC,Flecha que atravessa os inimigos em linha.,Arrow that goes through the enemies in a line.
-ABILITY_CHAMADO,Chamado,Call
-CUCA_LINE_HORDE_1,Devolve minhas criaturas!,Give me back my creatures!
+GUARDIAN_JACI_NAME,Meia Furada,Holey Sock
+GUARDIAN_JACI_DESC,"6 armas, golpes 15% mais rápidos e uma turma pequena, que avança com o Assobio.","6 weapons, 15% faster blows and a small crew, sent ahead by the Whistle."
+WEAPON_ARCO_DA_LUA_NAME,Agulha e Linha,Needle and Thread
+WEAPON_ARCO_DA_LUA_DESC,Agulha que atravessa os inimigos em linha.,A needle that goes through the enemies in a line.
+ABILITY_CHAMADO,Assobio,Whistle
+CUCA_LINE_HORDE_1,Devolve os meus brinquedos!,Give me back my toys!
 CUCA_LINE_HORDE_2,Isso não vai ficar assim!,This is not over!
-CUCA_LINE_HORDE_3,Quem deixou você juntar tanta gente?!,Who said you could gather so many?!
-CUCA_LINE_HORDE_4,Ladrão de monstros! Eu quero minha horda de volta!,Monster thief! I want my horde back!
+CUCA_LINE_HORDE_3,Quem deixou você cortar os meus fios?!,Who said you could cut my threads?!
+CUCA_LINE_HORDE_4,Ladra de brinquedos! Eu quero todos de volta!,Toy thief! I want them all back!
 CUCA_LINE_HORDE_5,Ri enquanto pode. A noite ainda é minha!,Laugh while you can. The night is still mine!
-CUCA_LINE_LOBISOMEM,Até o meu Lobisomem?!,Even my Werewolf?!
-CUCA_LINE_BOITATA,O Boitatá também?! Cobra traidora!,The Boitatá too?! Treacherous snake!
-CUCA_LINE_ENTERS,"Enfim, cara a cara. Agora dorme... pra sempre!",Face to face at last. Now sleep... forever!
-CUCA_LINE_MIRROR,Você tem uma horda? Pois eu tenho uma igualzinha!,"You have a horde? Well, I have one just like it!"
-CUCA_LINE_STOLEN_1,Volta pra mamãe!,Come back to mama!
+CUCA_LINE_LOBISOMEM,Até o meu ursinho?!,Even my teddy bear?!
+CUCA_LINE_BOITATA,O Trem também?! Lata velha traidora!,The Train too?! Treacherous old tin!
+CUCA_LINE_ENTERS,"Enfim, cara a cara. Tenho um fio sobrando para você!",Face to face at last. I have a spare thread for you!
+CUCA_LINE_MIRROR,Você tem uma turma? Pois eu tenho uma igualzinha!,"You have a crew? Well, I have one just like it!"
+CUCA_LINE_STOLEN_1,Volta pro meu fio!,Back on my thread!
 CUCA_LINE_STOLEN_2,Esse aqui é meu!,This one is mine!
-CUCA_LINE_CAULDRON_1,Meu caldeirão! Era de família!,My cauldron! It was a family piece!
-CUCA_LINE_CAULDRON_2,Não! Meu exército!,No! My army!
+CUCA_LINE_CAULDRON_1,A minha caixa-surpresa! Era de família!,My jack-in-the-box! It was a family piece!
+CUCA_LINE_CAULDRON_2,Não! Os meus bonecos!,No! My puppets!
 CUCA_LINE_CAULDRON_3,Para de quebrar as minhas coisas!,Stop breaking my things!
 CUCA_LINE_DEFEAT,"Nãããão! O sol, não!",Nooooo! Not the sun!
-CUCA_LINE_WINS,"Shhh... dorme, neném.","Shhh... sleep, little one."
+CUCA_LINE_WINS,Shhh... agora você dança pra mim.,Shhh... now you dance for me.
 SACI_LAUGH,Hihihi!,Heehee!
 MENU_DAILY,Desafio Diário de %s,Daily Challenge of %s
 MENU_DAILY_RECORD,Desafio Diário de %s · recorde: %d,Daily Challenge of %s · best: %d
 CODE_TITLE,Código de Desafio,Challenge Code
-CODE_EMPTY,SACI-4821,SACI-4821
+CODE_EMPTY,MEIA-4821,MEIA-4821
 CODE_HINT,Digite o código do Card da Partida de um amigo.,Type the code from a friend's Run Card.
 CODE_INVALID,Esse código não existe. Confira as letras e os números.,There is no such code. Check the letters and numbers.
 CODE_ERASE,Apagar,Erase
-END_MVP,MVP da horda,MVP of the horde
+END_MVP,MVP da turma,MVP of the crew
 END_CODE,Código: %s · copiar,Code: %s · copy
 END_CODE_COPIED,Código %s copiado!,Code %s copied!
 END_DAILY,Desafio Diário de %s · recorde do dia: %d,Daily Challenge of %s · best of the day: %d
 END_BEST_MOMENT,Melhor momento · Onda %d,Best moment · Wave %d
 CARD_TITLE,Card da Partida,Run Card
-CARD_SLOGAN,Derrote. Recrute.,Beat them. Keep them.
-CARD_GAME_SUBTITLE,A Noite da Cuca,The Night of the Cuca
-CARD_BIGGEST,numa só Onda de Purificação,in a single Purification Wave
-CARD_ALL_PURIFIED,criaturas purificadas,creatures purified
+CARD_SLOGAN,Corte o fio. Ganhe um amigo.,Cut the thread. Keep a friend.
+CARD_GAME_SUBTITLE,A noite é dos brinquedos,The night belongs to the toys
+CARD_BIGGEST,numa só Tesourada,in a single Snip
+CARD_ALL_PURIFIED,fios cortados,threads cut
 CARD_ALL_BEATEN,inimigos derrotados,enemies defeated
-CARD_MAX_FORCE,Força da Legião,Legion Force
+CARD_MAX_FORCE,Força da Turma,Crew Force
 CARD_WAVES,Ondas,Waves
-CARD_WON,A Cuca caiu!,The Cuca has fallen!
-CARD_GUARDIAN,Guardião,Guardian
-CARD_MVP,MVP DA HORDA,MVP OF THE HORDE
+CARD_WON,A Marionetista caiu!,The Puppeteer has fallen!
+CARD_GUARDIAN,Meia,Sock
+CARD_MVP,MVP DA TURMA,MVP OF THE CREW
 CARD_MVP_KILLS,%d inimigos derrotados,%d enemies defeated
 CARD_PLAY_THE_SAME,Jogue a mesma partida,Play the same run
 CARD_SEED,seed %d,seed %d
@@ -332,99 +332,99 @@ HUD_KEY_FORMATION,Q / E,Q / E
 HUD_PAD_ABILITY,A,A
 HUD_PAD_OFFERING,X,X
 HUD_PAD_FORMATION,LB / RB,LB / RB
-BOSS_LOBISOMEM_TAG,o amaldiçoado da lua cheia,the man cursed by the full moon
-BOSS_BOITATA_TAG,a serpente de fogo que guarda os campos,the serpent of fire that guards the fields
-BOSS_CUCA_TAG,a bruxa jacaré que rouba os sonhos,the alligator witch who steals dreams
-UNIT_SAPO_TAG,o sapo da beira do rio,the big toad of the river bank
-UNIT_MORCEGO_TAG,o vampiro da noite,the little vampire of the night
-UNIT_ONCA_TAG,a rainha da mata,the queen of the forest
-UNIT_SACI_TAG,o travesso de uma perna só,the one-legged trickster
-UNIT_CURUPIRA_TAG,o guardião de pés virados para trás,the backward-footed guardian of the forest
-UNIT_MULA_TAG,a mula que tem fogo no lugar da cabeça,the cursed mule with fire for a head
-TOAST_RECRUIT,%s na sua horda: %s!,%s joins your horde: %s!
-RELIC_PRESA_DE_ONCA_NAME,Presa de Onça,Jaguar Fang
-RELIC_SEIVA_DE_JATOBA_NAME,Seiva de Jatobá,Jatobá Sap
-RELIC_CORDA_DE_TUCUM_NAME,Corda de Tucum,Tucum Cord
-RELIC_BRASA_DE_ANGICO_NAME,Brasa de Angico,Angico Ember
-RELIC_CIPO_TRANCADO_NAME,Cipó Trançado,Braided Vine
-RELIC_CUIA_DE_FARINHA_NAME,Cuia de Farinha,Gourd of Flour
-RELIC_ESTEIRA_DE_PALHA_NAME,Esteira de Palha,Straw Mat
-RELIC_OSSO_DOS_ANTIGOS_NAME,Osso dos Antigos,Elders' Bone
-RELIC_MOEDA_DE_MALASARTES_NAME,Moeda de Malasartes,Malasartes' Coin
-RELIC_PIMENTA_MALAGUETA_NAME,Pimenta Malagueta,Malagueta Pepper
-RELIC_FIGA_DE_GUINE_NAME,Figa de Guiné,Guinea Figa
-RELIC_CURARE_NAME,Curare,Curare
-RELIC_ESPELHO_DAGUA_NAME,Espelho d'Água,Water Mirror
-RELIC_TACHO_DE_BARRO_NAME,Tacho de Barro,Clay Pot
-RELIC_BERRANTE_NAME,Berrante,Drover's Horn
-RELIC_CORRENTE_DA_MULA_NAME,Corrente da Mula,Mula's Chain
-RELIC_MUIRAQUITA_NAME,Muiraquitã,Muiraquitã
-RELIC_CACHIMBO_DO_SACI_NAME,Cachimbo do Saci,Saci's Pipe
+BOSS_LOBISOMEM_TAG,o abraço que ninguém quer,the hug nobody wants
+BOSS_BOITATA_TAG,não para em estação nenhuma,it stops at no station
+BOSS_CUCA_TAG,a dona de todos os fios,she holds every thread
+UNIT_SAPO_TAG,a corda dele nunca acaba,its key never stops turning
+UNIT_MORCEGO_TAG,dobrado na última página do caderno,folded from the last page of a notebook
+UNIT_ONCA_TAG,"pequeno, verde e muito feroz","small, green and very fierce"
+UNIT_SACI_TAG,"roda, roda e não fica tonto",round and round and never dizzy
+UNIT_CURUPIRA_TAG,toca alto para confundir a sua cabeça,plays loud to muddle your head
+UNIT_MULA_TAG,"puxe para trás, solte e saia da frente","pull it back, let go and get out of the way"
+TOAST_RECRUIT,%s na sua turma: %s!,%s joins your crew: %s!
+RELIC_PRESA_DE_ONCA_NAME,Dente de Dinossauro,Dinosaur Tooth
+RELIC_SEIVA_DE_JATOBA_NAME,Chocolate Quente,Hot Cocoa
+RELIC_CORDA_DE_TUCUM_NAME,Chave de Corda,Wind-Up Key
+RELIC_BRASA_DE_ANGICO_NAME,Giz Derretido,Melted Crayon
+RELIC_CIPO_TRANCADO_NAME,Elástico,Rubber Band
+RELIC_CUIA_DE_FARINHA_NAME,Enchimento Extra,Extra Stuffing
+RELIC_ESTEIRA_DE_PALHA_NAME,Paninho de Crochê,Crochet Doily
+RELIC_OSSO_DOS_ANTIGOS_NAME,Botão de Madrepérola,Pearl Button
+RELIC_MOEDA_DE_MALASARTES_NAME,Moeda do Cofrinho,Piggy's Coin
+RELIC_PIMENTA_MALAGUETA_NAME,Bala Azeda,Sour Candy
+RELIC_FIGA_DE_GUINE_NAME,Trevo de Feltro,Felt Clover
+RELIC_CURARE_NAME,Caixa de Alfinetes,Box of Pins
+RELIC_ESPELHO_DAGUA_NAME,Espelhinho,Hand Mirror
+RELIC_TACHO_DE_BARRO_NAME,Panelinha,Toy Saucepan
+RELIC_BERRANTE_NAME,Apito de Juiz,Referee Whistle
+RELIC_CORRENTE_DA_MULA_NAME,Pilha Esquentada,Hot Battery
+RELIC_MUIRAQUITA_NAME,Medalha de Papelão,Cardboard Medal
+RELIC_CACHIMBO_DO_SACI_NAME,Cata-Vento,Pinwheel
 RELIC_CACHIMBO_DO_SACI_DESC,"A cada 10 s, um redemoinho junta os inimigos perto de você.",Every 10 s a whirlwind gathers the enemies near you.
-RELIC_TICAO_NAME,Tição,Firebrand
+RELIC_TICAO_NAME,Fusível Queimado,Blown Fuse
 RELIC_TICAO_DESC,1 de cada 4 inimigos queimados deixa fogo no chão.,1 in 4 burned enemies leaves fire on the ground.
-RELIC_CESTO_DE_PALHA_NAME,Cesto de Palha,Straw Basket
-RELIC_VOTO_DE_SILENCIO_NAME,Voto de Silêncio,Vow of Silence
-RELIC_COLAR_DE_DENTES_NAME,Colar de Dentes,Necklace of Teeth
-RELIC_CORACAO_DE_BRASA_NAME,Coração de Brasa,Ember Heart
-RELIC_MASCARA_DA_CAIPORA_NAME,Máscara da Caipora,Caipora's Mask
-RELIC_ALTAR_PORTATIL_NAME,Altar Portátil,Portable Altar
-RELIC_PELE_DE_SUCURI_NAME,Pele de Sucuri,Anaconda Skin
-RELIC_OLHO_DO_BOITATA_NAME,Olho do Boitatá,Boitatá's Eye
-RELIC_LUA_NOVA_NAME,Lua Nova,New Moon
-ATTRIBUTE_FOLEGO_NAME,Fôlego,Stamina
-ATTRIBUTE_COURO_CURTIDO_NAME,Couro Curtido,Tanned Hide
-ATTRIBUTE_PES_LEVES_NAME,Pés Leves,Light Feet
-ATTRIBUTE_BRACO_FORTE_NAME,Braço Forte,Strong Arm
-ATTRIBUTE_MAO_LIGEIRA_NAME,Mão Ligeira,Quick Hand
-ATTRIBUTE_OLHO_CERTEIRO_NAME,Olho Certeiro,Keen Eye
-ATTRIBUTE_SOPRO_DE_BRASA_NAME,Sopro de Brasa,Ember Breath
-ATTRIBUTE_MANHA_NAME,Manha,Cunning
-ATTRIBUTE_FE_DA_MATA_NAME,Fé da Mata,Faith of the Woods
-ATTRIBUTE_UNIAO_NAME,União,Union
-ATTRIBUTE_BRAVURA_NAME,Bravura,Bravery
-ATTRIBUTE_LINHAGEM_NAME,Linhagem,Lineage
-ATTRIBUTE_COLHEITA_NAME,Colheita,Harvest
-BOON_CHAMA_QUE_CONVIDA_NAME,Chama que Convida,Inviting Flame
-BOON_CHAMA_QUE_CONVIDA_DESC,"Por nível, 8% dos inimigos que morrem no seu fogo viram aliados, mesmo fora da aura.","Per level, 8% of the enemies that die in your fire join you, even outside the aura."
-BOON_LACO_DA_CAIPORA_NAME,Laço da Caipora,Caipora's Snare
-BOON_LACO_DA_CAIPORA_DESC,"Por nível, 10% dos inimigos que caem presos ou atordoados viram aliados, mesmo fora da aura.","Per level, 10% of the enemies that fall tied or stunned join you, even outside the aura."
-BOON_MAOS_DE_CACADOR_NAME,Mãos de Caçador,Hunter's Hands
-BOON_SANGUE_ANTIGO_NAME,Sangue Antigo,Ancient Blood
-BOON_MESA_FARTA_NAME,Mesa Farta,Full Table
+RELIC_CESTO_DE_PALHA_NAME,Cupom de Desconto,Discount Coupon
+RELIC_VOTO_DE_SILENCIO_NAME,Placa de Não Perturbe,Do Not Disturb Sign
+RELIC_COLAR_DE_DENTES_NAME,Colar de Macarrão,Macaroni Necklace
+RELIC_CORACAO_DE_BRASA_NAME,Lâmpada Quente,Hot Bulb
+RELIC_MASCARA_DA_CAIPORA_NAME,Quebra-Cabeça,Jigsaw Puzzle
+RELIC_ALTAR_PORTATIL_NAME,Teatro de Caixa de Sapato,Shoebox Theater
+RELIC_PELE_DE_SUCURI_NAME,Cobertor Pesado,Heavy Blanket
+RELIC_OLHO_DO_BOITATA_NAME,Farol do Trem,Train Headlamp
+RELIC_LUA_NOVA_NAME,Máquina de Costura,Sewing Machine
+ATTRIBUTE_FOLEGO_NAME,Tricô Firme,Firm Knit
+ATTRIBUTE_COURO_CURTIDO_NAME,Sola Reforçada,Reinforced Sole
+ATTRIBUTE_PES_LEVES_NAME,Sola Escorregadia,Slippery Sole
+ATTRIBUTE_BRACO_FORTE_NAME,Punho Firme,Firm Cuff
+ATTRIBUTE_MAO_LIGEIRA_NAME,Dedos Rápidos,Quick Fingers
+ATTRIBUTE_OLHO_CERTEIRO_NAME,Olho de Botão,Button Eye
+ATTRIBUTE_SOPRO_DE_BRASA_NAME,Lã Quentinha,Toasty Wool
+ATTRIBUTE_MANHA_NAME,Nó Cego,Tight Knot
+ATTRIBUTE_FE_DA_MATA_NAME,Faz de Conta,Make-Believe
+ATTRIBUTE_UNIAO_NAME,Mais Amigos,More Friends
+ATTRIBUTE_BRAVURA_NAME,Coragem de Pano,Cloth Courage
+ATTRIBUTE_LINHAGEM_NAME,Etiqueta Antiga,Vintage Label
+ATTRIBUTE_COLHEITA_NAME,Bolso Fundo,Deep Pocket
+BOON_CHAMA_QUE_CONVIDA_NAME,Lareira Amiga,Friendly Fireplace
+BOON_CHAMA_QUE_CONVIDA_DESC,"Por nível, 8% dos inimigos que caem no seu fogo viram aliados, mesmo fora da luz.","Per level, 8% of the enemies that fall in your fire join you, even outside the light."
+BOON_LACO_DA_CAIPORA_NAME,Laço de Presente,Gift Bow
+BOON_LACO_DA_CAIPORA_DESC,"Por nível, 10% dos inimigos que caem presos ou atordoados viram aliados, mesmo fora da luz.","Per level, 10% of the enemies that fall tied or stunned join you, even outside the light."
+BOON_MAOS_DE_CACADOR_NAME,Mãos de Malabarista,Juggler's Hands
+BOON_SANGUE_ANTIGO_NAME,Herança da Vovó,Grandma's Heirloom
+BOON_MESA_FARTA_NAME,Aplausos,Applause
 BOON_UM_POR_TODOS_NAME,Um por Todos,One for All
-BOON_CACA_SOLITARIA_NAME,Caça Solitária,Lone Hunt
-BOON_BRASA_VIVA_NAME,Brasa Viva,Live Ember
+BOON_CACA_SOLITARIA_NAME,Meia Sem Par,Odd Sock
+BOON_BRASA_VIVA_NAME,Faísca na Ponta,Sparking Tip
 BOON_BRASA_VIVA_DESC,"Por nível, 5% dos golpes das armas deixam fogo no chão.","Per level, 5% of weapon blows leave fire on the ground."
-GUARDIAN_IBERE_STYLE,O comandante: a horda luta por você.,The commander: the horde fights for you.
-GUARDIAN_JACI_STYLE,A caçadora: as suas armas fazem o serviço.,The huntress: your weapons do the job.
+GUARDIAN_IBERE_STYLE,A líder: a turma luta por você.,The leader: the crew fights for you.
+GUARDIAN_JACI_STYLE,A valentona: as armas resolvem tudo.,The tough one: your weapons do the job.
 MENU_CHOOSE_WEAPON,Arma inicial,Starting weapon
 MENU_START,Começar,Start
 MENU_NIGHT,Noite %d: %s,Night %d: %s
 MENU_NIGHT_NEXT,Vença para abrir a Noite %d,Win to open Night %d
-NOITE_1,A Noite da Cuca,The Night of the Cuca
+NOITE_1,A Noite da Marionetista,The Night of the Puppeteer
 NOITE_1_DESC,As regras normais,The normal rules
-NOITE_CACADA,A Caçada,The Hunt
+NOITE_CACADA,O Esconde-Esconde,Hide and Seek
 NOITE_CACADA_DESC,Regra nova: caçadores perseguem você desde a onda 2,New rule: hunters chase you from wave 2
-NOITE_MALDICAO,A Maldição,The Curse
-NOITE_MALDICAO_DESC,Regra nova: a Cuca rouba parte da horda desde a onda 5,New rule: the Cuca steals part of the horde from wave 5
-NOITE_GEMEAS,As Gêmeas,The Twins
-NOITE_GEMEAS_DESC,Regra nova: elites vêm em dupla e soltam feitiços ao cair,New rule: elites come in pairs and cast spells when they fall
-NOITE_ETERNA,Noite Eterna,Eternal Night
+NOITE_MALDICAO,O Nó,The Knot
+NOITE_MALDICAO_DESC,Regra nova: a Marionetista rouba parte da turma desde a onda 5,New rule: the Puppeteer steals part of the crew from wave 5
+NOITE_GEMEAS,O Par de Meias,The Pair of Socks
+NOITE_GEMEAS_DESC,Regra nova: elites vêm em dupla e soltam alfinetes ao cair,New rule: elites come in pairs and drop pins when they fall
+NOITE_ETERNA,Insônia,Insomnia
 NOITE_ETERNA_DESC,Regra nova: chefes sempre em Fúria e sem cura entre as ondas desde a onda 5,New rule: bosses always in Fury and no healing between waves from wave 5
 UNLOCK_DESAFIO_DIARIO,Desafio Diário,Daily Challenge
 END_NIGHT_OPENED,Noite %d aberta: %s,Night %d open: %s
-PATH_MULTIDAO,Multidão,Crowd
+PATH_MULTIDAO,Turma,Crew
 PATH_VETERANOS,Veteranos,Veterans
 PATH_ARMAS,Armas,Weapons
 PATH_FOGO,Fogo,Fire
 PATH_CONTROLE,Controle,Control
-PATH_OFERENDA,Oferenda,Offering
+PATH_OFERENDA,Show,Show
 LEVELUP_ATTRIBUTE,Atributo,Attribute
 LEVELUP_TOTAL,Total: %s,Total: %s
 SHOP_KIND_WEAPON,Arma,Weapon
-SHOP_KIND_RELIC,Relíquia,Relic
-SHOP_KIND_TOTEM,Totem,Totem
+SHOP_KIND_RELIC,Achado,Find
+SHOP_KIND_TOTEM,Pôster,Poster
 SHOP_KIND_TRAINING,Treino,Training
 SHOP_FREE_CARD,Presente,Gift
 SHOP_LOCKED,Guardada,Kept
@@ -432,12 +432,12 @@ SHOP_STACKS,"Comum: pode comprar várias, os efeitos se somam.","Common: buy as 
 SHOP_OWNED_COPIES,Você tem %d. Os efeitos se somam.,You have %d. The effects add up.
 SHOP_COMBINES,Você tem uma igual: juntas viram nível %d.,You have an equal one: together they become level %d.
 SHOP_HANDS_FULL,Mãos cheias: venda ou combine uma arma.,Hands full: sell or combine a weapon.
-SHOP_SELL,Vender · %d de Luz,Sell · %d Light
+SHOP_SELL,Vender · %d Retalhos,Sell · %d Scraps
 SHOP_COMBINE,Combinar,Combine
-SHOP_LAST_WEAPON,O Guardião não fica sem arma.,The Guardian is never left unarmed.
+SHOP_LAST_WEAPON,A Meia não fica sem arma.,The Sock is never left unarmed.
 WSTAT_DAMAGE,Dano,Damage
-WSTAT_DARTS,Dardos,Darts
-WSTAT_ARROWS,Flechas,Arrows
+WSTAT_DARTS,Botões,Buttons
+WSTAT_ARROWS,Agulhas,Needles
 WSTAT_PIERCE,Atravessa,Pierces
 WSTAT_INTERVAL,A cada,Every
 WSTAT_RANGE,Alcance,Reach
@@ -449,17 +449,17 @@ WSTAT_ALLY_DAMAGE,Dano dos aliados,Ally damage
 WSTAT_LIFESTEAL,Roubo de vida,Life steal
 WSTAT_FIRE,Fogo,Fire
 WSTAT_LASTS,Dura,Lasts
-STAT_AURA_RADIUS,Aura de Luz,Aura of Light
-STAT_ALLY_CAP,Limite da horda,Horde limit
-STAT_ALLY_DAMAGE,Dano da horda,Horde damage
-STAT_ALLY_HP,Vida da horda,Horde life
-STAT_ALLY_ATTACK_SPEED,Ritmo da horda,Horde attack speed
-STAT_ALLY_SPEED,Passo da horda,Horde speed
+STAT_AURA_RADIUS,Tamanho da luz,Size of the light
+STAT_ALLY_CAP,Limite da turma,Crew limit
+STAT_ALLY_DAMAGE,Dano da turma,Crew damage
+STAT_ALLY_HP,Vida da turma,Crew life
+STAT_ALLY_ATTACK_SPEED,Ritmo da turma,Crew attack speed
+STAT_ALLY_SPEED,Passo da turma,Crew speed
 STAT_GUARDIAN_DAMAGE_TAKEN,Dano recebido,Damage taken
-STAT_GUARDIAN_MAX_HP,Vida do Guardião,Guardian life
-STAT_MAGNET_RADIUS,Ímã de Luz,Light magnet
+STAT_GUARDIAN_MAX_HP,Vida da Meia,Sock life
+STAT_MAGNET_RADIUS,Ímã de Retalhos,Scrap magnet
 STAT_ABILITY_COOLDOWN,Recarga,Recharge
-STAT_TRIBE_FORCE,Força de cada tribo,Force of each tribe
+STAT_TRIBE_FORCE,Força de cada coleção,Force of each collection
 STAT_CONVERT_LEVEL2_CHANCE,Chance de entrar no nível 2,Chance to join at level 2
 STAT_WEAPON_DAMAGE,Dano das armas,Weapon damage
 STAT_WEAPON_SPEED,Ritmo das armas,Weapon speed
@@ -469,12 +469,12 @@ STAT_WEAPON_REPEAT,Golpe duplo,Double strike
 STAT_FIRE_DAMAGE,Dano de fogo,Fire damage
 STAT_CONTROL_DURATION,Duração do controle,Control duration
 STAT_CONTROLLED_DAMAGE,Dano em presos,Damage to controlled
-STAT_OFFERING_POWER,Poder da Oferenda,Offering power
-STAT_OFFERING_COST,Força por Oferenda,Force per Offering
-STAT_OFFERING_ECHO,Eco da Oferenda,Offering echo
+STAT_OFFERING_POWER,Poder do Show,Show power
+STAT_OFFERING_COST,Força por Show,Force per Show
+STAT_OFFERING_ECHO,Bis do Show,Show encore
 STAT_VETERAN_POWER,Poder dos veteranos,Veteran power
-STAT_LUZ_GAIN,Luz ganha,Light gained
-STAT_GUARDIAN_SPEED,Passo do Guardião,Guardian speed
+STAT_LUZ_GAIN,Retalhos ganhos,Scraps gained
+STAT_GUARDIAN_SPEED,Passo da Meia,Sock speed
 STAT_WAVE_HEAL,Cura entre ondas,Healing between waves
 STAT_SHOP_PRICE,Preços da loja,Shop prices
 STAT_ENEMY_COUNT,Inimigos,Enemies
@@ -484,3 +484,8 @@ STAT_FUSE_ALWAYS,Aliados iguais se fundem na hora,Equal allies merge at once
 STAT_FUSION_COUNT,Aliados por fusão,Allies per fusion
 STAT_FUSION_MAX_LEVEL,Nível máximo dos aliados,Top level of allies
 STAT_CROWD_ARMS,Dano das armas por aliado vivo,Weapon damage per living ally
+TOAST_STORY,"É meia-noite. Quem cai dentro da sua luz perde o fio roxo e vira seu amigo!","It is midnight. Whoever falls inside your light loses the purple thread and becomes your friend!"
+SHOP_DOTS,Bolinhas = estilo de jogo. Junte itens da mesma cor:,Dots = play style. Collect items of one color:
+MENU_SOON,em breve,coming soon
+GUARDIAN_GENERAL_NAME,Meia General,General Sock
+GUARDIAN_BEBE_NAME,Meia de Bebê,Baby Sock

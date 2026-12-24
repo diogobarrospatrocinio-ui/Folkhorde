@@ -249,7 +249,7 @@ func test_formations_unlock_at_wave_4_and_escudo_use_is_tracked() -> void:
 	main.waves.wave_number = 3
 	main.start_next_wave()
 	assert_true(main.formations_unlocked, "unlocked at wave 4")
-	assert_eq(main.toast.current_text(), tr(&"TOAST_FORMATIONS"), "the unlock pop-up shows")
+	assert_true(main.toast.current_text() == tr(&"TOAST_FORMATIONS") or main.toast._waiting.any(func(entry: Array) -> bool: return entry[0] == tr(&"TOAST_FORMATIONS")), "the unlock pop-up shows, after the one of the story")
 	main.cycle_formation(1)
 	assert_eq(crowd.active_formation().id, &"investida", "E goes to Investida")
 	main.cycle_formation(1)

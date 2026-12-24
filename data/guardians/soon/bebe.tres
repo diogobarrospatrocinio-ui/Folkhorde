@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SockPreviewData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/sock_preview_data.gd" id="1_preview"]
+[ext_resource type="ArrayMesh" path="res://assets/brinquedos/models/meia_bebe.res" id="2_mesh"]
+[ext_resource type="Resource" path="res://assets/brinquedos/models/meia_bebe_rig.tres" id="3_rig"]
+[ext_resource type="ShaderMaterial" path="res://assets/brinquedos/materials/meia_bebe_jogo.res" id="4_paint"]
+
+[resource]
+script = ExtResource("1_preview")
+name_key = &"GUARDIAN_BEBE_NAME"
+mesh = ExtResource("2_mesh")
+rig = ExtResource("3_rig")
+material = ExtResource("4_paint")

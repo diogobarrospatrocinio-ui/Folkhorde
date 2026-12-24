@@ -1,14 +1,13 @@
 <svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 128 128'>
-<path d='M64 114 Q14 78 14 48 A26 26 0 0 1 64 38 A26 26 0 0 1 114 48 Q114 78 64 114 Z' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<path d='M64 40 Q64 26 72 16' fill='none' stroke='#160d1c' stroke-width='14.0' stroke-linecap='round' stroke-linejoin='round'/>
-<path d='M70 20 Q86 2 104 8 Q100 28 70 20 Z' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<path d='M66 28 Q48 24 44 8 Q62 6 66 28 Z' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<path d='M64 114 Q14 78 14 48 A26 26 0 0 1 64 38 A26 26 0 0 1 114 48 Q114 78 64 114 Z' fill='#e2402f'/>
-<path d='M64 114 Q114 78 114 48 A26 26 0 0 0 92 23 Q104 60 64 114 Z' fill='#a4231f'/>
-<path d='M24 48 A17 17 0 0 1 42 31 Q30 40 32 58 Z' fill='#ff7a5c'/>
-<polygon points='57.0,56.0 71.0,56.0 71.0,66.0 81.0,66.0 81.0,80.0 71.0,80.0 71.0,90.0 57.0,90.0 57.0,80.0 47.0,80.0 47.0,66.0 57.0,66.0' fill='#f6e7c4'/>
-<path d='M64 40 Q64 26 72 16' fill='none' stroke='#2f7a34' stroke-width='5.0' stroke-linecap='round' stroke-linejoin='round'/>
-<path d='M70 20 Q86 2 104 8 Q100 28 70 20 Z' fill='#57b944'/>
-<path d='M70 20 Q88 18 104 8 Q100 28 70 20 Z' fill='#2f7a34'/>
-<path d='M66 28 Q48 24 44 8 Q62 6 66 28 Z' fill='#a6e36b'/>
+<circle cx='62.0' cy='62.0' r='46.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<path d='M94 94 Q112 104 100 116 Q84 120 60 114' fill='none' stroke='#160d1c' stroke-width='16.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M44 50 C32 34 56 26 62 40 C68 26 92 34 80 50 L62 72 Z' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<circle cx='62.0' cy='62.0' r='46.0' fill='#e9ddc6'/>
+<path d='M24 40 Q64 10 104 40' fill='none' stroke='#c2b08e' stroke-width='5.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M28 54 Q64 34 100 54' fill='none' stroke='#c2b08e' stroke-width='5.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M32 68 Q64 58 96 68' fill='none' stroke='#c2b08e' stroke-width='5.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M36 82 Q64 82 92 82' fill='none' stroke='#c2b08e' stroke-width='5.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M40 96 Q60 70 100 84' fill='none' stroke='#fffaf0' stroke-width='6.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M94 94 Q112 104 100 116 Q84 120 60 114' fill='none' stroke='#e9ddc6' stroke-width='7.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M44 50 C32 34 56 26 62 40 C68 26 92 34 80 50 L62 72 Z' fill='#e2402f'/>
 </svg>

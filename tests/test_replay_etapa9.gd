@@ -183,7 +183,7 @@ func test_the_result_screen_has_the_replay_the_code_and_the_card() -> void:
 	var code: String = ChallengeCode.encode(4821, main.guardian.data)
 	assert_true(screen.preview != null and screen.preview.stage.clip == main.replay.best, "the replay is there")
 	assert_true(screen._code.text.contains(code), "the code")
-	assert_true(screen.stats_text().contains("Saci"), "the MVP")
+	assert_true(screen.stats_text().contains(tr(&"UNIT_SACI_NAME")), "the MVP")
 	assert_false(main.hud.visible, "without the interface of the game")
 	screen.press_card()
 	await tree().process_frame
@@ -194,10 +194,10 @@ func test_the_result_screen_has_the_replay_the_code_and_the_card() -> void:
 	assert_false(screen.preview.stage.playing, "the replay waits on the peak")
 	for card: RunCard in panel.cards:
 		var texts: PackedStringArray = card.texts()
-		for text: String in ["FOLKHORDE", "+73!", "321", code, "Saci", main.guardian.data.id.capitalize().replace("Ibere", "Iberê")]:
+		for text: String in [tr(&"GAME_TITLE"), "+73!", "321", code, tr(&"UNIT_SACI_NAME"), tr(main.guardian.data.display_name_key)]:
 			assert_true(texts.has(text), "'%s' on the card %s" % [text, card.suffix()])
 	assert_eq(panel._save_buttons[0].find_valid_focus_neighbor(SIDE_RIGHT), panel._save_buttons[1], "controller: from one format to the other")
-	assert_eq(CardPanel.file_name(panel.cards[0].info, panel.cards[0]), "folkhorde-%s-16x9.png" % code, "name of the file")
+	assert_eq(CardPanel.file_name(panel.cards[0].info, panel.cards[0]), "meia-noite-%s-16x9.png" % code, "name of the file")
 	panel.close()
 	assert_true(screen.preview.stage.playing, "back: the replay goes on")
 	assert_true(screen._root.visible, "and the result is there")

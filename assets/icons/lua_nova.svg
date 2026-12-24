@@ -1,9 +1,15 @@
 <svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 128 128'>
-<circle cx='64.0' cy='64.0' r='46.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<circle cx='64.0' cy='64.0' r='46.0' fill='#54465f'/>
-<circle cx='64.0' cy='64.0' r='38.0' fill='#2b2233'/>
-<path d='M88 32 A40 40 0 0 1 60 102 A46 46 0 0 0 88 32 Z' fill='#9fdcff'/>
-<polygon points='46.0,35.0 48.8,45.2 59.0,48.0 48.8,50.8 46.0,61.0 43.2,50.8 33.0,48.0 43.2,45.2' fill='#f6e7c4'/>
-<polygon points='62.0,73.0 64.1,79.9 71.0,82.0 64.1,84.1 62.0,91.0 59.9,84.1 53.0,82.0 59.9,79.9' fill='#f6e7c4'/>
-<polygon points='28.0,67.0 29.8,72.2 35.0,74.0 29.8,75.8 28.0,81.0 26.2,75.8 21.0,74.0 26.2,72.2' fill='#f6e7c4'/>
+<polygon points='10.0,96.0 118.0,96.0 118.0,112.0 10.0,112.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<path d='M22 34 H104 Q114 34 114 46 V96 H84 V66 H46 V74 H22 Z' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<path d='M34.0 76.0 L34.0 94.0' fill='none' stroke='#160d1c' stroke-width='14.0' stroke-linecap='round' stroke-linejoin='round'/>
+<polygon points='52.0,16.0 74.0,16.0 74.0,34.0 52.0,34.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<circle cx='104.0' cy='50.0' r='9.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<polygon points='10.0,96.0 118.0,96.0 118.0,112.0 10.0,112.0' fill='#a86b3a'/>
+<path d='M22 34 H104 Q114 34 114 46 V96 H84 V66 H46 V74 H22 Z' fill='#2fc4ad'/>
+<path d='M84 66 H46 V74 H22 V60 H114 V96 H84 Z' fill='#13776f'/>
+<path d='M34.0 76.0 L34.0 94.0' fill='none' stroke='#d3dbe0' stroke-width='5.0' stroke-linecap='round' stroke-linejoin='round'/>
+<polygon points='52.0,16.0 74.0,16.0 74.0,34.0 52.0,34.0' fill='#e2402f'/>
+<path d='M53.0 25.0 L73.0 25.0' fill='none' stroke='#ff7a5c' stroke-width='4.0' stroke-linecap='round' stroke-linejoin='round'/>
+<circle cx='104.0' cy='50.0' r='9.0' fill='#ffc53d'/>
+<path d='M52 24 Q34 28 34 74' fill='none' stroke='#e2402f' stroke-width='3.0' stroke-linecap='round' stroke-linejoin='round'/>
 </svg>

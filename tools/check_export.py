@@ -13,15 +13,20 @@ import struct
 import sys
 import zipfile
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import game_name
+
+SLUG = game_name.slug(game_name.names()[0])
+
 ALLOWED = {
     "web": {"index.html", "index.js", "index.wasm", "index.pck", "index.png", "index.icon.png", "index.apple-touch-icon.png",
             "index.audio.worklet.js", "index.audio.position.worklet.js"},
-    "windows": {"Folkhorde.exe", "Folkhorde.pck", "Folkhorde.console.exe"},
+    "windows": {SLUG + ".exe", SLUG + ".pck", SLUG + ".console.exe"},
 }
-REQUIRED = {"web": {"index.html", "index.js", "index.wasm", "index.pck"}, "windows": {"Folkhorde.exe"}}
+REQUIRED = {"web": {"index.html", "index.js", "index.wasm", "index.pck"}, "windows": {SLUG + ".exe"}}
 ## The console wrapper is only for debug builds.
-DEBUG_ONLY = {"Folkhorde.console.exe"}
-NEVER = ("tests/", "tools/", "docs/", "releases/", "benchmark/", "scripts/art/", "scenes/art/")
+DEBUG_ONLY = {SLUG + ".console.exe"}
+NEVER = ("tests/", "tools/", "docs/", "releases/", "benchmark/", "scripts/art/", "scenes/art/", "assets/brinquedos/workshop/", "assets/brinquedos/puppets/", "scenes/prova_brinquedos/")
 NEVER_IN_RELEASE = ("scenes/benchmark/", "scripts/debug/benchmark", "scripts/debug/autoplay_bot", "scripts/debug/build_pilot", "scripts/debug/film_cut", "scripts/debug/dodge_pilot", "scripts/debug/frame_probe", "scripts/debug/telemetry")
 MUST_HAVE = ("project.binary", "scenes/main/title.tscn", "scenes/main/main.tscn")
 
@@ -73,7 +78,7 @@ def problems(target, mode, path):
             found.append("arquivo que não é do jogo: %s" % name)
     for name in sorted(REQUIRED[target] - set(files)):
         found.append("falta o arquivo: %s" % name)
-    pack = next((n for n in ("index.pck", "Folkhorde.pck", "Folkhorde.exe") if n in files), None)
+    pack = next((n for n in ("index.pck", SLUG + ".pck", SLUG + ".exe") if n in files), None)
     if pack is None:
         return found
     try:

@@ -14,7 +14,7 @@ MODE="${2:-release}"
 case "$TARGET" in
 	windows)
 		PRESET="Windows Desktop"
-		OUTPUT="builds/windows/Folkhorde.exe"
+		OUTPUT="builds/windows/$(python3 "$ROOT_DIR/tools/game_name.py" slug).exe"
 		;;
 	web)
 		PRESET="Web"
@@ -38,6 +38,7 @@ case "$MODE" in
 esac
 
 check_godot_version
+python3 "$ROOT_DIR/tools/game_name.py" apply || exit 1
 mkdir -p "$ROOT_DIR/$(dirname "$OUTPUT")"
 # Keep Godot from importing the exported files (icons, html) back into the project.
 touch "$ROOT_DIR/builds/.gdignore"

@@ -1,17 +1,19 @@
 <svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 128 128'>
-<polygon points='22.0,42.0 106.0,42.0 94.0,108.0 34.0,108.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<polygon points='32.0,98.0 96.0,98.0 94.0,110.0 34.0,110.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<ellipse cx='64.0' cy='42.0' rx='43.0' ry='16.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<path d='M74.0 38.0 L108.0 12.0' fill='none' stroke='#160d1c' stroke-width='16.0' stroke-linecap='round' stroke-linejoin='round'/>
-<circle cx='72.0' cy='38.0' r='9.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<polygon points='22.0,42.0 106.0,42.0 94.0,108.0 34.0,108.0' fill='#e2402f'/>
-<polygon points='72.0,42.0 106.0,42.0 94.0,108.0 70.0,108.0' fill='#a4231f'/>
-<path d='M25.0 56.0 L40.0 100.0 L52.0 58.0 L64.0 102.0 L76.0 58.0 L88.0 100.0 L103.0 56.0' fill='none' stroke='#f6e7c4' stroke-width='4.0' stroke-linecap='round' stroke-linejoin='round'/>
-<polygon points='32.0,98.0 96.0,98.0 94.0,110.0 34.0,110.0' fill='#754522'/>
-<ellipse cx='64.0' cy='42.0' rx='43.0' ry='16.0' fill='#754522'/>
-<ellipse cx='64.0' cy='40.0' rx='37.0' ry='12.0' fill='#f6e7c4'/>
-<ellipse cx='58.0' cy='38.0' rx='22.0' ry='6.0' fill='#fff8e3'/>
-<path d='M74.0 38.0 L108.0 12.0' fill='none' stroke='#d09a5c' stroke-width='7.0' stroke-linecap='round' stroke-linejoin='round'/>
-<circle cx='72.0' cy='38.0' r='9.0' fill='#ff8a1f'/>
-<circle cx='70.0' cy='36.0' r='4.0' fill='#ffdf5e'/>
+<polygon points='22.0,48.0 106.0,48.0 106.0,104.0 22.0,104.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<polygon points='18.0,94.0 110.0,94.0 108.0,110.0 20.0,110.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<ellipse cx='64.0' cy='48.0' rx='46.0' ry='17.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<path d='M60.0 44.0 L100.0 12.0' fill='none' stroke='#160d1c' stroke-width='16.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M56.0 40.0 L22.0 14.0' fill='none' stroke='#160d1c' stroke-width='16.0' stroke-linecap='round' stroke-linejoin='round'/>
+<circle cx='60.0' cy='44.0' r='7.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<circle cx='48.0' cy='36.0' r='7.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<polygon points='22.0,48.0 106.0,48.0 106.0,104.0 22.0,104.0' fill='#e2402f'/>
+<polygon points='72.0,48.0 106.0,48.0 106.0,104.0 72.0,104.0' fill='#a4231f'/>
+<path d='M26.0 60.0 L42.0 94.0 L56.0 60.0 L72.0 94.0 L86.0 60.0 L102.0 94.0' fill='none' stroke='#f6e7c4' stroke-width='4.0' stroke-linecap='round' stroke-linejoin='round'/>
+<polygon points='18.0,94.0 110.0,94.0 108.0,110.0 20.0,110.0' fill='#ffc53d'/>
+<ellipse cx='64.0' cy='48.0' rx='46.0' ry='17.0' fill='#ffc53d'/>
+<ellipse cx='64.0' cy='46.0' rx='39.0' ry='12.0' fill='#fffaf0'/>
+<path d='M60.0 44.0 L100.0 12.0' fill='none' stroke='#d09a5c' stroke-width='7.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M56.0 40.0 L22.0 14.0' fill='none' stroke='#d09a5c' stroke-width='7.0' stroke-linecap='round' stroke-linejoin='round'/>
+<circle cx='60.0' cy='44.0' r='7.0' fill='#fffaf0'/>
+<circle cx='48.0' cy='36.0' r='7.0' fill='#fffaf0'/>
 </svg>

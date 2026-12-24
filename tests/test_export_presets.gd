@@ -20,7 +20,7 @@ func test_windows_preset() -> void:
 	if section.is_empty():
 		return
 	assert_eq(str(config.get_value(section, "platform")), "Windows Desktop", "platform")
-	assert_eq(str(config.get_value(section, "export_path")), "builds/windows/Folkhorde.exe", "export path")
+	assert_eq(str(config.get_value(section, "export_path")), "builds/windows/meia-noite.exe", "export path")
 	assert_eq(str(config.get_value(section + ".options", "binary_format/architecture")), "x86_64", "architecture")
 
 

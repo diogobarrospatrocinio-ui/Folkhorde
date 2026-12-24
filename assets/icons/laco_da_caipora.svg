@@ -1,11 +1,14 @@
 <svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 128 128'>
-<ellipse cx='56.0' cy='50.0' rx='40.0' ry='30.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<path d='M84 72 Q104 86 94 116' fill='none' stroke='#160d1c' stroke-width='18.0' stroke-linecap='round' stroke-linejoin='round'/>
-<circle cx='86.0' cy='72.0' r='9.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<ellipse cx='56.0' cy='50.0' rx='40.0' ry='30.0' fill='#d09a5c'/>
-<ellipse cx='56.0' cy='50.0' rx='29.0' ry='20.0' fill='#160d1c'/>
-<path d='M84 72 Q104 86 94 116' fill='none' stroke='#d09a5c' stroke-width='9.0' stroke-linecap='round' stroke-linejoin='round'/>
-<polygon points='42.0,44.0 54.0,50.0 42.0,56.0' fill='#a6e36b'/>
-<polygon points='72.0,44.0 60.0,50.0 72.0,56.0' fill='#a6e36b'/>
-<circle cx='86.0' cy='72.0' r='9.0' fill='#e2402f'/>
+<polygon points='58.0,62.0 28.0,114.0 48.0,108.0 60.0,116.0 68.0,66.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<polygon points='66.0,62.0 78.0,116.0 88.0,106.0 106.0,110.0 76.0,60.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<polygon points='64.0,54.0 14.0,20.0 12.0,84.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<polygon points='64.0,54.0 114.0,20.0 116.0,84.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<circle cx='64.0' cy='54.0' r='15.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<polygon points='58.0,62.0 28.0,114.0 48.0,108.0 60.0,116.0 68.0,66.0' fill='#a4231f'/>
+<polygon points='66.0,62.0 78.0,116.0 88.0,106.0 106.0,110.0 76.0,60.0' fill='#a4231f'/>
+<polygon points='64.0,54.0 14.0,20.0 12.0,84.0' fill='#e2402f'/>
+<polygon points='64.0,54.0 114.0,20.0 116.0,84.0' fill='#e2402f'/>
+<polygon points='56.0,54.0 24.0,40.0 24.0,66.0' fill='#a4231f'/>
+<polygon points='72.0,54.0 104.0,40.0 104.0,66.0' fill='#a4231f'/>
+<circle cx='64.0' cy='54.0' r='15.0' fill='#ff7a5c'/>
 </svg>

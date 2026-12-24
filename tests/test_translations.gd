@@ -28,9 +28,9 @@ func test_csv_header_and_complete_rows() -> void:
 func test_both_locales_translate() -> void:
 	var previous: String = TranslationServer.get_locale()
 	TranslationServer.set_locale("pt_BR")
-	assert_eq(tr(&"HUD_LEGION_FORCE"), "FORÇA DA LEGIÃO", "pt_BR")
+	assert_eq(tr(&"HUD_LEGION_FORCE"), "FORÇA DA TURMA", "pt_BR")
 	TranslationServer.set_locale("en")
-	assert_eq(tr(&"HUD_LEGION_FORCE"), "LEGION FORCE", "en")
+	assert_eq(tr(&"HUD_LEGION_FORCE"), "CREW FORCE", "en")
 	TranslationServer.set_locale(previous)
 
 
@@ -101,7 +101,7 @@ func test_no_visible_text_is_hard_coded() -> void:
 		for m: RegExMatch in in_scripts.search_all(FileAccess.get_file_as_string(path)):
 			var text: String = noise.sub(m.get_string(1), "", true)
 			# The name of the game is the same everywhere.
-			assert_true(letters.search(text) == null or text == "FOLKHORDE", "%s: \"%s\"" % [path.get_file(), m.get_string(1)])
+			assert_true(letters.search(text) == null, "%s: \"%s\"" % [path.get_file(), m.get_string(1)])
 	for path: String in SourceScan.files("res://scenes", [".tscn"]):
 		if path.contains("/art/") or path.contains("/benchmark/"):
 			continue

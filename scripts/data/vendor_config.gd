@@ -1,6 +1,6 @@
 class_name VendorConfig
 extends Resource
-## Pedro Malasartes, who keeps the shop: his lines (translation keys), one list per moment.
+## The grumpy piggy bank, who keeps the shop: his lines (translation keys), one list per moment.
 
 @export var name_key: StringName = &"VENDOR_NAME"
 @export var greetings: Array[StringName] = []
@@ -11,9 +11,9 @@ extends Resource
 ## There is a free relic on the counter (Altar do Desafio, baú).
 @export var gift: Array[StringName] = []
 @export_group("Look")
-@export var skin: Color = Color(0.72, 0.48, 0.32)
-@export var hat: Color = Color(0.86, 0.7, 0.36)
-@export var shirt: Color = Color(0.8, 0.25, 0.22)
+@export var clay: Color = Color(0.93, 0.5, 0.56)
+@export var glaze: Color = Color(1.0, 0.72, 0.74)
+@export var coin: Color = Color(1.0, 0.8, 0.28)
 
 
 ## A line of [param lines] different from [param last] when there is a choice (cosmetic RNG).

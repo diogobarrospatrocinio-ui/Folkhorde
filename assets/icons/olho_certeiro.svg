@@ -1,15 +1,13 @@
 <svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 128 128'>
-<circle cx='64.0' cy='64.0' r='48.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<path d='M64.0 64.0 L110.0 18.0' fill='none' stroke='#160d1c' stroke-width='16.0' stroke-linecap='round' stroke-linejoin='round'/>
-<polygon points='104.0,24.0 99.6,13.5 103.8,4.0 112.9,-0.4 117.0,8.8 114.1,18.8' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<polygon points='104.0,24.0 109.2,13.9 119.2,11.0 128.4,15.1 124.0,24.2 114.5,28.4' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<circle cx='64.0' cy='64.0' r='48.0' fill='#f6e7c4'/>
-<circle cx='64.0' cy='64.0' r='37.0' fill='#e2402f'/>
-<circle cx='64.0' cy='64.0' r='25.0' fill='#f6e7c4'/>
-<circle cx='64.0' cy='64.0' r='13.0' fill='#a4231f'/>
-<path d='M64.0 64.0 L110.0 18.0' fill='none' stroke='#a86b3a' stroke-width='7.0' stroke-linecap='round' stroke-linejoin='round'/>
-<polygon points='104.0,24.0 99.6,13.5 103.8,4.0 112.9,-0.4 117.0,8.8 114.1,18.8' fill='#57b944'/>
-<polygon points='104.0,24.0 112.9,-0.4 117.0,8.8 114.1,18.8' fill='#2f7a34'/>
-<polygon points='104.0,24.0 109.2,13.9 119.2,11.0 128.4,15.1 124.0,24.2 114.5,28.4' fill='#57b944'/>
-<polygon points='104.0,24.0 128.4,15.1 124.0,24.2 114.5,28.4' fill='#2f7a34'/>
+<path d='M6 64 Q64 4 122 64 Q64 124 6 64 Z' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<circle cx='64.0' cy='64.0' r='29.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<path d='M6 64 Q64 4 122 64 Q64 124 6 64 Z' fill='#fffaf0'/>
+<circle cx='64.0' cy='64.0' r='29.0' fill='#2b2233'/>
+<circle cx='64.0' cy='64.0' r='20.9' fill='#54465f'/>
+<circle cx='64.0' cy='65.5' r='18.0' fill='#2b2233'/>
+<circle cx='69.5' cy='69.5' r='3.8' fill='#160d1c'/>
+<circle cx='58.5' cy='69.5' r='3.8' fill='#160d1c'/>
+<circle cx='58.5' cy='58.5' r='3.8' fill='#160d1c'/>
+<circle cx='69.5' cy='58.5' r='3.8' fill='#160d1c'/>
+<ellipse cx='54.0' cy='50.0' rx='7.0' ry='4.0' transform='rotate(-30.0 54.0 50.0)' fill='#d3dbe0'/>
 </svg>

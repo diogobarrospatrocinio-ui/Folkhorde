@@ -1,7 +1,20 @@
 <svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 128 128'>
-<path d='M64 8 Q100 56 100 80 A36 36 0 0 1 28 80 Q28 56 64 8 Z' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<path d='M64 8 Q100 56 100 80 A36 36 0 0 1 28 80 Q28 56 64 8 Z' fill='#e2402f'/>
-<path d='M64 8 Q100 56 100 80 A36 36 0 0 1 64 116 Z' fill='#a4231f'/>
-<polygon points='64.0,58.0 69.3,72.7 84.9,73.2 72.6,82.8 76.9,97.8 64.0,89.0 51.1,97.8 55.4,82.8 43.1,73.2 58.7,72.7' fill='#ffc53d'/>
-<ellipse cx='44.0' cy='70.0' rx='5.0' ry='11.0' transform='rotate(20.0 44.0 70.0)' fill='#ff7a5c'/>
+<polygon points='18.0,34.0 110.0,34.0 110.0,108.0 18.0,108.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<ellipse cx='64.0' cy='34.0' rx='46.0' ry='13.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<path d='M84.0 8.0 L74.0 36.0' fill='none' stroke='#160d1c' stroke-width='14.0' stroke-linecap='round' stroke-linejoin='round'/>
+<circle cx='52.0' cy='26.0' r='11.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<polygon points='18.0,34.0 110.0,34.0 110.0,108.0 18.0,108.0' fill='#2fc4ad'/>
+<polygon points='18.0,78.0 110.0,78.0 110.0,108.0 18.0,108.0' fill='#13776f'/>
+<ellipse cx='64.0' cy='34.0' rx='46.0' ry='13.0' fill='#a4f5df'/>
+<ellipse cx='64.0' cy='34.0' rx='34.0' ry='7.0' fill='#160d1c'/>
+<path d='M64 100 C30 76 44 52 64 68 C84 52 98 76 64 100 Z' fill='#f6e7c4'/>
+<path d='M84.0 8.0 L74.0 36.0' fill='none' stroke='#d3dbe0' stroke-width='5.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M83.0 10.8 L82.2 13.0' fill='none' stroke='#160d1c' stroke-width='2.0' stroke-linecap='round' stroke-linejoin='round'/>
+<circle cx='52.0' cy='26.0' r='11.0' fill='#e2402f'/>
+<circle cx='52.0' cy='26.0' r='7.9' fill='#a4231f'/>
+<circle cx='52.0' cy='26.6' r='6.8' fill='#e2402f'/>
+<circle cx='54.1' cy='28.1' r='1.4' fill='#160d1c'/>
+<circle cx='49.9' cy='28.1' r='1.4' fill='#160d1c'/>
+<circle cx='49.9' cy='23.9' r='1.4' fill='#160d1c'/>
+<circle cx='54.1' cy='23.9' r='1.4' fill='#160d1c'/>
 </svg>

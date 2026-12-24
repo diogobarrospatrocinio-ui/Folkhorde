@@ -30,7 +30,7 @@ func test_window_and_physics() -> void:
 
 
 func test_main_scene_and_name() -> void:
-	assert_eq(str(ProjectSettings.get_setting("application/config/name")), "Folkhorde", "project name")
+	assert_eq(str(ProjectSettings.get_setting("application/config/name")), _title("pt_BR"), "the project has the name of GAME_TITLE (tools/game_name.py apply)")
 	assert_eq(str(ProjectSettings.get_setting("application/run/main_scene")), "res://scenes/main/title.tscn", "main scene")
 
 
@@ -62,3 +62,27 @@ func test_event_bus_declares_every_signal() -> void:
 			assert_eq(args.size(), int(expected[info_name]), "argument count of %s" % info_name)
 			for arg: Dictionary in args:
 				assert_ne(int(arg["type"]), TYPE_NIL, "%s.%s is untyped" % [info_name, arg["name"]])
+
+
+func _title(locale: String) -> String:
+	return str(TranslationServer.get_translation_object(locale).get_message(&"GAME_TITLE"))
+
+
+## GAME_TITLE is the only place of the name: every copy outside the game is checked here.
+func test_the_name_of_the_game_lives_in_one_place() -> void:
+	var portuguese: String = _title("pt_BR")
+	var english: String = _title("en")
+	var presets: String = FileAccess.get_file_as_string("res://export_presets.cfg")
+	assert_eq(presets.count("application/product_name=\"%s\"" % portuguese), 2, "run tools/game_name.py apply")
+	assert_eq(presets.count("application/file_description=\"%s / %s\"" % [portuguese, english]), 2, "run tools/game_name.py apply")
+	assert_eq(str(ProjectSettings.get_setting("application/config/description")), "%s / %s" % [portuguese, english], "description")
+	for path: String in SourceScan.files("res://scripts", [".gd"]) + SourceScan.files("res://scenes", [".tscn"]):
+		for line: String in FileAccess.get_file_as_string(path).split("\n"):
+			if not line.strip_edges().begins_with("#"):
+				assert_false(line.contains("\"%s\"" % portuguese) or line.contains("\"%s\"" % english), "%s writes the name of the game" % path)
+
+
+## Renaming the game must never lose the progress of who already played.
+func test_the_folder_of_the_save_stays() -> void:
+	assert_true(bool(ProjectSettings.get_setting("application/config/use_custom_user_dir")), "own folder")
+	assert_eq(str(ProjectSettings.get_setting("application/config/custom_user_dir_name")), "Godot/app_userdata/Folkhorde", "same folder as before the new name")

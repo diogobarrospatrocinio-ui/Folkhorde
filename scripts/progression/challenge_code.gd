@@ -1,6 +1,6 @@
 class_name ChallengeCode
 extends RefCounted
-## Código de Desafio: a word and four digits ("SACI-4821") that hold the seed of the run, the
+## Código de Desafio: a word and four digits ("MEIA-4821") that hold the seed of the run, the
 ## guardian and the mode. Reversible, no tables on a server.
 ##
 ##   plain = (seed × guardian_slots + guardian) × mode_slots + mode      0 … 639 999
@@ -12,7 +12,7 @@ extends RefCounted
 ## or mode slot is invalid, which also catches part of the typing mistakes.
 ##
 ## The Noites 2 to 4 came later: their code is the one of Night 1 with the number of the night
-## as a fifth digit ("SACI-48213"), so every code already shared opens what it always did.
+## as a fifth digit ("MEIA-48213"), so every code already shared opens what it always did.
 
 const CONFIG: ChallengeCodeConfig = preload("res://data/challenge_code.tres")
 const DIGITS: int = 4
@@ -57,7 +57,7 @@ static func decode(text: String) -> Run:
 			return null
 		clean = clean.left(-1)
 	var digits: String = clean.right(DIGITS)
-	var word: int = CONFIG.words.find(clean.left(clean.length() - DIGITS))
+	var word: int = CONFIG.word_index(clean.left(clean.length() - DIGITS))
 	if word < 0 or not digits.is_valid_int() or digits.contains("-") or digits.contains("+"):
 		return null
 	var total: int = CONFIG.code_count()
@@ -105,7 +105,7 @@ static func normalize(text: String) -> String:
 ## complete, then digits. Used to switch off the other keys.
 static func next_keys(typed: String) -> String:
 	var keys: String = ""
-	for word: String in CONFIG.words:
+	for word: String in CONFIG.words + CONFIG.old_words:
 		if typed.begins_with(word):
 			var digits: String = typed.substr(word.length())
 			if (digits == "" or digits.is_valid_int()) and digits.length() < DIGITS:
@@ -119,12 +119,12 @@ static func next_keys(typed: String) -> String:
 	return keys
 
 
-## The code as it is shown while it is typed: "SAC", "SACI-48".
+## The code as it is shown while it is typed: "MEI", "MEIA-48".
 static func pretty(typed: String) -> String:
 	for k: int in typed.length():
 		if typed[k] >= "0" and typed[k] <= "9":
 			return typed.left(k) + SEPARATOR + typed.substr(k)
-	return typed + SEPARATOR if CONFIG.words.has(typed) else typed
+	return typed + SEPARATOR if CONFIG.word_index(typed) >= 0 else typed
 
 
 ## Modular inverse (extended Euclid).

@@ -8,13 +8,17 @@ signal closed()
 signal chosen(guardian: GuardianData)
 
 const NIGHTS: NightSet = preload("res://data/modes/night_set.tres")
-const CARD_SIZE: Vector2 = Vector2(700.0, 470.0)
+const CARD_SIZE: Vector2 = Vector2(610.0, 490.0)
+const SOON_SIZE: Vector2 = Vector2(250.0, 490.0)
+## A sock that is coming is seen in the half dark.
+const SOON_TINT: Color = Color(0.5, 0.46, 0.66)
 const PICTURE: Vector2i = Vector2i(270, 205)
 const WEAPON_SIZE: Vector2 = Vector2(458.0, 116.0)
 const WEAPON_ICON: float = 88.0
 const SHADOW_TINT: Color = Color(0.13, 0.1, 0.22)
 
 var guardians: Array[GuardianData] = []
+var soon: Array[SockPreviewData] = []
 var daily: bool = false
 ## What is chosen on the screen.
 var guardian: GuardianData
@@ -40,7 +44,7 @@ func _ready() -> void:
 	add_child(UiStyle.fit(box))
 	_title = UiStyle.heading("", 62)
 	box.add_child(_title)
-	_cards = UiStyle.row(36)
+	_cards = UiStyle.row(26)
 	box.add_child(_cards)
 	box.add_child(UiStyle.heading_key(&"MENU_CHOOSE_WEAPON", 38, UiStyle.BONE))
 	_weapons = UiStyle.row(30)
@@ -162,6 +166,8 @@ func _fill() -> void:
 	_portraits.clear()
 	for item: GuardianData in guardians:
 		_cards.add_child(_card(item))
+	for item: SockPreviewData in soon:
+		_cards.add_child(_soon_card(item))
 	_fill_weapons()
 	refresh_mode()
 
@@ -194,6 +200,34 @@ func _weapon_button(item: WeaponData) -> Button:
 	row.add_child(words)
 	_weapon_buttons.append(b)
 	return b
+
+
+## Only to look at: it takes no focus and no click.
+func _soon_card(item: SockPreviewData) -> Control:
+	var card: PanelContainer = PanelContainer.new()
+	card.name = "Soon_%s" % String(item.name_key).to_lower()
+	card.custom_minimum_size = SOON_SIZE
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_theme_stylebox_override(&"panel", UiStyle.panel_style(UiStyle.EDGE.darkened(0.45), Color(0.04, 0.025, 0.08, 0.9)))
+	var box: VBoxContainer = UiStyle.column(10)
+	card.add_child(box)
+	var portrait: ModelPortrait = ModelPortrait.create(item.mesh, item.material, PICTURE * 2, item.rig)
+	card.add_child(portrait)
+	var picture: TextureRect = TextureRect.new()
+	picture.custom_minimum_size = Vector2(SOON_SIZE.x - 40.0, float(PICTURE.y))
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	picture.modulate = SOON_TINT
+	picture.texture = portrait.get_texture()
+	box.add_child(picture)
+	var title: Label = UiStyle.heading(tr(item.name_key), 36, UiStyle.MUTED)
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(title)
+	var words: Label = UiStyle.label(tr(&"MENU_SOON"), 28, UiStyle.VIOLET)
+	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(words)
+	return card
 
 
 func _card(item: GuardianData) -> Button:

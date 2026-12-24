@@ -22,6 +22,7 @@ const GOLDEN_FONT_SIZE: int = 84
 const GOLDEN_TEXT_SECONDS: float = 1.8
 const ALTAR_TOAST_SECONDS: float = 3.2
 const CHALLENGE_TOAST_SECONDS: float = 4.0
+const STORY_TOAST_SECONDS: float = 5.0
 const TITLE_SCENE: String = "res://scenes/main/title.tscn"
 const PASSIVE_SOURCE: StringName = &"guardian_passive"
 const NIGHTS: NightSet = preload("res://data/modes/night_set.tres")
@@ -326,6 +327,8 @@ func start_next_wave() -> void:
 		start_boss(waves.current.boss)
 	else:
 		AudioManager.play_sfx(&"wave_start")
+	if number == 1:
+		toast.show_message(tr(&"TOAST_STORY"), STORY_TOAST_SECONDS)
 	if not formations_unlocked and formation_config != null and number >= formation_config.unlock_wave:
 		formations_unlocked = true
 		hud.formation = current_formation()

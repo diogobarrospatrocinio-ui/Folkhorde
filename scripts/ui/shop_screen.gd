@@ -12,6 +12,8 @@ signal closed()
 
 const POOR_TINT: Color = Color(1.0, 1.0, 1.0, 0.55)
 const CARD_SIZE: Vector2 = Vector2(334.0, 246.0)
+## Diameter of the dots that say the play style of an item.
+const DOT: float = 20.0
 const CARD_ICON: float = 92.0
 const DETAIL_SIZE: Vector2 = Vector2(610.0, 336.0)
 const OWNED_ICON: float = 72.0
@@ -33,6 +35,7 @@ var _last_line: StringName = &""
 var _title: Label
 var _luz: Label
 var _offers_box: HBoxContainer
+var _legend: HBoxContainer
 var _cards: Array[Button] = []
 var _owned_box: HBoxContainer
 var _owned: Array[Button] = []
@@ -138,6 +141,8 @@ func refresh() -> void:
 	var focus_card: int = _cards.find(focused as Button)
 	var focus_owned: int = _owned.find(focused as Button)
 	_check_selection()
+	if _legend.get_child_count() == 0:
+		_fill_legend()
 	_fill_offers()
 	_fill_owned()
 	_fill_detail()
@@ -227,11 +232,29 @@ func _add_paths(card: Control, ids: Array[StringName]) -> void:
 	for id: StringName in ids:
 		var path: PathData = set_of.find(id)
 		if path != null:
-			var dot: Panel = Panel.new()
-			dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
-			dot.custom_minimum_size = Vector2(18.0, 18.0)
-			dot.add_theme_stylebox_override(&"panel", UiStyle.flat(path.color, 9))
-			row.add_child(dot)
+			row.add_child(_dot(path))
+
+
+static func _dot(path: PathData) -> Panel:
+	var dot: Panel = Panel.new()
+	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dot.custom_minimum_size = Vector2(DOT, DOT)
+	dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	dot.add_theme_stylebox_override(&"panel", UiStyle.flat(path.color, int(DOT * 0.5)))
+	return dot
+
+
+## What the dots of the cards mean: one line under the offers, a dot and a name per path.
+func _fill_legend() -> void:
+	_clear(_legend)
+	if shop.config.paths == null:
+		return
+	_legend.add_child(UiStyle.label_key(&"SHOP_DOTS", 23, UiStyle.MUTED))
+	for path: PathData in shop.config.paths.paths:
+		var pair: HBoxContainer = UiStyle.row(7)
+		pair.add_child(_dot(path))
+		pair.add_child(UiStyle.label_key(path.name_key, 23, path.color.lightened(0.25)))
+		_legend.add_child(pair)
 
 
 ## Weapons first (with their level and the empty hands), then the relics with their copies.
@@ -448,6 +471,9 @@ func _build() -> void:
 	box.add_child(_build_head())
 	_offers_box = UiStyle.row(16)
 	box.add_child(_offers_box)
+	_legend = UiStyle.row(18)
+	_legend.name = "Legend"
+	box.add_child(_legend)
 	var middle: HBoxContainer = UiStyle.row(16)
 	box.add_child(middle)
 	middle.add_child(_build_detail())

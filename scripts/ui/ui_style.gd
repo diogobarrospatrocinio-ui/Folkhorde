@@ -10,7 +10,9 @@ extends RefCounted
 ## changes at once with the language. Texts with numbers go through label() / button() and are
 ## written again by the screen on NOTIFICATION_TRANSLATION_CHANGED.
 
-const TITLE_FONT: Font = preload("res://assets/fonts/new_rocker.ttf")
+const TITLE_BASE: Font = preload("res://assets/fonts/griffy.ttf")
+## Griffy has thin strokes: the titles are written a little bolder.
+const TITLE_WEIGHT: float = 0.55
 const TEXT_FONT: Font = preload("res://assets/fonts/fredoka_semibold.ttf")
 
 const THEME_PATH: String = "res://assets/theme/folkhorde_theme.tres"
@@ -28,6 +30,17 @@ const INK: Color = Color(0.12, 0.06, 0.05)
 const OUTLINE: Color = Color(0.02, 0.01, 0.04, 0.92)
 
 const MOVE_ACTIONS: Array[StringName] = [&"ui_up", &"ui_down", &"ui_left", &"ui_right", &"ui_focus_next", &"ui_focus_prev"]
+
+
+static var _title_font: FontVariation
+
+
+static func title_font() -> Font:
+	if _title_font == null:
+		_title_font = FontVariation.new()
+		_title_font.base_font = TITLE_BASE
+		_title_font.variation_embolden = TITLE_WEIGHT
+	return _title_font
 
 
 ## Once, before the first control appears (Settings).
@@ -72,7 +85,7 @@ static func label_key(key: StringName, size: int, color: Color) -> Label:
 ## Title of a screen, in the font of the logo.
 static func heading(text: String, size: int, color: Color = GOLD) -> Label:
 	var l: Label = label(text, size, color)
-	l.add_theme_font_override(&"font", TITLE_FONT)
+	l.add_theme_font_override(&"font", title_font())
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return l
 

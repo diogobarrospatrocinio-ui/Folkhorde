@@ -1,8 +1,8 @@
 class_name TitleScreen
 extends CanvasLayer
-## Title menu, the first scene of the game: the logo, the Cuca laughing at the edge of the
-## woods (TitleStage) and the way to everything else: play (choice of the guardian), Desafio
-## Diário, Código de Desafio, Caderno de Lendas and options.
+## Title menu, the first scene of the game: the logo, the Marionetista laughing over the
+## bedroom (TitleStage) and the way to everything else: play (choice of the guardian), Desafio
+## Diário, Código de Desafio, Álbum de Figurinhas and options.
 
 const GAME_SCENE: String = "res://scenes/main/main.tscn"
 const BUTTON_SIZE: Vector2 = Vector2(560.0, 70.0)
@@ -10,6 +10,8 @@ const LOCKED_TINT: Color = Color(1.0, 1.0, 1.0, 0.75)
 
 ## The playable guardians, the first one free from the start.
 @export var guardians: Array[GuardianData] = []
+## Shown as "coming soon", never playable.
+@export var soon: Array[SockPreviewData] = []
 
 var legends: LegendsScreen
 var code_screen: CodeScreen
@@ -169,6 +171,7 @@ func _build() -> void:
 	select = GuardianSelect.new()
 	select.name = "GuardianSelect"
 	select.guardians = guardians
+	select.soon = soon
 	add_child(select)
 	select.closed.connect(_come_back.bind(_play))
 	select.chosen.connect(start_game)
@@ -201,12 +204,12 @@ func _shade() -> TextureRect:
 
 func _logo() -> VBoxContainer:
 	var logo: VBoxContainer = UiStyle.column(-22)
-	var title: Label = UiStyle.heading("FOLKHORDE", 176)
+	var title: Label = UiStyle.heading_key(&"GAME_TITLE", 190)
 	title.add_theme_constant_override(&"outline_size", 30)
 	title.add_theme_color_override(&"font_shadow_color", Color(0.72, 0.3, 0.06))
 	title.add_theme_constant_override(&"shadow_offset_x", 0)
 	title.add_theme_constant_override(&"shadow_offset_y", 7)
-	var subtitle: Label = UiStyle.heading_key(&"MENU_SUBTITLE", 74, UiStyle.VIOLET)
+	var subtitle: Label = UiStyle.heading_key(&"MENU_SUBTITLE", 62, UiStyle.VIOLET)
 	var slogan: Label = UiStyle.label_key(&"CARD_SLOGAN", 40, UiStyle.BONE)
 	for line: Label in [title, subtitle]:
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT

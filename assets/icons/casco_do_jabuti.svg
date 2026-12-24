@@ -1,29 +1,19 @@
 <svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 128 128'>
-<ellipse cx='26.0' cy='46.0' rx='13.0' ry='11.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<ellipse cx='102.0' cy='46.0' rx='13.0' ry='11.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<ellipse cx='28.0' cy='96.0' rx='13.0' ry='11.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<ellipse cx='100.0' cy='96.0' rx='13.0' ry='11.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<ellipse cx='64.0' cy='18.0' rx='13.0' ry='14.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<ellipse cx='64.0' cy='70.0' rx='45.0' ry='46.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<ellipse cx='26.0' cy='46.0' rx='13.0' ry='11.0' fill='#2f7a34'/>
-<ellipse cx='102.0' cy='46.0' rx='13.0' ry='11.0' fill='#2f7a34'/>
-<ellipse cx='28.0' cy='96.0' rx='13.0' ry='11.0' fill='#2f7a34'/>
-<ellipse cx='100.0' cy='96.0' rx='13.0' ry='11.0' fill='#2f7a34'/>
-<ellipse cx='64.0' cy='18.0' rx='13.0' ry='14.0' fill='#57b944'/>
-<circle cx='59.0' cy='14.0' r='2.6' fill='#160d1c'/>
-<circle cx='69.0' cy='14.0' r='2.6' fill='#160d1c'/>
-<ellipse cx='64.0' cy='70.0' rx='45.0' ry='46.0' fill='#754522'/>
-<ellipse cx='64.0' cy='68.0' rx='39.0' ry='40.0' fill='#a86b3a'/>
-<path d='M64.0 47.0 L64.0 27.0' fill='none' stroke='#754522' stroke-width='5.0' stroke-linecap='round' stroke-linejoin='round'/>
-<path d='M81.3 57.5 L98.6 47.5' fill='none' stroke='#754522' stroke-width='5.0' stroke-linecap='round' stroke-linejoin='round'/>
-<path d='M81.3 78.5 L98.6 88.5' fill='none' stroke='#754522' stroke-width='5.0' stroke-linecap='round' stroke-linejoin='round'/>
-<path d='M64.0 89.0 L64.0 109.0' fill='none' stroke='#754522' stroke-width='5.0' stroke-linecap='round' stroke-linejoin='round'/>
-<path d='M46.7 78.5 L29.4 88.5' fill='none' stroke='#754522' stroke-width='5.0' stroke-linecap='round' stroke-linejoin='round'/>
-<path d='M46.7 57.5 L29.4 47.5' fill='none' stroke='#754522' stroke-width='5.0' stroke-linecap='round' stroke-linejoin='round'/>
-<polygon points='64.0,47.0 81.3,57.5 81.3,78.5 64.0,89.0 46.7,78.5 46.7,57.5' fill='#ffc53d'/>
-<polygon points='64.0,47.0 81.3,57.5 81.3,78.5 64.0,89.0' fill='#d98a17'/>
-<path d='M64.0 47.0 L81.3 57.5 L81.3 78.5 L64.0 89.0 L46.7 78.5 L46.7 57.5 L64.0 47.0' fill='none' stroke='#754522' stroke-width='5.0' stroke-linecap='round' stroke-linejoin='round'/>
-<ellipse cx='44.0' cy='48.0' rx='5.0' ry='4.0' fill='#d09a5c'/>
-<ellipse cx='33.0' cy='68.0' rx='4.0' ry='6.0' fill='#d09a5c'/>
-<ellipse cx='44.0' cy='90.0' rx='5.0' ry='4.0' fill='#d09a5c'/>
+<path d='M30 100 L40 36 Q64 8 88 36 L98 100 Z' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<polygon points='24.0,88.0 104.0,88.0 106.0,106.0 22.0,106.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<path d='M30 100 L40 36 Q64 8 88 36 L98 100 Z' fill='#d3dbe0'/>
+<path d='M66 18 Q80 22 88 36 L98 100 H70 Z' fill='#98a2ab'/>
+<circle cx='47.0' cy='42.0' r='3.4' fill='#5d6772'/>
+<circle cx='58.0' cy='42.0' r='3.4' fill='#5d6772'/>
+<circle cx='69.0' cy='42.0' r='3.4' fill='#5d6772'/>
+<circle cx='80.0' cy='42.0' r='3.4' fill='#5d6772'/>
+<circle cx='50.0' cy='56.0' r='3.4' fill='#5d6772'/>
+<circle cx='61.0' cy='56.0' r='3.4' fill='#5d6772'/>
+<circle cx='72.0' cy='56.0' r='3.4' fill='#5d6772'/>
+<circle cx='83.0' cy='56.0' r='3.4' fill='#5d6772'/>
+<circle cx='47.0' cy='70.0' r='3.4' fill='#5d6772'/>
+<circle cx='58.0' cy='70.0' r='3.4' fill='#5d6772'/>
+<circle cx='69.0' cy='70.0' r='3.4' fill='#5d6772'/>
+<circle cx='80.0' cy='70.0' r='3.4' fill='#5d6772'/>
+<polygon points='24.0,88.0 104.0,88.0 106.0,106.0 22.0,106.0' fill='#ffc53d'/>
 </svg>

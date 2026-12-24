@@ -13,7 +13,6 @@ const GOLD: Color = Color(1.0, 0.82, 0.32)
 const CREAM: Color = Color(1.0, 0.96, 0.86)
 const LILAC: Color = Color(0.82, 0.74, 1.0)
 const PORTRAIT_PIXELS: int = 420
-const TITLE: String = "FOLKHORDE"
 ## How far the camera of each format is, against the one of the replay.
 const WIDE_DISTANCE: float = 0.92
 const TALL_DISTANCE: float = 1.12
@@ -100,7 +99,7 @@ func _build(portrait: Texture2D) -> void:
 func _build_wide(portrait: Texture2D) -> void:
 	_shade(Rect2(0.0, 0.0, 1300.0, 1080.0), Vector2(0.0, 0.0), Vector2(1.0, 0.0), 0.94)
 	_shade(Rect2(0.0, 760.0, 1920.0, 320.0), Vector2(0.0, 1.0), Vector2(0.0, 0.0), 0.8)
-	_text(TITLE, 118, GOLD, Rect2(76.0, 48.0, 900.0, 140.0), HORIZONTAL_ALIGNMENT_LEFT, true).add_theme_font_override(&"font", UiStyle.TITLE_FONT)
+	_text(tr(&"GAME_TITLE"), 118, GOLD, Rect2(76.0, 48.0, 900.0, 140.0), HORIZONTAL_ALIGNMENT_LEFT, true).add_theme_font_override(&"font", UiStyle.title_font())
 	_text("%s  ·  %s" % [tr(&"CARD_GAME_SUBTITLE"), tr(&"CARD_SLOGAN")], 38, LILAC, Rect2(82.0, 188.0, 900.0, 54.0))
 	_peak(Rect2(76.0, 252.0, 860.0, 230.0), 200, HORIZONTAL_ALIGNMENT_LEFT)
 	_text(_peak_caption(), 40, CREAM, Rect2(82.0, 478.0, 860.0, 56.0))
@@ -114,7 +113,7 @@ func _build_wide(portrait: Texture2D) -> void:
 func _build_tall(portrait: Texture2D) -> void:
 	_shade(Rect2(0.0, 0.0, 1080.0, 560.0), Vector2(0.0, 0.0), Vector2(0.0, 1.0), 0.94)
 	_shade(Rect2(0.0, 900.0, 1080.0, 1020.0), Vector2(0.0, 0.72), Vector2(0.0, 0.0), 0.96)
-	_text(TITLE, 138, GOLD, Rect2(60.0, 64.0, 960.0, 170.0), HORIZONTAL_ALIGNMENT_CENTER, true).add_theme_font_override(&"font", UiStyle.TITLE_FONT)
+	_text(tr(&"GAME_TITLE"), 138, GOLD, Rect2(60.0, 64.0, 960.0, 170.0), HORIZONTAL_ALIGNMENT_CENTER, true).add_theme_font_override(&"font", UiStyle.title_font())
 	_text(tr(&"CARD_GAME_SUBTITLE"), 48, LILAC, Rect2(60.0, 226.0, 960.0, 66.0), HORIZONTAL_ALIGNMENT_CENTER)
 	_text(tr(&"CARD_SLOGAN"), 44, CREAM, Rect2(60.0, 290.0, 960.0, 62.0), HORIZONTAL_ALIGNMENT_CENTER)
 	_peak(Rect2(60.0, 924.0, 960.0, 240.0), 214, HORIZONTAL_ALIGNMENT_CENTER)

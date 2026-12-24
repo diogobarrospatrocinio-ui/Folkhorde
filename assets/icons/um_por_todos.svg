@@ -1,24 +1,35 @@
 <svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 128 128'>
-<circle cx='26.0' cy='66.0' r='14.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<path d='M6 112 Q6 80 26 80 Q46 80 46 112 Z' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<circle cx='102.0' cy='66.0' r='14.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<path d='M82 112 Q82 80 102 80 Q122 80 122 112 Z' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<circle cx='44.0' cy='52.0' r='15.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<path d='M23 112 Q23 67 44 67 Q65 67 65 112 Z' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<circle cx='84.0' cy='52.0' r='15.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<path d='M63 112 Q63 67 84 67 Q105 67 105 112 Z' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<circle cx='64.0' cy='40.0' r='18.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<path d='M40 112 Q40 58 64 58 Q88 58 88 112 Z' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
-<circle cx='26.0' cy='66.0' r='14.0' fill='#3aa0e8'/>
-<path d='M6 112 Q6 80 26 80 Q46 80 46 112 Z' fill='#1f5fa8'/>
-<circle cx='102.0' cy='66.0' r='14.0' fill='#57b944'/>
-<path d='M82 112 Q82 80 102 80 Q122 80 122 112 Z' fill='#2f7a34'/>
-<circle cx='44.0' cy='52.0' r='15.0' fill='#e2402f'/>
-<path d='M23 112 Q23 67 44 67 Q65 67 65 112 Z' fill='#a4231f'/>
-<circle cx='84.0' cy='52.0' r='15.0' fill='#2fc4ad'/>
-<path d='M63 112 Q63 67 84 67 Q105 67 105 112 Z' fill='#13776f'/>
-<circle cx='64.0' cy='40.0' r='18.0' fill='#ffc53d'/>
-<path d='M40 112 Q40 58 64 58 Q88 58 88 112 Z' fill='#d98a17'/>
-<circle cx='58.0' cy='38.0' r='3.0' fill='#160d1c'/>
-<circle cx='70.0' cy='38.0' r='3.0' fill='#160d1c'/>
+<path d='M64.0 66.0 L64.0 32.0' fill='none' stroke='#160d1c' stroke-width='18.0' stroke-linecap='round' stroke-linejoin='round'/>
+<circle cx='64.0' cy='32.0' r='21.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<path d='M64.0 66.0 L93.4 83.0' fill='none' stroke='#160d1c' stroke-width='18.0' stroke-linecap='round' stroke-linejoin='round'/>
+<circle cx='93.4' cy='83.0' r='21.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<path d='M64.0 66.0 L34.6 83.0' fill='none' stroke='#160d1c' stroke-width='18.0' stroke-linecap='round' stroke-linejoin='round'/>
+<circle cx='34.6' cy='83.0' r='21.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<polygon points='64.0,51.0 68.6,61.7 80.2,62.7 71.4,70.4 74.0,81.8 64.0,75.8 54.0,81.8 56.6,70.4 47.8,62.7 59.4,61.7' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<path d='M64.0 66.0 L64.0 32.0' fill='none' stroke='#f6e7c4' stroke-width='9.0' stroke-linecap='round' stroke-linejoin='round'/>
+<circle cx='64.0' cy='32.0' r='21.0' fill='#e2402f'/>
+<circle cx='64.0' cy='32.0' r='15.1' fill='#a4231f'/>
+<circle cx='64.0' cy='33.0' r='13.0' fill='#e2402f'/>
+<circle cx='68.0' cy='36.0' r='2.7' fill='#160d1c'/>
+<circle cx='60.0' cy='36.0' r='2.7' fill='#160d1c'/>
+<circle cx='60.0' cy='28.0' r='2.7' fill='#160d1c'/>
+<circle cx='68.0' cy='28.0' r='2.7' fill='#160d1c'/>
+<path d='M64.0 66.0 L93.4 83.0' fill='none' stroke='#f6e7c4' stroke-width='9.0' stroke-linecap='round' stroke-linejoin='round'/>
+<circle cx='93.4' cy='83.0' r='21.0' fill='#3aa0e8'/>
+<circle cx='93.4' cy='83.0' r='15.1' fill='#1f5fa8'/>
+<circle cx='93.4' cy='84.0' r='13.0' fill='#3aa0e8'/>
+<circle cx='97.5' cy='87.0' r='2.7' fill='#160d1c'/>
+<circle cx='89.4' cy='87.0' r='2.7' fill='#160d1c'/>
+<circle cx='89.4' cy='79.0' r='2.7' fill='#160d1c'/>
+<circle cx='97.5' cy='79.0' r='2.7' fill='#160d1c'/>
+<path d='M64.0 66.0 L34.6 83.0' fill='none' stroke='#f6e7c4' stroke-width='9.0' stroke-linecap='round' stroke-linejoin='round'/>
+<circle cx='34.6' cy='83.0' r='21.0' fill='#57b944'/>
+<circle cx='34.6' cy='83.0' r='15.1' fill='#2f7a34'/>
+<circle cx='34.6' cy='84.1' r='13.0' fill='#57b944'/>
+<circle cx='38.6' cy='87.0' r='2.7' fill='#160d1c'/>
+<circle cx='30.5' cy='87.0' r='2.7' fill='#160d1c'/>
+<circle cx='30.5' cy='79.0' r='2.7' fill='#160d1c'/>
+<circle cx='38.6' cy='79.0' r='2.7' fill='#160d1c'/>
+<polygon points='64.0,51.0 68.6,61.7 80.2,62.7 71.4,70.4 74.0,81.8 64.0,75.8 54.0,81.8 56.6,70.4 47.8,62.7 59.4,61.7' fill='#ffc53d'/>
+<polygon points='64.0,68.0 64.0,51.0 68.6,61.7 80.2,62.7 71.4,70.4 74.0,81.8 64.0,68.0' fill='#d98a17'/>
 </svg>

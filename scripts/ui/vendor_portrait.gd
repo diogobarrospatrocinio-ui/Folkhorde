@@ -1,7 +1,7 @@
 class_name VendorPortrait
 extends Control
-## Placeholder portrait of Pedro Malasartes, drawn with simple shapes: straw hat, crooked
-## smile, gold tooth. He bounces a little when he speaks.
+## The grumpy piggy bank who keeps the shop, drawn with simple shapes. He rattles a little when
+## he speaks, and so does his coin.
 
 const SPEAK_SECONDS: float = 0.5
 
@@ -29,31 +29,37 @@ func _draw() -> void:
 	if config == null:
 		return
 	var u: float = minf(size.x, size.y) / 130.0
-	var bounce: float = absf(sin(_speaking * 18.0)) * 5.0 * u if _speaking > 0.0 else 0.0
-	var c: Vector2 = Vector2(size.x * 0.5, size.y * 0.56 - bounce)
-	var dark: Color = Color(0.13, 0.08, 0.1)
+	var talk: float = absf(sin(_speaking * 18.0)) if _speaking > 0.0 else 0.0
+	var c: Vector2 = Vector2(size.x * 0.5, size.y * 0.56 - talk * 5.0 * u)
+	var dark: Color = Color(0.2, 0.07, 0.12)
+	var clay: Color = config.clay
 	draw_circle(Vector2(size.x, size.y) * 0.5, 64.0 * u, Color(0.16, 0.12, 0.24))
-	# Shoulders, neck, ears, face.
-	_ellipse(Vector2(size.x * 0.5, size.y * 1.0), Vector2(44.0, 26.0) * u, config.shirt)
-	draw_rect(Rect2(c + Vector2(-9.0, 22.0) * u, Vector2(18.0, 20.0) * u), config.skin.darkened(0.2))
+	# A coin over the slot: he is always counting.
+	draw_circle(c + Vector2(0.0, -40.0 - talk * 5.0) * u, 13.0 * u, config.coin.darkened(0.25))
+	draw_circle(c + Vector2(0.0, -40.0 - talk * 5.0) * u, 10.0 * u, config.coin)
+	# Ears, body, slot.
 	for side: float in [-1.0, 1.0]:
-		_ellipse(c + Vector2(30.0 * side, 2.0) * u, Vector2(6.0, 9.0) * u, config.skin.darkened(0.12))
-	_ellipse(c, Vector2(30.0, 34.0) * u, config.skin)
-	# One eyebrow up, one eye winking.
-	draw_line(c + Vector2(-20.0, -10.0) * u, c + Vector2(-6.0, -15.0) * u, dark, 4.0 * u, true)
-	draw_line(c + Vector2(7.0, -9.0) * u, c + Vector2(20.0, -9.0) * u, dark, 4.0 * u, true)
-	draw_circle(c + Vector2(-12.0, -3.0) * u, 5.5 * u, Color.WHITE)
-	draw_circle(c + Vector2(-10.5, -3.0) * u, 2.8 * u, dark)
-	draw_line(c + Vector2(7.0, -2.0) * u, c + Vector2(19.0, -3.0) * u, dark, 3.5 * u, true)
-	_ellipse(c + Vector2(0.0, 6.0) * u, Vector2(5.0, 6.0) * u, config.skin.darkened(0.15))
-	# Crooked smile with a gold tooth.
-	draw_colored_polygon(PackedVector2Array([c + Vector2(-13.0, 15.0) * u, c + Vector2(4.0, 17.0) * u, c + Vector2(18.0, 10.0) * u, c + Vector2(9.0, 24.0) * u, c + Vector2(-4.0, 24.0) * u]), Color(0.98, 0.95, 0.9))
-	draw_rect(Rect2(c + Vector2(2.0, 16.5) * u, Vector2(6.0, 7.0) * u), Color(1.0, 0.78, 0.2))
-	# Straw hat with a band and a patch.
-	_ellipse(c + Vector2(0.0, -25.0) * u, Vector2(50.0, 10.0) * u, config.hat.darkened(0.1))
-	draw_colored_polygon(PackedVector2Array([c + Vector2(-27.0, -26.0) * u, c + Vector2(-20.0, -54.0) * u, c + Vector2(16.0, -57.0) * u, c + Vector2(27.0, -26.0) * u]), config.hat)
-	draw_colored_polygon(PackedVector2Array([c + Vector2(-27.0, -26.0) * u, c + Vector2(-25.0, -34.0) * u, c + Vector2(24.0, -35.0) * u, c + Vector2(27.0, -26.0) * u]), config.shirt)
-	draw_rect(Rect2(c + Vector2(-8.0, -50.0) * u, Vector2(12.0, 11.0) * u), Color(0.35, 0.55, 0.75))
+		draw_colored_polygon(PackedVector2Array([c + Vector2(20.0 * side, -24.0) * u, c + Vector2(47.0 * side, -34.0) * u, c + Vector2(40.0 * side, -4.0) * u]), clay.darkened(0.16))
+		draw_colored_polygon(PackedVector2Array([c + Vector2(28.0 * side, -21.0) * u, c + Vector2(42.0 * side, -28.0) * u, c + Vector2(38.0 * side, -11.0) * u]), config.glaze)
+		_ellipse(c + Vector2(22.0 * side, 38.0) * u, Vector2(10.0, 9.0) * u, clay.darkened(0.2))
+	_ellipse(c + Vector2(0.0, 4.0) * u, Vector2(45.0, 38.0) * u, clay)
+	_ellipse(c + Vector2(-14.0, -18.0) * u, Vector2(14.0, 6.0) * u, clay.lightened(0.35))
+	draw_line(c + Vector2(-13.0, -30.0) * u, c + Vector2(13.0, -30.0) * u, dark, 5.0 * u, true)
+	# Grumpy: half shut eyes under heavy brows.
+	for side: float in [-1.0, 1.0]:
+		draw_circle(c + Vector2(20.0 * side, -3.0) * u, 8.0 * u, Color.WHITE)
+		draw_circle(c + Vector2(18.0 * side, -1.0) * u, 4.0 * u, dark)
+		draw_colored_polygon(PackedVector2Array([c + Vector2(9.0 * side, -13.0) * u, c + Vector2(31.0 * side, -13.0) * u, c + Vector2(31.0 * side, -8.0) * u, c + Vector2(9.0 * side, -2.0) * u]), clay.darkened(0.1))
+		draw_line(c + Vector2(8.0 * side, -4.0) * u, c + Vector2(31.0 * side, -13.0) * u, dark, 5.0 * u, true)
+	# Snout, and a mouth that never smiles.
+	_ellipse(c + Vector2(0.0, 11.0) * u, Vector2(17.0, 12.0) * u, config.glaze)
+	for side: float in [-1.0, 1.0]:
+		_ellipse(c + Vector2(6.0 * side, 11.0) * u, Vector2(3.0, 4.5) * u, dark)
+	draw_arc(c + Vector2(0.0, 36.0 + talk * 2.0) * u, (11.0 + talk) * u, PI + 0.4, TAU - 0.4, 12, dark, 4.0 * u, true)
+	# A chip and its crack: somebody has already tried the hammer.
+	draw_polyline(PackedVector2Array([c + Vector2(30.0, -20.0) * u, c + Vector2(34.0, -12.0) * u, c + Vector2(30.0, -7.0) * u, c + Vector2(37.0, 2.0) * u]), dark, 2.4 * u, true)
+	# A plaster over it.
+	draw_line(c + Vector2(29.0, 22.0) * u, c + Vector2(39.0, 13.0) * u, Color(0.95, 0.8, 0.6), 8.0 * u, true)
 
 
 func _ellipse(center: Vector2, radii: Vector2, color: Color) -> void:

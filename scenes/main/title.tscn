@@ -4,6 +4,9 @@
 [ext_resource type="Script" path="res://scripts/data/guardian_data.gd" id="2_guardian_data"]
 [ext_resource type="Resource" path="res://data/guardians/ibere.tres" id="3_ibere"]
 [ext_resource type="Resource" path="res://data/guardians/jaci.tres" id="3_jaci"]
+[ext_resource type="Script" path="res://scripts/data/sock_preview_data.gd" id="3_preview"]
+[ext_resource type="Resource" path="res://data/guardians/soon/general.tres" id="3_general"]
+[ext_resource type="Resource" path="res://data/guardians/soon/bebe.tres" id="3_bebe"]
 [ext_resource type="Script" path="res://scripts/debug/debug_tools.gd" id="6_debug"]
 [ext_resource type="Script" path="res://scripts/ui/title_stage.gd" id="7_stage"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="8_unit"]
@@ -16,6 +19,7 @@
 [node name="Title" type="CanvasLayer"]
 script = ExtResource("1_title")
 guardians = Array[ExtResource("2_guardian_data")]([ExtResource("3_ibere"), ExtResource("3_jaci")])
+soon = Array[ExtResource("3_preview")]([ExtResource("3_general"), ExtResource("3_bebe")])
 
 [node name="Stage" type="Node3D" parent="."]
 script = ExtResource("7_stage")

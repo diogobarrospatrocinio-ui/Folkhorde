@@ -10,8 +10,10 @@ config_version=5
 
 [application]
 
-config/name="Folkhorde"
-config/description="Folkhorde: A Noite da Cuca"
+config/name="Meia-Noite"
+config/description="Meia-Noite / Sock O'Clock"
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Godot/app_userdata/Folkhorde"
 run/main_scene="res://scenes/main/title.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 

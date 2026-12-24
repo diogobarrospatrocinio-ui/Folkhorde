@@ -6,4 +6,4 @@
 script = ExtResource("1")
 id = &"armas"
 name_key = &"PATH_ARMAS"
-color = Color(0.62, 0.85, 1.0, 1)
+color = Color(0.4, 0.72, 1.0, 1)

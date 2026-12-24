@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Exports the Web build (no threads) and zips it for itch.io:
 #   tools/package_web.sh [release|debug] [nome-do-zip]
-#   default: release -> folkhorde-web-etapaNN.zip; debug -> folkhorde-web-etapaNN-debug.zip
+#   default: release -> NOME-web-etapaNN.zip; debug -> NOME-web-etapaNN-debug.zip
 # The debug zip keeps the debug keys (F1-F9), needed for the Web benchmark (F9).
 # The zip has index.html at its root (what itch.io needs) and goes to releases/.
 set -euo pipefail
@@ -16,7 +16,7 @@ SUFFIX=""
 if [[ "$MODE" == "debug" ]]; then
   SUFFIX="-debug"
 fi
-NAME="${1:-folkhorde-web-etapa$(printf '%02d' "$((10#$STAGE))")$SUFFIX.zip}"
+NAME="${1:-$(python3 "$ROOT_DIR/tools/game_name.py" slug)-web-etapa$(printf '%02d' "$((10#$STAGE))")$SUFFIX.zip}"
 "$ROOT_DIR/tools/export.sh" web "$MODE"
 mkdir -p "$ROOT_DIR/releases"
 rm -f "$ROOT_DIR/releases/$NAME"

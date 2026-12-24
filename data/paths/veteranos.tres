@@ -6,4 +6,4 @@
 script = ExtResource("1")
 id = &"veteranos"
 name_key = &"PATH_VETERANOS"
-color = Color(0.95, 0.62, 0.4, 1)
+color = Color(0.97, 0.95, 0.9, 1)

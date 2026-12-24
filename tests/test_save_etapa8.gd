@@ -221,7 +221,7 @@ func test_legends_screen_shows_silhouettes_and_progress() -> void:
 	assert_true(LegendsScreen.reward_text(challenge, false).contains("???"), "a secret while locked")
 	SaveSystem.complete(challenge)
 	screen.refresh()
-	assert_true(LegendsScreen.reward_text(challenge, true).contains("Guardião Dourado"), "named when unlocked")
+	assert_true(LegendsScreen.reward_text(challenge, true).contains(tr(&"LOOK_GUARDIAO_DOURADO")), "named when unlocked")
 	assert_true(SaveSystem.is_look_on(&"guardiao_dourado"), "worn at once")
 	screen.press_look(&"guardiao_dourado")
 	assert_false(SaveSystem.is_look_on(&"guardiao_dourado"), "and can be taken off")
@@ -286,7 +286,7 @@ func test_end_screen_tells_records_and_unlocks() -> void:
 	main._on_guardian_died()
 	assert_true(main.challenges.broken_records.has("max_force"), "record broken")
 	assert_eq(main.challenges.completed_now.size(), 1, "one challenge")
-	assert_true(main.defeat_screen._unlocked.visible and main.defeat_screen._unlocked.text.contains("Tambor de Guerra"), "says what was unlocked")
+	assert_true(main.defeat_screen._unlocked.visible and main.defeat_screen._unlocked.text.contains(tr(&"WEAPON_TAMBOR_DE_GUERRA_NAME")), "says what was unlocked")
 	assert_true(main.defeat_screen._records_label.text.contains(tr(&"END_NEW_RECORD")), "says the record")
 	tree().paused = false
 	main.queue_free()

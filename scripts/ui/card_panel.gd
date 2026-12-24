@@ -42,10 +42,21 @@ func status_text() -> String:
 	return _status.text
 
 
-## "folkhorde-SACI-4821-16x9.png"
+## "meia-noite-MEIA-4821-16x9.png"
 static func file_name(summary: Dictionary, card: RunCard) -> String:
 	var code: String = summary.get("code", "") as String
-	return "folkhorde-%s-%s.png" % [code if code != "" else "seed-%d" % int(summary.get("seed", 0)), card.suffix()]
+	return "%s-%s-%s.png" % [game_slug(), code if code != "" else "seed-%d" % int(summary.get("seed", 0)), card.suffix()]
+
+
+## The name of the game in a file name (letters and digits only).
+static func game_slug() -> String:
+	var out: String = ""
+	for letter: String in String(TranslationServer.translate(&"GAME_TITLE")).to_lower():
+		if (letter >= "a" and letter <= "z") or (letter >= "0" and letter <= "9"):
+			out += letter
+		elif letter != "'" and out != "" and not out.ends_with("-"):
+			out += "-"
+	return out.trim_suffix("-")
 
 
 ## Saves or downloads one card. Returns false if there is no picture (headless) or no place.

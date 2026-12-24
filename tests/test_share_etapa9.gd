@@ -33,13 +33,18 @@ func test_every_kind_of_run_survives_the_round_trip() -> void:
 
 ## These codes are out there: they must always open the same runs.
 func test_the_table_of_the_codes_did_not_change() -> void:
-	var known: Dictionary[int, String] = {0: "JACI-8117", 1: "MAPINGUARI-3421", 4821: "JACARE-8701", 79999: "BOTO-2813"}
+	var known: Dictionary[int, String] = {0: "BONECA-8117", 1: "CARRINHO-3421", 4821: "SONECA-8701", 79999: "AGULHA-2813"}
 	for seed_value: int in known:
 		assert_eq(ChallengeCode.encode(seed_value, IBERE), known[seed_value], "seed %d" % seed_value)
-	assert_eq(ChallengeCode.encode(4821, JACI, NIGHT), "IPE-9440", "with Jaci, in the Noite Eterna")
+	assert_eq(ChallengeCode.encode(4821, JACI, NIGHT), "GUDE-9440", "with Jaci, in the Noite Eterna")
+	# Shared before the new theme changed the words.
+	var older: Dictionary[int, String] = {0: "JACI-8117", 1: "MAPINGUARI-3421", 4821: "JACARE-8701", 79999: "BOTO-2813"}
+	for seed_value: int in older:
+		var run: ChallengeCode.Run = ChallengeCode.decode(older[seed_value])
+		assert_true(run != null and run.seed_value == seed_value and run.guardian == IBERE, "%s still opens seed %d" % [older[seed_value], seed_value])
 
 
-func test_a_code_reads_like_saci_4821() -> void:
+func test_a_code_reads_like_meia_4821() -> void:
 	var shape: RegEx = RegEx.create_from_string("^[A-Z]{3,10}-[0-9]{4}$")
 	for seed_value: int in range(0, 4000, 91):
 		var code: String = ChallengeCode.encode(seed_value, IBERE)
@@ -56,11 +61,11 @@ func test_codes_are_forgiving_with_the_typing() -> void:
 
 
 func test_invalid_codes_are_refused() -> void:
-	for text: String in ["", "-", "SACI", "4821", "SACI-", "SACI-482", "SACI-48219", "SACI-482133", "DRAGAO-4821", "SACI-48A1", "SACI--821", "SACI-4821-1", "💥", "SACISACI-1234"]:
+	for text: String in ["", "-", "MEIA", "4821", "MEIA-", "MEIA-482", "MEIA-48219", "MEIA-482133", "DRAGAO-4821", "MEIA-48A1", "MEIA--821", "MEIA-4821-1", "💥", "MEIAMEIA-1234"]:
 		assert_true(ChallengeCode.decode(text) == null, "'%s' is no code" % text)
 	var refused: int = 0
 	for number: int in 400:
-		if ChallengeCode.decode("SACI-%04d" % (number * 25)) == null:
+		if ChallengeCode.decode("MEIA-%04d" % (number * 25)) == null:
 			refused += 1
 	assert_true(refused > 150, "codes of empty guardian slots are refused (%d of 400)" % refused)
 	assert_eq(ChallengeCode.encode(ChallengeCode.seed_count(), IBERE), "", "a seed out of range has no code")
