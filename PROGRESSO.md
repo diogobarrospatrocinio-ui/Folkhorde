@@ -15,7 +15,7 @@
 >
 > Se decidir ficar de vez com a versão antiga, peça ao Claude: "crie uma branch nova a partir do commit 86cd49e e continue nela". Nada é apagado.
 
-## Etapa atual: 11, Etapa Visual, Etapa de Escolhas, Etapa Tema (prontas na nuvem) e Etapa Personagens e Arsenal (status: em andamento; faltam a prova, o playtest e o FPS nos aparelhos do Diogo)
+## Etapa atual: 11, Etapa Visual, Etapa de Escolhas, Etapa Tema e Etapa Personagens e Arsenal (status: prontas na nuvem; faltam o equilíbrio de três meias, o playtest e o FPS nos aparelhos do Diogo)
 
 > **Funcionalidades congeladas desde a Etapa 9**, com duas exceções autorizadas pelo coordenador: a Etapa de Escolhas e a Etapa Personagens e Arsenal.
 
@@ -39,11 +39,101 @@ A Etapa Personagens e Arsenal traz 12 armas em 4 famílias, 4 meias com regras p
 - 2026-12-23, sem tag (pendente): Etapa Visual concluída na nuvem (mata viva, criaturas nas cores naturais com contorno dourado, personagens articulados, 39 ícones, efeitos novos; partidas dos robôs idênticas à base aprovada).
 - 2026-12-23, sem tag (pendente): Etapa de Escolhas concluída na nuvem (armas compradas e combinadas na loja, 40 relíquias, 16 Dons, 13 atributos, 6 caminhos, 2 guardiões com estilos próprios, 5 Noites, prova com o robô).
 - 2026-12-24, sem tag (pendente): Etapa Tema concluída na nuvem (o folclore virou brinquedos à meia-noite: arte, nome, textos, 88 ícones, música e sons; regras e partidas idênticas).
-- 2026-12-24, sem tag (pendente): Etapa Personagens e Arsenal em andamento na nuvem (12 armas em 4 famílias, 4 meias jogáveis com regras próprias, tela em forma de varal, 8 achados exclusivos, ícone e tela de carregamento próprios, folga de triângulos, prova com o robô).
+- 2026-12-24, sem tag (pendente): Etapa Personagens e Arsenal concluída na nuvem, com três meias fora da meta de vitórias (12 armas em 4 famílias, 4 meias jogáveis com regras próprias, tela em forma de varal, 8 achados exclusivos, ícone e tela de carregamento próprios, folga de triângulos, prova com o robô).
 
 ## O que foi feito nesta etapa
 
-Relatório em andamento: faltam o ajuste final das quatro meias e a prova com 40 seeds novas.
+Etapa Personagens e Arsenal: 12 armas em 4 famílias, quatro meias que se jogam de jeitos diferentes, o varal e 8 achados. Mesma Godot **4.8.stable.official.6b1d9928d**.
+
+### Prova com o robô (Noite 1, 40 seeds novas: 5001 a 5040)
+
+| Meia (boas escolhas) | Venceu | % | Meta | Resultado |
+|---|---|---|---|---|
+| Comum | 16 de 40 | 40% | 30% a 60% | **na meta** |
+| General | 8 de 40 | 20% | 30% a 60% | **abaixo** (faltam 4 vitórias) |
+| Furada | 33 de 40 | 82% | 30% a 60% | **acima** |
+| De Bebê | 34 de 40 | 85% | 30% a 60% | **acima** |
+| Ao acaso (meia sorteada) | 19 de 40 | 48% | até 15% | **acima** |
+
+**Só a Comum ficou na meta.** A prova foi feita uma vez, sem repetir e sem mexer nos números depois.
+
+- **O "ao acaso" passa por causa das duas meias fortes:** Furada venceu 8 de 8, Bebê 7 de 13, General 2 de 11 e Comum 2 de 8. Com a Comum e a General são 4 de 19 (21%).
+- **Por que o ajuste não previu:** na última rodada, com 12 seeds, a Furada venceu 50% e a Bebê 42%. A amostra era pequena e enganou.
+- **As regras são mesmo diferentes** (de onde vem o dano): Comum 43% armas e 39% turma; General 4% armas e 68% turma; Furada 97% armas e 0% turma; Bebê 45% armas e 42% efeitos, como a explosão do desvio.
+- **O robô desvia melhor que uma pessoa.** Isso favorece a Bebê e a Furada, que dependem de desviar. O playtest pode mostrar números mais baixos.
+- **Sugestão para o coordenador:** autorizar mais um ajuste (Furada e Bebê mais fracas, General um pouco mais forte), com 12 seeds por rodada, antes ou dentro da Etapa 12.
+
+### O que ficou pronto
+
+- **Folga de desempenho:** a luta final com os 150 aliados da General, que é o pior caso, tem **360 mil triângulos** na Alta (limite 370 mil; antes, 397 mil com 120 aliados). Só saíram faces que a câmera nunca vê. Na Baixa, 183 mil (limite 200 mil).
+- **Arsenal:** 7 armas viraram 12. Ter 2 ou 3 armas **diferentes** da mesma família dá um bônus que cresce, e a loja mostra o que você tem e o que ganharia.
+
+| Família | Armas | Bônus |
+|---|---|---|
+| Alfaiataria | Agulha e Linha, Tesoura de Picotar, Alfineteiro | Crítico e velocidade |
+| Arremesso | Estilingue de Botões, Ioiô, Cabide Bumerangue | Alcance e dano |
+| Barulho | Chocalho, Tambor de Lata, Corneta de Festa | Controle e turma mais forte |
+| Bagunça | Régua de Madeira, Vela de Aniversário, Pote de Geleca | Fogo, dano em quem está sob controle e alcance |
+
+- **Quatro meias, todas liberadas:**
+  - **Comum:** equilibrada, 3 armas, e cada aliado fortalece as armas.
+  - **General:** turma de até 150, com só 1 arma.
+  - **Furada:** nenhum aliado e 6 armas. Cada libertado vai para casa, fortalece as armas até o fim da onda, cura um pouco e deixa retalhos. A loja não mostra nada de turma, e o Grande Show dela é próprio.
+  - **De Bebê:** a menor vida, pequena e muito rápida. Sair de um ataque marcado no último instante causa uma explosão. A habilidade é uma cambalhota.
+- **Varal:** as meias dormem penduradas por pregadores. A escolhida acorda e mostra uma vantagem, uma desvantagem e a melhor Noite vencida com ela. Há três lugares "em breve", o varal rola para o lado, e os Códigos de Desafio têm espaço para 40 meias.
+- **8 achados, 2 por meia:** Cabo de Guerra e Corda de Pular (Comum), Bandeirinha e Soldadinho de Chumbo (General), Linha Mágica e Buraco Sem Fundo (Furada), Chupeta e Mamadeira (Bebê). Cada um só aparece para a sua meia, e o cartão avisa.
+- **Cores:** o carrinho aliado é vermelho e amarelo. Conferi os outros aliados e tirei os tons que chegavam perto do azul e do roxo.
+- **Avisos de desafio:** viraram uma figurinha pequena num canto livre da tela.
+- **Ícone e carregamento:** artes próprias, com a meia e o nome do jogo.
+
+### Conferências
+
+| Conferência | Resultado |
+|---|---|
+| Validação | zero erros, zero avisos |
+| Testes | em execução |
+| Partida completa com tela, uma por meia (varal, loja e cartas) | em execução |
+| Luta final com 150 aliados | 4,2 ms de multidão (limite 6), 6,7 ms de processador (limite 8), 79 chamadas de desenho (limite 100) |
+| Os 6 piores casos | multidão entre 3,4 e 3,9 ms |
+| Zip da Web | abre no navegador, sem erros |
+
+**Testes mais rápidos:** o robô do equilíbrio agora joga sem desenhar nada (`--autoplay-blind`), com a mesma partida e cerca de 25% menos processador. A partida com tela (`tools/playthrough.sh`) confere o que ele não vê. As regras estão na seção 14 do `CLAUDE.md`.
+
+O FPS no computador, no celular e na Web **continua sem medir**: só vale nos aparelhos do Diogo.
+
+### Decisões da Etapa Personagens e Arsenal
+
+- **O limite de 120 aliados virou 150 só para a General.** O `CLAUDE.md` foi atualizado.
+- **Melhor Noite por meia:** o salvamento não registrava isso. Vitórias antigas não aparecem no varal; as novas, sim.
+- **Códigos de Desafio antigos continuam valendo.** As meias novas entraram no fim da lista.
+- **A Furada ganhou cura e retalhos por libertado.** Sem isso ela morria na onda 5, porque não tem quem segure os golpes nem dinheiro para encher 6 mãos.
+- **A Bebê ganha 45% menos retalhos.** Sem isso ela comprava tudo e vencia 8 de 8, com vida que já não era mínima.
+- **4 rodadas de ajuste**, o máximo permitido. As duas primeiras foram interrompidas assim que mostraram o problema.
+- **As investidas em linha dos chefes** (como a do trem) não contam para o estouro da Bebê. Contam as marcas no chão e os círculos dos chefes.
+- **Modelos antigos:** nenhum foi apagado.
+- **Arquivos soltos na raiz:** há 9 arquivos `.whl` (pacotes do Python) enviados por engano numa etapa anterior. Não entram no jogo. Só apago se o Diogo autorizar.
+
+### Entrega
+
+- Zip da Web: `releases/meia-noite-web.zip` (enviado na conversa; não vai para o GitHub).
+- Imagens: `docs/screenshots/etapa-personagens/`. Vídeo: `docs/videos/etapa-personagens.mp4`.
+
+## Checklist manual da Etapa Personagens e Arsenal (para o Diogo testar)
+
+No celular ou no computador, com som: troque o arquivo da página do itch.io pelo zip novo (passo a passo em "Versão Web").
+
+- [ ] O ícone e a tela de carregamento mostram a meia, e não a Godot.
+- [ ] No varal, toquei em cada meia e ela acordou. Li a vantagem, a desvantagem e a melhor Noite.
+- [ ] No celular, o varal cabe na tela e dá para tocar sem errar.
+- [ ] Joguei uma partida com cada meia, e nenhuma pareceu igual à Comum.
+- [ ] **General:** a turma ficou enorme, e o jogo não travou.
+- [ ] **Furada:** ninguém virou aliado, e a loja não ofereceu nada de turma.
+- [ ] **De Bebê:** consegui pelo menos uma explosão desviando no último instante.
+- [ ] Comprei duas armas da mesma família e vi o bônus na loja.
+- [ ] Achei um achado que diz "Só para a" minha meia.
+- [ ] O carrinho aliado é vermelho e amarelo, e nenhum aliado parece inimigo.
+- [ ] Completei um desafio, e o aviso não cobriu a luta.
+- [ ] FPS no celular com a General na onda 14 (ligue em **Opções**): ____
 
 ## Etapa Tema (relatório anterior)
 
@@ -763,17 +853,19 @@ O servidor da nuvem está mais rápido hoje do que na Etapa 9 (4,08 ms no mesmo 
 
 ## O que falta / pendências
 
-1. **Jogar a versão nova com som** (checklist da Etapa Tema), com atenção ao FPS, à música e aos textos da loja no celular.
+1. **Jogar a versão nova com som** (checklist da Etapa Personagens e Arsenal), com atenção ao FPS, à música e aos textos da loja no celular.
 2. **3º playtest** com pelo menos 2 pessoas novas (`PLAYTEST.md`) e os checklists das Etapas 6 a 11, sem teclas de debug.
 3. **Benchmark no PC do Diogo**, com janela: `tools/benchmark.sh`, `tools/benchmark.sh --all` e `tools/benchmark.sh --all --quality=low`.
 4. **FPS da versão Web (F9, depois Espaço)** no celular e no computador, com o zip de debug.
 5. Checklists das Etapas 1 a 5 e as pendências da Etapa 1 (Godot no Windows, `tools/godot_path.txt`, modelos de exportação, `Folkhorde.exe`, controle).
 6. **Tags**: nenhuma criada, por ordem do coordenador.
-7. **Branch**: o trabalho continua em `claude/admiring-maxwell-g4uf8i` (o GitHub ainda não tem `main`). A `claude/eager-ptolemy-c5osbw` é a reserva.
+7. **Branch**: o trabalho continua em `claude/gracious-mayer-6fwlt1` (o GitHub ainda não tem `main`). A `claude/eager-ptolemy-c5osbw` é a reserva.
 8. **Ouvir a música de verdade**: na nuvem não há caixa de som; conferi volume, repetição e ausência de estalos por medição.
 
 ## Problemas conhecidos
 
+- **Equilíbrio das meias fora da meta (Noite 1):** Furada 82% e De Bebê 85% (fáceis demais), General 20% (difícil), ao acaso 48%. Só a Comum está na meta, com 40%. Detalhes no relatório da etapa.
+- **Os caçadores inimigos são vermelhos, como o carrinho aliado.** O contorno e os fios roxos separam os dois; confira no celular.
 - **O equilíbrio foi medido só com robôs.** Uma pessoa lê os avisos de outro jeito; o 3º playtest decide os ajustes finos.
 - **O robô nunca erra por distração, mas também não planeja.** As vitórias dele dizem se a dificuldade é justa, não se é divertida.
 - **Limpar os dados do navegador apaga o save da versão Web**, como em qualquer jogo de navegador.
@@ -795,9 +887,9 @@ Continuam cortados só os **Dons Tribais** e as **evoluções de tribo** (decis�
 
 ## Próximos passos
 
-1. Diogo: jogar a versão nova com som e seguir o checklist da Etapa Tema.
+1. Diogo: jogar uma partida com cada meia e seguir o checklist da Etapa Personagens e Arsenal.
 2. Diogo: playtest com pessoas novas (`PLAYTEST.md`) e FPS no computador e no celular.
-3. Coordenador: aprovar a Etapa Tema e os nomes escolhidos, e mandar a Etapa 12.
+3. Coordenador: decidir se há mais um ajuste das meias (sugestão no relatório) e mandar a Etapa 12.
 
 ## Decisões e desvios do documento de design (com motivo)
 
@@ -1045,7 +1137,7 @@ Etapa de Escolhas (exceção ao congelamento, autorizada pelo coordenador):
 
 ## Resumo para o coordenador (3 a 5 linhas, PT-BR: o que ficou pronto, benchmark, problemas, decisões pendentes)
 
-Etapa Tema pronta na nuvem, sem tag: o folclore virou brinquedos à meia-noite na arte, no nome, nos textos (português e inglês), nos 88 ícones, na música e nos sons. As 12 partidas de comparação saíram idênticas à versão aprovada. 410 testes passaram, 0 falharam. Pico de 397 mil triângulos na Alta e 173 mil na Baixa. O fechamento raro não se repetiu em 7 testes forçados de áudio, e a causa segue desconhecida. **Decisões pendentes:** aprovar os nomes escolhidos e dizer se os modelos antigos da mata podem ser apagados. Pendentes, sem bloquear: ouvir o som, FPS nos aparelhos e 3º playtest. Parei antes da Etapa 12.
+Etapa Personagens e Arsenal pronta na nuvem, sem tag: 12 armas em 4 famílias, 4 meias com regras próprias, varal, 8 achados, ícone e carregamento próprios. Prova única com 40 seeds novas: Comum 40% (na meta), General 20%, Furada 82%, De Bebê 85% e ao acaso 48%, fora da meta. Os números estão congelados desde a 4ª rodada. Pior caso com 360 mil triângulos na Alta e 183 mil na Baixa. Decisões pendentes: autorizar ou não mais um ajuste das meias, e apagar ou não 9 arquivos `.whl` soltos na raiz.
 
 ## Anexo: o que foi feito na Etapa Visual
 
