@@ -24,5 +24,6 @@ curse_from_wave = 5
 curse_chance = 0.6
 elite_twins = true
 purification_share = 0.6
-no_rest = true
+no_rest_from_wave = 5
+full_power_wave = 9
 bosses_in_fury = true

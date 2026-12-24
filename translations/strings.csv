@@ -411,7 +411,7 @@ NOITE_MALDICAO_DESC,Regra nova: a Cuca rouba parte da horda desde a onda 5,New r
 NOITE_GEMEAS,As Gêmeas,The Twins
 NOITE_GEMEAS_DESC,Regra nova: elites vêm em dupla e soltam feitiços ao cair,New rule: elites come in pairs and cast spells when they fall
 NOITE_ETERNA,Noite Eterna,Eternal Night
-NOITE_ETERNA_DESC,Regra nova: sem cura entre as ondas e chefes sempre em Fúria,New rule: no healing between waves and bosses always in Fury
+NOITE_ETERNA_DESC,Regra nova: chefes sempre em Fúria e sem cura entre as ondas desde a onda 5,New rule: bosses always in Fury and no healing between waves from wave 5
 UNLOCK_DESAFIO_DIARIO,Desafio Diário,Daily Challenge
 END_NIGHT_OPENED,Noite %d aberta: %s,Night %d open: %s
 PATH_MULTIDAO,Multidão,Crowd

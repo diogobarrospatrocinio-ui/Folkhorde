@@ -17,3 +17,4 @@ hunters_from_wave = 2
 extra_hunters = 1
 curse_from_wave = 5
 curse_chance = 0.6
+full_power_wave = 9

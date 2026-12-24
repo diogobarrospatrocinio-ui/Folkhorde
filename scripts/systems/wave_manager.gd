@@ -93,12 +93,23 @@ func start_wave(number: int) -> bool:
 	_burst_left = 0.0
 	running = true
 	GameState.wave = number
+	_apply_night(number)
 	if crowd != null:
 		crowd.set_wave(number)
 	_resolve_types()
 	_spawn_burst()
 	EventBus.wave_started.emit(number)
 	return true
+
+
+## The enemies of a harder night grow with the waves.
+func _apply_night(number: int) -> void:
+	if night == null:
+		return
+	enemy_multiplier = night.power_at(number, night.enemy_count_multiplier)
+	if crowd != null:
+		crowd.night_hp = night.power_at(number, night.enemy_hp_multiplier)
+		crowd.night_damage = night.power_at(number, night.enemy_damage_multiplier)
 
 
 ## Ends the current wave (time up, or F2).

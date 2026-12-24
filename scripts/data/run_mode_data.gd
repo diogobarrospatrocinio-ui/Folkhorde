@@ -15,6 +15,9 @@ extends Resource
 @export_range(0.1, 5.0, 0.05) var enemy_count_multiplier: float = 1.0
 @export_range(0.1, 5.0, 0.01) var enemy_hp_multiplier: float = 1.0
 @export_range(0.1, 5.0, 0.01) var enemy_damage_multiplier: float = 1.0
+## The three numbers above arrive little by little: nothing in wave 1, all of it from this wave
+## on (1 = all of it from the start), so that no night ends before the first choices.
+@export_range(1, 15, 1) var full_power_wave: int = 1
 
 @export_group("Noite da Caçada")
 ## Hunters come from this wave on (0 = as written in each wave).
@@ -41,7 +44,18 @@ extends Resource
 @export_range(0.0, 2.0, 0.05) var purification_share: float = 1.0
 
 @export_group("Noite Eterna")
-## Nobody rests: the Guardian does not heal between the waves.
-@export var no_rest: bool = false
+## Nobody rests: from this wave on the Guardian does not heal at the end of a wave (0 = always heals).
+@export_range(0, 15, 1) var no_rest_from_wave: int = 0
 ## The bosses arrive already in Fury.
 @export var bosses_in_fury: bool = false
+
+
+## 1 = no change; `full` = the number of this night, reached little by little.
+func power_at(wave_number: int, full: float) -> float:
+	if full_power_wave <= 1:
+		return full
+	return lerpf(1.0, full, clampf(float(wave_number - 1) / float(full_power_wave - 1), 0.0, 1.0))
+
+
+func rests_after(wave_number: int) -> bool:
+	return no_rest_from_wave <= 0 or wave_number < no_rest_from_wave

@@ -271,9 +271,6 @@ func _apply_night(night: RunModeData) -> void:
 	curse.night = night
 	if night == null:
 		return
-	waves.enemy_multiplier = night.enemy_count_multiplier
-	arena.crowd.night_hp = night.enemy_hp_multiplier
-	arena.crowd.night_damage = night.enemy_damage_multiplier
 	effects.conversion.share = night.purification_share
 
 
@@ -647,7 +644,7 @@ func _on_wave_finished(wave_number: int) -> void:
 	ground_effects.clear()
 	hazards.clear()
 	actions.clear()
-	if GameState.chosen_mode == null or not GameState.chosen_mode.no_rest:
+	if GameState.chosen_mode == null or GameState.chosen_mode.rests_after(wave_number):
 		guardian.heal_after_wave()
 	var collected: int = luz_pickups.collect_all()
 	print("[wave] %d ended, Luz collected at the end: %d, total Luz: %d" % [wave_number, collected, GameState.luz])

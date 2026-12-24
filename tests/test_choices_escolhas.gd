@@ -266,7 +266,10 @@ func test_every_night_adds_a_rule_and_keeps_the_others() -> void:
 		assert_true(night.hunters_from_wave > 0, "Night %d: hunters" % n)
 		assert_eq(night.curse_from_wave > 0, n >= 3, "Night %d: curse" % n)
 		assert_eq(night.elite_twins, n >= 4, "Night %d: twins" % n)
-		assert_eq(night.no_rest and night.bosses_in_fury, n >= 5, "Night %d: no rest" % n)
+		assert_eq(not night.rests_after(15) and night.bosses_in_fury, n >= 5, "Night %d: no rest" % n)
+		assert_true(night.rests_after(1), "Night %d: the first waves still heal" % n)
+		assert_almost(night.power_at(1, 2.0), 1.0, 0.001, "Night %d: wave 1 is the normal one" % n)
+		assert_almost(night.power_at(15, 2.0), 2.0, 0.001, "Night %d: all of it at the end" % n)
 	assert_eq(NIGHTS.night(5).id, &"noite_eterna", "the Noite Eterna is the last one")
 
 
