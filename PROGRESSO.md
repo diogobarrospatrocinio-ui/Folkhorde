@@ -1,6 +1,8 @@
-# PROGRESSO — Folkhorde
+# PROGRESSO — Meia-Noite (antes: Folkhorde)
 
-> **Branch atual do trabalho: `claude/admiring-maxwell-g4uf8i`** (desde 2026-12-23). Ela continua a `claude/eager-ptolemy-c5osbw`, que parou no fim da Etapa Visual. No GitHub Desktop, escolha esta em **Current branch** antes de clicar em **Pull origin**.
+> **Branch atual do trabalho: `claude/affectionate-carson-j8nbbp`** (desde 2026-12-24). Ela continua a `claude/admiring-maxwell-g4uf8i`, que parou no fim da Etapa de Escolhas. No GitHub Desktop, clique em **Fetch origin**, escolha esta em **Current branch** e clique em **Pull origin**.
+
+> **Como voltar ao tema antigo:** no GitHub Desktop, escolha `claude/admiring-maxwell-g4uf8i` em **Current branch**. É o jogo do folclore, com as mesmas regras de hoje. Nada foi apagado.
 
 > **Cópia de segurança (fim da Etapa Visual, antes da Etapa de Escolhas):** commit `86cd49ea6d2660c272d8d37baca0da3b0e1b2604`.
 > O GitHub recusou o envio da tag `reserva-antes-das-escolhas` (erro 403: esta sessão só pode enviar branches), então a tag existe só na nuvem. **A reserva no GitHub é a branch `claude/eager-ptolemy-c5osbw`**, parada exatamente nesse commit. Ninguém deve enviar nada para ela.
@@ -9,15 +11,17 @@
 > 1. No GitHub Desktop, clique em **Fetch origin**.
 > 2. Clique em **Current branch** e escolha `claude/eager-ptolemy-c5osbw`. A pasta passa a mostrar o jogo antigo, e o trabalho novo continua guardado na outra branch.
 > 3. Abra o projeto na Godot e jogue. Não faça commit nessa branch.
-> 4. Para voltar ao trabalho novo, clique em **Current branch** e escolha `claude/admiring-maxwell-g4uf8i`.
+> 4. Para voltar ao trabalho novo, clique em **Current branch** e escolha `claude/affectionate-carson-j8nbbp`.
 >
 > Se decidir ficar de vez com a versão antiga, peça ao Claude: "crie uma branch nova a partir do commit 86cd49e e continue nela". Nada é apagado.
 
-## Etapa atual: 11, Etapa Visual e Etapa de Escolhas (status: pronta na nuvem; faltam o playtest e o FPS nos aparelhos do Diogo)
+## Etapa atual: 11, Etapa Visual, Etapa de Escolhas e Etapa Tema (status: pronta na nuvem; faltam o playtest e o FPS nos aparelhos do Diogo)
 
 > **Funcionalidades congeladas desde a Etapa 9**, com uma exceção autorizada pelo coordenador: a Etapa de Escolhas.
 
-Feita depois da Etapa Visual, sem tag, pela correção do coordenador. **Parei antes da Etapa 12.**
+A Etapa Tema troca o folclore por brinquedos, sem tag, pela correção do coordenador. **Parei antes da Etapa 12.**
+
+> Daqui para baixo, os textos das etapas antigas usam os nomes de antes. A tradução está em "Decisões da Etapa Tema".
 
 ## Histórico de etapas (uma linha por etapa: data, tag, resumo)
 
@@ -34,8 +38,70 @@ Feita depois da Etapa Visual, sem tag, pela correção do coordenador. **Parei a
 - 2026-12-23, sem tag (pendente): Etapa 11 concluída na nuvem (telemetria por onda, experiência e loja nas metas do documento, primeiras ondas mais justas, dificuldade final medida em 40 seeds novas, 6 cenários de pior caso no benchmark, casos de borda corrigidos, roteiro do 3º playtest).
 - 2026-12-23, sem tag (pendente): Etapa Visual concluída na nuvem (mata viva, criaturas nas cores naturais com contorno dourado, personagens articulados, 39 ícones, efeitos novos; partidas dos robôs idênticas à base aprovada).
 - 2026-12-23, sem tag (pendente): Etapa de Escolhas concluída na nuvem (armas compradas e combinadas na loja, 40 relíquias, 16 Dons, 13 atributos, 6 caminhos, 2 guardiões com estilos próprios, 5 Noites, prova com o robô).
+- 2026-12-24, sem tag (pendente): Etapa Tema concluída na nuvem (o folclore virou brinquedos à meia-noite: arte, nome, textos, 88 ícones, música e sons; regras e partidas idênticas).
 
 ## O que foi feito nesta etapa
+
+Etapa Tema: troca completa do folclore por **brinquedos à meia-noite**. Só mudaram aparência, nomes, textos e sons. Mesma Godot **4.8.stable.official.6b1d9928d**.
+
+### Conferências
+
+| O que foi conferido | Resultado |
+|---|---|
+| 12 partidas do robô, comparadas com a versão aprovada nas mesmas seeds | **12 de 12 idênticas (1.469 linhas de resumo iguais)** |
+| `tools/validate.sh` | zero erros, zero avisos |
+| `tools/test.sh` | **410 passaram, 0 falharam** |
+| Pico de triângulos | **397 mil na Alta** (limite 400 mil) e **173 mil na Baixa** (limite 200 mil) |
+| Zip da Web, aberto no Chromium | menu, escolha da meia e onda 1, sem erros |
+
+O FPS no computador, no celular e na Web **continua sem medir**: só vale nos aparelhos do Diogo.
+
+### O que ficou pronto
+
+- **Nome:** "Meia-Noite" e "Sock O'Clock". Fica só na linha `GAME_TITLE` de `translations/strings.csv`.
+- **Personagens:** a meia Comum (antes Iberê) e a Furada (antes Jaci), com as regras de antes. A General e a De Bebê aparecem como "em breve". Boca fechada quando parada, aberta no golpe e na vitória, e olhar mais voltado para o jogador.
+- **Brinquedos e chefes:** as 6 criaturas, o Urso Rasgado, o Trem Elétrico, a Marionetista e as caixas-surpresa. Inimigo tem fio roxo; quando vira aliado, o fio é cortado.
+- **Mapa:** o quarto à noite. Blocos e lápis ocupam as mesmas colisões das pedras e dos troncos. No fim, o sol entra pela janela.
+- **Textos e ícones:** todos os textos em português e inglês e 88 ícones novos. Um teste procura os termos antigos nas duas línguas e falha se achar algum.
+- **Loja:** quem vende é um cofrinho rabugento. Uma legenda explica as bolinhas coloridas: cada cor é um caminho que a compra ajuda.
+- **Som:** trilha nova de caixinha de música, xilofone e percussão de brinquedo, ainda em 4 camadas que entram com a Força da Turma. 42 efeitos, 4 deles novos (Chulé, Assobio, apito do trem e risada da Marionetista). **Eu não ouço o som:** conferi volume, duração e sincronia; falta alguém escutar.
+
+### Fechamento raro do jogo
+
+**Não achei a causa.** O único registro antigo aponta para o misturador de áudio da Godot. Forcei o áudio de propósito em 7 testes de 45 segundos, com sons e volumes mudando muito mais rápido do que no jogo, e nenhum fechou. As 12 partidas desta etapa também terminaram normalmente. Se o jogo fechar com você, anote a onda e o que acontecia na tela.
+
+### Decisões da Etapa Tema
+
+- **Nomes internos continuam os antigos** (arquivos, ids, sinais), como pedido. O dicionário completo está no `CLAUDE.md`, em "Added in the theme stage".
+- **Nomes que escolhi:** Luz virou Retalhos (pedido); relíquia, **Achado**; Dom, **Costura**; Totem, **Pôster**; Oferenda, **Grande Show**; Onda de Purificação, **Tesourada**; horda, **Turma**; Caderno de Lendas, **Álbum de Figurinhas**; Noite Eterna, **Insônia**; habilidades, **Chulé** e **Assobio**.
+- **Códigos de Desafio:** as palavras mudaram, mas os códigos antigos ainda abrem a mesma partida.
+- **Progresso salvo:** a pasta do salvamento manteve o nome antigo, para ninguém perder nada no computador.
+- **Fonte dos títulos:** troquei a New Rocker pela Griffy (licença livre), que combina mais com o tema.
+- **Modelos e texturas da mata** continuam no repositório, sem uso e fora do jogo exportado. Posso apagar se você quiser.
+- **O documento de design** (`docs/`) ainda descreve o folclore. Não mexi nele.
+
+### Entrega
+
+- Zip da Web: `releases/meia-noite-web.zip` (enviado na conversa; não vai para o GitHub).
+- Imagens: `docs/screenshots/etapa-tema/`. Vídeo: `docs/videos/etapa-tema.mp4`.
+
+## Checklist manual da Etapa Tema (para o Diogo testar)
+
+No celular ou no computador, com som: troque o arquivo da página do itch.io pelo `meia-noite-web.zip` (passo a passo em "Versão Web").
+
+- [ ] O menu mostra "Meia-Noite", a Marionetista ao fundo e a meia na frente.
+- [ ] Mudei o idioma em **Opções**, e o nome virou "Sock O'Clock".
+- [ ] Na primeira onda entendi, sem ajuda, que o brinquedo que cai dentro da luz vira amigo.
+- [ ] Sei dizer na hora quem é inimigo (roxo, com fio) e quem é aliado (colorido, sem fio), mesmo com a tela cheia.
+- [ ] A General e a De Bebê aparecem como "em breve" e não dá para escolher.
+- [ ] Na loja, entendi as bolinhas coloridas pela legenda.
+- [ ] A música cresce junto com a turma e tem um toque sinistro. Nenhum som incomoda ou fica alto demais.
+- [ ] Vi o Urso Rasgado (onda 5), o Trem Elétrico (onda 10) e a Marionetista (onda 15).
+- [ ] Não vi nenhum nome, desenho ou fala do tema antigo.
+- [ ] FPS no celular (ligue em **Opções**): ____
+
+
+## Etapa de Escolhas (relatório anterior)
 
 Etapa de Escolhas, pedida pelo coordenador como exceção ao congelamento. Meta: as escolhas do jogador mudam o estilo de jogo e decidem a vitória. Trabalho na nuvem, com a mesma Godot **4.8.stable.official.6b1d9928d**.
 
@@ -451,24 +517,20 @@ Observação: o `.exe` normal (release) não tem as teclas de debug F1 a F5. Par
 
 ## Versão Web: celular e benchmark (F9)
 
-Há **dois zips** desta etapa (nenhum vai para o GitHub, porque o repositório é público; os dois foram enviados direto na conversa do app do Claude):
+- **`meia-noite-web.zip`** (sem teclas de debug): para jogar no celular ou no computador. Foi enviado na conversa do app do Claude e não vai para o GitHub, porque o repositório é público.
+- **Versão de debug**, para o benchmark (F9): não foi feita nesta etapa. Peça ao Claude: "gere o zip de debug". O comando é `tools/package_web.sh debug meia-noite-web-debug.zip`.
 
-- **`folkhorde-web-escolhas.zip`** (release, sem teclas de debug): para jogar no celular.
-- **`folkhorde-web-escolhas-debug.zip`** (debug, com F1 a F9): para o **benchmark Web (F9)**, que precisa de teclado. Use num computador.
-
-Para gerar de novo: `tools/package_web.sh release folkhorde-web-escolhas.zip` e `tools/package_web.sh debug folkhorde-web-escolhas-debug.zip`.
-
-### Passo 1: atualizar a página do itch.io com a versão da Etapa de Escolhas (pelo celular)
-1. Na conversa com o Claude, toque no cartão **`folkhorde-web-escolhas.zip`** → **Baixar** (no iPhone: **Salvar em Arquivos**). Não descompacte.
-2. Entre em **itch.io** → menu → **Dashboard** → no projeto **Folkhorde (teste)**, toque em **Edit**.
-3. Em **Uploads**, no arquivo antigo (`folkhorde-web-etapa08.zip` ou o que estiver lá), toque no **X** (ou **Delete**).
-4. Toque em **Upload files** e escolha o `folkhorde-web-escolhas.zip`. Espere a barra terminar e marque **This file will be played in the browser**.
+### Passo 1: atualizar a página do itch.io (pelo celular)
+1. Na conversa com o Claude, toque no cartão **`meia-noite-web.zip`** → **Baixar** (no iPhone: **Salvar em Arquivos**). Não descompacte.
+2. Entre em **itch.io** → menu → **Dashboard** → no projeto **Folkhorde (teste)**, toque em **Edit**. Se quiser, troque o **Title** para `Meia-Noite (teste)`.
+3. Em **Uploads**, no arquivo antigo, toque no **X** (ou **Delete**).
+4. Toque em **Upload files** e escolha o `meia-noite-web.zip`. Espere a barra terminar e marque **This file will be played in the browser**.
 5. Confira que **Visibility & access** continua em **Restricted** e toque em **Save**.
-6. Abra a página (**View page**) → **Run game**. **O que deve aparecer**: o **menu inicial**, já em qualidade **Baixa** no celular, com a Cuca rindo (o **Desafio Diário** tem um cadeado até você vencer uma vez). Toque em **Jogar** e escolha o **Iberê**. No fim da partida aparece o resultado com o replay e o botão **Card da Partida**.
-7. Se ainda não tem a página, siga primeiro "Como publicar no itch.io (pelo celular)", logo abaixo, com o zip novo.
+6. Abra a página (**View page**) → **Run game**. **O que deve aparecer**: o menu inicial com o nome **Meia-Noite**, o quarto à noite, a Marionetista e a meia. Toque em **Jogar**, escolha a **Meia Comum** e toque em **Começar**.
+7. Se ainda não tem a página, siga primeiro "Como publicar no itch.io (pelo celular)", logo abaixo, com este zip.
 
 ### Passo 2: benchmark Web (F9), num computador
-1. No projeto **Folkhorde (debug)** do itch.io (criado na Etapa 4; se não existe, crie do mesmo jeito do passo a passo abaixo, com visibilidade **Restricted**), troque o arquivo pelo **`folkhorde-web-escolhas-debug.zip`** (marque **This file will be played in the browser**).
+1. No projeto **Folkhorde (debug)** do itch.io (criado na Etapa 4; se não existe, crie do mesmo jeito do passo a passo abaixo, com visibilidade **Restricted**), troque o arquivo pelo **`meia-noite-web-debug.zip`** (marque **This file will be played in the browser**).
 2. No computador, abra essa página e clique em **Run game**. No menu inicial, clique em **Jogar**, escolha o guardião e espere a partida começar.
 3. Aperte **F9**. **O que deve aparecer**: a arena inteira vista de longe, com muitas unidades lutando, e no alto à esquerda "[DEBUG] Benchmark: aquecendo..." e depois "medindo 30 s...".
 4. Espere uns 35 segundos sem mexer. Aparece o resultado: **"FPS médio: …"**. Anote esse número (a meta é **45 ou mais**) e, se puder, tire um print do quadro todo e me mande.
@@ -501,6 +563,22 @@ O site do itch.io é em inglês. Os nomes dos botões abaixo estão do jeito que
 **Windows: ainda não medido** (depende do PC do Diogo). Meta: FPS médio ≥ 60, mínimo ≥ 50, multidão ≤ 6 ms. Comandos: `tools/benchmark.sh` (luta normal) e `tools/benchmark.sh --all` (a normal e os 6 piores cenários, com tabela).
 
 **Web de verdade: ainda não medido** (passo a passo em "Versão Web"; meta ≥ 45 FPS).
+
+### Etapa Tema na nuvem: a luta normal e os 6 piores momentos
+
+| Cenário | Multidão, média (≤ 6 ms) | Pior tick | CPU de 1 quadro (≤ 8 ms) | Draw calls (≤ 100) | Triângulos, Alta (≤ 400 mil) | Triângulos, Baixa (≤ 200 mil) |
+|---|---|---|---|---|---|---|
+| Luta normal (120 + 250) | **3,6 ms** | 5,8 ms | 4,1 ms | 54 | 360 mil | 133 mil |
+| Onda 14: 2 elites, todos os tipos | **3,4 ms** | 5,7 ms | 3,9 ms | 56 | 353 mil | 132 mil |
+| Fase 2 da Marionetista, 150 corpos no espelho | **3,9 ms** | 7,3 ms | 4,7 ms | **79** | **397 mil** | **173 mil** |
+| Tesouradas em cadeia | **3,6 ms** | 10,6 ms | 4,1 ms | 64 | 370 mil | 136 mil |
+| Os seis Grandes Shows juntos | **3,7 ms** | 7,2 ms | 4,4 ms | 55 | 386 mil | 155 mil |
+| Lua Cheia + Fogo-Fátuo (nomes internos) | **3,6 ms** | 7,3 ms | 4,2 ms | 54 | 392 mil | 142 mil |
+| Replay do melhor momento | **3,4 ms** | 6,5 ms | 2,6 ms | 59 | 355 mil | 130 mil |
+
+- **O pico fica a 3 mil triângulos do limite da Alta**, na luta final. Qualquer enfeite novo ali precisa tirar outro.
+- Tempos medidos sem janela, com a máquina livre, 8 s por cenário; draw calls e triângulos, na janela virtual, 12 s por cenário.
+- **FPS no Windows, na Web e no celular: pendente**, só vale nos aparelhos do Diogo.
 
 ### Etapa de Escolhas na nuvem: a luta normal e os 6 piores momentos
 
@@ -680,7 +758,7 @@ O servidor da nuvem está mais rápido hoje do que na Etapa 9 (4,08 ms no mesmo 
 
 ## O que falta / pendências
 
-1. **Jogar a versão nova** (checklist da Etapa de Escolhas), com atenção ao FPS e aos textos da loja no celular.
+1. **Jogar a versão nova com som** (checklist da Etapa Tema), com atenção ao FPS, à música e aos textos da loja no celular.
 2. **3º playtest** com pelo menos 2 pessoas novas (`PLAYTEST.md`) e os checklists das Etapas 6 a 11, sem teclas de debug.
 3. **Benchmark no PC do Diogo**, com janela: `tools/benchmark.sh`, `tools/benchmark.sh --all` e `tools/benchmark.sh --all --quality=low`.
 4. **FPS da versão Web (F9, depois Espaço)** no celular e no computador, com o zip de debug.
@@ -712,9 +790,9 @@ Continuam cortados só os **Dons Tribais** e as **evoluções de tribo** (decis�
 
 ## Próximos passos
 
-1. Diogo: jogar a versão nova no celular e seguir o checklist da Etapa de Escolhas.
-2. Diogo: playtest com pessoas novas (`PLAYTEST.md`) e FPS no computador e no celular (F9, depois Espaço ou toque).
-3. Coordenador: aprovar a Etapa de Escolhas, decidir sobre os dois caminhos que ficaram fora por uma partida e o dano das armas da Jaci em Fogo e Controle, e mandar a Etapa 12.
+1. Diogo: jogar a versão nova com som e seguir o checklist da Etapa Tema.
+2. Diogo: playtest com pessoas novas (`PLAYTEST.md`) e FPS no computador e no celular.
+3. Coordenador: aprovar a Etapa Tema e os nomes escolhidos, e mandar a Etapa 12.
 
 ## Decisões e desvios do documento de design (com motivo)
 
@@ -962,7 +1040,7 @@ Etapa de Escolhas (exceção ao congelamento, autorizada pelo coordenador):
 
 ## Resumo para o coordenador (3 a 5 linhas, PT-BR: o que ficou pronto, benchmark, problemas, decisões pendentes)
 
-Etapa de Escolhas pronta na nuvem, sem tag. Escolher ao acaso vence 8% na Noite 1 (meta até 15%). Quatro dos seis caminhos ficaram entre 30% e 60%; Armas (62%) e Oferenda (28%) ficaram fora por uma partida cada. Na Noite 5, o melhor caminho vence 8% (meta até 15%). Dano das armas: Iberê 31% (na meta), Jaci 59% (um ponto abaixo; 81% em Armas, 48% em Fogo e Controle). Pico de triângulos igual ao de antes (393 mil e 145 mil). 400 testes passaram, 0 falharam. **Decisões pendentes:** aceitar ou ajustar os dois caminhos fora da faixa e as armas da Jaci em Fogo e Controle. Pendentes, sem bloquear: FPS nos aparelhos e 3º playtest. Parei antes da Etapa 12.
+Etapa Tema pronta na nuvem, sem tag: o folclore virou brinquedos à meia-noite na arte, no nome, nos textos (português e inglês), nos 88 ícones, na música e nos sons. As 12 partidas de comparação saíram idênticas à versão aprovada. 410 testes passaram, 0 falharam. Pico de 397 mil triângulos na Alta e 173 mil na Baixa. O fechamento raro não se repetiu em 7 testes forçados de áudio, e a causa segue desconhecida. **Decisões pendentes:** aprovar os nomes escolhidos e dizer se os modelos antigos da mata podem ser apagados. Pendentes, sem bloquear: ouvir o som, FPS nos aparelhos e 3º playtest. Parei antes da Etapa 12.
 
 ## Anexo: o que foi feito na Etapa Visual
 

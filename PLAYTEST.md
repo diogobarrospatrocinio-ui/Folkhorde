@@ -1,4 +1,6 @@
-# PLAYTEST — Folkhorde
+# PLAYTEST — Meia-Noite (antes: Folkhorde)
+
+> Desde a Etapa Tema: Oferenda = **Grande Show**, Guardião = **meia**, horda = **turma**, Luz = **Retalhos**. Os roteiros abaixo valem do mesmo jeito.
 
 O playtest atual é o **3º**: jogar com **pessoas que nunca viram o jogo**. O 2º (as suas partidas) e o 1º continuam mais abaixo e ainda valem.
 

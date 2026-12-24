@@ -1,4 +1,4 @@
-# CLAUDE.md — Folkhorde: A Noite da Cuca
+# CLAUDE.md — Meia-Noite / Sock O'Clock (internal name: Folkhorde)
 
 > Read this entire file at the start of every session, before touching any code.
 > These rules are fixed. Only Diogo (the project owner) can change them, directly or through a correction written by the project coordinator. If a stage prompt conflicts with this file, follow this file and record the conflict in `PROGRESSO.md`.
@@ -213,6 +213,17 @@ Added in the choices stage ("Etapa de Escolhas", between the visual stage and Et
 - Shop: `scripts/shop/weapon_offer.gd`, `scripts/ui/shop_screen.gd` (select, read, then buy), `scripts/ui/stats_panel.gd` (`StatsPanel`, before → after), `scripts/ui/stat_text.gd` (`StatText`: the only place that writes a stat). Descriptions of plain stats are generated from the data; only a rule needs a text of its own.
 - `scripts/debug/build_pilot.gd` (`BuildPilot`): the robot that chooses like a player of a path, or at random. `tools/paths.py`: the proof of the balance.
 - `docs/screenshots/etapa-escolhas/`.
+
+Added in the theme stage ("Etapa Tema", after the choices stage, by the coordinator's correction; the folklore theme was replaced by toys at midnight; looks, names, texts and sounds only, the runs of the robots stay identical):
+- **Story:** it is midnight and the Marionetista controls the toys with purple threads. The sock is the only one without a thread. A toy defeated inside the light loses its thread and becomes a friend. **No folklore may appear on the screen** (`tests/test_theme_etapa_tema.gd` looks for the old words in Portuguese and English), and nothing that looks like Toy Story or a real brand.
+- **Internal ids stay the old ones** (files, `StringName`s, signals, classes, saves). What they mean now: `sapo` wind-up frog, `morcego` paper plane, `onca` plastic dinosaur, `saci` spinning top, `curupira` cymbal monkey, `mula` friction car; `lobisomem` torn teddy bear, `boitata` electric train, `cuca` Marionetista, cauldron = jack-in-the-box; `ibere` Common sock, `jaci` Holey sock; Luz = Retalhos (Scraps), relic = Achado (Find), Dom = Costura (Stitch), Totem = Pôster (Poster), Oferenda = Grande Show (Big Show), Onda de Purificação = Tesourada (Snip), horde = Turma (Crew), Caderno de Lendas = Álbum de Figurinhas (Sticker Album), Malasartes = grumpy piggy bank. The design document keeps the old names: translate with this list.
+- **Name of the game:** only in the row `GAME_TITLE` of `translations/strings.csv`. `tools/game_name.py apply` copies it to `project.godot` and `export_presets.cfg` (`tools/export.sh` runs it). The save folder keeps the old name on purpose (`custom_user_dir_name`), so nobody loses progress.
+- `assets/brinquedos/`: `workshop/` (scripts that build the toys, never in the game; run by `tools/build_models.sh`), `models/`, `materials/`, `shaders/` (`night.gdshaderinc`: the one light of the room, driven by `scripts/gameplay/room_light.gd`), `puppets/`. `scenes/prova_brinquedos/`: the approved visual proof. The meshes of units, bosses and altars keep their files in `assets/models/`.
+- `scripts/gameplay/sock_pose.gd` (`SockPose`, movements and face of a sock) with `scripts/data/sock_rig_data.gd`, `scripts/gameplay/ground_shadow.gd`, `scripts/juice/toy_threads.gd` (`ToyThreads`, all the purple threads in one MultiMesh, priority 1). `scripts/data/sock_preview_data.gd` + `data/guardians/soon/`: the socks that are only announced ("em breve").
+- `data/challenge_code.tres`: new words in the same places, the old ones in `old_words`, so every shared code still opens the same run. The seed texts in the code keep the old name for the same reason: never change them.
+- Title font: Griffy (`UiStyle.title_font()`). Shop: legend of the coloured dots (paths) in `shop_screen.gd`.
+- Superseded and out of the build (listed in `export_presets.cfg` and refused by `tools/check_export.py`): `assets/models/guardian/`, the forest of `assets/models/props/`, `assets/textures/ground/`, `assets/fonts/new_rocker*`.
+- `docs/screenshots/etapa-tema/`.
 
 ## 10. Autoloads
 
