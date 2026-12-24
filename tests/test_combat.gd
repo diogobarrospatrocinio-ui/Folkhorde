@@ -167,7 +167,7 @@ func test_guardian_hp_invulnerability_and_death() -> void:
 	runner.add_child(guardian)
 	GameState.set_guardian_invincible(false)
 	var hp: float = guardian.data.max_hp
-	assert_almost(guardian.hp, 36.0, 0.001, "36 hp (30 in the design; the choices stage raised it)")
+	assert_almost(guardian.hp, 38.0, 0.001, "38 hp (30 in the design; the last two stages raised it)")
 	guardian.take_damage(5.0)
 	assert_almost(guardian.hp, hp - 5.0, 0.001, "hit applied")
 	assert_true(guardian.is_invulnerable(), "briefly invulnerable")

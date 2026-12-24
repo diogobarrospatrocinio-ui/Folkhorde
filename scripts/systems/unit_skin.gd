@@ -8,6 +8,10 @@ extends RefCounted
 ## Kinds (UV.x, model_common.gdshaderinc and toy_unit.gdshaderinc) that the outline never shows:
 ## eye, crown, bloom, shadow, pupil.
 const HIDDEN_KINDS: PackedInt32Array = [1, 6, 7, 8, 12]
+## The outline only draws the faces that look away from the camera, and the camera always looks
+## down: a face of the body whose normal points up at least this much is never one of them.
+const BODY: int = 0
+const TOP: float = 0.9
 
 
 ## [param outline] null = the painted model alone.
@@ -46,8 +50,14 @@ static func _shown(arrays: Array) -> PackedInt32Array:
 		index = arrays[Mesh.ARRAY_INDEX]
 	else:
 		index = PackedInt32Array(range((arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()))
+	var at: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array
 	var kept: PackedInt32Array = PackedInt32Array()
 	for k: int in range(0, index.size(), 3):
-		if not HIDDEN_KINDS.has(roundi(kinds[index[k]].x)):
+		var kind: int = roundi(kinds[index[k]].x)
+		if HIDDEN_KINDS.has(kind):
+			continue
+		var a: Vector3 = at[index[k]]
+		var face: Vector3 = (at[index[k + 2]] - a).cross(at[index[k + 1]] - a).normalized()
+		if kind != BODY or face.y < TOP:
 			kept.append_array(index.slice(k, k + 3))
 	return kept

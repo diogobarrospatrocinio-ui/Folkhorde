@@ -6,6 +6,8 @@ extends RefCounted
 ## The copies of every DecorLayer are joined in one mesh per sector of the ground: one draw call
 ## per sector, however many kinds of things there are, and only the sectors in sight are drawn.
 
+## A face whose normal points down at least this much is the bottom of something.
+const BOTTOM: float = -0.9
 const BLOCK_MESHES: Array[Mesh] = [preload("res://assets/brinquedos/models/arena_bloco_estrela.res"), preload("res://assets/brinquedos/models/arena_bloco_lua.res"), preload("res://assets/brinquedos/models/arena_bloco_coracao.res")]
 const PENCILS_MESH: Mesh = preload("res://assets/brinquedos/models/arena_lapis.res")
 const OBSTACLE_MATERIAL: ShaderMaterial = preload("res://assets/brinquedos/materials/arena_obstaculos.tres")
@@ -230,10 +232,22 @@ static func _joined(sector: Sector) -> Mesh:
 	arrays[Mesh.ARRAY_TEX_UV2] = sector.roots
 	arrays[Mesh.ARRAY_COLOR] = sector.tints
 	arrays[Mesh.ARRAY_CUSTOM0] = sector.paints
-	arrays[Mesh.ARRAY_INDEX] = sector.indices
+	arrays[Mesh.ARRAY_INDEX] = _without_bottoms(sector.points, sector.indices)
 	var mesh: ArrayMesh = ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
 	return mesh
+
+
+## Nothing here ever moves and the camera is always above it: a face that lies on the floor,
+## looking down, is never seen.
+static func _without_bottoms(points: PackedVector3Array, indices: PackedInt32Array) -> PackedInt32Array:
+	var kept: PackedInt32Array = PackedInt32Array()
+	for k: int in range(0, indices.size(), 3):
+		var a: Vector3 = points[indices[k]]
+		var face: Vector3 = (points[indices[k + 2]] - a).cross(points[indices[k + 1]] - a).normalized()
+		if face.y > BOTTOM:
+			kept.append_array(indices.slice(k, k + 3))
+	return kept
 
 
 static func _sectors_per_side(data: ArenaData) -> int:
