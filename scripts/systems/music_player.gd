@@ -191,4 +191,8 @@ func _apply_volumes() -> void:
 		# Stingers stay in front of everything, also while the game is paused.
 		var level: float = db_to_linear(voice.data.volume_db) * voice.gain * (_pause_level if voice.data.loops else 1.0)
 		for k: int in voice.players.size():
-			voice.players[k].volume_linear = maxf(level * voice.levels[k] * db_to_linear(voice.data.layers[k].volume_db), SILENCE)
+			var wanted_volume: float = maxf(level * voice.levels[k] * db_to_linear(voice.data.layers[k].volume_db), SILENCE)
+			# Only when it changes: every write swaps the data that the audio thread of the
+			# engine is reading (a rare crash inside the mixer came from there).
+			if not is_equal_approx(voice.players[k].volume_linear, wanted_volume):
+				voice.players[k].volume_linear = wanted_volume
