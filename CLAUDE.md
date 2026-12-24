@@ -346,6 +346,7 @@ Working commands (run from the project root):
   3. Because nobody sees those runs, before every delivery `tools/playthrough.sh` plays one whole run **on the screen** for each sock, through the clothesline, the shop and the cards like a player. The four logs must end with no error and no warning.
   4. No other test is added on top of these.
 - `tools/playthrough.sh [--out=DIR] [--seed=N] [sock ...]` → that last check (the four socks in parallel; the robot is invincible so that every run reaches wave 15; `--seconds=N` only to try the script).
+- **The human robot (coordinator, 2026-12-24):** every balance measurement uses `--autoplay-dodge` as it is now (`DodgePilot`): 0.3 s of reaction, one attack in five missed. `tools/paths.py` also takes `random_comum|general|furada|bebe` (choices by lot, always that sock). The final balance is Part 3 of the "Grande Atualização".
 - **Long jobs (no waste of time or tokens):** record videos after the robots, never at the same time (the software renderer takes the cores); put the slow steps of the end of a stage (proof, videos, validate, tests, benchmarks, export) in one background script that writes one summary, and read only the summary; a proof that stops goes on where it was, with the same `--out`.
 
 ## 15. Performance targets

@@ -15,7 +15,7 @@
 >
 > Se decidir ficar de vez com a versão antiga, peça ao Claude: "crie uma branch nova a partir do commit 86cd49e e continue nela". Nada é apagado.
 
-## Etapa atual: 11, Etapa Visual, Etapa de Escolhas, Etapa Tema e Etapa Personagens e Arsenal (status: prontas na nuvem; faltam o equilíbrio de três meias, o playtest e o FPS nos aparelhos do Diogo)
+## Etapa atual: 11, Etapa Visual, Etapa de Escolhas, Etapa Tema e Etapa Personagens e Arsenal (status: prontas na nuvem; faltam o equilíbrio final, na Parte 3 da Grande Atualização, o playtest e o FPS nos aparelhos do Diogo)
 
 > **Funcionalidades congeladas desde a Etapa 9**, com duas exceções autorizadas pelo coordenador: a Etapa de Escolhas e a Etapa Personagens e Arsenal.
 
@@ -41,6 +41,51 @@ A Etapa Personagens e Arsenal traz 12 armas em 4 famílias, 4 meias com regras p
 - 2026-12-24, sem tag (pendente): Etapa Tema concluída na nuvem (o folclore virou brinquedos à meia-noite: arte, nome, textos, 88 ícones, música e sons; regras e partidas idênticas).
 - 2026-12-24, sem tag (pendente): Etapa Personagens e Arsenal concluída na nuvem, com três meias fora da meta de vitórias (12 armas em 4 famílias, 4 meias jogáveis com regras próprias, tela em forma de varal, 8 achados exclusivos, ícone e tela de carregamento próprios, folga de triângulos, prova com o robô).
 
+## Ajuste de equilíbrio (interrompido a pedido do Diogo, 2026-12-24)
+
+**O equilíbrio não está pronto. O equilíbrio final será feito na Parte 3 da Grande Atualização.** A prova final de 40 seeds não foi feita, e nenhuma meia tem a meta confirmada.
+
+### Últimos resultados (Noite 1, robô humano; vitórias / partidas)
+
+| | Rodada 1 (parada) | Rodada 2 (parada) | Rodada 3 (parada no começo) |
+|---|---|---|---|
+| Comum | 0/6 | 0/6 | 0/2 |
+| General | 0/6 | 1/6 | 0/1 |
+| Furada | 0/6 | 0/7 | 0/2 |
+| De Bebê | 3/5 | 1/6 | 0/1 |
+| Ao acaso (as quatro) | 1/23 | 1/24 | 0/3 |
+
+- As três rodadas foram interrompidas antes das 20 seeds. A rodada 3 tem só 9 partidas e não prova nada. Os números mudaram entre uma rodada e outra.
+- **Situação provável hoje: ao acaso dentro da meta (até 15%), e boas escolhas abaixo de 30%, ou seja, jogo difícil demais.** Antes de mexer nos números, a Parte 3 deve medir a versão atual.
+- Fora das rodadas, houve partidas curtas em 4 seeds (9001 a 9004) para conferir o robô e o começo da Furada.
+
+### Por que o acaso vencia 48% (200 partidas da prova anterior, com o robô antigo)
+
+| Meia | Boas escolhas | Ao acaso |
+|---|---|---|
+| Comum | 40% | 2 de 8 |
+| General | 20% | 2 de 11 |
+| Furada | 82% | 8 de 8 |
+| De Bebê | 85% | 7 de 13 |
+
+- Os bônus se somam. A Furada começava com +220% de dano, e uma compra de +7% quase não aparecia.
+- A Furada ganhava retalhos e cura sem limite por brinquedo libertado e podia comprar tudo.
+- A De Bebê fazia cerca de 200 explosões por partida.
+- Com o robô humano, a Comum e a General morrem quase só de ataques marcados e caçadores; as compras pesam pouco nisso. A Furada e a De Bebê morrem cercadas, nas ondas 3 a 8.
+
+### O que ficou no jogo
+
+- **Robô humano** (`DodgePilot`), para todas as medições: nota tudo com 0,3 s de atraso, não percebe 1 em cada 5 ataques, erra o tempo do desvio da De Bebê e, sozinho, corre para o lado vazio. `tools/paths.py` aceita `random_comum`, `random_general`, `random_furada` e `random_bebe`.
+- **Furada:** vida 48 (era 56); dano das armas +130% (era +220%); proteção 40% (era 45%); bônus por libertado até +80% (era +150%); cura até 45 e retalhos até 30 por onda (não havia limite); ajuda no começo que acaba na onda 9.
+- **De Bebê:** 2 s entre explosões (era 0,5 s); dano das armas +60% (era +100%); retalhos −40% (era −45%).
+- **General:** vida 36 (era 32); dano dos aliados +15% (era +5%); vida dos aliados +20% (era +10%).
+- **Comum:** vida 42 (era 38).
+- **Todos:** o dano dos ataques marcados cresce 6% por onda (era 14%); caçadores com 5 vezes a vida normal (era 6).
+- **Varal:** a boca aberta não é mais cortada (Comum, Furada e De Bebê).
+- **Contorno:** o dourado longe da luz vinha do Pôster. Agora o inimigo marcado mantém o contorno lilás e tem o **fio dourado**.
+- **Arquivos `.whl`:** os 9 foram apagados, com autorização do Diogo.
+- Validação sem erros nem avisos; 440 testes passaram. **O zip da Web não foi refeito:** o último enviado (`meia-noite-web.zip`) é de antes deste ajuste.
+
 ## O que foi feito nesta etapa
 
 Etapa Personagens e Arsenal: 12 armas em 4 famílias, quatro meias que se jogam de jeitos diferentes, o varal e 8 achados. Mesma Godot **4.8.stable.official.6b1d9928d**.
@@ -61,7 +106,7 @@ Etapa Personagens e Arsenal: 12 armas em 4 famílias, quatro meias que se jogam 
 - **Por que o ajuste não previu:** na última rodada, com 12 seeds, a Furada venceu 50% e a Bebê 42%. A amostra era pequena e enganou.
 - **As regras são mesmo diferentes** (de onde vem o dano): Comum 43% armas e 39% turma; General 4% armas e 68% turma; Furada 97% armas e 0% turma; Bebê 45% armas e 42% efeitos, como a explosão do desvio.
 - **O robô desvia melhor que uma pessoa.** Isso favorece a Bebê e a Furada, que dependem de desviar. O playtest pode mostrar números mais baixos.
-- **Sugestão para o coordenador:** autorizar mais um ajuste (Furada e Bebê mais fracas, General um pouco mais forte), com 12 seeds por rodada, antes ou dentro da Etapa 12.
+- **Depois desta prova** houve um ajuste, interrompido. Veja "Ajuste de equilíbrio" acima.
 
 ### O que ficou pronto
 
@@ -111,7 +156,7 @@ O FPS no computador, no celular e na Web **continua sem medir**: só vale nos ap
 - **4 rodadas de ajuste**, o máximo permitido. As duas primeiras foram interrompidas assim que mostraram o problema.
 - **As investidas em linha dos chefes** (como a do trem) não contam para o estouro da Bebê. Contam as marcas no chão e os círculos dos chefes.
 - **Modelos antigos:** nenhum foi apagado.
-- **Arquivos soltos na raiz:** há 9 arquivos `.whl` (pacotes do Python) enviados por engano numa etapa anterior. Não entram no jogo. Só apago se o Diogo autorizar.
+- **Arquivos soltos na raiz:** há 9 arquivos `.whl` (pacotes do Python) enviados por engano numa etapa anterior. Apagados depois, com autorização do Diogo.
 
 ### Entrega
 
@@ -864,7 +909,7 @@ O servidor da nuvem está mais rápido hoje do que na Etapa 9 (4,08 ms no mesmo 
 
 ## Problemas conhecidos
 
-- **Equilíbrio das meias fora da meta (Noite 1):** Furada 82% e De Bebê 85% (fáceis demais), General 20% (difícil), ao acaso 48%. Só a Comum está na meta, com 40%. Detalhes no relatório da etapa.
+- **Equilíbrio em aberto:** com os números atuais, o jogo provavelmente está difícil demais. Fica para a Parte 3 da Grande Atualização.
 - **Os caçadores inimigos são vermelhos, como o carrinho aliado.** O contorno e os fios roxos separam os dois; confira no celular.
 - **O equilíbrio foi medido só com robôs.** Uma pessoa lê os avisos de outro jeito; o 3º playtest decide os ajustes finos.
 - **O robô nunca erra por distração, mas também não planeja.** As vitórias dele dizem se a dificuldade é justa, não se é divertida.
@@ -889,7 +934,7 @@ Continuam cortados só os **Dons Tribais** e as **evoluções de tribo** (decis�
 
 1. Diogo: jogar uma partida com cada meia e seguir o checklist da Etapa Personagens e Arsenal.
 2. Diogo: playtest com pessoas novas (`PLAYTEST.md`) e FPS no computador e no celular.
-3. Coordenador: decidir se há mais um ajuste das meias (sugestão no relatório) e mandar a Etapa 12.
+3. Coordenador: mandar a Grande Atualização. O equilíbrio final é a Parte 3 dela e começa medindo a versão atual.
 
 ## Decisões e desvios do documento de design (com motivo)
 
@@ -1137,7 +1182,7 @@ Etapa de Escolhas (exceção ao congelamento, autorizada pelo coordenador):
 
 ## Resumo para o coordenador (3 a 5 linhas, PT-BR: o que ficou pronto, benchmark, problemas, decisões pendentes)
 
-Etapa Personagens e Arsenal pronta na nuvem, sem tag: 12 armas em 4 famílias, 4 meias com regras próprias, varal, 8 achados, ícone e carregamento próprios. Prova única com 40 seeds novas: Comum 40% (na meta), General 20%, Furada 82%, De Bebê 85% e ao acaso 48%, fora da meta. Os números estão congelados desde a 4ª rodada. Pior caso com 360 mil triângulos na Alta e 183 mil na Baixa. Decisões pendentes: autorizar ou não mais um ajuste das meias, e apagar ou não 9 arquivos `.whl` soltos na raiz.
+Etapa Personagens e Arsenal pronta na nuvem, sem tag: 12 armas em 4 famílias, 4 meias com regras próprias, varal, 8 achados, ícone e carregamento próprios. Prova única com 40 seeds novas: Comum 40% (na meta), General 20%, Furada 82%, De Bebê 85% e ao acaso 48%, fora da meta. Depois dela, um ajuste com robô mais humano foi interrompido a pedido do Diogo: o acaso caiu para 2 vitórias em 50, mas as boas escolhas também perdem quase sempre. O equilíbrio final será feito na Parte 3 da Grande Atualização. Pior caso com 360 mil triângulos na Alta e 183 mil na Baixa.
 
 ## Anexo: o que foi feito na Etapa Visual
 
