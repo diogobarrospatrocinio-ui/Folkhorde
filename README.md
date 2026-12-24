@@ -41,6 +41,7 @@ O projeto nasceu com o nome **Folkhorde** e outro tema. O nome da pasta, do repo
 | `python3 tools/paths.py` | Prova de que as escolhas importam: o robô que desvia joga com as escolhas de cada caminho e ao acaso, e a tabela mostra quem vence. `--paths=comum,general,furada,bebe,random` compara as quatro meias; `--paths=`, `--seeds=1001-1010`, `--night=5`. |
 | `tools/robots.sh` | Os dois robôs da meta de dificuldade (um parado, outro que desvia), 10 sementes cada, sem invencibilidade, com a tabela no fim. Leva uns 5 minutos. `--mode=still` ou `--mode=dodge` roda só um. |
 | `tools/seeds.sh` | Robô sem invencibilidade em 10 sementes (várias ao mesmo tempo); mostra quantas passam da onda 5. `--waves=15` joga a partida inteira. |
+| `tools/playthrough.sh` | Última conferência antes de entregar: uma partida inteira com tela para cada meia, passando pelo varal, pela loja e pelas cartas. Falha com qualquer erro ou aviso. |
 | `tools/export.sh windows` | Exporta o `.exe` em `builds/windows/` (precisa dos modelos de exportação da Godot 4.8). |
 | `tools/export.sh web` | Exporta `builds/web/index.html` (sem threads, para o itch.io). |
 | `tools/export.sh windows debug` | Igual, mas build de debug (com as teclas F1 a F9). |

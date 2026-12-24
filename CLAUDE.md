@@ -340,6 +340,12 @@ Working commands (run from the project root):
 - **Benchmark:** `tools/benchmark.sh` → runs `res://scenes/benchmark/benchmark.tscn` **windowed (not headless, so rendering is measured)**, vsync off, 120 allies + 250 enemies fighting for 30 s. Prints and appends to `benchmark/history.csv`: date, stage, commit, avg FPS, min FPS (after a 2 s warm-up), 1% low, avg and max frame time (ms), avg crowd simulation time (ms).
 - **Export:** `tools/export.sh windows|web` → uses the presets in `export_presets.cfg`, writes to `builds/` (git-ignored).
 
+- **Balance tests and delivery (rule of the coordinator, 2026-12-24):**
+  1. Tuning rounds use 8 to 12 seeds. The proof with 40 new seeds is made once only, at the end.
+  2. The robots of the balance play with `--autoplay-blind` (headless, nothing is drawn, same run).
+  3. Because nobody sees those runs, before every delivery `tools/playthrough.sh` plays one whole run **on the screen** for each sock, through the clothesline, the shop and the cards like a player. The four logs must end with no error and no warning.
+  4. No other test is added on top of these.
+- `tools/playthrough.sh [--out=DIR] [--seed=N] [sock ...]` → that last check (the four socks in parallel; the robot is invincible so that every run reaches wave 15; `--seconds=N` only to try the script).
 - **Long jobs (no waste of time or tokens):** record videos after the robots, never at the same time (the software renderer takes the cores); put the slow steps of the end of a stage (proof, videos, validate, tests, benchmarks, export) in one background script that writes one summary, and read only the summary; a proof that stops goes on where it was, with the same `--out`.
 
 ## 15. Performance targets
