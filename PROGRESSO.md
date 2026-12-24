@@ -1,6 +1,6 @@
 # PROGRESSO — Meia-Noite (antes: Folkhorde)
 
-> **Branch atual do trabalho: `claude/gracious-mayer-6fwlt1`** (desde 2026-12-24). Ela continua a `claude/affectionate-carson-j8nbbp`, que parou no fim da Etapa Tema. No GitHub Desktop, clique em **Fetch origin**, escolha esta em **Current branch** e clique em **Pull origin**.
+> **Branch atual do trabalho: `claude/gifted-noether-2qq4j8`** (Grande Atualização, desde 2026-12-24). Ela continua a `claude/gracious-mayer-6fwlt1` a partir do commit `48625f5`. No GitHub Desktop, clique em **Fetch origin**, escolha esta em **Current branch** e clique em **Pull origin**.
 
 > **Como voltar ao tema antigo:** no GitHub Desktop, escolha `claude/admiring-maxwell-g4uf8i` em **Current branch**. É o jogo do folclore, com as mesmas regras de hoje. Nada foi apagado.
 
@@ -11,7 +11,7 @@
 > 1. No GitHub Desktop, clique em **Fetch origin**.
 > 2. Clique em **Current branch** e escolha `claude/eager-ptolemy-c5osbw`. A pasta passa a mostrar o jogo antigo, e o trabalho novo continua guardado na outra branch.
 > 3. Abra o projeto na Godot e jogue. Não faça commit nessa branch.
-> 4. Para voltar ao trabalho novo, clique em **Current branch** e escolha `claude/gracious-mayer-6fwlt1`.
+> 4. Para voltar ao trabalho novo, clique em **Current branch** e escolha `claude/gifted-noether-2qq4j8`.
 >
 > Se decidir ficar de vez com a versão antiga, peça ao Claude: "crie uma branch nova a partir do commit 86cd49e e continue nela". Nada é apagado.
 
