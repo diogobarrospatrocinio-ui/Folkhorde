@@ -29,7 +29,7 @@ const HELPERS: Dictionary[StringName, Array] = {
 }
 ## What each path wants from a stat (points for one good purchase).
 const LIKES: Dictionary[StringName, Dictionary] = {
-	&"multidao": {"ALLY_CAP": 1.0, "AURA_RADIUS": 0.9, "ALLY_DAMAGE": 1.0, "ALLY_ATTACK_SPEED": 1.0, "ALLY_HP": 0.9, "CROWD_BOND": 1.2, "TRIBE_FORCE": 0.4, "ALLY_SPEED": 0.3},
+	&"multidao": {"ALLY_CAP": 1.0, "AURA_RADIUS": 0.9, "ALLY_DAMAGE": 1.0, "ALLY_ATTACK_SPEED": 1.0, "ALLY_HP": 0.9, "CROWD_BOND": 1.2, "CROWD_ARMS": 1.0, "TRIBE_FORCE": 0.4, "ALLY_SPEED": 0.3},
 	&"veteranos": {"VETERAN_POWER": 1.2, "FUSE_ALWAYS": 1.0, "CONVERT_LEVEL2_CHANCE": 1.0, "ALLY_DAMAGE": 1.0, "ALLY_HP": 1.0, "ALLY_ATTACK_SPEED": 0.9, "FUSION_COUNT": 1.5, "ALLY_CAP": 0.0},
 	&"armas": {"WEAPON_DAMAGE": 1.2, "WEAPON_SPEED": 1.1, "WEAPON_CRIT": 1.0, "WEAPON_REPEAT": 1.2, "WEAPON_RANGE": 0.5, "LONE_HUNTER": 1.2, "ALLY_CAP": 0.0, "ALLY_DAMAGE": 0.0},
 	&"fogo": {"FIRE_DAMAGE": 1.3, "WEAPON_DAMAGE": 0.9, "WEAPON_SPEED": 0.6, "LONE_HUNTER": 0.7, "WEAPON_RANGE": 0.3},

@@ -18,12 +18,12 @@
 [sub_resource type="Resource" id="Passive_wd"]
 script = ExtResource("stat_wd")
 stat = 12
-value = 1.0
+value = 0.5
 
 [sub_resource type="Resource" id="Passive_ca"]
 script = ExtResource("stat_wd")
 stat = 34
-value = 0.03
+value = 0.015
 
 [resource]
 script = ExtResource("1_guardian")
@@ -48,7 +48,7 @@ starting_count = 5
 starting_radius = 2.0
 ability = ExtResource("4_grito")
 passive_id = &"ibere_wide_aura"
-passive_aura_bonus = 1.0
+passive_aura_bonus = 0.6
 passive_modifiers = Array[ExtResource("stat_wd")]([SubResource("Passive_wd"), SubResource("Passive_ca")])
 weapon_slots = 3
 ally_cap_base = 68

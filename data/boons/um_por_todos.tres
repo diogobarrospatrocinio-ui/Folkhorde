@@ -7,6 +7,11 @@
 [sub_resource type="Resource" id="Mod_1"]
 script = ExtResource("2_stat")
 stat = 29
+value = 0.005
+
+[sub_resource type="Resource" id="Mod_2"]
+script = ExtResource("2_stat")
+stat = 34
 value = 0.004
 
 [resource]
@@ -17,4 +22,4 @@ icon = ExtResource("icon")
 description_key = &""
 max_level = 5
 paths = Array[StringName]([&"multidao"])
-modifiers_per_level = Array[ExtResource("2_stat")]([SubResource("Mod_1")])
+modifiers_per_level = Array[ExtResource("2_stat")]([SubResource("Mod_1"), SubResource("Mod_2")])
