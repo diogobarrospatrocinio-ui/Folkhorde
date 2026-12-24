@@ -261,6 +261,21 @@ func test_the_shop_does_not_show_what_lasts_a_few_seconds() -> void:
 	assert_almost(stats.lasting(damage), -0.25, 0.001, "nothing changes when the shout ends")
 
 
+## The runner fails when anything is printed as an error.
+func test_selecting_a_card_that_is_redrawn_is_quiet() -> void:
+	var card: Button = Button.new()
+	runner.add_child(card)
+	UiStyle.focus(card)
+	card.free()
+	await tree().process_frame
+	var next: Button = Button.new()
+	runner.add_child(next)
+	UiStyle.focus(next)
+	await tree().process_frame
+	assert_true(next.has_focus(), "a card that is still there is selected")
+	next.queue_free()
+
+
 func test_every_stat_has_a_name_and_a_limit() -> void:
 	for stat: int in StatModifierData.STAT_COUNT:
 		var key: StringName = StatText.name_key(stat as StatModifierData.Stat)

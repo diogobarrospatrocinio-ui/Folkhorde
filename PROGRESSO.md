@@ -104,7 +104,7 @@ O mesmo robô, que desvia dos ataques, joga 40 seeds novas (3001 a 3040), que ne
 
 ### 6. Conferências
 
-- `tools/validate.sh`: zero erros, zero avisos. `tools/test.sh`: **399 passaram, 0 falharam**.
+- `tools/validate.sh`: zero erros, zero avisos. `tools/test.sh`: **400 passaram, 0 falharam**.
 - Desempenho: igual ao da Etapa Visual ou melhor. Pico de **393 mil triângulos na Alta e 145 mil na Baixa**, os mesmos de antes, e no máximo 78 draw calls (tabela em "Benchmark").
 - Versão Web de produção: `folkhorde-web-escolhas.zip` (18 MB) aberto no Chromium em tamanho de celular: menu, escolha do guardião e primeira onda, sem erros.
 - Imagens: `docs/screenshots/etapa-escolhas/`. Vídeo: `docs/videos/etapa-escolhas.mp4`.
@@ -962,7 +962,7 @@ Etapa de Escolhas (exceção ao congelamento, autorizada pelo coordenador):
 
 ## Resumo para o coordenador (3 a 5 linhas, PT-BR: o que ficou pronto, benchmark, problemas, decisões pendentes)
 
-Etapa de Escolhas pronta na nuvem, sem tag. Escolher ao acaso vence 8% na Noite 1 (meta até 15%). Quatro dos seis caminhos ficaram entre 30% e 60%; Armas (62%) e Oferenda (28%) ficaram fora por uma partida cada. Na Noite 5, o melhor caminho vence 8% (meta até 15%). Dano das armas: Iberê 31% (na meta), Jaci 59% (um ponto abaixo; 81% em Armas, 48% em Fogo e Controle). Pico de triângulos igual ao de antes (393 mil e 145 mil). 399 testes passaram, 0 falharam. **Decisões pendentes:** aceitar ou ajustar os dois caminhos fora da faixa e as armas da Jaci em Fogo e Controle. Pendentes, sem bloquear: FPS nos aparelhos e 3º playtest. Parei antes da Etapa 12.
+Etapa de Escolhas pronta na nuvem, sem tag. Escolher ao acaso vence 8% na Noite 1 (meta até 15%). Quatro dos seis caminhos ficaram entre 30% e 60%; Armas (62%) e Oferenda (28%) ficaram fora por uma partida cada. Na Noite 5, o melhor caminho vence 8% (meta até 15%). Dano das armas: Iberê 31% (na meta), Jaci 59% (um ponto abaixo; 81% em Armas, 48% em Fogo e Controle). Pico de triângulos igual ao de antes (393 mil e 145 mil). 400 testes passaram, 0 falharam. **Decisões pendentes:** aceitar ou ajustar os dois caminhos fora da faixa e as armas da Jaci em Fogo e Controle. Pendentes, sem bloquear: FPS nos aparelhos e 3º playtest. Parei antes da Etapa 12.
 
 ## Anexo: o que foi feito na Etapa Visual
 

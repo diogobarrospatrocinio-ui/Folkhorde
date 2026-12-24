@@ -105,11 +105,15 @@ static func button_key(key: StringName, size: int, min_size: Vector2, sound: Str
 
 
 ## Selects [param control] in the next idle moment: a screen that just opened is only laid out
-## then, and it may already be closed.
+## then, and it may already be closed or rebuilt (the shop redraws its cards after a purchase).
 static func focus(control: Control) -> void:
+	if control == null:
+		return
+	var id: int = control.get_instance_id()
 	(func() -> void:
-		if is_instance_valid(control) and control.is_inside_tree() and control.is_visible_in_tree():
-			control.grab_focus()).call_deferred()
+		var target: Control = instance_from_id(id) as Control if is_instance_id_valid(id) else null
+		if target != null and target.is_inside_tree() and target.is_visible_in_tree():
+			target.grab_focus()).call_deferred()
 
 
 ## The mouse selects [param control] and moving to it makes a small sound.
