@@ -43,7 +43,7 @@ static func build(id: StringName, simple: bool = false) -> ToyKit:
 	return k
 
 
-## A plane folded from a sheet of a school notebook: two wings over a keel, ruled in blue, with
+## A plane folded from a sheet of a school notebook: two wings over a keel, ruled in orange, with
 ## a face and a star drawn with crayons.
 static func _plane(k: ToyKit) -> void:
 	k.ground_shadow(0.36)
@@ -59,13 +59,13 @@ static func _plane(k: ToyKit) -> void:
 		var middle: Vector3 = Vector3(0.3 * side, 0.45, 0.5)
 		k.gloss(PAPER, 0.1, MeshKit.Kind.WING)
 		_wing(k, [nose, root, middle] as Array[Vector3], [0.0, 0.0, 0.4] as Array[float], true)
-		k.gloss(Color(0.84, 0.92, 0.98), 0.1, MeshKit.Kind.WING)
+		k.gloss(Color(0.99, 0.93, 0.78), 0.1, MeshKit.Kind.WING)
 		_wing(k, [nose, middle, tip] as Array[Vector3], [0.0, 0.4, 1.0] as Array[float], true)
 		# Edge of the wing painted with a crayon, and the ruled lines of the page.
 		k.gloss(Color(0.94, 0.26, 0.18), 0.2, MeshKit.Kind.WING)
 		_wing(k, [tip + Vector3(0.02 * side, 0.012, 0.04), tip + Vector3(-0.16 * side, 0.012, 0.05), nose.lerp(tip, 0.72) + Vector3(0.0, 0.012, 0.0)] as Array[Vector3], [1.0, 0.8, 0.7] as Array[float])
 		if not MeshKit.simple:
-			k.gloss(Color(0.32, 0.56, 0.9), 0.1, MeshKit.Kind.WING)
+			k.gloss(Color(0.98, 0.62, 0.24), 0.1, MeshKit.Kind.WING)
 			for n: int in 4:
 				var u: float = 0.42 + 0.15 * float(n)
 				var a: Vector3 = nose.lerp(root, u) + Vector3(0.0, 0.012, 0.0)
@@ -124,7 +124,7 @@ static func _star(k: ToyKit, at: Vector3, size: float, weight: float) -> void:
 static func _monkey(k: ToyKit) -> void:
 	var fur: Color = Color(0.62, 0.38, 0.2)
 	var cream: Color = Color(0.97, 0.82, 0.6)
-	var cloth: Color = Color(0.1, 0.5, 0.56)
+	var cloth: Color = Color(0.2, 0.6, 0.26)
 	k.ground_shadow(0.36)
 	for side: float in [-1.0, 1.0]:
 		k.gloss(fur, 0.1, MeshKit.Kind.LEG)
@@ -174,19 +174,19 @@ static func _cymbal(k: ToyKit, at: Vector3, out: Vector3) -> void:
 		k._finish(first)
 
 
-## A tin friction car: it is pulled back and shoots away. Headlights for eyes.
+## A tin friction car, red and yellow (blue and purple belong to the enemies): it is pulled back and shoots away. Headlights for eyes.
 static func _car(k: ToyKit) -> void:
-	var blue: Color = Color(0.12, 0.42, 0.9)
-	var cream: Color = Color(1.0, 0.93, 0.76)
+	var red: Color = Color(0.93, 0.13, 0.07)
+	var yellow: Color = Color(1.0, 0.78, 0.1)
 	var rubber: Color = Color(0.13, 0.12, 0.15)
 	k.ground_shadow(0.62)
 	# The body, rounded like pressed tin: rows of points from the nose to the tail.
-	k.gloss(blue, 0.8)
+	k.gloss(red, 0.8)
 	_shell(k, [[-0.8, 0.26, 0.48, 0.36], [0.0, 0.22, 0.7, 0.48], [0.8, 0.3, 0.56, 0.36]] if MeshKit.simple else [[-0.82, 0.3, 0.42, 0.3], [-0.72, 0.24, 0.6, 0.42], [0.0, 0.22, 0.68, 0.48], [0.7, 0.26, 0.66, 0.42], [0.82, 0.34, 0.54, 0.3]])
 	# The cabin.
-	k.gloss(Color(0.36, 0.72, 0.86), 1.0)
+	k.gloss(Color(1.0, 0.9, 0.56), 1.0)
 	_shell(k, [[-0.28, 0.62, 0.7, 0.35], [0.12, 0.62, 0.94, 0.34], [0.58, 0.62, 0.7, 0.34]] if MeshKit.simple else [[-0.3, 0.62, 0.66, 0.36], [-0.12, 0.62, 0.92, 0.33], [0.34, 0.62, 0.94, 0.33], [0.6, 0.62, 0.68, 0.34]])
-	k.gloss(cream, 0.7)
+	k.gloss(yellow, 0.7)
 	k.box(Vector3(0.0, 0.955, 0.12), Vector3(0.54, 0.07, 0.5), Vector3.ZERO, 0.86)
 	# A stripe and a number plate of a race that nobody remembers.
 	k.box(Vector3(0.0, 0.645, -0.5), Vector3(0.17, 0.03, 0.46), Vector3(-7.0, 0.0, 0.0))
@@ -195,7 +195,7 @@ static func _car(k: ToyKit) -> void:
 		k.box(Vector3(0.0, 0.27, -0.84), Vector3(0.74, 0.09, 0.07))
 		k.box(Vector3(0.0, 0.29, 0.84), Vector3(0.7, 0.09, 0.07))
 		# Pull-back wing.
-		k.gloss(Color(0.96, 0.7, 0.14), 0.7)
+		k.gloss(yellow, 0.7)
 		k.box(Vector3(0.0, 0.82, 0.74), Vector3(0.78, 0.04, 0.18), Vector3(8.0, 0.0, 0.0))
 		for side: float in [-1.0, 1.0]:
 			k.box(Vector3(0.28 * side, 0.73, 0.72), Vector3(0.04, 0.16, 0.1))

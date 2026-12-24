@@ -21,7 +21,7 @@ const PHASE2_FONT_SIZE: int = 72
 const GOLDEN_FONT_SIZE: int = 84
 const GOLDEN_TEXT_SECONDS: float = 1.8
 const ALTAR_TOAST_SECONDS: float = 3.2
-const CHALLENGE_TOAST_SECONDS: float = 4.0
+const CHALLENGE_NOTE_SECONDS: float = 4.0
 const STORY_TOAST_SECONDS: float = 5.0
 const TITLE_SCENE: String = "res://scenes/main/title.tscn"
 const PASSIVE_SOURCE: StringName = &"guardian_passive"
@@ -67,6 +67,7 @@ const LOOK_GUARDIAN: StringName = &"guardiao_dourado"
 @onready var options: OptionsScreen = $Options
 @onready var cuca_voice: CucaVoice = $CucaVoice
 @onready var cuca_balloon: CucaBalloon = $CucaBalloon
+@onready var challenge_note: ChallengeNote = $ChallengeNote
 @onready var saci_prank: SaciPrank = $SaciPrank
 @onready var sun_sweep: SunSweep = $SunSweep
 @onready var replay: ReplayRecorder = $Replay
@@ -181,6 +182,11 @@ func _ready() -> void:
 	altar_markers.boss_bar = boss_bar
 	challenges.stats = stats
 	challenges.completed.connect(_on_challenge_completed)
+	challenge_note.seconds = CHALLENGE_NOTE_SECONDS
+	challenge_note.camera = camera
+	challenge_note.balloon = cuca_balloon
+	challenge_note.find_boss = func() -> Boss: return boss
+	altar_markers.note = challenge_note
 	legends.closed.connect(_on_legends_closed)
 	pause_screen.legends_requested.connect(legends.open_screen)
 	pause_screen.options_requested.connect(options.open_screen)
@@ -438,6 +444,7 @@ func _show_interface(shown: bool) -> void:
 	altar_markers.visible = shown
 	boss_bar.visible = shown
 	cuca_balloon.in_fight = shown and boss != null
+	challenge_note.visible = shown
 	touch_controls.visible = shown and touch_controls.enabled
 
 
@@ -575,7 +582,7 @@ func apply_looks() -> void:
 
 func _on_challenge_completed(challenge: ChallengeData) -> void:
 	if not _run_over:
-		toast.show_message(tr(&"TOAST_CHALLENGE") % tr(challenge.reward_name_key), CHALLENGE_TOAST_SECONDS, true)
+		challenge_note.show_challenge(challenge)
 
 
 func _on_legends_closed() -> void:
@@ -722,6 +729,7 @@ func _end_run(victory: bool) -> void:
 		cuca_voice.speak(VoiceLineData.Moment.GUARDIAN_DIED)
 	_show_interface(false)
 	toast.visible = false
+	challenge_note.clear()
 	arena.crowd.stop_flashes()
 	defeat_screen.clip = replay.stop()
 	defeat_screen.show_stats(summary, victory, challenges.broken_records, challenges.completed_now, 0.0 if victory else effects.juice.config.end_screen_delay)

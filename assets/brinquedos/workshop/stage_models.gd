@@ -25,7 +25,7 @@ static func engine() -> ToyKit:
 	var k: ToyKit = ToyKit.new()
 	k.one_bone(RigData.Bone.HEAD)
 	# Boiler, from the cab to the nose.
-	k.dye(Color(0.2, 0.22, 0.34), Stuff.PLASTIC)
+	k.dye(Color(0.3, 0.2, 0.16), Stuff.PLASTIC)
 	k.lathe(Vector3(0.0, 1.2, 0.6), Vector3.FORWARD, PackedVector2Array([Vector2(0.78, 0.0), Vector2(0.78, 1.9), Vector2(0.72, 2.12), Vector2(0.5, 2.24), Vector2(0.0, 2.26)]), 18)
 	for z: float in [0.25, -0.45, -1.15]:
 		k.dye(GOLD, Stuff.METAL)

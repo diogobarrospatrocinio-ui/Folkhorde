@@ -105,3 +105,19 @@ func test_the_spirits_of_the_offerings_are_not_inside_out() -> void:
 		var turn: Basis = ActionSystem.ghost_basis(dir)
 		assert_almost(turn.determinant(), 1.0, 0.001, "not mirrored")
 		assert_true((turn * Vector3.FORWARD).distance_to(forward) < 0.001, "looks where it runs")
+
+
+## The painted colours of a creature are the ones it wears as an ally: blue and purple would
+## look like an enemy in the middle of the crowd.
+func test_no_ally_creature_is_blue_or_purple() -> void:
+	for id: String in ["sapo", "morcego", "onca", "saci", "curupira", "mula"]:
+		var unit: UnitData = load("res://data/units/%s.tres" % id) as UnitData
+		for mesh: Mesh in [unit.mesh, unit.mesh_simple]:
+			var arrays: Array = mesh.surface_get_arrays(0)
+			var cold: Dictionary[String, bool] = {}
+			var paints: PackedByteArray = arrays[Mesh.ARRAY_CUSTOM0]
+			for k: int in range(0, paints.size(), 4):
+				var paint: Color = Color8(paints[k], paints[k + 1], paints[k + 2])
+				if paint.h > 0.42 and paint.h < 0.95 and paint.s > 0.25 and paint.v > 0.25:
+					cold[paint.to_html(false)] = true
+			assert_true(cold.is_empty(), "%s: no blue or purple paint %s" % [mesh.resource_path, cold.keys()])

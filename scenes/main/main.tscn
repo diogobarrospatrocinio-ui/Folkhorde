@@ -54,6 +54,7 @@
 [ext_resource type="Script" path="res://scripts/ui/cuca_balloon.gd" id="49_balloon"]
 [ext_resource type="Script" path="res://scripts/gameplay/saci_prank.gd" id="50_prank"]
 [ext_resource type="Script" path="res://scripts/juice/sun_sweep.gd" id="51_sweep"]
+[ext_resource type="Script" path="res://scripts/ui/challenge_note.gd" id="60_note"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -160,6 +161,10 @@ script = ExtResource("26_boss_bar")
 layer = 12
 script = ExtResource("49_balloon")
 config = ExtResource("48_voice_config")
+
+[node name="ChallengeNote" type="CanvasLayer" parent="."]
+layer = 13
+script = ExtResource("60_note")
 
 [node name="TouchControls" type="CanvasLayer" parent="."]
 layer = 20

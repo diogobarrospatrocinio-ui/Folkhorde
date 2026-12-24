@@ -241,7 +241,7 @@ EVO_HINT_TAMBOR_DO_LOBISOMEM,Um Tambor de Lata no máximo e a garra de quem dá 
 EVO_HINT_REDE_DA_IARA,Um Ioiô no máximo e a fita que brilha no escuro,A maxed Yo-Yo and the ribbon that glows in the dark
 EVO_HINT_TRILHA_DO_BOITATA,Uma Vela de Aniversário no máximo e a vela que solta estrelas,A maxed Birthday Candle and the one that throws stars
 EVO_HINT_DARDO_DA_CORUJA,Um Estilingue no máximo e a lente que vê tudo de perto,A maxed Slingshot and the lens that sees everything up close
-TOAST_CHALLENGE,Desafio cumprido! Liberou: %s,Challenge done! Unlocked: %s
+CHALLENGE_NOTE,Figurinha nova!,New sticker!
 END_UNLOCKED,Liberado para a próxima partida: %s,Unlocked for the next run: %s
 END_NEW_RECORD,novo recorde!,new record!
 MENU_PLAY,Jogar,Play

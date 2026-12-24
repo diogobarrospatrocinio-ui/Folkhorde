@@ -94,12 +94,12 @@ static func _key(k: ToyKit, at: Vector3, axis: Vector3) -> void:
 ## Painted wood: the shoulder of coloured wedges turns, the little head with the eyes does not.
 static func _top(k: ToyKit) -> void:
 	var red: Color = Color(0.92, 0.17, 0.12)
-	var colors: Array[Color] = [red, Color(1.0, 0.8, 0.2), Color(0.98, 0.93, 0.8), Color(0.08, 0.62, 0.66)]
+	var colors: Array[Color] = [red, Color(1.0, 0.8, 0.2), Color(0.98, 0.93, 0.8), Color(0.14, 0.64, 0.24)]
 	k.ground_shadow(0.36)
 	k.gloss(Color(0.8, 0.82, 0.85), POLISHED)
 	k.cone(Vector3(0.0, 0.18, 0.0), Vector3(0.0, 0.0, 0.0), 0.07, 6)
 	var cone: PackedVector2Array = PackedVector2Array([Vector2(0.055, 0.14), Vector2(0.17, 0.3), Vector2(0.23, 0.38), Vector2(0.38, 0.56), Vector2(0.43, 0.65)])
-	var bands: Array[Color] = [Color(0.95, 0.76, 0.5), Color(0.08, 0.62, 0.66), Color(0.95, 0.76, 0.5), red]
+	var bands: Array[Color] = [Color(0.95, 0.76, 0.5), Color(0.14, 0.64, 0.24), Color(0.95, 0.76, 0.5), red]
 	for n: int in bands.size():
 		k.gloss(bands[n], 0.5)
 		k.tube(PackedVector3Array([Vector3(0.0, cone[n].y, 0.0), Vector3(0.0, cone[n + 1].y, 0.0)]), PackedFloat32Array([cone[n].x, cone[n + 1].x]), 10)
@@ -143,7 +143,7 @@ static func _wedges(k: ToyKit, profile: PackedVector2Array, sides: int, colors: 
 ## Moulded plastic with a row of plates on its back.
 static func _dinosaur(k: ToyKit) -> void:
 	var orange: Color = Color(1.0, 0.5, 0.12)
-	var teal: Color = Color(0.06, 0.62, 0.62)
+	var green: Color = Color(0.2, 0.64, 0.2)
 	k.ground_shadow(0.5)
 	k.gloss(orange, 0.8)
 	k.tube(PackedVector3Array([Vector3(0.0, 0.47, 0.86), Vector3(0.0, 0.33, 0.62), Vector3(0.0, 0.42, 0.32), Vector3(0.0, 0.47, 0.02), Vector3(0.0, 0.42, -0.26), Vector3(0.0, 0.46, -0.46)]),
@@ -165,7 +165,7 @@ static func _dinosaur(k: ToyKit) -> void:
 		var size: float = 0.11 + 0.15 * sin(PI * clampf(u * 0.9 + 0.08, 0.0, 1.0))
 		var y: float = 0.53 + 0.2 * sin(PI * clampf(u * 0.86 + 0.1, 0.0, 1.0)) - 0.1 * u
 		var lean: float = 0.42 if n % 2 == 0 else -0.42
-		k.gloss(teal, 0.8)
+		k.gloss(green, 0.8)
 		k.slab(PackedVector2Array([Vector2(-size * 0.55, 0.0), Vector2(-size * 0.75, size * 0.75), Vector2(0.0, size * 1.55), Vector2(size * 0.75, size * 0.75), Vector2(size * 0.55, 0.0)]), 0.05,
 			Transform3D(Basis(Vector3.BACK, Vector3(lean, 1.0, 0.0).normalized(), Vector3(-1.0, lean, 0.0).normalized()), Vector3(0.05 * signf(lean), y - 0.05, z)))
 	k.gloss(WHITE, 0.8)
