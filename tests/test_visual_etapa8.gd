@@ -88,6 +88,20 @@ func test_the_threads_belong_to_the_enemies() -> void:
 	crowd.free()
 
 
+## The gold around a toy is only for the light and the crew: a poster shows its mark in the thread.
+func test_the_mark_of_a_poster_is_a_golden_thread() -> void:
+	var common: String = FileAccess.get_file_as_string("res://assets/shaders/unit_common.gdshaderinc")
+	assert_false(common.get_slice("float unit_state(", 1).contains("unit_is_blessed"), "the outline ignores the mark")
+	var crowd: CrowdManager = _new_crowd()
+	var plain: int = crowd.spawn_unit(0, CrowdManager.TEAM_ENEMY, Vector3(9.0, 0.0, 0.0))
+	var marked: int = crowd.spawn_unit(0, CrowdManager.TEAM_ENEMY, Vector3(-9.0, 0.0, 0.0))
+	crowd.bless_unit(marked)
+	crowd.step(DT)
+	assert_eq(crowd._threads.buffer[plain * ToyThreads.FLOATS + 12], 0.0, "purple")
+	assert_eq(crowd._threads.buffer[marked * ToyThreads.FLOATS + 12], 1.0, "golden")
+	crowd.free()
+
+
 func test_mirror_army_has_100_bodies_when_the_horde_is_full() -> void:
 	var force: PackedInt32Array = PackedInt32Array([1, 3, 9])
 	# 80 allies of a late run: 30 + 30 × 3 + 20 × 9 = 300 of Force.

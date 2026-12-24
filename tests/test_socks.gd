@@ -111,6 +111,21 @@ func test_freed_toys_strengthen_her_weapons_until_the_wave_ends() -> void:
 	_leave()
 
 
+func test_freed_toys_give_hp_and_scraps_up_to_a_limit_per_wave() -> void:
+	await _play(HOLEY)
+	var data: FreedPowerData = _main.freed.data
+	for wave: int in [1, 2] as Array[int]:
+		_main.guardian.hp = 1.0
+		var before: int = GameState.luz
+		for k: int in 200:
+			_main.freed._on_freed(&"sapo", Vector3.ZERO, &"aura")
+		assert_true(_main.guardian.hp > 5.0 and _main.guardian.hp <= 1.0 + data.heal_most + data.heal_per_toy, "wave %d: healed up to the limit" % wave)
+		# Her own loss of scraps counts after the limit.
+		assert_true(GameState.luz - before > 5 and GameState.luz - before <= data.luz_most, "wave %d: scraps up to the limit" % wave)
+		_main.freed._on_wave_ended(wave)
+	_leave()
+
+
 func test_a_freed_boss_helps_for_the_rest_of_the_run() -> void:
 	await _play(HOLEY)
 	var start: float = _main.guardian.weapons.damage_multiplier()
