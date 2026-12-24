@@ -117,30 +117,44 @@ func use_shop() -> void:
 	_lock_best(shop)
 
 
-## The same shopping, slowly and on the screen, for the videos.
+## The same choices as use_shop(), slowly and on the screen, for the videos.
 func shop_on_screen(pause: float) -> void:
 	var shop: ShopSystem = main.shop
 	var screen: ShopScreen = main.shop_screen
 	await _wait(pause)
-	for step: int in 5:
-		var pick: int = best_offer(shop)
-		if pick < 0:
-			break
-		screen.press_card(pick)
-		await _wait(pause * 1.5)
-		screen.press_action()
-		await _wait(pause * 0.6)
-		for index: int in main.level_up.build.weapons.size():
-			if main.level_up.build.can_combine(main.level_up.build.weapons[index]):
-				screen.press_weapon(index)
-				await _wait(pause)
-				screen.press_second()
-				await _wait(pause)
-				break
 	_tidy_hands(shop)
+	_sell_useless_relics(shop)
+	# The first purchases are read with calm, the next ones go faster.
+	var pace: float = pause
+	for visit: int in 4:
+		var pick: int = best_offer(shop)
+		while pick >= 0:
+			screen.press_card(pick)
+			await _wait(pace * 1.5)
+			screen.press_action()
+			await _wait(pace * 0.6)
+			await _combine_on_screen(pace)
+			_tidy_hands(shop)
+			pace = maxf(pace * 0.75, pause * 0.3)
+			pick = best_offer(shop)
+		if GameState.luz < shop.reroll_cost() + _cheapest_wish():
+			break
+		screen.press_reroll()
+		await _wait(pace)
 	_lock_best(shop)
-	await _wait(pause)
+	await _wait(pause * 0.5)
 	screen.close_screen()
+
+
+func _combine_on_screen(pause: float) -> void:
+	var build: RunBuild = main.level_up.build
+	for index: int in build.weapons.size():
+		if build.can_combine(build.weapons[index]):
+			main.shop_screen.press_weapon(index)
+			await _wait(pause)
+			main.shop_screen.press_second()
+			await _wait(pause)
+			return
 
 
 func _wait(seconds: float) -> void:
