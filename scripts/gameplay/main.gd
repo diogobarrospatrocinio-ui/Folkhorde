@@ -346,7 +346,7 @@ func start_next_wave() -> void:
 	else:
 		AudioManager.play_sfx(&"wave_start")
 	if number == 1:
-		toast.show_message(tr(&"TOAST_STORY"), STORY_TOAST_SECONDS)
+		toast.show_message(tr(&"TOAST_STORY_ALONE" if guardian.data.freed_power != null else &"TOAST_STORY"), STORY_TOAST_SECONDS)
 	if not formations_unlocked and not arena.crowd.no_allies and formation_config != null and number >= formation_config.unlock_wave:
 		formations_unlocked = true
 		hud.formation = current_formation()

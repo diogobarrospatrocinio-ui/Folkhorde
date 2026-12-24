@@ -23,6 +23,11 @@ script = ExtResource("mod")
 stat = 6
 value = -0.2
 
+[sub_resource type="Resource" id="P2"]
+script = ExtResource("mod")
+stat = 24
+value = -0.45
+
 [resource]
 script = ExtResource("script")
 id = &"bebe"
@@ -55,5 +60,5 @@ turn_speed = 14.0
 starting_weapon = ExtResource("w_boleadeira")
 starting_weapons = Array[ExtResource("wd")]([ExtResource("w_boleadeira"), ExtResource("w_alfineteiro"), ExtResource("w_geleca")])
 ability = ExtResource("ability")
-passive_modifiers = Array[ExtResource("mod")]([SubResource("P0"), SubResource("P1")])
+passive_modifiers = Array[ExtResource("mod")]([SubResource("P0"), SubResource("P1"), SubResource("P2")])
 dodge_blast = ExtResource("blast")

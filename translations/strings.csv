@@ -503,6 +503,7 @@ STAT_FUSION_COUNT,Aliados por fusão,Allies per fusion
 STAT_FUSION_MAX_LEVEL,Nível máximo dos aliados,Top level of allies
 STAT_CROWD_ARMS,Dano das armas por aliado vivo,Weapon damage per living ally
 TOAST_STORY,"É meia-noite. Quem cai dentro da sua luz perde o fio roxo e vira seu amigo!","It is midnight. Whoever falls inside your light loses the purple thread and becomes your friend!"
+TOAST_STORY_ALONE,"É meia-noite. Quem cai dentro da sua luz perde o fio roxo, vai para casa e fortalece suas armas!","It is midnight. Whoever falls inside your light loses the purple thread, goes home and strengthens your weapons!"
 SHOP_DOTS,Bolinhas = estilo de jogo. Junte itens da mesma cor:,Dots = play style. Collect items of one color:
 MENU_SOON,em breve,coming soon
 GUARDIAN_GENERAL_NAME,Meia General,General Sock
@@ -518,7 +519,7 @@ GUARDIAN_JACI_CON,"Nenhum aliado, nunca","No allies, ever"
 GUARDIAN_BEBE_DESC,"Pequena e muito rápida. Saia de um ataque marcado no último instante e ele explode nos inimigos.","Tiny and very fast. Leave a marked attack at the last instant and it blows up on the enemies."
 GUARDIAN_BEBE_STYLE,"Perigo é munição.","Danger is ammunition."
 GUARDIAN_BEBE_PRO,"Desvio no último instante explode","Last-instant dodges explode"
-GUARDIAN_BEBE_CON,"Cai com 2 ou 3 golpes","Falls after 2 or 3 blows"
+GUARDIAN_BEBE_CON,"A menor vida de todas e pouco retalho","The least health of all and few scraps"
 ABILITY_REMENDO,"Remendo","Patch Up"
 ABILITY_CAMBALHOTA,"Cambalhota","Tumble"
 OFFERING_FREED,"O BURACÃO!","THE BIG HOLE!"

@@ -40,6 +40,8 @@ sfx = &"purification"
 [resource]
 script = ExtResource("1")
 per_toy = 0.03
+heal_per_toy = 0.6
+luz_per_toy = 0.9
 most = 1.5
 elite_worth = 6
 per_boss = 0.15
