@@ -16,6 +16,8 @@ const SWEEP_REACH: float = 0.9
 ## at the border does not count, so a mark is never bigger than it looks.
 const BODY_INSIDE: float = 0.35
 const GOLDEN: float = 0.6180339887
+## A boss shows its circle on every tick: older than this, the Guardian is out of it.
+const BOSS_CIRCLE_MEMORY: float = 0.05
 
 @export_range(8, 512, 1) var pool_size: int = 96
 
@@ -198,6 +200,16 @@ func clear_of(data: HazardData) -> void:
 			_remove(k)
 
 
+## True while [param at] is inside a mark whose blow is still to come (a boss circle counts for
+## the Guardian).
+func is_marked(at: Vector3) -> bool:
+	for k: int in _active_count:
+		var z: int = _active[k]
+		if _struck[z] == 0 and _clock < _ends(z, _data[z]) and _covers(z, at, 0.0):
+			return true
+	return _clock - _boss_inside_at <= BOSS_CIRCLE_MEMORY
+
+
 ## Seconds until the first blow that covers [param at] (with [param margin] metres to spare)
 ## lands; INF when the place is safe. Marks younger than [param seen_for] seconds are ignored
 ## (reaction time of the test robot), and the share [param missed] of the
@@ -215,8 +227,13 @@ func danger_at(at: Vector3, margin: float = 0.0, seen_for: float = 0.0, missed: 
 	return soonest
 
 
+## Tempo Parado: the marks stay where they are, still to be seen, and no blow lands.
+var frozen: bool = false
+
+
 func _physics_process(delta: float) -> void:
-	step(delta)
+	if not frozen:
+		step(delta)
 
 
 ## One tick. Public so tests can drive it.

@@ -6,31 +6,49 @@
 [ext_resource type="ArrayMesh" path="res://assets/brinquedos/models/meia_furada.res" id="mesh"]
 [ext_resource type="Resource" path="res://assets/brinquedos/models/meia_furada_rig.tres" id="rig"]
 [ext_resource type="ShaderMaterial" path="res://assets/brinquedos/materials/meia_furada_jogo.res" id="paint"]
-[ext_resource type="Resource" path="res://data/guardians/remendo.tres" id="ability"]
 [ext_resource type="Resource" path="res://data/weapons/arco_da_lua.tres" id="w_arco_da_lua"]
 [ext_resource type="Resource" path="res://data/weapons/tesoura.tres" id="w_tesoura"]
 [ext_resource type="Resource" path="res://data/weapons/fogo_de_tocha.tres" id="w_fogo_de_tocha"]
 [ext_resource type="Resource" path="res://data/guardians/brinquedos_livres.tres" id="freed"]
+[ext_resource type="Script" path="res://scripts/data/sock_line_data.gd" id="line"]
+[ext_resource type="Script" path="res://scripts/data/tricks/trick_data.gd" id="trick"]
+[ext_resource type="Resource" path="res://data/tricks/puxao.tres" id="t_puxao"]
+[ext_resource type="Resource" path="res://data/tricks/linha_solta.tres" id="t_linha_solta"]
 
 [sub_resource type="Resource" id="P0"]
 script = ExtResource("mod")
 stat = 13
 value = 0.15
 
-[sub_resource type="Resource" id="P1"]
-script = ExtResource("mod")
-stat = 12
-value = 1.3
+[sub_resource type="Resource" id="L0"]
+script = ExtResource("line")
+good = true
+key = &"SOCK_JACI_WEAPONS"
+ready = true
 
-[sub_resource type="Resource" id="P2"]
-script = ExtResource("mod")
-stat = 6
-value = -0.4
+[sub_resource type="Resource" id="L1"]
+script = ExtResource("line")
+good = true
+key = &"SOCK_JACI_FREED"
+ready = true
 
-[sub_resource type="Resource" id="P3"]
-script = ExtResource("mod")
-stat = 24
-value = -0.2
+[sub_resource type="Resource" id="L2"]
+script = ExtResource("line")
+good = true
+key = &"SOCK_JACI_PARTS"
+ready = false
+
+[sub_resource type="Resource" id="L3"]
+script = ExtResource("line")
+good = false
+key = &"SOCK_JACI_ALONE"
+ready = true
+
+[sub_resource type="Resource" id="L4"]
+script = ExtResource("line")
+good = false
+key = &"SOCK_JACI_HEAL"
+ready = true
 
 [resource]
 script = ExtResource("script")
@@ -38,8 +56,6 @@ id = &"jaci"
 display_name_key = &"GUARDIAN_JACI_NAME"
 description_key = &"GUARDIAN_JACI_DESC"
 style_key = &"GUARDIAN_JACI_STYLE"
-pro_key = &"GUARDIAN_JACI_PRO"
-con_key = &"GUARDIAN_JACI_CON"
 mesh = ExtResource("mesh")
 rig = ExtResource("rig")
 material = ExtResource("paint")
@@ -52,13 +68,16 @@ aura_radius = 4.6
 aura_radius_max = 7.0
 weapon_slots = 6
 ally_cap_base = 1
-passive_id = &"jaci_freed_power"
 hit_invulnerability = 0.5
 acceleration = 40.0
 deceleration = 50.0
 turn_speed = 14.0
 starting_weapon = ExtResource("w_arco_da_lua")
 starting_weapons = Array[ExtResource("wd")]([ExtResource("w_arco_da_lua"), ExtResource("w_tesoura"), ExtResource("w_fogo_de_tocha")])
-ability = ExtResource("ability")
-passive_modifiers = Array[ExtResource("mod")]([SubResource("P0"), SubResource("P1"), SubResource("P2"), SubResource("P3")])
 freed_power = ExtResource("freed")
+wave_heal_factor = 0.5
+sews_toy_parts = true
+tricks = Array[ExtResource("trick")]([ExtResource("t_puxao"), ExtResource("t_linha_solta")])
+passive_modifiers = Array[ExtResource("mod")]([SubResource("P0")])
+card_lines = Array[ExtResource("line")]([SubResource("L0"), SubResource("L1"), SubResource("L2"), SubResource("L3"), SubResource("L4")])
+main_stats = Array[int]([12, 13, 14, 7])

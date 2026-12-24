@@ -363,103 +363,6 @@ def wave_start(r):
 
 # --- Big Shows, one voice per toy ---
 
-@sound(0.85)
-def offering_sapo(r):
-    """Every frog croaks on its spring and the glue bursts everywhere."""
-    m = Mix(1.6, r)
-    for k in range(4):
-        t = kit.axis(0.2)
-        m.add(voice(r, 120.0 + 30.0 * k + 70.0 * np.exp(-t * 20.0), t, ((480.0, 140.0, 1.0), (1100.0, 200.0, 0.4)), 0.12) * (0.5 + 0.5 * np.sign(np.sin(TAU * 40.0 * t))) * gate(t, 0.02, 0.1, 0.08), 0.07 * k, 0.7)
-        m.add(kit.spring(210.0 + 40.0 * k, 0.35), 0.07 * k, 0.35)
-    t = kit.axis(1.0)
-    m.add(band(kit.noise(r, 1.0), 250.0, 1800.0) * envelope(t, 0.02, 0.18), 0.34, 2.0)
-    m.add(kit.toy_tom(r, 74.0, 1.0, 0.9), 0.34, 0.8)
-    for k in range(16):
-        b = kit.axis(0.1)
-        m.add(tone(r.uniform(180.0, 480.0) * (1.0 + 2.2 * (b / 0.1) ** 2), b) * envelope(b, 0.02, 0.03), 0.45 + r.uniform(0.0, 0.85), 0.36)
-    return m.room(0.7, 0.18).x
-
-
-@sound(0.8)
-def offering_morcego(r):
-    """A squadron of paper: folds, flutter and the dive."""
-    m = Mix(1.6, r)
-    for k in range(26):
-        t = kit.axis(0.05)
-        m.add(band(kit.noise(r, 0.05), 900.0, 5200.0) * gate(t, 0.01, 0.022, 0.02), 0.038 * k + r.uniform(0.0, 0.02), 0.6 + 0.04 * k)
-    for k in range(3):
-        t = kit.axis(0.55)
-        dive = 1500.0 * 2.0 ** (-1.4 * t / 0.55) * (1.0 + 0.01 * np.sin(TAU * 13.0 * t))
-        m.add(tone(dive, t) * gate(t, 0.12, 0.34, 0.2), 0.25 + 0.2 * k, 0.26)
-        m.add(band(kit.noise(r, 0.55), 1200.0, 6000.0) * np.sin(np.pi * t / 0.55) ** 2, 0.25 + 0.2 * k, 0.8)
-    m.add(kit.toy_tom(r, 110.0, 0.9, 0.5), 1.05, 0.8)
-    return m.room(0.8, 0.22).x
-
-
-@sound(0.9)
-def offering_onca(r):
-    """A roar out of a plastic throat, and all of them jump."""
-    m = Mix(1.7, r)
-    for at, seconds, pitch in ((0.0, 0.42, 128.0), (0.4, 0.85, 150.0)):
-        t = kit.axis(seconds)
-        x = voice(r, pitch * (1.0 + 0.32 * np.sin(np.pi * t / seconds)), t, ((640.0, 170.0, 1.0), (1350.0, 220.0, 0.9), (2700.0, 420.0, 0.5)), 0.4)
-        x = kit.soft_clip(x + 0.5 * band(kit.noise(r, seconds), 700.0, 3400.0), 2.4) * (0.65 + 0.35 * np.sin(TAU * 36.0 * t))
-        m.add(x * gate(t, 0.05, seconds * 0.6, seconds * 0.38), at, 0.8)
-    for k in range(6):
-        m.add(kit.woodblock(520.0 + 40.0 * k, 0.9), 0.42 + 0.06 * k, 0.5)
-    m.add(kit.toy_tom(r, 68.0, 1.0, 1.0), 0.42, 1.0)
-    return m.room(0.8, 0.2, 150.0, 3800.0).x
-
-
-@sound(0.8)
-def offering_saci(r):
-    """The humming top: it spins up until it sings a chord."""
-    m = Mix(1.8, r)
-    t = kit.axis(1.6)
-    speed = np.clip(t / 1.0, 0.0, 1.0)
-    spin = 0.55 + 0.45 * np.sin(TAU * np.cumsum(5.0 + 16.0 * speed) / RATE)
-    for ratio, gain in ((1.0, 0.4), (1.2, 0.3), (1.5, 0.3), (2.0, 0.2)):
-        m.add(tone(note("D4") * ratio * (0.45 + 0.55 * speed), t) * spin * gate(t, 0.3, 1.0, 0.5), 0.0, gain)
-    wind = band(kit.noise(r, 1.6), 600.0, 2600.0) * spin
-    m.add(wind * gate(t, 0.45, 0.95, 0.6), 0.0, 1.3)
-    m.add(kit.toy_tom(r, 72.0, 0.9, 0.9), 0.62, 0.8)
-    return m.room(0.8, 0.22).x
-
-
-@sound(0.82)
-def offering_curupira(r):
-    """Cymbals, cymbals, cymbals, and the yarn that unrolls and pulls tight."""
-    m = Mix(1.8, r)
-    for k in range(5):
-        t = kit.axis(0.3)
-        crash = band(kit.noise(r, 0.3), 3000.0, 11000.0) * envelope(t, 0.001, 0.07) + 0.12 * tone(3170.0, t) * envelope(t, 0.001, 0.1) + 0.1 * tone(4390.0, t) * envelope(t, 0.001, 0.08)
-        m.add(crash, 0.11 * k, 1.3 if k == 4 else 0.8)
-    for k in range(9):
-        m.add(kit.pluck(r, note("D3") * 2.0 ** (k * 1.5 / 12.0), 0.3, 0.8, 0.975), 0.55 + 0.075 * k, 0.6)
-    t = kit.axis(0.8)
-    m.add(band(kit.noise(r, 0.8), 500.0, 2400.0) * (0.5 + 0.5 * np.sin(TAU * 19.0 * t)) * gate(t, 0.1, 0.5, 0.25), 0.5, 1.1)
-    m.add(kit.kazoo(r, note("D4"), 0.4, 1.0, note("A4")), 1.12, 0.6)
-    return m.room(0.8, 0.22).x
-
-
-@sound(0.9)
-def offering_mula(r):
-    """Pulled back, click, click... and the whole track of little cars is gone."""
-    m = Mix(1.8, r)
-    m.add(kit.ratchet(r, 0.42, 18.0, 34.0), 0.0, 0.8)
-    t = kit.axis(1.2)
-    motor = 80.0 + 190.0 * np.clip(t / 0.5, 0.0, 1.0) ** 0.7 - 60.0 * np.clip((t - 0.7) / 0.5, 0.0, 1.0)
-    phase = TAU * np.cumsum(motor) / RATE
-    buzz = sum(np.sin(n * phase) / n ** 0.7 for n in range(1, 12))
-    m.add(kit.soft_clip(buzz * 0.5, 1.6) * gate(t, 0.03, 0.75, 0.42), 0.46, 0.55)
-    m.add(band(kit.noise(r, 1.2), 700.0, 4200.0) * gate(t, 0.02, 0.4, 0.7), 0.46, 1.3)
-    for at in (0.6, 0.76):
-        for freq in (415.0, 523.0):
-            m.add(kit.kazoo(r, freq, 0.09, 1.0), at, 0.5)
-    m.add(kit.toy_tom(r, 80.0, 1.0, 0.7), 0.46, 0.7)
-    return m.room(0.6, 0.16, 120.0, 4200.0).x
-
-
 @sound(0.8)
 def stink_wave(r):
     """The Stinky Wave: a sock turned inside out, a raspberry and a green cloud."""
@@ -699,6 +602,316 @@ def weapon_crit(r):
     t = kit.axis(0.05)
     m.add(band(r.standard_normal(len(t)), 2200.0, 8000.0) * envelope(t, 0.001, 0.012), 0.0, 0.6)
     return m.x
+
+
+# --- The Truques ---
+
+def whoosh(r, seconds, low, high, peak=0.5):
+    t = kit.axis(seconds)
+    u = t / seconds
+    shape = np.where(u < peak, u / peak, (1.0 - u) / (1.0 - peak))
+    return band(kit.noise(r, seconds), low, high) * np.clip(shape, 0.0, 1.0) ** 1.6
+
+
+@sound(0.7)
+def trick_stink(r):
+    """A squeezed cushion and a cloud that goes out."""
+    m = Mix(0.95, r)
+    t = kit.axis(0.42)
+    wobble = 1.0 + 0.18 * np.sign(np.sin(TAU * 33.0 * t))
+    m.add(kit.soft_clip(tone((92.0 + 46.0 * np.exp(-t * 7.0)) * wobble, t), 3.0) * gate(t, 0.02, 0.28, 0.12), 0.0, 0.7)
+    m.add(whoosh(r, 0.8, 300.0, 2100.0, 0.3), 0.1, 1.1)
+    return m.room(0.5, 0.14).x
+
+
+@sound(0.75)
+def trick_stretch(r):
+    """Rubber that stretches, twangs and lands."""
+    m = Mix(0.85, r)
+    m.add(kit.cuica(180.0, 620.0, 0.16, 1.0), 0.0, 0.7)
+    m.add(kit.spring(210.0, 0.5, 1.0), 0.13, 0.6)
+    m.add(whoosh(r, 0.26, 700.0, 4200.0, 0.7), 0.1, 0.8)
+    m.add(kit.toy_tom(r, 82.0, 1.0, 0.5), 0.36, 1.0)
+    return m.room(0.5, 0.15).x
+
+
+@sound(0.85)
+def trick_order(r):
+    """A bugle call and a roll: the whole crew charges."""
+    m = Mix(1.35, r)
+    for at, name, length in ((0.0, "A4", 0.09), (0.11, "A4", 0.09), (0.22, "D5", 0.34)):
+        m.add(kit.kazoo(r, note(name), length, 1.0), at, 0.55)
+        m.add(kit.brass(r, note(name), length, 1.0, 0.02), at, 0.4)
+    for k in range(9):
+        m.add(kit.tin_drum(r, 0.45 + 0.06 * k), 0.2 + 0.055 * k, 0.4)
+    for k in range(7):
+        m.add(kit.toy_tom(r, 96.0 + 10.0 * (k % 3), 0.8, 0.3), 0.42 + 0.09 * k, 0.55)
+    return m.room(0.7, 0.18).x
+
+
+@sound(0.8)
+def trick_dig(r):
+    """Bricks that click into a wall."""
+    m = Mix(0.9, r)
+    for k in range(8):
+        m.add(kit.woodblock(300.0 + 46.0 * k, 0.9, 0.12), 0.045 * k, 0.8)
+        m.add(kit.tick(r, 1500.0 + 90.0 * k, 0.9), 0.045 * k + 0.008, 0.5)
+    m.add(kit.toy_tom(r, 70.0, 1.0, 0.7), 0.37, 1.0)
+    m.add(kit.tin_drum(r, 0.9), 0.37, 0.4)
+    return m.room(0.5, 0.15).x
+
+
+@sound(0.75)
+def trick_yank(r):
+    """Every thread around is pulled at once."""
+    m = Mix(0.85, r)
+    m.add(whoosh(r, 0.34, 500.0, 5200.0, 0.85)[::1], 0.0, 1.0)
+    for k, name in enumerate(("D5", "A4", "F4", "D4", "A3")):
+        m.add(kit.pluck(r, note(name), 0.4, 0.9, 0.985), 0.03 * k, 0.4)
+    m.add(kit.cuica(640.0, 190.0, 0.22, 1.0), 0.12, 0.5)
+    m.add(kit.toy_tom(r, 74.0, 1.0, 0.6), 0.32, 1.0)
+    return m.room(0.6, 0.17).x
+
+
+@sound(0.6)
+def trick_unravel(r):
+    """A stitch comes loose: a zip and a string that sings."""
+    m = Mix(0.8, r)
+    t = kit.axis(0.3)
+    teeth = 0.5 + 0.5 * np.sign(np.sin(TAU * np.cumsum(60.0 + 260.0 * t / 0.3) / RATE))
+    m.add(band(kit.noise(r, 0.3) * teeth, 1400.0, 6000.0) * gate(t, 0.02, 0.22, 0.06), 0.0, 0.7)
+    for k, name in enumerate(("A4", "D5", "F5", "A5")):
+        m.add(kit.pluck(r, note(name), 0.5, 0.7, 0.99), 0.06 + 0.06 * k, 0.45)
+    return m.room(0.6, 0.2).x
+
+
+@sound(0.6)
+def trick_tumble(r):
+    """A little roll: up and over."""
+    m = Mix(0.5, r)
+    m.add(kit.squeaker(520.0, 1050.0, 0.14, 1.0), 0.0, 0.5)
+    m.add(whoosh(r, 0.32, 600.0, 3600.0, 0.4), 0.02, 0.8)
+    m.add(kit.woodblock(420.0, 0.8), 0.3, 0.7)
+    return m.room(0.3, 0.12).x
+
+
+@sound(0.65)
+def trick_lob(r):
+    """The dummy flies away and starts to cry."""
+    m = Mix(1.2, r)
+    m.add(kit.squeaker(380.0, 900.0, 0.2, 1.0), 0.0, 0.6)
+    m.add(whoosh(r, 0.3, 500.0, 2800.0), 0.05, 0.6)
+    for k in range(3):
+        t = kit.axis(0.24)
+        pitch = 620.0 + 190.0 * np.sin(np.pi * t / 0.24)
+        m.add(voice(r, pitch, t, ((950.0, 220.0, 1.0), (2500.0, 420.0, 0.5)), 0.01) * gate(t, 0.03, 0.14, 0.07), 0.36 + 0.27 * k, 0.45)
+    return m.room(0.4, 0.14).x
+
+
+@sound(0.42)
+def trick_ready(r):
+    """The Truque is back: one spool click and two small notes."""
+    m = Mix(0.4, r)
+    m.add(kit.tick(r, 2100.0, 0.7), 0.0, 0.5)
+    m.add(kit.xylophone(note("A5"), 0.7, 0.25), 0.02, 0.7)
+    m.add(kit.xylophone(note("E6"), 0.8, 0.3), 0.075, 0.7)
+    return m.x
+
+
+# --- The Relógio and the Badaladas ---
+
+def big_bell(r, freq, seconds=2.6, power=1.0):
+    """The bell of the wall clock: inharmonic partials that beat."""
+    t = kit.axis(seconds)
+    x = np.zeros_like(t)
+    for ratio, level, decay in ((0.5, 0.8, 1.3), (1.0, 1.0, 1.0), (1.19, 0.6, 0.8), (1.5, 0.4, 0.6), (2.0, 0.6, 0.5), (2.74, 0.3, 0.3), (3.76, 0.2, 0.2), (5.4, 0.12, 0.1)):
+        for detune in (0.9985, 1.0015):
+            x += 0.5 * level * tone(freq * ratio * detune, t) * np.exp(-t / decay)
+    return x * envelope(t, 0.002, seconds) * power
+
+
+@sound(0.4)
+def clock_tick(r):
+    """One more mark of the clock."""
+    m = Mix(0.3, r)
+    m.add(kit.tick(r, 1750.0, 1.0), 0.0, 0.9)
+    m.add(kit.woodblock(980.0, 0.6, 0.1), 0.0, 0.5)
+    m.add(kit.music_box(note("D6"), 0.5, 0.3), 0.01, 0.35)
+    return m.x
+
+
+@sound(0.7)
+def clock_ready(r):
+    """Midnight: the clock is full."""
+    m = Mix(1.7, r)
+    m.add(kit.ratchet(r, 0.24, 26.0, 46.0), 0.0, 0.5)
+    for k, name in enumerate(("D5", "A5", "D6")):
+        m.add(kit.music_box(note(name), 1.0, 1.1), 0.2 + 0.11 * k, 0.7)
+    m.add(big_bell(r, note("D4"), 1.3), 0.42, 0.55)
+    return m.room(0.9, 0.24).x
+
+
+@sound(0.95)
+def midnight_bell(r):
+    """The Badalada rings: two strokes that shake the whole room."""
+    m = Mix(3.4, r)
+    m.add(kit.toy_tom(r, 52.0, 1.0, 1.4), 0.0, 1.1)
+    m.add(big_bell(r, note("D3"), 3.2), 0.0, 1.0)
+    m.add(big_bell(r, note("D3"), 2.5), 0.78, 0.7)
+    m.add(kit.choir(r, note("D3"), 1.7, 0.8, "o", 5, 0.2, 0.9, 12.0), 0.1, 0.35)
+    m.add(kit.choir(r, note("A3"), 1.7, 0.8, "o", 5, 0.2, 0.9, 12.0), 0.1, 0.3)
+    return m.room(2.0, 0.36, 90.0, 4200.0).x
+
+
+@sound(0.8)
+def chime_giant(r):
+    """Springs that grow and a very deep step."""
+    m = Mix(1.5, r)
+    for k in range(4):
+        m.add(kit.cuica(130.0 + 60.0 * k, 260.0 + 120.0 * k, 0.2, 1.0), 0.14 * k, 0.5)
+    m.add(kit.spring(90.0, 0.8, 1.0), 0.5, 0.6)
+    m.add(kit.toy_tom(r, 46.0, 1.0, 1.0), 0.62, 1.2)
+    return m.room(0.8, 0.2).x
+
+
+@sound(0.8)
+def chime_parade(r):
+    """The band of the tin soldiers strikes up."""
+    m = Mix(1.9, r)
+    for k in range(14):
+        m.add(kit.tin_drum(r, 0.4 + 0.045 * k), 0.045 * k, 0.4)
+    for at, name in ((0.64, "D4"), (0.86, "F4"), (1.08, "A4"), (1.3, "D5")):
+        m.add(kit.brass(r, note(name), 0.18 if name != "D5" else 0.4, 1.0, 0.02), at, 0.5)
+        m.add(kit.kazoo(r, note(name) * 2.0, 0.16, 0.8), at, 0.2)
+        m.add(kit.toy_tom(r, 78.0, 1.0, 0.4), at, 0.8)
+    return m.room(0.9, 0.2).x
+
+
+@sound(0.65)
+def march(r):
+    """Tin boots, all together."""
+    m = Mix(0.34, r)
+    for k in range(5):
+        m.add(kit.woodblock(r.uniform(260.0, 420.0), 0.7, 0.08), r.uniform(0.0, 0.025), 0.4)
+    m.add(kit.tin_drum(r, 0.8), 0.0, 0.5)
+    m.add(kit.tin_drum(r, 0.4), 0.17, 0.4)
+    m.add(kit.toy_tom(r, 88.0, 0.8, 0.3), 0.0, 0.7)
+    return m.room(0.3, 0.12).x
+
+
+@sound(0.75)
+def chime_freeze(r):
+    """The pendulum slows down and stops; frost."""
+    m = Mix(2.0, r)
+    when, gap = 0.0, 0.07
+    for k in range(6):
+        m.add(kit.tick(r, 2300.0 - 260.0 * k, 1.0), when, 0.8)
+        when += gap
+        gap *= 1.45
+    for k, name in enumerate(("D7", "A6", "F6", "E6", "D6")):
+        m.add(kit.music_box(note(name), 0.7, 1.4), 0.3 + 0.12 * k, 0.4)
+    t = kit.axis(1.2)
+    m.add(band(kit.noise(r, 1.2), 5200.0, 12000.0) * envelope(t, 0.25, 0.4), 0.25, 0.4)
+    return m.room(1.4, 0.32).x
+
+
+@sound(0.8)
+def chime_tantrum(r):
+    """Waaaah."""
+    m = Mix(1.5, r)
+    t = kit.axis(1.1)
+    pitch = 300.0 + 210.0 * np.clip(t / 0.25, 0.0, 1.0) + 22.0 * np.sin(TAU * 6.5 * t)
+    m.add(voice(r, pitch, t, ((900.0, 260.0, 1.0), (1500.0, 260.0, 0.7), (2900.0, 420.0, 0.4)), 0.035) * gate(t, 0.05, 0.75, 0.3), 0.0, 1.0)
+    m.add(kit.toy_tom(r, 50.0, 1.0, 0.9), 0.05, 0.9)
+    return m.room(0.7, 0.18).x
+
+
+@sound(0.85)
+def stomp(r):
+    """A giant sock comes down: cloth, floor and everything on the shelf."""
+    m = Mix(0.95, r)
+    m.add(kit.toy_tom(r, 44.0, 1.0, 0.9), 0.0, 1.3)
+    t = kit.axis(0.16)
+    m.add(band(kit.noise(r, 0.16), 90.0, 900.0) * envelope(t, 0.002, 0.04), 0.0, 1.2)
+    for k in range(5):
+        m.add(kit.woodblock(r.uniform(500.0, 1100.0), 0.5, 0.1), 0.09 + r.uniform(0.0, 0.22), 0.3)
+    return m.room(0.6, 0.18).x
+
+
+@sound(0.75)
+def chime_washer(r):
+    """Water, and a drum that starts to turn."""
+    m = Mix(2.4, r)
+    t = kit.axis(2.2)
+    turning = 0.5 + 0.5 * np.sin(TAU * np.cumsum(1.6 + 3.2 * t / 2.2) / RATE)
+    m.add(band(kit.noise(r, 2.2), 220.0, 1700.0) * (0.35 + 0.65 * turning) * gate(t, 0.2, 1.5, 0.5), 0.0, 1.2)
+    for k in range(16):
+        b = kit.axis(0.09)
+        m.add(tone(r.uniform(260.0, 700.0) * (1.0 + 1.6 * (b / 0.09) ** 2), b) * envelope(b, 0.015, 0.03), r.uniform(0.1, 2.0), 0.35)
+    m.add(kit.toy_tom(r, 58.0, 1.0, 0.8), 0.0, 0.9)
+    return m.room(0.9, 0.22).x
+
+
+@sound(0.8)
+def chime_chest(r):
+    """The lid creaks, the chest tips over."""
+    m = Mix(1.7, r)
+    m.add(kit.ratchet(r, 0.4, 14.0, 34.0), 0.0, 0.5)
+    m.add(kit.cuica(240.0, 420.0, 0.34, 0.8), 0.05, 0.35)
+    for k in range(13):
+        m.add(kit.woodblock(r.uniform(320.0, 1300.0), r.uniform(0.5, 1.0), 0.12), 0.42 + 0.055 * k + r.uniform(0.0, 0.03), 0.5)
+    for k in range(4):
+        m.add(kit.squeaker(r.uniform(500.0, 900.0), r.uniform(700.0, 1300.0), 0.1), 0.6 + 0.2 * k, 0.25)
+    m.add(kit.toy_tom(r, 64.0, 1.0, 0.8), 0.42, 0.9)
+    return m.room(0.7, 0.2).x
+
+
+@sound(0.5)
+def toy_drop(r):
+    """A toy lands and is glad about it."""
+    m = Mix(0.36, r)
+    m.add(kit.toy_tom(r, 120.0, 0.8, 0.2), 0.0, 0.8)
+    m.add(kit.woodblock(r.uniform(500.0, 800.0), 0.8, 0.1), 0.004, 0.6)
+    m.add(kit.squeaker(600.0, 1100.0, 0.1), 0.05, 0.35)
+    return m.x
+
+
+@sound(0.8)
+def chime_lights(r):
+    """A switch, a hum and the morning before its time."""
+    m = Mix(2.2, r)
+    m.add(kit.tick(r, 900.0, 1.0), 0.0, 1.0)
+    m.add(kit.woodblock(360.0, 1.0, 0.08), 0.0, 0.8)
+    for k, name in enumerate(("D4", "F#4", "A4", "D5", "F#5", "A5")):
+        m.add(kit.choir(r, note(name), 1.2, 0.8, "a", 4, 0.12, 0.7, 10.0), 0.05, 0.24)
+        m.add(kit.music_box(note(name) * 2.0, 0.9, 1.5), 0.06 + 0.04 * k, 0.35)
+    return m.room(1.3, 0.3).x
+
+
+@sound(0.8)
+def chime_cat(r):
+    """Miaaau, from very high up."""
+    m = Mix(1.4, r)
+    t = kit.axis(0.95)
+    u = t / 0.95
+    pitch = 330.0 + 300.0 * np.sin(np.pi * np.clip(u * 1.1, 0.0, 1.0)) ** 0.8
+    x = np.zeros_like(t)
+    for first, second, share in ((420.0, 2300.0, 1.0 - u), (950.0, 1500.0, u)):
+        x += share * voice(r, pitch, t, ((first, 180.0, 1.0), (second, 320.0, 0.6), (3100.0, 400.0, 0.2)), 0.012)
+    m.add(x * gate(t, 0.08, 0.6, 0.3), 0.0, 1.0)
+    return m.room(0.9, 0.24).x
+
+
+@sound(0.85)
+def cat_swipe(r):
+    """The paw crosses the room."""
+    m = Mix(1.1, r)
+    m.add(whoosh(r, 0.9, 120.0, 1500.0, 0.5), 0.0, 1.5)
+    m.add(whoosh(r, 0.6, 900.0, 4200.0, 0.6), 0.15, 0.5)
+    m.add(kit.toy_tom(r, 42.0, 1.0, 0.8), 0.12, 1.1)
+    for k in range(6):
+        m.add(kit.woodblock(r.uniform(380.0, 1000.0), 0.7, 0.1), 0.35 + r.uniform(0.0, 0.4), 0.35)
+    return m.room(0.7, 0.2).x
 
 
 def main():

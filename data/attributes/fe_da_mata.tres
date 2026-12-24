@@ -4,15 +4,10 @@
 [ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat"]
 [ext_resource type="Texture2D" path="res://assets/icons/fe_da_mata.svg" id="icon"]
 
-[sub_resource type="Resource" id="Mod_1"]
+[sub_resource type="Resource" id="N0"]
 script = ExtResource("2_stat")
-stat = 20
-value = 0.32
-
-[sub_resource type="Resource" id="Mod_2"]
-script = ExtResource("2_stat")
-stat = 3
-value = 0.09
+stat = 42
+value = 0.08
 
 [resource]
 script = ExtResource("1_boon")
@@ -23,4 +18,4 @@ description_key = &""
 max_level = 20
 attribute = true
 paths = Array[StringName]([&"oferenda"])
-modifiers_per_level = Array[ExtResource("2_stat")]([SubResource("Mod_1"), SubResource("Mod_2")])
+modifiers_per_level = Array[ExtResource("2_stat")]([SubResource("N0")])

@@ -65,7 +65,7 @@ func test_scene_structure() -> void:
 	var disc: CylinderMesh = aura.mesh as CylinderMesh
 	# Base aura + passive; Fury (5 starting allies < 10) is still blending in.
 	assert_almost(disc.top_radius, _guardian.aura_radius(), 0.1, "aura disc radius")
-	assert_true(disc.top_radius >= _guardian.data.aura_radius + _guardian.data.passive_aura_bonus - 0.001, "passive aura bonus applied")
+	assert_true(disc.top_radius >= _guardian.data.aura_radius - 0.001, "the light has the radius of the data")
 	assert_eq(_guardian.hp, _guardian.data.max_hp, "hp from data")
 	await _teardown()
 

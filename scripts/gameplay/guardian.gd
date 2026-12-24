@@ -46,12 +46,19 @@ var aura_boost: float = 1.0
 var _aura_boost_left: float = 0.0
 ## Eases in and out (0..1).
 var _aura_boost_blend: float = 0.0
+var _flood_radius: float = 0.0
+var _flood_left: float = 0.0
+var _flood_blend: float = 0.0
+var _grown: float = 1.0
+var _grown_left: float = 0.0
+var _grown_blend: float = 0.0
 ## What hit it last (run log, robots).
 var last_hit_source: StringName = &""
 
 var _dash_left: float = 0.0
 var _dash_velocity: Vector3 = Vector3.ZERO
 var _invulnerable_time: float = 0.0
+var _protected_time: float = 0.0
 var _dead: bool = false
 var _applied_aura_radius: float = -1.0
 var _look: ModelLook
@@ -88,7 +95,6 @@ func _ready() -> void:
 	_make_aura_unique()
 	_apply_aura(0.0)
 	EventBus.unit_converted.connect(_on_unit_converted)
-	EventBus.guardian_ability_used.connect(_on_ability_used)
 
 
 func _physics_process(delta: float) -> void:
@@ -98,10 +104,14 @@ func _physics_process(delta: float) -> void:
 	if _dead:
 		input = Vector2.ZERO
 	velocity = GuardianMotor.step_velocity(velocity, input, data, delta, fury.speed_multiplier() * speed_bonus)
-	if _dash_left > 0.0 and not _dead:
+	var thrown: bool = _dash_left > 0.0 and not _dead
+	if thrown:
+		# The last tick is only as long as what is left, so that the metres are the promised ones.
+		velocity = _dash_velocity * minf(_dash_left / delta, 1.0)
 		_dash_left -= delta
-		velocity = _dash_velocity
 	move_and_slide()
+	if thrown and _dash_left <= 0.0:
+		velocity = velocity.limit_length(data.move_speed)
 	if is_finite(arena_half_size):
 		global_position = GuardianMotor.clamp_to_arena(global_position, arena_half_size, data.body_radius)
 	var horizontal: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
@@ -110,6 +120,7 @@ func _physics_process(delta: float) -> void:
 		_visual.rotation.y = rotate_toward(_visual.rotation.y, target_yaw, data.turn_speed * delta)
 	if _invulnerable_time > 0.0:
 		_invulnerable_time = maxf(_invulnerable_time - delta, 0.0)
+	_protected_time = maxf(_protected_time - delta, 0.0)
 	step_aura_boost(delta)
 
 
@@ -147,12 +158,29 @@ func boost_aura(multiplier: float, seconds: float) -> void:
 	_aura_boost_left = seconds
 
 
+## Luz Acesa: the light opens to [param radius] metres for [param seconds] (0 = back to normal).
+func flood_aura(radius: float, seconds: float) -> void:
+	if radius > 0.0:
+		_flood_radius = radius
+	_flood_left = seconds
+
+
+## Birra: [param size] times bigger for [param seconds].
+func grow(size: float, seconds: float) -> void:
+	_grown = size
+	_grown_left = seconds
+
+
 func aura_boost_left() -> float:
 	return _aura_boost_left
 
 
 func step_aura_boost(delta: float) -> void:
 	_aura_boost_left = maxf(_aura_boost_left - delta, 0.0)
+	_flood_left = maxf(_flood_left - delta, 0.0)
+	_flood_blend = move_toward(_flood_blend, 1.0 if _flood_left > 0.0 else 0.0, delta / AURA_BOOST_EASE)
+	_grown_left = maxf(_grown_left - delta, 0.0)
+	_grown_blend = move_toward(_grown_blend, 1.0 if _grown_left > 0.0 else 0.0, delta / AURA_BOOST_EASE)
 	_aura_boost_blend = move_toward(_aura_boost_blend, 1.0 if _aura_boost_left > 0.0 else 0.0, delta / AURA_BOOST_EASE)
 
 
@@ -163,6 +191,7 @@ func _process(delta: float) -> void:
 	var place: Vector3 = get_global_transform_interpolated().origin
 	# Her light is the lamp of the whole room.
 	RoomLight.set_lamp(place, aura_radius(), RoomLight.CANDLE.lerp(fury_config.aura_color, fury.blend * 0.7))
+	_visual.scale = Vector3.ONE * data.body_scale * lerpf(1.0, _grown, smoothstep(0.0, 1.0, _grown_blend))
 	_look.look_aside(PI - _visual.rotation.y)
 	_look.walk(place, delta, STEP_LENGTH, data.move_speed)
 	_look.set_aura(fury_config.aura_color, fury.blend * FURY_GLOW)
@@ -175,7 +204,7 @@ func _process(delta: float) -> void:
 ## With F5 (invincible) the hp never drops below 1, so the hit is still shown but the run
 ## cannot end.
 func take_damage(amount: float, source: StringName = &"") -> void:
-	if _dead or safe or amount <= 0.0 or _invulnerable_time > 0.0:
+	if _dead or safe or amount <= 0.0 or _invulnerable_time > 0.0 or _protected_time > 0.0:
 		return
 	amount = minf(amount * damage_taken_multiplier, max_hp() * data.max_hit_fraction)
 	last_hit_source = source
@@ -192,13 +221,28 @@ func take_damage(amount: float, source: StringName = &"") -> void:
 		died.emit()
 
 
-## Tumble in the direction the player walks (or faces). No protection meanwhile.
-func dash(distance: float, seconds: float) -> void:
+## Nothing hurts her for [param seconds] (a Truque or a Badalada), without the blinking of a hit.
+func protect(seconds: float) -> void:
+	_protected_time = maxf(_protected_time, seconds)
+
+
+func is_protected() -> bool:
+	return _protected_time > 0.0
+
+
+## Thrown along [param way] (metres on the ground) in [param seconds] (Elástico).
+func launch(way: Vector3, seconds: float) -> void:
+	_dash_left = maxf(seconds, 0.05)
+	_dash_velocity = Vector3(way.x, 0.0, way.z) / _dash_left
+
+
+## Tumble in the direction the player walks (or faces).
+func dash(distance: float, seconds: float, motion: StringName) -> void:
 	var input: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	var way: Vector2 = input.normalized() if input.length() > 0.2 else facing()
 	_dash_left = maxf(seconds, 0.05)
 	_dash_velocity = Vector3(way.x, 0.0, way.y) * distance / _dash_left
-	play_motion(&"spin")
+	play_motion(motion)
 
 
 func heal(amount: float) -> void:
@@ -209,11 +253,12 @@ func heal(amount: float) -> void:
 
 ## End of a wave: part of the max hp comes back (GuardianData.wave_end_heal_fraction).
 func heal_after_wave() -> void:
-	heal(max_hp() * maxf(data.wave_end_heal_fraction + wave_heal_bonus, 0.0))
+	heal(max_hp() * maxf(data.wave_end_heal_fraction + wave_heal_bonus, 0.0) * data.wave_heal_factor)
 
 
 func max_hp() -> float:
-	return data.max_hp + bonus_max_hp
+	var most: float = data.max_hp + bonus_max_hp
+	return minf(most, data.max_hp_limit) if data.max_hp_limit > 0.0 else most
 
 
 ## Reads the Guardian stats of the run's StatModifiers (Dons and relics). A higher max hp
@@ -275,19 +320,16 @@ func picture_parts() -> Array[MeshInstance3D]:
 ## Current Aura de Luz radius: base + passive + upgrades (capped at aura_radius_max), plus
 ## Fury (which grows in smoothly).
 func aura_radius() -> float:
-	var radius: float = minf(data.aura_radius + data.passive_aura_bonus + aura_bonus, maxf(data.aura_radius_max, data.aura_radius + data.passive_aura_bonus))
+	var radius: float = minf(data.aura_radius + aura_bonus, maxf(data.aura_radius_max, data.aura_radius))
 	if fury != null:
 		radius += fury.aura_bonus()
-	return radius * lerpf(1.0, aura_boost, smoothstep(0.0, 1.0, _aura_boost_blend))
+	radius *= lerpf(1.0, aura_boost, smoothstep(0.0, 1.0, _aura_boost_blend))
+	return lerpf(radius, maxf(radius, _flood_radius), smoothstep(0.0, 1.0, _flood_blend))
 
 
 func _on_unit_converted(_unit_type: StringName, _position: Vector3, _source: StringName) -> void:
 	if fury != null:
 		heal(fury.heal_per_conversion())
-
-
-func _on_ability_used(_ability_id: StringName) -> void:
-	play_motion(&"call")
 
 
 ## The aura meshes and materials come from the scene file; copy them so changing the

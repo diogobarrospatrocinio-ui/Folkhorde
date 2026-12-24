@@ -22,5 +22,5 @@ everyone = true
 pull_speed = 9.0
 pull_to = 0.7
 net_visual = ExtResource("v")
-damage = PackedFloat32Array(48)
+damage = PackedFloat32Array(77)
 interval = PackedFloat32Array(4.5)

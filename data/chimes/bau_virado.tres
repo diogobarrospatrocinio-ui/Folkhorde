@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ChestChime" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/chimes/chest_chime.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/bau_virado.svg" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = &"bau_virado"
+name_key = &"CHIME_BAU_VIRADO"
+rule_key = &"CHIME_BAU_VIRADO_RULE"
+icon = ExtResource("icon")
+duration = 5.0
+sfx = &"chime_chest"
+color = Color(1, 0.8, 0.4, 1)
+room_color = Color(1, 0.8, 0.5, 1)
+alone_rule_key = &"CHIME_BAU_VIRADO_ALONE"
+unlock_sock = &"general"
+count = 14
+level_every = 4
+burst_radius = 2.8
+burst_damage = 34.0

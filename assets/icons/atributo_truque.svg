@@ -1,0 +1,8 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 128 128'>
+<path d='M34 104 Q18 92 34 82 Q96 86 94 72 Q30 74 34 60 Q96 62 94 48 Q34 50 38 34' fill='none' stroke='#160d1c' stroke-width='18.0' stroke-linecap='round' stroke-linejoin='round'/>
+<polygon points='84.0,4.0 89.9,17.9 104.9,19.2 93.5,29.1 96.9,43.8 84.0,36.0 71.1,43.8 74.5,29.1 63.1,19.2 78.1,17.9' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<polygon points='20.0,104.0 108.0,104.0 108.0,118.0 20.0,118.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<path d='M34 104 Q18 92 34 82 Q96 86 94 72 Q30 74 34 60 Q96 62 94 48 Q34 50 38 34' fill='none' stroke='#d3dbe0' stroke-width='9.0' stroke-linecap='round' stroke-linejoin='round'/>
+<polygon points='84.0,4.0 89.9,17.9 104.9,19.2 93.5,29.1 96.9,43.8 84.0,36.0 71.1,43.8 74.5,29.1 63.1,19.2 78.1,17.9' fill='#ffc53d'/>
+<polygon points='20.0,104.0 108.0,104.0 108.0,118.0 20.0,118.0' fill='#e2402f'/>
+</svg>

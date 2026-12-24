@@ -49,11 +49,11 @@ func _weapon(weapon: WeaponData, level: int = 1) -> WeaponRuntime:
 	return _guardian.weapons.find_runtime(weapon.id)
 
 
-func test_pools_have_12_weapons_16_dons_and_13_attributes() -> void:
+func test_pools_have_12_weapons_16_dons_and_14_attributes() -> void:
 	var shop: ShopConfig = load("res://data/shop_config.tres") as ShopConfig
 	assert_eq(shop.weapons.size(), 12, "12 weapons")
 	assert_eq(LEVEL_UP.boons.size(), 16, "16 Dons")
-	assert_eq(LEVEL_UP.attributes.size(), 13, "13 attributes")
+	assert_eq(LEVEL_UP.attributes.size(), 14, "14 attributes")
 	for weapon: WeaponData in shop.weapons:
 		assert_true(weapon.create_runtime() != null, "%s has a runtime" % weapon.id)
 		assert_eq(weapon.max_level, 4, "%s goes to level 4" % weapon.id)
@@ -139,36 +139,6 @@ func test_weapon_levels_grow() -> void:
 		assert_eq(table.size(), 4, "4 levels")
 		for k: int in 3:
 			assert_true(table[k + 1] > table[k], "level %d is better" % (k + 2))
-
-
-func test_grito_da_mata() -> void:
-	_begin()
-	var ability: GuardianAbility = GuardianAbility.new()
-	runner.add_child(ability)
-	ability.set_physics_process(false)
-	ability.setup(_guardian, _crowd, _ground)
-	assert_almost(ability.data().cooldown, 15.0, 0.001, "15 s")
-	assert_true(ability.use(), "used")
-	assert_almost(GameState.stats.multiplier(StatModifierData.Stat.ALLY_SPEED), 1.5, 0.001, "+50% speed")
-	assert_almost(GameState.stats.multiplier(StatModifierData.Stat.ALLY_DAMAGE), 1.5, 0.001, "+50% damage")
-	assert_false(ability.use(), "recharging")
-	for k: int in 5 * 60 + 2:
-		ability.step(DT)
-	assert_almost(GameState.stats.multiplier(StatModifierData.Stat.ALLY_SPEED), 1.0, 0.001, "over after 5 s")
-	assert_false(ability.is_ready(), "still recharging")
-	for k: int in 10 * 60:
-		ability.step(DT)
-	assert_true(ability.is_ready(), "ready after 15 s")
-	# Vigor do Guardião at level 5: more life and a shorter wait, as written in its data.
-	var vigor: BoonData = load("res://data/boons/vigor_do_guardiao.tres") as BoonData
-	var hp: float = vigor.modifiers_per_level[0].value
-	var wait: float = vigor.modifiers_per_level[1].value
-	assert_true(hp > 0.0 and wait < 0.0, "life and a shorter wait")
-	GameState.stats.set_source(&"boon:vigor", vigor.modifiers_per_level, 5.0)
-	assert_almost(ability.cooldown_total(), 15.0 * (1.0 + 5.0 * wait), 0.001, "Vigor shortens it")
-	assert_almost(GameState.stats.value(StatModifierData.Stat.GUARDIAN_MAX_HP), 5.0 * hp, 0.001, "life per level")
-	ability.free()
-	_end()
 
 
 func test_tribal_boons_are_likelier_in_the_late_waves() -> void:

@@ -6,26 +6,48 @@
 [ext_resource type="ArrayMesh" path="res://assets/brinquedos/models/meia_general.res" id="mesh"]
 [ext_resource type="Resource" path="res://assets/brinquedos/models/meia_general_rig.tres" id="rig"]
 [ext_resource type="ShaderMaterial" path="res://assets/brinquedos/materials/meia_general_jogo.res" id="paint"]
-[ext_resource type="Resource" path="res://data/guardians/chamado.tres" id="ability"]
 [ext_resource type="Resource" path="res://data/units/sapo.tres" id="sapo"]
 [ext_resource type="Resource" path="res://data/weapons/tambor_de_guerra.tres" id="w_tambor_de_guerra"]
 [ext_resource type="Resource" path="res://data/weapons/corneta.tres" id="w_corneta"]
 [ext_resource type="Resource" path="res://data/weapons/borduna.tres" id="w_borduna"]
+[ext_resource type="Script" path="res://scripts/data/sock_line_data.gd" id="line"]
+[ext_resource type="Script" path="res://scripts/data/tricks/trick_data.gd" id="trick"]
+[ext_resource type="Resource" path="res://data/tricks/atacar.tres" id="t_atacar"]
+[ext_resource type="Resource" path="res://data/tricks/trincheira.tres" id="t_trincheira"]
 
 [sub_resource type="Resource" id="P0"]
 script = ExtResource("mod")
-stat = 2
-value = 0.15
+stat = 44
+value = 0.01
 
 [sub_resource type="Resource" id="P1"]
 script = ExtResource("mod")
-stat = 3
-value = 0.2
-
-[sub_resource type="Resource" id="P2"]
-script = ExtResource("mod")
 stat = 12
-value = -0.2
+value = -0.5
+
+[sub_resource type="Resource" id="L0"]
+script = ExtResource("line")
+good = true
+key = &"SOCK_GENERAL_CREW"
+ready = true
+
+[sub_resource type="Resource" id="L1"]
+script = ExtResource("line")
+good = true
+key = &"SOCK_GENERAL_BOND"
+ready = true
+
+[sub_resource type="Resource" id="L2"]
+script = ExtResource("line")
+good = true
+key = &"SOCK_GENERAL_PATCH"
+ready = false
+
+[sub_resource type="Resource" id="L3"]
+script = ExtResource("line")
+good = false
+key = &"SOCK_GENERAL_WEAPON"
+ready = true
 
 [resource]
 script = ExtResource("script")
@@ -33,8 +55,6 @@ id = &"general"
 display_name_key = &"GUARDIAN_GENERAL_NAME"
 description_key = &"GUARDIAN_GENERAL_DESC"
 style_key = &"GUARDIAN_GENERAL_STYLE"
-pro_key = &"GUARDIAN_GENERAL_PRO"
-con_key = &"GUARDIAN_GENERAL_CON"
 mesh = ExtResource("mesh")
 rig = ExtResource("rig")
 material = ExtResource("paint")
@@ -49,14 +69,16 @@ aura_radius_max = 7.5
 weapon_slots = 1
 ally_cap_base = 110
 ally_cap_hard = 150
-starting_count = 14
+starting_count = 10
 starting_radius = 2.4
-passive_id = &"general_horde"
 hit_invulnerability = 0.5
 acceleration = 40.0
 deceleration = 50.0
 turn_speed = 14.0
 starting_weapon = ExtResource("w_tambor_de_guerra")
 starting_weapons = Array[ExtResource("wd")]([ExtResource("w_tambor_de_guerra"), ExtResource("w_corneta"), ExtResource("w_borduna")])
-ability = ExtResource("ability")
-passive_modifiers = Array[ExtResource("mod")]([SubResource("P0"), SubResource("P1"), SubResource("P2")])
+patchwork_cap = 6
+tricks = Array[ExtResource("trick")]([ExtResource("t_atacar"), ExtResource("t_trincheira")])
+passive_modifiers = Array[ExtResource("mod")]([SubResource("P0"), SubResource("P1")])
+card_lines = Array[ExtResource("line")]([SubResource("L0"), SubResource("L1"), SubResource("L2"), SubResource("L3")])
+main_stats = Array[int]([41, 1, 9, 7])

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="FrozenTimeChime" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/chimes/frozen_time_chime.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/tempo_parado.svg" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = &"tempo_parado"
+name_key = &"CHIME_TEMPO_PARADO"
+rule_key = &"CHIME_TEMPO_PARADO_RULE"
+icon = ExtResource("icon")
+duration = 5.0
+sfx = &"chime_freeze"
+color = Color(0.62, 0.88, 1, 1)
+room_color = Color(0.45, 0.72, 1, 1)

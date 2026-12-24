@@ -66,6 +66,11 @@ func multiplier(stat: StatModifierData.Stat) -> float:
 	return maxf(1.0 + _totals[stat], LIMITS.floor_of(stat))
 
 
+## Two stats that push the same thing: their bonuses add up.
+func sum_multiplier(stat: StatModifierData.Stat, also: StatModifierData.Stat) -> float:
+	return maxf(1.0 + _totals[stat] + _totals[also], LIMITS.floor_of(stat))
+
+
 ## Lasting total of [param stat] if the source [param source_id] had these modifiers instead (the
 ## effect of a purchase before it is made).
 func value_with(stat: StatModifierData.Stat, source_id: StringName, modifiers: Array[StatModifierData], scale: float) -> float:

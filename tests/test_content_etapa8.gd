@@ -93,7 +93,7 @@ func test_simple_relics_change_the_stats() -> void:
 	assert_almost(GameState.stats.value(StatModifierData.Stat.ALLY_CAP), _relic("cocar_do_cacique").modifiers[0].value, 0.001, "a bigger horde")
 	_build.add_relic(_relic("pacto_com_a_noite"))
 	assert_almost(GameState.stats.value(StatModifierData.Stat.AURA_RADIUS), 1.5, 0.001, "aura +1.5 m")
-	assert_almost(GameState.stats.multiplier(StatModifierData.Stat.ALLY_HP), 0.8, 0.001, "allies -20% hp")
+	assert_almost(GameState.stats.multiplier(StatModifierData.Stat.CREW_POWER), 1.0 + _relic("pacto_com_a_noite").modifiers[1].value, 0.001, "a weaker crew")
 	_end()
 
 

@@ -23,6 +23,18 @@ const STARTS: Dictionary[StringName, Array] = {
 	&"furada": ["jaci", "arco_da_lua"],
 	&"bebe": ["bebe", "boleadeira"],
 }
+## Truque and Badalada of each path (only what a new player already has), by sock.
+const POWERS: Dictionary[StringName, Array] = {
+	&"ibere": ["chule", "turma_gigante"],
+	&"general": ["atacar", "turma_gigante"],
+	&"jaci": ["puxao", "birra"],
+	&"bebe": ["cambalhota", "birra"],
+}
+## The upgrades of the Truque it likes the most.
+const UPGRADES: Array[StringName] = [
+	&"chule_segue", &"chule_pega", &"elastico_volta", &"elastico_pouso", &"atacar_ida_e_volta", &"atacar_liberta",
+	&"trincheira_roda", &"trincheira_desaba", &"puxao_solta", &"puxao_novelo", &"linha_solta_fecha_sozinha", &"linha_solta_laco",
+	&"cambalhota_estalinho", &"cambalhota_reserva", &"chupeta_bomba_filhotes", &"chupeta_bomba_berreiro"]
 ## Weapons worth having on a path that is not about weapons.
 const HELPERS: Dictionary[StringName, Array] = {
 	&"multidao": ["zarabatana", "borduna", "tambor_de_guerra", "maraca"],
@@ -38,23 +50,23 @@ const HELPERS: Dictionary[StringName, Array] = {
 }
 ## What each path wants from a stat (points for one good purchase).
 const LIKES: Dictionary[StringName, Dictionary] = {
-	&"multidao": {"ALLY_CAP": 1.0, "AURA_RADIUS": 0.9, "ALLY_DAMAGE": 1.0, "ALLY_ATTACK_SPEED": 1.0, "ALLY_HP": 0.9, "CROWD_BOND": 1.2, "CROWD_ARMS": 1.0, "TRIBE_FORCE": 0.4, "ALLY_SPEED": 0.3},
-	&"veteranos": {"VETERAN_POWER": 1.2, "FUSE_ALWAYS": 1.0, "CONVERT_LEVEL2_CHANCE": 1.0, "ALLY_DAMAGE": 1.0, "ALLY_HP": 1.0, "ALLY_ATTACK_SPEED": 0.9, "FUSION_COUNT": 1.5, "ALLY_CAP": 0.0},
-	&"armas": {"WEAPON_DAMAGE": 1.2, "WEAPON_SPEED": 1.1, "WEAPON_CRIT": 1.0, "WEAPON_REPEAT": 1.2, "WEAPON_RANGE": 0.5, "LONE_HUNTER": 1.2, "ALLY_CAP": 0.0, "ALLY_DAMAGE": 0.0},
-	&"fogo": {"FIRE_DAMAGE": 1.3, "WEAPON_DAMAGE": 0.9, "WEAPON_SPEED": 0.6, "LONE_HUNTER": 0.7, "WEAPON_RANGE": 0.3},
-	&"controle": {"CONTROL_DURATION": 1.1, "CONTROLLED_DAMAGE": 1.2, "WEAPON_DAMAGE": 1.0, "WEAPON_SPEED": 0.9, "LONE_HUNTER": 0.6, "WEAPON_REPEAT": 0.8},
-	&"oferenda": {"OFFERING_POWER": 1.2, "OFFERING_ECHO": 1.2, "ABILITY_COOLDOWN": 1.1, "OFFERING_COST": 0.7, "TRIBE_FORCE": 0.8, "ALLY_CAP": 0.7, "ALLY_HP": 0.6, "ALLY_DAMAGE": 0.6},
-	&"comum": {"GUARDIAN_MAX_HP": 0.7, "GUARDIAN_DAMAGE_TAKEN": 0.65, "WEAPON_DAMAGE": 1.0, "WEAPON_SPEED": 1.0, "WEAPON_CRIT": 0.8, "WEAPON_REPEAT": 1.0, "WEAPON_RANGE": 0.5, "CROWD_ARMS": 1.3, "CROWD_BOND": 1.3, "TEAMWORK": 1.6, "ALLY_CAP": 0.8, "AURA_RADIUS": 0.7, "ALLY_DAMAGE": 0.5, "ALLY_HP": 0.6, "ALLY_ATTACK_SPEED": 0.5},
-	&"general": {"GUARDIAN_MAX_HP": 0.8, "GUARDIAN_DAMAGE_TAKEN": 0.7, "ALLY_CAP": 1.1, "AURA_RADIUS": 1.2, "ALLY_DAMAGE": 1.1, "ALLY_ATTACK_SPEED": 1.0, "ALLY_HP": 1.0, "CROWD_BOND": 1.4, "TRIBE_FORCE": 0.4, "ALLY_SPEED": 0.3, "VETERAN_POWER": 0.4, "ABILITY_COOLDOWN": 0.3},
-	&"furada": {"GUARDIAN_MAX_HP": 0.7, "GUARDIAN_DAMAGE_TAKEN": 0.65, "WEAPON_DAMAGE": 1.2, "WEAPON_SPEED": 1.2, "WEAPON_CRIT": 1.0, "WEAPON_REPEAT": 1.2, "WEAPON_RANGE": 0.5, "LONE_HUNTER": 1.3, "FREED_POWER": 1.6, "FREED_KEEP": 1.6, "AURA_RADIUS": 0.8, "ABILITY_COOLDOWN": 0.4},
-	&"bebe": {"WEAPON_DAMAGE": 1.2, "WEAPON_SPEED": 1.1, "WEAPON_CRIT": 0.9, "WEAPON_REPEAT": 1.1, "WEAPON_RANGE": 0.7, "DODGE_BLAST": 1.6, "DODGE_WINDOW": 1.0, "DODGE_HEAL": 1.6, "GUARDIAN_MAX_HP": 0.9, "GUARDIAN_DAMAGE_TAKEN": 0.7, "ALLY_CAP": 0.3, "AURA_RADIUS": 0.5},
+	&"multidao": {"ALLY_CAP": 1.0, "AURA_RADIUS": 0.9, "CREW_POWER": 1.2, "ALLY_ATTACK_SPEED": 1.0, "CROWD_BOND": 1.2, "CROWD_ARMS": 1.0, "TRIBE_FORCE": 0.4, "ALLY_SPEED": 0.3},
+	&"veteranos": {"VETERAN_POWER": 1.2, "FUSE_ALWAYS": 1.0, "CONVERT_LEVEL2_CHANCE": 1.0, "CREW_POWER": 1.2, "ALLY_ATTACK_SPEED": 0.9, "FUSION_COUNT": 1.5, "ALLY_CAP": 0.0},
+	&"armas": {"WEAPON_DAMAGE": 1.2, "WEAPON_SPEED": 1.1, "WEAPON_CRIT": 1.0, "WEAPON_RANGE": 0.5, "LONE_HUNTER": 1.2, "ALLY_CAP": 0.0, "CREW_POWER": 0.0},
+	&"fogo": {"EFFECTS": 1.3, "WEAPON_DAMAGE": 0.9, "WEAPON_SPEED": 0.6, "LONE_HUNTER": 0.7, "WEAPON_RANGE": 0.3},
+	&"controle": {"EFFECTS": 1.1, "CONTROLLED_DAMAGE": 1.2, "WEAPON_DAMAGE": 1.0, "WEAPON_SPEED": 0.9, "LONE_HUNTER": 0.6},
+	&"oferenda": {"CLOCK_SPEED": 1.2, "OFFERING_POWER": 0.5, "OFFERING_ECHO": 1.2, "ABILITY_COOLDOWN": 1.1, "TRIBE_FORCE": 0.8, "ALLY_CAP": 0.7, "CREW_POWER": 0.7},
+	&"comum": {"GUARDIAN_MAX_HP": 0.7, "GUARDIAN_DAMAGE_TAKEN": 0.65, "WEAPON_DAMAGE": 1.0, "WEAPON_SPEED": 1.0, "WEAPON_CRIT": 0.8, "WEAPON_RANGE": 0.5, "CROWD_ARMS": 1.3, "CROWD_BOND": 1.3, "TEAMWORK": 1.6, "ALLY_CAP": 0.8, "AURA_RADIUS": 0.7, "CREW_POWER": 0.7, "ALLY_ATTACK_SPEED": 0.5},
+	&"general": {"GUARDIAN_MAX_HP": 0.8, "GUARDIAN_DAMAGE_TAKEN": 0.7, "ALLY_CAP": 1.1, "AURA_RADIUS": 1.2, "CREW_POWER": 1.2, "ALLY_ATTACK_SPEED": 1.0, "CROWD_BOND": 1.4, "TRIBE_FORCE": 0.4, "ALLY_SPEED": 0.3, "VETERAN_POWER": 0.4, "ABILITY_COOLDOWN": 0.3},
+	&"furada": {"GUARDIAN_MAX_HP": 0.7, "GUARDIAN_DAMAGE_TAKEN": 0.65, "WEAPON_DAMAGE": 1.2, "WEAPON_SPEED": 1.2, "WEAPON_CRIT": 1.0, "WEAPON_RANGE": 0.5, "LONE_HUNTER": 1.3, "FREED_POWER": 1.6, "FREED_KEEP": 1.6, "AURA_RADIUS": 0.8, "ABILITY_COOLDOWN": 0.4},
+	&"bebe": {"WEAPON_DAMAGE": 1.2, "WEAPON_SPEED": 1.1, "WEAPON_CRIT": 0.9, "WEAPON_RANGE": 0.7, "DODGE_BLAST": 1.6, "DODGE_WINDOW": 1.0, "DODGE_HEAL": 1.6, "GUARDIAN_MAX_HP": 0.9, "GUARDIAN_DAMAGE_TAKEN": 0.7, "ALLY_CAP": 0.3, "AURA_RADIUS": 0.5},
 }
 ## The good ways of playing look at the families of weapons and at the finds of the sock.
 const SOCKS: Array[StringName] = [&"comum", &"general", &"furada", &"bebe"]
 ## Every path needs to stay alive and to earn.
 const COMMON: Dictionary[String, float] = {
 	"GUARDIAN_MAX_HP": 0.45, "GUARDIAN_DAMAGE_TAKEN": 0.45, "WAVE_HEAL": 0.3, "LUZ_GAIN": 0.35,
-	"SHOP_PRICE": 0.3, "GUARDIAN_SPEED": 0.25, "MAGNET_RADIUS": 0.05, "ENEMY_COUNT": 0.15,
+	"CLOCK_SPEED": 0.3, "ABILITY_COOLDOWN": 0.25, "SHOP_PRICE": 0.3, "GUARDIAN_SPEED": 0.25, "MAGNET_RADIUS": 0.05, "ENEMY_COUNT": 0.15,
 }
 const GOOD: float = 0.55
 
@@ -86,6 +98,14 @@ static func choose_start(path_id: StringName, run_seed: int) -> void:
 		guardian_id = STARTS[path_id][0] as String
 		weapon_id = STARTS[path_id][1] as String
 	GameState.chosen_guardian = load("res://data/guardians/%s.tres" % guardian_id) as GuardianData
+	GameState.chosen_trick = load("res://data/tricks/%s.tres" % POWERS[StringName(guardian_id)][0]) as TrickData
+	GameState.chosen_chime = load("res://data/chimes/%s.tres" % POWERS[StringName(guardian_id)][1]) as ChimeData
+	if path_id == RANDOM:
+		var free: Array[ChimeData] = []
+		for item: ChimeData in GuardianSelect.CHIMES.chimes:
+			if item.unlock_sock == &"":
+				free.append(item)
+		GameState.chosen_chime = free[posmod(run_seed, free.size())]
 	if weapon_id != "":
 		GameState.chosen_weapon = load("res://data/weapons/%s.tres" % weapon_id) as WeaponData
 
@@ -116,6 +136,15 @@ func choose_card() -> void:
 		system.reroll()
 		return
 	main.level_up_screen.choose(pick)
+
+
+func choose_upgrade(upgrades: Array[TrickUpgradeData]) -> int:
+	if path == RANDOM:
+		return rng.randi() % upgrades.size()
+	for k: int in upgrades.size():
+		if UPGRADES.has(upgrades[k].id):
+			return k
+	return 0
 
 
 func use_shop() -> void:

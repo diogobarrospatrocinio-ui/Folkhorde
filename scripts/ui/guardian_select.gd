@@ -1,16 +1,19 @@
 class_name GuardianSelect
 extends Control
-## What to play: the socks on the clothesline (Clothesline) with what is good and bad about the
-## one selected, one of its three starting weapons and the Noite. The Desafio Diário is always the
-## first night.
+## What to play: the socks on the clothesline (Clothesline) with the card of the one selected
+## (what is good and bad about it, with the numbers of its data), its starting weapon, its Truque,
+## the Badalada and the Noite. The Desafio Diário is always the first night.
 
 signal closed()
 signal chosen(guardian: GuardianData)
 
 const NIGHTS: NightSet = preload("res://data/modes/night_set.tres")
-const WEAPON_SIZE: Vector2 = Vector2(640.0, 84.0)
-const TEXT_WIDTH: float = 840.0
-const WEAPON_ICON: float = 64.0
+const CHIMES: ChimeConfig = preload("res://data/chime_config.tres")
+const TEXT_WIDTH: float = 720.0
+const PICK_SIZE: Vector2 = Vector2(72.0, 72.0)
+const PICK_ICON: float = 60.0
+const ROW_NAME_WIDTH: float = 150.0
+const DETAIL_SIZE: Vector2 = Vector2(790.0, 168.0)
 
 var socks: SockSet
 var line: Clothesline
@@ -18,16 +21,24 @@ var daily: bool = false
 ## What is chosen on the screen.
 var guardian: GuardianData
 var weapon: WeaponData
+var trick: TrickData
+var chime: ChimeData
 
 var _title: Label
 var _name: Label
 var _style: Label
-var _pro: Label
-var _con: Label
+var _good: VBoxContainer
+var _bad: VBoxContainer
+var _base: Label
 var _best: Label
-var _weapons: VBoxContainer
+var _rows: Dictionary[StringName, HBoxContainer] = {}
 var _weapon_buttons: Array[Button] = []
-var _hint: Label
+var _trick_buttons: Array[Button] = []
+var _chime_buttons: Array[Button] = []
+var _detail_name: Label
+var _detail: RichTextLabel
+## The weapon, Truque or Badalada that the text tells about.
+var _told: Resource
 var _mode: Button
 var _mode_hint: Label
 var _start: Button
@@ -58,17 +69,35 @@ func _ready() -> void:
 	_name = UiStyle.heading("", 48)
 	words.add_child(_name)
 	_style = _line_of(words, 28, UiStyle.MUTED)
-	_pro = _line_of(words, 31, UiStyle.MOSS)
-	_con = _line_of(words, 31, UiStyle.RED)
-	_best = _line_of(words, 28, UiStyle.BONE)
+	_good = UiStyle.column(3)
+	words.add_child(_good)
+	_bad = UiStyle.column(3)
+	words.add_child(_bad)
+	_base = _line_of(words, 23, UiStyle.BONE)
+	_best = _line_of(words, 24, UiStyle.GOLD)
 	var side: VBoxContainer = UiStyle.column(8)
 	middle.add_child(side)
-	side.add_child(UiStyle.heading_key(&"MENU_CHOOSE_WEAPON", 34, UiStyle.BONE))
-	_weapons = UiStyle.column(8)
-	side.add_child(_weapons)
-	_hint = UiStyle.label("", 27, UiStyle.MUTED)
-	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(_hint)
+	for item: Array in [[&"Weapons", &"MENU_CHOOSE_WEAPON"], [&"Tricks", &"MENU_CHOOSE_TRICK"], [&"Chimes", &"MENU_CHOOSE_CHIME"]]:
+		var picks: HBoxContainer = UiStyle.row(7, BoxContainer.ALIGNMENT_BEGIN)
+		picks.name = item[0] as StringName
+		side.add_child(picks)
+		var caption: Label = UiStyle.label_key(item[1] as StringName, 25, UiStyle.BONE)
+		caption.custom_minimum_size = Vector2(ROW_NAME_WIDTH, 0.0)
+		caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		picks.add_child(caption)
+		_rows[item[0] as StringName] = picks
+	var detail: PanelContainer = PanelContainer.new()
+	detail.name = "Detail"
+	detail.custom_minimum_size = DETAIL_SIZE
+	detail.add_theme_stylebox_override(&"panel", UiStyle.panel_style(UiStyle.EDGE))
+	side.add_child(detail)
+	var told: VBoxContainer = UiStyle.column(4, BoxContainer.ALIGNMENT_BEGIN)
+	detail.add_child(told)
+	_detail_name = UiStyle.label("", 28, UiStyle.GOLD)
+	told.add_child(_detail_name)
+	_detail = UiStyle.rich(24)
+	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	told.add_child(_detail)
 	var row: HBoxContainer = UiStyle.row(24)
 	box.add_child(row)
 	var back_button: Button = UiStyle.button_key(&"LEGENDS_BACK", 28, Vector2(260.0, 72.0), &"ui_back")
@@ -94,6 +123,8 @@ func open_screen(for_daily: bool) -> void:
 	visible = true
 	var last: GuardianData = GameState.chosen_guardian
 	guardian = last if socks.socks.has(last) and SaveSystem.is_unlocked(last.id) else socks.socks[0]
+	trick = GameState.chosen_trick
+	chime = GameState.chosen_chime
 	weapon = GameState.chosen_weapon if guardian.starting_weapons.has(GameState.chosen_weapon) else guardian.starting_weapon
 	if GameState.chosen_mode != null and NIGHTS.number_of(GameState.chosen_mode) > SaveSystem.open_night():
 		GameState.chosen_mode = null
@@ -149,6 +180,14 @@ func weapon_buttons() -> Array[Button]:
 	return _weapon_buttons
 
 
+func trick_buttons() -> Array[Button]:
+	return _trick_buttons
+
+
+func chime_buttons() -> Array[Button]:
+	return _chime_buttons
+
+
 func buttons() -> Array[Button]:
 	return line.buttons()
 
@@ -169,9 +208,29 @@ func choose(wanted: GuardianData) -> void:
 		UiStyle.focus(_weapon_buttons[0] if not _weapon_buttons.is_empty() else _start)
 
 
+## Each choice leads to the next one: weapon, Truque, Badalada, start.
 func choose_weapon(wanted: WeaponData) -> void:
 	weapon = wanted
-	_fill_weapons()
+	_mark()
+	tell(wanted)
+	UiStyle.focus(_trick_buttons[guardian.tricks.find(trick)])
+
+
+func choose_trick(wanted: TrickData) -> void:
+	tell(wanted)
+	if not SaveSystem.is_trick_open(guardian, wanted):
+		return
+	trick = wanted
+	_mark()
+	UiStyle.focus(_chime_buttons[CHIMES.chimes.find(chime)])
+
+
+func choose_chime(wanted: ChimeData) -> void:
+	tell(wanted)
+	if not SaveSystem.is_chime_open(wanted):
+		return
+	chime = wanted
+	_mark()
 	UiStyle.focus(_start)
 
 
@@ -179,6 +238,8 @@ func press_start() -> void:
 	if not SaveSystem.is_unlocked(guardian.id):
 		return
 	GameState.chosen_weapon = weapon
+	GameState.chosen_trick = trick
+	GameState.chosen_chime = chime
 	chosen.emit(guardian)
 
 
@@ -195,12 +256,13 @@ func _show_sock() -> void:
 	_name.text = tr(guardian.display_name_key) if open else "???"
 	_name.add_theme_color_override(&"font_color", guardian.color if open else UiStyle.MUTED)
 	_style.text = tr(guardian.style_key) if open else tr(&"MENU_UNLOCK_BY") % tr(SaveSystem.CHALLENGES.challenge_for(guardian.id).goal_key)
-	_pro.text = "+  %s" % tr(guardian.pro_key) if open else ""
-	_con.text = "–  %s" % tr(guardian.con_key) if open else ""
+	_fill_lines(_good, guardian.card_texts(true) if open else PackedStringArray(), "+", UiStyle.MOSS)
+	_fill_lines(_bad, guardian.card_texts(false) if open else PackedStringArray(), "–", UiStyle.RED)
+	_base.text = base_text(guardian) if open else ""
 	var best: int = SaveSystem.sock_night(guardian.id)
 	_best.text = tr(&"MENU_BEST_NIGHT") % [best, tr(NIGHTS.night(best).name_key)] if best > 0 else tr(&"MENU_BEST_NIGHT_NONE")
 	_start.disabled = not open
-	_fill_weapons()
+	_fill_picks()
 
 
 func _line_of(box: VBoxContainer, font_size: int, color: Color) -> Label:
@@ -211,31 +273,104 @@ func _line_of(box: VBoxContainer, font_size: int, color: Color) -> Label:
 	return out
 
 
-func _fill_weapons() -> void:
-	for old: Node in _weapons.get_children():
-		_weapons.remove_child(old)
+## The numbers every sock has: life, speed, light, healing and the size of the crew.
+static func base_text(sock: GuardianData) -> String:
+	var out: PackedStringArray = PackedStringArray([RuleText.fill(&"SOCK_BASE", sock)])
+	if sock.freed_power == null:
+		out.append(RuleText.fill(&"SOCK_BASE_CREW", sock))
+	out.append(RuleText.fill(&"SOCK_BASE_HIT", sock))
+	return "  ·  ".join(out)
+
+
+func _fill_lines(box: VBoxContainer, lines: PackedStringArray, sign_text: String, color: Color) -> void:
+	for old: Node in box.get_children():
+		box.remove_child(old)
 		old.queue_free()
-	_weapon_buttons.clear()
+	for text: String in lines:
+		_line_of(box, 27, color).text = "%s  %s" % [sign_text, text]
+
+
+## The three rows of pictures of the sock selected.
+func _fill_picks() -> void:
+	if not guardian.tricks.has(trick) or not SaveSystem.is_trick_open(guardian, trick):
+		trick = guardian.tricks[0]
+	if not CHIMES.chimes.has(chime) or not SaveSystem.is_chime_open(chime):
+		chime = CHIMES.chimes[0]
+	_clear(_weapon_buttons)
+	_clear(_trick_buttons)
+	_clear(_chime_buttons)
 	for item: WeaponData in guardian.starting_weapons:
-		_weapons.add_child(_weapon_button(item))
-	_hint.text = tr(weapon.description_key) if weapon != null else ""
+		_add_pick(&"Weapons", _weapon_buttons, item, item.id, item.icon, true).pressed.connect(choose_weapon.bind(item))
+	for item: TrickData in guardian.tricks:
+		_add_pick(&"Tricks", _trick_buttons, item, item.id, item.icon, SaveSystem.is_trick_open(guardian, item)).pressed.connect(choose_trick.bind(item))
+	for item: ChimeData in CHIMES.chimes:
+		_add_pick(&"Chimes", _chime_buttons, item, item.id, item.icon, SaveSystem.is_chime_open(item)).pressed.connect(choose_chime.bind(item))
+	_mark()
+	tell(trick)
 
 
-func _weapon_button(item: WeaponData) -> Button:
-	var b: Button = UiStyle.button("", 28, WEAPON_SIZE)
-	b.name = "Weapon_%s" % item.id
-	var picked: bool = item == weapon
-	UiStyle.card_button(b, UiStyle.GOLD if picked else UiStyle.EDGE)
-	b.pressed.connect(choose_weapon.bind(item))
-	var row: HBoxContainer = UiStyle.row(14, BoxContainer.ALIGNMENT_BEGIN)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 10)
-	b.add_child(row)
-	row.add_child(RewardIcon.picture_of(item.icon, UiStyle.GOLD if picked else UiStyle.MUTED, 0, WEAPON_ICON))
-	var words: Label = UiStyle.label(tr(item.name_key), 29, UiStyle.GOLD if picked else UiStyle.BONE)
-	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(words)
-	_weapon_buttons.append(b)
+func _clear(picks: Array[Button]) -> void:
+	for old: Button in picks:
+		old.get_parent().remove_child(old)
+		old.queue_free()
+	picks.clear()
+
+
+func _add_pick(row: StringName, picks: Array[Button], item: Resource, id: StringName, image: Texture2D, is_open: bool) -> Button:
+	var b: Button = UiStyle.button("", 24, PICK_SIZE)
+	b.name = "Pick_%s" % id
+	b.focus_entered.connect(tell.bind(item))
+	var picture: RewardIcon = RewardIcon.picture_of(image, UiStyle.MUTED, 0, PICK_ICON)
+	picture.locked = not is_open
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	picture.position = (PICK_SIZE - Vector2(PICK_ICON, PICK_ICON)) * 0.5
+	b.add_child(picture)
+	_rows[row].add_child(b)
+	picks.append(b)
 	return b
+
+
+## A golden frame on what is chosen.
+func _mark() -> void:
+	for k: int in _weapon_buttons.size():
+		_frame(_weapon_buttons[k], guardian.starting_weapons[k] == weapon)
+	for k: int in _trick_buttons.size():
+		_frame(_trick_buttons[k], guardian.tricks[k] == trick)
+	for k: int in _chime_buttons.size():
+		_frame(_chime_buttons[k], CHIMES.chimes[k] == chime)
+
+
+func _frame(b: Button, picked: bool) -> void:
+	UiStyle.card_button(b, UiStyle.GOLD if picked else UiStyle.EDGE, UiStyle.GOLD.darkened(0.7) if picked else UiStyle.PANEL)
+
+
+## Writes the exact rule of [param item], and how to unlock it if it is still closed.
+func tell(item: Resource) -> void:
+	_told = item
+	var name_text: String = ""
+	var lines: PackedStringArray = PackedStringArray()
+	if item is WeaponData:
+		var w: WeaponData = item
+		name_text = tr(w.name_key)
+		lines.append(WeaponOffer.describe(w, 1))
+	elif item is TrickData:
+		var t: TrickData = item
+		name_text = tr(t.name_key)
+		if not SaveSystem.is_trick_open(guardian, t):
+			lines.append(StatText.paint(tr(&"MENU_TRICK_LOCKED") % [GameState.TRICKS.unlock_wave, tr(guardian.display_name_key)], UiStyle.RED))
+		lines.append(RuleText.fill(t.rule_key, t))
+		lines.append(StatText.paint("%s  ·  %s" % [tr(&"MENU_RECHARGE") % RuleText.number(t.cooldown), tr(&"MENU_POWER_GROWS")], UiStyle.MUTED))
+	elif item is ChimeData:
+		var c: ChimeData = item
+		name_text = tr(c.name_key)
+		if not SaveSystem.is_chime_open(c):
+			lines.append(StatText.paint(tr(&"MENU_CHIME_LOCKED") % tr(StringName("GUARDIAN_%s_NAME" % String(c.unlock_sock).to_upper())), UiStyle.RED))
+		lines.append(c.rule_for(guardian.freed_power != null))
+		lines.append(StatText.paint("%s  ·  %s" % [tr(&"MENU_MARKS") % CHIMES.marks, tr(&"MENU_POWER_GROWS")], UiStyle.MUTED))
+	_detail_name.text = name_text
+	_detail.text = "\n".join(lines)
+
+
+## What the text tells now (tests, pictures).
+func told_text() -> String:
+	return "%s\n%s" % [_detail_name.text, _detail.get_parsed_text()]

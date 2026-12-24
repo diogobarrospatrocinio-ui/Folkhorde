@@ -33,8 +33,12 @@ const MOVE_STRENGTH: float = 0.75
 const FORMATION_SECONDS: float = 9.0
 const REPORT_SECONDS: float = 10.0
 ## The robot only gives an Oferenda with a horde and a fight big enough.
-const OFFERING_MIN_FORCE: int = 40
-const OFFERING_MIN_ENEMIES: int = 25
+## The robot rings the Badalada with this many enemies in the arena, or against a boss.
+const CHIME_MIN_ENEMIES: int = 25
+## Ticks it keeps the stick on the enemies when a Truque goes where she walks.
+const AIM_TICKS: int = 4
+## The circle it walks with the Linha Solta.
+const LOOP_RADIUS: float = 2.3
 ## Against the Cuca the robot fights at this distance from a cauldron.
 const CAULDRON_DISTANCE: float = 4.0
 ## How long the Card da Partida stays open with --autoplay-end.
@@ -59,6 +63,10 @@ var wanted_level: int = 0
 var _menu_wait: float = 0.0
 
 var _time: float = 0.0
+var _aim: Vector2 = Vector2.ZERO
+var _aim_ticks: int = 0
+var _loop_center: Vector3 = Vector3.ZERO
+var _loop_angle: float = 0.0
 var _formation_timer: float = 0.0
 var _report_timer: float = 0.0
 var _digest: bool = false
@@ -118,6 +126,9 @@ func _ready() -> void:
 		_perf_ticks_start = Engine.get_physics_frames()
 		add_child(FrameProbe.new(FrameProbe.Role.START))
 		add_child(FrameProbe.new(FrameProbe.Role.END))
+	if DebugArgs.no_powers():
+		main.ability.off = true
+		main.chime.off = true
 	EventBus.wave_ended.connect(_on_wave_ended)
 	EventBus.run_ended.connect(_on_run_ended)
 	EventBus.guardian_damaged.connect(_on_guardian_damaged)
@@ -142,13 +153,15 @@ func _close_eyes() -> void:
 func _physics_process(delta: float) -> void:
 	if main == null or main.is_run_over() or _shopping:
 		return
-	if main.level_up.choosing or main.shop.is_open:
+	if main.level_up.choosing or main.shop.is_open or main.trick_screen.visible:
 		_menu_wait += delta
 		if _menu_wait < menu_delay:
 			return
 		_menu_wait = 0.0
 		if main.level_up.choosing:
 			_choose_card()
+		elif main.trick_screen.visible:
+			main.trick_screen.choose(chooser.choose_upgrade(main.trick_screen.upgrades()) if chooser != null else 0)
 		else:
 			_use_shop()
 		return
@@ -212,23 +225,56 @@ func _use_skills() -> void:
 	var fighting: bool = crowd.get_nearest(g, CrowdManager.TEAM_ENEMY, 8.0) >= 0 or (main.boss != null and is_instance_valid(main.boss) and main.boss.is_hostile())
 	if not fighting:
 		return
-	var dashes: bool = main.ability.data() is DashAbilityData and pilot != null
-	if main.ability.is_ready() and (not dashes or pilot.wants_dash):
+	var trick: TrickData = main.ability.data()
+	if main.ability.is_ready() and _wants_trick(trick):
+		_aim_at_enemies(trick)
 		_tap(&"ability")
-	elif main.offering.is_ready() and (crowd.no_allies or crowd.legion_force >= OFFERING_MIN_FORCE) and crowd.enemy_count >= OFFERING_MIN_ENEMIES:
+	elif main.chime.is_ready() and (crowd.enemy_count >= CHIME_MIN_ENEMIES or (main.boss != null and is_instance_valid(main.boss) and main.boss.is_hostile())):
 		_tap(&"offering")
+
+
+## A roll is kept for the attacks; the rest needs somebody close.
+func _wants_trick(trick: TrickData) -> bool:
+	if trick is TumbleTrick:
+		return pilot == null or pilot.wants_dash
+	return main.arena.crowd.get_nearest(main.guardian.global_position, CrowdManager.TEAM_ENEMY, 6.0) >= 0
+
+
+## A Truque goes where she walks: for a moment the robot walks to where most enemies are.
+func _aim_at_enemies(trick: TrickData) -> void:
+	var g: Vector3 = main.guardian.global_position
+	var way: Vector2 = main.ability.direction_to_enemies()
+	if trick is ThreadTrick:
+		_loop_center = g + Vector3(way.x, 0.0, way.y) * LOOP_RADIUS
+		_loop_angle = (-way).angle()
+	elif not trick is TumbleTrick:
+		_aim = way
+		_aim_ticks = AIM_TICKS
 
 
 func _move() -> void:
 	if stand_still:
 		return
+	if _aim_ticks > 0:
+		_aim_ticks -= 1
+		_set_axis(&"move_left", &"move_right", _aim.x)
+		_set_axis(&"move_up", &"move_down", _aim.y)
+		return
 	var g: Vector3 = main.guardian.global_position
 	var angle: float = _time * ORBIT_SPEED
 	var goal: Vector3 = Vector3(cos(angle), 0.0, sin(angle)) * ORBIT_RADIUS
+	var threading: bool = main.ability.data() is ThreadTrick and main.ability.active_left > 0.0
+	if threading:
+		# Always half a metre ahead on the circle.
+		var at: Vector2 = Vector2(g.x - _loop_center.x, g.z - _loop_center.z)
+		_loop_angle = at.angle() if at.length() > 0.3 else _loop_angle
+		goal = _loop_center + Vector3(cos(_loop_angle + 0.55), 0.0, sin(_loop_angle + 0.55)) * LOOP_RADIUS
 	var to_goal: Vector2 = Vector2(goal.x - g.x, goal.z - g.z)
 	var dir: Vector2 = to_goal.normalized() * MOVE_STRENGTH if to_goal.length() > 0.5 else Vector2.ZERO
 	if pilot != null:
-		if main.boss is CucaBoss and main.boss.is_hostile():
+		if threading:
+			pass
+		elif main.boss is CucaBoss and main.boss.is_hostile():
 			var fight: Vector2 = _towards_cauldron(main.boss as CucaBoss, g, Vector2.ZERO)
 			goal = g + Vector3(fight.x, 0.0, fight.y) * 4.0
 		elif main.boss != null and is_instance_valid(main.boss) and main.boss.is_hostile() and not main.boss is SerpentBoss:

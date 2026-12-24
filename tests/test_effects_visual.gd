@@ -5,7 +5,8 @@ extends UnitTest
 const EFFECTS: PackedScene = preload("res://scenes/main/effects.tscn")
 const JUICE: JuiceConfig = preload("res://data/juice_config.tres")
 const LEVELS: LevelUpConfig = preload("res://data/level_up_config.tres")
-const OFFERINGS: OfferingConfig = preload("res://data/offerings/offering_config.tres")
+const CHIMES: ChimeConfig = preload("res://data/chime_config.tres")
+const SOCKS: SockSet = preload("res://data/guardians/sock_set.tres")
 
 
 func _strikes() -> Strikes:
@@ -90,9 +91,11 @@ func test_only_the_enemies_and_the_cuca_are_purple() -> void:
 		ours.append(weapon.strike_color)
 	for evolution: EvolutionData in LEVELS.evolutions:
 		ours.append(evolution.evolved.strike_color)
-	for offering: OfferingData in OFFERINGS.offerings:
-		if offering.action is SweepAction:
-			ours.append((offering.action as SweepAction).ghost_color)
+	for chime: ChimeData in CHIMES.chimes:
+		ours.append_array([chime.color, chime.room_color] as Array[Color])
+	for sock: GuardianData in SOCKS.socks:
+		for trick: TrickData in sock.tricks:
+			ours.append(trick.color)
 	for color: Color in ours:
 		assert_false(color.h > 0.7 and color.h < 0.95 and color.s > 0.25, "%s is not purple" % color)
 

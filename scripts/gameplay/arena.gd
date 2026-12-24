@@ -68,6 +68,21 @@ func sunrise() -> void:
 	_change_hour(1.0, 1.0, 1.0, lighting.sunrise_seconds)
 
 
+## A Badalada rings: the light of the room takes [param color]. ring_over() brings the hour back.
+func ring(color: Color, energy: float, seconds: float) -> void:
+	if lighting == null:
+		return
+	var u: float = lighting.progress(GameState.wave)
+	var ambient: Color = lighting.ambient_color.sample(u).lerp(color, 0.65)
+	_change_light(lighting.light_color.sample(u).lerp(color, 0.8), lighting.light_energy.sample(u) * energy, ambient,
+		lighting.ambient_energy.sample(u) * energy, lighting.sky_color.sample(u).lerp(color, 0.25), u, seconds, false)
+
+
+func ring_over(seconds: float) -> void:
+	if lighting != null:
+		light_wave(GameState.wave, seconds)
+
+
 func _on_wave_started(wave: int) -> void:
 	light_wave(wave, lighting.transition_seconds)
 

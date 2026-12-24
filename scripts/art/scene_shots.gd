@@ -2,7 +2,7 @@ extends Node
 ## Readability pictures (Etapa 7): the real game at a given wave, with a set number of allies
 ## and enemies, saved as PNG. Run it with tools/screenshots.sh, or:
 ##   res://scenes/art/scene_shots.tscn -- --wave=8 --allies=100 --enemies=150 --out=/dir
-##   [--boss] [--mirror] [--offering=onca] [--times=1,3] [--force=N] [--seed=N] [--clean] [--at=x,z]
+##   [--boss] [--mirror] [--trick=chule] [--chime=birra] [--times=1,3] [--force=N] [--seed=N] [--clean] [--at=x,z]
 ##   [--threats] [--altars] [--golden] [--marked] [--curse] [--shop] [--legends=N] [--title] [--looks] [--end] [--quality=low] [--touch] [--toast=KEY] [--pause]
 ## --boss starts the wave's boss, --mirror also brings the Cuca's second phase, --clean hides
 ## the interface, --threats starts the marked attacks, hunters and first event of the wave.
@@ -47,7 +47,8 @@ var _say: int = -1
 var _sunrise: bool = false
 var _prank: bool = false
 var _cards: bool = false
-var _offering: String = ""
+var _trick: String = ""
+var _chime: String = ""
 var _purify: bool = false
 var _evolve: bool = false
 var _weapons: String = ""
@@ -124,8 +125,10 @@ func _ready() -> void:
 				_evolve = true
 			"--weapons":
 				_weapons = value
-			"--offering":
-				_offering = value
+			"--trick":
+				_trick = value
+			"--chime":
+				_chime = value
 			"--mirror":
 				_with_boss = true
 				_mirror = true
@@ -157,8 +160,7 @@ func _set_the_scene() -> void:
 		_main.camera.snap_to_target()
 	if _touch:
 		_main.touch_controls.set_enabled(true)
-		_main.touch_controls.show_offering = true
-		_main.offering.unlocked = true
+		_main.chime.marks = 7.0
 		_main.hud.set_touch_layout(true)
 	var center: Vector3 = _main.guardian.global_position
 	crowd.set_ally_cap(maxi(_allies, crowd.ally_cap))
@@ -266,10 +268,13 @@ func _take_pictures() -> void:
 		_main.effects.conversion.queue_wave(_main.guardian.global_position + Vector3(4.0, 0.0, -1.5))
 	if _evolve:
 		EventBus.weapon_evolved.emit(&"zarabatana", &"dardo_da_coruja")
-	if _offering != "":
-		for offering: OfferingData in _main.offering.config.offerings:
-			if String(offering.unit.id) == _offering:
-				offering.action.run(_main.actions, _main.guardian.global_position, offering.unit.id)
+	if _trick != "":
+		_main.ability.wear(load("res://data/tricks/%s.tres" % _trick) as TrickData)
+		_main.ability.use()
+	if _chime != "":
+		_main.chime.wear(load("res://data/chimes/%s.tres" % _chime) as ChimeData)
+		_main.chime.marks = float(_main.chime.config.marks)
+		_main.chime.use()
 	for t: float in _times:
 		await get_tree().create_timer(t - done).timeout
 		done = t

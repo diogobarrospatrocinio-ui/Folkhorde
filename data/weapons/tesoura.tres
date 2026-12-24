@@ -18,6 +18,6 @@ sfx = &"scissors"
 motion = &"strike"
 strike_color = Color(0.92, 0.97, 1, 1)
 interval = PackedFloat32Array(0.62, 0.58, 0.54, 0.5)
-damage = PackedFloat32Array(11, 14, 19, 26)
+damage = PackedFloat32Array(18, 22, 30, 42)
 reach = PackedFloat32Array(3.0, 3.2, 3.5, 3.8)
 angle = 90.0

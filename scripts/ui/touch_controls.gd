@@ -53,16 +53,9 @@ var stick: Vector2 = Vector2.ZERO
 var ability_held: bool = false
 var formation_held: bool = false
 var offering_held: bool = false
-## Hidden until the Oferenda unlocks (Main sets it).
-var show_offering: bool = false:
-	set(value):
-		show_offering = value
-		if _canvas != null:
-			_canvas.queue_redraw()
-
 ## What the buttons show (icons and cooldowns); null in tests of the controls alone.
 var ability: GuardianAbility
-var offering: OfferingSystem
+var chime: ChimeSystem
 var hud: Hud
 
 var _canvas: Control
@@ -87,9 +80,9 @@ func _ready() -> void:
 	set_enabled(DisplayServer.is_touchscreen_available())
 
 
-func setup(the_ability: GuardianAbility, the_offering: OfferingSystem, the_hud: Hud) -> void:
+func setup(the_ability: GuardianAbility, the_chime: ChimeSystem, the_hud: Hud) -> void:
 	ability = the_ability
-	offering = the_offering
+	chime = the_chime
 	hud = the_hud
 
 
@@ -97,8 +90,8 @@ func setup(the_ability: GuardianAbility, the_offering: OfferingSystem, the_hud: 
 func _process(_delta: float) -> void:
 	if not enabled:
 		return
-	var state: Vector4i = Vector4i(roundi(_part_left(ability) * 60.0), roundi(_part_left(offering) * 60.0),
-		int(offering != null and offering.is_ready()), hash(hud.formation) if hud != null else 0)
+	var state: Vector4i = Vector4i(roundi(ability.part_left() * 60.0) + ability.stock() * 100 if ability != null and ability.data() != null else 0, roundi(chime.marks * 20.0) if chime != null else 0,
+		int(chime != null and chime.is_ready()), hash(hud.formation) if hud != null else 0)
 	if state != _shown_state:
 		_shown_state = state
 		_canvas.queue_redraw()
@@ -107,15 +100,6 @@ func _process(_delta: float) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and _canvas != null:
 		_canvas.queue_redraw()
-
-
-## Part of a cooldown still to wait, 0 to 1. Both systems have the same two members.
-func _part_left(system: Node) -> float:
-	if system == null:
-		return 0.0
-	if system == ability:
-		return ability.cooldown_left / maxf(ability.cooldown_total(), 0.01) if ability.data() != null else 0.0
-	return offering.cooldown_left / maxf(offering.cooldown_total(), 0.01)
 
 
 ## Turns the controls on or off. Turning them off releases anything they were holding.
@@ -176,7 +160,7 @@ func handle_touch_event(event: InputEvent) -> bool:
 				Input.action_press(&"formation_next")
 				_canvas.queue_redraw()
 				return true
-			if show_offering and _offering_finger < 0 and pos.distance_to(offering_button_center()) <= offering_button_radius * 1.2:
+			if _offering_finger < 0 and pos.distance_to(offering_button_center()) <= offering_button_radius * 1.2:
 				_offering_finger = touch.index
 				offering_held = true
 				Input.action_press(&"offering")
@@ -320,8 +304,9 @@ func _on_canvas_draw() -> void:
 	_canvas.draw_circle(center, joystick_radius, base_color)
 	_canvas.draw_arc(center, joystick_radius, 0.0, TAU, 48, Color(base_color, base_color.a * 2.0), 3.0)
 	_canvas.draw_circle(center + stick * joystick_radius, joystick_radius * 0.42, knob_color)
-	_draw_button(button_center(), button_radius, SkillSlot.Kind.ABILITY, ability_held, _part_left(ability),
-		ceili(ability.cooldown_left) if ability != null else 0, true, tr(&"TOUCH_ABILITY"))
+	var trick: TrickData = ability.data() if ability != null else null
+	_draw_button(button_center(), button_radius, SkillSlot.Kind.TRICK, ability_held, ability.part_left() if trick != null else 0.0,
+		ability.seconds_left() if trick != null else 0, true, Hud.trick_name(ability) if trick != null else "", trick.icon if trick != null else null)
 	var formation: FormationData = hud.formation if hud != null else null
 	if hud == null or formation != null:
 		_draw_button(formation_button_center(), formation_button_radius, SkillSlot.Kind.FORMATION, formation_held, 0.0, 0, true,
@@ -330,17 +315,23 @@ func _on_canvas_draw() -> void:
 	_canvas.draw_circle(pause_at, pause_button_radius, button_color)
 	for side: float in [-1.0, 1.0]:
 		_canvas.draw_rect(Rect2(pause_at + Vector2(side * 11.0 - 5.0, -16.0), Vector2(10.0, 32.0)), Color(1.0, 1.0, 1.0, 0.9))
-	if show_offering:
-		_draw_button(offering_button_center(), offering_button_radius, SkillSlot.Kind.OFFERING, offering_held, _part_left(offering),
-			ceili(offering.cooldown_left) if offering != null else 0, offering == null or offering.has_enough_force(), tr(&"TOUCH_OFFERING"))
+	if chime != null and chime.chime != null:
+		var at: Vector2 = offering_button_center()
+		_canvas.draw_circle(at, offering_button_radius + 6.0, button_pressed_color if offering_held else button_color)
+		SkillSlot.paint_clock(_canvas, at, offering_button_radius, chime.marks, chime.is_ready(), chime.chime.icon)
+		_write(at + Vector2(0.0, offering_button_radius), tr(chime.chime.name_key))
 
 
 ## The same icon as in the HUD, with the name under it.
-func _draw_button(center: Vector2, radius: float, kind: SkillSlot.Kind, held: bool, left: float, seconds: int, usable: bool, text: String) -> void:
+func _draw_button(center: Vector2, radius: float, kind: SkillSlot.Kind, held: bool, left: float, seconds: int, usable: bool, text: String, picture: Texture2D = null) -> void:
 	_canvas.draw_circle(center, radius + 6.0, button_pressed_color if held else button_color)
-	SkillSlot.paint(_canvas, center, radius, kind, left, seconds, usable and seconds == 0, hud.formation if hud != null else null)
+	SkillSlot.paint(_canvas, center, radius, kind, left, seconds, usable and seconds == 0, hud.formation if hud != null else null, picture)
+	_write(center + Vector2(0.0, radius), text)
+
+
+func _write(under: Vector2, text: String) -> void:
 	var font: Font = UiStyle.TEXT_FONT
 	var width: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, NAME_SIZE).x
-	var at: Vector2 = center + Vector2(-width * 0.5, radius + 2.0)
+	var at: Vector2 = under + Vector2(-width * 0.5, 2.0)
 	_canvas.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, NAME_SIZE, 8, UiStyle.OUTLINE)
 	_canvas.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, NAME_SIZE, UiStyle.BONE)

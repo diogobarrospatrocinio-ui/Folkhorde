@@ -19,6 +19,6 @@ motion = &"thrust"
 strike_color = Color(1, 0.72, 0.66, 1)
 strike_width = 0.18
 darts = PackedFloat32Array(2, 3, 3, 4)
-damage = PackedFloat32Array(2.6, 3.4, 5.5, 8)
+damage = PackedFloat32Array(4.2, 5.4, 8.8, 13)
 interval = PackedFloat32Array(0.36, 0.34, 0.31, 0.28)
 shot_range = PackedFloat32Array(6.5, 6.8, 7.1, 7.5)

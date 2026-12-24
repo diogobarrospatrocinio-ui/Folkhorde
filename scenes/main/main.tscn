@@ -33,10 +33,10 @@
 [ext_resource type="Script" path="res://scripts/systems/trigger_system.gd" id="29_triggers"]
 [ext_resource type="Script" path="res://scripts/systems/tribe_system.gd" id="30_tribes"]
 [ext_resource type="Script" path="res://scripts/systems/relic_system.gd" id="31_relics"]
-[ext_resource type="Script" path="res://scripts/systems/offering_system.gd" id="32_offering"]
+[ext_resource type="Script" path="res://scripts/systems/chime_system.gd" id="32_chime"]
 [ext_resource type="Script" path="res://scripts/gameplay/guardian_ability.gd" id="33_ability"]
 [ext_resource type="Resource" path="res://data/tribes/tribe_config.tres" id="34_tribe_config"]
-[ext_resource type="Resource" path="res://data/offerings/offering_config.tres" id="35_offering_config"]
+[ext_resource type="Resource" path="res://data/chime_config.tres" id="35_chime_config"]
 [ext_resource type="Script" path="res://scripts/systems/hazard_system.gd" id="36_hazards"]
 [ext_resource type="Script" path="res://scripts/systems/threat_director.gd" id="37_threats"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_screen.tscn" id="38_pause"]
@@ -58,6 +58,8 @@
 
 [ext_resource type="Script" path="res://scripts/systems/freed_power.gd" id="p_freed"]
 [ext_resource type="Script" path="res://scripts/systems/dodge_blast.gd" id="p_dodge"]
+[ext_resource type="Script" path="res://scripts/ui/trick_screen.gd" id="g_trick"]
+[ext_resource type="Script" path="res://scripts/juice/bed_eyes.gd" id="g_eyes"]
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -111,9 +113,9 @@ config = ExtResource("34_tribe_config")
 [node name="Relics" type="Node" parent="."]
 script = ExtResource("31_relics")
 
-[node name="Offering" type="Node" parent="."]
-script = ExtResource("32_offering")
-config = ExtResource("35_offering_config")
+[node name="Chime" type="Node" parent="."]
+script = ExtResource("32_chime")
+config = ExtResource("35_chime_config")
 
 [node name="Ability" type="Node" parent="."]
 script = ExtResource("33_ability")
@@ -180,6 +182,14 @@ script = ExtResource("22_toast")
 [node name="LevelUpScreen" parent="." instance=ExtResource("23_levelup_screen")]
 
 [node name="ShopScreen" parent="." instance=ExtResource("24_shop_screen")]
+
+[node name="TrickScreen" type="CanvasLayer" parent="."]
+layer = 40
+script = ExtResource("g_trick")
+
+[node name="BedEyes" type="CanvasLayer" parent="."]
+layer = 8
+script = ExtResource("g_eyes")
 
 [node name="PauseScreen" parent="." instance=ExtResource("38_pause")]
 

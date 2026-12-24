@@ -23,4 +23,4 @@ effect = ExtResource("v")
 spacing = 0.55
 radius = PackedFloat32Array(1.3)
 seconds = PackedFloat32Array(1.6)
-damage_per_second = PackedFloat32Array(44)
+damage_per_second = PackedFloat32Array(70)

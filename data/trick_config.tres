@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="TrickConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tricks/trick_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+first_upgrade_wave = 4
+second_upgrade_wave = 8
+unlock_wave = 10

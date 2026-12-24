@@ -7,7 +7,7 @@ extends Node3D
 ## under it); the shader draws and fades them, so the CPU only writes a row when one is born.
 ## Always drawn under the marks of the attacks (HazardSystem), so it never hides one. Looks only.
 
-enum Kind { STREAK, SPIN, STAR, FLOWER, WAVE, CLAWS, DUST, SWIRL, HANGER, CONE }
+enum Kind { STREAK, SPIN, STAR, FLOWER, WAVE, CLAWS, DUST, SWIRL, HANGER, CONE, CLOUD, RING, PULL }
 
 const FLOATS_PER_INSTANCE: int = 16
 const OVER_SHADER: Shader = preload("res://assets/shaders/strike.gdshader")
@@ -164,7 +164,7 @@ func _any_direction() -> Vector3:
 ## (the instance custom data would arrive as half floats, too coarse for a clock).
 func _write(kind: Kind, at: Vector3, x: Vector3, z: Vector3, color: Color, seconds: float) -> int:
 	drawn_total += 1
-	var layer: Layer = _ground if kind == Kind.FLOWER or kind == Kind.DUST or kind == Kind.SWIRL else _over
+	var layer: Layer = _ground if kind == Kind.FLOWER or kind == Kind.DUST or kind == Kind.SWIRL or kind == Kind.RING or kind == Kind.PULL else _over
 	var index: int = layer.next
 	var o: int = index * FLOATS_PER_INSTANCE
 	layer.next = (layer.next + 1) % _count

@@ -75,14 +75,22 @@ enum Stat {
 	## Fraction of damage (horde and weapons) for every pair of a weapon in hand and
 	## CrowdConfig.teamwork_allies allies.
 	TEAMWORK,
+	## Grande Atualização, attributes that joined others. Fraction: damage and hp of the crew.
+	CREW_POWER,
+	## Fraction: how fast the Relógio of the Badalada fills.
+	CLOCK_SPEED,
+	## Fraction: damage of the fire and length of glue, stun and the other states.
+	EFFECTS,
+	## Fraction of crew damage for every 10 allies alive (the General).
+	ALLY_BOND,
 }
 
-const STAT_COUNT: int = 41
+const STAT_COUNT: int = 45
 
 ## The stats that only a horde can use.
 const HORDE_STATS: Array[Stat] = [Stat.ALLY_CAP, Stat.ALLY_DAMAGE, Stat.ALLY_HP, Stat.ALLY_ATTACK_SPEED, Stat.ALLY_SPEED,
 	Stat.TRIBE_FORCE, Stat.CONVERT_LEVEL2_CHANCE, Stat.VETERAN_POWER, Stat.CROWD_BOND, Stat.FUSE_ALWAYS, Stat.FUSION_COUNT,
-	Stat.FUSION_MAX_LEVEL, Stat.CROWD_ARMS, Stat.TEAMWORK]
+	Stat.FUSION_MAX_LEVEL, Stat.CROWD_ARMS, Stat.TEAMWORK, Stat.CREW_POWER, Stat.ALLY_BOND]
 
 @export var stat: Stat = Stat.ALLY_DAMAGE
 @export_range(-1000.0, 1000.0, 0.01) var value: float = 0.0

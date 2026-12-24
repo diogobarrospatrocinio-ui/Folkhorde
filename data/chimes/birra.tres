@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="TantrumChime" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/chimes/tantrum_chime.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/birra.svg" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = &"birra"
+name_key = &"CHIME_BIRRA"
+rule_key = &"CHIME_BIRRA_RULE"
+icon = ExtResource("icon")
+duration = 6.0
+sfx = &"chime_tantrum"
+color = Color(1, 0.72, 0.4, 1)
+room_color = Color(1, 0.5, 0.5, 1)
+size = 2.6
+stomp_every = 0.75
+radius = 4.5
+damage = 24.0
+stun_seconds = 0.5

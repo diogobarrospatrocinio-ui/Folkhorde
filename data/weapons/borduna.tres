@@ -19,6 +19,6 @@ icon = ExtResource("icon")
 description_key = &"WEAPON_BORDUNA_DESC"
 max_level = 4
 radius = PackedFloat32Array(3.5, 3.9, 4.3, 4.7)
-damage = PackedFloat32Array(15, 20, 27, 35)
+damage = PackedFloat32Array(24, 32, 43, 56)
 interval = PackedFloat32Array(1.4, 1.36, 1.32, 1.28)
 knockback = PackedFloat32Array(0, 4, 7, 10)

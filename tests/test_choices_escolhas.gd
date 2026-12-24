@@ -177,7 +177,7 @@ func test_the_panel_shows_the_purchase_before_it_is_made() -> void:
 	var bad: String = StatText.amount(vow.modifiers[1].stat, vow.modifiers[1].value)
 	panel.show_stats(RelicOffer.new(vow), RunBuild.new())
 	assert_true(panel.line_text(StatModifierData.Stat.WEAPON_DAMAGE).contains(good), "the good side: %s" % panel.line_text(StatModifierData.Stat.WEAPON_DAMAGE))
-	assert_true(panel.line_text(StatModifierData.Stat.ALLY_DAMAGE).contains(bad), "the bad side")
+	assert_true(panel.line_text(StatModifierData.Stat.CREW_POWER).contains(bad), "the bad side")
 	assert_almost(GameState.stats.value(StatModifierData.Stat.WEAPON_DAMAGE), 0.0, 0.001, "nothing changed yet")
 	panel.show_stats()
 	assert_false(panel.line_text(StatModifierData.Stat.WEAPON_DAMAGE).contains(good), "no offer, no change")
@@ -277,8 +277,9 @@ func test_selecting_a_card_that_is_redrawn_is_quiet() -> void:
 
 
 func test_every_stat_has_a_name_and_a_limit() -> void:
-	for stat: int in StatModifierData.STAT_COUNT:
-		var key: StringName = StatText.name_key(stat as StatModifierData.Stat)
+	assert_eq(StatText.ATTRIBUTES.size(), 14, "14 attributes")
+	for stat: StatModifierData.Stat in StatText.ATTRIBUTES:
+		var key: StringName = StatText.name_key(stat)
 		assert_true(tr(key) != String(key), "%s has a name" % key)
 
 
@@ -309,24 +310,11 @@ func test_every_night_travels_in_the_code() -> void:
 
 func test_the_two_guardians_play_differently() -> void:
 	assert_true(IBERE.ally_cap_base >= JACI.ally_cap_base * 2, "his horde is much bigger")
-	assert_true(JACI.weapon_slots >= IBERE.weapon_slots * 2, "she carries twice the weapons")
+	assert_true(JACI.weapon_slots > IBERE.weapon_slots, "she carries more weapons")
 	for guardian: GuardianData in [IBERE, JACI]:
 		assert_true(tr(guardian.style_key) != String(guardian.style_key), "%s says how it plays" % guardian.id)
 		assert_true(guardian.starting_weapons.size() == 3, "%s: 3 first weapons" % guardian.id)
 
 
-func test_the_weapons_of_the_ibere_grow_with_the_horde() -> void:
-	var ibere: GuardianData = load("res://data/guardians/ibere.tres") as GuardianData
-	var per_ally: float = 0.0
-	for modifier: StatModifierData in ibere.passive_modifiers:
-		if modifier.stat == StatModifierData.Stat.CROWD_ARMS:
-			per_ally = modifier.value
-	assert_true(per_ally > 0.0, "every ally counts")
-	_begin()
-	GameState.stats.set_source(&"test:ibere", ibere.passive_modifiers)
-	var alone: float = _guardian.weapons.damage_multiplier()
-	for k: int in 10:
-		_crowd.spawn_unit(0, CrowdManager.TEAM_ALLY, Vector3(float(k), 0.0, 3.0))
-	assert_almost(_guardian.weapons.damage_multiplier(), alone * (1.0 + 10.0 * per_ally), 0.001, "10 allies, harder blows")
-	_end()
-	assert_eq(StatText.amount(StatModifierData.Stat.LONE_HUNTER, 0.003), "+%s%%" % StatText.number(0.3), "a small bonus is never written as 0%")
+func test_a_small_bonus_is_never_written_as_zero() -> void:
+	assert_eq(StatText.amount(StatModifierData.Stat.LONE_HUNTER, 0.003), "+%s%%" % StatText.number(0.3), "0,3%")

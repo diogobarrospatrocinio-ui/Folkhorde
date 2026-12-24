@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="LightsOnChime" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/chimes/lights_on_chime.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/luz_acesa.svg" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = &"luz_acesa"
+name_key = &"CHIME_LUZ_ACESA"
+rule_key = &"CHIME_LUZ_ACESA_RULE"
+icon = ExtResource("icon")
+duration = 6.0
+sfx = &"chime_lights"
+color = Color(1, 0.94, 0.62, 1)
+room_color = Color(1, 0.96, 0.8, 1)
+alone_rule_key = &"CHIME_LUZ_ACESA_ALONE"
+unlock_sock = &"jaci"
+radius = 24.0
+cut_below = 0.35
+alone_count = 2

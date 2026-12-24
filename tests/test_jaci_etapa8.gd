@@ -5,11 +5,9 @@ const CONFIG: CrowdConfig = preload("res://data/crowd_config.tres")
 const ARENA: ArenaData = preload("res://data/arenas/arena_default.tres")
 const LEVEL_UP: LevelUpConfig = preload("res://data/level_up_config.tres")
 const JACI: GuardianData = preload("res://data/guardians/jaci.tres")
-const GENERAL: GuardianData = preload("res://data/guardians/general.tres")
 const IBERE: GuardianData = preload("res://data/guardians/ibere.tres")
 const BOW: ArrowWeaponData = preload("res://data/weapons/arco_da_lua.tres")
 const GUARDIAN_SCENE: PackedScene = preload("res://scenes/main/guardian.tscn")
-const CALL: RallyAbilityData = preload("res://data/guardians/chamado.tres")
 const DT: float = 1.0 / 60.0
 const ALLY: int = CrowdManager.TEAM_ALLY
 const ENEMY: int = CrowdManager.TEAM_ENEMY
@@ -48,10 +46,9 @@ func test_her_numbers_are_the_design_ones() -> void:
 	assert_eq(JACI.starting_weapons[0], BOW, "the Arco da Lua is her first choice")
 	assert_eq([JACI.starting_weapons.size(), IBERE.starting_weapons.size()], [3, 3], "3 first weapons each")
 	assert_true(JACI.weapon_slots > IBERE.weapon_slots and JACI.ally_cap_base < IBERE.ally_cap_base, "more weapons, a smaller horde")
-	assert_almost(WeaponData.at_level(BOW.damage, 1), 10.0, 0.001, "10 of damage")
+	assert_almost(WeaponData.at_level(BOW.damage, 1), 16.0, 0.001, "16 of damage")
 	assert_almost(WeaponData.at_level(BOW.interval, 1), 1.0, 0.001, "one per second")
 	assert_almost(WeaponData.at_level(BOW.pierce, 1), 4.0, 0.001, "goes through 4")
-	assert_almost(CALL.cooldown, 12.0, 0.001, "Chamado every 12 s")
 	assert_true(JACI.freed_power != null and JACI.ally_cap_base <= 1, "no allies")
 	assert_eq(JACI.passive_modifiers[0].stat, StatModifierData.Stat.WEAPON_SPEED, "her weapons are faster")
 	assert_almost(JACI.passive_modifiers[0].value, 0.15, 0.001, "+15%")
@@ -70,12 +67,12 @@ func test_an_arrow_goes_through_four_enemies() -> void:
 	assert_eq(bow.last_hits, 4, "4 enemies")
 	for k: int in 6:
 		var lost: float = _crowd.get_max_hp(line[k]) - _crowd.get_hp(line[k])
-		assert_almost(lost, 10.0 if k < 4 else 0.0, 0.01, "enemy %d of the line" % (k + 1))
+		assert_almost(lost, 16.0 if k < 4 else 0.0, 0.01, "enemy %d of the line" % (k + 1))
 	assert_almost(_crowd.get_hp(aside), _crowd.get_max_hp(aside), 0.01, "the one aside is not hit")
 	bow.tick(0.5, _guardian.weapons)
-	assert_almost(_crowd.get_max_hp(line[0]) - _crowd.get_hp(line[0]), 10.0, 0.01, "still recharging")
+	assert_almost(_crowd.get_max_hp(line[0]) - _crowd.get_hp(line[0]), 16.0, 0.01, "still recharging")
 	bow.tick(0.6, _guardian.weapons)
-	assert_almost(_crowd.get_max_hp(line[0]) - _crowd.get_hp(line[0]), 20.0, 0.01, "one arrow per second")
+	assert_almost(_crowd.get_max_hp(line[0]) - _crowd.get_hp(line[0]), 32.0, 0.01, "one arrow per second")
 	_end()
 
 
@@ -84,63 +81,6 @@ func test_the_levels_of_the_bow_are_better() -> void:
 		for table: PackedFloat32Array in [BOW.arrows, BOW.pierce, BOW.damage]:
 			assert_true(table[level] >= table[level - 1], "level %d is not worse" % (level + 1))
 		assert_true(BOW.arrows[level] + BOW.pierce[level] + BOW.damage[level] > BOW.arrows[level - 1] + BOW.pierce[level - 1] + BOW.damage[level - 1], "level %d is better" % (level + 1))
-
-
-func test_the_call_sends_the_horde_ahead_and_hits_on_arrival() -> void:
-	_begin()
-	_guardian.data = GENERAL
-	var ground: GroundEffects = GroundEffects.new()
-	runner.add_child(ground)
-	ground.set_physics_process(false)
-	ground.setup(_crowd, _guardian)
-	var actions: ActionSystem = ActionSystem.new()
-	runner.add_child(actions)
-	actions.set_physics_process(false)
-	actions.setup(_crowd, _guardian, ground, null)
-	var ability: GuardianAbility = GuardianAbility.new()
-	runner.add_child(ability)
-	ability.set_physics_process(false)
-	ability.setup(_guardian, _crowd, ground)
-	ability.actions = actions
-	_crowd.guardian_forward = Vector2(1.0, 0.0)
-	var allies: PackedInt32Array = PackedInt32Array()
-	for k: int in 20:
-		allies.append(_crowd.spawn_unit(0, ALLY, Vector3(-2.0, 0.0, -3.0 + 0.3 * float(k))))
-	var enemy: int = _crowd.spawn_unit(1, ENEMY, Vector3(9.5, 0.0, 0.0))
-	var before: float = _crowd.get_hp(enemy)
-	assert_true(ability.use(), "used")
-	assert_almost(ability.target.x, CALL.get("distance") as float, 0.01, "ahead of her")
-	assert_true(_crowd.is_rallying(), "the horde is rushing")
-	var ticks: int = ceili(CALL.duration / DT) + 1
-	for k: int in ticks:
-		_crowd.step(DT)
-		ability.step(DT)
-	var ahead: float = 0.0
-	for index: int in allies:
-		ahead += _crowd.get_unit_position(index).x / float(allies.size())
-	assert_true(ahead > 2.5, "the horde went ahead (%.1f m)" % ahead)
-	assert_true(ability.last_hits >= 1, "the arrival hits")
-	assert_true(_crowd.get_hp(enemy) < before, "damage around the place")
-	for k: int in 5:
-		_crowd.step(DT)
-	assert_false(_crowd.is_rallying(), "then they fight as usual")
-	assert_false(ability.is_ready(), "recharging")
-	ability.free()
-	actions.free()
-	ground.free()
-	_end()
-
-
-func test_the_call_never_leaves_the_arena() -> void:
-	_begin()
-	_guardian.data = GENERAL
-	var ability: GuardianAbility = GuardianAbility.new()
-	ability.setup(_guardian, _crowd, null)
-	_guardian.global_position = Vector3(ARENA.size * 0.5 - 1.0, 0.0, 0.0)
-	_crowd.guardian_forward = Vector2(1.0, 0.0)
-	assert_true(ability.place_ahead(6.5).x < ARENA.size * 0.5, "inside")
-	ability.free()
-	_end()
 
 
 func test_title_offers_both_and_both_are_free() -> void:

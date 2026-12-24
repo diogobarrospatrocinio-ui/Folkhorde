@@ -468,12 +468,41 @@ def defeat():
     return tr
 
 
+def midnight():
+    """A Badalada is ringing: the bell on every bar, the clock at full speed and the whole toy box."""
+    s = Score(8, seed=97)
+    r = s.rng
+    lv = {"X": 1.0, "x": 0.7, "o": 0.42}
+    chords = "Dm Dm Bb A  Dm Gm A A".split()
+    tune = ("0:D5:2 2:D5:2 4:A5:4 8:G5:2 10:F5:2 12:E5:4", "0:F5:2 2:A5:2 4:D6:6 10:C6:2 12:A5:4", "0:Bb5:4 4:D6:4 8:F6:4 12:D6:4", "0:C#6:4 4:E6:4 8:A5:8",
+            "0:D5:2 2:D5:2 4:A5:4 8:G5:2 10:F5:2 12:E5:4", "0:G5:2 2:Bb5:2 4:D6:6 10:Bb5:2 12:G5:4", "0:A5:2 2:C#6:2 4:E6:4 8:G6:4 12:E6:4", "0:F6:2 2:E6:2 4:D6:4 8:C#6:4 12:A5:4")
+    for bar in range(8):
+        root = root_of(chords[bar])
+        for partial, gain, seconds in ((1.0, 0.5, 2.4), (2.0, 0.28, 1.7), (2.38, 0.2, 1.3), (3.0, 0.14, 1.0), (4.0, 0.12, 0.8)):
+            t = kit.axis(seconds)
+            s.hit(kit.tone(note("D3") * partial, t) * np.exp(-t * 3.0 / seconds), bar, 0, gain * 0.7, 0.0)
+        for pos in range(0, 16, 2):
+            tock = pos % 4 == 2
+            s.hit(s.variants(("tick", tock), lambda: kit.tick(r, 1750.0 if tock else 2350.0)), bar, pos, 0.3, 0.45 if tock else -0.45, 0.0015)
+        s.pattern("X..x ..X. X..x x.x.", bar, lv, lambda b, p, l: s.hit(s.variants(("tom", l), lambda: kit.toy_tom(r, note("D2") * 1.12, l)), b, p, 0.8))
+        s.pattern("..o. X.oo ..o. X.xx", bar, lv, lambda b, p, l: s.hit(s.variants(("tin", l), lambda: kit.tin_drum(r, l)), b, p, 0.42, 0.25))
+        for pos in (0, 3, 6, 8, 11, 14):
+            s.hit(s.variants(("bass", round(root, 1)), lambda: kit.band(kit.pluck(r, root, 0.5, 0.4, 0.988), 35.0, 1600.0), 2), bar, pos, 0.6, -0.08)
+        for pos, name, steps in notes(tune[bar]):
+            s.hit(kit.xylophone(note(name), 0.9), bar, pos, 0.34, 0.18)
+            s.hit(kit.kazoo(r, note(name), steps * STEP / RATE * 0.8, 0.8), bar, pos, 0.17, -0.25)
+        for k, freq in enumerate(voicing(chords[bar], (3, 3, 4))):
+            s.hit(kit.choir(r, freq, 14.0 * STEP / RATE, 0.8, "a", 3, 0.08, 0.3, 12.0), bar, 0, 0.13, (-0.5, 0.0, 0.5)[k])
+    s.track.reverb(np.random.default_rng(23), 1.3, 0.18)
+    return s.track
+
+
 RUN_LAYERS = {"run_1_base": (run_base, 0.12), "run_2_percussion": (run_percussion, 0.09), "run_3_melody": (run_melody, 0.09), "run_4_festive": (run_festive, 0.1)}
-OTHERS = {"menu": (menu, 0.13), "boss": (boss, 0.14), "cuca": (cuca, 0.14), "boss_entrance": (boss_entrance, 0.17), "victory": (victory, 0.16), "defeat": (defeat, 0.13)}
+OTHERS = {"menu": (menu, 0.13), "boss": (boss, 0.14), "cuca": (cuca, 0.14), "boss_entrance": (boss_entrance, 0.17), "victory": (victory, 0.16), "defeat": (defeat, 0.13), "midnight": (midnight, 0.15)}
 
 
 ## How much is left of the deep end of the tracks made mostly of big drums.
-DEEP = {"run_1_base": 0.42, "boss": 0.5, "cuca": 0.5}
+DEEP = {"run_1_base": 0.42, "boss": 0.5, "cuca": 0.5, "midnight": 0.5}
 
 
 def main():

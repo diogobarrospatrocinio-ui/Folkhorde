@@ -9,7 +9,7 @@ func test_ibere_guardian_data() -> void:
 		return
 	assert_eq(data.id, &"ibere", "id")
 	assert_almost(data.max_hp, 42.0, 0.0001, "max_hp")
-	assert_almost(data.aura_radius, 4.0, 0.0001, "aura_radius")
+	assert_almost(data.aura_radius, 4.6, 0.0001, "aura_radius")
 	assert_true(data.move_speed > 0.0, "move_speed")
 	assert_ne(tr(data.display_name_key), String(data.display_name_key), "display name key not translated")
 

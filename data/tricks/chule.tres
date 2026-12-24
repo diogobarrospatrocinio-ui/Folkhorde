@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="StinkTrick" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tricks/stink_trick.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/tricks/trick_upgrade_data.gd" id="up"]
+[ext_resource type="Texture2D" path="res://assets/icons/chule.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/ground/geleca.tres" id="geleca"]
+
+[sub_resource type="Resource" id="U0"]
+script = ExtResource("up")
+id = &"chule_segue"
+name_key = &"TRICK_CHULE_SEGUE"
+rule_key = &"TRICK_CHULE_SEGUE_RULE"
+changes = Dictionary[StringName, Variant]({
+&"follows_sock": true,
+&"duration": 3.0
+})
+
+[sub_resource type="Resource" id="U1"]
+script = ExtResource("up")
+id = &"chule_explode"
+name_key = &"TRICK_CHULE_EXPLODE"
+rule_key = &"TRICK_CHULE_EXPLODE_RULE"
+changes = Dictionary[StringName, Variant]({
+&"end_damage": 30.0,
+&"end_radius": 4.0
+})
+
+[sub_resource type="Resource" id="U2"]
+script = ExtResource("up")
+id = &"chule_pega"
+name_key = &"TRICK_CHULE_PEGA"
+rule_key = &"TRICK_CHULE_PEGA_RULE"
+changes = Dictionary[StringName, Variant]({
+&"spread_radius": 2.0
+})
+
+[sub_resource type="Resource" id="U3"]
+script = ExtResource("up")
+id = &"chule_poca"
+name_key = &"TRICK_CHULE_POCA"
+rule_key = &"TRICK_CHULE_POCA_RULE"
+changes = Dictionary[StringName, Variant]({
+&"puddle": ExtResource("geleca")
+})
+
+[resource]
+script = ExtResource("1")
+id = &"chule"
+name_key = &"TRICK_CHULE"
+rule_key = &"TRICK_CHULE_RULE"
+icon = ExtResource("icon")
+duration = 1.6
+sfx = &"trick_stink"
+color = Color(0.62, 0.9, 0.35, 0.75)
+cooldown = 7.0
+motion = &"stink"
+radius = 3.0
+distance = 7.0
+stun_seconds = 1.5
+cut_below = 0.3
+first_upgrades = Array[ExtResource("up")]([SubResource("U0"), SubResource("U1")])
+second_upgrades = Array[ExtResource("up")]([SubResource("U2"), SubResource("U3")])

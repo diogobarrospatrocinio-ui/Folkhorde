@@ -167,6 +167,8 @@ var fusions_total: int = 0
 ## by who is under one, and every fire of the player.
 var veteran_power: float = 1.0
 var crowd_bond: float = 0.0
+## Crew damage for every 10 allies (the General).
+var ally_bond: float = 0.0
 var control_duration: float = 1.0
 var controlled_damage: float = 0.0
 var fire_damage: float = 1.0
@@ -176,9 +178,20 @@ var fusion_need: int = 3
 var fusion_top: int = 3
 ## Who is hitting the enemies right now (the caller sets it and puts it back) and how much
 ## each one has really taken off them (no overkill), bosses included.
-enum Source { HORDE, WEAPON, EFFECT }
+## TRICK and CHIME: the Truque and the Badalada of the player.
+enum Source { HORDE, WEAPON, EFFECT, TRICK, CHIME }
 var damage_source: Source = Source.HORDE
-var dealt: PackedFloat64Array = PackedFloat64Array([0.0, 0.0, 0.0])
+var dealt: PackedFloat64Array = PackedFloat64Array([0.0, 0.0, 0.0, 0.0, 0.0])
+## The horde hits this many times harder (Turma Gigante), and so do the weapons (Puxão; Turma
+## Gigante without a crew). What they add counts as damage of the power that lent it.
+var crew_factor: float = 1.0
+var weapon_factor: float = 1.0
+var weapon_growth: float = 1.0
+## While set, whoever falls is set free wherever it is, and this is the source of the freeing
+## (blows of a Truque or of a Badalada).
+var frees_as: StringName = &""
+## Tempo Parado: enemies stand still and do not attack.
+var enemies_frozen: bool = false
 ## The damage being dealt is fire.
 var damage_is_fire: bool = false
 ## While enemy_killed is emitted: it fell to the player's fire / under a status.
@@ -341,6 +354,15 @@ var _rally_at: Vector3 = Vector3.ZERO
 var _rally_until: float = 0.0
 var _rally_speed: float = 1.0
 var _rally_spread: float = 1.0
+## Wall instead of a disc (Trincheira): half its length along _rally_side, or the radius of a
+## closed ring.
+var _rally_side: Vector2 = Vector2.ZERO
+var _rally_half: float = 0.0
+var _rally_ring: float = 0.0
+## Allies that only visit (Baú Virado): they leave when the wave ends and take no place in the
+## horde, in its Force or in a fusion.
+var _guest: PackedByteArray
+var guest_count: int = 0
 
 # Free list (stack of unused indices) and compact list of alive indices.
 var _free: PackedInt32Array
@@ -596,7 +618,7 @@ func step(delta: float) -> void:
 func spawn_unit(type_index: int, team: int, at: Vector3, level: int = 1) -> int:
 	if not _is_setup or type_index < 0 or type_index >= _type_count:
 		return -1
-	if team == TEAM_ALLY and (ally_count >= ally_cap or no_allies):
+	if team == TEAM_ALLY and not _inviting and (ally_count - guest_count >= ally_cap or no_allies):
 		return -1
 	if team == TEAM_ENEMY and enemy_count >= enemy_cap:
 		return -1
@@ -606,6 +628,7 @@ func spawn_unit(type_index: int, team: int, at: Vector3, level: int = 1) -> int:
 	var i: int = _free[_free_count]
 	_alive[i] = 1
 	_dying[i] = 0
+	_guest[i] = 1 if _inviting else 0
 	_team[i] = team
 	_type[i] = type_index
 	_level[i] = maxi(level, 1)
@@ -648,6 +671,36 @@ func spawn_unit(type_index: int, team: int, at: Vector3, level: int = 1) -> int:
 	else:
 		enemy_count += 1
 	return i
+
+
+var _inviting: bool = false
+
+
+## An ally that fights until the wave ends (dismiss_guests), even with a full horde. Returns its
+## index or -1.
+func spawn_guest(type_index: int, at: Vector3, level: int) -> int:
+	_inviting = true
+	var i: int = spawn_unit(type_index, TEAM_ALLY, at, level)
+	_inviting = false
+	if i >= 0:
+		guest_count += 1
+		_flash[i] = config.absorb_flash_seconds
+	return i
+
+
+func is_guest(index: int) -> bool:
+	return is_alive(index) and _guest[index] != 0
+
+
+## The visitors go home. Returns how many.
+func dismiss_guests() -> int:
+	var gone: int = 0
+	for k: int in range(_alive_count - 1, -1, -1):
+		var i: int = _alive_list[k]
+		if _guest[i] != 0:
+			_free_unit(i)
+			gone += 1
+	return gone
 
 
 ## Creates an enemy elite (design section 8): EliteConfig size, hp and damage. Returns its
@@ -911,50 +964,6 @@ func most_numerous_type() -> int:
 	return best
 
 
-## Removes exactly [param amount] of Force of one type (Oferenda). Rule: units go one by one
-## from the level that has the most bodies, as long as one is worth no more than what is
-## still missing; when only bigger veterans are left, the smallest one goes and the change
-## comes back as smaller units. Positions of the units taken go to [param places].
-## Returns the Force removed (0 if there was not enough: nothing is touched).
-func sacrifice_force(type_index: int, amount: int, places: PackedVector3Array) -> int:
-	places.clear()
-	if amount <= 0 or _stepping or sacrificable_force(type_index) < amount:
-		return 0
-	var missing: int = amount
-	while missing > 0:
-		var level: int = -1
-		var most: int = 0
-		for l: int in range(1, _level_slots):
-			if count_allies(type_index, l) > most and force_for_level(l) <= missing:
-				most = count_allies(type_index, l)
-				level = l
-		if level < 0:
-			for l: int in range(1, _level_slots):
-				if count_allies(type_index, l) > 0:
-					level = l
-					break
-		var taken: int = _first_ally(type_index, level)
-		if taken < 0:
-			break
-		places.append(_position[taken])
-		missing -= force_for_level(level)
-		_free_unit(taken)
-	var change: int = -missing
-	for l: int in range(_level_slots - 1, 0, -1):
-		while change >= force_for_level(l) and not places.is_empty():
-			change -= force_for_level(l)
-			spawn_unit(type_index, TEAM_ALLY, places[places.size() - 1] + Vector3(0.3 * float(l), 0.0, 0.2 * float(change % 3)), l)
-	return amount
-
-
-func _first_ally(type_index: int, level: int) -> int:
-	for k: int in _alive_count:
-		var i: int = _alive_list[k]
-		if _team[i] == TEAM_ALLY and _type[i] == type_index and _level[i] == level and (_flags[i] & FLAG_ELITE) == 0:
-			return i
-	return -1
-
-
 ## Every living unit of a team into [param out]. Returns how many.
 func living_units(team: int, out: PackedInt32Array) -> int:
 	var found: int = 0
@@ -1194,12 +1203,40 @@ func damage_unit(index: int, amount: float, attacker_team: int) -> bool:
 			amount *= 1.0 + _confused_bonus
 		if controlled_damage > 0.0 and _status_until[index] > sim_time:
 			amount *= 1.0 + controlled_damage
-		dealt[damage_source] += minf(amount, _hp[index])
+		count_dealt(minf(amount, _hp[index]))
 	_hp[index] -= amount
 	if _hp[index] > 0.0:
 		return false
 	_hp[index] = 0.0
 	kill_unit(index, attacker_team)
+	return true
+
+
+## Adds damage really taken off an enemy to who dealt it (bosses call it too).
+func count_dealt(amount: float) -> void:
+	var lent: float = 0.0
+	if damage_source == Source.HORDE and crew_factor > 1.0:
+		lent = 1.0 - 1.0 / crew_factor
+		dealt[Source.CHIME] += amount * lent
+	elif damage_source == Source.WEAPON and weapon_factor * weapon_growth > 1.0:
+		lent = 1.0 - 1.0 / (weapon_factor * weapon_growth)
+		var by_trick: float = (weapon_factor - 1.0) / (weapon_factor + weapon_growth - 2.0)
+		dealt[Source.TRICK] += amount * lent * by_trick
+		dealt[Source.CHIME] += amount * lent * (1.0 - by_trick)
+	dealt[damage_source] += amount * (1.0 - lent)
+
+
+## Takes off all the life an enemy has left and sets it free where it is. False inside the
+## simulation loop or if there is nobody to free.
+func cut_thread(index: int, source: StringName) -> bool:
+	if _stepping or not is_alive(index) or _team[index] != TEAM_ENEMY or _dying[index] != 0:
+		return false
+	var before: StringName = frees_as
+	frees_as = source
+	count_dealt(_hp[index])
+	_hp[index] = 0.0
+	_resolve_death(index)
+	frees_as = before
 	return true
 
 
@@ -1226,7 +1263,7 @@ func count_freed(type_index: int, at: Vector3, source: StringName) -> void:
 func convert_unit(index: int, source: StringName = &"aura") -> bool:
 	if no_allies:
 		return _send_home(index, source)
-	if not is_alive(index) or _team[index] != TEAM_ENEMY or ally_count >= ally_cap:
+	if not is_alive(index) or _team[index] != TEAM_ENEMY or ally_count - guest_count >= ally_cap:
 		return false
 	var type_index: int = _type[index]
 	_team[index] = TEAM_ALLY
@@ -1289,7 +1326,7 @@ func fuse(type_index: int, level: int) -> int:
 	var centroid: Vector3 = Vector3.ZERO
 	for k: int in _alive_count:
 		var i: int = _alive_list[k]
-		if _team[i] == TEAM_ALLY and _type[i] == type_index and _level[i] == level and _dying[i] == 0 and (_flags[i] & FLAG_ELITE) == 0:
+		if _team[i] == TEAM_ALLY and _type[i] == type_index and _level[i] == level and _dying[i] == 0 and _guest[i] == 0 and (_flags[i] & FLAG_ELITE) == 0:
 			_fusion_buffer[picked] = i
 			centroid += _position[i]
 			picked += 1
@@ -1747,6 +1784,45 @@ func rally(at: Vector3, seconds: float, speed_multiplier: float) -> void:
 	_rally_until = sim_time + seconds
 	_rally_speed = speed_multiplier
 	_rally_spread = RALLY_SPACING * sqrt(float(maxi(ally_count, 1)))
+	_rally_half = 0.0
+	_rally_ring = 0.0
+
+
+## Trincheira: the horde lines up in two rows [param half] metres to each side of [param at],
+## along [param side]; with [param ring] above 0 it closes a circle of that radius instead.
+func line_up(at: Vector3, side: Vector2, half: float, ring: float, seconds: float, speed_multiplier: float) -> void:
+	rally(at, seconds, speed_multiplier)
+	_rally_side = side
+	_rally_half = half
+	_rally_ring = ring
+
+
+## The wall goes on with the Guardian or marches.
+func move_rally(at: Vector3) -> void:
+	_rally_at = at
+
+
+## The middle of the horde ([param fallback] with nobody in it).
+func crew_center(fallback: Vector3) -> Vector3:
+	var sum: Vector3 = Vector3.ZERO
+	var count: int = 0
+	for k: int in _alive_count:
+		var i: int = _alive_list[k]
+		if _team[i] == TEAM_ALLY:
+			sum += _position[i]
+			count += 1
+	return sum / float(count) if count > 0 else fallback
+
+
+## Atacar!: every ally that can move runs [param distance] metres in one direction. Returns how
+## many went.
+func charge_crew(direction: Vector2, distance: float, speed: float) -> int:
+	var went: int = 0
+	for k: int in _alive_count:
+		var i: int = _alive_list[k]
+		if _team[i] == TEAM_ALLY and start_rush(i, direction, distance, speed, 0.0):
+			went += 1
+	return went
 
 
 func is_rallying() -> bool:
@@ -2318,6 +2394,7 @@ func _simulate(delta: float) -> void:
 	var now: float = sim_time
 	var slow_mult: float = config.slow_speed_multiplier
 	var rallying: bool = now < _rally_until
+	var frozen: bool = enemies_frozen
 	var confusion_mult: float = config.confusion_speed_multiplier
 	for k: int in _alive_count:
 		var i: int = _alive_list[k]
@@ -2338,6 +2415,13 @@ func _simulate(delta: float) -> void:
 			interval = hunter_rest
 		# Statuses: one comparison for the units that have none.
 		var st: int = 0
+		if frozen and team == TEAM_ENEMY:
+			# Tempo Parado: nothing about it goes on, not even its rest.
+			_velocity[i] = Vector3.ZERO
+			if _status_shown[i] != 1:
+				_status_shown[i] = 1
+				_render_dirty[i] = 1
+			continue
 		if _status_until[i] > now:
 			if _stun[i] > now:
 				st |= ST_STUN
@@ -2483,6 +2567,15 @@ func _simulate(delta: float) -> void:
 			var rd: float = _rally_spread * sqrt(fposmod(float(i) * 0.6180339, 1.0))
 			var rx: float = _rally_at.x + cos(ra) * rd - p.x
 			var rz: float = _rally_at.z + sin(ra) * rd - p.z
+			if _rally_ring > 0.0:
+				rx = _rally_at.x + cos(ra) * _rally_ring - p.x
+				rz = _rally_at.z + sin(ra) * _rally_ring - p.z
+			elif _rally_half > 0.0:
+				# Two rows, spread evenly.
+				var place: float = (fposmod(float(i) * 0.6180339, 1.0) * 2.0 - 1.0) * _rally_half
+				var back: float = 0.45 if (i & 1) == 0 else -0.45
+				rx = _rally_at.x + _rally_side.x * place - _rally_side.y * back - p.x
+				rz = _rally_at.z + _rally_side.y * place + _rally_side.x * back - p.z
 			var rl: float = sqrt(rx * rx + rz * rz)
 			if rl > ARRIVE_DISTANCE:
 				var rs: float = speed * _rally_speed * minf(1.0, rl / ARRIVE_SLOWDOWN) / rl
@@ -2721,7 +2814,7 @@ func _charge_hit(i: int, p: Vector3) -> float:
 
 ## Damage multiplier of one ally: Dons and relics, formation, tribe and timed buffs.
 func _ally_damage_factor(i: int) -> float:
-	var factor: float = ally_damage_multiplier * active_formation().ally_damage_multiplier * crowd_factor()
+	var factor: float = crew_factor * ally_damage_multiplier * active_formation().ally_damage_multiplier * crowd_factor() * (1.0 + bond_bonus())
 	if _level[i] > 1:
 		factor *= veteran_power
 	factor *= 1.0 + _type_stat[_type[i] * UNIT_STATS + UnitStatModifierData.Stat.DAMAGE]
@@ -2731,6 +2824,11 @@ func _ally_damage_factor(i: int) -> float:
 
 
 ## Bond of the crowd: the horde and the weapons hit harder for every 10 allies alive.
+## Crew damage that the size of the crew gives now (0.08 = 8% with 80 allies at 1% each ten).
+func bond_bonus() -> float:
+	return ally_bond * floorf(float(ally_count - guest_count) / 10.0)
+
+
 func crowd_factor() -> float:
 	var pairs: int = mini(weapons_in_hand, floori(float(ally_count) / float(maxi(config.teamwork_allies, 1)))) if teamwork > 0.0 else 0
 	return 1.0 + crowd_bond * float(ally_count) * 0.1 + teamwork * float(pairs)
@@ -2764,7 +2862,10 @@ func _melee_hit(i: int, target_index: int) -> void:
 					apply_status(target_index, Status.STUN, stun)
 			if (_flags[target_index] & FLAG_HUNTER) != 0 and hunter_config != null:
 				amount *= hunter_config.damage_from_allies
+			if _guest[i] != 0:
+				damage_source = Source.CHIME
 			_credit(ty, amount, damage_unit(target_index, amount, TEAM_ALLY))
+			damage_source = Source.HORDE
 		elif target_index == TARGET_BOSS:
 			_note_boss_damage(_boss_part[i], amount)
 			_credit(ty, amount, false)
@@ -2854,6 +2955,8 @@ func _flush_guardian_damage() -> void:
 
 ## Keeps the Legion Force totals and the (type, level) ally counts. Called for allies only.
 func _add_force(i: int, sign_value: int) -> void:
+	if _guest[i] != 0:
+		return
 	var f: int = force_for_level(_level[i]) * sign_value
 	legion_force += f
 	_force_by_type[_type[i]] += f
@@ -2911,7 +3014,8 @@ func _resolve_death(i: int) -> void:
 		var dx: float = p.x - aura_center.x
 		var dz: float = p.z - aura_center.z
 		var inside: bool = aura_radius > 0.0 and dx * dx + dz * dz <= aura_radius * aura_radius
-		var blessed: bool = (_flags[i] & FLAG_BLESSED) != 0
+		var power: StringName = frees_as
+		var blessed: bool = (_flags[i] & FLAG_BLESSED) != 0 or power != &""
 		# A listener may save this enemy (convert_dying). Kills set off by the listeners come
 		# back here, so the state is kept on the stack.
 		var outer: bool = _resolving_enemy
@@ -2932,7 +3036,7 @@ func _resolve_death(i: int) -> void:
 		if rescue != &"" and not inside and not blessed and _convert_with_room(i, rescue):
 			return
 		if inside or blessed:
-			if _convert_with_room(i, &"aura" if inside else &"totem"):
+			if _convert_with_room(i, power if power != &"" else (&"aura" if inside else &"totem")):
 				return
 			GameState.add_luz(config.ally_cap_full_luz)
 		# Outside the aura the Luz drop is a pickup on the ground (LuzPickups listens to
@@ -2950,7 +3054,7 @@ func _resolve_death(i: int) -> void:
 func _convert_with_room(i: int, source: StringName) -> bool:
 	if convert_unit(i, source):
 		return true
-	return ally_count >= ally_cap and ally_cap > 0 and fuse_most_numerous() and convert_unit(i, source)
+	return ally_count - guest_count >= ally_cap and ally_cap > 0 and fuse_most_numerous() and convert_unit(i, source)
 
 
 func _free_unit(i: int) -> void:
@@ -2965,6 +3069,9 @@ func _free_unit(i: int) -> void:
 	if _team[i] == TEAM_ALLY:
 		ally_count -= 1
 		_add_force(i, -1)
+		if _guest[i] != 0:
+			_guest[i] = 0
+			guest_count -= 1
 	else:
 		enemy_count -= 1
 	# Swap-remove from the compact alive list.
@@ -3194,6 +3301,8 @@ func _allocate_units() -> void:
 	_team = _bytes(n)
 	_flags = _bytes(n)
 	_render_dirty = _bytes(n)
+	_guest = _bytes(n)
+	guest_count = 0
 	_type = _ints(n, 0)
 	_level = _ints(n, 1)
 	_target = _ints(n, NO_TARGET)

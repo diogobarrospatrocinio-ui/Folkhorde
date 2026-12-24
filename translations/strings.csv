@@ -1,7 +1,7 @@
 keys,pt_BR,en
 GAME_TITLE,Meia-Noite,Sock O'Clock
 GUARDIAN_IBERE_NAME,Meia Comum,Plain Sock
-GUARDIAN_IBERE_DESC,"Equilibrada: 3 armas e uma turma média. As armas crescem com cada aliado vivo.","Balanced: 3 weapons and a medium crew. Weapons grow with every living ally."
+GUARDIAN_IBERE_DESC,A costureira da caixa: muitas armas e uma turma pequena.,The seamstress of the box: many weapons and a small crew.
 UNIT_SAPO_NAME,Sapo de Corda,Wind-Up Frog
 UNIT_MORCEGO_NAME,Aviãozinho de Papel,Paper Plane
 HUD_LEGION_FORCE,FORÇA DA TURMA,CREW FORCE
@@ -20,13 +20,13 @@ HUD_LEVEL,Nível %d,Level %d
 FORMATION_ESCUDO,Escudo,Shield
 FORMATION_INVESTIDA,Investida,Charge
 FORMATION_CACADA,Caçada,Hunt
-TOAST_FUSION,3 iguais = 1 veterano!,3 alike = 1 veteran!
+TOAST_FUSION,3 iguais = 1 Grandão!,3 alike = 1 Big One!
 TOAST_FORMATIONS,Formações liberadas! Q / E (LB / RB) troca a formação,Formations unlocked! Q / E (LB / RB) changes formation
 LEVELUP_TITLE,Nível %d!,Level %d!
 LEVELUP_HINT,"Escolha uma carta: 1, 2, 3, o mouse ou o controle","Pick a card: 1, 2, 3, the mouse or the controller"
 LEVELUP_NEW,Novo!,New!
 LEVELUP_LEVEL,Nível %d,Level %d
-LEVELUP_BOON,Costura,Stitch
+LEVELUP_BOON,Bordado,Embroidery
 LEVELUP_REROLL,Trocar cartas (grátis: %d),Reroll (free: %d)
 LEVELUP_SKIP,Pular (+%d Retalhos),Skip (+%d Scraps)
 WEAPON_ZARABATANA_NAME,Estilingue de Botões,Button Slingshot
@@ -94,26 +94,15 @@ TRIBE_MULA_9,imunes a lentidão,immune to slowing
 TRIBE_MULA_27,corrida a cada 12 s,race every 12 s
 HUD_TRIBE_NEAR,%s %d/%d: %s,%s %d/%d: %s
 HUD_TRIBE_REACHED,%s com %d de Força: %s!,%s at %d Force: %s!
-HUD_NEEDS_FORCE,Precisa de %d,Needs %d
-HUD_OFFERING,Grande Show,Big Show
-TOAST_OFFERING,Grande Show liberado! Shift (ou X) gasta 10 de Força num número enorme,Big Show unlocked! Shift (or X) spends 10 Force on a huge number
-OFFERING_SAPO,Chuva de Cola!,Glue Rain!
-OFFERING_MORCEGO,Esquadrilha!,Squadron!
-OFFERING_ONCA,Estouro de Dinos!,Dino Stampede!
-OFFERING_SACI,Tornado!,Tornado!
-OFFERING_CURUPIRA,Novelo Vivo!,Living Yarn!
-OFFERING_MULA,Grande Corrida!,Big Race!
 TRAIN_NAME,Treinar %s,Train %s
 TRAIN_DESC,"Conta como +%d de Força de %s para os bônus de coleção (3, 9 e 27).","Counts as +%d Force of %s for the collection bonuses (3, 9 and 27)."
 RELIC_PENA_DO_UIRAPURU_NAME,Bailarina da Caixinha,Music Box Dancer
 RELIC_GORRO_DO_SACI_NAME,Gorro de Dormir,Sleeping Cap
-RELIC_GORRO_DO_SACI_DESC,1 de cada 5 inimigos derrotados fora da luz também vira aliado.,1 in 5 enemies defeated outside the light also joins you.
-ABILITY_GRITO_DA_MATA,Chulé,Stinky Wave
+RELIC_GORRO_DO_SACI_DESC,"A cada {triggers.0.every_nth} inimigos derrotados fora da luz, um também é libertado.","For every {triggers.0.every_nth} enemies defeated outside the light, one is freed too."
 BOON_PASSO_LIGEIRO_NAME,Rodinhas,Little Wheels
 BOON_ELO_DA_TRIBO_NAME,Colecionador,Collector
 BOON_BENCAO_DA_FUSAO_NAME,Remendo Caprichado,Careful Patch
 BOON_VIGOR_DO_GUARDIAO_NAME,Lã Grossa,Thick Wool
-TOUCH_OFFERING,Grande Show,Big Show
 WEAPON_FOGO_DE_TOCHA_NAME,Vela de Aniversário,Birthday Candle
 WEAPON_FOGO_DE_TOCHA_DESC,Deixa um rastro de fogo por onde você anda.,Leaves a trail of fire where you walk.
 WEAPON_MARACA_NAME,Chocalho,Baby Rattle
@@ -122,7 +111,6 @@ WEAPON_BOLEADEIRA_NAME,Ioiô,Yo-Yo
 WEAPON_BOLEADEIRA_DESC,"Fere e prende inimigos no lugar, primeiro os de dentro da luz.","Hurts enemies and ties them to the spot, first those inside the light."
 WEAPON_TAMBOR_DE_GUERRA_NAME,Tambor de Lata,Tin Drum
 WEAPON_TAMBOR_DE_GUERRA_DESC,Cada batida fere os inimigos e fortalece os aliados perto.,Every beat hurts the enemies and strengthens nearby allies.
-TOUCH_ABILITY,Habilidade,Ability
 BOSS_BOITATA,TREM ELÉTRICO,ELECTRIC TRAIN
 BOSS_BOITATA_WITH_ARTICLE,O TREM ELÉTRICO,THE ELECTRIC TRAIN
 BOSS_CUCA,MARIONETISTA,THE PUPPETEER
@@ -148,15 +136,15 @@ PAUSE_TITLE,Pausa,Paused
 PAUSE_CONTINUE,Continuar,Continue
 PAUSE_RESTART,Recomeçar a partida,Restart the run
 RELIC_FOGUEIRA_DOS_ANCESTRAIS_NAME,Bolsa de Água Quente,Hot Water Bottle
-RELIC_FOGUEIRA_DOS_ANCESTRAIS_DESC,Aliados perto de você recuperam 1 de vida por segundo.,Allies near you regain 1 life per second.
+RELIC_FOGUEIRA_DOS_ANCESTRAIS_DESC,Aliados a até {triggers.0.action.radius} m da Meia recuperam {triggers.0.action.amount} de vida por segundo.,Allies within {triggers.0.action.radius} m of the Sock regain {triggers.0.action.amount} life per second.
 RELIC_COCAR_DO_CACIQUE_NAME,Chapéu de Jornal,Newspaper Hat
 RELIC_FOGO_FATUO_NAME,Vela Estrelinha,Sparkler
-RELIC_FOGO_FATUO_DESC,Aliados que caem explodem em chamas.,Allies that fall burst into flames.
+RELIC_FOGO_FATUO_DESC,Cada aliado que cai explode: {triggers.0.action.damage} de dano em {triggers.0.action.radius} m.,Each ally that falls explodes: {triggers.0.action.damage} damage within {triggers.0.action.radius} m.
 RELIC_LUA_CHEIA_NAME,Despertador,Alarm Clock
-RELIC_LUA_CHEIA_DESC,"A cada 30 s, a turma fica 50% maior e mais forte por 5 s.",Every 30 s the crew grows 50% bigger and stronger for 5 s.
+RELIC_LUA_CHEIA_DESC,"A cada {triggers.0.interval} s, a turma fica {triggers.0.action.ally_size+%} maior e com {triggers.0.action.modifiers.0.value%} mais dano por {triggers.0.action.seconds} s.",Every {triggers.0.interval} s the crew grows {triggers.0.action.ally_size+%} bigger and deals {triggers.0.action.modifiers.0.value%} more damage for {triggers.0.action.seconds} s.
 RELIC_PACTO_COM_A_NOITE_NAME,Lanterna de Bolso,Pocket Flashlight
 RELIC_CORACAO_DA_MATA_NAME,Tesoura Encantada,Enchanted Scissors
-RELIC_CORACAO_DA_MATA_DESC,"Com 100 de Força, uma Tesourada grátis a cada 20 s.","At 100 Force, a free Snip every 20 s."
+RELIC_CORACAO_DA_MATA_DESC,"Com {triggers.0.min_force} de Força ou mais, uma Tesourada grátis a cada {triggers.0.interval} s.","At {triggers.0.min_force} Force or more, a free Snip every {triggers.0.interval} s."
 LEVELUP_EVOLUTION,EVOLUÇÃO de %s,EVOLUTION of %s
 WEAPON_TESOURA_NAME,Tesoura de Picotar,Pinking Shears
 WEAPON_TESOURA_DESC,Cortes rápidos em quem está na sua frente. Faz muitos críticos.,Quick cuts at whoever is in front of you. Many critical blows.
@@ -228,8 +216,8 @@ CHALLENGE_ONDA_5,Chegar à onda 5,Reach wave 5
 CHALLENGE_FORCA_50,Ter 50 de Força da Turma,Reach 50 Crew Force
 CHALLENGE_LOBISOMEM,Derrotar o Urso Rasgado,Defeat the Torn Teddy
 CHALLENGE_PURIFICAR_25,Cortar 25 fios de uma vez numa Tesourada,Cut 25 threads at once in one Snip
-CHALLENGE_VETERANO,Ter um brinquedo nível 3,Own a level 3 toy
-CHALLENGE_OFERENDAS_5,Fazer 5 Grandes Shows numa partida,Put on 5 Big Shows in one run
+CHALLENGE_VETERANO,Ter um Grandão nível 3,Own a level 3 Big One
+CHALLENGE_OFERENDAS_5,Tocar 5 Badaladas numa partida,Ring 5 Midnight Strikes in one run
 CHALLENGE_BOITATA,Derrotar o Trem Elétrico,Defeat the Electric Train
 CHALLENGE_ALTARES_3,Usar 3 objetos mágicos numa partida,Use 3 magical objects in one run
 CHALLENGE_VITORIA,Vencer a partida,Win the run
@@ -269,10 +257,9 @@ MENU_CHOOSE_GUARDIAN,Escolha a meia,Choose your sock
 MENU_DEBUG_RESET,[teste] Zerar progresso,[test] Reset progress
 MENU_DEBUG_UNLOCK,[teste] Liberar tudo,[test] Unlock everything
 GUARDIAN_JACI_NAME,Meia Furada,Holey Sock
-GUARDIAN_JACI_DESC,"Luta sozinha com 6 armas. Quem perde o fio vai para casa e deixa as armas mais fortes até o fim da onda.","Fights alone with 6 weapons. Freed toys go home and make the weapons stronger until the wave ends."
+GUARDIAN_JACI_DESC,A solitária: quem perde o fio vai para casa e fortalece as armas dela.,The loner: whoever loses the thread goes home and strengthens her weapons.
 WEAPON_ARCO_DA_LUA_NAME,Agulha e Linha,Needle and Thread
 WEAPON_ARCO_DA_LUA_DESC,Agulha que atravessa os inimigos em linha.,A needle that goes through the enemies in a line.
-ABILITY_CHAMADO,Assobio,Whistle
 CUCA_LINE_HORDE_1,Devolve os meus brinquedos!,Give me back my toys!
 CUCA_LINE_HORDE_2,Isso não vai ficar assim!,This is not over!
 CUCA_LINE_HORDE_3,Quem deixou você cortar os meus fios?!,Who said you could cut my threads?!
@@ -376,9 +363,9 @@ RELIC_BERRANTE_NAME,Apito de Juiz,Referee Whistle
 RELIC_CORRENTE_DA_MULA_NAME,Pilha Esquentada,Hot Battery
 RELIC_MUIRAQUITA_NAME,Medalha de Papelão,Cardboard Medal
 RELIC_CACHIMBO_DO_SACI_NAME,Cata-Vento,Pinwheel
-RELIC_CACHIMBO_DO_SACI_DESC,"A cada 10 s, um redemoinho junta os inimigos perto de você.",Every 10 s a whirlwind gathers the enemies near you.
+RELIC_CACHIMBO_DO_SACI_DESC,"A cada {triggers.0.interval} s, um redemoinho junta os inimigos a até {triggers.0.action.radius} m por {triggers.0.action.seconds} s.",Every {triggers.0.interval} s a whirlwind gathers the enemies within {triggers.0.action.radius} m for {triggers.0.action.seconds} s.
 RELIC_TICAO_NAME,Fusível Queimado,Blown Fuse
-RELIC_TICAO_DESC,1 de cada 4 inimigos queimados deixa fogo no chão.,1 in 4 burned enemies leaves fire on the ground.
+RELIC_TICAO_DESC,"A cada {triggers.0.every_nth} inimigos queimados, um deixa fogo no chão por {triggers.0.action.effect.lifetime} s.","For every {triggers.0.every_nth} burned enemies, one leaves fire on the ground for {triggers.0.action.effect.lifetime} s."
 RELIC_CESTO_DE_PALHA_NAME,Cupom de Desconto,Discount Coupon
 RELIC_VOTO_DE_SILENCIO_NAME,Placa de Não Perturbe,Do Not Disturb Sign
 RELIC_COLAR_DE_DENTES_NAME,Colar de Macarrão,Macaroni Necklace
@@ -394,26 +381,26 @@ ATTRIBUTE_PES_LEVES_NAME,Sola Escorregadia,Slippery Sole
 ATTRIBUTE_BRACO_FORTE_NAME,Punho Firme,Firm Cuff
 ATTRIBUTE_MAO_LIGEIRA_NAME,Dedos Rápidos,Quick Fingers
 ATTRIBUTE_OLHO_CERTEIRO_NAME,Olho de Botão,Button Eye
-ATTRIBUTE_SOPRO_DE_BRASA_NAME,Lã Quentinha,Toasty Wool
+ATTRIBUTE_SOPRO_DE_BRASA_NAME,Punho Comprido,Long Cuff
 ATTRIBUTE_MANHA_NAME,Nó Cego,Tight Knot
-ATTRIBUTE_FE_DA_MATA_NAME,Faz de Conta,Make-Believe
+ATTRIBUTE_FE_DA_MATA_NAME,Corda do Relógio,Clock Winder
 ATTRIBUTE_UNIAO_NAME,Mais Amigos,More Friends
 ATTRIBUTE_BRAVURA_NAME,Coragem de Pano,Cloth Courage
-ATTRIBUTE_LINHAGEM_NAME,Etiqueta Antiga,Vintage Label
+ATTRIBUTE_LINHAGEM_NAME,Mola Nova,New Spring
 ATTRIBUTE_COLHEITA_NAME,Bolso Fundo,Deep Pocket
 BOON_CHAMA_QUE_CONVIDA_NAME,Lareira Amiga,Friendly Fireplace
-BOON_CHAMA_QUE_CONVIDA_DESC,"Por nível, 8% dos inimigos que caem no seu fogo viram aliados, mesmo fora da luz.","Per level, 8% of the enemies that fall in your fire join you, even outside the light."
+BOON_CHAMA_QUE_CONVIDA_DESC,"{triggers.0.chance%} dos inimigos que caem no seu fogo viram aliados, mesmo fora da luz.","{triggers.0.chance%} of the enemies that fall in your fire join you, even outside the light."
 BOON_LACO_DA_CAIPORA_NAME,Laço de Presente,Gift Bow
-BOON_LACO_DA_CAIPORA_DESC,"Por nível, 10% dos inimigos que caem presos ou atordoados viram aliados, mesmo fora da luz.","Per level, 10% of the enemies that fall tied or stunned join you, even outside the light."
+BOON_LACO_DA_CAIPORA_DESC,"{triggers.0.chance%} dos inimigos que caem presos ou atordoados viram aliados, mesmo fora da luz.","{triggers.0.chance%} of the enemies that fall tied or stunned join you, even outside the light."
 BOON_MAOS_DE_CACADOR_NAME,Mãos de Malabarista,Juggler's Hands
 BOON_SANGUE_ANTIGO_NAME,Herança da Vovó,Grandma's Heirloom
 BOON_MESA_FARTA_NAME,Aplausos,Applause
 BOON_UM_POR_TODOS_NAME,Um por Todos,One for All
 BOON_CACA_SOLITARIA_NAME,Meia Sem Par,Odd Sock
 BOON_BRASA_VIVA_NAME,Faísca na Ponta,Sparking Tip
-BOON_BRASA_VIVA_DESC,"Por nível, 5% dos golpes das armas deixam fogo no chão.","Per level, 5% of weapon blows leave fire on the ground."
-GUARDIAN_IBERE_STYLE,"Turma e armas crescem juntas.","Crew and weapons grow together."
-GUARDIAN_JACI_STYLE,"Sozinha, e cada vez mais forte.","Alone, and stronger every second."
+BOON_BRASA_VIVA_DESC,{triggers.0.chance%} dos golpes das armas deixam fogo no chão por {triggers.0.action.effect.lifetime} s.,{triggers.0.chance%} of weapon blows leave fire on the ground for {triggers.0.action.effect.lifetime} s.
+GUARDIAN_IBERE_STYLE,A costureira,The seamstress
+GUARDIAN_JACI_STYLE,A solitária,The loner
 MENU_CHOOSE_WEAPON,Arma inicial,Starting weapon
 MENU_START,Começar,Start
 MENU_NIGHT,Noite %d: %s,Night %d: %s
@@ -431,11 +418,11 @@ NOITE_ETERNA_DESC,Regra nova: chefes sempre em Fúria e sem cura entre as ondas 
 UNLOCK_DESAFIO_DIARIO,Desafio Diário,Daily Challenge
 END_NIGHT_OPENED,Noite %d aberta: %s,Night %d open: %s
 PATH_MULTIDAO,Turma,Crew
-PATH_VETERANOS,Veteranos,Veterans
+PATH_VETERANOS,Grandões,Big Ones
 PATH_ARMAS,Armas,Weapons
 PATH_FOGO,Fogo,Fire
 PATH_CONTROLE,Controle,Control
-PATH_OFERENDA,Show,Show
+PATH_OFERENDA,Relógio,Clock
 LEVELUP_ATTRIBUTE,Atributo,Attribute
 LEVELUP_TOTAL,Total: %s,Total: %s
 SHOP_KIND_WEAPON,Arma,Weapon
@@ -468,84 +455,234 @@ WSTAT_CRIT,Crítico,Critical
 WSTAT_FIRE,Fogo,Fire
 WSTAT_LASTS,Dura,Lasts
 STAT_AURA_RADIUS,Tamanho da luz,Size of the light
-STAT_ALLY_CAP,Limite da turma,Crew limit
-STAT_ALLY_DAMAGE,Dano da turma,Crew damage
-STAT_ALLY_HP,Vida da turma,Crew life
-STAT_ALLY_ATTACK_SPEED,Ritmo da turma,Crew attack speed
-STAT_ALLY_SPEED,Passo da turma,Crew speed
-STAT_GUARDIAN_DAMAGE_TAKEN,Dano recebido,Damage taken
-STAT_GUARDIAN_MAX_HP,Vida da Meia,Sock life
-STAT_MAGNET_RADIUS,Ímã de Retalhos,Scrap magnet
-STAT_ABILITY_COOLDOWN,Recarga,Recharge
-STAT_TRIBE_FORCE,Força de cada coleção,Force of each collection
-STAT_CONVERT_LEVEL2_CHANCE,Chance de entrar no nível 2,Chance to join at level 2
-STAT_WEAPON_DAMAGE,Dano das armas,Weapon damage
-STAT_WEAPON_SPEED,Ritmo das armas,Weapon speed
-STAT_WEAPON_RANGE,Alcance das armas,Weapon reach
-STAT_WEAPON_CRIT,Golpe crítico,Critical blow
-STAT_WEAPON_REPEAT,Golpe duplo,Double strike
-STAT_FIRE_DAMAGE,Dano de fogo,Fire damage
-STAT_CONTROL_DURATION,Duração do controle,Control duration
-STAT_CONTROLLED_DAMAGE,Dano em presos,Damage to controlled
-STAT_OFFERING_POWER,Poder do Show,Show power
-STAT_OFFERING_COST,Força por Show,Force per Show
-STAT_OFFERING_ECHO,Bis do Show,Show encore
-STAT_VETERAN_POWER,Poder dos veteranos,Veteran power
-STAT_LUZ_GAIN,Retalhos ganhos,Scraps gained
-STAT_GUARDIAN_SPEED,Passo da Meia,Sock speed
-STAT_WAVE_HEAL,Cura entre ondas,Healing between waves
-STAT_SHOP_PRICE,Preços da loja,Shop prices
-STAT_ENEMY_COUNT,Inimigos,Enemies
-STAT_CROWD_BOND,Dano de todos por 10 aliados,Damage of all per 10 allies
-STAT_LONE_HUNTER,Dano das armas por aliado a menos de 40,Weapon damage per ally below 40
-STAT_FUSE_ALWAYS,Aliados iguais se fundem na hora,Equal allies merge at once
-STAT_FUSION_COUNT,Aliados por fusão,Allies per fusion
-STAT_FUSION_MAX_LEVEL,Nível máximo dos aliados,Top level of allies
-STAT_CROWD_ARMS,Dano das armas por aliado vivo,Weapon damage per living ally
+STAT_ALLY_CAP,Tamanho da turma,Crew size
+STAT_GUARDIAN_DAMAGE_TAKEN,Armadura,Armor
+STAT_GUARDIAN_MAX_HP,Vida,Life
+STAT_ABILITY_COOLDOWN,Recarga do Truque,Trick recharge
+STAT_WEAPON_DAMAGE,Dano,Damage
+STAT_WEAPON_SPEED,Ritmo,Rhythm
+STAT_WEAPON_RANGE,Alcance,Reach
+STAT_WEAPON_CRIT,Crítico,Critical
+STAT_LUZ_GAIN,Retalhos,Scraps
+STAT_GUARDIAN_SPEED,Velocidade,Speed
 TOAST_STORY,"É meia-noite. Quem cai dentro da sua luz perde o fio roxo e vira seu amigo!","It is midnight. Whoever falls inside your light loses the purple thread and becomes your friend!"
 TOAST_STORY_ALONE,"É meia-noite. Quem cai dentro da sua luz perde o fio roxo, vai para casa e fortalece suas armas!","It is midnight. Whoever falls inside your light loses the purple thread, goes home and strengthens your weapons!"
 SHOP_DOTS,Bolinhas = estilo de jogo. Junte itens da mesma cor:,Dots = play style. Collect items of one color:
 MENU_SOON,em breve,coming soon
 GUARDIAN_GENERAL_NAME,Meia General,General Sock
 GUARDIAN_BEBE_NAME,Meia de Bebê,Baby Sock
-GUARDIAN_IBERE_PRO,"Forte em tudo um pouco","A bit of everything"
-GUARDIAN_IBERE_CON,"Não é a melhor em nada","Best at nothing"
-GUARDIAN_GENERAL_DESC,"Comanda até 150 brinquedos e os lança para a frente com o Assobio. Só tem mão para 1 arma.","Commands up to 150 toys and sends them ahead with the Whistle. Only 1 weapon."
-GUARDIAN_GENERAL_STYLE,"A turma é a arma.","The crew is the weapon."
-GUARDIAN_GENERAL_PRO,"Turma enorme: até 150 amigos","Huge crew: up to 150 friends"
-GUARDIAN_GENERAL_CON,"Só 1 arma","Only 1 weapon"
-GUARDIAN_JACI_PRO,"6 armas que crescem a cada brinquedo libertado","6 weapons that grow with every freed toy"
-GUARDIAN_JACI_CON,"Nenhum aliado, nunca","No allies, ever"
-GUARDIAN_BEBE_DESC,"Pequena e muito rápida. Saia de um ataque marcado no último instante e ele explode nos inimigos.","Tiny and very fast. Leave a marked attack at the last instant and it blows up on the enemies."
-GUARDIAN_BEBE_STYLE,"Perigo é munição.","Danger is ammunition."
-GUARDIAN_BEBE_PRO,"Desvio no último instante explode","Last-instant dodges explode"
-GUARDIAN_BEBE_CON,"A menor vida de todas e pouco retalho","The least health of all and few scraps"
-ABILITY_REMENDO,"Remendo","Patch Up"
-ABILITY_CAMBALHOTA,"Cambalhota","Tumble"
-OFFERING_FREED,"O BURACÃO!","THE BIG HOLE!"
-TOAST_OFFERING_FREED,"Grande Show liberado! Shift (ou X) gasta 15 brinquedos libertados num estouro","Big Show unlocked! Shift (or X) spends 15 freed toys on a blast"
+GUARDIAN_GENERAL_DESC,A comandante: a turma dela é a maior de todas.,The commander: hers is the largest crew of all.
+GUARDIAN_GENERAL_STYLE,A comandante,The commander
+GUARDIAN_BEBE_DESC,"A ligeira: pequena, rápida e perigosa quando desvia.","The quick one: small, fast and dangerous when she dodges."
+GUARDIAN_BEBE_STYLE,A ligeira,The quick one
 TOAST_FREED,"%s foi para casa: %s. Suas armas ficam mais fortes!","%s went home: %s. Your weapons get stronger!"
 BOSS_FREED,"%s ESTÁ LIVRE!","%s IS FREE!"
-HUD_FREED,"LIVRES: ARMAS +%d%%","FREED: WEAPONS +%d%%"
+HUD_FREED,LIVRES NA ONDA,FREED THIS WAVE
 CARD_MAX_FREED,"Libertados numa onda","Freed in one wave"
 END_MAX_FREED,"Mais libertados numa onda","Most freed in one wave"
-STAT_FREED_POWER,"Força de cada brinquedo libertado","Strength of each freed toy"
-STAT_FREED_KEEP,"Força dos libertados que fica para a próxima onda","Freed strength kept for the next wave"
-STAT_DODGE_BLAST,"Dano da explosão do desvio","Damage of the dodge blast"
-STAT_DODGE_WINDOW,"Tempo para desviar no último instante","Time for a last-instant dodge"
-STAT_DODGE_HEAL,"Vida por desvio no último instante","Life per last-instant dodge"
-STAT_TEAMWORK,"Dano geral para cada par de 1 arma com 20 aliados","All damage for each pair of 1 weapon and 20 allies"
 MENU_BEST_NIGHT,"Melhor Noite vencida: %d · %s","Best Night won: %d · %s"
 MENU_BEST_NIGHT_NONE,"Melhor Noite vencida: nenhuma ainda","Best Night won: none yet"
 RELIC_CABO_DE_GUERRA_NAME,Cabo de Guerra,Tug-of-War
-RELIC_CABO_DE_GUERRA_DESC,"A turma puxa junto com as armas: com 3 armas e 60 aliados, o bônus vale por três.","The crew pulls along with the weapons: 3 weapons and 60 allies count three times."
 RELIC_CORDA_DE_PULAR_NAME,Corda de Pular,Jump Rope
-RELIC_CORDA_DE_PULAR_DESC,"A cada 10 brinquedos que entram na turma, armas e turma ficam 25% mais rápidas por 5 s.","Every 10 toys that join make weapons and crew 25% faster for 5 s."
+RELIC_CORDA_DE_PULAR_DESC,"A cada {triggers.0.every_nth} brinquedos que entram na turma, armas e turma atacam {triggers.0.action.modifiers.0.value%} mais rápido por {triggers.0.action.seconds} s.",Every {triggers.0.every_nth} toys that join make weapons and crew attack {triggers.0.action.modifiers.0.value%} faster for {triggers.0.action.seconds} s.
 RELIC_BANDEIRINHA_NAME,Bandeirinha,Little Flag
 RELIC_SOLDADINHO_DE_CHUMBO_NAME,Soldadinho de Chumbo,Tin Soldier
-RELIC_SOLDADINHO_DE_CHUMBO_DESC,"A cada 9 s a turma avança: 60% mais dano e 40% mais passo por 3 s.","Every 9 s the crew charges: 60% more damage and 40% more speed for 3 s."
+RELIC_SOLDADINHO_DE_CHUMBO_DESC,"A cada {triggers.0.interval} s, a turma causa {triggers.0.action.modifiers.0.value%} mais dano e anda {triggers.0.action.modifiers.1.value%} mais rápido por {triggers.0.action.seconds} s.",Every {triggers.0.interval} s the crew deals {triggers.0.action.modifiers.0.value%} more damage and walks {triggers.0.action.modifiers.1.value%} faster for {triggers.0.action.seconds} s.
 RELIC_LINHA_MAGICA_NAME,Linha Mágica,Magic Thread
 RELIC_BURACO_SEM_FUNDO_NAME,Buraco Sem Fundo,Bottomless Hole
 RELIC_CHUPETA_NAME,Chupeta,Pacifier
 RELIC_MAMADEIRA_NAME,Mamadeira,Baby Bottle
 SHOP_ONLY_FOR,Só para a %s,Only for the %s
+EXPLAIN_GUARDIAN_MAX_HP,a Meia aguenta {v} de dano antes de cair.,the Sock takes {v} damage before it falls.
+EXPLAIN_GUARDIAN_DAMAGE_TAKEN,cada golpe tira {v%} menos vida da Meia.,each blow takes {v%} less life from the Sock.
+EXPLAIN_GUARDIAN_DAMAGE_TAKEN_LESS,cada golpe tira {v%} mais vida da Meia.,each blow takes {v%} more life from the Sock.
+EXPLAIN_GUARDIAN_SPEED,a Meia anda {v%} mais rápido.,the Sock walks {v%} faster.
+EXPLAIN_GUARDIAN_SPEED_LESS,a Meia anda {v%} mais devagar.,the Sock walks {v%} slower.
+EXPLAIN_AURA_RADIUS,a luz alcança {v} m em volta da Meia. É dentro dela que os brinquedos perdem o fio.,"the light reaches {v} m around the Sock. Inside it, toys lose their thread."
+EXPLAIN_LUZ_GAIN,você ganha {v%} mais Retalhos.,you earn {v%} more Scraps.
+EXPLAIN_LUZ_GAIN_LESS,você ganha {v%} menos Retalhos.,you earn {v%} fewer Scraps.
+EXPLAIN_WEAPON_DAMAGE,suas armas causam {v%} mais dano.,your weapons deal {v%} more damage.
+EXPLAIN_WEAPON_DAMAGE_LESS,suas armas causam {v%} menos dano.,your weapons deal {v%} less damage.
+EXPLAIN_WEAPON_SPEED,suas armas atacam {v%} mais rápido.,your weapons attack {v%} faster.
+EXPLAIN_WEAPON_SPEED_LESS,suas armas atacam {v%} mais devagar.,your weapons attack {v%} slower.
+EXPLAIN_WEAPON_RANGE,suas armas alcançam {v%} mais longe.,your weapons reach {v%} farther.
+EXPLAIN_WEAPON_RANGE_LESS,suas armas alcançam {v%} mais perto.,your weapons reach {v%} less far.
+EXPLAIN_WEAPON_CRIT,cada golpe das armas tem {v%} de chance de causar o dobro do dano.,each weapon blow has a {v%} chance to deal double damage.
+EXPLAIN_WEAPON_CRIT_LESS,a chance de golpe em dobro das armas cai {v%}.,the chance of a double blow drops by {v%}.
+EXPLAIN_ALLY_CAP,até {v} brinquedos lutam ao seu lado.,up to {v} toys fight by your side.
+STAT_CREW_POWER,Força da turma,Crew strength
+EXPLAIN_CREW_POWER,cada brinquedo da turma tem {v%} mais dano e {v%} mais vida.,each toy of the crew has {v%} more damage and {v%} more life.
+EXPLAIN_CREW_POWER_LESS,cada brinquedo da turma tem {v%} menos dano e {v%} menos vida.,each toy of the crew has {v%} less damage and {v%} less life.
+EXPLAIN_ABILITY_COOLDOWN,o Truque volta em {v%} menos tempo.,the Trick is back in {v%} less time.
+EXPLAIN_ABILITY_COOLDOWN_LESS,o Truque demora {v%} mais para voltar.,the Trick takes {v%} longer to come back.
+STAT_CLOCK_SPEED,Velocidade do Relógio,Clock speed
+EXPLAIN_CLOCK_SPEED,o relógio da Badalada enche {v%} mais rápido.,the clock of the Midnight Strike fills {v%} faster.
+EXPLAIN_CLOCK_SPEED_LESS,o relógio da Badalada enche {v%} mais devagar.,the clock of the Midnight Strike fills {v%} slower.
+STAT_EFFECTS,Efeitos,Effects
+EXPLAIN_EFFECTS,o fogo queima {v%} mais; cola e atordoamento duram {v%} mais.,fire burns {v%} more; glue and stuns last {v%} longer.
+EXPLAIN_EFFECTS_LESS,o fogo queima {v%} menos; cola e atordoamento duram {v%} menos.,fire burns {v%} less; glue and stuns last {v%} shorter.
+STATS_MORE,Ver todos os atributos,See all the attributes
+STATS_LESS,Ver só os principais,See only the main ones
+STATS_TAP,Toque num atributo para saber o que ele faz.,Tap an attribute to see what it does.
+RULE_ALLY_ATTACK_SPEED,A turma ataca {v%} mais rápido,The crew attacks {v%} faster
+RULE_ALLY_SPEED,A turma anda {v%} mais rápido,The crew walks {v%} faster
+RULE_ALLY_SPEED_LESS,A turma anda {v%} mais devagar,The crew walks {v%} slower
+RULE_ALLY_DAMAGE,A turma causa {v%} mais dano,The crew deals {v%} more damage
+RULE_TRIBE_FORCE,Cada coleção conta {v} de Força a mais,Each collection counts {v} more Force
+RULE_CONVERT_LEVEL2_CHANCE,{v%} de chance de o brinquedo libertado já entrar como Grandão,{v%} chance that a freed toy joins as a Big One
+RULE_MAGNET_RADIUS,Puxa Retalhos {v%} mais longe,Pulls Scraps from {v%} farther
+RULE_CONTROLLED_DAMAGE,"{v%} mais dano em quem está preso, lento ou atordoado","{v%} more damage to whoever is tied, slowed or stunned"
+RULE_OFFERING_POWER,A Badalada dura {v%} mais,The Midnight Strike lasts {v%} longer
+RULE_OFFERING_POWER_LESS,A Badalada dura {v%} menos,The Midnight Strike lasts {v%} shorter
+RULE_OFFERING_ECHO,"Depois da Badalada, o relógio já volta com {v%} cheio",After the Midnight Strike the clock starts {v%} full
+RULE_VETERAN_POWER,Os Grandões têm {v%} mais dano e {v%} mais vida,Big Ones have {v%} more damage and {v%} more life
+RULE_WAVE_HEAL,"Entre as ondas, cura mais {v%} da vida","Between waves, heals {v%} more of the life"
+RULE_SHOP_PRICE_LESS,Tudo na loja custa {v%} menos,Everything in the shop costs {v%} less
+RULE_ENEMY_COUNT,Vêm {v%} mais inimigos,{v%} more enemies come
+RULE_CROWD_BOND,Turma e armas causam {v%} mais dano a cada dez aliados vivos,Crew and weapons deal {v%} more damage for every ten living allies
+RULE_LONE_HUNTER,As armas causam {v%} mais dano para cada aliado que faltar para {lone_allies},Weapons deal {v%} more damage for each ally short of {lone_allies}
+RULE_FUSE_ALWAYS,"Brinquedos iguais viram Grandão na hora, mesmo com vaga na turma","Equal toys become a Big One at once, even with room in the crew"
+RULE_FUSION_COUNT_LESS,Um Grandão precisa de {v} brinquedo a menos,A Big One needs {v} toy less
+RULE_FUSION_MAX_LEVEL,Os Grandões podem subir {v} nível a mais,Big Ones can go up {v} more level
+RULE_CROWD_ARMS,As armas causam {v%} mais dano para cada aliado vivo,Weapons deal {v%} more damage for each living ally
+RULE_FREED_POWER,"Cada brinquedo libertado fortalece as armas {v%} mais, e o limite também sobe {v%}","Each freed toy strengthens the weapons {v%} more, and the limit also rises {v%}"
+RULE_FREED_KEEP,{v%} dos libertados continuam contando na onda seguinte,{v%} of the freed toys still count in the next wave
+RULE_DODGE_BLAST,A explosão do desvio causa {v%} mais dano,The dodge blast deals {v%} more damage
+RULE_DODGE_WINDOW,Você tem {v} s a mais para desviar no último instante,You have {v} s more for a last-instant dodge
+RULE_DODGE_HEAL,Cada desvio no último instante cura {v} de vida,Each last-instant dodge heals {v} life
+RULE_TEAMWORK,Turma e armas causam {v%} mais dano para cada par de uma arma com {teamwork_allies} aliados,Crew and weapons deal {v%} more damage for each pair of one weapon and {teamwork_allies} allies
+ATTRIBUTE_LAMPIAO_NAME,Lampadinha,Little Bulb
+HUD_GROWING_FREED,Livres: +%d%% de dano,Freed: +%d%% damage
+HUD_GROWING_DODGE,Desvios: +%d%% de crítico,Dodges: +%d%% critical
+HUD_GROWING_CREW,Turma: +%d%% de dano,Crew: +%d%% damage
+TOAST_CLOCK,"O relógio enche quando você liberta brinquedos, desvia no último instante e acerta Truques. À meia-noite: Shift (ou X)!","The clock fills when you free toys, dodge at the last instant and land Tricks. At midnight: Shift (or X)!"
+TOAST_TRICK_UNLOCKED,Truque novo liberado: %s! Escolha-o na próxima partida,New Trick unlocked: %s! Choose it in the next run
+TRICK_UPGRADE_TITLE,%s: escolha uma mudança,%s: choose a change
+TRICK_UPGRADE_HINT,"Ela vale até o fim da partida. Teclas 1 e 2, mouse, toque ou controle","It lasts for the whole run. Keys 1 and 2, mouse, touch or controller"
+MENU_CHOOSE_TRICK,Truque,Trick
+MENU_CHOOSE_CHIME,Badalada,Midnight Strike
+MENU_TRICK_LOCKED,Para liberar: chegue à onda %d com a %s.,To unlock: reach wave %d with the %s.
+MENU_CHIME_LOCKED,Para liberar: vença a partida com a %s.,To unlock: win a run with the %s.
+MENU_RECHARGE,Recarga: %s s,Recharge: %s s
+MENU_MARKS,Pronta com o relógio cheio: %d marcas,Ready when the clock is full: %d marks
+MENU_POWER_GROWS,O dano cresce com a vida dos inimigos.,The damage grows with the life of the enemies.
+SOCK_BASE,Vida {max_hp} · {move_speed} m por segundo · luz de {aura_radius} m · cura {wave_heal%} entre as ondas · mãos para armas: {weapon_slots},Life {max_hp} · {move_speed} m per second · light of {aura_radius} m · heals {wave_heal%} between waves · hands for weapons: {weapon_slots}
+SOCK_BASE_CREW,"Turma: começa com {starting_count}, limite inicial de {ally_cap_base}","Crew: starts with {starting_count}, first limit {ally_cap_base}"
+SOCK_BASE_HIT,nenhum golpe tira mais de {max_hit_fraction%} da vida,no blow takes more than {max_hit_fraction%} of the life
+SOCK_IBERE_STITCH,Remendados custam {stitch_force_cost} de Força,Patchworks cost {stitch_force_cost} Force
+SOCK_IBERE_THREAD,Começa com {golden_threads_start} Linha Dourada,Starts with {golden_threads_start} Golden Thread
+SOCK_IBERE_WEAPONS,Leva {weapon_slots} armas,Carries {weapon_slots} weapons
+SOCK_IBERE_CREW,No máximo {ally_cap_hard} aliados,At most {ally_cap_hard} allies
+SOCK_IBERE_DAMAGE,Armas com {mod.WEAPON_DAMAGE%} menos dano,Weapons deal {mod.WEAPON_DAMAGE%} less damage
+SOCK_GENERAL_CREW,"Turma de até {ally_cap_hard}, e já começa com {starting_count} sapos","Crew of up to {ally_cap_hard}, and starts with {starting_count} frogs"
+SOCK_GENERAL_BOND,"A cada dez aliados, a turma causa mais {mod.ALLY_BOND%} de dano","For every ten allies, the crew deals {mod.ALLY_BOND%} more damage"
+SOCK_GENERAL_PATCH,Até {patchwork_cap} Remendados,Up to {patchwork_cap} Patchworks
+SOCK_GENERAL_WEAPON,"Só {weapon_slots} arma, com {mod.WEAPON_DAMAGE%} menos dano","Only {weapon_slots} weapon, with {mod.WEAPON_DAMAGE%} less damage"
+SOCK_JACI_WEAPONS,"Leva {weapon_slots} armas, com {mod.WEAPON_SPEED%} mais ritmo","Carries {weapon_slots} weapons, with {mod.WEAPON_SPEED%} more rhythm"
+SOCK_JACI_FREED,"Cada brinquedo libertado na onda dá mais {freed_power.per_toy%} de dano às armas, até {freed_power.most%}","Each toy freed in the wave gives weapons {freed_power.per_toy%} more damage, up to {freed_power.most%}"
+SOCK_JACI_PARTS,Costura peças de brinquedo nas armas,Sews toy parts into the weapons
+SOCK_JACI_ALONE,Nunca tem aliados,Never has allies
+SOCK_JACI_HEAL,A cura entre as ondas é {wave_heal_factor-%} menor,Healing between waves is {wave_heal_factor-%} smaller
+SOCK_BEBE_SPEED,{mod.GUARDIAN_SPEED%} mais velocidade e {body_scale%} do tamanho,{mod.GUARDIAN_SPEED%} more speed and {body_scale%} of the size
+SOCK_BEBE_DODGE,"Desviar no último instante explode ({dodge_blast.damage} de dano em {dodge_blast.radius} m) e dá {dodge_blast.crit_per_dodge%} de crítico até o fim da onda, no máximo {dodge_blast.crit_most%}","A last-instant dodge explodes ({dodge_blast.damage} damage within {dodge_blast.radius} m) and gives {dodge_blast.crit_per_dodge%} critical until the wave ends, {dodge_blast.crit_most%} at most"
+SOCK_BEBE_LIFE,A vida nunca passa de {max_hp_limit},Life never goes above {max_hp_limit}
+SOCK_BEBE_SCRAPS,Ganha {mod.LUZ_GAIN%} menos Retalhos,Earns {mod.LUZ_GAIN%} fewer Scraps
+TRICK_CHULE,Chulé,Stinky Cloud
+TRICK_CHULE_RULE,Solta uma nuvem de {radius} m que anda {distance} m para onde você vai. Atordoa por {stun_seconds} s e corta na hora o fio de quem tem menos de {cut_below%} da vida.,Lets out a {radius} m cloud that moves {distance} m the way you go. It stuns for {stun_seconds} s and cuts at once the thread of whoever has less than {cut_below%} life.
+TRICK_CHULE_SEGUE,Cheiro que Gruda,Clingy Smell
+TRICK_CHULE_SEGUE_RULE,"A nuvem segue a Meia por {duration} s, em vez de ir embora.",The cloud follows the Sock for {duration} s instead of drifting away.
+TRICK_CHULE_EXPLODE,Tampa Estourada,Popped Lid
+TRICK_CHULE_EXPLODE_RULE,"No fim, a nuvem explode: {end_damage} de dano em {end_radius} m.",At the end the cloud explodes: {end_damage} damage within {end_radius} m.
+TRICK_CHULE_PEGA,Contagioso,Contagious
+TRICK_CHULE_PEGA_RULE,Quem perde o fio na nuvem passa o cheiro para todos a até {spread_radius} m.,Whoever loses the thread in the cloud spreads the smell to all within {spread_radius} m.
+TRICK_CHULE_POCA,Meia Molhada,Wet Sock
+TRICK_CHULE_POCA_RULE,"A nuvem termina numa poça de geleca de {puddle.radius} m, que fica {puddle.lifetime} s.",The cloud ends as a slime puddle of {puddle.radius} m that stays for {puddle.lifetime} s.
+TRICK_ELASTICO,Elástico,Elastic
+TRICK_ELASTICO_RULE,"Estica até {distance} m à frente, agarra e se lança. Quem está no caminho leva {damage} de dano e fica atordoado por {stun_seconds} s.","Stretches up to {distance} m ahead, grabs and launches herself. Whoever is in the way takes {damage} damage and is stunned for {stun_seconds} s."
+TRICK_ELASTICO_ARRASTA,Leva Junto,Drag Along
+TRICK_ELASTICO_ARRASTA_RULE,Quem está no caminho é arrastado até onde você cai.,Whoever is in the way is dragged to where you land.
+TRICK_ELASTICO_VOLTA,Vai e Volta,There and Back
+TRICK_ELASTICO_VOLTA_RULE,O elástico puxa você de volta e acerta todo mundo outra vez.,The elastic pulls you back and hits everyone again.
+TRICK_ELASTICO_POUSO,Queda Pesada,Heavy Landing
+TRICK_ELASTICO_POUSO_RULE,Você cai com força: {landing_damage} de dano em {landing_radius} m.,You land hard: {landing_damage} damage within {landing_radius} m.
+TRICK_ELASTICO_DE_NOVO,Mais Uma,One More
+TRICK_ELASTICO_DE_NOVO_RULE,"Se derrubar {again_at} ou mais, o Truque volta na hora.","If you knock down {again_at} or more, the Trick is back at once."
+TRICK_ATACAR,Atacar!,Charge!
+TRICK_ATACAR_RULE,A turma inteira dispara {distance} m à frente e atropela: {damage} de dano em cada inimigo no caminho.,The whole crew dashes {distance} m ahead and tramples: {damage} damage to each enemy in the way.
+TRICK_ATACAR_IDA_E_VOLTA,Meia-Volta,About Face
+TRICK_ATACAR_IDA_E_VOLTA_RULE,"A turma vai e volta, e atropela na ida e na volta.","The crew goes and comes back, trampling both ways."
+TRICK_ATACAR_ATORDOA,Grito de Guerra,War Cry
+TRICK_ATACAR_ATORDOA_RULE,Quem é atropelado fica atordoado por {stun_seconds} s.,Whoever is trampled is stunned for {stun_seconds} s.
+TRICK_ATACAR_LIBERTA,Bandeira Branca,White Flag
+TRICK_ATACAR_LIBERTA_RULE,"Quem cai atropelado entra na turma, mesmo fora da luz.","Whoever falls trampled joins the crew, even outside the light."
+TRICK_ATACAR_RASTRO,Sola Quente,Hot Soles
+TRICK_ATACAR_RASTRO_RULE,"A turma deixa fogo por onde passa, por {trail.lifetime} s.","The crew leaves fire where it passes, for {trail.lifetime} s."
+TRICK_TRINCHEIRA,Trincheira,Trench
+TRICK_TRINCHEIRA_RULE,"Por {duration} s, a turma vira uma parede de {half_width} m para cada lado. Quem encosta é empurrado e leva {damage} de dano a cada {hit_every} s.",For {duration} s the crew becomes a wall of {half_width} m to each side. Whoever touches it is pushed and takes {damage} damage every {hit_every} s.
+TRICK_TRINCHEIRA_RODA,Roda,Circle
+TRICK_TRINCHEIRA_RODA_RULE,"Em vez de parede, uma roda de {ring_radius} m em volta da Meia, que anda com ela.","Instead of a wall, a circle of {ring_radius} m around the Sock that moves with her."
+TRICK_TRINCHEIRA_MARCHA,Em Frente,Forward
+TRICK_TRINCHEIRA_MARCHA_RULE,"A parede marcha para a frente, {march_speed} m por segundo.","The wall marches ahead, {march_speed} m per second."
+TRICK_TRINCHEIRA_GRUDA,Parede de Cola,Glue Wall
+TRICK_TRINCHEIRA_GRUDA_RULE,Quem encosta fica preso no lugar por {root_seconds} s.,Whoever touches it is tied to the spot for {root_seconds} s.
+TRICK_TRINCHEIRA_DESABA,Desaba,Collapse
+TRICK_TRINCHEIRA_DESABA_RULE,"No fim, a parede desaba: {end_damage} de dano em {end_radius} m.",At the end the wall collapses: {end_damage} damage within {end_radius} m.
+TRICK_PUXAO,Puxão,Yank
+TRICK_PUXAO_RULE,"Puxa para perto os inimigos a até {radius} m. Por {duration} s, os tiros e golpes das armas causam {shots_factor+%} mais dano.","Pulls in the enemies within {radius} m. For {duration} s, weapon shots and blows deal {shots_factor+%} more damage."
+TRICK_PUXAO_AMARRA,Amarrados,Tied Up
+TRICK_PUXAO_AMARRA_RULE,Quem é puxado fica preso no lugar por {duration} s.,Whoever is pulled is tied to the spot for {duration} s.
+TRICK_PUXAO_SOLTA,Estilingada,Slingshot
+TRICK_PUXAO_SOLTA_RULE,"No fim, todos são lançados para longe com {end_damage} de dano.",At the end everyone is thrown away with {end_damage} damage.
+TRICK_PUXAO_NOVELO,Novelo Cheio,Full Skein
+TRICK_PUXAO_NOVELO_RULE,"Cada inimigo puxado aumenta o efeito em {per_pulled} s, até {per_pulled_most} s a mais.","Each enemy pulled extends the effect by {per_pulled} s, up to {per_pulled_most} s more."
+TRICK_PUXAO_COME_TIROS,Boca Aberta,Open Mouth
+TRICK_PUXAO_COME_TIROS_RULE,Também apaga os tiros inimigos a até {radius} m.,It also swallows enemy shots within {radius} m.
+TRICK_LINHA_SOLTA,Linha Solta,Loose Thread
+TRICK_LINHA_SOLTA_RULE,"Por até {duration} s, deixa uma linha por onde anda. Feche um círculo e quem está dentro perde o fio na hora. Elites perdem {elite_share%} da vida; chefes levam {boss_damage} de dano.","For up to {duration} s, leaves a thread where she walks. Close a circle and whoever is inside loses the purple thread at once. Elites lose {elite_share%} of their life; bosses take {boss_damage} damage."
+TRICK_LINHA_SOLTA_NO_CEGO,Linha de Tropeço,Tripwire
+TRICK_LINHA_SOLTA_NO_CEGO_RULE,Quem encosta na linha fica atordoado por {touch_stun} s.,Whoever touches the thread is stunned for {touch_stun} s.
+TRICK_LINHA_SOLTA_FECHA_SOZINHA,Arremate,Finishing Stitch
+TRICK_LINHA_SOLTA_FECHA_SOZINHA_RULE,"Quando o tempo acaba, a linha fecha o círculo sozinha.","When time runs out, the thread closes the circle by itself."
+TRICK_LINHA_SOLTA_LACO,Laço Largo,Wide Loop
+TRICK_LINHA_SOLTA_LACO_RULE,O corte também pega quem está a até {gather} m do círculo.,The cut also catches whoever is within {gather} m of the circle.
+TRICK_LINHA_SOLTA_REAPROVEITA,Linha de Sobra,Spare Thread
+TRICK_LINHA_SOLTA_REAPROVEITA_RULE,"Se cortar {refund_at} ou mais de uma vez, a recarga já volta com {refund%} feita.","If it cuts {refund_at} or more at once, {refund%} of the recharge is already done."
+TRICK_CAMBALHOTA,Cambalhota,Tumble
+TRICK_CAMBALHOTA_RULE,"Rola {distance} m sem se machucar. Se passar por um ataque marcado, o Truque volta na hora.","Rolls {distance} m without being hurt. If she goes through a marked attack, the Trick is back at once."
+TRICK_CAMBALHOTA_ESTALINHO,Estalinho,Party Popper
+TRICK_CAMBALHOTA_ESTALINHO_RULE,A rolada começa com um estouro: {start_damage} de dano em {start_radius} m.,The roll starts with a pop: {start_damage} damage within {start_radius} m.
+TRICK_CAMBALHOTA_BOLICHE,Boliche,Bowling
+TRICK_CAMBALHOTA_BOLICHE_RULE,Quem está no caminho leva {bowl_damage} de dano e fica atordoado por {bowl_stun} s.,Whoever is in the way takes {bowl_damage} damage and is stunned for {bowl_stun} s.
+TRICK_CAMBALHOTA_RESERVA,Fôlego Extra,Extra Breath
+TRICK_CAMBALHOTA_RESERVA_RULE,Guarda {charges} cambalhotas em vez de uma.,Keeps {charges} tumbles instead of one.
+TRICK_CAMBALHOTA_EMBALO,Embalo,Momentum
+TRICK_CAMBALHOTA_EMBALO_RULE,Continua sem se machucar por {safe_after} s depois de rolar.,She stays unhurt for {safe_after} s after the roll.
+TRICK_CHUPETA_BOMBA,Chupeta-Bomba,Pacifier Bomb
+TRICK_CHUPETA_BOMBA_RULE,Joga uma chupeta a {distance} m. Ela atrai os inimigos a até {lure_radius} m por {duration} s e explode: {damage} de dano em {radius} m.,Throws a pacifier {distance} m away. It attracts the enemies within {lure_radius} m for {duration} s and explodes: {damage} damage within {radius} m.
+TRICK_CHUPETA_BOMBA_MELADA,Chupeta Melada,Sticky Pacifier
+TRICK_CHUPETA_BOMBA_MELADA_RULE,"Deixa uma poça de geleca de {puddle.radius} m, que fica {puddle.lifetime} s.",Leaves a slime puddle of {puddle.radius} m that stays for {puddle.lifetime} s.
+TRICK_CHUPETA_BOMBA_FILHOTES,Chupetinhas,Little Pacifiers
+TRICK_CHUPETA_BOMBA_FILHOTES_RULE,"Solta {pieces} chupetinhas, cada uma com {piece_share%} do dano em {piece_radius} m.","Releases {pieces} little pacifiers, each with {piece_share%} of the damage within {piece_radius} m."
+TRICK_CHUPETA_BOMBA_ROLA,Rola-Rola,Roly-Poly
+TRICK_CHUPETA_BOMBA_ROLA_RULE,"A chupeta rola para a frente, {roll_speed} m por segundo, com todos atrás.","The pacifier rolls ahead, {roll_speed} m per second, with everyone behind it."
+TRICK_CHUPETA_BOMBA_BERREIRO,Berreiro,Bawling
+TRICK_CHUPETA_BOMBA_BERREIRO_RULE,A explosão atordoa por {stun_seconds} s.,The explosion stuns for {stun_seconds} s.
+CHIME_TURMA_GIGANTE,Turma Gigante,Giant Crew
+CHIME_TURMA_GIGANTE_RULE,"Por {duration} s, a turma fica com {size} vezes o tamanho e {damage_factor} vezes o dano.",For {duration} s the crew has {size} times the size and {damage_factor} times the damage.
+CHIME_TURMA_GIGANTE_ALONE,"Por {duration} s, as suas armas crescem: {damage_factor+%} mais dano e {alone_reach%} mais alcance.",For {duration} s your weapons grow: {damage_factor+%} more damage and {alone_reach%} more reach.
+CHIME_PARADA_MILITAR,Parada Militar,Military Parade
+CHIME_PARADA_MILITAR_RULE,{rows} fileiras de soldadinhos de chumbo cruzam o quarto em {duration} s. Cada fileira causa {damage} de dano e empurra quem pega.,{rows} rows of tin soldiers cross the room in {duration} s. Each row deals {damage} damage and pushes whoever it catches.
+CHIME_TEMPO_PARADO,Tempo Parado,Frozen Time
+CHIME_TEMPO_PARADO_RULE,"Por {duration} s, os inimigos e os ataques deles ficam congelados.",For {duration} s the enemies and their attacks are frozen.
+CHIME_BIRRA,Birra,Tantrum
+CHIME_BIRRA_RULE,"Por {duration} s, a Meia fica com {size} vezes o tamanho, não se machuca e pisa a cada {stomp_every} s: {damage} de dano em {radius} m.","For {duration} s the Sock is {size} times her size, cannot be hurt and stomps every {stomp_every} s: {damage} damage within {radius} m."
+CHIME_MAQUINA_DE_LAVAR,Máquina de Lavar,Washing Machine
+CHIME_MAQUINA_DE_LAVAR_RULE,"Por {duration} s, um redemoinho suga o mapa inteiro para o meio. Quem está a até {radius} m do centro leva {damage} de dano a cada {hit_every} s.",For {duration} s a whirlpool sucks the whole map to the middle. Whoever is within {radius} m of the center takes {damage} damage every {hit_every} s.
+CHIME_BAU_VIRADO,Baú Virado,Tipped Toy Chest
+CHIME_BAU_VIRADO_RULE,Chovem {count} brinquedos que lutam ao seu lado até o fim da onda.,{count} toys rain down and fight by your side until the wave ends.
+CHIME_BAU_VIRADO_ALONE,Chovem {count} brinquedos que explodem ao cair: {burst_damage} de dano em {burst_radius} m.,{count} toys rain down and explode as they land: {burst_damage} damage within {burst_radius} m.
+CHIME_LUZ_ACESA,Luz Acesa,Lights On
+CHIME_LUZ_ACESA_RULE,"Por {duration} s, a luz cobre a tela toda. Quem cai em qualquer lugar é libertado, e quem tem menos de {cut_below%} da vida perde o fio na hora.","For {duration} s the light covers the whole screen. Whoever falls anywhere is freed, and whoever has less than {cut_below%} life loses the thread at once."
+CHIME_LUZ_ACESA_ALONE,"Por {duration} s, a luz cobre a tela toda. Quem tem menos de {cut_below%} da vida perde o fio na hora, e cada libertado conta {alone_count} vezes para as suas armas.","For {duration} s the light covers the whole screen. Whoever has less than {cut_below%} life loses the thread at once, and each freed toy counts {alone_count} times for your weapons."
+CHIME_PATA_DO_GATO,Pata do Gato,Cat Paw
+CHIME_PATA_DO_GATO_RULE,"Em {duration} s, uma pata enorme varre o quarto {sweeps} vezes: {damage} de dano e um grande empurrão.",In {duration} s a huge paw sweeps the room {sweeps} times: {damage} damage and a great push.

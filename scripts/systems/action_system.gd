@@ -71,6 +71,8 @@ var strikes: Strikes
 var conversion: ConversionSystem
 ## Multiplier of what is being started (the Oferenda sets it and puts it back to 1).
 var offering_power: float = 1.0
+## Who gets the damage of area_damage and zone (a Truque or a Badalada puts itself here).
+var source: CrowdManager.Source = CrowdManager.Source.EFFECT
 ## Totals (tests, benchmark).
 var sweeps_total: int = 0
 var tornados_total: int = 0
@@ -116,7 +118,7 @@ func scaled(amount: float, follow: bool) -> float:
 func area_damage(at: Vector3, radius: float, damage: float, stun_seconds: float = 0.0, fire: bool = false) -> int:
 	var source_before: CrowdManager.Source = crowd.damage_source
 	var fire_before: bool = crowd.damage_is_fire
-	crowd.damage_source = CrowdManager.Source.EFFECT
+	crowd.damage_source = source
 	crowd.damage_is_fire = fire
 	var hit: int = _area_damage(at, radius, damage * (crowd.fire_damage if fire else 1.0), stun_seconds)
 	crowd.damage_source = source_before
@@ -144,7 +146,7 @@ func zone(effect: GroundEffectData, at: Vector3, power: float) -> bool:
 	if ground_effects == null:
 		return false
 	var source_before: CrowdManager.Source = crowd.damage_source
-	crowd.damage_source = CrowdManager.Source.EFFECT
+	crowd.damage_source = source
 	var made: bool = ground_effects.spawn(effect, at, CrowdManager.TEAM_ALLY, power)
 	crowd.damage_source = source_before
 	return made

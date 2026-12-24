@@ -2,7 +2,8 @@ class_name Hud
 extends CanvasLayer
 ## HUD of the run (design section 12.3): the Legion Force (big, top centre, it pulses when it
 ## grows) with the level and the XP bar under it, the life of the Guardian, wave, time left and
-## Luz, the round slots of the ability, the Oferenda and the formation, and the tribe
+## Luz, the round slots of the Truque, the Relógio and the formation, the bonus that is growing
+## (over the life bar) and the tribe
 ## thresholds. Every text goes through tr() and follows the language at once.
 
 const FORCE_FONT_SIZE: int = 88
@@ -24,7 +25,8 @@ var crowd: CrowdManager
 var waves: WaveManager
 var level_up: LevelUpSystem
 var tribes: TribeSystem
-var offering: OfferingSystem
+var chime: ChimeSystem
+var dodge_blast: DodgeBlast
 var ability: GuardianAbility
 ## Formation in use (null = hidden, before the unlock).
 var formation: FormationData
@@ -36,10 +38,15 @@ var _right: PanelContainer
 var _force_label: Label
 var _force_caption: Label
 ## The holey sock: toys set free in the wave take the place of the Legion Force.
-var freed: FreedPower
+var freed: FreedPower:
+	set(value):
+		freed = value
+		_force_caption.text = &"HUD_FREED" if freed != null else &"HUD_LEGION_FORCE"
 var _fury_label: Label
 var _hp_bar: ProgressBar
 var _hp_label: Label
+## "Livres: +45% de dano": what this sock is piling up right now.
+var _growing: Label
 var _hp_fill: StyleBoxFlat
 var _wave_label: Label
 var _timer_label: Label
@@ -50,7 +57,7 @@ var _level_label: Label
 var _tribe_label: Label
 var _skills: HBoxContainer
 var _ability_slot: SkillSlot
-var _offering_slot: SkillSlot
+var _chime_slot: SkillSlot
 var _formation_slot: SkillSlot
 var _touch: bool = false
 ## The last thing pressed was on a controller: the slots show its buttons.
@@ -72,10 +79,10 @@ func setup(the_guardian: Guardian, the_crowd: CrowdManager, the_waves: WaveManag
 	refresh()
 
 
-## Etapa 6 systems (null in tests that only need the basics).
-func setup_etapa6(the_tribes: TribeSystem, the_offering: OfferingSystem, the_ability: GuardianAbility) -> void:
+## The powers (null in tests that only need the basics).
+func setup_powers(the_tribes: TribeSystem, the_chime: ChimeSystem, the_ability: GuardianAbility) -> void:
 	tribes = the_tribes
-	offering = the_offering
+	chime = the_chime
 	ability = the_ability
 	refresh()
 
@@ -135,8 +142,7 @@ func fps_text() -> String:
 func refresh() -> void:
 	if crowd != null:
 		var force: int = freed.count if freed != null else crowd.legion_force
-		if freed != null:
-			_force_caption.text = tr(&"HUD_FREED") % roundi(freed.bonus() * 100.0)
+		_growing.text = growing_text()
 		if force != _shown_force:
 			if force > _shown_force and _shown_force >= 0:
 				_pulse_force()
@@ -171,18 +177,31 @@ func refresh() -> void:
 func _refresh_slots() -> void:
 	_ability_slot.visible = ability != null and ability.data() != null
 	if _ability_slot.visible:
-		var left: float = ability.cooldown_left
-		_ability_slot.show_state(tr(ability.data().name_key), tr(&"HUD_PAD_ABILITY") if _gamepad else tr(&"HUD_KEY_ABILITY"),
-			left / maxf(ability.cooldown_total(), 0.01), ceili(left), left <= 0.0)
-	_offering_slot.visible = offering != null and offering.unlocked
-	if _offering_slot.visible:
-		var left: float = offering.cooldown_left
-		var enough: bool = offering.has_enough_force()
-		_offering_slot.show_state(tr(&"HUD_OFFERING") if enough else tr(&"HUD_NEEDS_FORCE") % offering.force_cost(),
-			tr(&"HUD_PAD_OFFERING") if _gamepad else tr(&"HUD_KEY_OFFERING"), left / maxf(offering.cooldown_total(), 0.01), ceili(left), left <= 0.0 and enough)
+		_ability_slot.show_state(trick_name(ability), tr(&"HUD_PAD_ABILITY") if _gamepad else tr(&"HUD_KEY_ABILITY"),
+			ability.part_left(), ability.seconds_left(), ability.is_ready(), null, ability.data().icon)
+	_chime_slot.visible = chime != null and chime.chime != null
+	if _chime_slot.visible:
+		_chime_slot.show_state(tr(chime.chime.name_key), tr(&"HUD_PAD_OFFERING") if _gamepad else tr(&"HUD_KEY_OFFERING"), 0.0, 0,
+			chime.is_ready(), null, chime.chime.icon, snappedf(chime.marks, 0.05))
 	_formation_slot.visible = formation != null and freed == null
 	if _formation_slot.visible:
 		_formation_slot.show_state(tr(formation.name_key), tr(&"HUD_PAD_FORMATION") if _gamepad else tr(&"HUD_KEY_FORMATION"), 0.0, 0, true, formation)
+
+
+## With more than one use in the pocket, how many: "Cambalhota 2".
+static func trick_name(runner: GuardianAbility) -> String:
+	var text: String = TranslationServer.translate(runner.data().name_key)
+	return "%s %d" % [text, runner.stock()] if runner.data().stock() > 1 else text
+
+
+## The bonus this sock is piling up, or "".
+func growing_text() -> String:
+	if freed != null:
+		return tr(&"HUD_GROWING_FREED") % roundi(freed.bonus() * 100.0)
+	if dodge_blast != null:
+		return tr(&"HUD_GROWING_DODGE") % roundi(dodge_blast.bonus() * 100.0)
+	var bond: float = crowd.bond_bonus()
+	return tr(&"HUD_GROWING_CREW") % roundi(bond * 100.0) if bond > 0.0 else ""
 
 
 func force_text() -> String:
@@ -246,6 +265,7 @@ func _build_force(root: Control) -> void:
 	_top.offset_top = 6.0
 	root.add_child(_top)
 	_force_caption = UiStyle.label_key(&"HUD_LEGION_FORCE", 22, UiStyle.BONE)
+	_force_caption.name = "Caption"
 	_fury_label = UiStyle.label_key(&"HUD_FURY", 22, FURY_COLOR)
 	_fury_label.visible = false
 	_force_label = UiStyle.label("", FORCE_FONT_SIZE, UiStyle.GOLD)
@@ -313,9 +333,17 @@ func _build_life(root: Control) -> void:
 	_hp_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_hp_label.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_hp_bar.add_child(_hp_label)
+	_growing = UiStyle.label("", 27, UiStyle.MOSS)
+	_growing.name = "Growing"
+	_growing.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_growing.offset_left = 28.0
+	_growing.offset_right = 600.0
+	_growing.offset_top = -108.0
+	_growing.offset_bottom = -68.0
+	root.add_child(_growing)
 
 
-## Formation, Oferenda and ability, bottom right.
+## Formation, Relógio and Truque, bottom right.
 func _build_skills(root: Control) -> void:
 	_skills = UiStyle.row(0, BoxContainer.ALIGNMENT_END)
 	_skills.name = "Skills"
@@ -327,8 +355,8 @@ func _build_skills(root: Control) -> void:
 	_skills.offset_bottom = -12.0
 	root.add_child(_skills)
 	_formation_slot = SkillSlot.make(SkillSlot.Kind.FORMATION, "Formation")
-	_offering_slot = SkillSlot.make(SkillSlot.Kind.OFFERING, "Offering")
-	_ability_slot = SkillSlot.make(SkillSlot.Kind.ABILITY, "Ability")
-	for slot: SkillSlot in [_formation_slot, _offering_slot, _ability_slot]:
+	_chime_slot = SkillSlot.make(SkillSlot.Kind.CHIME, "Clock")
+	_ability_slot = SkillSlot.make(SkillSlot.Kind.TRICK, "Ability")
+	for slot: SkillSlot in [_formation_slot, _chime_slot, _ability_slot]:
 		slot.visible = false
 		_skills.add_child(slot)

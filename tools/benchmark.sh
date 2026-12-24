@@ -10,7 +10,7 @@
 #   tools/benchmark.sh --final      final battle: the Cuca with 150 bodies of mirror army
 #                                   (inside the 250 enemies) and an Oferenda every 2 s
 #   tools/benchmark.sh --replay     records the best moment and plays it in the second half
-#   tools/benchmark.sh --scenario=wave14|final|chain|offerings|relics|replay
+#   tools/benchmark.sh --scenario=wave14|final|chain|chimes|relics|replay
 #                                   one of the worst moments of the game (Etapa 11)
 #   tools/benchmark.sh --all        the normal battle and every scenario, with a table at the end
 #   tools/benchmark.sh --quality=low  the Low quality (default: high)
@@ -33,7 +33,7 @@ PURIFY=0
 FINAL=0
 REPLAY=0
 SCENARIO=""
-SCENARIOS=(wave14 final chain offerings relics replay)
+SCENARIOS=(wave14 final chain chimes relics replay)
 NO_OUTLINE=0
 QUALITY=high
 ALLIES=""

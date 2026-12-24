@@ -1,62 +1,120 @@
 class_name StatsPanel
 extends PanelContainer
-## The attributes of the run in three columns. With an offer selected each line also shows
-## what it becomes: green when it gets better, red when it gets worse.
+## The attributes of the run: the four most useful for the sock of the run and, with one tap, the
+## 14 of them. A tap on one explains it in a sentence. With an offer selected, the ones it changes
+## are shown too, before and after: green when it gets better, red when it gets worse.
 
-## Rows per column: the Guardian, its weapons, the horde and the Oferenda.
-const COLUMNS: Array[Array] = [
-	[StatModifierData.Stat.GUARDIAN_MAX_HP, StatModifierData.Stat.GUARDIAN_DAMAGE_TAKEN, StatModifierData.Stat.WAVE_HEAL,
-		StatModifierData.Stat.GUARDIAN_SPEED, StatModifierData.Stat.AURA_RADIUS, StatModifierData.Stat.ABILITY_COOLDOWN,
-		StatModifierData.Stat.LUZ_GAIN, StatModifierData.Stat.SHOP_PRICE],
-	[StatModifierData.Stat.WEAPON_DAMAGE, StatModifierData.Stat.WEAPON_SPEED, StatModifierData.Stat.WEAPON_RANGE,
-		StatModifierData.Stat.WEAPON_CRIT, StatModifierData.Stat.WEAPON_REPEAT, StatModifierData.Stat.FIRE_DAMAGE,
-		StatModifierData.Stat.CONTROL_DURATION, StatModifierData.Stat.CONTROLLED_DAMAGE],
-	[StatModifierData.Stat.ALLY_CAP, StatModifierData.Stat.ALLY_DAMAGE, StatModifierData.Stat.ALLY_HP,
-		StatModifierData.Stat.ALLY_ATTACK_SPEED, StatModifierData.Stat.VETERAN_POWER, StatModifierData.Stat.OFFERING_POWER,
-		StatModifierData.Stat.OFFERING_COST, StatModifierData.Stat.ENEMY_COUNT]]
+const COLUMNS: int = 3
+const ROWS: int = 5
 const FONT_SIZE: int = 23
-const COLUMN_WIDTH: float = 338.0
+const CELL: Vector2 = Vector2(346.0, 40.0)
 
 ## What the flat stats start from (hp of the guardian, limit of the horde...): Main fills it.
 var bases: Dictionary = {}
+## The four of the sock of the run (GuardianData.main_stats).
+var main_stats: Array[StatModifierData.Stat] = []
+var open: bool = false
+## The one that is explained, or -1.
+var explained: int = -1
 
+var _grid: GridContainer
+var _cells: Dictionary[StatModifierData.Stat, Button] = {}
 var _values: Dictionary[StatModifierData.Stat, RichTextLabel] = {}
-var _families: RichTextLabel
 var _names: Dictionary[StatModifierData.Stat, Label] = {}
+var _gap: Control
+var _about: Label
+var _more: Button
+var _families: RichTextLabel
+var _offer: ShopOffer
+var _build: RunBuild
 
 
 func _ready() -> void:
 	add_theme_stylebox_override(&"panel", UiStyle.panel_style(UiStyle.EDGE))
-	var page: VBoxContainer = UiStyle.column(10, BoxContainer.ALIGNMENT_BEGIN)
+	var page: VBoxContainer = UiStyle.column(6, BoxContainer.ALIGNMENT_BEGIN)
 	add_child(page)
-	var row: HBoxContainer = UiStyle.row(26)
-	page.add_child(row)
+	_grid = GridContainer.new()
+	_grid.columns = COLUMNS
+	_grid.add_theme_constant_override(&"h_separation", 14)
+	_grid.add_theme_constant_override(&"v_separation", 3)
+	page.add_child(_grid)
+	# Row by row: the Sock, the weapons, the crew and the powers in three columns.
+	var last: Array[StatModifierData.Stat] = StatText.CREW + StatText.POWERS
+	for row: int in ROWS:
+		for column: Array[StatModifierData.Stat] in [StatText.SOCK, StatText.WEAPONS, last] as Array[Array]:
+			if row < column.size():
+				_grid.add_child(_cell(column[row]))
+			else:
+				_gap = Control.new()
+				_gap.custom_minimum_size = CELL
+				_grid.add_child(_gap)
+	var foot: HBoxContainer = UiStyle.row(14, BoxContainer.ALIGNMENT_BEGIN)
+	page.add_child(foot)
+	_more = UiStyle.button("", FONT_SIZE, Vector2(300.0, 44.0))
+	_more.name = "MoreStats"
+	_more.pressed.connect(press_more)
+	foot.add_child(_more)
+	_about = UiStyle.label("", FONT_SIZE, UiStyle.BONE)
+	_about.name = "About"
+	_about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_about.custom_minimum_size = Vector2(740.0, 62.0)
+	_about.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	foot.add_child(_about)
 	_families = UiStyle.rich(FONT_SIZE)
 	_families.name = "Families"
 	page.add_child(_families)
-	for stats: Array in COLUMNS:
-		var column: VBoxContainer = UiStyle.column(3, BoxContainer.ALIGNMENT_BEGIN)
-		column.custom_minimum_size = Vector2(COLUMN_WIDTH, 0.0)
-		row.add_child(column)
-		for item: Variant in stats:
-			var stat: StatModifierData.Stat = item as StatModifierData.Stat
-			var line: HBoxContainer = UiStyle.row(6, BoxContainer.ALIGNMENT_BEGIN)
-			column.add_child(line)
-			var words: Label = UiStyle.label("", FONT_SIZE, UiStyle.MUTED)
-			words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			words.clip_text = true
-			line.add_child(words)
-			var value: RichTextLabel = UiStyle.rich(FONT_SIZE)
-			value.autowrap_mode = TextServer.AUTOWRAP_OFF
-			value.custom_minimum_size = Vector2(64.0, 0.0)
-			value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			line.add_child(value)
-			_names[stat] = words
-			_values[stat] = value
+
+
+func _cell(stat: StatModifierData.Stat) -> Button:
+	var cell: Button = UiStyle.button("", FONT_SIZE, CELL)
+	cell.name = "Stat_%s" % (StatModifierData.Stat.find_key(stat) as String)
+	UiStyle.card_button(cell, UiStyle.EDGE.darkened(0.4))
+	cell.pressed.connect(press_stat.bind(stat))
+	var line: HBoxContainer = UiStyle.row(6, BoxContainer.ALIGNMENT_BEGIN)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 8)
+	cell.add_child(line)
+	var words: Label = UiStyle.label("", FONT_SIZE, UiStyle.MUTED)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.clip_text = true
+	line.add_child(words)
+	var value: RichTextLabel = UiStyle.rich(FONT_SIZE)
+	value.autowrap_mode = TextServer.AUTOWRAP_OFF
+	value.custom_minimum_size = Vector2(64.0, 0.0)
+	value.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	line.add_child(value)
+	_names[stat] = words
+	_values[stat] = value
+	_cells[stat] = cell
+	return cell
+
+
+func press_more() -> void:
+	open = not open
+	show_stats(_offer, _build)
+
+
+## The sentence of an attribute, with its value now.
+func press_stat(stat: StatModifierData.Stat) -> void:
+	explained = stat
+	_explain()
+
+
+func _explain() -> void:
+	_about.text = explanation() if explained >= 0 else tr(&"STATS_TAP")
+	_about.add_theme_color_override(&"font_color", UiStyle.BONE if explained >= 0 else UiStyle.MUTED)
+
+
+func explanation() -> String:
+	var stat: StatModifierData.Stat = explained as StatModifierData.Stat
+	return StatText.explain(stat, GameState.stats.lasting(stat), bases.get(stat, 0.0) as float)
 
 
 ## Shows the stats now, or before and after taking [param offer].
 func show_stats(offer: ShopOffer = null, build: RunBuild = null) -> void:
+	_offer = offer
+	_build = build
 	var stats: StatModifiers = GameState.stats
 	var alone: bool = build != null and build.no_allies
 	for stat: StatModifierData.Stat in _values:
@@ -65,7 +123,11 @@ func show_stats(offer: ShopOffer = null, build: RunBuild = null) -> void:
 		if offer != null and offer.stat_source() != &"":
 			then = stats.value_with(stat, offer.stat_source(), offer.stat_modifiers(build), offer.stat_scale(build))
 		_write(stat, now, then)
-		(_names[stat].get_parent() as Control).visible = not (alone and StatModifierData.HORDE_STATS.has(stat))
+		var wanted: bool = open or main_stats.is_empty() or main_stats.has(stat) or not is_equal_approx(now, then)
+		_cells[stat].visible = wanted and not (alone and StatModifierData.HORDE_STATS.has(stat))
+	_gap.visible = open
+	_more.text = tr(&"STATS_LESS") if open else tr(&"STATS_MORE")
+	_explain()
 
 
 ## The families of weapons: how many different ones of each are in hand and, for the weapon
@@ -98,7 +160,7 @@ func _write(stat: StatModifierData.Stat, now: float, then: float) -> void:
 	var changes: bool = not is_equal_approx(now, then)
 	if changes:
 		text = "%s → %s" % [text, StatText.paint(text_of(stat, then), UiStyle.MOSS if StatText.is_good(stat, then - now) else UiStyle.RED)]
-	_names[stat].add_theme_color_override(&"font_color", UiStyle.BONE if changes else UiStyle.MUTED)
+	_names[stat].add_theme_color_override(&"font_color", UiStyle.BONE if changes or main_stats.has(stat) else UiStyle.MUTED)
 	_values[stat].text = text
 
 
@@ -107,11 +169,18 @@ func _tint(stat: StatModifierData.Stat, value: float) -> Color:
 
 
 func text_of(stat: StatModifierData.Stat, value: float) -> String:
-	if bases.has(stat):
-		return StatText.amount(stat, (bases[stat] as float) + value, false)
-	return StatText.amount(stat, value) if not is_zero_approx(value) else "0%"
+	return StatText.text_of(stat, value, bases.get(stat, 0.0) as float)
 
 
 ## The text of a line, without colours (tests).
 func line_text(stat: StatModifierData.Stat) -> String:
 	return _values[stat].get_parsed_text()
+
+
+## What is on the screen now (tests).
+func shown() -> Array[StatModifierData.Stat]:
+	var out: Array[StatModifierData.Stat] = []
+	for stat: StatModifierData.Stat in _cells:
+		if _cells[stat].visible:
+			out.append(stat)
+	return out

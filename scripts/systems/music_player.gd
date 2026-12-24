@@ -95,6 +95,10 @@ func layer_level(track_id: StringName, layer: int) -> float:
 	return voice.levels[layer] if voice != null else 0.0
 
 
+func current_id() -> StringName:
+	return current
+
+
 func is_track_playing(track_id: StringName) -> bool:
 	var voice: Voice = _voices.get(track_id, null) as Voice
 	return voice != null and voice.playing

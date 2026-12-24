@@ -12,6 +12,7 @@ const AltarToys: GDScript = preload("res://assets/brinquedos/workshop/altar_toys
 const RoomPlan: GDScript = preload("res://assets/brinquedos/workshop/room_plan.gd")
 const RoomShadows: GDScript = preload("res://assets/brinquedos/workshop/room_shadows.gd")
 const SmallThings: GDScript = preload("res://assets/brinquedos/workshop/small_things.gd")
+const PowerToys: GDScript = preload("res://assets/brinquedos/workshop/power_toys.gd")
 ## The teddy bear was modelled 7 m tall; the boss of the game is a little over 4 m.
 const BEAR_SIZE: float = 0.6
 const FOLDER: String = "res://assets/brinquedos/"
@@ -80,6 +81,10 @@ func build_all() -> bool:
 		var small: ToyKit = SmallThings.build(name_of)
 		_save(small.finish(false), "models/miudeza_%s.res" % name_of)
 		print("%-22s %5d triangles" % ["miudeza_%s" % name_of, small.triangle_count()])
+	for name_of: StringName in PowerToys.ids():
+		var toy: ToyKit = PowerToys.build(name_of)
+		_save(toy.finish(true), "models/poder_%s.res" % name_of)
+		print("%-22s %5d triangles" % ["poder_%s" % name_of, toy.triangle_count()])
 	_save(RoomShadows.paint(), "models/quarto_sombras.res")
 	return not _failed
 

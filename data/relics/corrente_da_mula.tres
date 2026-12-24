@@ -4,20 +4,20 @@
 [ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat"]
 [ext_resource type="Texture2D" path="res://assets/icons/corrente_da_mula.svg" id="icon"]
 
-[sub_resource type="Resource" id="Mod_1"]
+[sub_resource type="Resource" id="N0"]
 script = ExtResource("2_stat")
-stat = 17
-value = 0.4
+stat = 43
+value = 0.25
 
-[sub_resource type="Resource" id="Mod_2"]
+[sub_resource type="Resource" id="N1"]
 script = ExtResource("2_stat")
 stat = 25
 value = 0.05
 
-[sub_resource type="Resource" id="Mod_3"]
+[sub_resource type="Resource" id="N2"]
 script = ExtResource("2_stat")
-stat = 3
-value = -0.1
+stat = 41
+value = -0.07
 
 [resource]
 script = ExtResource("1_relic")
@@ -28,4 +28,4 @@ description_key = &""
 rarity = 1
 base_price = 34
 paths = Array[StringName]([&"fogo"])
-modifiers = Array[ExtResource("2_stat")]([SubResource("Mod_1"), SubResource("Mod_2"), SubResource("Mod_3")])
+modifiers = Array[ExtResource("2_stat")]([SubResource("N0"), SubResource("N1"), SubResource("N2")])

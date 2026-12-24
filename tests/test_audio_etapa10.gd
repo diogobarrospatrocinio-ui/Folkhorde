@@ -36,11 +36,16 @@ func test_every_sound_has_a_stream_and_a_bus() -> void:
 
 
 func test_every_sound_asked_for_by_the_data_exists() -> void:
-	for path: String in ["res://data/offerings/offering_config.tres"] as Array[String]:
-		var config: OfferingConfig = load(path) as OfferingConfig
-		for offering: OfferingData in config.offerings:
-			assert_true(AudioManager.has_sfx(offering.sfx), "%s: no sound %s" % [offering.name_key, offering.sfx])
-			assert_true(String(offering.sfx).begins_with("offering_"), "each tribe has its own Oferenda sound")
+	var powers: Array[PowerData] = []
+	for sock: GuardianData in (load("res://data/guardians/sock_set.tres") as SockSet).socks:
+		powers.append_array(sock.tricks)
+	powers.append_array((load("res://data/chime_config.tres") as ChimeConfig).chimes)
+	var used: Array[StringName] = []
+	for power: PowerData in powers:
+		assert_true(AudioManager.has_sfx(power.sfx), "%s: no sound %s" % [power.name_key, power.sfx])
+		assert_false(used.has(power.sfx), "%s has a sound of its own" % power.name_key)
+		used.append(power.sfx)
+	assert_true(AudioManager.music.has_track((load("res://data/chime_config.tres") as ChimeConfig).music), "the music of midnight")
 	for boss: String in ["lobisomem", "boitata", "cuca"] as Array[String]:
 		var data: BossData = load("res://data/bosses/%s.tres" % boss) as BossData
 		assert_true(AudioManager.has_sfx(data.entrance_sfx) and AudioManager.has_sfx(data.recruit_sfx), "%s: sounds" % boss)

@@ -1,20 +1,23 @@
 class_name SkillSlot
 extends Control
-## One round slot of the HUD (Guardian ability, Oferenda, formation): a drawn icon, the sweep
-## and the seconds of its cooldown, its key and its name. The touch buttons draw the same
-## icons with paint().
+## One round slot of the HUD: the Truque and the formation (icon, sweep and seconds of the
+## recharge), and the Relógio, whose 12 marks light up until the Badalada is ready. With its key
+## and its name. The touch buttons draw the same icons with paint() and paint_clock().
 
-enum Kind { ABILITY, OFFERING, FORMATION }
+enum Kind { TRICK, CHIME, FORMATION }
 
 const SIZE: Vector2 = Vector2(158.0, 122.0)
 const RADIUS: float = 38.0
 const NAME_SIZE: int = 21
 const KEY_SIZE: int = 18
 const SECONDS_SIZE: int = 34
+## Side of the picture of a power, in radii.
+const PICTURE: float = 0.72
+const MARKS: int = 12
 const BACK: Color = Color(0.06, 0.035, 0.11, 0.88)
 const COLORS: Array[Color] = [Color(0.55, 0.95, 0.75), Color(1.0, 0.62, 0.3), Color(0.72, 0.85, 1.0)]
 
-var kind: Kind = Kind.ABILITY
+var kind: Kind = Kind.TRICK
 var title: String = ""
 var key_text: String = ""
 ## 1 = just used, 0 = over.
@@ -22,6 +25,10 @@ var cooldown: float = 0.0
 var seconds: int = 0
 var ready_to_use: bool = true
 var formation: FormationData
+## Own picture of the power.
+var picture: Texture2D
+## Lit marks of the Relógio.
+var marks: float = 0.0
 
 
 static func make(slot_kind: Kind, node_name: String) -> SkillSlot:
@@ -34,9 +41,9 @@ static func make(slot_kind: Kind, node_name: String) -> SkillSlot:
 
 
 ## Draws again only when something it shows changed.
-func show_state(new_title: String, new_key: String, new_cooldown: float, new_seconds: int, is_ready: bool, new_formation: FormationData = null) -> void:
+func show_state(new_title: String, new_key: String, new_cooldown: float, new_seconds: int, is_ready: bool, new_formation: FormationData = null, new_picture: Texture2D = null, new_marks: float = 0.0) -> void:
 	new_cooldown = snappedf(new_cooldown, 0.01)
-	if title == new_title and key_text == new_key and is_equal_approx(cooldown, new_cooldown) and seconds == new_seconds and ready_to_use == is_ready and formation == new_formation:
+	if title == new_title and key_text == new_key and is_equal_approx(cooldown, new_cooldown) and seconds == new_seconds and ready_to_use == is_ready and formation == new_formation and picture == new_picture and is_equal_approx(marks, new_marks):
 		return
 	title = new_title
 	key_text = new_key
@@ -44,12 +51,17 @@ func show_state(new_title: String, new_key: String, new_cooldown: float, new_sec
 	seconds = new_seconds
 	ready_to_use = is_ready
 	formation = new_formation
+	picture = new_picture
+	marks = new_marks
 	queue_redraw()
 
 
 func _draw() -> void:
 	var center: Vector2 = Vector2(size.x * 0.5, RADIUS + 6.0)
-	paint(self, center, RADIUS, kind, cooldown, seconds, ready_to_use, formation)
+	if kind == Kind.CHIME:
+		paint_clock(self, center, RADIUS, marks, ready_to_use, picture)
+	else:
+		paint(self, center, RADIUS, kind, cooldown, seconds, ready_to_use, formation, picture)
 	var font: Font = get_theme_default_font()
 	var tint: Color = UiStyle.BONE if ready_to_use else UiStyle.MUTED
 	_text(font, title, Vector2(size.x * 0.5, size.y - 10.0), NAME_SIZE, tint)
@@ -68,20 +80,15 @@ func _text(font: Font, text: String, at: Vector2, font_size: int, color: Color) 
 
 
 ## The round icon, on any canvas. [param cooldown_left] 0..1 darkens the part still to wait.
-static func paint(on: CanvasItem, center: Vector2, radius: float, slot_kind: Kind, cooldown_left: float, seconds_left: int, is_ready: bool, of_formation: FormationData = null) -> void:
+static func paint(on: CanvasItem, center: Vector2, radius: float, slot_kind: Kind, cooldown_left: float, seconds_left: int, is_ready: bool, of_formation: FormationData = null, image: Texture2D = null) -> void:
 	var color: Color = COLORS[slot_kind] if is_ready else COLORS[slot_kind].darkened(0.45)
 	on.draw_circle(center, radius, BACK)
 	var u: float = radius / 40.0
 	match slot_kind:
-		Kind.ABILITY:
-			# A cry that spreads: a mouth and three waves.
-			on.draw_circle(center + Vector2(-17.0, 0.0) * u, 7.0 * u, color)
-			for k: int in 3:
-				on.draw_arc(center + Vector2(-17.0, 0.0) * u, (15.0 + 10.0 * float(k)) * u, -0.75, 0.75, 14, color, 5.0 * u, true)
-		Kind.OFFERING:
-			# A flame over a bowl.
-			on.draw_colored_polygon(_shape(center, u, [Vector2(0.0, -27.0), Vector2(8.0, -13.0), Vector2(13.0, -16.0), Vector2(14.0, -2.0), Vector2(7.0, 7.0), Vector2(-7.0, 7.0), Vector2(-14.0, -2.0), Vector2(-9.0, -12.0), Vector2(-4.0, -9.0)]), color)
-			on.draw_colored_polygon(_shape(center, u, [Vector2(-22.0, 9.0), Vector2(22.0, 9.0), Vector2(13.0, 23.0), Vector2(-13.0, 23.0)]), color.darkened(0.3))
+		Kind.TRICK, Kind.CHIME:
+			if image != null:
+				on.draw_texture_rect(image, Rect2(center - Vector2.ONE * radius * PICTURE, Vector2.ONE * radius * PICTURE * 2.0), false,
+					Color.WHITE if is_ready else Color(0.55, 0.55, 0.62))
 		Kind.FORMATION:
 			_paint_formation(on, center, u, color, of_formation)
 	if cooldown_left > 0.0:
@@ -99,6 +106,27 @@ static func paint(on: CanvasItem, center: Vector2, radius: float, slot_kind: Kin
 		var at: Vector2 = center + Vector2(-width * 0.5, float(font_size) * 0.34)
 		on.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, int(8.0 * u), UiStyle.OUTLINE)
 		on.draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size, UiStyle.BONE)
+
+
+## The Relógio: 12 marks around the Badalada, the hand on the last one. At midnight it shines.
+static func paint_clock(on: CanvasItem, center: Vector2, radius: float, lit: float, is_ready: bool, image: Texture2D) -> void:
+	var gold: Color = COLORS[Kind.CHIME]
+	on.draw_circle(center, radius, BACK)
+	if is_ready:
+		on.draw_circle(center, radius * 0.98, Color(gold, 0.28))
+	if image != null:
+		on.draw_texture_rect(image, Rect2(center - Vector2.ONE * radius * 0.6, Vector2.ONE * radius * 1.2), false,
+			Color.WHITE if is_ready else Color(0.5, 0.5, 0.6, 0.65))
+	for k: int in MARKS:
+		var way: Vector2 = Vector2.from_angle(-PI * 0.5 + TAU * float(k + 1) / float(MARKS))
+		var part: float = clampf(lit - float(k), 0.0, 1.0)
+		var side: float = radius * (0.17 if (k + 1) % 3 == 0 else 0.12)
+		on.draw_circle(center + way * radius * 0.83, side, Color(UiStyle.EDGE, 0.9).lerp(gold, part))
+	if not is_ready:
+		var angle: float = -PI * 0.5 + TAU * lit / float(MARKS)
+		on.draw_line(center, center + Vector2.from_angle(angle) * radius * 0.62, UiStyle.BONE, maxf(radius * 0.09, 2.0), true)
+		on.draw_circle(center, radius * 0.1, UiStyle.BONE)
+	on.draw_arc(center, radius, 0.0, TAU, 40, gold if is_ready else UiStyle.EDGE, maxf(radius * (0.14 if is_ready else 0.1), 3.0), true)
 
 
 ## The Guardian in the middle and the horde around: close ring (Escudo), wedge (Investida) or
@@ -122,10 +150,3 @@ static func _paint_formation(on: CanvasItem, center: Vector2, u: float, color: C
 			var way: Vector2 = Vector2.from_angle(angle)
 			var side: Vector2 = way.orthogonal()
 			on.draw_colored_polygon(PackedVector2Array([center + way * 30.0 * u, center + (way * 17.0 + side * 6.0) * u, center + (way * 17.0 - side * 6.0) * u]), color)
-
-
-static func _shape(center: Vector2, u: float, points: Array[Vector2]) -> PackedVector2Array:
-	var out: PackedVector2Array = PackedVector2Array()
-	for p: Vector2 in points:
-		out.append(center + p * u)
-	return out

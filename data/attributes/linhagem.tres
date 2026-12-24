@@ -2,12 +2,12 @@
 
 [ext_resource type="Script" path="res://scripts/data/boon_data.gd" id="1_boon"]
 [ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat"]
-[ext_resource type="Texture2D" path="res://assets/icons/linhagem.svg" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/icons/atributo_truque.svg" id="icon"]
 
-[sub_resource type="Resource" id="Mod_1"]
+[sub_resource type="Resource" id="N0"]
 script = ExtResource("2_stat")
-stat = 23
-value = 0.105
+stat = 9
+value = -0.05
 
 [resource]
 script = ExtResource("1_boon")
@@ -17,5 +17,5 @@ icon = ExtResource("icon")
 description_key = &""
 max_level = 20
 attribute = true
-paths = Array[StringName]([&"veteranos"])
-modifiers_per_level = Array[ExtResource("2_stat")]([SubResource("Mod_1")])
+paths = Array[StringName]([&"oferenda"])
+modifiers_per_level = Array[ExtResource("2_stat")]([SubResource("N0")])

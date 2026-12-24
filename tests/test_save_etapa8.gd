@@ -87,7 +87,7 @@ func test_run_stats_follow_the_events() -> void:
 	for k: int in 3:
 		EventBus.altar_activated.emit(&"luz", Vector3.ZERO)
 	for k: int in 5:
-		EventBus.offering_used.emit(&"sapo", 10)
+		EventBus.chime_rang.emit(&"birra")
 	EventBus.units_merged.emit(&"sapo", 3)
 	EventBus.boss_defeated.emit(&"lobisomem")
 	EventBus.boss_defeated.emit(&"boitata")

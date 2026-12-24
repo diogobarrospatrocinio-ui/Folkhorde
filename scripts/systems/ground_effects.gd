@@ -192,6 +192,10 @@ func clear(team: int = -1) -> void:
 		k -= 1
 
 
+## Tempo Parado: the zones of the enemies hurt nobody.
+var enemies_frozen: bool = false
+
+
 func _physics_process(delta: float) -> void:
 	var tp: int = PerfProbe.begin()
 	step(delta)
@@ -210,7 +214,7 @@ func step(delta: float) -> void:
 			_remove(k)
 		elif _clock >= _next_tick[z]:
 			_next_tick[z] = _clock + _datas[_kind[z]].tick_interval
-			if crowd != null:
+			if crowd != null and not (enemies_frozen and _team[z] == CrowdManager.TEAM_ENEMY):
 				_affect(z)
 				if _hits_left[z] == 0:
 					_remove(k)

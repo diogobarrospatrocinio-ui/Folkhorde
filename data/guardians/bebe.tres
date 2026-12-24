@@ -6,27 +6,49 @@
 [ext_resource type="ArrayMesh" path="res://assets/brinquedos/models/meia_bebe.res" id="mesh"]
 [ext_resource type="Resource" path="res://assets/brinquedos/models/meia_bebe_rig.tres" id="rig"]
 [ext_resource type="ShaderMaterial" path="res://assets/brinquedos/materials/meia_bebe_jogo.res" id="paint"]
-[ext_resource type="Resource" path="res://data/guardians/cambalhota.tres" id="ability"]
 [ext_resource type="Resource" path="res://data/units/sapo.tres" id="sapo"]
 [ext_resource type="Resource" path="res://data/weapons/boleadeira.tres" id="w_boleadeira"]
 [ext_resource type="Resource" path="res://data/weapons/alfineteiro.tres" id="w_alfineteiro"]
 [ext_resource type="Resource" path="res://data/weapons/geleca.tres" id="w_geleca"]
 [ext_resource type="Resource" path="res://data/guardians/estouro_do_bebe.tres" id="blast"]
+[ext_resource type="Script" path="res://scripts/data/sock_line_data.gd" id="line"]
+[ext_resource type="Script" path="res://scripts/data/tricks/trick_data.gd" id="trick"]
+[ext_resource type="Resource" path="res://data/tricks/cambalhota.tres" id="t_cambalhota"]
+[ext_resource type="Resource" path="res://data/tricks/chupeta_bomba.tres" id="t_chupeta_bomba"]
 
 [sub_resource type="Resource" id="P0"]
 script = ExtResource("mod")
-stat = 12
-value = 0.6
+stat = 25
+value = 0.3
 
 [sub_resource type="Resource" id="P1"]
 script = ExtResource("mod")
-stat = 6
-value = -0.2
-
-[sub_resource type="Resource" id="P2"]
-script = ExtResource("mod")
 stat = 24
-value = -0.4
+value = -0.3
+
+[sub_resource type="Resource" id="L0"]
+script = ExtResource("line")
+good = true
+key = &"SOCK_BEBE_SPEED"
+ready = true
+
+[sub_resource type="Resource" id="L1"]
+script = ExtResource("line")
+good = true
+key = &"SOCK_BEBE_DODGE"
+ready = true
+
+[sub_resource type="Resource" id="L2"]
+script = ExtResource("line")
+good = false
+key = &"SOCK_BEBE_LIFE"
+ready = true
+
+[sub_resource type="Resource" id="L3"]
+script = ExtResource("line")
+good = false
+key = &"SOCK_BEBE_SCRAPS"
+ready = true
 
 [resource]
 script = ExtResource("script")
@@ -34,31 +56,31 @@ id = &"bebe"
 display_name_key = &"GUARDIAN_BEBE_NAME"
 description_key = &"GUARDIAN_BEBE_DESC"
 style_key = &"GUARDIAN_BEBE_STYLE"
-pro_key = &"GUARDIAN_BEBE_PRO"
-con_key = &"GUARDIAN_BEBE_CON"
 mesh = ExtResource("mesh")
 rig = ExtResource("rig")
 material = ExtResource("paint")
 color = Color(1, 0.86, 0.55, 1)
 starting_unit = ExtResource("sapo")
-max_hp = 16.0
-max_hit_fraction = 0.5
-wave_end_heal_fraction = 0.5
-move_speed = 8.2
+max_hp = 15.0
+max_hit_fraction = 0.3
+wave_end_heal_fraction = 0.25
+move_speed = 6.0
 aura_radius = 3.4
 aura_radius_max = 6.0
-body_radius = 0.32
-body_scale = 0.72
+body_radius = 0.22
+body_scale = 0.5
 weapon_slots = 3
 ally_cap_base = 45
 starting_count = 10
-passive_id = &"bebe_dodge"
 hit_invulnerability = 0.9
 acceleration = 70.0
 deceleration = 80.0
 turn_speed = 14.0
 starting_weapon = ExtResource("w_boleadeira")
 starting_weapons = Array[ExtResource("wd")]([ExtResource("w_boleadeira"), ExtResource("w_alfineteiro"), ExtResource("w_geleca")])
-ability = ExtResource("ability")
-passive_modifiers = Array[ExtResource("mod")]([SubResource("P0"), SubResource("P1"), SubResource("P2")])
 dodge_blast = ExtResource("blast")
+max_hp_limit = 15.0
+tricks = Array[ExtResource("trick")]([ExtResource("t_cambalhota"), ExtResource("t_chupeta_bomba")])
+passive_modifiers = Array[ExtResource("mod")]([SubResource("P0"), SubResource("P1")])
+card_lines = Array[ExtResource("line")]([SubResource("L0"), SubResource("L1"), SubResource("L2"), SubResource("L3")])
+main_stats = Array[int]([15, 12, 9, 6])

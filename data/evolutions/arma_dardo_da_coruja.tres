@@ -22,4 +22,4 @@ interval = PackedFloat32Array(0.44)
 shot_range = PackedFloat32Array(10)
 ricochets = 2
 ricochet_range = 5.0
-damage = PackedFloat32Array(20)
+damage = PackedFloat32Array(32)

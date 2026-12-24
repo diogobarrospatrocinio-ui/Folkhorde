@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="WasherChime" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/chimes/washer_chime.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/maquina_de_lavar.svg" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = &"maquina_de_lavar"
+name_key = &"CHIME_MAQUINA_DE_LAVAR"
+rule_key = &"CHIME_MAQUINA_DE_LAVAR_RULE"
+icon = ExtResource("icon")
+duration = 6.0
+sfx = &"chime_washer"
+color = Color(0.5, 0.85, 1, 1)
+room_color = Color(0.45, 0.9, 1, 1)
+unlock_sock = &"ibere"
+pull_speed = 9.0
+radius = 5.5
+hit_every = 0.5
+damage = 11.0

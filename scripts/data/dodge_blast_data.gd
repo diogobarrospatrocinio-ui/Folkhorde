@@ -12,6 +12,10 @@ extends Resource
 ## Damage grows with the wave like the hp of the enemies.
 @export var follows_enemy_hp: bool = true
 @export_range(0.0, 5.0, 0.05, "suffix:s") var stun_seconds: float = 0.6
+## Critical chance won with each dodge at the last instant (0.02 = 2%), until the wave ends,
+## up to `crit_most`.
+@export_range(0.0, 1.0, 0.005) var crit_per_dodge: float = 0.02
+@export_range(0.0, 1.0, 0.01) var crit_most: float = 0.3
 @export_group("Look")
 @export var color: Color = Color(1.0, 0.86, 0.45)
 @export var sfx: StringName = &"baby_pop"
