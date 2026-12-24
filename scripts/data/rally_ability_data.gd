@@ -14,7 +14,7 @@ extends GuardianAbilityData
 @export var follows_enemy_hp: bool = true
 @export_range(0.0, 5.0, 0.05, "suffix:s") var stun_seconds: float = 0.4
 @export var arrival_visual: GroundEffectData
-@export var arrival_sfx: StringName = &"boss_slam"
+@export var arrival_sfx: StringName = &"drum"
 
 
 func begin(runner: GuardianAbility) -> void:

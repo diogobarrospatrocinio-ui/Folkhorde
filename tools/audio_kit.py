@@ -298,6 +298,132 @@ def pad(freqs, seconds, circular_cycles=3, level=1.0, dark=700.0):
     return x / len(freqs) * level * 0.3
 
 
+# --- Toys (Etapa Tema) ---
+
+def tin_drum(rng, power=1.0, seconds=0.22):
+    """Toy drum of tin: a tight little skin over a can that rings."""
+    t = axis(seconds)
+    skin = tone(262.0 * (1.0 + 0.22 * np.exp(-t / 0.01)), t) * envelope(t, 0.0008, 0.04)
+    can = 0.4 * tone(613.0, t) * envelope(t, 0.0008, 0.05) + 0.22 * tone(1370.0, t) * envelope(t, 0.0008, 0.03)
+    wires = band(noise(rng, seconds), 1700.0, 4200.0 + 4000.0 * power) * envelope(t, 0.001, 0.045)
+    return (0.7 * skin + can + 1.25 * wires) * power
+
+
+def toy_tom(rng, freq=98.0, power=1.0, seconds=0.6):
+    """A cardboard box hit with a wooden spoon: the bass drum of a toy band."""
+    t = axis(seconds)
+    bend = freq * (1.0 + 0.7 * power * np.exp(-t / 0.022))
+    x = tone(bend, t) * envelope(t, 0.0012, 0.15) + 0.5 * tone(bend * 1.8, t) * envelope(t, 0.001, 0.07)
+    x += 0.3 * tone(bend * 3.1, t) * envelope(t, 0.001, 0.035)
+    card = band(noise(rng, seconds), 260.0, 1900.0) * envelope(t, 0.0008, 0.024)
+    spoon = tone(720.0, t) * envelope(t, 0.0005, 0.012)
+    return (soft_clip(x * 1.2, 1.9) * 0.85 + 1.1 * card + 0.35 * spoon) * power
+
+
+def woodblock(freq=900.0, power=1.0, seconds=0.12):
+    t = axis(seconds)
+    x = tone(freq, t) * envelope(t, 0.0006, 0.022) + 0.45 * tone(freq * 2.42, t) * envelope(t, 0.0005, 0.009)
+    return x * power * 0.8
+
+
+def tick(rng, freq=2400.0, power=1.0):
+    """The clock of the bedroom."""
+    t = axis(0.07)
+    x = tone(freq, t) * envelope(t, 0.0004, 0.006) + 0.6 * tone(freq * 0.37, t) * envelope(t, 0.0005, 0.012)
+    return (x + 0.7 * band(noise(rng, 0.07), 1800.0, 6500.0) * envelope(t, 0.0004, 0.004)) * power * 0.7
+
+
+def ratchet(rng, seconds=0.7, start=16.0, end=26.0, power=1.0):
+    """The key of a wind-up toy: tooth after tooth."""
+    x = np.zeros(int(RATE * (seconds + 0.08)))
+    at = 0.0
+    while at < seconds:
+        tooth = woodblock(1500.0 + 500.0 * at / seconds + rng.uniform(-60.0, 60.0), 0.7, 0.05) + 0.5 * tick(rng, 3100.0)[: int(RATE * 0.05)]
+        k = int(at * RATE)
+        x[k : k + len(tooth)] += tooth
+        at += 1.0 / (start + (end - start) * at / seconds)
+    return x * power
+
+
+def xylophone(freq, power=1.0, seconds=0.7):
+    """Bright wooden bars with a hard mallet."""
+    t = axis(seconds)
+    long = 0.2 * (520.0 / freq) ** 0.4
+    x = np.sin(TAU * freq * t) * np.exp(-t / long)
+    x += 0.42 * np.sin(TAU * freq * 3.0 * t) * np.exp(-t / (long * 0.3))
+    x += 0.2 * np.sin(TAU * freq * 6.2 * t) * np.exp(-t / 0.012)
+    click = 0.3 * np.sin(TAU * 2700.0 * t) * np.exp(-t / 0.003)
+    return (x + click) * envelope(t, 0.0008, 10.0) * power * 0.7
+
+
+def toy_piano(freq, power=1.0, seconds=0.9):
+    """Little steel rods: clangy and never quite in tune."""
+    t = axis(seconds)
+    x = np.zeros_like(t)
+    for ratio, level, decay in ((1.0, 1.0, 0.36), (2.01, 0.4, 0.22), (2.83, 0.42, 0.13), (5.43, 0.24, 0.06), (8.3, 0.1, 0.03)):
+        x += level * np.sin(TAU * freq * 1.003 * ratio * t) * np.exp(-t / decay)
+    return x * envelope(t, 0.001, 10.0) * power * 0.5
+
+
+def kazoo(rng, freq, length, power=1.0, slide_from=0.0):
+    """Toy trumpet: a voice through a buzzing paper."""
+    release = 0.05
+    t = axis(length + release)
+    start = slide_from if slide_from > 0.0 else freq * 0.94
+    curve = (freq + (start - freq) * np.exp(-t / 0.025)) * (1.0 + 0.008 * np.clip((t - 0.1) / 0.2, 0.0, 1.0) * np.sin(TAU * 6.1 * t + rng.uniform(0.0, 1.0)))
+    phase = TAU * np.cumsum(curve) / RATE
+    x = np.zeros_like(t)
+    for n in range(1, 22):
+        f = freq * n
+        if f > 7800.0:
+            break
+        x += (0.2 + np.exp(-((f - 1150.0) / 520.0) ** 2) + 0.55 * np.exp(-((f - 2700.0) / 800.0) ** 2)) / n ** 0.35 * np.sin(n * phase + 0.4 * n)
+    x = soft_clip(x * 0.5, 1.5)
+    return x * gate(t, 0.02, length, release) * power * 0.4
+
+
+def melodica(rng, freq, length, power=1.0, attack=0.05):
+    """Free reeds of a toy keyboard, two of them slightly apart."""
+    release = 0.1
+    t = axis(length + release)
+    x = np.zeros_like(t)
+    for detune in (-3.5, 3.5):
+        phase = TAU * freq * 2.0 ** (detune / 1200.0) * t + rng.uniform(0.0, TAU)
+        for n in range(1, 14):
+            if freq * n > 6500.0:
+                break
+            x += np.exp(-freq * n / 2300.0) / n ** 0.75 * (1.0 if n % 2 else 0.6) * np.sin(n * phase)
+    return x * gate(t, attack, length, release) * (0.94 + 0.06 * np.sin(TAU * 5.0 * t)) * power * 0.3
+
+
+def spring(freq=170.0, seconds=0.7, power=1.0):
+    """Boing: the spring of a jack-in-the-box."""
+    t = axis(seconds)
+    wobble = 1.0 + 0.34 * np.sin(TAU * np.cumsum(9.0 + 16.0 * t / seconds) / RATE) * np.exp(-t / (seconds * 0.5))
+    curve = freq * (1.0 + 0.9 * t / seconds) * wobble
+    phase = TAU * np.cumsum(curve) / RATE
+    x = np.sin(phase) + 0.5 * np.sin(2.0 * phase) + 0.35 * np.sin(3.0 * phase) + 0.2 * np.sin(5.0 * phase)
+    return x * envelope(t, 0.002, seconds * 0.34) * power * 0.5
+
+
+def snip(rng, power=1.0):
+    """Two blades that close on a thread."""
+    t = axis(0.16)
+    slide = band(noise(rng, 0.16), 2600.0, 9000.0) * np.clip(t / 0.05, 0.0, 1.0) * (t < 0.058)
+    late = np.maximum(t - 0.058, 0.0)
+    clack = (t >= 0.058) * (np.sin(TAU * 3350.0 * late) + 0.6 * np.sin(TAU * 5210.0 * late)) * np.exp(-late / 0.018)
+    return (1.1 * slide + 0.55 * clack) * power
+
+
+def squeaker(freq_from, freq_to, seconds=0.16, power=1.0):
+    """The squeaker inside a stuffed toy."""
+    t = axis(seconds)
+    curve = freq_from + (freq_to - freq_from) * np.sin(np.pi * np.clip(t / seconds, 0.0, 1.0))
+    phase = TAU * np.cumsum(curve) / RATE
+    x = np.sin(phase) + 0.5 * np.sin(2.0 * phase) + 0.3 * np.sin(3.0 * phase)
+    return x * gate(t, 0.012, seconds * 0.7, seconds * 0.28) * power * 0.45
+
+
 # --- Mixing ---
 
 class Track:
@@ -330,7 +456,7 @@ class Track:
         self.data += data * gain
 
     def reverb(self, rng, seconds=1.6, wet=0.22, low=180.0, high=4200.0, pre_delay=0.018):
-        """Forest-like room: decaying noise, different on each side."""
+        """A room: decaying noise, different on each side."""
         length = int(RATE * seconds)
         t = np.arange(length) / RATE
         n = self.samples if self.loop else self.samples + length

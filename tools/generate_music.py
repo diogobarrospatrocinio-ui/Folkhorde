@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Composes and renders the whole soundtrack of Folkhorde into assets/audio/music/.
+"""Composes and renders the whole soundtrack of the game into assets/audio/music/.
 
 Original music written for the game: nothing here quotes or samples anything. CC0, like the
-sounds. Rhythms from the Northeast of Brazil (maracatu, baião, ijexá) in D minor/dorian.
+sounds. A band of toys at midnight, in D minor: a music box, a xylophone, tin drums and a clock
+that never stops. The Eb chord and the notes that slip a semitone are the Marionetista.
 
 The run has four layers of exactly the same length, played together (AudioConfig):
-  run_1_base        alfaias, berimbau and a dark drone
-  run_2_percussion  caixa, gonguê, abê and answers of the high drums
-  run_3_melody      pífano (bamboo flute), marimba and rabeca
-  run_4_festive     choir, brass, agogô, triangle, claps and surdo
+  run_1_base        the clock, plucked rubber bass, a cardboard drum and a dark drone
+  run_2_percussion  tin drum, wood blocks, rattle, little cymbals and the wind-up key
+  run_3_melody      xylophone and music box with the tune, toy piano off the beat
+  run_4_festive     toy trumpets, melodica, glockenspiel, claps and a choir of dolls
 Other tracks: menu, boss, cuca (loops); boss_entrance, victory, defeat (stingers).
 
 Run from the project root: python3 tools/generate_music.py [name ...]
@@ -24,12 +25,12 @@ import audio_kit as kit  # noqa: E402
 from audio_kit import RATE, Track, note  # noqa: E402
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets", "audio", "music")
-## Samples of a sixteenth note: 104 beats per minute.
-STEP = 6360
+## Samples of a sixteenth note: 112 beats per minute.
+STEP = 5906
 BAR = STEP * 16
 BARS = 24
-## Small Brazilian swing: where each sixteenth of a beat really falls (part of a step).
-SWING = (0.0, 0.05, -0.02, -0.09)
+## Toys are nearly mechanical: only a hair of swing.
+SWING = (0.0, 0.03, 0.0, -0.03)
 
 
 class Score:
@@ -70,12 +71,24 @@ class Score:
 CHORDS = {
     "Dm": ("D", "F", "A"), "C": ("C", "E", "G"), "Bb": ("Bb", "D", "F"), "Gm": ("G", "Bb", "D"),
     "A": ("A", "C#", "E"), "F": ("F", "A", "C"), "G": ("G", "B", "D"), "Eb": ("Eb", "G", "Bb"),
+    "D": ("D", "F#", "A"),
 }
-RUN_CHORDS = ("Dm Dm C Dm  Dm G Bb A  Dm Dm C Dm  Dm G C Dm  Gm Gm Dm Dm  Bb C Dm A").split()
+RUN_CHORDS = ("Dm Dm Eb A  Dm Bb Gm A  Dm Dm Eb A  Gm Bb A Dm  Bb F Gm Dm  Eb Eb A A").split()
 
 
 def voicing(name, octaves):
     return [note(p + str(o)) for p, o in zip(CHORDS[name], octaves)]
+
+
+def root_of(chord, octave=2):
+    """Root in the low octave: D, Eb, F and C at [octave], the others one below."""
+    name = CHORDS[chord][0]
+    return note(name + str(octave if name in ("C", "D", "Eb", "F") else octave - 1))
+
+
+def notes(text):
+    """"0:D5:2 2:F5:2" = position, note and length in sixteenths."""
+    return [(int(p), n, float(d)) for p, n, d in (x.split(":") for x in text.split())]
 
 
 # --- The run: four layers ---
@@ -83,148 +96,101 @@ def voicing(name, octaves):
 def run_base():
     s = Score(BARS, seed=11)
     r = s.rng
-
-    def drum(freq, gain, pan):
-        return lambda bar, pos, lv: s.hit(s.variants(("alfaia", freq, lv), lambda: kit.alfaia(r, freq, lv)), bar, pos, gain, pan)
-
-    low, mid, high = drum(note("D2"), 0.95, 0.0), drum(note("A2"), 0.62, -0.3), drum(note("D3"), 0.5, 0.32)
-    lv = {"X": 1.0, "x": 0.72, "o": 0.42}
-    #          1 e & a  2 e & a  3 e & a  4 e & a
-    low_a = "X...  ..x.  ..X.  ..x."
-    low_b = "X..x  ..X.  ..x.  x..."
-    mid_a = "...x  ....  .x..  x..."
-    mid_b = "....  .x..  ...x  ..x."
-    high_a = "....  x...  ....  ..xo"
-    high_b = "..o.  ....  x..x  ...."
+    lv = {"X": 1.0, "x": 0.7, "o": 0.42}
     for bar in range(BARS):
-        odd = bar % 2 == 1
-        s.pattern(low_b if odd else low_a, bar, lv, low)
-        s.pattern(mid_b if odd else mid_a, bar, lv, mid)
-        s.pattern(high_b if odd else high_a, bar, lv, high)
-        if bar % 8 == 7:
-            # The drums roll into the next part.
-            s.pattern(".... .... oo.o xoxx", bar, lv, mid)
-            s.pattern(".... .... .... ..xx", bar, lv, low)
-        elif bar % 4 == 3:
-            s.pattern(".... .... .... oxox", bar, lv, high)
-    # Berimbau: "tch tch dong, ding", one call every two bars.
-    for bar in range(BARS):
-        phrase = "cc.L ..H.  .L.. H..." if bar % 2 == 0 else "cc.L ..H.  H.L. ...."
-        if bar >= 16:
-            phrase = "cc.H ..L.  .... cc.L"
-        for pos, char in enumerate(phrase.replace(" ", "")):
-            if char == "c":
-                s.hit(s.variants("tch", lambda: kit.berimbau(r, note("Eb3"), 0.5, 0.3, True)), bar, pos, 0.42, 0.22)
-            elif char == "L":
-                s.hit(s.variants("dong", lambda: kit.berimbau(r, note("D3"), 1.0, 1.1)), bar, pos, 0.62, 0.22)
-            elif char == "H":
-                s.hit(s.variants("ding", lambda: kit.berimbau(r, note("E3"), 0.9, 0.9)), bar, pos, 0.54, 0.22)
-    # Soft ganzá that breathes with the beat.
-    for bar in range(BARS):
-        s.pattern("x.o.x.o.x.o.x.oo", bar, {"x": 0.7, "o": 0.45},
-                  lambda b, p, l: s.hit(s.variants(("ganza", l), lambda: kit.shaker(r, l, 5200.0)), b, p, 0.42, -0.4))
+        root = root_of(RUN_CHORDS[bar])
+        # The clock: tick, tock. It never stops.
+        for beat in range(4):
+            tock = beat % 2 == 1
+            s.hit(s.variants(("tick", tock), lambda: kit.tick(r, 1750.0 if tock else 2350.0)), bar, beat * 4, 0.34, 0.45 if tock else -0.45, 0.0015)
+        s.pattern("X...  ..x.  X...  ...o" if bar % 2 == 0 else "X..x  ....  X.x.  ..x.", bar, lv,
+                  lambda b, p, l: s.hit(s.variants(("tom", l), lambda: kit.toy_tom(r, note("D2") * 1.12, l)), b, p, 0.72, 0.0))
+        s.pattern("....  x...  ....  x.o." if bar % 4 != 3 else "....  x...  o.x.  xoxx", bar, lv,
+                  lambda b, p, l: s.hit(s.variants(("tom2", l), lambda: kit.toy_tom(r, note("A2") * 1.1, l, 0.4)), b, p, 0.4, 0.28))
+        # A rubber band that walks: root, fifth, root and a step into the next bar.
+        fifth = 1.5 if RUN_CHORDS[bar] != "A" else 1.4983
+        after = root_of(RUN_CHORDS[(bar + 1) % BARS])
+        for pos, freq, gain in ((0, root, 1.0), (3, root, 0.6), (6, root * fifth, 0.8), (8, root * 2.0, 0.7), (11, root * fifth, 0.6), (14, after * 1.0595, 0.75)):
+            s.hit(s.variants(("rub", round(freq, 1)), lambda: kit.band(kit.pluck(r, freq, 0.55, 0.3, 0.988), 35.0, 1500.0), 2), bar, pos, 0.62 * gain, -0.08)
+        # Far away, the music box plays only pieces of the tune.
+        tones = sorted(voicing(RUN_CHORDS[bar], (5, 5, 5)))
+        for pos, k in ((2, 0), (6, 2), (10, 1)) if bar % 2 == 0 else ((4, 2), (12, 0)):
+            s.hit(s.variants(("mb", round(tones[k], 1)), lambda: kit.music_box(tones[k], 0.8), 1), bar, pos, 0.17, -0.5 if k else 0.5, 0.008)
+    for bar, seconds in ((7, 0.8), (15, 0.8), (23, 1.2)):
+        s.hit(kit.ratchet(r, seconds, 14.0, 24.0), bar, 8, 0.2, -0.4)
     seconds = s.track.samples / RATE
-    drone = kit.pad([note("D2"), note("A2"), note("D3")], seconds, 6, 0.85, 640.0)
-    s.track.add(drone[: s.track.samples], 0, 0.5, -0.15)
-    s.track.reverb(np.random.default_rng(5), 1.7, 0.2)
+    drone = kit.pad([note("D2"), note("A2"), note("Eb3")], seconds, 6, 0.8, 520.0)
+    s.track.add(drone[: s.track.samples], 0, 0.36, -0.15)
+    s.track.reverb(np.random.default_rng(5), 1.1, 0.16)
     return s.track
 
 
 def run_percussion():
     s = Score(BARS, seed=23)
     r = s.rng
-    caixa_a = "X.ox ooxo  XoxO ooxo"
-    caixa_b = "XoXo oxoo  xoXo oxox"
+    march = "X.ox X.ox  X.ox XoxO"
+    answer = "X.ox X.xo  xoX. XxxO"
     fill = "XoXo XoXo  xxxx XXXX"
-    lv = {"X": 1.0, "O": 0.75, "x": 0.6, "o": 0.26}
+    lv = {"X": 1.0, "O": 0.75, "x": 0.55, "o": 0.25}
     for bar in range(BARS):
-        text = fill if bar % 8 == 7 else (caixa_b if bar % 2 else caixa_a)
-        s.pattern(text, bar, lv, lambda b, p, l: s.hit(s.variants(("caixa", l), lambda: kit.caixa(r, l), 5), b, p, 0.42, 0.12, 0.003))
-        # Gonguê: the bell that holds the maracatu together.
-        s.pattern("L..H ..H.  L.H. .HH." if bar % 2 == 0 else "L..H ..H.  L.HH ..H.", bar, {"L": 1.0, "H": 0.8},
-                  lambda b, p, l: s.hit(s.variants(("gongue", l), lambda: kit.bell(note("A4") if l == 1.0 else note("D5"), l, 0.16)), b, p, 0.24, -0.5))
+        text = fill if bar % 8 == 7 else (answer if bar % 2 else march)
+        s.pattern(text, bar, lv, lambda b, p, l: s.hit(s.variants(("tin", l), lambda: kit.tin_drum(r, l), 5), b, p, 0.4, 0.12, 0.003))
+        s.pattern("H..L ..H.  L..H ..L." if bar % 2 == 0 else "H..L ..H.  LLH. H.L.", bar, {"H": 1.0, "L": 0.8},
+                  lambda b, p, l: s.hit(s.variants(("wood", l), lambda: kit.woodblock(1180.0 if l == 1.0 else 830.0, l)), b, p, 0.34, -0.5))
+        # A baby rattle.
         s.pattern("o.xo o.xo  o.xo o.xo", bar, {"x": 0.95, "o": 0.42},
-                  lambda b, p, l: s.hit(s.variants(("abe", l), lambda: kit.shaker(r, l, 7600.0)), b, p, 0.3, 0.55))
-        # Answers of the high drums.
-        if bar % 4 == 1:
-            s.pattern(".... .... .... x.xx", bar, {"x": 0.7}, lambda b, p, l: s.hit(s.variants("rep", lambda: kit.alfaia(r, note("G3"), l, 0.4)), b, p, 0.42, 0.4))
-        if bar % 4 == 3:
-            s.pattern(".... ..x. xx.x ....", bar, {"x": 0.7}, lambda b, p, l: s.hit(s.variants("rep2", lambda: kit.alfaia(r, note("F3"), l, 0.4)), b, p, 0.42, -0.35))
-    s.track.reverb(np.random.default_rng(6), 1.1, 0.14, 300.0, 5200.0)
+                  lambda b, p, l: s.hit(s.variants(("rattle", l), lambda: kit.shaker(r, l, 6200.0)), b, p, 0.32, 0.55))
+        # The little cymbals of the monkey.
+        for pos in (4, 12) if bar % 4 != 3 else (4, 8, 12, 14):
+            s.hit(s.variants(("cym", pos == 14), lambda: kit.triangle(r, 0.8) + kit.band(kit.noise(r, 0.55), 4200.0, 11000.0) * kit.envelope(kit.axis(0.55), 0.001, 0.09) * 0.9), bar, pos, 0.2, 0.35)
+        if bar % 8 == 3:
+            s.hit(kit.spring(note("D3"), 0.6, 0.8), bar, 10, 0.16, -0.6)
+        if bar % 8 == 6:
+            s.hit(kit.ratchet(r, 0.5, 18.0, 30.0), bar, 8, 0.2, 0.6)
+    s.track.reverb(np.random.default_rng(6), 0.8, 0.12, 300.0, 5200.0)
     return s.track
 
 
-## The tune of the run: (bar, sixteenth, note, length in sixteenths).
-MELODY = (
-    # A: the call.
-    (0, 0, "D5", 3), (0, 3, "F5", 3), (0, 6, "A5", 5), (0, 12, "G5", 2), (0, 14, "F5", 2),
-    (1, 0, "E5", 3), (1, 3, "F5", 3), (1, 6, "D5", 7),
-    (2, 0, "C5", 3), (2, 3, "E5", 3), (2, 6, "G5", 5), (2, 12, "F5", 2), (2, 14, "E5", 2),
-    (3, 0, "D5", 9),
-    (4, 0, "A5", 2), (4, 3, "A5", 2), (4, 6, "C6", 4), (4, 10, "B5", 2), (4, 12, "A5", 4),
-    (5, 0, "G5", 3), (5, 3, "A5", 3), (5, 6, "B5", 2), (5, 8, "G5", 6),
-    (6, 0, "F5", 3), (6, 3, "D5", 3), (6, 6, "F5", 4), (6, 10, "G5", 2), (6, 12, "F5", 4),
-    (7, 0, "E5", 6), (7, 6, "C#5", 6),
-    # A': the same call, closing in the dark.
-    (8, 0, "D5", 3), (8, 3, "F5", 3), (8, 6, "A5", 5), (8, 12, "G5", 2), (8, 14, "F5", 2),
-    (9, 0, "E5", 3), (9, 3, "F5", 3), (9, 6, "D5", 7),
-    (10, 0, "C5", 3), (10, 3, "E5", 3), (10, 6, "G5", 5), (10, 12, "F5", 2), (10, 14, "E5", 2),
-    (11, 0, "D5", 9),
-    (12, 0, "A5", 2), (12, 3, "C6", 2), (12, 6, "D6", 5), (12, 12, "C6", 2), (12, 14, "A5", 2),
-    (13, 0, "B5", 3), (13, 3, "G5", 3), (13, 6, "B5", 2), (13, 8, "A5", 6),
-    (14, 0, "G5", 3), (14, 3, "E5", 3), (14, 6, "G5", 4), (14, 10, "F5", 2), (14, 12, "E5", 4),
-    (15, 0, "D5", 10),
-    # B: long notes over the forest.
-    (16, 0, "Bb5", 8), (16, 8, "A5", 4), (16, 12, "G5", 4),
-    (17, 0, "D5", 3), (17, 3, "G5", 10),
-    (18, 0, "A5", 8), (18, 8, "G5", 4), (18, 12, "F5", 4),
-    (19, 0, "D5", 12),
-    (20, 0, "D5", 3), (20, 3, "F5", 3), (20, 6, "Bb5", 6), (20, 12, "A5", 4),
-    (21, 0, "G5", 3), (21, 3, "E5", 3), (21, 6, "G5", 5), (21, 12, "C6", 4),
-    (22, 0, "A5", 3), (22, 3, "F5", 3), (22, 6, "D5", 8),
-    (23, 4, "E5", 3), (23, 7, "F5", 3), (23, 10, "E5", 2), (23, 12, "C#5", 3),
-)
-
-
-def third_below(name):
-    """The note two steps down in D dorian (second voice)."""
-    scale = ["C", "D", "E", "F", "G", "A", "B"]
-    letter, octave = name[0], int(name[-1])
-    k = scale.index(letter) - 2
-    return scale[k % 7] + str(octave + (k // 7))
+## The tune of the run, one line per bar.
+TUNE_A = (
+    "0:D5:2 2:F5:2 4:A5:2 6:F5:2 8:D6:4 12:A5:4", "0:Bb5:2 2:A5:2 4:G5:2 6:F5:2 8:A5:6",
+    "0:G5:2 2:Bb5:2 4:Eb6:2 6:Bb5:2 8:G5:4 12:Eb5:4", "0:E5:2 2:G5:2 4:C#6:2 6:Bb5:2 8:A5:6",
+    "0:D5:2 2:F5:2 4:A5:2 6:F5:2 8:D6:4 12:F6:4", "0:F6:2 2:D6:2 4:Bb5:4 8:D6:2 10:C6:2 12:Bb5:4",
+    "0:Bb5:2 2:A5:2 4:G5:2 6:D5:2 8:G5:4 12:Bb5:4", "0:A5:2 2:G5:2 4:E5:2 6:C#5:2 8:A5:6")
+TUNE_END = (
+    "0:G5:2 2:Bb5:2 4:D6:2 6:Bb5:2 8:G6:4 12:D6:4", "0:F6:2 2:D6:2 4:Bb5:2 6:F5:2 8:Bb5:4 12:D6:4",
+    "0:C#6:2 2:Bb5:2 4:A5:2 6:G5:2 8:E5:2 10:C#5:2 12:E5:2 14:G5:2", "0:F5:2 2:E5:2 4:D5:8")
+TUNE_B = (
+    "0:D6:6 6:C6:2 8:Bb5:8", "0:A5:6 6:Bb5:2 8:C6:8", "0:Bb5:6 6:A5:2 8:G5:8", "0:F5:4 4:E5:2 6:F5:2 8:D5:8",
+    "0:G5:6 6:Bb5:2 8:Eb6:8", "0:D6:4 4:C#6:4 8:G5:8", "0:C#6:6 6:Bb5:2 8:A5:4 12:G5:4", "0:E5:4 4:G5:4 8:C#6:4 12:E6:4")
+TUNE = TUNE_A + TUNE_A[:4] + TUNE_END + TUNE_B
 
 
 def run_melody():
     s = Score(BARS, seed=37)
     r = s.rng
-    length = STEP / RATE
-    previous = 0.0
-    for bar, pos, name, steps in MELODY:
-        freq = note(name)
-        slide = previous if previous and abs(np.log2(freq / previous)) < 0.26 and steps < 6 else 0.0
-        s.hit(kit.flute(r, freq, steps * length * 0.94, 0.9, slide), bar, pos, 0.36, -0.12, 0.006)
-        previous = freq
-        if 8 <= bar < 16 and "#" not in name and "b" not in name:
-            s.hit(kit.flute(r, note(third_below(name)), steps * length * 0.92, 0.75), bar, pos, 0.2, 0.3, 0.01)
-        if bar >= 16:
-            s.hit(kit.rabeca(r, freq * 0.5, steps * length * 0.96, 0.8), bar, pos, 0.24, 0.35, 0.01)
-    # Marimba: a rolling figure that follows the chords.
-    figure = (0, 2, 1, 2, 3, 2, 1, 2)
     for bar in range(BARS):
-        tones = voicing(RUN_CHORDS[bar], (3, 4 if RUN_CHORDS[bar] not in ("A",) else 4, 4))
-        tones = sorted(tones) + [2.0 * sorted(tones)[0]]
-        for k in range(16):
-            if k % 16 in (1, 5, 9, 13):
-                continue
-            freq = tones[figure[(k // 2 + (k % 2) * 3) % 8]]
-            level = 0.9 if k % 4 == 0 else 0.55
-            s.hit(s.variants(("mar", round(freq, 1), level), lambda: kit.marimba(freq, level), 1), bar, k, 0.2, 0.42 if k % 2 else -0.42)
-    # Low plucked string on the roots.
-    for bar in range(BARS):
-        root = note(CHORDS[RUN_CHORDS[bar]][0] + ("2" if CHORDS[RUN_CHORDS[bar]][0] not in ("A", "Bb", "G") else "1"))
-        for pos, gain, factor in ((0, 1.0, 1.0), (6, 0.7, 1.0), (10, 0.8, 1.5), (12, 0.6, 1.0)):
-            s.hit(s.variants(("bass", round(root * factor, 1)), lambda: kit.band(kit.pluck(r, root * factor, 0.9, 0.25, 0.994), 30.0, 900.0)), bar, pos, 0.44 * gain, 0.0)
-    s.track.reverb(np.random.default_rng(7), 2.0, 0.26, 260.0, 4800.0)
+        calm = bar >= 16
+        for pos, name, steps in notes(TUNE[bar]):
+            freq = note(name)
+            s.hit(s.variants(("xy", name), lambda: kit.xylophone(freq, 0.95), 1), bar, pos, 0.4 if not calm else 0.22, -0.15, 0.003)
+            s.hit(s.variants(("box", name), lambda: kit.music_box(freq, 0.9), 1), bar, pos, 0.34 if calm else 0.22, 0.25, 0.006)
+            if calm:
+                # A shadow of the note, a little flat and a little late: she is listening.
+                s.hit(s.variants(("sh", name), lambda: kit.music_box(freq * 0.4915, 0.8), 1), bar, pos + 1, 0.12, -0.6, 0.006)
+                if steps >= 6:
+                    for k in range(1, int(steps) // 2):
+                        s.hit(s.variants(("xy2", name), lambda: kit.xylophone(freq, 0.5), 1), bar, pos + 2 * k, 0.16, -0.3, 0.003)
+        # Toy piano: oom-pah.
+        tones = voicing(RUN_CHORDS[bar], (4, 4, 4))
+        for pos in (2, 6, 10, 14):
+            for k, freq in enumerate(tones):
+                s.hit(s.variants(("tp", round(freq, 1)), lambda: kit.toy_piano(freq, 0.7, 0.5), 1), bar, pos, 0.15, 0.5 - 0.2 * k, 0.004)
+        if bar % 4 == 3:
+            up = sorted(tones) + [2.0 * f for f in sorted(tones)]
+            for k in range(4):
+                s.hit(kit.xylophone(up[k + 1] * 2.0, 0.6), bar, 12 + k, 0.2, -0.5 + 0.3 * k, 0.003)
+    s.track.reverb(np.random.default_rng(7), 1.5, 0.22, 260.0, 5200.0)
     return s.track
 
 
@@ -234,216 +200,209 @@ def run_festive():
     length = STEP / RATE
     for bar in range(BARS):
         chord = RUN_CHORDS[bar]
-        # Agogô of the ijexá.
-        s.pattern("H.H. L.LL  .H.H L.L." if bar % 2 == 0 else "H.H. L.LL  .H.L .LH.", bar, {"H": 1.0, "L": 0.85},
-                  lambda b, p, l: s.hit(s.variants(("agogo", l), lambda: kit.bell(note("D6") if l == 1.0 else note("A5"), l, 0.13, 0.45)), b, p, 0.15, 0.6))
-        # Triangle of the baião: closed, closed, open.
-        for pos in range(0, 16):
-            open_hit = pos % 4 == 2
-            if pos % 4 == 3:
+        # Toy trumpets take the tune, an octave down, in the first two parts.
+        if bar < 16:
+            for pos, name, steps in notes(TUNE[bar]):
+                s.hit(kit.kazoo(r, note(name) * 0.5, steps * length * 0.86, 0.9), bar, pos, 0.2, -0.3, 0.005)
+                if steps >= 4:
+                    s.hit(kit.kazoo(r, note(name), steps * length * 0.8, 0.7), bar, pos, 0.08, 0.4, 0.007)
+        # Melodica: chords that push on the off-beat.
+        for pos, steps in ((0, 2.0), (3, 1.5), (6, 1.5), (10, 1.5), (12, 2.0)) if bar < 16 else ((0, 14.0),):
+            for k, freq in enumerate(voicing(chord, (4, 4, 4))):
+                s.hit(s.variants(("mel", round(freq, 1), steps), lambda: kit.melodica(r, freq, steps * length, 0.9), 2), bar, pos, 0.15, (-0.45, 0.0, 0.45)[k], 0.004)
+        # Glockenspiel in sixteenths.
+        tones = sorted(voicing(chord, (5, 5, 5)))
+        tones.append(tones[0] * 2.0)
+        for k in range(16):
+            if k % 8 == 7:
                 continue
-            s.hit(s.variants(("tri", open_hit), lambda: kit.triangle(r, 1.0 if open_hit else 0.6, open_hit)), bar, pos, 0.2, -0.62)
-        # Surdo and claps push the party.
-        for pos, gain in ((4, 0.75), (12, 1.0), (14, 0.5)):
-            s.hit(s.variants(("surdo", gain), lambda: kit.surdo(r, note("G1") * 1.12, gain)), bar, pos, 0.34, 0.0)
-        for pos in (4, 7, 12):
-            s.hit(s.variants("clap", lambda: kit.clap(r), 6), bar, pos, 0.24, 0.25 if pos == 7 else -0.2, 0.006)
-        # Brass stabs on the off-beat.
-        for pos, steps, power in ((0, 2.0, 0.9), (3, 1.4, 0.75), (10, 1.4, 0.7)) if bar % 4 != 3 else ((0, 2.0, 0.9), (6, 1.4, 0.8), (8, 1.4, 0.85), (12, 3.4, 1.0)):
-            for k, freq in enumerate(voicing(chord, (3, 3, 3))):
-                s.hit(s.variants(("br", round(freq, 1), steps, power), lambda: kit.brass(r, freq, steps * length, power), 2), bar, pos, 0.16, (-0.35, 0.0, 0.35)[k], 0.004)
-    # The choir answers the flute: "ô-ô-ô".
-    answers = {
-        1: ((10, 2, "A"), (12, 2, "C"), (14, 2, "D")), 3: ((6, 3, "D"), (9, 3, "C"), (12, 4, "A")),
-        5: ((10, 2, "B"), (12, 2, "A"), (14, 2, "G")), 7: ((4, 4, "E"), (8, 4, "C#"), (12, 4, "A")),
-    }
-    octave = {"A": 3, "B": 3, "C": 4, "C#": 4, "D": 4, "E": 4, "G": 3}
+            freq = tones[(0, 1, 2, 3, 2, 1)[k % 6]] * 2.0
+            s.hit(s.variants(("gl", round(freq, 1)), lambda: kit.music_box(freq, 0.7, 0.7), 1), bar, k, 0.075, 0.6 if k % 2 else -0.6, 0.003)
+        for pos in (4, 12) if bar % 2 == 0 else (4, 7, 12):
+            s.hit(s.variants("clap", lambda: kit.clap(r), 6), bar, pos, 0.26, 0.25 if pos == 7 else -0.2, 0.006)
+        for pos, gain in ((0, 1.0), (6, 0.6), (8, 0.9)):
+            s.hit(s.variants(("big", gain), lambda: kit.toy_tom(r, 62.0, gain, 0.7)), bar, pos, 0.4, 0.0)
+    # The dolls sing "la": answers in part A, the long tune in part B.
     for start in (0, 8):
-        for bar, line in answers.items():
+        for bar, line in {1: "10:F4:2 12:E4:2 14:D4:2", 3: "8:C#4:3 11:E4:3 14:A4:2", 5: "8:D5:4 12:Bb4:4", 7: "4:E4:4 8:C#4:4 12:A4:4"}.items():
             if start + bar == 15:
-                # This time the tune rests on D minor.
-                line = ((4, 4, "C"), (8, 4, "A"), (12, 4, "D"))
-            for pos, steps, name in line:
-                freq = note(name + str(octave[name]))
-                for part, gain, pan in ((1.0, 0.6, -0.3), (2.0, 0.34, 0.3)):
-                    s.hit(kit.choir(r, freq * part, steps * length * 0.92, 1.0, "o", 5, 0.04, 0.16), start + bar, pos, gain, pan, 0.006)
+                line = "4:D4:4 8:F4:4 12:A4:4"
+            for pos, name, steps in notes(line):
+                s.hit(kit.choir(r, note(name), steps * length * 0.9, 1.0, "a", 5, 0.03, 0.14, 12.0), start + bar, pos, 0.3, 0.3, 0.006)
     for bar in range(16, 24):
-        # Held "ah" chords under the long notes of part B.
-        for k, freq in enumerate(voicing(RUN_CHORDS[bar], (3, 4, 4) if RUN_CHORDS[bar] not in ("A", "Bb", "Gm") else (3, 4, 4))):
-            s.hit(kit.choir(r, freq, 13.5 * length, 1.0, "a", 4, 0.16, 0.35), bar, 0, 0.28, (-0.45, 0.45, 0.0)[k], 0.01)
-    s.track.reverb(np.random.default_rng(8), 1.8, 0.24, 260.0, 5200.0)
+        for pos, name, steps in notes(TUNE[bar]):
+            s.hit(kit.choir(r, note(name) * 0.5, steps * length * 0.94, 1.0, "a", 5, 0.05, 0.16, 12.0), bar, pos, 0.36, -0.2, 0.006)
+            s.hit(kit.kazoo(r, note(name) * 0.5, steps * length * 0.9, 0.7), bar, pos, 0.1, 0.35, 0.006)
+    s.track.reverb(np.random.default_rng(8), 1.3, 0.2, 260.0, 5200.0)
     return s.track
 
 
 # --- Other loops ---
 
-def crickets(s, amount, seed):
-    """Night of the forest: crickets and a frog, far away."""
-    r = np.random.default_rng(seed)
-    seconds = s.track.samples / RATE
-    for freq, pan, rate, gain in ((4350.0, -0.8, 0.82, 0.5), (4720.0, 0.75, 1.13, 0.4), (3980.0, 0.3, 1.71, 0.25)):
-        count = int(seconds / rate)
-        for k in range(count):
-            t = kit.axis(0.34)
-            chirp = np.sin(kit.TAU * freq * t) * np.maximum(np.sin(kit.TAU * 27.0 * t), 0.0) ** 2 * kit.gate(t, 0.06, 0.22, 0.1)
-            s.track.add(chirp, (k * seconds / count + r.uniform(-0.05, 0.05)) * RATE, gain * amount * r.uniform(0.6, 1.0), pan)
-    for k in range(int(seconds / 5.7)):
-        t = kit.axis(0.22)
-        croak = kit.tone(170.0 + 60.0 * np.exp(-t * 14.0), t) * (0.5 + 0.5 * np.sin(kit.TAU * 46.0 * t)) * kit.envelope(t, 0.02, 0.07)
-        at = (k * 5.7 + r.uniform(0.0, 2.0)) * RATE
-        for again in range(r.integers(1, 3)):
-            s.track.add(kit.band(croak, 150.0, 1400.0), at + again * 0.3 * RATE, 0.9 * amount, -0.5)
-
-
 def menu():
-    """Title: the forest at night. Berimbau, marimba and a lonely flute, slow."""
-    step = 8700  # 76 beats per minute
+    """Title: the room at midnight. The clock, a music box and something behind the curtain."""
+    step = 9450  # 70 beats per minute
     s = Score(16, step, seed=53)
     r = s.rng
     length = step / RATE
-    chords = "Dm Dm Bb C  Dm Dm Gm A  Bb F Gm Dm  Bb C Dm Dm".split()
-    for bar in range(16):
-        tones = sorted(voicing(chords[bar], (3, 4, 4)))
-        order = (0, 1, 2, 1, 0, 2, 1, 2)
-        for k in range(8):
-            freq = tones[order[k]] * (2.0 if k == 5 else 1.0)
-            s.hit(s.variants(("m", round(freq, 1), k == 0), lambda: kit.marimba(freq, 0.9 if k == 0 else 0.6, 1.6), 1), bar, k * 2, 0.3, 0.4 if k % 2 else -0.4, 0.008)
-        root = note(CHORDS[chords[bar]][0] + ("2" if CHORDS[chords[bar]][0] in ("D", "C", "F") else "1"))
-        s.hit(kit.alfaia(r, note("D2"), 0.55, 1.1), bar, 0, 0.42, 0.0)
-        if bar % 2 == 1:
-            s.hit(kit.alfaia(r, note("A2"), 0.4, 0.8), bar, 10, 0.3, -0.25)
-        s.hit(kit.band(kit.pluck(r, root, 2.4, 0.2, 0.997), 30.0, 700.0), bar, 0, 0.4)
-        for pos, name in ((3, "D3"), (6, "E3"), (11, "D3")) if bar % 2 == 0 else ((3, "D3"), (8, "E3")):
-            s.hit(kit.berimbau(r, note(name), 0.8, 1.3), bar, pos, 0.17, 0.5)
-        s.pattern("x...o...x...o.o.", bar, {"x": 0.6, "o": 0.35}, lambda b, p, l: s.hit(kit.shaker(r, l, 5000.0), b, p, 0.16, -0.5))
-        for k, freq in enumerate(voicing(chords[bar], (3, 3, 4))):
-            s.hit(kit.choir(r, freq, 14.5 * length, 0.8, "u", 3, 0.5, 0.7), bar, 0, 0.13, (-0.5, 0.0, 0.5)[k])
+    chords = "Dm Dm Eb A  Dm Gm A Dm  Bb F Gm Dm  Eb Eb A A".split()
     tune = (
-        (2, 0, "D5", 4), (2, 4, "F5", 4), (2, 8, "A5", 7), (3, 0, "G5", 4), (3, 4, "E5", 10),
-        (4, 0, "F5", 4), (4, 4, "E5", 4), (4, 8, "D5", 8), (5, 4, "A4", 4), (5, 8, "C5", 4), (5, 12, "D5", 4),
-        (6, 0, "Bb4", 6), (6, 6, "D5", 4), (6, 10, "G5", 6), (7, 0, "E5", 8), (7, 8, "C#5", 6),
-        (10, 0, "D5", 4), (10, 4, "G5", 4), (10, 8, "Bb5", 7), (11, 0, "A5", 6), (11, 6, "F5", 9),
-        (12, 0, "D5", 4), (12, 4, "F5", 4), (12, 8, "Bb5", 4), (12, 12, "A5", 4), (13, 0, "G5", 6), (13, 6, "E5", 8),
-        (14, 0, "D5", 14),
-    )
-    for bar, pos, name, steps in tune:
-        s.hit(kit.flute(r, note(name), steps * length * 0.95, 0.8), bar, pos, 0.3, 0.1, 0.012)
-    crickets(s, 0.05, 71)
-    s.track.reverb(np.random.default_rng(9), 2.8, 0.36, 200.0, 4200.0)
+        "0:D5:4 4:A5:4 8:F5:4 12:D5:4", "0:E5:4 4:F5:4 8:A4:8", "0:Eb5:4 4:G5:4 8:Bb5:6 14:A5:2", "0:G5:4 4:E5:4 8:C#5:8",
+        "0:D5:4 4:A5:4 8:D6:6 14:C6:2", "0:Bb5:4 4:G5:4 8:D5:8", "0:C#5:4 4:E5:4 8:G5:4 12:Bb5:4", "0:A5:6 6:F5:2 8:D5:8",
+        "0:F5:4 4:Bb5:4 8:D6:8", "0:C6:4 4:A5:4 8:F5:8", "0:G5:4 4:Bb5:4 8:G5:4 12:D5:4", "0:F5:4 4:E5:4 8:D5:8",
+        "0:Eb5:6 6:G5:2 8:Bb5:8", "0:Eb6:6 6:D6:2 8:Bb5:8", "0:A5:4 4:G5:4 8:E5:4 12:C#5:4", "0:Bb4:4 4:A4:10")
+    for bar in range(16):
+        for beat in range(4):
+            tock = beat % 2 == 1
+            s.hit(s.variants(("tick", tock), lambda: kit.tick(r, 1750.0 if tock else 2350.0)), bar, beat * 4, 0.2, 0.5 if tock else -0.5, 0.0015)
+        for pos, name, _steps in notes(tune[bar]):
+            # The mechanism is old: every tooth is a little late.
+            s.hit(kit.music_box(note(name) * 2.0 * 2.0 ** (r.uniform(-7.0, 7.0) / 1200.0), 0.9, 2.2), bar, pos, 0.3, -0.12, 0.016)
+            s.hit(kit.music_box(note(name), 0.6, 2.0), bar, pos, 0.14, 0.2, 0.016)
+        tones = sorted(voicing(chords[bar], (4, 4, 4)))
+        for pos, k in ((0, 0), (4, 1), (8, 2), (12, 1)):
+            s.hit(kit.toy_piano(tones[k], 0.6, 1.4), bar, pos + 2, 0.17, 0.45 if k % 2 else -0.45, 0.012)
+        s.hit(kit.band(kit.pluck(r, root_of(chords[bar]), 2.6, 0.2, 0.997), 30.0, 700.0), bar, 0, 0.42)
+        for k, freq in enumerate(voicing(chords[bar], (3, 3, 4))):
+            s.hit(kit.choir(r, freq, 14.5 * length, 0.8, "u", 3, 0.6, 0.8, 16.0), bar, 0, 0.14, (-0.5, 0.0, 0.5)[k])
+    # A board creaks, a key turns, a stuffed toy breathes.
+    for bar, pos, sound, gain, pan in (
+            (3, 9, kit.ratchet(r, 0.7, 7.0, 12.0), 0.13, 0.65), (7, 10, kit.cuica(210.0, 330.0, 0.5, 0.6), 0.05, -0.7),
+            (11, 9, kit.ratchet(r, 1.0, 12.0, 6.0), 0.12, -0.6), (13, 12, kit.squeaker(620.0, 880.0, 0.22), 0.05, 0.7), (15, 8, kit.cuica(320.0, 190.0, 0.7, 0.6), 0.05, 0.6)):
+        s.hit(sound, bar, pos, gain, pan)
+    drone = kit.pad([note("D2"), note("A2")], s.track.samples / RATE, 5, 0.7, 340.0)
+    s.track.add(drone[: s.track.samples], 0, 0.22)
+    s.track.reverb(np.random.default_rng(9), 2.6, 0.34, 200.0, 4600.0)
     return s.track
 
 
 def boss():
-    """Lobisomem and Boitatá: every drum together, low brass and the growl of the cuíca."""
-    step = 5700  # 116 beats per minute
+    """The teddy and the train: every drum of the toy box, low reeds and a piano that limps."""
+    step = 5600  # 118 beats per minute
     s = Score(16, step, seed=61)
     r = s.rng
     length = step / RATE
-    roots = "D D Eb D  D D F Eb  D D Eb D  Bb C Eb D".split()
-    lv = {"X": 1.0, "x": 0.75, "o": 0.4}
+    roots = "D D Eb D  D D F E  D D Eb D  Bb Bb A A".split()
+    lv = {"X": 1.0, "x": 0.72, "o": 0.36}
     for bar in range(16):
         fill = bar % 4 == 3
-        s.pattern("X..X ..X.  X..X x.xx" if fill else "X..X ..X.  ..X. X...", bar, lv, lambda b, p, l: s.hit(s.variants(("a1", l), lambda: kit.alfaia(r, note("D2"), l)), b, p, 0.8, 0.0, 0.003))
-        s.pattern("x..x ..x.  oxox xxxx" if fill else "x..x ..x.  .ox. x.oo", bar, lv, lambda b, p, l: s.hit(s.variants(("a2", l), lambda: kit.alfaia(r, note("A2"), l, 0.6)), b, p, 0.46, 0.35))
-        s.pattern("XoxX oxXo  xoXo Xoxo", bar, {"X": 0.9, "x": 0.55, "o": 0.25}, lambda b, p, l: s.hit(s.variants(("c", l), lambda: kit.caixa(r, l), 5), b, p, 0.32, -0.15, 0.003))
-        s.pattern("L.HH .H.H  L.H. HH.H", bar, {"L": 1.0, "H": 0.8}, lambda b, p, l: s.hit(s.variants(("g", l), lambda: kit.bell(note("A4") if l == 1.0 else note("Eb5"), l, 0.13)), b, p, 0.24, -0.55))
+        s.pattern("X.X. ..X.  X.X. XxXx" if fill else "X.X. ..X.  ..X. X...", bar, lv, lambda b, p, l: s.hit(s.variants(("a1", l), lambda: kit.toy_tom(r, 72.0, l, 0.7)), b, p, 0.9, 0.0, 0.003))
+        s.pattern("...x ..x.  oxox xxxx" if fill else "...x ..x.  .ox. x.oo", bar, lv, lambda b, p, l: s.hit(s.variants(("a2", l), lambda: kit.toy_tom(r, 128.0, l, 0.4)), b, p, 0.5, 0.35))
+        s.pattern("XoxX oxXo  xoXo Xoxo", bar, {"X": 0.9, "x": 0.5, "o": 0.22}, lambda b, p, l: s.hit(s.variants(("c", l), lambda: kit.tin_drum(r, l), 5), b, p, 0.32, -0.15, 0.003))
+        s.pattern("L.HH .H.H  L.H. HH.H", bar, {"L": 1.0, "H": 0.8}, lambda b, p, l: s.hit(s.variants(("g", l), lambda: kit.woodblock(690.0 if l == 1.0 else 1240.0, l)), b, p, 0.3, -0.55))
         root = roots[bar]
-        for pos, steps, up in ((0, 2.4, 1.0), (3, 2.0, 1.0), (6, 1.6, 1.0), (10, 3.0, 1.0594 if not fill else 1.5)):
-            for octave, gain in ((2, 0.24), (3, 0.17)):
-                freq = note(root + (str(octave) if root != "Bb" else str(octave - 1))) * up
-                s.hit(s.variants(("br", round(freq, 1), steps), lambda: kit.brass(r, freq, steps * length, 0.95), 2), bar, pos, gain, -0.2 if octave == 2 else 0.25)
-        if bar % 2 == 1:
-            s.hit(s.variants("cu1", lambda: kit.cuica(230.0, 420.0, 0.2)), bar, 11, 0.16, 0.6)
-            s.hit(s.variants("cu2", lambda: kit.cuica(420.0, 210.0, 0.3)), bar, 13, 0.16, 0.6)
-    chant = ((8, 0, "D4", 6), (8, 6, "Eb4", 6), (9, 0, "D4", 12), (10, 0, "G4", 6), (10, 6, "F4", 6), (11, 0, "D4", 12),
-             (12, 0, "F4", 6), (12, 6, "D4", 6), (13, 0, "E4", 6), (13, 6, "G4", 8), (14, 0, "Bb4", 6), (14, 6, "G4", 6), (15, 0, "D4", 12))
-    for bar, pos, name, steps in chant:
-        for part, gain, pan in ((0.5, 0.46, -0.25), (1.0, 0.44, 0.25)):
-            s.hit(kit.choir(r, note(name) * part, steps * length * 0.94, 1.0, "o", 5, 0.05, 0.16), bar, pos, gain, pan)
+        low = note(root + ("2" if root in ("D", "Eb", "E", "F") else "1"))
+        for pos, steps, up in ((0, 2.4, 1.0), (3, 2.0, 1.0), (6, 1.6, 1.0), (10, 3.0, 1.0595 if not fill else 1.5)):
+            for octave, gain in ((1.0, 0.36), (2.0, 0.26)):
+                freq = low * up * octave
+                s.hit(s.variants(("me", round(freq, 1), steps), lambda: kit.melodica(r, freq, steps * length, 1.0, 0.02), 2), bar, pos, gain, -0.2 if octave == 1.0 else 0.25)
+            s.hit(s.variants(("pi", round(low * up, 1)), lambda: kit.toy_piano(low * up * 4.0, 1.0, 0.6) + kit.toy_piano(low * up * 4.0 * 1.0595, 0.7, 0.6), 1), bar, pos, 0.2, 0.4)
+        # The xylophone climbs semitone by semitone and falls down again.
+        ladder = (0, 1, 3, 1, 6, 3, 1, 0) if bar % 2 == 0 else (0, 3, 6, 7, 6, 3, 1, -1)
+        for k, up in enumerate(ladder):
+            freq = low * 8.0 * 2.0 ** (up / 12.0)
+            freq = freq / 2.0 if freq > 1200.0 else freq
+            s.hit(s.variants(("xy", round(freq, 1)), lambda: kit.xylophone(freq, 0.9), 1), bar, k * 2, 0.2, -0.4 if k % 2 else 0.3, 0.003)
+        if fill:
+            s.hit(kit.ratchet(r, 0.55, 18.0, 34.0), bar, 8, 0.22, 0.5)
+    chant = ((8, "0:D5:6 6:Eb5:6"), (9, "0:D5:12"), (10, "0:G5:6 6:F5:6"), (11, "0:D5:12"), (12, "0:F5:6 6:D5:6"), (13, "0:Bb4:6 6:D5:8"), (14, "0:C#5:6 6:E5:6"), (15, "0:A4:12"))
+    for bar, line in chant:
+        for pos, name, steps in notes(line):
+            s.hit(kit.kazoo(r, note(name), steps * length * 0.92, 1.0), bar, pos, 0.17, -0.2)
+            s.hit(kit.choir(r, note(name) * 0.5, steps * length * 0.94, 1.0, "o", 5, 0.05, 0.16), bar, pos, 0.4, 0.25)
     drone = kit.pad([note("D2"), note("Eb3"), note("A2")], s.track.samples / RATE, 4, 0.8, 380.0)
     s.track.add(drone[: s.track.samples], 0, 0.32)
-    s.track.reverb(np.random.default_rng(10), 1.5, 0.2)
+    s.track.reverb(np.random.default_rng(10), 1.2, 0.18)
     return s.track
 
 
 def cuca():
-    """The Cuca: a wicked lullaby on a music box over the drums of the last night."""
-    step = 6100  # 108 beats per minute
+    """The Marionetista: a wicked lullaby on a music box, over a band whose threads she pulls."""
+    step = 6000  # 110 beats per minute
     s = Score(24, step, seed=67)
     r = s.rng
     length = step / RATE
-    lv = {"X": 1.0, "x": 0.72, "o": 0.4}
+    lv = {"X": 1.0, "x": 0.7, "o": 0.36}
     roots = "D D Eb Eb  D D C C#  D D Eb Eb  F Eb D D  G G Eb Eb  F Eb C# C#".split()
     chords = {"D": ("D", "F", "A"), "Eb": ("Eb", "G", "Bb"), "C": ("C", "Eb", "G"), "C#": ("C#", "E", "G"), "F": ("F", "Ab", "C"), "G": ("G", "Bb", "D")}
     for bar in range(24):
         fill = bar % 8 == 7
-        s.pattern("X... ..X.  ..x. X.xx" if fill else ("X... ..X.  ...x ..x." if bar % 2 == 0 else "X..x ....  X.x. ...."), bar, lv,
-                  lambda b, p, l: s.hit(s.variants(("a", l), lambda: kit.alfaia(r, note("D2"), l)), b, p, 0.78, 0.0))
-        s.pattern(".... x..x  .... x.o." if bar % 2 == 0 else ".... x...  .x.. x.ox", bar, lv,
-                  lambda b, p, l: s.hit(s.variants(("a2", l), lambda: kit.alfaia(r, note("G#2"), l, 0.6)), b, p, 0.42, -0.35))
-        s.pattern("o.xo ooxo  o.xo oxxo" if not fill else "xoxo xoxo  xxxx XXXX", bar, {"X": 0.9, "x": 0.55, "o": 0.22},
-                  lambda b, p, l: s.hit(s.variants(("c", l), lambda: kit.caixa(r, l), 5), b, p, 0.3, 0.2, 0.003))
-        s.pattern("x.o. x.o.  x.o. x.oo", bar, {"x": 0.8, "o": 0.45}, lambda b, p, l: s.hit(s.variants(("s", l), lambda: kit.shaker(r, l, 7000.0)), b, p, 0.2, 0.6))
+        s.pattern("X... ..X.  ..x. X.xx" if fill else ("X... ..X.  X..x ..x." if bar % 2 == 0 else "X..x ....  X.x. ...."), bar, lv,
+                  lambda b, p, l: s.hit(s.variants(("a", l), lambda: kit.toy_tom(r, 70.0, l, 0.7)), b, p, 0.88, 0.0))
+        s.pattern("o.xo ooxo  o.xo oxxo" if not fill else "xoxo xoxo  xxxx XXXX", bar, {"X": 0.9, "x": 0.55, "o": 0.2},
+                  lambda b, p, l: s.hit(s.variants(("c", l), lambda: kit.tin_drum(r, l), 5), b, p, 0.32, 0.2, 0.003))
+        # Wooden joints: the puppets walk.
+        s.pattern("H.L. H.L.  H.L. H.LL", bar, {"H": 1.0, "L": 0.7}, lambda b, p, l: s.hit(s.variants(("w", l), lambda: kit.woodblock(980.0 if l == 1.0 else 700.0, l)), b, p, 0.26, -0.5 if l == 1.0 else 0.5))
         root = roots[bar]
+        low = note(root + ("2" if root != "G" else "1"))
         for pos, steps in ((0, 3.0), (6, 2.0), (10, 4.0)):
-            freq = note(root + "2")
-            s.hit(s.variants(("br", round(freq, 1), steps), lambda: kit.brass(r, freq, steps * length, 0.8), 2), bar, pos, 0.17)
+            s.hit(s.variants(("br", round(low, 1), steps), lambda: kit.melodica(r, low * 2.0, steps * length, 0.9, 0.03), 2), bar, pos, 0.24, -0.2)
+            s.hit(s.variants(("rb", round(low, 1)), lambda: kit.band(kit.pluck(r, low, 0.7, 0.3, 0.99), 35.0, 1500.0), 2), bar, pos, 0.6)
         for k, name in enumerate(chords[root]):
             freq = note(name + ("3" if name[0] not in "C" else "4"))
-            s.hit(kit.choir(r, freq, 14.6 * length, 0.9, "u" if bar < 16 else "a", 4, 0.2, 0.4, 14.0), bar, 0, 0.15, (-0.5, 0.0, 0.5)[k])
+            s.hit(kit.choir(r, freq, 14.6 * length, 0.9, "u" if bar < 16 else "a", 4, 0.2, 0.4, 16.0), bar, 0, 0.16, (-0.5, 0.0, 0.5)[k])
+        if bar % 4 == 3:
+            s.hit(kit.spring(note("D3") * (1.0 if bar % 8 == 3 else 1.26), 0.6, 0.8), bar, 12, 0.14, 0.6)
     # The lullaby: it rocks between two notes and always slips a semitone too low.
-    phrase = ((0, "A5"), (3, "F5"), (6, "A5"), (8, "F5"), (11, "D5"), (14, "F5"))
-    answer = ((0, "Bb5"), (3, "G5"), (6, "Eb5"), (8, "G5"), (11, "Eb5"))
-    for bar in (0, 4, 8):
-        for pos, name in phrase:
-            s.hit(kit.music_box(note(name) * 2.0, 0.9), bar, pos, 0.2, -0.3, 0.01)
-            s.hit(kit.marimba(note(name), 0.7), bar, pos, 0.2, 0.3, 0.01)
-        for pos, name in ((0, "E5"), (3, "F5"), (6, "D5")):
-            s.hit(kit.music_box(note(name) * 2.0, 0.9), bar + 1, pos, 0.2, -0.3, 0.01)
-            s.hit(kit.marimba(note(name), 0.7), bar + 1, pos, 0.2, 0.3, 0.01)
-        for pos, name in answer:
-            s.hit(kit.music_box(note(name) * 2.0, 0.9), bar + 2, pos, 0.2, -0.3, 0.01)
-            s.hit(kit.marimba(note(name), 0.7), bar + 2, pos, 0.2, 0.3, 0.01)
-        for pos, name in ((0, "D5"), (4, "C#5"), (8, "D5")) if bar != 4 else ((0, "G5"), (4, "E5"), (8, "C#5")):
-            s.hit(kit.music_box(note(name) * 2.0, 0.9), bar + 3, pos, 0.2, -0.3, 0.01)
-    lament = ((16, 0, "D5", 8), (16, 8, "Bb4", 8), (17, 0, "G4", 14), (18, 0, "Eb5", 8), (18, 8, "D5", 4), (18, 12, "Bb4", 4), (19, 0, "G4", 14),
-              (20, 0, "F5", 8), (20, 8, "Eb5", 4), (20, 12, "C5", 4), (21, 0, "Bb4", 6), (21, 6, "G4", 9), (22, 0, "E5", 8), (22, 8, "G5", 8), (23, 0, "C#5", 14))
-    for bar, pos, name, steps in lament:
-        s.hit(kit.rabeca(r, note(name), steps * length * 0.97, 0.9), bar, pos, 0.27, -0.15)
-        s.hit(kit.choir(r, note(name), steps * length * 0.95, 1.0, "o", 5, 0.08, 0.2), bar, pos, 0.24, 0.2)
+    lullaby = ("0:A5:3 3:F5:3 6:A5:2 8:F5:3 11:D5:3 14:F5:2", "0:E5:3 3:F5:3 6:D5:8", "0:Bb5:3 3:G5:3 6:Eb5:2 8:G5:3 11:Eb5:4")
+    for bar in (0, 4, 8, 12):
+        last = "0:G5:4 4:E5:4 8:C#5:8" if bar == 4 else "0:D5:4 4:C#5:4 8:D5:8"
+        for k, line in enumerate(lullaby + (last,)):
+            if bar == 12 and k in (0, 1):
+                line = ("0:C6:3 3:Ab5:3 6:C6:2 8:Ab5:3 11:F5:4", "0:Bb5:3 3:G5:3 6:Eb5:8")[k]
+            elif bar == 12:
+                line = ("0:A5:3 3:F5:3 6:D5:8", "0:F5:4 4:E5:4 8:D5:8")[k - 2]
+            for pos, name, _steps in notes(line):
+                s.hit(kit.music_box(note(name) * 2.0, 0.9), bar + k, pos, 0.22, -0.3, 0.01)
+                s.hit(kit.xylophone(note(name), 0.8), bar + k, pos, 0.24, 0.3, 0.006)
+                if bar >= 8:
+                    s.hit(kit.kazoo(r, note(name) * 0.5, _steps * length * 0.85, 0.8), bar + k, pos, 0.11, 0.1, 0.008)
+    lament = ("0:D5:8 8:Bb4:8", "0:G4:14", "0:Eb5:8 8:D5:4 12:Bb4:4", "0:G4:14", "0:F5:8 8:Eb5:4 12:C5:4", "0:Bb4:6 6:G4:9", "0:E5:8 8:G5:8", "0:C#5:14")
+    for k, line in enumerate(lament):
+        for pos, name, steps in notes(line):
+            s.hit(kit.kazoo(r, note(name), steps * length * 0.95, 0.9), 16 + k, pos, 0.17, -0.15)
+            s.hit(kit.choir(r, note(name), steps * length * 0.95, 1.0, "a", 5, 0.08, 0.2, 14.0), 16 + k, pos, 0.28, 0.2)
+            for j in range(0, int(steps), 2):
+                s.hit(s.variants(("mb", name), lambda: kit.music_box(note(name) * 2.0, 0.6, 0.8), 1), 16 + k, pos + j, 0.11, 0.5 if j % 4 else -0.5, 0.006)
     drone = kit.pad([note("D2"), note("G#2"), note("D3")], s.track.samples / RATE, 5, 0.8, 380.0)
     s.track.add(drone[: s.track.samples], 0, 0.3)
-    s.track.reverb(np.random.default_rng(12), 2.1, 0.26)
+    s.track.reverb(np.random.default_rng(12), 1.8, 0.24)
     return s.track
 
 
 # --- Stingers (played once) ---
 
 def boss_entrance():
-    s = Score(0, 5700, seed=71, loop=False, tail=4.6)
+    """The key turns, turns, turns... and the lid flies open."""
+    s = Score(0, 5600, seed=71, loop=False, tail=4.6)
     r = s.rng
     tr = s.track
 
     def at(seconds, sound, gain, pan=0.0):
         tr.add(sound, seconds * RATE, gain, pan)
 
-    t = kit.axis(1.0)
-    at(0.0, kit.band(kit.noise(r, 1.0), 200.0, 2600.0) * (t / 1.0) ** 3 * kit.gate(t, 0.02, 0.96, 0.04), 0.7)
+    at(0.0, kit.ratchet(r, 0.94, 12.0, 40.0), 0.6)
     for k in range(9):
-        at(0.1 + 0.9 * (k / 9.0) ** 0.8, kit.alfaia(r, note("A2"), 0.3 + 0.07 * k, 0.4), 0.5, -0.3 if k % 2 else 0.3)
-    at(1.0, kit.alfaia(r, note("D2"), 1.0, 1.4), 1.0)
-    at(1.0, kit.surdo(r, 44.0, 1.0, 1.4), 0.9)
-    for name, gain, pan in (("D2", 0.3, 0.0), ("D3", 0.16, -0.4), ("Eb3", 0.14, 0.4), ("A3", 0.1, 0.0)):
-        at(1.0, kit.brass(r, note(name), 1.7, 1.0, 0.03), gain, pan)
-        at(1.02, kit.choir(r, note(name) * 2.0, 1.9, 1.0, "o", 4, 0.06, 0.8), gain * 0.9, -pan)
+        at(0.1 + 0.9 * (k / 9.0) ** 0.8, kit.toy_tom(r, 110.0, 0.3 + 0.07 * k, 0.4), 0.55, -0.3 if k % 2 else 0.3)
+        at(0.06 + 0.1 * k, kit.xylophone(note("D5") * 2.0 ** (k / 12.0), 0.5 + 0.05 * k), 0.24, 0.4 if k % 2 else -0.4)
+    at(1.0, kit.toy_tom(r, 60.0, 1.0, 1.2), 1.1)
+    at(1.0, kit.surdo(r, 46.0, 1.0, 1.3), 0.8)
+    at(1.0, kit.spring(150.0, 1.0), 0.28)
+    for name, gain, pan in (("D3", 0.34, 0.0), ("Eb3", 0.22, 0.4), ("A3", 0.2, -0.4), ("D4", 0.18, 0.1)):
+        at(1.0, kit.melodica(r, note(name), 1.7, 1.0, 0.02), gain, pan)
+        at(1.02, kit.choir(r, note(name), 1.9, 1.0, "o", 4, 0.06, 0.8), gain * 0.9, -pan)
+        at(1.0, kit.toy_piano(note(name) * 2.0, 1.0, 1.6), gain * 0.9, pan)
     for k, when in enumerate((1.62, 1.92, 2.12, 2.42)):
-        at(when, kit.alfaia(r, note("D2") if k % 2 == 0 else note("A2"), 0.9 - 0.12 * k, 0.9), 0.7)
-    tr.reverb(np.random.default_rng(13), 2.4, 0.32)
+        at(when, kit.toy_tom(r, 74.0 if k % 2 == 0 else 104.0, 0.9 - 0.12 * k, 0.7), 0.75)
+        at(when, kit.tin_drum(r, 0.8), 0.3, 0.2)
+    for when, name in ((2.6, "A6"), (2.95, "F6"), (3.3, "Eb6"), (3.7, "D6")):
+        at(when, kit.music_box(note(name), 0.8, 1.8), 0.2, -0.2)
+    tr.reverb(np.random.default_rng(13), 2.0, 0.28)
     return tr
 
 
 def victory():
-    """The sun comes up: D major, the choir opens and the drums dance once more."""
+    """The sun comes in through the window: D major, and every toy of the room plays."""
     s = Score(0, 6360, seed=73, loop=False, tail=13.0)
     r = s.rng
     tr = s.track
@@ -456,30 +415,34 @@ def victory():
     for start, length, names in chords:
         for k, name in enumerate(names):
             pan = -0.5 + k / max(len(names) - 1, 1)
-            at(start, kit.choir(r, note(name), length * beat * 0.98, 1.0, "a", 4, 0.14, 1.2 if start >= 8.0 else 0.3), 0.22, pan)
-            at(start, kit.brass(r, note(name) * (0.5 if k == 0 else 1.0), (length if start < 8.0 else 5.0) * beat * 0.95, 0.85, 0.07), 0.085, -pan)
-    tune = ((0.0, "D5", 1.0), (1.0, "G5", 1.0), (2.0, "B5", 1.5), (3.5, "A5", 0.5), (4.0, "A5", 1.0), (5.0, "C#6", 1.0), (6.0, "D6", 1.5), (7.5, "C#6", 0.5), (8.0, "D6", 5.0))
+            at(start, kit.choir(r, note(name), length * beat * 0.98, 1.0, "a", 4, 0.14, 1.2 if start >= 8.0 else 0.3), 0.2, pan)
+            at(start, kit.melodica(r, note(name), (length if start < 8.0 else 5.0) * beat * 0.95, 0.85, 0.07), 0.12, -pan)
+    tune = ((0.0, "D5", 1.0), (1.0, "G5", 1.0), (2.0, "B5", 1.5), (3.5, "A5", 0.5), (4.0, "A5", 1.0), (5.0, "C#6", 1.0), (6.0, "D6", 1.5), (7.5, "C#6", 0.5), (8.0, "D6", 4.0))
     for start, name, length in tune:
-        at(start, kit.flute(r, note(name), length * beat * 0.95, 0.9), 0.3, 0.1)
+        at(start, kit.kazoo(r, note(name) * 0.5, length * beat * 0.9, 0.9), 0.17, 0.15)
+        for k in range(max(int(length * 4.0), 1)):
+            at(start + k * 0.25, kit.xylophone(note(name), 0.95 if k == 0 else 0.45), 0.34, -0.2)
+        at(start, kit.music_box(note(name) * 2.0, 0.9), 0.22, 0.4)
     for bar in range(3):
         for pos, power in ((0, 1.0), (3, 0.7), (6, 0.9), (10, 0.7), (12, 0.9)):
-            at(bar * 4 + pos / 4.0, kit.alfaia(r, note("D2") if pos % 4 == 0 else note("A2"), power), 0.6)
+            at(bar * 4 + pos / 4.0, kit.toy_tom(r, 76.0 if pos % 4 == 0 else 112.0, power), 0.62)
         for pos in range(16):
-            if pos % 4 != 3:
-                at(bar * 4 + pos / 4.0, kit.triangle(r, 1.0 if pos % 4 == 2 else 0.6, pos % 4 == 2), 0.16, -0.6)
-            at(bar * 4 + pos / 4.0, kit.caixa(r, 0.5 if pos in (3, 6, 10, 12) else 0.2), 0.22, 0.2)
-        for pos, name in ((0, "D6"), (2, "D6"), (4, "A5"), (6, "A5"), (7, "A5"), (9, "D6"), (11, "D6"), (12, "A5"), (14, "A5")):
-            at(bar * 4 + pos / 4.0, kit.bell(note(name), 0.9, 0.13, 0.45), 0.12, 0.6)
-    for k in range(12):
-        at(8.0 + k * 0.25, kit.marimba(note(("D4", "F#4", "A4", "D5", "F#5", "A5")[k % 6]) * (1.0 if k < 6 else 2.0), 0.8), 0.22, -0.5 + k / 12.0)
+            at(bar * 4 + pos / 4.0, kit.tin_drum(r, 0.6 if pos in (3, 6, 10, 12) else 0.22), 0.24, 0.2)
+            if pos % 4 == 2:
+                at(bar * 4 + pos / 4.0, kit.triangle(r, 1.0), 0.18, -0.6)
+        for pos in (4, 12):
+            at(bar * 4 + pos / 4.0, kit.clap(r), 0.26, -0.3)
+    for k in range(18):
+        at(8.0 + k * 0.25, kit.music_box(note(("D5", "F#5", "A5", "D6", "F#6", "A6")[k % 6]) * (1.0 if k < 6 else 2.0 if k < 12 else 1.0), 0.8), 0.2, -0.6 + k / 15.0)
     at(8.0, kit.surdo(r, 55.0, 1.0, 1.2), 0.9)
-    at(12.0, kit.alfaia(r, note("D2"), 0.9, 1.4), 0.8)
-    tr.reverb(np.random.default_rng(14), 2.8, 0.34)
+    at(12.0, kit.toy_tom(r, 66.0, 0.9, 1.0), 0.8)
+    at(13.0, kit.squeaker(700.0, 1250.0, 0.2), 0.12, 0.3)
+    tr.reverb(np.random.default_rng(14), 2.4, 0.3)
     return tr
 
 
 def defeat():
-    """The night closes: the flute falls, the berimbau is left alone."""
+    """The music box runs down: slower, lower, and it stops before the last note."""
     s = Score(0, 6360, seed=79, loop=False, tail=8.5)
     r = s.rng
     tr = s.track
@@ -487,17 +450,21 @@ def defeat():
     def at(seconds, sound, gain, pan=0.0):
         tr.add(sound, seconds * RATE, gain, pan)
 
-    at(0.0, kit.alfaia(r, note("D2"), 1.0, 1.6), 0.9)
-    for when, name, length in ((0.35, "A5", 0.55), (0.95, "F5", 0.55), (1.55, "E5", 0.5), (2.1, "D5", 0.7), (2.9, "Bb4", 0.6), (3.55, "A4", 2.2)):
-        at(when, kit.flute(r, note(name), length, 0.9), 0.34, 0.1)
-    for start, length, names in ((0.3, 2.4, ("D3", "F3", "A3")), (2.9, 3.4, ("Bb2", "D3", "G3")), (5.0, 1.6, ("A2", "D3", "F3"))):
+    at(0.0, kit.toy_tom(r, 66.0, 1.0, 1.3), 0.95)
+    at(0.0, kit.toy_piano(note("D4"), 1.0, 1.6) + kit.toy_piano(note("Eb4"), 0.8, 1.6), 0.4)
+    when = 0.4
+    for k, name in enumerate(("D6", "A5", "F5", "D5", "E5", "F5", "C#5", "D5", "A4")):
+        flat = 2.0 ** (-(k ** 1.6) * 3.4 / 1200.0)
+        at(when, kit.music_box(note(name) * 2.0 * flat, 0.9, 2.2), 0.34, -0.12)
+        at(when, kit.music_box(note(name) * flat, 0.7, 2.2), 0.16, 0.2)
+        at(when - 0.03, kit.tick(r, 2100.0 * flat, 0.7), 0.14, 0.3)
+        when += 0.34 + 0.055 * k + 0.012 * k * k
+    for start, length, names in ((0.3, 2.4, ("D3", "F3", "A3")), (2.9, 3.4, ("Bb2", "D3", "G3")), (5.6, 1.3, ("A2", "D3", "Eb3"))):
         for k, name in enumerate(names):
-            at(start, kit.choir(r, note(name), length, 0.9, "u", 4, 0.35, 0.9), 0.24, (-0.5, 0.0, 0.5)[k])
-    for when, name, gain in ((2.9, "D3", 0.7), (3.5, "E3", 0.55), (4.6, "D3", 0.6), (5.8, "D3", 0.4)):
-        at(when, kit.berimbau(r, note(name), 1.0, 1.4), gain * 0.5, 0.35)
-    at(2.9, kit.alfaia(r, note("D2"), 0.6, 1.4), 0.7)
-    at(5.8, kit.alfaia(r, note("D2"), 0.4, 1.6), 0.6)
-    tr.reverb(np.random.default_rng(15), 3.0, 0.38)
+            at(start, kit.choir(r, note(name), length, 0.9, "u", 4, 0.35, 0.9, 16.0), 0.24, (-0.5, 0.0, 0.5)[k])
+    at(3.0, kit.toy_tom(r, 66.0, 0.55, 1.0), 0.7)
+    at(6.6, kit.ratchet(r, 0.6, 9.0, 4.0), 0.2, 0.2)
+    tr.reverb(np.random.default_rng(15), 2.8, 0.34)
     return tr
 
 
