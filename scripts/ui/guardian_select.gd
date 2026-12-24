@@ -359,16 +359,22 @@ func tell(item: Resource) -> void:
 		if not SaveSystem.is_trick_open(guardian, t):
 			lines.append(StatText.paint(tr(&"MENU_TRICK_LOCKED") % [GameState.TRICKS.unlock_wave, tr(guardian.display_name_key)], UiStyle.RED))
 		lines.append(RuleText.fill(t.rule_key, t))
-		lines.append(StatText.paint("%s  ·  %s" % [tr(&"MENU_RECHARGE") % RuleText.number(t.cooldown), tr(&"MENU_POWER_GROWS")], UiStyle.MUTED))
+		lines.append(StatText.paint(tr(&"MENU_RECHARGE") % RuleText.number(t.cooldown) + _growth(t), UiStyle.MUTED))
 	elif item is ChimeData:
 		var c: ChimeData = item
 		name_text = tr(c.name_key)
 		if not SaveSystem.is_chime_open(c):
 			lines.append(StatText.paint(tr(&"MENU_CHIME_LOCKED") % tr(StringName("GUARDIAN_%s_NAME" % String(c.unlock_sock).to_upper())), UiStyle.RED))
 		lines.append(c.rule_for(guardian.freed_power != null))
-		lines.append(StatText.paint("%s  ·  %s" % [tr(&"MENU_MARKS") % CHIMES.marks, tr(&"MENU_POWER_GROWS")], UiStyle.MUTED))
+		lines.append(StatText.paint(tr(&"MENU_MARKS") % CHIMES.marks + _growth(c), UiStyle.MUTED))
 	_detail_name.text = name_text
 	_detail.text = "\n".join(lines)
+
+
+## Only for the powers that hurt.
+func _growth(power: PowerData) -> String:
+	var hurts: bool = &"damage" in power and power.get(&"damage") as float > 0.0
+	return "  ·  " + RuleText.fill(&"MENU_POWER_GROWS", GameState.TRICKS) if hurts else ""
 
 
 ## What the text tells now (tests, pictures).

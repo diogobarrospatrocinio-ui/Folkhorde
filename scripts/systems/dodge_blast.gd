@@ -9,6 +9,8 @@ var data: DodgeBlastData
 var hazards: HazardSystem
 var guardian: Guardian
 var actions: ActionSystem
+## A blast won by rolling is the work of the Truque (Main sets it).
+var ability: GuardianAbility
 var effects: Effects
 ## Blasts so far (tests, run log).
 var blasts: int = 0
@@ -68,7 +70,10 @@ func blast(at: Vector3) -> void:
 	dodges += 1
 	_refresh()
 	var radius: float = data.radius * GameState.stats.multiplier(StatModifierData.Stat.WEAPON_RANGE)
+	if ability != null and ability.rolled_lately():
+		actions.source = CrowdManager.Source.TRICK
 	var hits: int = actions.area_damage(at, radius, damage(), data.stun_seconds)
+	actions.source = CrowdManager.Source.EFFECT
 	guardian.heal(GameState.stats.value(StatModifierData.Stat.DODGE_HEAL))
 	print("[dodge] blast %d hit %d" % [blasts, hits])
 	EventBus.dodge_blast.emit(at, hits)

@@ -171,6 +171,7 @@ func _ready() -> void:
 	tribes.setup(crowd, triggers, level_up.build)
 	relics.setup(crowd, triggers, level_up.build)
 	dodge_blast.setup(guardian, hazards, actions, effects)
+	dodge_blast.ability = ability
 	ability.setup(guardian, crowd, actions)
 	chime.setup(guardian, crowd, actions)
 	for runner: PowerRunner in [ability, chime] as Array[PowerRunner]:

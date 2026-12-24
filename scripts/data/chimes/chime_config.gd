@@ -30,4 +30,7 @@ extends Resource
 
 
 func per_freed(wave: int, last_wave: int) -> float:
-	return lerpf(per_freed_first, per_freed_last, clampf(float(wave - 1) / float(maxi(last_wave - 1, 1)), 0.0, 1.0))
+	# The toys set free in a wave grow almost in a straight line: what each one is worth falls the
+	# opposite way, and every wave fills about the same.
+	var part: float = clampf(float(wave - 1) / float(maxi(last_wave - 1, 1)), 0.0, 1.0)
+	return 1.0 / lerpf(1.0 / maxf(per_freed_first, 0.001), 1.0 / maxf(per_freed_last, 0.001), part)

@@ -7,7 +7,11 @@ extends PowerRunner
 
 const SOURCE: StringName = &"trick"
 
+## A dodge this long after the roll still counts as its work.
+const ROLL_MARGIN: float = 0.4
+
 var cooldown_left: float = 0.0
+var since_use: float = INF
 var learned: Array[TrickUpgradeData] = []
 
 var _trick: TrickData
@@ -91,6 +95,7 @@ func hold_input() -> void:
 func step(delta: float) -> void:
 	if _trick == null:
 		return
+	since_use += delta
 	if cooldown_left > 0.0:
 		cooldown_left -= delta
 		if cooldown_left <= 0.0:
@@ -137,6 +142,7 @@ func use() -> bool:
 	if cooldown_left <= 0.0:
 		cooldown_left = cooldown_total()
 	_begin_use(_trick.duration)
+	since_use = 0.0
 	guardian.play_motion(_trick.motion)
 	AudioManager.play_sfx(_trick.sfx)
 	EventBus.guardian_ability_used.emit(_trick.id)
@@ -144,6 +150,11 @@ func use() -> bool:
 	_trick.begin(self)
 	_give_credit(before)
 	return true
+
+
+## She is rolling, or just did.
+func rolled_lately() -> bool:
+	return _trick is TumbleTrick and since_use <= _trick.duration + ROLL_MARGIN
 
 
 ## The Truque ends itself before its time.

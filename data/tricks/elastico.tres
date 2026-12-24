@@ -29,8 +29,8 @@ id = &"elastico_pouso"
 name_key = &"TRICK_ELASTICO_POUSO"
 rule_key = &"TRICK_ELASTICO_POUSO_RULE"
 changes = Dictionary[StringName, Variant]({
-&"landing_radius": 3.5,
-&"landing_damage": 30.0
+&"landing_radius": 4.0,
+&"landing_damage": 80.0
 })
 
 [sub_resource type="Resource" id="U3"]
@@ -54,8 +54,8 @@ color = Color(1, 0.62, 0.7, 1)
 cooldown = 7.0
 motion = &"stretch"
 distance = 7.0
-half_width = 1.4
-damage = 24.0
+half_width = 2.4
+damage = 90.0
 stun_seconds = 1.0
 first_upgrades = Array[ExtResource("up")]([SubResource("U0"), SubResource("U1")])
 second_upgrades = Array[ExtResource("up")]([SubResource("U2"), SubResource("U3")])

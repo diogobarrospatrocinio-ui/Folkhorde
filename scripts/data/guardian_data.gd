@@ -49,6 +49,14 @@ var wave_heal: float:
 @export_group("Movement")
 ## Top speed in metres per second.
 @export_range(0.5, 30.0, 0.1, "suffix:m/s") var move_speed: float = 6.0
+## The same with what she has of her own (the ficha writes this one).
+var walk_speed: float:
+	get:
+		var share: float = 1.0
+		for modifier: StatModifierData in passive_modifiers:
+			if modifier.stat == StatModifierData.Stat.GUARDIAN_SPEED:
+				share += modifier.value
+		return move_speed * share
 ## How fast the Guardian reaches top speed (m/s²).
 @export_range(1.0, 200.0, 0.5, "suffix:m/s²") var acceleration: float = 40.0
 ## How fast the Guardian stops when there is no input (m/s²).

@@ -126,8 +126,17 @@ func show_stats(offer: ShopOffer = null, build: RunBuild = null) -> void:
 		var wanted: bool = open or main_stats.is_empty() or main_stats.has(stat) or not is_equal_approx(now, then)
 		_cells[stat].visible = wanted and not (alone and StatModifierData.HORDE_STATS.has(stat))
 	_gap.visible = open
+	# Two by two while only a few are shown.
+	_grid.columns = COLUMNS if open or _shown_count() > 4 else 2
 	_more.text = tr(&"STATS_LESS") if open else tr(&"STATS_MORE")
 	_explain()
+
+
+func _shown_count() -> int:
+	var count: int = 0
+	for stat: StatModifierData.Stat in _cells:
+		count += 1 if _cells[stat].visible else 0
+	return count
 
 
 ## The families of weapons: how many different ones of each are in hand and, for the weapon

@@ -12,7 +12,7 @@ name_key = &"TRICK_CHULE_SEGUE"
 rule_key = &"TRICK_CHULE_SEGUE_RULE"
 changes = Dictionary[StringName, Variant]({
 &"follows_sock": true,
-&"duration": 3.0
+&"duration": 3.5
 })
 
 [sub_resource type="Resource" id="U1"]
@@ -49,12 +49,12 @@ id = &"chule"
 name_key = &"TRICK_CHULE"
 rule_key = &"TRICK_CHULE_RULE"
 icon = ExtResource("icon")
-duration = 1.6
+duration = 2.0
 sfx = &"trick_stink"
 color = Color(0.62, 0.9, 0.35, 0.75)
 cooldown = 7.0
 motion = &"stink"
-radius = 3.0
+radius = 4.2
 distance = 7.0
 stun_seconds = 1.5
 cut_below = 0.3

@@ -42,6 +42,9 @@ func step(runner: GuardianAbility, delta: float) -> void:
 		runner.draw(Strikes.Kind.CLOUD, at, radius, color, 0.55)
 	for j: int in runner.fresh_enemies(at, radius):
 		_smell(runner, j)
+	# Whoever gets weak inside the cloud loses the thread too.
+	for j: int in runner.enemies_near(at, radius):
+		_cut_if_weak(runner, j)
 
 
 func finish(runner: GuardianAbility) -> void:
@@ -59,7 +62,12 @@ func _smell(runner: GuardianAbility, index: int) -> void:
 	if not crowd.is_alive(index):
 		return
 	crowd.apply_status(index, CrowdManager.Status.STUN, stun_seconds)
-	if crowd.get_hp(index) >= crowd.get_max_hp(index) * cut_below:
+	_cut_if_weak(runner, index)
+
+
+func _cut_if_weak(runner: GuardianAbility, index: int) -> void:
+	var crowd: CrowdManager = runner.crowd
+	if not crowd.is_alive(index) or crowd.get_hp(index) >= crowd.get_max_hp(index) * cut_below:
 		return
 	var p: Vector3 = crowd.get_unit_position(index)
 	if crowd.cut_thread(index, runner.trick_source()) and spread_radius > 0.0:

@@ -10,8 +10,8 @@ id = &"cambalhota_estalinho"
 name_key = &"TRICK_CAMBALHOTA_ESTALINHO"
 rule_key = &"TRICK_CAMBALHOTA_ESTALINHO_RULE"
 changes = Dictionary[StringName, Variant]({
-&"start_radius": 3.0,
-&"start_damage": 30.0
+&"start_radius": 3.5,
+&"start_damage": 50.0
 })
 
 [sub_resource type="Resource" id="U1"]
@@ -20,7 +20,7 @@ id = &"cambalhota_boliche"
 name_key = &"TRICK_CAMBALHOTA_BOLICHE"
 rule_key = &"TRICK_CAMBALHOTA_BOLICHE_RULE"
 changes = Dictionary[StringName, Variant]({
-&"bowl_damage": 26.0,
+&"bowl_damage": 45.0,
 &"bowl_stun": 1.0
 })
 

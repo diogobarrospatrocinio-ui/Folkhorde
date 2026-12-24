@@ -37,8 +37,13 @@ const REPORT_SECONDS: float = 10.0
 const CHIME_MIN_ENEMIES: int = 25
 ## Ticks it keeps the stick on the enemies when a Truque goes where she walks.
 const AIM_TICKS: int = 4
+## It looks this far, in this many directions, and waits for this many enemies.
+const AIM_REACH: float = 7.0
+const AIM_WAYS: int = 12
+const AIM_LEAST: int = 4
 ## The circle it walks with the Linha Solta.
-const LOOP_RADIUS: float = 2.3
+const LOOP_AHEAD: float = 0.45
+const LOOP_RADIUS: float = 2.6
 ## Against the Cuca the robot fights at this distance from a cauldron.
 const CAULDRON_DISTANCE: float = 4.0
 ## How long the Card da Partida stays open with --autoplay-end.
@@ -65,6 +70,7 @@ var _menu_wait: float = 0.0
 var _time: float = 0.0
 var _aim: Vector2 = Vector2.ZERO
 var _aim_ticks: int = 0
+var _found: PackedInt32Array = PackedInt32Array()
 var _loop_center: Vector3 = Vector3.ZERO
 var _loop_angle: float = 0.0
 var _formation_timer: float = 0.0
@@ -117,6 +123,7 @@ func _ready() -> void:
 			var film: FilmCut = FilmCut.new()
 			film.main = main
 			add_child(film)
+	_found.resize(main.arena.crowd.unit_capacity())
 	if BuildPilot.wanted() != &"":
 		chooser = BuildPilot.new(BuildPilot.wanted(), main)
 	if _perf:
@@ -129,6 +136,7 @@ func _ready() -> void:
 	if DebugArgs.no_powers():
 		main.ability.off = true
 		main.chime.off = true
+	EventBus.trick_landed.connect(_on_trick_landed)
 	EventBus.wave_ended.connect(_on_wave_ended)
 	EventBus.run_ended.connect(_on_run_ended)
 	EventBus.guardian_damaged.connect(_on_guardian_damaged)
@@ -233,23 +241,45 @@ func _use_skills() -> void:
 		_tap(&"offering")
 
 
-## A roll is kept for the attacks; the rest needs somebody close.
+## A roll is kept for the attacks; the rest waits for a few enemies where it goes.
 func _wants_trick(trick: TrickData) -> bool:
 	if trick is TumbleTrick:
 		return pilot == null or pilot.wants_dash
-	return main.arena.crowd.get_nearest(main.guardian.global_position, CrowdManager.TEAM_ENEMY, 6.0) >= 0
+	if main.boss != null and is_instance_valid(main.boss) and main.boss.is_hostile():
+		return true
+	if trick is PullTrick or trick is ThreadTrick:
+		return main.arena.crowd.get_units_in_radius(main.guardian.global_position, AIM_REACH, CrowdManager.TEAM_ENEMY, _found) >= AIM_LEAST
+	return _enemies_along(_thickest_way()) >= AIM_LEAST
 
 
-## A Truque goes where she walks: for a moment the robot walks to where most enemies are.
+## A Truque goes where she walks: like a player, the robot turns to where most enemies are.
 func _aim_at_enemies(trick: TrickData) -> void:
-	var g: Vector3 = main.guardian.global_position
-	var way: Vector2 = main.ability.direction_to_enemies()
+	var way: Vector2 = _thickest_way()
 	if trick is ThreadTrick:
-		_loop_center = g + Vector3(way.x, 0.0, way.y) * LOOP_RADIUS
+		_loop_center = main.guardian.global_position + Vector3(way.x, 0.0, way.y) * LOOP_RADIUS
 		_loop_angle = (-way).angle()
 	elif not trick is TumbleTrick:
 		_aim = way
 		_aim_ticks = AIM_TICKS
+		_set_axis(&"move_left", &"move_right", way.x)
+		_set_axis(&"move_up", &"move_down", way.y)
+
+
+func _thickest_way() -> Vector2:
+	var best: Vector2 = main.ability.direction_to_enemies()
+	var most: int = _enemies_along(best)
+	for k: int in AIM_WAYS:
+		var way: Vector2 = Vector2.from_angle(TAU * float(k) / float(AIM_WAYS))
+		var count: int = _enemies_along(way)
+		if count > most:
+			most = count
+			best = way
+	return best
+
+
+func _enemies_along(way: Vector2) -> int:
+	var at: Vector3 = main.guardian.global_position + Vector3(way.x, 0.0, way.y) * AIM_REACH * 0.5
+	return main.arena.crowd.get_units_in_band(at, way, 1.8, AIM_REACH * 0.5, CrowdManager.TEAM_ENEMY, _found)
 
 
 func _move() -> void:
@@ -268,7 +298,7 @@ func _move() -> void:
 		# Always half a metre ahead on the circle.
 		var at: Vector2 = Vector2(g.x - _loop_center.x, g.z - _loop_center.z)
 		_loop_angle = at.angle() if at.length() > 0.3 else _loop_angle
-		goal = _loop_center + Vector3(cos(_loop_angle + 0.55), 0.0, sin(_loop_angle + 0.55)) * LOOP_RADIUS
+		goal = _loop_center + Vector3(cos(_loop_angle + LOOP_AHEAD), 0.0, sin(_loop_angle + LOOP_AHEAD)) * LOOP_RADIUS
 	var to_goal: Vector2 = Vector2(goal.x - g.x, goal.z - g.z)
 	var dir: Vector2 = to_goal.normalized() * MOVE_STRENGTH if to_goal.length() > 0.5 else Vector2.ZERO
 	if pilot != null:
@@ -283,7 +313,9 @@ func _move() -> void:
 			var from_boss: Vector2 = Vector2(g.x - b.x, g.z - b.z)
 			from_boss = from_boss.normalized().rotated(0.35) * 5.5 if from_boss.length() > 0.1 else Vector2(5.5, 0.0)
 			goal = b + Vector3(from_boss.x, 0.0, from_boss.y)
-		dir = pilot.steer(Vector2(goal.x, goal.z))
+		var steered: Vector2 = pilot.steer(Vector2(goal.x, goal.z))
+		# Who draws a circle finishes it, and leaves it only for a marked attack.
+		dir = to_goal.normalized() if threading and pilot.feels_safe() else steered
 		_set_axis(&"move_left", &"move_right", dir.x)
 		_set_axis(&"move_up", &"move_down", dir.y)
 		return
@@ -483,3 +515,7 @@ func _print_perf() -> void:
 	if not _perf:
 		return
 	print(PerfProbe.report(Engine.get_process_frames() - _perf_frames_start, Engine.get_physics_frames() - _perf_ticks_start))
+
+
+func _on_trick_landed(trick_id: StringName, hits: int) -> void:
+	print("[trick] %s hit %d, wave %d" % [trick_id, hits, GameState.wave])

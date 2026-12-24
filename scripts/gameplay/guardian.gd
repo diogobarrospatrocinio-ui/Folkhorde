@@ -320,11 +320,16 @@ func picture_parts() -> Array[MeshInstance3D]:
 ## Current Aura de Luz radius: base + passive + upgrades (capped at aura_radius_max), plus
 ## Fury (which grows in smoothly).
 func aura_radius() -> float:
+	var radius: float = usual_aura_radius()
+	return lerpf(radius, maxf(radius, _flood_radius), smoothstep(0.0, 1.0, _flood_blend))
+
+
+## Without the Luz Acesa.
+func usual_aura_radius() -> float:
 	var radius: float = minf(data.aura_radius + aura_bonus, maxf(data.aura_radius_max, data.aura_radius))
 	if fury != null:
 		radius += fury.aura_bonus()
-	radius *= lerpf(1.0, aura_boost, smoothstep(0.0, 1.0, _aura_boost_blend))
-	return lerpf(radius, maxf(radius, _flood_radius), smoothstep(0.0, 1.0, _flood_blend))
+	return radius * lerpf(1.0, aura_boost, smoothstep(0.0, 1.0, _aura_boost_blend))
 
 
 func _on_unit_converted(_unit_type: StringName, _position: Vector3, _source: StringName) -> void:

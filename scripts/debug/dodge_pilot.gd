@@ -118,6 +118,11 @@ func steer(goal: Vector2) -> Vector2:
 	return _dir
 
 
+## No mark that it noticed is under its feet.
+func feels_safe() -> bool:
+	return _was_safe
+
+
 ## The nearest safe place in any direction; among equals, the one with fewer enemies.
 func _way_out(g: Vector2) -> Vector2:
 	var best: Vector2 = _dir

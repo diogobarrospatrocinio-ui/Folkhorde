@@ -25,6 +25,8 @@ extends TrickData
 
 const STEP: float = 0.35
 const THICKNESS: float = 0.28
+## Whoever touches the thread when it closes is cut too.
+const EDGE: float = 0.6
 
 var _path: PackedVector2Array = PackedVector2Array()
 var _length: float = 0.0
@@ -93,11 +95,11 @@ func _cut(runner: GuardianAbility, loop: PackedVector2Array) -> void:
 	runner.shake(0.4)
 	runner.forget_hits()
 	var cut: int = 0
-	for j: int in runner.fresh_enemies(_up(middle), reach + gather):
+	for j: int in runner.fresh_enemies(_up(middle), reach + maxf(gather, EDGE)):
 		if not crowd.is_alive(j):
 			continue
 		var p: Vector2 = _flat(crowd.get_unit_position(j))
-		if not Geometry2D.is_point_in_polygon(p, loop) and (gather <= 0.0 or _distance_to(loop, p) > gather):
+		if not Geometry2D.is_point_in_polygon(p, loop) and _distance_to(loop, p) > maxf(gather, EDGE):
 			continue
 		cut += 1
 		if crowd.is_elite(j):

@@ -16,5 +16,5 @@ room_color = Color(1, 0.96, 0.8, 1)
 alone_rule_key = &"CHIME_LUZ_ACESA_ALONE"
 unlock_sock = &"jaci"
 radius = 24.0
-cut_below = 0.35
+cut_below = 0.5
 alone_count = 2

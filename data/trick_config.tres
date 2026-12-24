@@ -7,3 +7,4 @@ script = ExtResource("1")
 first_upgrade_wave = 4
 second_upgrade_wave = 8
 unlock_wave = 10
+growth_per_wave = 0.08

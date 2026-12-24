@@ -17,4 +17,4 @@ unlock_sock = &"ibere"
 pull_speed = 9.0
 radius = 5.5
 hit_every = 0.5
-damage = 11.0
+damage = 16.0

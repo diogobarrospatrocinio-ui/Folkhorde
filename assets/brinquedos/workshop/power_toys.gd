@@ -4,6 +4,11 @@ extends RefCounted
 
 const ToyKit: GDScript = preload("res://assets/brinquedos/workshop/toy_kit.gd")
 
+const DARK: Color = Color(0.05, 0.06, 0.12)
+const DARK_PIECES: int = 5
+const ARM_FROM: Vector3 = Vector3(-2.4, 7.0, 0.0)
+const ARM_TO: Vector3 = Vector3(-5.0, 12.0, 0.0)
+
 
 static func ids() -> Array[StringName]:
 	return [&"chupeta", &"soldado", &"pata"] as Array[StringName]
@@ -61,19 +66,29 @@ static func _soldier(k: ToyKit) -> void:
 		k.box(Vector3(0.0, 0.8, -0.155), Vector3(0.52, 0.06, 0.02), Vector3(0.0, 0.0, 42.0 * side))
 	k.dye(Color(0.98, 0.78, 0.6), ToyKit.Stuff.METAL)
 	k.ball(Vector3(0.0, 1.17, 0.0), Vector3(0.16, 0.16, 0.16), 8, 5)
-	k.dye(Color(0.1, 0.09, 0.13), ToyKit.Stuff.METAL)
+	# The game sees him from above: the hat is what tells him apart.
+	k.dye(Color(0.2, 0.42, 0.95), ToyKit.Stuff.METAL)
 	k.lathe(Vector3(0.0, 1.24, 0.0), Vector3.UP, PackedVector2Array([Vector2(0.17, 0.0), Vector2(0.18, 0.3), Vector2(0.0, 0.34)]), 8)
+	k.dye(Color(1.0, 0.8, 0.28), ToyKit.Stuff.METAL)
 	k.box(Vector3(0.0, 1.27, -0.15), Vector3(0.28, 0.03, 0.14))
+	k.box(Vector3(0.0, 1.57, 0.0), Vector3(0.2, 0.05, 0.2))
 	k.dye(Color(1.0, 0.98, 0.92), ToyKit.Stuff.METAL)
-	k.cone(Vector3(0.0, 1.52, -0.12), Vector3(0.0, 1.8, -0.12), 0.05, 5)
+	k.cone(Vector3(0.0, 1.52, -0.12), Vector3(0.0, 1.85, -0.12), 0.1, 5)
 
 
 ## A forearm that comes from the ceiling, tabby, with four toes on the ground.
 static func _paw(k: ToyKit) -> void:
 	var fur: Color = Color(0.98, 0.62, 0.26)
 	k.dye(fur, ToyKit.Stuff.FUR)
-	k.tube(PackedVector3Array([Vector3(0.4, 1.3, 0.0), Vector3(-0.6, 3.4, 0.0), Vector3(-2.4, 7.0, 0.0), Vector3(-5.0, 12.0, 0.0)]),
-		PackedFloat32Array([1.7, 1.45, 1.6, 1.9]), 12)
+	k.tube(PackedVector3Array([Vector3(0.4, 1.3, 0.0), Vector3(-0.6, 3.4, 0.0), Vector3(-2.4, 7.0, 0.0)]),
+		PackedFloat32Array([1.7, 1.45, 1.6]), 12)
+	# The rest of the cat stays in the dark: each piece of the arm is darker than the one before.
+	for n: int in DARK_PIECES:
+		var a: float = float(n) / float(DARK_PIECES)
+		var b: float = float(n + 1) / float(DARK_PIECES)
+		k.dye(fur.lerp(DARK, b), ToyKit.Stuff.FUR)
+		k.tube(PackedVector3Array([ARM_FROM.lerp(ARM_TO, a), ARM_FROM.lerp(ARM_TO, b)]), PackedFloat32Array([lerpf(1.6, 1.9, a), lerpf(1.6, 1.9, b)]), 12)
+	k.dye(fur, ToyKit.Stuff.FUR)
 	k.ball(Vector3(0.7, 1.35, 0.0), Vector3(2.1, 1.45, 2.4), 14, 8)
 	for n: int in 4:
 		k.ball(Vector3(1.95, 1.0, (float(n) - 1.5) * 1.12), Vector3(1.05, 0.95, 0.72), 9, 6)

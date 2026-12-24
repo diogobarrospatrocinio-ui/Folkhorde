@@ -86,7 +86,7 @@ func inside(at: Vector3) -> Vector3:
 
 ## Damage of a blow in this wave.
 func power(amount: float) -> float:
-	return actions.scaled(amount, true)
+	return actions.scaled(amount, true) * GameState.TRICKS.growth(GameState.wave)
 
 
 ## Everyone counts as not hit yet: a new blow of the same use.
@@ -109,6 +109,11 @@ func note_hit(index: int) -> void:
 ## Enemies around [param at] this blow has not hit yet; they count as hit from now on.
 func fresh_enemies(at: Vector3, radius: float) -> PackedInt32Array:
 	return _fresh(crowd.get_units_in_radius(at, radius, CrowdManager.TEAM_ENEMY, _found))
+
+
+## Enemies around [param at], hit already or not.
+func enemies_near(at: Vector3, radius: float) -> PackedInt32Array:
+	return _found.slice(0, crowd.get_units_in_radius(at, radius, CrowdManager.TEAM_ENEMY, _found))
 
 
 ## The same, in a band [param half_depth] along [param way] and [param half_width] across it.

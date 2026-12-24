@@ -138,6 +138,8 @@ var guardian_position: Vector3 = Vector3.ZERO
 var guardian_body_radius: float = 0.45
 var aura_center: Vector3 = Vector3.ZERO
 var aura_radius: float = 0.0
+## The same without the Luz Acesa: whoever is freed beyond it was freed by the Badalada.
+var _usual_aura_radius: float = 0.0
 ## Direction the Guardian is moving in (ground plane, normalised); formations face it.
 var guardian_forward: Vector2 = Vector2(0.0, -1.0)
 ## Guardian ground velocity (x, z): idle allies add it to their slot steering, so the
@@ -2172,6 +2174,7 @@ func _read_guardian() -> void:
 	guardian_body_radius = guardian.data.body_radius
 	aura_center = guardian_position
 	aura_radius = guardian.aura_radius()
+	_usual_aura_radius = guardian.usual_aura_radius()
 	var hv: Vector2 = Vector2(guardian.velocity.x, guardian.velocity.z)
 	guardian_velocity = hv
 	if hv.length_squared() > MIN_FORWARD_SPEED_SQ:
@@ -3036,7 +3039,8 @@ func _resolve_death(i: int) -> void:
 		if rescue != &"" and not inside and not blessed and _convert_with_room(i, rescue):
 			return
 		if inside or blessed:
-			if _convert_with_room(i, power if power != &"" else (&"aura" if inside else &"totem")):
+			var by_light: StringName = &"aura" if dx * dx + dz * dz <= _usual_aura_radius * _usual_aura_radius or not guardian_active else ChimeSystem.SOURCE
+			if _convert_with_room(i, power if power != &"" else (by_light if inside else &"totem")):
 				return
 			GameState.add_luz(config.ally_cap_full_luz)
 		# Outside the aura the Luz drop is a pickup on the ground (LuzPickups listens to

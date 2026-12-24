@@ -565,8 +565,8 @@ MENU_TRICK_LOCKED,Para liberar: chegue à onda %d com a %s.,To unlock: reach wav
 MENU_CHIME_LOCKED,Para liberar: vença a partida com a %s.,To unlock: win a run with the %s.
 MENU_RECHARGE,Recarga: %s s,Recharge: %s s
 MENU_MARKS,Pronta com o relógio cheio: %d marcas,Ready when the clock is full: %d marks
-MENU_POWER_GROWS,O dano cresce com a vida dos inimigos.,The damage grows with the life of the enemies.
-SOCK_BASE,Vida {max_hp} · {move_speed} m por segundo · luz de {aura_radius} m · cura {wave_heal%} entre as ondas · mãos para armas: {weapon_slots},Life {max_hp} · {move_speed} m per second · light of {aura_radius} m · heals {wave_heal%} between waves · hands for weapons: {weapon_slots}
+MENU_POWER_GROWS,"O dano sobe {growth_per_wave%} por onda, além de acompanhar a vida dos inimigos.","The damage rises {growth_per_wave%} per wave, besides following the life of the enemies."
+SOCK_BASE,Vida {max_hp} · {walk_speed} m por segundo · luz de {aura_radius} m · cura {wave_heal%} entre as ondas · mãos para armas: {weapon_slots},Life {max_hp} · {walk_speed} m per second · light of {aura_radius} m · heals {wave_heal%} between waves · hands for weapons: {weapon_slots}
 SOCK_BASE_CREW,"Turma: começa com {starting_count}, limite inicial de {ally_cap_base}","Crew: starts with {starting_count}, first limit {ally_cap_base}"
 SOCK_BASE_HIT,nenhum golpe tira mais de {max_hit_fraction%} da vida,no blow takes more than {max_hit_fraction%} of the life
 SOCK_IBERE_STITCH,Remendados custam {stitch_force_cost} de Força,Patchworks cost {stitch_force_cost} Force
@@ -638,7 +638,7 @@ TRICK_PUXAO_NOVELO_RULE,"Cada inimigo puxado aumenta o efeito em {per_pulled} s,
 TRICK_PUXAO_COME_TIROS,Boca Aberta,Open Mouth
 TRICK_PUXAO_COME_TIROS_RULE,Também apaga os tiros inimigos a até {radius} m.,It also swallows enemy shots within {radius} m.
 TRICK_LINHA_SOLTA,Linha Solta,Loose Thread
-TRICK_LINHA_SOLTA_RULE,"Por até {duration} s, deixa uma linha por onde anda. Feche um círculo e quem está dentro perde o fio na hora. Elites perdem {elite_share%} da vida; chefes levam {boss_damage} de dano.","For up to {duration} s, leaves a thread where she walks. Close a circle and whoever is inside loses the purple thread at once. Elites lose {elite_share%} of their life; bosses take {boss_damage} damage."
+TRICK_LINHA_SOLTA_RULE,"Por até {duration} s, deixa uma linha por onde anda. Feche um círculo e quem está dentro ou encostado na linha perde o fio na hora. Elites perdem {elite_share%} da vida; chefes levam {boss_damage} de dano.","For up to {duration} s, leaves a thread where she walks. Close a circle and whoever is inside or touching it loses the purple thread at once. Elites lose {elite_share%} of their life; bosses take {boss_damage} damage."
 TRICK_LINHA_SOLTA_NO_CEGO,Linha de Tropeço,Tripwire
 TRICK_LINHA_SOLTA_NO_CEGO_RULE,Quem encosta na linha fica atordoado por {touch_stun} s.,Whoever touches the thread is stunned for {touch_stun} s.
 TRICK_LINHA_SOLTA_FECHA_SOZINHA,Arremate,Finishing Stitch
