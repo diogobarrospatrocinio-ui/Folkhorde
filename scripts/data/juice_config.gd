@@ -131,6 +131,8 @@ extends Resource
 
 @export_group("Floating numbers")
 @export_range(4, 256, 1) var damage_number_pool: int = 40
+## A Truque or a Badalada shows its damage only while fewer numbers than this are on the screen.
+@export_range(1, 60, 1) var power_numbers: int = 10
 @export_range(0.1, 3.0, 0.05, "suffix:s") var damage_number_seconds: float = 0.7
 @export_range(0.0, 5.0, 0.05, "suffix:m") var damage_number_rise: float = 1.4
 ## Bosses and cauldrons: a hit this soon after another one on the same spot adds to its

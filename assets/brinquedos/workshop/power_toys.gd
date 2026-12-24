@@ -46,34 +46,23 @@ static func _dummy(k: ToyKit) -> void:
 	k.ball(Vector3(0.0, 1.2, 0.0), Vector3(0.08, 0.08, 0.08), 6, 4)
 
 
+## Seen from far above and many at a time: few triangles, big shapes and clear colours.
 static func _soldier(k: ToyKit) -> void:
 	k.dye(Color(0.2, 0.34, 0.8), ToyKit.Stuff.PLASTIC)
-	for side: float in [-1.0, 1.0]:
-		k.limb(Vector3(0.11 * side, 0.08, 0.0), Vector3(0.1 * side, 0.55, 0.0), 0.1, 0.11, 6)
-	k.dye(Color(0.1, 0.09, 0.13), ToyKit.Stuff.PLASTIC)
-	for side: float in [-1.0, 1.0]:
-		k.box(Vector3(0.11 * side, 0.05, -0.04), Vector3(0.18, 0.1, 0.28))
+	k.box(Vector3(0.0, 0.28, 0.0), Vector3(0.34, 0.56, 0.22))
 	k.dye(Color(1.0, 0.24, 0.18), ToyKit.Stuff.PLASTIC)
 	k.box(Vector3(0.0, 0.78, 0.0), Vector3(0.46, 0.5, 0.3), Vector3.ZERO, 0.92)
 	for side: float in [-1.0, 1.0]:
-		k.limb(Vector3(0.27 * side, 0.95, 0.0), Vector3(0.32 * side, 0.6, -0.08), 0.07, 0.07, 5)
+		k.box(Vector3(0.32 * side, 0.78, -0.04), Vector3(0.14, 0.42, 0.16), Vector3(0.0, 0.0, 8.0 * side))
 	k.dye(Color(1.0, 0.8, 0.28), ToyKit.Stuff.PLASTIC)
-	for side: float in [-1.0, 1.0]:
-		k.ball(Vector3(0.26 * side, 1.02, 0.0), Vector3(0.12, 0.05, 0.13), 6, 3)
-	k.box(Vector3(0.0, 0.56, 0.0), Vector3(0.48, 0.06, 0.32))
-	k.dye(Color(1.0, 0.98, 0.92), ToyKit.Stuff.PLASTIC)
-	for side: float in [-1.0, 1.0]:
-		k.box(Vector3(0.0, 0.8, -0.155), Vector3(0.52, 0.06, 0.02), Vector3(0.0, 0.0, 42.0 * side))
+	k.box(Vector3(0.0, 1.03, 0.0), Vector3(0.74, 0.07, 0.26))
 	k.dye(Color(0.98, 0.78, 0.6), ToyKit.Stuff.PLASTIC)
-	k.ball(Vector3(0.0, 1.17, 0.0), Vector3(0.16, 0.16, 0.16), 8, 5)
+	k.box(Vector3(0.0, 1.16, 0.0), Vector3(0.26, 0.22, 0.26))
 	# The game sees him from above: the hat is what tells him apart.
 	k.dye(Color(0.2, 0.42, 0.95), ToyKit.Stuff.PLASTIC)
-	k.lathe(Vector3(0.0, 1.24, 0.0), Vector3.UP, PackedVector2Array([Vector2(0.17, 0.0), Vector2(0.18, 0.3), Vector2(0.0, 0.34)]), 8)
-	k.dye(Color(1.0, 0.8, 0.28), ToyKit.Stuff.PLASTIC)
-	k.box(Vector3(0.0, 1.27, -0.15), Vector3(0.28, 0.03, 0.14))
-	k.box(Vector3(0.0, 1.57, 0.0), Vector3(0.2, 0.05, 0.2))
+	k.lathe(Vector3(0.0, 1.24, 0.0), Vector3.UP, PackedVector2Array([Vector2(0.19, 0.0), Vector2(0.21, 0.3), Vector2(0.0, 0.34)]), 6)
 	k.dye(Color(1.0, 0.98, 0.92), ToyKit.Stuff.PLASTIC)
-	k.cone(Vector3(0.0, 1.52, -0.12), Vector3(0.0, 1.85, -0.12), 0.1, 5)
+	k.cone(Vector3(0.0, 1.52, -0.1), Vector3(0.0, 1.9, -0.1), 0.12, 4)
 
 
 ## A forearm that comes from the ceiling, tabby, with four toes on the ground.
