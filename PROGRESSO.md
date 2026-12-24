@@ -13,11 +13,11 @@
 >
 > Se decidir ficar de vez com a versão antiga, peça ao Claude: "crie uma branch nova a partir do commit 86cd49e e continue nela". Nada é apagado.
 
-## Etapa atual: 11 e Etapa Visual — Arte da mata (status: pronta na nuvem; faltam o playtest e o FPS nos aparelhos do Diogo)
+## Etapa atual: 11, Etapa Visual e Etapa de Escolhas (status: pronta na nuvem; faltam o playtest e o FPS nos aparelhos do Diogo)
 
-> **Funcionalidades congeladas desde a Etapa 9.** A Etapa Visual mudou só a aparência.
+> **Funcionalidades congeladas desde a Etapa 9**, com uma exceção autorizada pelo coordenador: a Etapa de Escolhas.
 
-Feita depois da Etapa 11, na mesma sessão e branch, sem tag, pela correção do coordenador. **Parei antes da Etapa 12.**
+Feita depois da Etapa Visual, sem tag, pela correção do coordenador. **Parei antes da Etapa 12.**
 
 ## Histórico de etapas (uma linha por etapa: data, tag, resumo)
 
@@ -33,63 +33,96 @@ Feita depois da Etapa 11, na mesma sessão e branch, sem tag, pela correção do
 - 2026-12-23, sem tag (pendente): Etapa 10 concluída na nuvem (música em camadas e sons finais feitos por código, menus e HUD finais com fonte própria, opções salvas, controle em todos os menus, português e inglês completos, horda cheia legível, checagem automática do zip).
 - 2026-12-23, sem tag (pendente): Etapa 11 concluída na nuvem (telemetria por onda, experiência e loja nas metas do documento, primeiras ondas mais justas, dificuldade final medida em 40 seeds novas, 6 cenários de pior caso no benchmark, casos de borda corrigidos, roteiro do 3º playtest).
 - 2026-12-23, sem tag (pendente): Etapa Visual concluída na nuvem (mata viva, criaturas nas cores naturais com contorno dourado, personagens articulados, 39 ícones, efeitos novos; partidas dos robôs idênticas à base aprovada).
+- 2026-12-23, sem tag (pendente): Etapa de Escolhas concluída na nuvem (armas compradas e combinadas na loja, 40 relíquias, 16 Dons, 13 atributos, 6 caminhos, 2 guardiões com estilos próprios, 5 Noites, prova com o robô).
 
 ## O que foi feito nesta etapa
 
-Etapa Visual, pedida pelo coordenador entre as Etapas 11 e 12. **Só a aparência mudou.** Trabalho na nuvem (Linux, sem tela), com a mesma Godot **4.8.stable.official.6b1d9928d**.
+Etapa de Escolhas, pedida pelo coordenador como exceção ao congelamento. Meta: as escolhas do jogador mudam o estilo de jogo e decidem a vitória. Trabalho na nuvem, com a mesma Godot **4.8.stable.official.6b1d9928d**.
 
-### A prova de que a jogabilidade é a mesma
+### 1. A prova: o mesmo robô, só as escolhas mudam
 
-O robô que desvia jogou as seeds 401 e 402 inteiras (15 ondas, com vitória) na base aprovada e na versão final. A cada 5 segundos, as duas anotam um resumo do estado: posição do Guardião, Luz, tropas e sorteios de combate. **Os 319 resumos saíram iguais** (166 e 153), e as linhas de golpes, compras e cartas também. Nenhum valor de equilíbrio mudou nos `.tres`.
+O mesmo robô, que desvia dos ataques, joga 40 seeds novas (3001 a 3040), que nenhum ajuste usou. Só muda o jeito de comprar e escolher cartas: seguindo um caminho ou ao acaso.
 
-A base é a versão das Etapas 10 e 11 com **uma única mudança**, feita antes de tudo e necessária para poder comparar: o ponto exato em que cada Luz cai no chão dependia de um sorteio que variava com a velocidade da máquina. Por isso, nem a versão aprovada repetia a própria partida. Agora esse sorteio usa a semente da partida. A quantidade de Luz e a área em que ela cai são as mesmas.
+| Caminho (guardião) | Noite 1, meta 30% a 60% | Noite 5, meta até 15% | Dano armas / horda / efeitos (Noite 1) |
+|---|---|---|---|
+| Multidão (Iberê) | **52%** (21 de 40) | 2% (1 de 40) | 25 / 53 / 22% |
+| Veteranos (Iberê) | **30%** (12 de 40) | 5% (2 de 40) | 35 / 52 / 13% |
+| Oferenda (Iberê) | **28%** (11 de 40), abaixo por uma partida | 5% (2 de 40) | 35 / 33 / 32% |
+| Armas (Jaci) | **62%** (25 de 40), acima por uma partida | **8%** (3 de 40) | 71 / 18 / 11% |
+| Fogo (Jaci) | **35%** (14 de 40) | 0% (0 de 40) | 43 / 35 / 22% |
+| Controle (Jaci) | **30%** (12 de 40) | 2% (1 de 40) | 46 / 30 / 24% |
+| **Escolhas aleatórias** (meta até 15%) | **8%** (3 de 40) | não medido | 36 / 46 / 18% |
 
-### 1. Arena
+- **O que passou:** quem escolhe ao acaso quase nunca vence, e seguir um caminho multiplica a chance por 3 a 8.
+- **O que não passou:** Armas (62%) e Oferenda (28%) ficaram fora da faixa por uma partida cada. Não ajustei depois da prova: mudar os números a invalidaria, e repetir com outras seeds até passar seria escolher o resultado.
+- **Margem:** com 40 partidas, cada porcentagem pode variar uns 15 pontos para cima ou para baixo.
+- **Esta é a segunda prova.** A primeira (seeds 2001 a 2040) reprovou: Multidão venceu 85% e o acaso, 20%. Ela virou material de ajuste, e a segunda usou seeds novas.
+- **Noite 5:** o melhor caminho vence 8%. Também é a segunda prova, com as seeds 4001 a 4040. Na primeira, ninguém venceu e metade das partidas acabava na onda 2, antes de as escolhas pesarem; corrigi só as regras das Noites 2 a 5, e a Noite 1 ficou idêntica (conferi 4 partidas da prova).
+- Nenhuma das 520 partidas das duas provas finais fechou sozinha nem mostrou erro.
 
-Mata à noite no lugar do chão azul: relva, folhas secas, trilhas de terra, clareira de pedra, riacho com pedras de atravessar, ruínas com musgo, árvores gigantes nas bordas, flores, cogumelos, vaga-lumes e névoa baixa.
+### 2. Dano por guardião (Noite 1, partidas da prova)
 
-- **Nada alto fica dentro da clareira.** Só parecem obstáculo as 6 pedras e os 4 troncos que já eram obstáculo, com as mesmas posições e tamanhos.
-- **O riacho e as trilhas são só desenho:** não prendem, não atrasam e ficam embaixo das marcas dos ataques.
-- **As pedras** agora são cinza com musgo.
+| Guardião | Vitórias nos 3 caminhos dele | Armas | Horda | Efeitos | Maior Força da Legião (média) |
+|---|---|---|---|---|---|
+| **Iberê** (meta: 30% a 40% das armas) | 44 de 120 (37%) | **31%** | 46% | 23% | 476 |
+| **Jaci** (meta: 60% a 70% das armas) | 51 de 120 (42%) | **59%** | 23% | 18% | 170 |
 
-### 2. Criaturas
+- A dificuldade dos dois ficou parecida, e o Iberê está na meta.
+- **A Jaci ficou um ponto abaixo no total, e isso esconde uma diferença:** no caminho das Armas elas fazem 81% do dano; em Fogo e Controle, 48%. Nesses dois, o resto vem da horda e dos efeitos do próprio caminho.
+- Aqui a conta soma o dano de todas as partidas. Na tabela dos caminhos, é a média por partida.
 
-- Aliados com as cores naturais e um **contorno dourado fino**. O **Sapo aliado é verde**.
-- Na Onda de Purificação, o roxo escorre e a cor natural volta.
-- **Roxo e magenta** ficaram só para os inimigos e a magia da Cuca. A única exceção é a raridade Épica, que continua roxa nos menus (o documento pede).
-- De longe, o contorno dourado escurece um pouco e o fogo das Mulas aliadas virou chão queimado com chamas pequenas. Sem isso, a horda cheia voltava a parecer uma massa laranja.
+### 3. Guardiões e armas
 
-### 3. Guardiões e chefes
+- **Iberê, o comandante:** até 68 aliados no começo (cresce), mas destreinados: 25% menos dano e 15% menos vida, até as suas escolhas compensarem. 3 armas com 60% mais dano, e mais 2% por aliado vivo.
+- **Jaci, a caçadora:** até 30 aliados no começo, 6 armas 15% mais rápidas. Liberada desde o início; o desafio 3 agora dá a relíquia **Colar de Dentes**.
+- A escolha do guardião mostra uma frase sobre o estilo, a **arma inicial entre 3** e a **Noite**.
+- Cada arma tem som próprio, golpe maior a cada nível, estilhaços no que derrota e destaque no golpe crítico. O que ela derrota na aura vira aliado.
 
-Iberê, Jaci, Lobisomem, Boitatá e Cuca têm modelos mais detalhados e corpo articulado: andam, atacam (um movimento para cada arma), levam dano e caem.
+### 4. Loja nova
 
-### 4. Interface
+- Armas compradas na loja; **duas iguais do mesmo nível se combinam** (níveis 1 a 4). Subir de nível dá só **Dons** e **atributos** (13).
+- **40 relíquias**: 24 trazem vantagem e desvantagem. As comuns acumulam.
+- **Vender** devolve metade do preço. O painel mostra cada atributo **antes → depois** da compra.
+- O robô fez **2,4 a 3,0 compras por loja**, em média, conforme o caminho. Em 63% das lojas foram de 2 a 4; em 24%, menos; em 13%, 5 ou mais.
 
-- **39 ícones próprios:** cada arma, evolução, Dom, relíquia, Totem e o Treinar tem o seu. Um teste recusa ícone repetido.
-- **Cor por raridade** na moldura de relíquias e Totens. Armas e Dons não têm raridade no jogo, então a moldura deles segue o nível.
-- **Nomes dos altares** em placas legíveis no celular em qualquer distância da câmera. Com marcas de ataque no chão ou chefe na arena, sobra só o nome, sem fundo, para o texto nunca esconder um golpe.
+### 5. Caminhos, Dons e Noites
 
-### 5. Efeitos
+- **6 caminhos** (multidão, veteranos, armas, fogo, controle, Oferenda), marcados por cor nas ofertas. A loja e as cartas tendem um pouco para o caminho que o jogador segue.
+- **16 Dons**. Mudam regras, por exemplo: Chama que Convida (quem morre no seu fogo vira aliado), Laço da Caipora (o mesmo com inimigos presos), Brasa Viva (golpes deixam fogo), Sangue Antigo (funde sempre), Caça Solitária (menos horda, mais dano das armas).
+- **5 Noites**, cada uma com a regra das anteriores e mais uma:
 
-Golpes com rastro e estrela, purificação com uma grande onda de luz e folhas, Oferendas com o espírito da criatura, evolução de arma com explosão de luz, e fogo, ácido, som e raízes redesenhados. **As marcas dos ataques são sempre desenhadas por cima de tudo**, e um teste confere isso.
+| Noite | Regra nova |
+|---|---|
+| 1, A Noite da Cuca | o jogo normal |
+| 2 | caçadores desde a onda 2 |
+| 3 | a Cuca rouba parte da horda desde a onda 5 |
+| 4 | elites em dupla, que soltam feitiços ao cair |
+| 5, Noite Eterna | 30% mais inimigos, chefes sempre em Fúria e sem cura entre as ondas desde a onda 5 |
 
-### 6. Jaci (item 7 da correção)
+- **As Noites 2 a 5 ficam mais fortes aos poucos:** a onda 1 é igual à do jogo normal, e a força total chega na onda 9. Sem isso, metade das partidas da Noite 5 acabava na onda 2, antes de as escolhas pesarem.
+- **Amostra das Noites do meio** (4 seeds por caminho, pequena): Noite 2, 10 vitórias em 24; Noite 3, 8 em 24; Noite 4, 10 em 24. A 3 e a 4 ainda não se separam nessa amostra.
 
-O robô que desvia jogou 40 seeds novas (501 a 540) com a Jaci: **venceu 10 de 40 (25%)**, 37 chegaram à onda 10 e 2 morreram até a onda 6. Como não passou de 55%, **não mexi em nada**.
+### 6. Conferências
 
-Atenção: esse número é menor que os 9 de 16 da Etapa 11 e que os 45% do Iberê (18 de 40, em outras seeds). Pela medição nova, a Jaci está **mais difícil** que o Iberê, e não mais fácil. A correção só permitia ajustar para cima de 55%, então a decisão fica com o coordenador.
+- `tools/validate.sh`: zero erros, zero avisos. `tools/test.sh`: **399 passaram, 0 falharam**.
+- Desempenho: igual ao da Etapa Visual ou melhor. Pico de **393 mil triângulos na Alta e 145 mil na Baixa**, os mesmos de antes, e no máximo 78 draw calls (tabela em "Benchmark").
+- Versão Web de produção: `folkhorde-web-escolhas.zip` (18 MB) aberto no Chromium em tamanho de celular: menu, escolha do guardião e primeira onda, sem erros.
+- Imagens: `docs/screenshots/etapa-escolhas/`. Vídeo: `docs/videos/etapa-escolhas.mp4`.
 
-### 7. Imagens e vídeo
+## Checklist manual da Etapa de Escolhas (para o Diogo testar)
 
-- Antes e depois das ondas 1, 5, 10 e 15: `docs/screenshots/etapa-visual/`.
-- Vídeo com som (2 min 38 s): `docs/videos/etapa-visual.mp4`. Do título ao fim da onda 3, depois o Boitatá e a Cuca. Nos dois chefes, o robô pulou direto para a onda com uma horda pronta e sem levar dano, só para mostrar a arte.
+No celular: atualize a página do itch.io com o zip novo (passo a passo em "Versão Web").
 
-### Resultado das validações na nuvem
-
-- `tools/validate.sh`: zero erros e zero avisos (492 arquivos).
-- `tools/test.sh`: **377 testes passaram, 0 falharam**.
-- Benchmark: triângulos e draw calls dentro do limite nos 7 cenários, na Alta e na Baixa (seção "Benchmark").
-- Web, de produção e de depuração: aprovadas pela checagem automática; a de produção foi aberta e jogada num navegador.
+- [ ] Escolhi o guardião, a arma inicial e a Noite sem me perder.
+- [ ] Na loja, entendi o que cada compra mudava **antes** de confirmar.
+- [ ] Combinei duas armas iguais e vendi uma arma ou relíquia.
+- [ ] Em quase toda loja comprei de 2 a 4 coisas e deixei alguma que eu queria.
+- [ ] Joguei uma partida com o Iberê e uma com a Jaci, e pareceram jogos diferentes.
+- [ ] Segui dois caminhos diferentes (por exemplo, fogo e multidão) e senti a diferença.
+- [ ] Os golpes das armas têm peso: vi e ouvi cada um.
+- [ ] Li os textos da loja no celular sem esforço.
+- [ ] Venci uma Noite e a próxima abriu.
+- [ ] O jogo ficou tão fluido quanto antes. FPS no celular (ligue em Opções): ____
 
 ## Funcionalidades congeladas a partir da Etapa 9
 
@@ -420,22 +453,22 @@ Observação: o `.exe` normal (release) não tem as teclas de debug F1 a F5. Par
 
 Há **dois zips** desta etapa (nenhum vai para o GitHub, porque o repositório é público; os dois foram enviados direto na conversa do app do Claude):
 
-- **`folkhorde-web-etapa-visual.zip`** (release, sem teclas de debug): para jogar no celular.
-- **`folkhorde-web-etapa-visual-debug.zip`** (debug, com F1 a F9): para o **benchmark Web (F9)**, que precisa de teclado. Use num computador.
+- **`folkhorde-web-escolhas.zip`** (release, sem teclas de debug): para jogar no celular.
+- **`folkhorde-web-escolhas-debug.zip`** (debug, com F1 a F9): para o **benchmark Web (F9)**, que precisa de teclado. Use num computador.
 
-Para gerar de novo: `tools/package_web.sh release folkhorde-web-etapa-visual.zip` e `tools/package_web.sh debug folkhorde-web-etapa-visual-debug.zip`.
+Para gerar de novo: `tools/package_web.sh release folkhorde-web-escolhas.zip` e `tools/package_web.sh debug folkhorde-web-escolhas-debug.zip`.
 
-### Passo 1: atualizar a página do itch.io com a versão da Etapa Visual (pelo celular)
-1. Na conversa com o Claude, toque no cartão **`folkhorde-web-etapa-visual.zip`** → **Baixar** (no iPhone: **Salvar em Arquivos**). Não descompacte.
+### Passo 1: atualizar a página do itch.io com a versão da Etapa de Escolhas (pelo celular)
+1. Na conversa com o Claude, toque no cartão **`folkhorde-web-escolhas.zip`** → **Baixar** (no iPhone: **Salvar em Arquivos**). Não descompacte.
 2. Entre em **itch.io** → menu → **Dashboard** → no projeto **Folkhorde (teste)**, toque em **Edit**.
 3. Em **Uploads**, no arquivo antigo (`folkhorde-web-etapa08.zip` ou o que estiver lá), toque no **X** (ou **Delete**).
-4. Toque em **Upload files** e escolha o `folkhorde-web-etapa-visual.zip`. Espere a barra terminar e marque **This file will be played in the browser**.
+4. Toque em **Upload files** e escolha o `folkhorde-web-escolhas.zip`. Espere a barra terminar e marque **This file will be played in the browser**.
 5. Confira que **Visibility & access** continua em **Restricted** e toque em **Save**.
 6. Abra a página (**View page**) → **Run game**. **O que deve aparecer**: o **menu inicial**, já em qualidade **Baixa** no celular, com a Cuca rindo (o **Desafio Diário** tem um cadeado até você vencer uma vez). Toque em **Jogar** e escolha o **Iberê**. No fim da partida aparece o resultado com o replay e o botão **Card da Partida**.
 7. Se ainda não tem a página, siga primeiro "Como publicar no itch.io (pelo celular)", logo abaixo, com o zip novo.
 
 ### Passo 2: benchmark Web (F9), num computador
-1. No projeto **Folkhorde (debug)** do itch.io (criado na Etapa 4; se não existe, crie do mesmo jeito do passo a passo abaixo, com visibilidade **Restricted**), troque o arquivo pelo **`folkhorde-web-etapa-visual-debug.zip`** (marque **This file will be played in the browser**).
+1. No projeto **Folkhorde (debug)** do itch.io (criado na Etapa 4; se não existe, crie do mesmo jeito do passo a passo abaixo, com visibilidade **Restricted**), troque o arquivo pelo **`folkhorde-web-escolhas-debug.zip`** (marque **This file will be played in the browser**).
 2. No computador, abra essa página e clique em **Run game**. No menu inicial, clique em **Jogar**, escolha o guardião e espere a partida começar.
 3. Aperte **F9**. **O que deve aparecer**: a arena inteira vista de longe, com muitas unidades lutando, e no alto à esquerda "[DEBUG] Benchmark: aquecendo..." e depois "medindo 30 s...".
 4. Espere uns 35 segundos sem mexer. Aparece o resultado: **"FPS médio: …"**. Anote esse número (a meta é **45 ou mais**) e, se puder, tire um print do quadro todo e me mande.
@@ -468,6 +501,23 @@ O site do itch.io é em inglês. Os nomes dos botões abaixo estão do jeito que
 **Windows: ainda não medido** (depende do PC do Diogo). Meta: FPS médio ≥ 60, mínimo ≥ 50, multidão ≤ 6 ms. Comandos: `tools/benchmark.sh` (luta normal) e `tools/benchmark.sh --all` (a normal e os 6 piores cenários, com tabela).
 
 **Web de verdade: ainda não medido** (passo a passo em "Versão Web"; meta ≥ 45 FPS).
+
+### Etapa de Escolhas na nuvem: a luta normal e os 6 piores momentos
+
+| Cenário | Multidão, média (≤ 6 ms) | Pior tick | CPU de 1 quadro (≤ 8 ms) | Draw calls (≤ 100) | Triângulos, Alta (≤ 400 mil) | Triângulos, Baixa (≤ 200 mil) |
+|---|---|---|---|---|---|---|
+| Luta normal (120 + 250) | **2,0 ms** | 3,4 ms | 2,2 ms | 52 | 365 mil | 121 mil |
+| Onda 14: 2 elites, todos os tipos | **2,0 ms** | 3,8 ms | 2,2 ms | 54 | 361 mil | 120 mil |
+| Fase 2 da Cuca, 150 corpos no espelho | **2,2 ms** | 4,2 ms | 2,6 ms | **78** | 388 mil | **145 mil** |
+| Purificações em cadeia | **1,9 ms** | 2,3 ms | 2,1 ms | 63 | 361 mil | 123 mil |
+| As seis Oferendas juntas | **2,1 ms** | 4,5 ms | 2,5 ms | 55 | **393 mil** | **145 mil** |
+| Lua Cheia + Fogo-Fátuo | **2,0 ms** | 3,4 ms | 2,3 ms | 52 | 381 mil | 124 mil |
+| Replay do melhor momento | **1,9 ms** | 3,4 ms | 1,5 ms | 57 | 356 mil | 118 mil |
+
+- **O pico é o mesmo da Etapa Visual** (393 mil na Alta, 145 mil na Baixa). Alguns cenários mais leves subiram até 33 mil triângulos, ainda abaixo desse pico: a medição foi mais longa (20 s) e as armas têm golpes maiores.
+- **Tempos menores que na etapa anterior** (eram 3,5 a 4,1 ms) não provam otimização: a máquina da nuvem varia de um dia para o outro.
+- Tempos medidos sem janela e com a máquina livre; draw calls e triângulos, na janela virtual.
+- **FPS no Windows, na Web e no celular: pendente**, só vale nos aparelhos do Diogo.
 
 ### Etapa Visual na nuvem: a luta normal e os 6 piores momentos
 
@@ -630,13 +680,13 @@ O servidor da nuvem está mais rápido hoje do que na Etapa 9 (4,08 ms no mesmo 
 
 ## O que falta / pendências
 
-1. **Ver a arte nova nos aparelhos do Diogo** (checklist da Etapa Visual), com atenção ao FPS no celular.
+1. **Jogar a versão nova** (checklist da Etapa de Escolhas), com atenção ao FPS e aos textos da loja no celular.
 2. **3º playtest** com pelo menos 2 pessoas novas (`PLAYTEST.md`) e os checklists das Etapas 6 a 11, sem teclas de debug.
 3. **Benchmark no PC do Diogo**, com janela: `tools/benchmark.sh`, `tools/benchmark.sh --all` e `tools/benchmark.sh --all --quality=low`.
 4. **FPS da versão Web (F9, depois Espaço)** no celular e no computador, com o zip de debug.
 5. Checklists das Etapas 1 a 5 e as pendências da Etapa 1 (Godot no Windows, `tools/godot_path.txt`, modelos de exportação, `Folkhorde.exe`, controle).
 6. **Tags**: nenhuma criada, por ordem do coordenador.
-7. **Branch**: o trabalho continua em `claude/eager-ptolemy-c5osbw` (o GitHub ainda não tem `main`).
+7. **Branch**: o trabalho continua em `claude/admiring-maxwell-g4uf8i` (o GitHub ainda não tem `main`). A `claude/eager-ptolemy-c5osbw` é a reserva.
 8. **Ouvir a música de verdade**: na nuvem não há caixa de som; conferi volume, repetição e ausência de estalos por medição.
 
 ## Problemas conhecidos
@@ -645,14 +695,16 @@ O servidor da nuvem está mais rápido hoje do que na Etapa 9 (4,08 ms no mesmo 
 - **O robô nunca erra por distração, mas também não planeja.** As vitórias dele dizem se a dificuldade é justa, não se é divertida.
 - **Limpar os dados do navegador apaga o save da versão Web**, como em qualquer jogo de navegador.
 - **O Desafio Diário usa a data do aparelho.** Quem muda o relógio joga o desafio de outro dia. Só importa se um dia houver ranking online (versão Steam).
-- **O mesmo código abre a mesma partida enquanto os dois jogadores tiverem a mesma versão do jogo.** Os códigos anotados até a Etapa 10 abrem partidas diferentes agora, porque o equilíbrio mudou.
+- **O mesmo código abre a mesma partida enquanto os dois jogadores tiverem a mesma versão do jogo.** Os códigos anotados antes da Etapa de Escolhas abrem partidas diferentes agora, porque a loja e o equilíbrio mudaram.
 - **Com `--fixed-fps`, o robô repete a mesma luta, do começo ao fim** (desde a Etapa Visual). No jogo de verdade, ondas, cartas e ofertas são iguais, mas a luta depende do jogador e da velocidade da máquina.
 - **Desempenho no celular continua o maior risco**: o número de verdade é o F9 no aparelho. Os triângulos ficam no limite de antes, mas o chão pintado, a névoa e o riacho dão mais trabalho à placa de vídeo, e isso a nuvem não mede.
 - **Na horda cheia, Morcegos e Mulas ainda têm cores parecidas** (marrom e laranja): a forma ajuda a separar, a cor nem tanto.
-- **A Jaci venceu só 25%** com o robô que desvia (40 seeds novas): está mais difícil que o Iberê. Não ajustei, porque a correção só permitia mexer acima de 55%.
+- **Dois caminhos ficaram fora da meta da Noite 1 por uma partida:** Armas (62%) e Oferenda (28%). A meta era de 30% a 60%.
+- **Jaci em Fogo e Controle:** as armas fazem 48% do dano, abaixo dos 60% a 70% pedidos. No caminho das Armas são 81%; no total dela, 59%.
+- **As Noites 2, 3 e 4 têm dificuldade parecida** na amostra pequena que medi (42%, 33% e 42% de vitórias).
+- **Fechamento raro do jogo:** durante os ajustes, 2 de cerca de 560 partidas do robô fecharam no meio. Em uma delas, o registro aponta para o misturador de áudio da própria Godot; a outra não deixou registro. Não consegui repetir de propósito. Reduzi o que podia (a música só mexe no volume quando ele muda), e nas 760 partidas seguintes das provas não aconteceu. Se o jogo fechar com você, anote a onda e o que acontecia.
 - Na nuvem, a janela virtual não tem placa de vídeo nem de som; o FPS daqui não vale.
 
-Nenhum problema conhecido trava ou fecha o jogo.
 
 ## Avaliação de cortes (a partir da Etapa 4, seção 13; só recomendar, nunca cortar sozinho)
 
@@ -660,9 +712,9 @@ Continuam cortados só os **Dons Tribais** e as **evoluções de tribo** (decis�
 
 ## Próximos passos
 
-1. Diogo: jogar a versão nova no celular e seguir o checklist da Etapa Visual.
+1. Diogo: jogar a versão nova no celular e seguir o checklist da Etapa de Escolhas.
 2. Diogo: playtest com pessoas novas (`PLAYTEST.md`) e FPS no computador e no celular (F9, depois Espaço ou toque).
-3. Coordenador: aprovar a Etapa Visual, decidir se a Jaci fica mais fácil e mandar a Etapa 12.
+3. Coordenador: aprovar a Etapa de Escolhas, decidir sobre os dois caminhos que ficaram fora por uma partida e o dano das armas da Jaci em Fogo e Controle, e mandar a Etapa 12.
 
 ## Decisões e desvios do documento de design (com motivo)
 
@@ -895,9 +947,79 @@ Etapa 9:
 195. **As ruínas e as árvores gigantes ficam fora da clareira.** Dentro dela, pareceriam obstáculo sem ser.
 196. **Jaci sem mudança de equilíbrio:** 10 vitórias em 40 seeds novas (25%), abaixo do limite de 55% da correção.
 
+Etapa de Escolhas (exceção ao congelamento, autorizada pelo coordenador):
+
+197. **Armas compradas na loja, em cópias de nível 1 a 4**, e não mais pelas cartas de nível, com até 5 níveis. Duas iguais do mesmo nível se combinam. Pedido da correção.
+198. **Loja com 5 ofertas e preços 22% mais altos a cada onda** (era 16%), para sobrar sempre algo desejável.
+199. **Iberê: limite inicial de 68 aliados** (o documento diz 80), horda com 25% menos dano e 15% menos vida, armas com 60% mais dano e mais 2% por aliado vivo, bônus de aura de 0,6 m (era 1,0). Motivo: com a horda forte desde o início, Multidão vencia 85% e escolher ao acaso, 20%. Agora são as compras que deixam a horda forte.
+200. **Jaci: limite inicial de 30 aliados, 6 armas, golpes 15% mais rápidos e liberada desde o início.** O desafio 3 dá a relíquia Colar de Dentes.
+201. **Vida inicial dos guardiões: 30 → 36**, para as primeiras ondas não decidirem a partida antes das compras.
+202. **5 Noites no lugar de uma Noite Eterna separada.** Ela virou a Noite 5 e continua com 30% mais inimigos.
+203. **As Noites 2 a 5 chegam à força total na onda 9**, e a falta de cura da Noite 5 começa na onda 5. Motivo: na primeira prova, metade das partidas da Noite 5 acabava na onda 2.
+204. **O painel da loja mostra só o que é permanente.** Bônus de poucos segundos (Grito da Mata, Lua Cheia, uivo) valem na luta, mas não aparecem ali.
+205. **Duas provas por Noite.** As primeiras reprovaram ou mostraram um defeito e viraram material de ajuste. Os números finais são das segundas, com seeds nunca usadas, e nada foi ajustado depois delas.
+206. **Tag da reserva só na nuvem:** o GitHub recusou o envio (erro 403). A reserva é a branch `claude/eager-ptolemy-c5osbw`, mais o código do commit no topo deste arquivo.
+
 ## Resumo para o coordenador (3 a 5 linhas, PT-BR: o que ficou pronto, benchmark, problemas, decisões pendentes)
 
-Etapa Visual pronta na nuvem, sem tag. Arena, criaturas, personagens, interface e efeitos refeitos com arte própria; nas mesmas seeds, as partidas dos robôs saíram idênticas à base aprovada. Pior momento: 393 mil triângulos na Alta e 145 mil na Baixa. 377 testes passaram, 0 falharam. **Decisão pendente:** a Jaci venceu 10 de 40 seeds novas (25%), menos que o Iberê (45%); não ajustei, porque a regra só permitia acima de 55%. Pendentes, sem bloquear: FPS nos aparelhos e 3º playtest. Parei antes da Etapa 12.
+Etapa de Escolhas pronta na nuvem, sem tag. Escolher ao acaso vence 8% na Noite 1 (meta até 15%). Quatro dos seis caminhos ficaram entre 30% e 60%; Armas (62%) e Oferenda (28%) ficaram fora por uma partida cada. Na Noite 5, o melhor caminho vence 8% (meta até 15%). Dano das armas: Iberê 31% (na meta), Jaci 59% (um ponto abaixo; 81% em Armas, 48% em Fogo e Controle). Pico de triângulos igual ao de antes (393 mil e 145 mil). 399 testes passaram, 0 falharam. **Decisões pendentes:** aceitar ou ajustar os dois caminhos fora da faixa e as armas da Jaci em Fogo e Controle. Pendentes, sem bloquear: FPS nos aparelhos e 3º playtest. Parei antes da Etapa 12.
+
+## Anexo: o que foi feito na Etapa Visual
+
+Etapa Visual, pedida pelo coordenador entre as Etapas 11 e 12. **Só a aparência mudou.** Trabalho na nuvem (Linux, sem tela), com a mesma Godot **4.8.stable.official.6b1d9928d**.
+
+### A prova de que a jogabilidade é a mesma
+
+O robô que desvia jogou as seeds 401 e 402 inteiras (15 ondas, com vitória) na base aprovada e na versão final. A cada 5 segundos, as duas anotam um resumo do estado: posição do Guardião, Luz, tropas e sorteios de combate. **Os 319 resumos saíram iguais** (166 e 153), e as linhas de golpes, compras e cartas também. Nenhum valor de equilíbrio mudou nos `.tres`.
+
+A base é a versão das Etapas 10 e 11 com **uma única mudança**, feita antes de tudo e necessária para poder comparar: o ponto exato em que cada Luz cai no chão dependia de um sorteio que variava com a velocidade da máquina. Por isso, nem a versão aprovada repetia a própria partida. Agora esse sorteio usa a semente da partida. A quantidade de Luz e a área em que ela cai são as mesmas.
+
+### 1. Arena
+
+Mata à noite no lugar do chão azul: relva, folhas secas, trilhas de terra, clareira de pedra, riacho com pedras de atravessar, ruínas com musgo, árvores gigantes nas bordas, flores, cogumelos, vaga-lumes e névoa baixa.
+
+- **Nada alto fica dentro da clareira.** Só parecem obstáculo as 6 pedras e os 4 troncos que já eram obstáculo, com as mesmas posições e tamanhos.
+- **O riacho e as trilhas são só desenho:** não prendem, não atrasam e ficam embaixo das marcas dos ataques.
+- **As pedras** agora são cinza com musgo.
+
+### 2. Criaturas
+
+- Aliados com as cores naturais e um **contorno dourado fino**. O **Sapo aliado é verde**.
+- Na Onda de Purificação, o roxo escorre e a cor natural volta.
+- **Roxo e magenta** ficaram só para os inimigos e a magia da Cuca. A única exceção é a raridade Épica, que continua roxa nos menus (o documento pede).
+- De longe, o contorno dourado escurece um pouco e o fogo das Mulas aliadas virou chão queimado com chamas pequenas. Sem isso, a horda cheia voltava a parecer uma massa laranja.
+
+### 3. Guardiões e chefes
+
+Iberê, Jaci, Lobisomem, Boitatá e Cuca têm modelos mais detalhados e corpo articulado: andam, atacam (um movimento para cada arma), levam dano e caem.
+
+### 4. Interface
+
+- **39 ícones próprios:** cada arma, evolução, Dom, relíquia, Totem e o Treinar tem o seu. Um teste recusa ícone repetido.
+- **Cor por raridade** na moldura de relíquias e Totens. Armas e Dons não têm raridade no jogo, então a moldura deles segue o nível.
+- **Nomes dos altares** em placas legíveis no celular em qualquer distância da câmera. Com marcas de ataque no chão ou chefe na arena, sobra só o nome, sem fundo, para o texto nunca esconder um golpe.
+
+### 5. Efeitos
+
+Golpes com rastro e estrela, purificação com uma grande onda de luz e folhas, Oferendas com o espírito da criatura, evolução de arma com explosão de luz, e fogo, ácido, som e raízes redesenhados. **As marcas dos ataques são sempre desenhadas por cima de tudo**, e um teste confere isso.
+
+### 6. Jaci (item 7 da correção)
+
+O robô que desvia jogou 40 seeds novas (501 a 540) com a Jaci: **venceu 10 de 40 (25%)**, 37 chegaram à onda 10 e 2 morreram até a onda 6. Como não passou de 55%, **não mexi em nada**.
+
+Atenção: esse número é menor que os 9 de 16 da Etapa 11 e que os 45% do Iberê (18 de 40, em outras seeds). Pela medição nova, a Jaci está **mais difícil** que o Iberê, e não mais fácil. A correção só permitia ajustar para cima de 55%, então a decisão fica com o coordenador.
+
+### 7. Imagens e vídeo
+
+- Antes e depois das ondas 1, 5, 10 e 15: `docs/screenshots/etapa-visual/`.
+- Vídeo com som (2 min 38 s): `docs/videos/etapa-visual.mp4`. Do título ao fim da onda 3, depois o Boitatá e a Cuca. Nos dois chefes, o robô pulou direto para a onda com uma horda pronta e sem levar dano, só para mostrar a arte.
+
+### Resultado das validações na nuvem
+
+- `tools/validate.sh`: zero erros e zero avisos (492 arquivos).
+- `tools/test.sh`: **377 testes passaram, 0 falharam**.
+- Benchmark: triângulos e draw calls dentro do limite nos 7 cenários, na Alta e na Baixa (seção "Benchmark").
+- Web, de produção e de depuração: aprovadas pela checagem automática; a de produção foi aberta e jogada num navegador.
 
 ## Anexo: o que foi feito na Etapa 11
 
