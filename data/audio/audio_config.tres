@@ -8,6 +8,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/music/run_3_melody.ogg" id="m_run_3_melody"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/run_4_festive.ogg" id="m_run_4_festive"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/menu.ogg" id="m_menu"]
+[ext_resource type="AudioStream" path="res://assets/audio/music/shop.ogg" id="m_shop"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/boss.ogg" id="m_boss"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/cuca.ogg" id="m_cuca"]
 [ext_resource type="AudioStream" path="res://assets/audio/music/boss_entrance.ogg" id="m_boss_entrance"]
@@ -122,6 +123,23 @@ fade_in = 1.5
 fade_out = 0.8
 next_after = 0.0
 
+[sub_resource type="Resource" id="layer_shop"]
+script = ExtResource("3_layer")
+stream = ExtResource("m_shop")
+volume_db = 0.0
+force_start = 0
+force_full = 0
+
+[sub_resource type="Resource" id="track_shop"]
+script = ExtResource("2_track")
+id = &"shop"
+layers = Array[ExtResource("3_layer")]([SubResource("layer_shop")])
+loops = true
+volume_db = -1.0
+fade_in = 0.5
+fade_out = 0.6
+next_after = 0.0
+
 [sub_resource type="Resource" id="track_boss"]
 script = ExtResource("2_track")
 id = &"boss"
@@ -174,7 +192,7 @@ next_after = 7.5
 
 [resource]
 script = ExtResource("1_config")
-tracks = Array[ExtResource("2_track")]([SubResource("track_run"), SubResource("track_menu"), SubResource("track_boss"), SubResource("track_cuca"), SubResource("track_boss_entrance"), SubResource("track_victory"), SubResource("track_defeat"), SubResource("track_midnight")])
+tracks = Array[ExtResource("2_track")]([SubResource("track_run"), SubResource("track_menu"), SubResource("track_shop"), SubResource("track_boss"), SubResource("track_cuca"), SubResource("track_boss_entrance"), SubResource("track_victory"), SubResource("track_defeat"), SubResource("track_midnight")])
 layer_in_seconds = 2.5
 layer_out_seconds = 6.0
 paused_volume = 0.55

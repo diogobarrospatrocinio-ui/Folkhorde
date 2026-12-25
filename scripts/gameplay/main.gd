@@ -744,11 +744,13 @@ func _open_shop() -> void:
 	_shop_pending = false
 	shop.open_shop(waves.wave_number + 1, level_up.build)
 	shop_screen.open_screen()
+	AudioManager.music.play(&"shop", &"", true)
 	_update_pause()
 
 
 func _on_shop_closed() -> void:
 	shop.close_shop()
+	AudioManager.music.play(&"run", &"", true)
 	if trick_screen.open_for(ability, waves.wave_number + 1):
 		_update_pause()
 		return

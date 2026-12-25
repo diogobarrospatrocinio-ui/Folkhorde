@@ -2,6 +2,10 @@ extends UnitTest
 ## Etapa 10: buses, final sounds and the layered music (AudioConfig, MusicPlayer).
 
 const RUN: StringName = &"run"
+const SHOP: StringName = &"shop"
+const MAIN_SCENE: PackedScene = preload("res://scenes/main/main.tscn")
+## The audio thread moves on in blocks, so two positions never agree to the last millisecond.
+const IN_STEP: float = 0.05
 
 
 func _player() -> MusicPlayer:
@@ -134,3 +138,73 @@ func test_volumes_reach_the_buses() -> void:
 	AudioManager.set_bus_volume(AudioManager.BUS_MUSIC, 0.0)
 	assert_true(AudioServer.is_bus_mute(index), "zero is silence")
 	AudioManager.set_bus_volume(AudioManager.BUS_MUSIC, before)
+
+
+func test_the_shop_has_music_of_the_same_length() -> void:
+	var config: AudioConfig = load(AudioManager.CONFIG_PATH) as AudioConfig
+	var shop: MusicTrackData = config.track(SHOP)
+	assert_true(shop != null, "the shop has a track")
+	assert_true(AudioManager.music.has_track(SHOP), "and the player knows it")
+	assert_true(shop.loops, "it goes round")
+	assert_almost(shop.layers[0].stream.get_length(), config.track(RUN).layers[0].stream.get_length(), 0.0005, "as long as the run, or they drift apart")
+
+
+func test_the_music_goes_on_from_the_same_point_in_the_shop() -> void:
+	var music: MusicPlayer = _player()
+	music.set_force(500.0)
+	music.play(RUN)
+	# Far from the start, so that a track that begins again is not mistaken for one that goes on.
+	for player: Node in music.get_children():
+		if player.name.begins_with("run_"):
+			(player as AudioStreamPlayer).seek(40.0)
+	await wait_seconds_real(0.3)
+	assert_true(music.position() > 40.0, "the run is well under way")
+	for change: Array in [[SHOP, RUN], [RUN, SHOP]]:
+		var next: StringName = change[0]
+		var last: StringName = change[1]
+		music.play(next, &"", true)
+		await wait_seconds_real(0.3)
+		# The one before still plays while it fades out: both must be at the same point.
+		assert_true(music.is_track_playing(last), "%s fades out" % last)
+		for at: float in music.layer_positions(next):
+			assert_almost(at, music.layer_positions(last)[0], IN_STEP, "%s goes on where %s is" % [next, last])
+		_settle(music, 3.0)
+		assert_false(music.is_track_playing(last), "%s is gone" % last)
+	music.play(&"menu")
+	await wait_seconds_real(0.2)
+	assert_true(music.position() < 5.0, "any other change starts from the beginning")
+	_close(music)
+
+
+func test_opening_and_closing_the_shop_changes_the_music() -> void:
+	var main: Main = MAIN_SCENE.instantiate() as Main
+	runner.add_child(main)
+	await wait_seconds_real(0.1)
+	assert_eq(AudioManager.music.current_id(), RUN, "the run plays")
+	main._open_shop()
+	assert_eq(AudioManager.music.current_id(), SHOP, "the shop has its own music")
+	main.shop_screen.visible = false
+	main._on_shop_closed()
+	assert_eq(AudioManager.music.current_id(), RUN, "and the run comes back")
+	AudioManager.music.play(&"")
+	runner.get_tree().paused = false
+	main.queue_free()
+	await wait_seconds_real(0.05)
+
+
+func test_the_credit_of_the_instruments_is_in_the_options() -> void:
+	var options: OptionsScreen = OptionsScreen.new()
+	runner.add_child(options)
+	options.open_screen()
+	var before: String = TranslationServer.get_locale()
+	for locale: String in ["pt_BR", "en"]:
+		TranslationServer.set_locale(locale)
+		await tree().process_frame
+		var written: String = ""
+		for line: Node in options.find_child("Credit", true, false).get_children():
+			assert_true((line as Label).is_visible_in_tree(), "%s: in sight" % locale)
+			written += TranslationServer.translate((line as Label).text) + " "
+		for part: String in ["FluidR3 GM Soundfont", "Frank Wen", "CC BY 3.0", "creativecommons.org/licenses/by/3.0"]:
+			assert_true(written.contains(part), "%s: the credit says %s" % [locale, part])
+	TranslationServer.set_locale(before)
+	options.queue_free()

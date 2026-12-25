@@ -172,7 +172,7 @@ Added in Etapa 9 (the last stage with new features; feature freeze after it):
 - `docs/screenshots/etapa-09/`: marks, result screen, code screen and Card da Partida.
 
 Added in Etapa 10 (audio, menus, options, translation):
-- Music and sounds are made by code: `tools/audio_kit.py` (instruments), `tools/generate_music.py` → `assets/audio/music/*.ogg`, `tools/generate_sfx.py` → `assets/audio/sfx/*.wav`. `data/audio/audio_config.tres` (`AudioConfig`: tracks, layers as `MusicTrackData` / `MusicLayerData`, thresholds of the Legion Force), `scripts/systems/music_player.gd` (`MusicPlayer`, under `AudioManager`). Buses: Master, Music, SFX, UI; only volumes, no bus effects (the Web plays samples).
+- (The music was replaced in the soundtrack stage, see below.) Music and sounds are made by code: `tools/audio_kit.py` (instruments), `tools/generate_music.py` → `assets/audio/music/*.ogg`, `tools/generate_sfx.py` → `assets/audio/sfx/*.wav`. `data/audio/audio_config.tres` (`AudioConfig`: tracks, layers as `MusicTrackData` / `MusicLayerData`, thresholds of the Legion Force), `scripts/systems/music_player.gd` (`MusicPlayer`, under `AudioManager`). Buses: Master, Music, SFX, UI; only volumes, no bus effects (the Web plays samples).
 - `assets/fonts/` (Fredoka for text, New Rocker for titles, SIL OFL, licences beside them) and `assets/theme/folkhorde_theme.tres`, installed by `UiStyle.install()` when the game starts (never the project setting: a clean import would fail before the font exists).
 - `scripts/ui/ui_style.gd` (`UiStyle`: palette and every label, button, panel, bar; `UiStyle.focus()` is the only way to select something in a screen that just opened), `fit_box.gd` (`FitBox`, shrinks a screen that does not fit), `skill_slot.gd` (`SkillSlot`, icon + cooldown of formation, Oferenda and ability; also painted by the touch buttons), `model_portrait.gd`, `title_stage.gd` (the Cuca laughing on the title), `guardian_select.gd`, `options_screen.gd`. `scenes/ui/`: one thin scene per screen.
 - `Settings`: volumes, full screen, language, damage numbers, reduced shake, FPS counter (off by default). Saved by `SaveSystem`, applied at startup.
@@ -290,6 +290,11 @@ Added in the Arsenal stage (`docs/ARSENAL.md`, between Parts 2 and 3 of the "Gra
 - `scripts/art/weapon_film.gd` + `scenes/art/weapon_film.tscn` + `tools/film_weapons.sh`. `tools/screenshots.sh`: `--fight=S` (S seconds of battle before what is opened, e.g. with `--pause` or `--end`).
 - No abbreviations on the screen ("dmg", "dano/dez"): the words of an effect are a phrase.
 - `docs/screenshots/arsenal/`, `docs/videos/arsenal.mp4`.
+
+Added in the soundtrack stage ("Etapa Trilha", after the Arsenal and before Part 3, by the coordinator's request):
+- `tools/generate_music.py` is a delivery of the coordinator, **used as it is: never compose or change the songs**. One theme at 140 BPM in every track. It downloads single notes (FluidR3 GM, Frank Wen, CC BY 3.0) from `raw.githubusercontent.com`; `tools/audio_kit.py` is now used only by `generate_sfx.py`.
+- **The credit of the instruments (`CREDIT_INSTRUMENTS`, end of the options screen, and `CREDITS.md`) is required by the licence: never remove it.**
+- The shop has its own track (`shop`), with the length and the chords of `run`. `MusicPlayer.play(track, stinger, in_step)`: with `in_step` the new track goes on from the same point of the theme.
 
 ## 10. Autoloads
 

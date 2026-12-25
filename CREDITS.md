@@ -6,27 +6,36 @@
 - Código: escrito com o Claude Code, sob a direção do Diogo e do coordenador do projeto.
 - Motor: [Godot Engine 4.8](https://godotengine.org) (licença MIT). © Juan Linietsky, Ariel Manzur e os contribuidores da Godot.
 
-## Música (Etapa Tema)
+## Música (Etapa Trilha)
 
-Toda a música em `assets/audio/music/` é **original, composta e sintetizada para o jogo** por código, com `tools/generate_music.py` e os instrumentos de `tools/audio_kit.py` (ondas, ruído e filtros). Não há amostras, loops nem melodias de terceiros. Licença: **CC0 (domínio público)**.
+As composições e os arranjos em `assets/audio/music/` são **originais, feitos para o jogo** e entregues pelo coordenador do projeto em `tools/generate_music.py`. O baixo sintetizado, a bateria e o tique-taque são feitos por código. Os outros instrumentos são **notas gravadas de terceiros**:
+
+- **Instrumentos: FluidR3 GM Soundfont, de Frank Wen (CC BY 3.0)**
+- Licença: https://creativecommons.org/licenses/by/3.0 (uso comercial permitido, com crédito obrigatório)
+- De onde vêm: https://github.com/gleitz/midi-js-soundfonts (uma nota por arquivo)
+- O que foi mudado: as notas foram cortadas, tiveram o volume ajustado e foram misturadas nas músicas.
+
+O crédito aparece no jogo, no fim da tela de **Opções**, em português e em inglês. **Ele não pode ser retirado enquanto estas músicas estiverem no jogo.**
 
 | Arquivo | Onde toca |
 |---|---|
-| `run_1_base.ogg` | Partida, sempre: caixinha de música, tique-taque e um fundo escuro |
-| `run_2_percussion.ogg` | Partida, com a turma crescendo: tambores de lata e bloquinhos de madeira |
-| `run_3_melody.ogg` | Partida, turma média: xilofone e pianinho de brinquedo |
-| `run_4_festive.ogg` | Partida, turma grande: a banda inteira, com kazoo e escaleta |
+| `run_1_base.ogg` | Partida, sempre: caixinha de música, tique-taque, baixo e pizzicato |
+| `run_2_percussion.ogg` | Partida, com a turma crescendo: bateria e xilofone |
+| `run_3_melody.ogg` | Partida, turma média: arpejo, marimba, clarinete e vozes curtas |
+| `run_4_festive.ogg` | Partida, turma grande: coro, metais, violino e sininhos |
+| `shop.ogg` | Loja: o mesmo tema da partida, no mesmo ponto |
 | `menu.ogg` | Tela de título e depois do resultado |
 | `boss_entrance.ogg` | Entrada de cada chefe |
 | `boss.ogg` | Luta contra o Urso Rasgado e o Trem Elétrico |
 | `cuca.ogg` | Luta contra a Marionetista |
+| `midnight.ogg` | Badaladas |
 | `victory.ogg`, `defeat.ogg` | O nascer do sol e a derrota |
 
-Para gerar de novo (precisa de numpy e ffmpeg): `python3 tools/generate_music.py` na raiz do projeto.
+Para gerar de novo: `pip install numpy scipy soundfile` e `python3 tools/generate_music.py` na raiz do projeto.
 
 ## Sons (Etapa Tema)
 
-Os 42 efeitos em `assets/audio/sfx/` foram **gerados pelo próprio projeto** com `tools/generate_sfx.py` e os mesmos instrumentos da música, no mesmo tom. Sem amostras de terceiros. Licença: **CC0 (domínio público)**. Os nomes dos arquivos são os internos, de antes da troca de tema.
+Os 42 efeitos em `assets/audio/sfx/` foram **gerados pelo próprio projeto** com `tools/generate_sfx.py` e os instrumentos de `tools/audio_kit.py` (ondas, ruído e filtros). Sem amostras de terceiros. Licença: **CC0 (domínio público)**. Os nomes dos arquivos são os internos, de antes da troca de tema.
 
 | Arquivo | O que é |
 |---|---|
@@ -77,7 +86,7 @@ Os 101 ícones em `assets/icons/` foram **desenhados por código para o projeto*
 
 ## Fontes
 
-As únicas peças de terceiros do jogo, além do motor. Todas têm licença livre **SIL Open Font License 1.1** (uso comercial permitido), e o texto da licença está ao lado de cada arquivo.
+Com os instrumentos da música (acima), são as únicas peças de terceiros do jogo, além do motor. Todas têm licença livre **SIL Open Font License 1.1** (uso comercial permitido), e o texto da licença está ao lado de cada arquivo.
 
 | Arquivo | Fonte | Autores | Onde aparece |
 |---|---|---|---|

@@ -1,6 +1,6 @@
 # PROGRESSO — Meia-Noite (antes: Folkhorde)
 
-> **Branch atual do trabalho: `claude/zealous-noether-i1vp21`** (desde 2026-12-25). Ela parte do commit `72e116a` (loja nova e "Escolha a meia") e traz a Etapa Arsenal. No GitHub Desktop, clique em **Fetch origin**, escolha esta em **Current branch** e clique em **Pull origin**.
+> **Branch atual do trabalho: `claude/zealous-noether-i1vp21`** (desde 2026-12-25). Ela parte do commit `72e116a` (loja nova e "Escolha a meia") e traz a Etapa Arsenal e a trilha sonora nova. No GitHub Desktop, clique em **Fetch origin**, escolha esta em **Current branch** e clique em **Pull origin**.
 
 > **Como voltar ao tema antigo:** no GitHub Desktop, escolha `claude/admiring-maxwell-g4uf8i` em **Current branch**. É o jogo do folclore, com as mesmas regras de hoje. Nada foi apagado.
 
@@ -15,7 +15,7 @@
 >
 > Se decidir ficar de vez com a versão antiga, peça ao Claude: "crie uma branch nova a partir do commit 86cd49e e continue nela". Nada é apagado.
 
-## Etapa atual: Etapa Arsenal, entre as Partes 2 e 3 da Grande Atualização (status: pronta na nuvem; faltam o teste do Diogo e a Parte 3)
+## Etapa atual: Etapa Trilha, por cima do Arsenal e antes da Parte 3 da Grande Atualização (status: pronta na nuvem; faltam o teste do Diogo e a Parte 3)
 
 > **Funcionalidades congeladas desde a Etapa 9**, com três exceções autorizadas: a Etapa de Escolhas, a Etapa Personagens e Arsenal e a Grande Atualização (`docs/GRANDE_ATUALIZACAO.md`).
 
@@ -46,6 +46,38 @@ A Parte 2 traz a Mesa de Costura: 7 Remendados, as peças da Furada, os Grandõe
 - 2026-12-25, sem tag (como pedido): loja nova, "Escolha a meia" e cartas com número grande concluídas na nuvem (só a disposição das telas).
 - 2026-12-25, sem tag (como na Parte 1): Parte 2 da Grande Atualização concluída na nuvem (Mesa de Costura, 7 Remendados, peças da Furada, Grandões, página do Álbum, loja e cartas com letra maior).
 - 2026-12-25, sem tag (como pedido): Etapa Arsenal concluída na nuvem (16 armas que existem no mundo e atacam do lugar delas, 4 novas, efeito próprio no nível IV, famílias que crescem com um atributo, números de dano novos, dano por arma na pausa e no fim).
+- 2026-12-25, sem tag (como pedido): Etapa Trilha concluída na nuvem (trilha sonora nova do coordenador, música própria na loja e crédito dos instrumentos nas opções).
+
+## Etapa Trilha (2026-12-25, pedido do coordenador)
+
+**Pronta na nuvem, na branch `claude/zealous-noether-i1vp21`, por cima do Arsenal.** Sem tag e sem PR. Só instalei e conferi: não compus nem mudei nenhuma música.
+
+### O que foi feito
+
+- **Trilha nova:** `tools/generate_music.py` é o código do Anexo 1, sem alterar. As 12 faixas foram geradas com um tema só, a 140 BPM. A partida continua com as 4 camadas que entram com a Força da Turma.
+- **A loja tem música própria** (`shop.ogg`). Ela entra no mesmo ponto do tema em que a partida estava, e a partida volta do ponto em que a loja parou. O Anexo 2 entrou sem conflito.
+- **Crédito obrigatório:** fica no fim da tela de **Opções**, em português e em inglês, com o endereço da licença. Também está no `CREDITS.md`. **Ele não pode ser retirado enquanto estas músicas estiverem no jogo.** Foto: `docs/screenshots/etapa-trilha-opcoes-credito.png`.
+
+### Conferido na nuvem
+
+- **Durações, todas como pedido:** `run_*` e `shop` 82,286 s; `menu` e `cuca` 54,857 s; `boss` 41,143 s; `midnight` 17,143 s; `boss_entrance` 4,6 s; `victory` 13 s; `defeat` 8,5 s.
+- `tools/validate.sh`: OK, zero erros e zero avisos. `tools/test.sh`: 546 de 546 testes, com 4 novos: a faixa da loja existe e tem a duração da partida, a música continua do mesmo ponto ao abrir e fechar a loja, `main` troca a música, e o crédito aparece nas duas línguas.
+- **Exportação Web:** OK. Num projeto de teste separado, aberto no navegador da nuvem, a segunda faixa entrou com 0,17 s de atraso na primeira vez e sem atraso na volta.
+- Não rodei testes de equilíbrio, como pedido.
+
+### Avisos
+
+- **Na nuvem não dá para ouvir.** A mistura e o volume entre as faixas precisam do seu ouvido.
+- As músicas agora usam notas gravadas de outra pessoa (Frank Wen, CC BY 3.0). A licença permite vender o jogo, desde que o crédito apareça.
+
+### Checklist manual (para o Diogo testar)
+
+- [ ] Jogue uma onda e espere a loja abrir: a música muda sem quebrar o ritmo.
+- [ ] Feche a loja: a música da partida volta no mesmo ponto do tema.
+- [ ] Repita os dois no navegador do celular.
+- [ ] Junte uma turma grande: a música vai ganhando instrumentos.
+- [ ] Ouça o menu, um chefe, a Marionetista, uma Badalada, a vitória e a derrota: nenhum volume salta.
+- [ ] Abra as Opções em português e em inglês: o crédito dos instrumentos aparece embaixo.
 
 ## Etapa Arsenal (2026-12-25, `docs/ARSENAL.md`)
 
@@ -1617,6 +1649,8 @@ Etapa de Escolhas (exceção ao congelamento, autorizada pelo coordenador):
 206. **Tag da reserva só na nuvem:** o GitHub recusou o envio (erro 403). A reserva é a branch `claude/eager-ptolemy-c5osbw`, mais o código do commit no topo deste arquivo.
 
 ## Resumo para o coordenador (3 a 5 linhas, PT-BR: o que ficou pronto, benchmark, problemas, decisões pendentes)
+
+**Etapa Trilha (2026-12-25):** pronta na `claude/zealous-noether-i1vp21`. Anexo 1 sem alterar, Anexo 2 sem conflito, durações exatas, crédito no fim das Opções (PT e EN) e no `CREDITS.md`. 546 de 546 testes e exportação Web OK. Falta ouvir: na nuvem não dá.
 
 **Etapa Arsenal (2026-12-25):** pronta na `claude/zealous-noether-i1vp21`, sem cortes: 16 armas visíveis no mundo, 4 novas, efeito próprio no nível IV, famílias ligadas a atributos, números e barras de dano. Pior caso: 357 mil triângulos (limite 370 mil), 99 draw calls (limite 100, sem folga), multidão a 3,6 ms. 4 seeds por meia: 6 vitórias em 16 (antes 7), nenhuma arma quebrada; a Furada segue sem vencer. Teste da foto: passa com 1 e 4 armas; com 6 e a arena cheia, os números cobrem parte dos golpes. Decidir na Parte 3: menos números com 6 armas, a Furada e a prova de equilíbrio.
 

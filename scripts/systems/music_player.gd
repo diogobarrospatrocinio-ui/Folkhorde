@@ -18,6 +18,8 @@ var _voices: Dictionary[StringName, Voice] = {}
 ## Track that waits for the stinger to say its part, and for how long.
 var _waiting: StringName = &""
 var _wait_left: float = 0.0
+## Where the next track starts, in seconds.
+var _start_at: float = 0.0
 var _pause_level: float = 1.0
 
 
@@ -62,9 +64,12 @@ func has_track(track_id: StringName) -> bool:
 ## Changes the music. [param track_id] &"" = only fade out. With [param stinger_id], the
 ## stinger plays at once and the track comes after it. Asking for the track that is already on
 ## changes nothing.
-func play(track_id: StringName, stinger_id: StringName = &"") -> void:
+## [param in_step]: the new track goes on from the same point of the theme, so the beat never
+## breaks (every track is at 140 BPM; the run and the shop have the same length and chords).
+func play(track_id: StringName, stinger_id: StringName = &"", in_step: bool = false) -> void:
 	if track_id == current and stinger_id == &"":
 		return
+	_start_at = maxf(position(), 0.0) if in_step else 0.0
 	current = track_id
 	_waiting = &""
 	for id: StringName in _voices:
@@ -178,10 +183,14 @@ func _start(voice: Voice) -> void:
 		voice.levels[k] = voice.data.layers[k].presence(_force)
 	voice.playing = true
 	# All the layers in the same mix of the audio thread.
+	var from: float = 0.0
+	if voice.data.loops and not voice.players.is_empty() and voice.players[0].stream != null:
+		from = fposmod(_start_at, maxf(voice.players[0].stream.get_length(), 0.01))
+	_start_at = 0.0
 	AudioServer.lock()
 	for player: AudioStreamPlayer in voice.players:
 		player.volume_linear = SILENCE
-		player.play()
+		player.play(from)
 	AudioServer.unlock()
 
 

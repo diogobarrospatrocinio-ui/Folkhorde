@@ -1,7 +1,7 @@
 class_name OptionsScreen
 extends CanvasLayer
 ## Options: volumes, full screen (computer versions), language, graphics quality, damage
-## numbers, reduced shake and the FPS counter. Everything changes at once and is kept
+## numbers, reduced shake and the FPS counter, and the credit of the instruments of the music. Everything changes at once and is kept
 ## (Settings → SaveSystem). Opened from the title and from the pause menu. One row per
 ## option: up and down choose the row, left and right (or the button) change it.
 
@@ -139,9 +139,21 @@ func _build() -> void:
 	_add_toggle(&"show_fps", &"OPTION_FPS")
 	_back = Fabric.sewing_button(UiStyle.button_key(&"LEGENDS_BACK", 36, Vector2(360.0, 76.0), &"ui_back"))
 	_back.name = "Back"
-	_back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_back.pressed.connect(close_screen)
-	box.add_child(_back)
+	var foot: HBoxContainer = UiStyle.row(24)
+	box.add_child(foot)
+	foot.add_child(_back)
+	# The licence of the instruments of the music asks for this credit: it must stay in sight.
+	var credit: VBoxContainer = UiStyle.column(0)
+	credit.name = "Credit"
+	credit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	foot.add_child(credit)
+	for key: StringName in [&"CREDIT_INSTRUMENTS", &"CREDIT_INSTRUMENTS_LINK"] as Array[StringName]:
+		var line: Label = UiStyle.label_key(key, 34, UiStyle.BONE)
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		credit.add_child(line)
 
 
 func _add_row(key: StringName) -> HBoxContainer:

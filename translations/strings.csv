@@ -310,6 +310,8 @@ OPTION_LOW,Baixa,Low
 OPTION_DAMAGE_NUMBERS,Números de dano,Damage numbers
 OPTION_REDUCED_SHAKE,Tremor de tela reduzido,Reduced screen shake
 OPTION_FPS,Mostrar FPS,Show FPS
+CREDIT_INSTRUMENTS,"Instrumentos: FluidR3 GM Soundfont, de Frank Wen (CC BY 3.0)","Instruments: FluidR3 GM Soundfont, by Frank Wen (CC BY 3.0)"
+CREDIT_INSTRUMENTS_LINK,creativecommons.org/licenses/by/3.0,creativecommons.org/licenses/by/3.0
 OPTION_ON,Ligado,On
 OPTION_OFF,Desligado,Off
 PAUSE_GIVE_UP,Desistir (voltar ao menu),Give up (back to the menu)
