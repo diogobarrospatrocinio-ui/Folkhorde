@@ -1,6 +1,6 @@
 # PROGRESSO — Meia-Noite (antes: Folkhorde)
 
-> **Branch atual do trabalho: `claude/busy-lovelace-h7l2ww`** (desde 2026-12-25). Ela junta a Parte 1 da Grande Atualização (`claude/gifted-noether-2qq4j8`, commit `1436dd8`) com o Painel de Tecido. No GitHub Desktop, clique em **Fetch origin**, escolha esta em **Current branch** e clique em **Pull origin**.
+> **Branch atual do trabalho: `claude/laughing-hypatia-74qnlq`** (desde 2026-12-25). Ela parte do commit `5588a9d` (Parte 1 com o Painel de Tecido) e traz a Parte 2 da Grande Atualização. No GitHub Desktop, clique em **Fetch origin**, escolha esta em **Current branch** e clique em **Pull origin**.
 
 > **Como voltar ao tema antigo:** no GitHub Desktop, escolha `claude/admiring-maxwell-g4uf8i` em **Current branch**. É o jogo do folclore, com as mesmas regras de hoje. Nada foi apagado.
 
@@ -15,11 +15,11 @@
 >
 > Se decidir ficar de vez com a versão antiga, peça ao Claude: "crie uma branch nova a partir do commit 86cd49e e continue nela". Nada é apagado.
 
-## Etapa atual: Grande Atualização, Parte 1 de 3 (status: pronta na nuvem; faltam o teste do Diogo e as Partes 2 e 3)
+## Etapa atual: Grande Atualização, Parte 2 de 3 (status: pronta na nuvem; faltam o teste do Diogo e a Parte 3)
 
 > **Funcionalidades congeladas desde a Etapa 9**, com três exceções autorizadas: a Etapa de Escolhas, a Etapa Personagens e Arsenal e a Grande Atualização (`docs/GRANDE_ATUALIZACAO.md`).
 
-A Parte 1 traz 8 Truques, 8 Badaladas, fichas exatas das meias e 14 atributos. Sem tag, a pedido do Diogo. **Parei antes da Parte 2.**
+A Parte 2 traz a Mesa de Costura: 7 Remendados, as peças da Furada, os Grandões visíveis e a página do Álbum. Sem tag, como na Parte 1. **Parei antes da Parte 3.**
 
 > Daqui para baixo, os textos das etapas antigas usam os nomes de antes. A tradução está em "Decisões da Etapa Tema".
 
@@ -43,6 +43,96 @@ A Parte 1 traz 8 Truques, 8 Badaladas, fichas exatas das meias e 14 atributos. S
 - 2026-12-24, sem tag (a pedido): Parte 1 da Grande Atualização concluída na nuvem (8 Truques com melhorias nas ondas 4 e 8, 8 Badaladas no relógio de 12 marcas, fichas geradas dos valores reais, 14 atributos).
 - 2026-12-25, sem tag (como pedido): Painel de Tecido concluído na nuvem (painel da corrida, Retalhos no chão, loja, cartas e "Escolha a meia" com acabamento de pano; só aparência).
 - 2026-12-25, sem tag (como pedido): Parte 1 e Painel de Tecido juntos na mesma branch.
+- 2026-12-25, sem tag (como na Parte 1): Parte 2 da Grande Atualização concluída na nuvem (Mesa de Costura, 7 Remendados, peças da Furada, Grandões, página do Álbum, loja e cartas com letra maior).
+
+## Parte 2 da Grande Atualização: Mesa de Costura (2026-12-25)
+
+**Pronta na nuvem, na branch `claude/laughing-hypatia-74qnlq`.** Partiu do commit `5588a9d`. Só a Parte 2 foi feita.
+
+### O que ficou pronto
+
+- **Linha Dourada:** cada elite e cada chefe deixa 1. A primeira chega na onda 3.
+- **Mesa de Costura:** é uma aba da loja, que brilha quando há algo a costurar. Mostra só os pares que têm receita. O custo é 1 Linha e 6 de Força de cada tipo (4 na Comum), e o troco volta para a turma.
+- **7 Remendados**, cada um com modelo, voz, poder e 3 níveis em que o poder muda. O limite é de 4 diferentes (6 na General). Quando um cai, volta como 2 brinquedos pequenos de cada tipo e guarda o nível.
+- **Primeira costura guiada em 3 passos.** O balão nunca tapa a soma. A cena da costura pode ser pulada a partir da segunda vez.
+- **A Furada costura peças nas armas:** 6 peças diferentes, uma por arma, visíveis no desenho e no golpe.
+- **Grandões:** pulo, som e remendo no corpo. O aviso diz "3 Sapos viraram 1 Sapo Grandão, com a força de 3". Três Grandões viram um Chefão, com a força de 9.
+- **Álbum:** página nova com as 7 receitas em silhueta. Completar a página abre o visual "Turma de Retalhos".
+- **Tecido** na Mesa, nos ícones dos Remendados vivos (no canto, com a vida de cada um) e no Álbum. As linhas das fichas que esperavam esta parte estão ligadas.
+
+### Consertos em 844×390
+
+- **Cartas:** a "Herança da Vovó" repetia a frase inteira na linha do total. Agora o total cabe em uma linha e a letra se ajusta ao espaço. Um teste monta **todas** as cartas, melhorias, ofertas e fichas em português e inglês e falha se algo sair da borda.
+- **Loja:** só os 4 atributos principais ficam à vista. O botão "Ver os 14 atributos" abre os 14 por cima.
+- **Ficha da meia:** letra maior, usando o espaço que sobrava.
+
+### Alguém que nunca jogou entenderia a Mesa em 10 segundos? Por quê?
+
+**Acho que sim, para fazer a primeira costura. As regras mais finas levam mais tempo.** Isto é uma avaliação minha, pelas telas e pelo vídeo: nenhuma pessoa testou.
+
+- **A favor:** a tela é uma conta, "brinquedo + brinquedo = ?", e se entende sem ler. Só os brinquedos que servem brilham. São 3 toques, com uma frase curta em cada um, e no vídeo o robô chega à costura em cerca de 7 segundos. A silhueta dá vontade de descobrir.
+- **Contra:** "19/6 de Força" não se explica sozinho. Quem nunca viu um Grandão pode achar que são 19 sapos. O limite de 4 e a subida de nível só ficam claros na segunda costura.
+- **Como tirar a dúvida:** peça a alguém que nunca viu o jogo para abrir a Mesa e conte o tempo, sem ajudar.
+
+### Equilíbrio aproximado (Noite 1, robô humano, boas escolhas, 12 seeds por meia: 1001 a 1012)
+
+| Meia | Vitórias | Antes, na Parte 1 (outras seeds) | Onda média | Parte dos Remendados no dano da turma* |
+|---|---|---|---|---|
+| Comum | 7/12 (58%) | 6/12 | 14,2 | **23%** |
+| General | 5/12 (42%) | 3/12 | 10,0 | **21%** |
+| Furada | **4/12 (33%)** | **0/12** | 8,3 | não tem turma |
+| De Bebê | 8/12 (67%) | 9/12 | 13,1 | **6%, fora da meta** |
+| **Total** | **24/48 (50%)** | 18/48 (37,5%) | | meta: 20% a 35% |
+
+*Só as partidas que chegaram à onda 10. Contando todas: Comum 22,5%, General 14,1%, De Bebê 4,7%.
+
+- **A Furada venceu pela primeira vez**, 4 em 12. Nas 4 vitórias ela costurou 7 ou 8 peças.
+- **A De Bebê quase nunca costura:** só em 2 das 12 partidas. Quando costura, os Remendados ficam em 21% e 35%. A turma dela raramente junta 6 de Força de dois tipos. **Não mudei a regra. Proposta para a Parte 3:** 4 de Força de cada tipo também para ela, como a Comum. É um número só, no arquivo dela.
+- **A General ainda perde cedo:** 6 das 7 derrotas foram nas ondas 4 a 6, antes de a Mesa pesar.
+- Houve 3 rodadas curtas de ajuste (4 a 6 seeds) e depois esta medição, feita uma vez só. Com 12 seeds, a margem de erro é grande. O equilíbrio final é da Parte 3.
+
+### Conferências
+
+| O quê | Resultado |
+|---|---|
+| Validação | zero erros, zero avisos |
+| Testes | 509 passaram, 0 falharam |
+| Multidão (limite: 6 ms) | 3,0 a 3,6 ms por passo em média, em 8 cenários; picos isolados de até 12,8 ms |
+| Triângulos na Alta (limite: 370 mil) | pico de **360 mil** na luta final com 150 aliados e 6 Remendados; **369 mil** com uma Tesourada forçada a cada 2 s |
+| Triângulos na Baixa (limite: 200 mil) | pico de 179 mil no mesmo caso |
+| Uma partida inteira na tela com cada meia | as quatro chegaram ao fim da onda 15 com zero erros e avisos (General com as seeds 7, 8 e 9; veja o aviso abaixo) |
+| Zip da Web | gerado e conferido, 46 MB antes de compactar |
+
+### Avisos
+
+- **Desenhos por quadro:** com os 6 Remendados da General na luta final, a média é de 98 a 102 (o orçamento é 100). Os limites pedidos no documento, de triângulos e de tempo da multidão, estão respeitados.
+- **O pior caso passou do limite no meio do trabalho** (375 mil triângulos). Simplifiquei as joias e a coroa dos Grandões, que são minúsculas, e o contorno e as sombras dos Remendados. Nas imagens que comparei, a diferença quase não aparece.
+- **Partida da General na seed 7001:** o robô desta conferência é invencível. Ele perdeu a turma toda na onda 15 e ficou mais de uma hora sem vencer a Marionetista, então parei essa partida. Não houve travamento nem erro, e um jogador normal teria perdido antes. Mostra que a General sem turma quase não tem dano; olhar isso na Parte 3.
+- **Tempo da multidão:** foi medido antes de simplificar a coroa. Só o desenho mudou depois.
+- **FPS real:** a nuvem não tem placa de vídeo. Falta medir no computador e no celular do Diogo.
+- **Textos da Furada:** encurtei algumas linhas da ficha para a letra poder crescer. Nenhum número mudou.
+
+### Checklist manual da Parte 2 (para o Diogo testar)
+
+- [ ] Vença a onda 3. A aba **Mesa de Costura** brilha na loja e aparece o balão "1/3".
+- [ ] Siga os 3 passos. O Sapo-Bomba acorda com o nome em letras grandes.
+- [ ] Volte ao jogo: o Sapo-Bomba está na turma, e o ícone dele aparece no canto, com a vida.
+- [ ] Costure de novo a mesma receita. Ele vai para o nível 2, e a cena pode ser pulada.
+- [ ] Deixe um Remendado cair. Ele se descostura em brinquedos pequenos, e um aviso explica.
+- [ ] Jogue com a Furada. Na Mesa, escolha uma arma e uma peça: a peça aparece na arma.
+- [ ] Junte 3 brinquedos iguais. O Grandão pula, faz um som e tem um remendo no corpo.
+- [ ] No menu, abra o **Álbum** e a página dos Remendados. As receitas não feitas estão em silhueta.
+- [ ] No celular, leia a "Herança da Vovó", a loja e a ficha de cada meia. Nada sai da borda e a letra é confortável.
+- [ ] Na loja, toque em "Ver os 14 atributos". Eles abrem por cima.
+- [ ] Se tiver controle: RB abre a Mesa, A costura, LB volta para a loja.
+- [ ] Mostre a Mesa a alguém que nunca jogou e conte os segundos até a primeira costura.
+
+### Entrega
+
+- **Versão Web:** `folkhorde-web-grande-parte-2.zip` (enviado na conversa; os zips não vão para o GitHub).
+- **Vídeo:** `docs/videos/grande-parte-2.mp4`, com a primeira costura guiada e os 7 em ação.
+- **Imagens:** `docs/screenshots/grande-parte-2/`.
+
 
 ## Parte 1 e Painel de Tecido juntos (2026-12-25, a pedido do Diogo)
 
@@ -1371,6 +1461,8 @@ Etapa de Escolhas (exceção ao congelamento, autorizada pelo coordenador):
 206. **Tag da reserva só na nuvem:** o GitHub recusou o envio (erro 403). A reserva é a branch `claude/eager-ptolemy-c5osbw`, mais o código do commit no topo deste arquivo.
 
 ## Resumo para o coordenador (3 a 5 linhas, PT-BR: o que ficou pronto, benchmark, problemas, decisões pendentes)
+
+**Parte 2 da Grande Atualização (2026-12-25):** pronta na `claude/laughing-hypatia-74qnlq`: Mesa de Costura, 7 Remendados, peças da Furada, Grandões, página do Álbum, loja, cartas e fichas com letra maior. Medição única (Noite 1, 12 seeds por meia): 24/48 (50%); Comum 58%, General 42%, Furada 33% (antes 0%), De Bebê 67%. Remendados com 23% do dano da turma na Comum e 21% na General (meta de 20% a 35%). Decisão pendente: a De Bebê quase nunca junta 6 de Força de dois tipos; proposta de 4, como a Comum. Pior caso de 360 a 369 mil triângulos (limite de 370 mil) e cerca de 100 desenhos por quadro. FPS real depende dos aparelhos do Diogo.
 
 **Parte 1 e Painel de Tecido juntos (2026-12-25):** pronto na `claude/busy-lovelace-h7l2ww`, sem mudar números e sem teste de equilíbrio. 16 ícones novos, relógio e "Livres" ligados às regras reais, fichas, loja, pausa, opções e álbum em pano. Pendente: na loja do celular, a letra dos atributos ainda é pequena; o FPS no celular não foi medido.
 
