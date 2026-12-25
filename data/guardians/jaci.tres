@@ -51,7 +51,7 @@ ready = true
 [sub_resource type="Resource" id="L5"]
 script = ExtResource("line")
 good = true
-key = &"SOCK_JACI_KEEP"
+key = &"SOCK_JACI_POWER"
 ready = true
 
 [sub_resource type="Resource" id="L7"]
@@ -65,6 +65,7 @@ script = ExtResource("line")
 good = true
 key = &"SOCK_JACI_PARTS"
 ready = true
+details = true
 
 [sub_resource type="Resource" id="L3"]
 script = ExtResource("line")
@@ -82,6 +83,7 @@ ready = true
 script = ExtResource("script")
 id = &"jaci"
 display_name_key = &"GUARDIAN_JACI_NAME"
+short_name_key = &"SOCK_JACI_SHORT"
 description_key = &"GUARDIAN_JACI_DESC"
 style_key = &"GUARDIAN_JACI_STYLE"
 mesh = ExtResource("mesh")
@@ -107,5 +109,5 @@ wave_heal_factor = 0.5
 sews_toy_parts = true
 tricks = Array[ExtResource("trick")]([ExtResource("t_puxao"), ExtResource("t_linha_solta")])
 passive_modifiers = Array[ExtResource("mod")]([SubResource("P0"), SubResource("P1"), SubResource("P2")])
-card_lines = Array[ExtResource("line")]([SubResource("L0"), SubResource("L6"), SubResource("L1"), SubResource("L5"), SubResource("L7"), SubResource("L2"), SubResource("L3"), SubResource("L4")])
+card_lines = Array[ExtResource("line")]([SubResource("L1"), SubResource("L0"), SubResource("L5"), SubResource("L6"), SubResource("L7"), SubResource("L2"), SubResource("L3"), SubResource("L4")])
 main_stats = Array[int]([12, 13, 14, 7])

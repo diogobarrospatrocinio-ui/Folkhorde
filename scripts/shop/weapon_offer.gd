@@ -31,6 +31,20 @@ func kind_line() -> String:
 	return kind_of(weapon, level)
 
 
+## The level is in the name when it is not the first.
+func title() -> String:
+	return tr(weapon.name_key) if level <= 1 else "%s %s" % [tr(weapon.name_key), ShopScreen.roman(level)]
+
+
+func kind_words() -> PackedStringArray:
+	var family: WeaponFamilyData = WeaponFamilies.SET.find(weapon.family)
+	return [tr(&"SHOP_KIND_WEAPON"), tr(family.name_key)] if family != null else [tr(&"SHOP_KIND_WEAPON")]
+
+
+func card_lines(build: RunBuild = null) -> Array[EffectLine]:
+	return WeaponPower.card_lines(weapon, level, build != null and build.no_allies)
+
+
 ## "Alfaiataria · Nível 2".
 static func kind_of(item: WeaponData, item_level: int) -> String:
 	var family: WeaponFamilyData = WeaponFamilies.SET.find(item.family)

@@ -5,7 +5,7 @@ extends CanvasLayer
 
 signal closed()
 
-const CARD_SIZE: Vector2 = Vector2(520.0, 440.0)
+const CARD_SIZE: Vector2 = Vector2(620.0, 480.0)
 
 var ability: GuardianAbility
 var _upgrades: Array[TrickUpgradeData] = []
@@ -19,7 +19,10 @@ func _ready() -> void:
 	layer = 40
 	add_child(UiStyle.dim())
 	var box: VBoxContainer = UiStyle.column(22)
-	add_child(UiStyle.fit(box))
+	box.custom_minimum_size = ShopScreen.PAGE
+	var fit: FitBox = UiStyle.fit(box, 0.0)
+	fit.grow = ShopScreen.GROW
+	add_child(fit)
 	_title = UiStyle.heading("", 76)
 	box.add_child(_title)
 	var hint: Label = UiStyle.label_key(&"TRICK_UPGRADE_HINT", 30, Fabric.CREAM)
@@ -55,7 +58,7 @@ func open_for(runner: GuardianAbility, wave: int) -> bool:
 
 static func card_for(trick: TrickData, upgrade: TrickUpgradeData, rank: int, index: int) -> Button:
 	return ChoiceCard.make(trick.icon, trick.color, rank, TranslationServer.translate(upgrade.name_key),
-		TranslationServer.translate(trick.name_key), upgrade.rule_text(trick), index, CARD_SIZE)
+		TranslationServer.translate(trick.name_key), upgrade.lines(trick), "", index, CARD_SIZE)
 
 
 func choose(index: int) -> void:

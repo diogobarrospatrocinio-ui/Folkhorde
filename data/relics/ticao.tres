@@ -23,6 +23,7 @@ id = &"ticao"
 name_key = &"RELIC_TICAO_NAME"
 icon = ExtResource("icon")
 description_key = &"RELIC_TICAO_DESC"
+short_key = &"RELIC_TICAO_SHORT"
 rarity = 1
 base_price = 31
 paths = Array[StringName]([&"fogo"])

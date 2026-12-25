@@ -37,6 +37,16 @@ func kind_line() -> String:
 	return tr(StringName("RARITY_%d" % rarity))
 
 
+## The same in one or two short lines, for the card.
+func kind_words() -> PackedStringArray:
+	return [kind_line()]
+
+
+## What it does on its card: two lines at most, the number first.
+func card_lines(_build: RunBuild = null) -> Array[EffectLine]:
+	return EffectLine.parse(tr(description_key()))
+
+
 ## Player-visible description (BBCode): what helps in green, what costs in red.
 func description(_build: RunBuild = null) -> String:
 	return tr(description_key())

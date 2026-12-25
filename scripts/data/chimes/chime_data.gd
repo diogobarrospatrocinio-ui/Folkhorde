@@ -8,6 +8,7 @@ extends PowerData
 
 ## What it does for a sock without allies (empty = the same).
 @export var alone_rule_key: StringName = &""
+@export var alone_short_key: StringName = &""
 ## Winning any Noite with this sock unlocks it (empty = free).
 @export var unlock_sock: StringName = &""
 ## Movement of the sock when it rings.
@@ -32,3 +33,7 @@ func finish(_runner: ChimeSystem) -> void:
 ## The rule for the sock that is playing.
 func rule_for(alone: bool) -> String:
 	return RuleText.fill(alone_rule_key if alone and alone_rule_key != &"" else rule_key, self)
+
+
+func short_for(alone: bool) -> String:
+	return RuleText.fill(alone_short_key if alone and alone_short_key != &"" else short_key, self)

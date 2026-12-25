@@ -23,6 +23,7 @@ id = &"fogueira_dos_ancestrais"
 name_key = &"RELIC_FOGUEIRA_DOS_ANCESTRAIS_NAME"
 icon = ExtResource("icon")
 description_key = &"RELIC_FOGUEIRA_DOS_ANCESTRAIS_DESC"
+short_key = &"RELIC_FOGUEIRA_DOS_ANCESTRAIS_SHORT"
 paths = Array[StringName]([&"multidao", &"veteranos"])
 needs_allies = true
 rarity = 1

@@ -17,6 +17,7 @@ trauma = 0.2
 name_key = &"EVOLUTION_TAMBOR_DO_LOBISOMEM_NAME"
 icon = ExtResource("icon")
 description_key = &"EVOLUTION_TAMBOR_DO_LOBISOMEM_DESC"
+short_key = &"EVOLUTION_TAMBOR_DO_LOBISOMEM_SHORT"
 max_level = 1
 radius = PackedFloat32Array(14.0)
 buff_seconds = PackedFloat32Array(4.2)

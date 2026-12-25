@@ -63,7 +63,10 @@ func _robot_opens_a_run(seconds: float) -> void:
 			await get_tree().create_timer(seconds * 0.8).timeout
 	select.choose(wanted if wanted != null else socks.socks[0])
 	await get_tree().create_timer(seconds).timeout
-	select.weapon_buttons()[0].pressed.emit()
+	# The options of the weapon, for a moment.
+	select.cards()[0].pressed.emit()
+	await get_tree().create_timer(seconds * 0.5).timeout
+	select.options.close()
 	await get_tree().create_timer(seconds * 0.5).timeout
 	select.start_button().pressed.emit()
 

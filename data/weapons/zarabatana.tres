@@ -16,6 +16,7 @@ sfx = &"blowgun"
 name_key = &"WEAPON_ZARABATANA_NAME"
 icon = ExtResource("icon")
 description_key = &"WEAPON_ZARABATANA_DESC"
+short_key = &"WEAPON_ZARABATANA_SHORT"
 max_level = 4
 darts = PackedFloat32Array(1, 2, 2, 3)
 damage = PackedFloat32Array(13, 16, 24, 35)

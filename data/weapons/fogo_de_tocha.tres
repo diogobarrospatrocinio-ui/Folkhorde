@@ -14,6 +14,7 @@ sfx = &"fire"
 name_key = &"WEAPON_FOGO_DE_TOCHA_NAME"
 icon = ExtResource("icon")
 description_key = &"WEAPON_FOGO_DE_TOCHA_DESC"
+short_key = &"WEAPON_FOGO_DE_TOCHA_SHORT"
 effect = ExtResource("2_fogo_de_tocha")
 spacing = 0.9
 max_level = 4

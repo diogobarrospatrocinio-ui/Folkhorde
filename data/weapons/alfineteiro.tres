@@ -9,6 +9,7 @@ id = &"alfineteiro"
 name_key = &"WEAPON_ALFINETEIRO_NAME"
 icon = ExtResource("icon")
 description_key = &"WEAPON_ALFINETEIRO_DESC"
+short_key = &"WEAPON_ALFINETEIRO_SHORT"
 max_level = 4
 paths = Array[StringName]([&"armas"])
 family = &"alfaiataria"

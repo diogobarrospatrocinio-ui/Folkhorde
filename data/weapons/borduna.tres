@@ -17,6 +17,7 @@ trauma = 0.12
 name_key = &"WEAPON_BORDUNA_NAME"
 icon = ExtResource("icon")
 description_key = &"WEAPON_BORDUNA_DESC"
+short_key = &"WEAPON_BORDUNA_SHORT"
 max_level = 4
 radius = PackedFloat32Array(3.5, 3.9, 4.3, 4.7)
 damage = PackedFloat32Array(24, 32, 43, 56)

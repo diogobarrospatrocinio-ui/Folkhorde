@@ -28,6 +28,17 @@ func kind_line() -> String:
 	return "%s · %s" % [tr(&"SHOP_KIND_RELIC"), tr(StringName("RARITY_%d" % rarity))]
 
 
+## "Achado" / "raro"; a common one is just an Achado.
+func kind_words() -> PackedStringArray:
+	return [tr(&"SHOP_KIND_RELIC")] if rarity == RelicData.Rarity.COMMON else [tr(&"SHOP_KIND_RELIC"), tr(StringName("RARITY_%d" % rarity))]
+
+
+func card_lines(_build: RunBuild = null) -> Array[EffectLine]:
+	if relic.short_key != &"":
+		return RuleText.lines(relic.short_key, relic)
+	return EffectLine.pick_two(EffectLine.of_all(relic.modifiers))
+
+
 func description(build: RunBuild = null) -> String:
 	return describe(relic, build.relic_count(relic.id) if build != null else 0)
 

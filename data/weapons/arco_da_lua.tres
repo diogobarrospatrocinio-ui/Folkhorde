@@ -18,6 +18,7 @@ trauma = 0.05
 name_key = &"WEAPON_ARCO_DA_LUA_NAME"
 icon = ExtResource("icon")
 description_key = &"WEAPON_ARCO_DA_LUA_DESC"
+short_key = &"WEAPON_ARCO_DA_LUA_SHORT"
 shot_range = 11.0
 half_width = 0.3
 spread_degrees = 14.0

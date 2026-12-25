@@ -8,6 +8,8 @@ extends Resource
 @export var name_key: StringName = &""
 ## Sentence with the exact rule: {radius}, {cut_below%}, {duration}...
 @export var rule_key: StringName = &""
+## The same in one short sentence, for the choice of the sock.
+@export var short_key: StringName = &""
 @export var icon: Texture2D
 @export_range(0.05, 20.0, 0.05, "suffix:s") var duration: float = 1.0
 @export var sfx: StringName = &""

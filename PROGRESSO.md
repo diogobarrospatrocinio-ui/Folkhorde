@@ -43,12 +43,48 @@ A Parte 2 traz a Mesa de Costura: 7 Remendados, as peças da Furada, os Grandõe
 - 2026-12-24, sem tag (a pedido): Parte 1 da Grande Atualização concluída na nuvem (8 Truques com melhorias nas ondas 4 e 8, 8 Badaladas no relógio de 12 marcas, fichas geradas dos valores reais, 14 atributos).
 - 2026-12-25, sem tag (como pedido): Painel de Tecido concluído na nuvem (painel da corrida, Retalhos no chão, loja, cartas e "Escolha a meia" com acabamento de pano; só aparência).
 - 2026-12-25, sem tag (como pedido): Parte 1 e Painel de Tecido juntos na mesma branch.
+- 2026-12-25, sem tag (como pedido): loja nova, "Escolha a meia" e cartas com número grande concluídas na nuvem (só a disposição das telas).
 - 2026-12-25, sem tag (como na Parte 1): Parte 2 da Grande Atualização concluída na nuvem (Mesa de Costura, 7 Remendados, peças da Furada, Grandões, página do Álbum, loja e cartas com letra maior).
 
-## Loja nova no visual de tecido (2026-12-25, pedido do Diogo; em andamento)
+## Loja nova e "Escolha a meia" (2026-12-25, pedido do Diogo)
 
-- **Feito:** as manchas rosa do chão (o fogo dos carrinhos inimigos) ficaram menores e mais transparentes, só no desenho (`ground_effect.gdshader`). A área que queima, o dano e os avisos de ataque não mudaram; uma marca fraca no chão ainda mostra a área.
-- **Falta:** a disposição nova da loja e igualar a Mesa de Costura a ela. O zip com o LEIA.md e as imagens não chegou à sessão.
+**Pronto na nuvem, na branch `claude/laughing-hypatia-74qnlq`.** Só a disposição mudou: nenhum preço, dano ou regra. Sem teste de equilíbrio, como pedido. Fotos em `docs/screenshots/loja-e-meias/` (844×390 e 1920×1080, português e inglês).
+
+### O que mudou
+
+- **Loja:** 5 ofertas na largura toda, com o efeito na carta (número verde para ganho, vermelho para perda). O preço é o botão de comprar; tocar no resto da carta só seleciona; o cadeado no canto guarda. A etiqueta de cima só aparece quando importa ("Combina: vira nível II", "Mãos cheias", "Só para a Furada", "Guardada").
+- **Minhas armas:** área própria, com lugar para 6 e o dano por segundo de cada uma. Verde = a oferta combina com a minha. Amarelo = duas das minhas combinam, com um aviso. Tocar numa arma mostra **Combinar** e **Vender**.
+- **Prévia:** com uma oferta selecionada, os números viram "40 → 42". Se ela muda um atributo que não está entre os 4 principais, ele entra no lugar de um deles.
+- **Ver tudo:** os 14 atributos, todos os Achados (é aqui que se vende um), os bônus de família e o que cada cor de estilo quer dizer. O texto completo de uma oferta abre com toque longo, botão direito ou "Ver tudo".
+- **Mesa de Costura:** a disposição é a mesma. Só abas, margens, tamanhos e botões ficaram iguais aos da loja. A aba mostra quantas receitas estão prontas.
+- **Escolha a meia:** a escolhida fica grande e viva; as outras são retratos numa corda; as futuras viraram uma caixa "+3 Em breve". Os 4 números piscam em verde ou vermelho quando você troca de meia. Arma inicial, Truque e Badalada são botões que abrem as opções, com as trancadas e como liberar. "Ver mais" saiu: tocar na meia grande mostra luz, cura, limite por golpe e melhor Noite.
+- **Cartas de nível e do Truque:** número grande e colorido primeiro, poucas palavras depois.
+- **Manchas rosa do chão** (entrega anterior): menores e mais transparentes, só no desenho.
+
+### Conferido na nuvem
+
+- `tools/validate.sh`: OK, zero erros e zero avisos. `tools/test.sh`: 519 de 519 testes.
+- Uma partida inteira de cada meia na tela (`tools/playthrough.sh`): em andamento.
+- Testes novos em `tests/test_new_shop.gd`. O teste das cartas agora monta também as ofertas da loja nova e a tela das quatro meias, nas duas línguas, e falha se um texto sair da borda, passar de 2 linhas na oferta ou ficar menor que 12 px.
+
+### Avisos
+
+- **Oferta selecionada tem borda laranja**, não amarela como na imagem: o pedido diz que verde e amarelo valem só para combinar armas.
+- **Dano por segundo é uma estimativa.** Conta dano num inimigo, os tiros de cada salva, ritmo, crítico e repetição. Não conta Fúria, aliados vivos nem bônus que duram só a onda.
+- **Itens com 3 efeitos ou mais** mostram o primeiro ganho e a perda, com "…" no fim. O resto está no texto completo.
+- **Noite** abre uma lista com as 5, em vez de trocar uma a uma.
+- O toque de verdade no celular não foi testado: só os testes automáticos e as fotos.
+
+### Checklist manual (para o Diogo testar)
+
+- [ ] No celular, abra "Escolha a meia" e toque nas quatro meias: os 4 números piscam em verde ou vermelho e nada sai da borda.
+- [ ] Toque na meia grande: abre a ficha dela. Toque em Arma inicial, Truque, Badalada e Noite: cada um abre as opções.
+- [ ] Na loja, toque no meio de uma oferta: ela fica com borda laranja, os números mostram "antes → depois" e nada é comprado.
+- [ ] Toque no preço: aí sim compra. Toque no cadeado, depois em "Trocar ofertas": a oferta guardada continua lá.
+- [ ] Segure o dedo numa oferta (ou use o botão direito): abre o texto completo.
+- [ ] Com duas armas iguais do mesmo nível, elas ficam com borda amarela. Toque numa e depois em **Combinar**.
+- [ ] Repita uma compra só com o teclado ou o controle.
+- [ ] Suba de nível: o número grande de cada carta se lê de longe.
 
 ## Parte 2 da Grande Atualização: Mesa de Costura (2026-12-25)
 
@@ -1466,6 +1502,8 @@ Etapa de Escolhas (exceção ao congelamento, autorizada pelo coordenador):
 206. **Tag da reserva só na nuvem:** o GitHub recusou o envio (erro 403). A reserva é a branch `claude/eager-ptolemy-c5osbw`, mais o código do commit no topo deste arquivo.
 
 ## Resumo para o coordenador (3 a 5 linhas, PT-BR: o que ficou pronto, benchmark, problemas, decisões pendentes)
+
+**Loja nova e "Escolha a meia" (2026-12-25):** prontas na `claude/laughing-hypatia-74qnlq`, seguindo as imagens do Diogo. Só a disposição mudou, sem mexer em números nem regras e sem teste de equilíbrio. Um desvio da imagem: a oferta selecionada é laranja, porque verde e amarelo ficaram só para combinar armas. Falta testar o toque num celular de verdade.
 
 **Parte 2 da Grande Atualização (2026-12-25):** pronta na `claude/laughing-hypatia-74qnlq`: Mesa de Costura, 7 Remendados, peças da Furada, Grandões, página do Álbum, loja, cartas e fichas com letra maior. Medição única (Noite 1, 12 seeds por meia): 24/48 (50%); Comum 58%, General 42%, Furada 33% (antes 0%), De Bebê 67%. Remendados com 23% do dano da turma na Comum e 21% na General (meta de 20% a 35%). Decisão pendente: a De Bebê quase nunca junta 6 de Força de dois tipos; proposta de 4, como a Comum. Pior caso de 360 a 369 mil triângulos (limite de 370 mil) e cerca de 100 desenhos por quadro. FPS real depende dos aparelhos do Diogo.
 

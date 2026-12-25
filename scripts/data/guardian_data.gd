@@ -6,6 +6,8 @@ extends Resource
 @export var id: StringName = &""
 ## Translation key for the name shown to the player.
 @export var display_name_key: StringName = &""
+## Its name under the portrait, in one word.
+@export var short_name_key: StringName = &""
 ## Translation key for the short description shown to the player.
 @export var description_key: StringName = &""
 
@@ -119,10 +121,24 @@ var walk_speed: float:
 @export var sews_toy_parts: bool = false
 
 
+## Allies she really starts with: none at all when whoever would join goes home.
+var crew_start: int:
+	get:
+		return 0 if freed_power != null else starting_count
+
+
 ## The lines that can be shown now, filled with the numbers of this resource.
 func card_texts(good: bool) -> PackedStringArray:
 	var out: PackedStringArray = PackedStringArray()
+	for line: SockLineData in lines_of(good):
+		out.append(RuleText.fill(line.key, self))
+	return out
+
+
+## The strips of the ficha: what is good, or what it pays.
+func lines_of(good: bool, details: bool = false) -> Array[SockLineData]:
+	var out: Array[SockLineData] = []
 	for line: SockLineData in card_lines:
-		if line.ready and line.good == good:
-			out.append(RuleText.fill(line.key, self))
+		if line.ready and line.good == good and line.details == details:
+			out.append(line)
 	return out

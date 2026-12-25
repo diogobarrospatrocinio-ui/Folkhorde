@@ -63,7 +63,7 @@ func make_card(card: LevelUpCard, index: int) -> Button:
 		tr(&"LEVELUP_NEW") if card.new_level == 1 else tr(&"LEVELUP_LEVEL") % card.new_level]
 	if golden:
 		kind_line = tr(&"LEVELUP_EVOLUTION") % tr(card.evolution.weapon.name_key)
-	return ChoiceCard.make(card.icon(), SHOP_CONFIG.rarity_color(look), look, tr(card.name_key()), kind_line, describe(card), index,
+	return ChoiceCard.make(card.icon(), SHOP_CONFIG.rarity_color(look), look, tr(card.name_key()), kind_line, effects_of(card), sum_of(card), index,
 		ChoiceCard.SIZE, GOLDEN_FELT if golden else Fabric.FELT)
 
 
@@ -124,11 +124,14 @@ func _unhandled_input(event: InputEvent) -> void:
 func _build() -> void:
 	_dim = UiStyle.dim()
 	add_child(_dim)
-	var box: VBoxContainer = UiStyle.column(22)
-	add_child(UiStyle.fit(box))
-	_title = UiStyle.heading("", 84)
+	var box: VBoxContainer = UiStyle.column(14)
+	box.custom_minimum_size = ShopScreen.PAGE
+	var fit: FitBox = UiStyle.fit(box, 0.0)
+	fit.grow = ShopScreen.GROW
+	add_child(fit)
+	_title = UiStyle.heading("", 72)
 	box.add_child(_title)
-	var hint: Label = UiStyle.label_key(&"LEVELUP_HINT", 25, UiStyle.MUTED)
+	var hint: Label = UiStyle.label_key(&"LEVELUP_HINT", 26, UiStyle.MUTED)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(hint)
 	_cards_box = HBoxContainer.new()
@@ -139,14 +142,14 @@ func _build() -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override(&"separation", 24)
 	box.add_child(row)
-	_reroll = UiStyle.button("", 27, Vector2(380.0, 64.0))
+	_reroll = UiStyle.button("", 30, Vector2(440.0, 88.0))
 	_reroll.name = "Reroll"
-	Fabric.sewing_button(_reroll)
+	Fabric.cloth_button(_reroll)
 	_reroll.pressed.connect(press_reroll)
 	row.add_child(_reroll)
-	_skip = UiStyle.button("", 27, Vector2(340.0, 64.0), &"ui_back")
+	_skip = UiStyle.button("", 30, Vector2(360.0, 88.0), &"ui_back")
 	_skip.name = "Skip"
-	Fabric.with_scraps(Fabric.sewing_button(_skip))
+	Fabric.with_scraps(Fabric.cloth_button(_skip, Fabric.PAPER, 34.0))
 	_skip.pressed.connect(press_skip)
 	row.add_child(_skip)
 	_sparks = UiSparks.new()
@@ -154,23 +157,22 @@ func _build() -> void:
 	add_child(_sparks)
 
 
-## What one more level brings, and how much of it there will be.
-func describe(card: LevelUpCard) -> String:
+## What one more level brings: the number first.
+static func effects_of(card: LevelUpCard) -> Array[EffectLine]:
 	if card.kind == LevelUpCard.Kind.EVOLUTION:
-		return WeaponOffer.describe(card.weapon, card.weapon.max_level)
-	var lines: PackedStringArray = PackedStringArray()
-	# The sum of the levels goes in one line. A rule that needs a sentence says only its sum, not
-	# the same sentence twice; one that is simply on has no sum.
-	var sums: PackedStringArray = PackedStringArray()
-	for modifier: StatModifierData in card.modifiers():
-		var sum: String = StatText.line(modifier, float(card.new_level))
-		var summed: bool = sum != StatText.line(modifier)
-		if summed:
-			sums.append(sum)
-		if not summed or StatText.ATTRIBUTES.has(modifier.stat):
-			lines.append_array(StatText.rich_lines([modifier] as Array[StatModifierData]))
+		return [WeaponPower.card_lines(card.weapon, card.weapon.max_level, false)[0],
+			EffectLine.make("", TranslationServer.translate(card.description_key()))]
+	var out: Array[EffectLine] = EffectLine.of_all(card.modifiers())
 	if card.description_key() != &"":
-		lines.append(RuleText.fill(card.description_key(), card.boon.at_level(card.new_level)))
-	if not sums.is_empty():
-		lines.append(StatText.paint(tr(&"LEVELUP_TOTAL") % " · ".join(sums), UiStyle.MUTED if not lines.is_empty() else UiStyle.MOSS))
-	return "\n".join(lines)
+		out.append_array(RuleText.lines(card.description_key(), card.boon.at_level(card.new_level)))
+	return out
+
+
+## The sum of the levels in one quiet line; empty at the first level, or if nothing adds up.
+static func sum_of(card: LevelUpCard) -> String:
+	var sums: PackedStringArray = PackedStringArray()
+	if card.new_level > 1:
+		for modifier: StatModifierData in card.modifiers():
+			if StatText.line(modifier, float(card.new_level)) != StatText.line(modifier):
+				sums.append(EffectLine.of(modifier, float(card.new_level)).plain())
+	return TranslationServer.translate(&"LEVELUP_TOTAL") % " · ".join(sums) if not sums.is_empty() else ""

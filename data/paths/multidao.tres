@@ -6,4 +6,5 @@
 script = ExtResource("1")
 id = &"multidao"
 name_key = &"PATH_MULTIDAO"
+about_key = &"PATH_MULTIDAO_ABOUT"
 color = Color(1.0, 0.84, 0.25, 1)

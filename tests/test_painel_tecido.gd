@@ -188,21 +188,13 @@ func test_scraps_in_a_row_sound_higher() -> void:
 
 # --- choice of the sock -----------------------------------------------------------------------
 
-func _powers(select: GuardianSelect, sock: GuardianData) -> Array[Resource]:
-	var out: Array[Resource] = []
-	out.append_array(sock.starting_weapons)
-	out.append_array(sock.tricks)
-	out.append_array(select.CHIMES.chimes)
-	return out
-
-
 func _check_fit(select: GuardianSelect, what: String) -> void:
 	for node: Node in select.find_children("*", "FitBox", true, false):
 		var box: FitBox = node as FitBox
 		assert_true(Rect2(Vector2.ZERO, box.size).grow(1.0).encloses(box.content_rect()), "%s: %s does not fit" % [what, box.get_parent().name])
 
 
-func test_the_choice_shows_pros_and_cons_and_the_rest_behind_a_button() -> void:
+func test_the_choice_shows_pros_and_cons_and_the_rest_on_touching_the_sock() -> void:
 	SaveSystem.reset_progress()
 	var previous: String = TranslationServer.get_locale()
 	var title: TitleScreen = TITLE.instantiate() as TitleScreen
@@ -212,20 +204,14 @@ func test_the_choice_shows_pros_and_cons_and_the_rest_behind_a_button() -> void:
 		TranslationServer.set_locale(locale)
 		for sock: GuardianData in title.socks.socks:
 			title.select.look_at_sock(sock)
-			assert_eq(title.select._good.get_child_count(), sock.card_texts(true).size(), "%s: what is good" % sock.id)
-			assert_eq(title.select._bad.get_child_count(), sock.card_texts(false).size(), "%s: what it pays" % sock.id)
+			assert_eq(title.select._strips.get_child_count(), sock.card_texts(true).size() + sock.card_texts(false).size(), "%s: a strip for each line" % sock.id)
 			await tree().process_frame
-			for power: Resource in _powers(title.select, sock):
-				title.select.tell(power)
-				await tree().process_frame
-				await tree().process_frame
-				_check_fit(title.select, "%s in %s" % [sock.id, locale])
-			title.select.open_details()
-			await tree().process_frame
-			await tree().process_frame
-			assert_true(title.select.details.visible, "Ver mais")
 			_check_fit(title.select, "%s in %s" % [sock.id, locale])
-			assert_eq(title.select.details._numbers.get_child_count(), SockDetails.numbers_of(sock).size(), "the numbers of %s" % sock.id)
+			(title.select.find_child("BigSock", true, false) as Button).pressed.emit()
+			await tree().process_frame
+			assert_true(title.select.details.visible, "the big sock tells the rest")
+			_check_fit(title.select, "%s in %s" % [sock.id, locale])
+			assert_eq(title.select.details._numbers.get_child_count(), SockDetails.lines_of(sock).size(), "the numbers of %s" % sock.id)
 			title.select.close_details()
 			assert_false(title.select.details.visible, "closed")
 	TranslationServer.set_locale(previous)

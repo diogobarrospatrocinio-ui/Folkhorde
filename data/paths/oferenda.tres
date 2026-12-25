@@ -6,4 +6,5 @@
 script = ExtResource("1")
 id = &"oferenda"
 name_key = &"PATH_OFERENDA"
+about_key = &"PATH_OFERENDA_ABOUT"
 color = Color(1.0, 0.55, 0.78, 1)

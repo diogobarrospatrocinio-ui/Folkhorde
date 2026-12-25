@@ -1,8 +1,7 @@
 class_name StatsGrid
 extends GridContainer
-## Attributes on small plates of felt, a name and its value each: now or, with an offer, before
-## and after (green when it gets better, red when it gets worse). The shop shows the four of the
-## sock (StatsPanel) and the 14 of them (StatsSheet) with the same plates.
+## The 14 attributes on small plates of felt (StatsSheet), a name and its value each: now or, with
+## an offer, before and after (green when it gets better, red when it gets worse).
 
 signal stat_pressed(stat: StatModifierData.Stat)
 
@@ -64,12 +63,8 @@ func show_stats(offer: ShopOffer, build: RunBuild, only_main: bool) -> void:
 	var alone: bool = build != null and build.no_allies
 	changed.clear()
 	for stat: StatModifierData.Stat in _values:
-		var now: float = stats.lasting(stat)
-		var then: float = now
-		if offer != null and offer.stat_source() != &"":
-			then = stats.value_with(stat, offer.stat_source(), offer.stat_modifiers(build), offer.stat_scale(build))
-		now = within(stat, now)
-		then = within(stat, then)
+		var now: float = within(stat, stats.lasting(stat))
+		var then: float = within(stat, value_after(stat, offer, build))
 		var fits: bool = not (alone and StatModifierData.HORDE_STATS.has(stat))
 		if fits and not is_equal_approx(now, then):
 			changed.append(stat)
@@ -77,9 +72,20 @@ func show_stats(offer: ShopOffer, build: RunBuild, only_main: bool) -> void:
 		_cells[stat].visible = fits and (not only_main or main_stats.is_empty() or main_stats.has(stat))
 
 
+## The attribute with [param offer] bought.
+static func value_after(stat: StatModifierData.Stat, offer: ShopOffer, build: RunBuild) -> float:
+	if offer == null or offer.stat_source() == &"":
+		return GameState.stats.lasting(stat)
+	return GameState.stats.value_with(stat, offer.stat_source(), offer.stat_modifiers(build), offer.stat_scale(build))
+
+
 ## A bonus above the limit of the sock is not worth anything: what is shown is what the run has.
+static func limited(stat: StatModifierData.Stat, value: float, from: Dictionary, most: Dictionary) -> float:
+	return minf(value, (most[stat] as float) - (from.get(stat, 0.0) as float)) if most.has(stat) else value
+
+
 func within(stat: StatModifierData.Stat, value: float) -> float:
-	return minf(value, (limits[stat] as float) - (bases.get(stat, 0.0) as float)) if limits.has(stat) else value
+	return limited(stat, value, bases, limits)
 
 
 func mark(stat: int) -> void:
@@ -95,7 +101,7 @@ func _write(stat: StatModifierData.Stat, now: float, then: float) -> void:
 	var text: String = StatText.paint(text_of(stat, now), UiStyle.BONE if is_zero_approx(now) else _tint(stat, now))
 	var changes: bool = not is_equal_approx(now, then)
 	if changes:
-		text = "%s → %s" % [text, StatText.paint(text_of(stat, then), UiStyle.MOSS if StatText.is_good(stat, then - now) else UiStyle.RED)]
+		text = "%s › %s" % [text, StatText.paint(text_of(stat, then), UiStyle.MOSS if StatText.is_good(stat, then - now) else UiStyle.RED)]
 	_names[stat].text = StatText.name_of(stat)
 	_values[stat].text = text
 	# The longest names give way to the number, never the other way round.

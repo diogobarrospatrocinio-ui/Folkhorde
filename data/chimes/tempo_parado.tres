@@ -8,6 +8,7 @@ script = ExtResource("1")
 id = &"tempo_parado"
 name_key = &"CHIME_TEMPO_PARADO"
 rule_key = &"CHIME_TEMPO_PARADO_RULE"
+short_key = &"CHIME_TEMPO_PARADO_SHORT"
 icon = ExtResource("icon")
 duration = 5.0
 sfx = &"chime_freeze"

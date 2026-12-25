@@ -6,4 +6,6 @@ extends Resource
 
 @export var id: StringName = &""
 @export var name_key: StringName = &""
+## What it is about, in a few words.
+@export var about_key: StringName = &""
 @export var color: Color = Color.WHITE

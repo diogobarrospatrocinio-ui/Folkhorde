@@ -28,6 +28,12 @@ func kind_line() -> String:
 	return tr(&"SHOP_KIND_TOTEM")
 
 
+func card_lines(_build: RunBuild = null) -> Array[EffectLine]:
+	var lines: Array[EffectLine] = EffectLine.parse(tr(&"SHOP_POSTER_LINE") % [RuleText.number(totem.spawn_weight_multiplier), tr(totem.tribe.display_name_key)])
+	lines[0].mood = EffectLine.Mood.GAIN
+	return lines
+
+
 func description(_build: RunBuild = null) -> String:
 	return tr(description_key()) % tr(totem.tribe.display_name_key)
 

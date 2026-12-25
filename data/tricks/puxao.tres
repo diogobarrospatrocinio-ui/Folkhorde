@@ -47,6 +47,7 @@ script = ExtResource("1")
 id = &"puxao"
 name_key = &"TRICK_PUXAO"
 rule_key = &"TRICK_PUXAO_RULE"
+short_key = &"TRICK_PUXAO_SHORT"
 icon = ExtResource("icon")
 duration = 2.0
 sfx = &"trick_yank"

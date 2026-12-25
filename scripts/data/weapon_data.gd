@@ -9,6 +9,8 @@ extends Resource
 ## Its own picture (assets/icons, made by tools/generate_icons.py).
 @export var icon: Texture2D
 @export var description_key: StringName = &""
+## The same in three or four words, for the card of the shop.
+@export var short_key: StringName = &""
 @export_range(1, 10, 1) var max_level: int = 4
 ## Paths (PathData.id) this weapon belongs to.
 @export var paths: Array[StringName] = []

@@ -9,6 +9,7 @@ id = &"cabide"
 name_key = &"WEAPON_CABIDE_NAME"
 icon = ExtResource("icon")
 description_key = &"WEAPON_CABIDE_DESC"
+short_key = &"WEAPON_CABIDE_SHORT"
 max_level = 4
 paths = Array[StringName]([&"armas", &"controle"])
 family = &"arremesso"

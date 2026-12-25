@@ -19,6 +19,7 @@ var halo: Color = Color.TRANSPARENT
 var roundness: float = RADIUS
 ## Off = no seam (the small plates of the attributes).
 var seam: bool = true
+var seam_width: float = THREAD_WIDTH
 
 var _flat: StyleBoxFlat = StyleBoxFlat.new()
 
@@ -35,7 +36,7 @@ func _draw(to: RID, rect: Rect2) -> void:
 	# The fibres stop before the round corners.
 	RenderingServer.canvas_item_add_texture_rect(to, inner.grow(-5.0), Fabric.FELT_TILE.get_rid(), true)
 	if seam:
-		sew(to, inner.grow(-8.0), maxf(roundness - EDGE - hem - 6.0, 6.0), thread if hem <= 0.0 else thread.lightened(0.25), THREAD_WIDTH)
+		sew(to, inner.grow(-8.0), maxf(roundness - EDGE - hem - 6.0, 6.0), thread if hem <= 0.0 else thread.lightened(0.25), seam_width)
 
 
 func _plate(to: RID, rect: Rect2, color: Color, radius: float) -> void:

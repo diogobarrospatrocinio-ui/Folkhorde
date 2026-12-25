@@ -270,6 +270,15 @@ Added in the Grande Atualização, Parte 2 (Mesa de Costura, section 6 of the do
 - **Grandões:** level 2 = Grandão, level 3 = Chefão; patch of cloth on the body in `unit.gdshader` (`big_patch`, `giant_patch`), `CrowdConfig.big_jump_*`. The words "veterano" and "fusão" never appear on the screen (a test looks for them).
 - `docs/screenshots/grande-parte-2/`, `docs/videos/grande-parte-2.mp4`.
 
+Added with the new shop and the new choice of the sock (2026-12-25, by Diogo's request; only the layout of the screens; it replaces what the older entries say about "Ver mais" and the shop):
+- **Rule of the screens:** a big number first and few words after; green gain, red loss, always with the sign; what is decided now in sight, the rest one touch away; no text under 12 px and no target under 44 px on a phone of 844×390. These pages are drawn at 1688×780 (24 units = 12 px, 88 = 44 px) in `UiStyle.fit(page, 0.0)` with `ShopScreen.GROW`.
+- `scripts/ui/effect_line.gd` (`EffectLine`: one effect as number + words, written from the data; `short_key` of an item when its sentence does not fit), `weapon_power.gd` (`WeaponPower`: the damage per second that the shop shows, an estimate explained at the top of the file).
+- Shop: `shop_card.gd`, `lock_button.gd`, `weapons_panel.gd`, `stat_plate.gd`. The price buys, the rest of the card only selects. **Green and yellow borders are only for combining weapons**; what is selected is orange. An Achado is sold in `StatsSheet` ("Ver tudo").
+- Choice of the sock: `sock_stats.gd`, `sock_strips.gd`, `pick_card.gd`, `options_page.gd` (`OptionsPage`: weapon, Truque, Badalada and Noite, with what is locked and how to unlock it); `Clothesline` is the row of portraits; `SockDetails` opens by touching the big sock.
+- `ChoiceCard` takes `EffectLine`s. `tests/test_new_shop.gd` and `tests/test_cards_fit.gd` lay out every offer, card and sock in both languages.
+- `tools/screenshots.sh`: `--hands=1..6` (the shop with that many weapons), `--pick=K`, `--touched=K`, `--stats` ("Ver tudo"), `--cards=long`; `--socks` also takes the page of each option.
+- `docs/screenshots/loja-e-meias/`.
+
 ## 10. Autoloads
 
 `GameState` (run state, seed and RNG streams), `EventBus` (global signals), `SaveSystem`, `AudioManager`, `Settings`. Do not add autoloads without recording them here.

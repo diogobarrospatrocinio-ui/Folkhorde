@@ -98,5 +98,5 @@ func test_the_empty_pegs_cannot_be_chosen() -> void:
 	runner.add_child(title)
 	title.press_play()
 	assert_eq(title.select.buttons().size(), 4, "four socks can be chosen")
-	assert_eq(title.select.line.pegs.size(), 4 + title.socks.empty_pegs, "and there are empty pegs for the next ones")
+	assert_eq(title.select.line.pegs.size(), 5, "and one box for all that are still to come")
 	title.free()

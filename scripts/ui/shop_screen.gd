@@ -3,38 +3,46 @@ extends CanvasLayer
 ## Shop between waves. The grumpy piggy bank keeps it and mocks the player on every purchase,
 ## reroll and empty wallet (VendorConfig).
 ##
-## Two pages with a tab each: the shop and the Mesa de Costura (SewingTable), whose tab glows
-## when something can be sewn. The shop has what is for sale; what is selected (its text and the
-## four attributes of the sock, before and after; the 14 open over it, StatsSheet); and what the
-## sock carries. Touching a card or an item only selects it: the button beside the text buys,
-## sells or combines. With the controller, A on a card goes to that button, B comes back and
-## LB / RB change the page. "Próxima onda" closes it. Runs while the game is paused.
+## Two pages with a tab each: the shop and the Mesa de Costura (SewingTable), whose tab glows and
+## shows how many recipes are ready. Everything that is decided now is in sight: each offer says
+## what it does on its own card (ShopCard) and its price is the button that buys it; below, the
+## weapons in hand (WeaponsPanel) and the four attributes of the sock, before and after what is
+## selected (StatsPanel). The rest is one touch away, in "Ver tudo" (StatsSheet). With the
+## controller, A on a card goes to its price, B comes back, up reaches the padlock and LB / RB
+## change the page. "Próxima onda" closes it. Runs while the game is paused.
 ##
-## Everything is drawn for 1380 × 640 and grows to the screen: on a phone of 844 × 390 a text of
-## 25 is 15 pixels tall.
+## Everything is drawn on 1688 × 780, twice the size of a phone of 844 × 390, so that 24 units are
+## 12 pixels there and a finger needs 88; it fills the width of any screen.
 
 signal closed()
 
-const POOR_TINT: Color = Color(1.0, 1.0, 1.0, 0.55)
-## How much the page may grow on a computer.
-const GROW: float = 1.35
-const PAGE_WIDTH: float = 1380.0
-const CARD_SIZE: Vector2 = Vector2(264.0, 216.0)
-const CARD_GAP: int = 15
-const CARD_ICON: float = 78.0
-const CARD_TITLE: Vector2 = Vector2(210.0, 58.0)
+## How much a page of this size may grow on a computer or a phone.
+const GROW: float = 1.6
+const PAGE: Vector2 = Vector2(1688.0, 780.0)
+const EDGE: float = 30.0
+## Width of what is inside the margins.
+const PAGE_WIDTH: float = PAGE.x - EDGE * 2.0
+const HEAD_TOP: float = 6.0
+const TAB_HEIGHT: float = 76.0
+const CARDS_TOP: float = 104.0
+## A card that was selected is a little higher.
+const RAISE: float = 7.0
+const BOTTOM_TOP: float = 491.0
+const RIGHT_LEFT: float = 1332.0
+const RIGHT_WIDTH: float = PAGE.x - EDGE - RIGHT_LEFT
+const REROLL_HEIGHT: float = 92.0
+const LIVING_TOP: float = 636.0
+const LIVING_SIZE: Vector2 = Vector2(1286.0, 128.0)
 ## Diameter of the dots that say the play style of an item.
 const DOT: float = 20.0
-const DETAIL_SIZE: Vector2 = Vector2(787.0, 274.0)
-const DETAIL_ROOM: Vector2 = Vector2(452.0, 134.0)
-const OWNED_ICON: float = 66.0
-const OWNED_SIZE: Vector2 = Vector2(76.0, 76.0)
-const ACTION_SIZE: Vector2 = Vector2(260.0, 72.0)
-const LINE_ROOM: Vector2 = Vector2(420.0, 66.0)
+## Slots of the living Remendados on the page of the Mesa.
+const OWNED_SIZE: Vector2 = Vector2(96.0, 96.0)
+const LINE_ROOM: Vector2 = Vector2(516.0, 58.0)
 
 var shop: ShopSystem
 var stats_panel: StatsPanel
 var stats_sheet: StatsSheet
+var weapons_panel: WeaponsPanel
 var table: SewingTable
 
 ## What is selected: an offer (its slot) or something in hand.
@@ -48,19 +56,14 @@ var _last_line: StringName = &""
 var _luz: ScrapsPatch
 var _shop_tab: Button
 var _table_tab: Button
+var _table_words: Label
+var _badge: PanelContainer
+var _badge_count: Label
 var _tab_glow: TabGlow
-var _shop_page: VBoxContainer
-var _offers_box: HBoxContainer
-var _cards: Array[Button] = []
-var _owned_box: HBoxContainer
-var _owned: Array[Button] = []
-var _detail_title: Label
-var _detail_kind: Label
-var _detail_paths: HBoxContainer
-var _detail_text: RichTextLabel
-var _action: Button
-var _second: Button
-var _note: Label
+var _shop_page: Control
+var _table_page: Control
+var _offers_box: Control
+var _cards: Array[ShopCard] = []
 var _sparks: UiSparks
 var _bounce_tween: Tween
 var _reroll: Button
@@ -72,6 +75,7 @@ func _init() -> void:
 	stats_panel.name = "Stats"
 	stats_sheet = StatsSheet.new()
 	stats_panel.sheet = stats_sheet
+	weapons_panel = WeaponsPanel.new()
 	table = SewingTable.new()
 	table.name = "SewingTable"
 
@@ -85,6 +89,8 @@ func _ready() -> void:
 func setup(shop_system: ShopSystem) -> void:
 	shop = shop_system
 	shop.offers_changed.connect(refresh)
+	stats_sheet.setup(shop)
+	stats_panel.rarity_color = shop.config.rarity_color
 
 
 ## The Mesa de Costura (without it the tab is not shown: tests of the shop alone).
@@ -105,7 +111,7 @@ func open_screen() -> void:
 		gifts = gifts or (offer != null and offer.gift)
 	if shop.config.vendor != null:
 		say(shop.config.vendor.gift if gifts else shop.config.vendor.greetings)
-	UiStyle.focus(_cards[0] if not _cards.is_empty() else _next)
+	UiStyle.focus(_card_or_next())
 	table.guide.begin()
 
 
@@ -113,10 +119,8 @@ func open_screen() -> void:
 func show_page(sewing: bool) -> void:
 	sewing = sewing and table.patchworks != null
 	_shop_page.visible = not sewing
+	_table_page.visible = sewing
 	table.visible = sewing
-	_owned_box.visible = not sewing
-	_reroll.visible = not sewing
-	table.living_box.visible = sewing
 	_refresh_tabs()
 	if sewing:
 		table.refresh()
@@ -130,19 +134,22 @@ func press_tab(sewing: bool) -> void:
 		UiStyle.focus(table.first_focus())
 	else:
 		refresh()
-		UiStyle.focus(_cards[maxi(selected_slot, 0)] if not _cards.is_empty() else _next)
+		UiStyle.focus(_card_or_next())
 
 
-## The page in use is lit; the tab of the Mesa shines while something can be sewn.
+## The page in use is yellow; the tab of the Mesa shines while something can be sewn and says how
+## many recipes are ready.
 func _refresh_tabs() -> void:
 	_table_tab.visible = table.patchworks != null
 	if table.patchworks == null:
 		return
 	var open: bool = table.visible
-	_shop_tab.modulate = Color(1.0, 1.0, 1.0, 0.62) if open else Color.WHITE
-	_table_tab.modulate = Color.WHITE
-	_table_tab.text = "%s  %d" % [tr(&"SEW_TAB"), table.patchworks.threads]
-	_tab_glow.lit = not open and table.anything_possible()
+	Fabric.cloth_button(_shop_tab, Fabric.PAPER if open else Fabric.YELLOW)
+	Fabric.cloth_button(_table_tab, Fabric.YELLOW if open else Fabric.PAPER)
+	var ready_now: int = table.ready_count()
+	_badge.visible = ready_now > 0
+	_badge_count.text = str(ready_now)
+	_tab_glow.lit = not open and ready_now > 0
 
 
 ## The tab shines now (tests).
@@ -173,23 +180,50 @@ func selected_offer() -> ShopOffer:
 	return shop.offers[selected_slot] if shop != null and selected_slot >= 0 and selected_slot < shop.offers.size() else null
 
 
-## A card or an item was pressed: it is selected and the controller goes to its button.
+## A card was pressed: it is selected and the controller goes to its price.
 func press_card(slot: int) -> void:
-	if shop.offers[slot] == null:
+	if shop.offers[slot] == null or (slot < _cards.size() and _cards[slot].was_long()):
 		return
 	_select(slot)
-	if not _action.disabled:
-		UiStyle.focus(_action)
+	if not _cards[slot].price.disabled:
+		UiStyle.focus(_cards[slot].price)
 
 
+## The whole text of an offer.
+func press_full_text(slot: int) -> void:
+	if shop.offers[slot] == null:
+		return
+	selected_slot = slot
+	selected_weapon = null
+	selected_relic = null
+	refresh()
+	press_see_all()
+
+
+## Everything about the run, and the whole text of what is selected.
+func press_see_all() -> void:
+	stats_sheet.open_sheet(selected_offer(), shop.build, selected_weapon, selected_relic)
+
+
+## Touching a weapon shows its buttons; touching it again leaves it.
 func press_weapon(index: int) -> void:
-	_select(-1, shop.build.weapons[index])
-	UiStyle.focus(_action)
+	var weapon: OwnedWeapon = shop.build.weapons[index]
+	if weapon == selected_weapon:
+		_select(-1)
+		UiStyle.focus(weapons_panel.buttons[index])
+		return
+	_select(-1, weapon)
+	var goal: Button = weapons_panel.main_button()
+	UiStyle.focus(goal if goal != null else weapons_panel.buttons[index])
 
 
 func press_relic(index: int) -> void:
-	_select(-1, null, shop.build.relics[index])
-	UiStyle.focus(_action)
+	_press_find(shop.build.relics[index])
+
+
+func _press_find(relic: RelicData) -> void:
+	_select(-1, null, relic)
+	press_see_all()
 
 
 ## Moving with the controller or the keyboard already shows each card.
@@ -198,6 +232,12 @@ func _on_card_focus(slot: int) -> void:
 		if Input.is_action_pressed(action) and slot != selected_slot and shop.offers[slot] != null:
 			_select(slot)
 			return
+
+
+func _card_or_next() -> Control:
+	if selected_slot >= 0 and selected_slot < _cards.size() and not _cards[selected_slot].disabled:
+		return _cards[selected_slot]
+	return _next
 
 
 # ---------------------------------------------------------------------------
@@ -209,25 +249,28 @@ func refresh() -> void:
 		return
 	_luz.show_amount(GameState.luz)
 	var focused: Control = get_viewport().gui_get_focus_owner() if visible else null
-	var focus_card: int = _cards.find(focused as Button)
-	var focus_owned: int = _owned.find(focused as Button)
+	var focus_name: String = String(focused.name) if focused != null and _shop_page.is_ancestor_of(focused) else ""
 	_check_selection()
 	_fill_offers()
-	_fill_owned()
-	_fill_detail()
+	if shop.build != null:
+		weapons_panel.show_hands(shop, selected_weapon)
 	stats_panel.show_stats(selected_offer(), shop.build)
-	stats_panel.show_families(shop.build, _family_selected())
-	_reroll.text = tr(&"SHOP_REROLL") % shop.reroll_cost()
-	_reroll.modulate = Color.WHITE if GameState.luz >= shop.reroll_cost() else POOR_TINT
+	_clear(_reroll)
+	Fabric.price_on(_reroll, tr(&"SHOP_REROLL"), str(shop.reroll_cost()), 32, Fabric.INK if GameState.luz >= shop.reroll_cost() else EffectLine.LOSS_DARK, Vector2(RIGHT_WIDTH, REROLL_HEIGHT))
 	_refresh_tabs()
-	if not visible or table.visible or stats_sheet.visible:
-		return
-	if focus_card >= 0:
-		UiStyle.focus(_cards[mini(focus_card, _cards.size() - 1)])
-	elif focus_owned >= 0 and not _owned.is_empty():
-		UiStyle.focus(_owned[mini(focus_owned, _owned.size() - 1)])
-	elif focused == _action and _action.disabled:
-		UiStyle.focus(_next)
+	if visible and not table.visible and not stats_sheet.visible and focus_name != "":
+		_focus_again(focus_name)
+
+
+## The cards and plates were made again: the one with the same name is selected, or the next thing
+## that makes sense.
+func _focus_again(node_name: String) -> void:
+	var again: Control = _shop_page.find_child(node_name, true, false) as Control if node_name != "" else null
+	var button: BaseButton = again as BaseButton
+	if again != null and again.focus_mode != Control.FOCUS_NONE and again.is_visible_in_tree() and (button == null or not button.disabled):
+		UiStyle.focus(again)
+	else:
+		UiStyle.focus(_card_or_next())
 
 
 ## What was selected may be gone: the first offer left takes its place.
@@ -249,68 +292,67 @@ func _check_selection() -> void:
 func _fill_offers() -> void:
 	_clear(_offers_box)
 	_cards.clear()
-	for k: int in shop.offers.size():
-		var card: Button = _offer_card(shop.offers[k], k)
+	var many: int = shop.offers.size()
+	var step: float = (PAGE_WIDTH - ShopCard.SIZE.x) / float(maxi(many - 1, 1))
+	for k: int in many:
+		var card: ShopCard = _offer_card(shop.offers[k], k)
 		_offers_box.add_child(card)
+		card.position = Vector2(float(k) * step, -RAISE if k == selected_slot else 0.0)
 		_cards.append(card)
+	_link_cards()
 
 
-func _offer_card(offer: ShopOffer, slot: int) -> Button:
-	var card: Button = UiStyle.button("", 24, CARD_SIZE)
-	card.name = "Offer%d" % (slot + 1)
+func _offer_card(offer: ShopOffer, slot: int) -> ShopCard:
+	var card: ShopCard = ShopCard.make(offer, shop.build, slot, shop.rarity_color(offer) if offer != null else Color.WHITE)
 	if offer == null:
-		Fabric.card_button(card, UiStyle.EDGE.darkened(0.35), Fabric.FELT.darkened(0.35))
-		card.text = tr(&"SHOP_EMPTY")
-		card.disabled = true
-		card.focus_mode = Control.FOCUS_NONE
 		return card
-	var color: Color = shop.rarity_color(offer)
-	Fabric.card_button(card, color, Fabric.FELT, slot == selected_slot)
+	var picked: bool = slot == selected_slot
+	var refused: bool = offer.refusal(shop.build) != &""
+	var sold: WeaponOffer = offer as WeaponOffer
+	var twin: bool = sold != null and shop.build != null and shop.build.twin_of(sold.weapon, sold.level) != null
+	card.paint(ShopCard.GROUNDS[clampi(offer.rarity, 0, ShopCard.GROUNDS.size() - 1)], ShopCard.GREEN if twin else (Fabric.ORANGE if picked else Color.TRANSPARENT))
+	card.set_price(offer.price, GameState.luz >= offer.price, picked, tr(&"SHOP_NO_HAND") if refused else "")
+	var relic: RelicOffer = offer as RelicOffer
+	if refused:
+		card.set_tag(tr(&"SHOP_TAG_FULL"), ShopCard.SALMON)
+	elif twin:
+		card.set_tag(tr(&"SHOP_TAG_COMBINE") % roman(sold.level + 1), ShopCard.GREEN)
+	elif offer.locked:
+		card.set_tag(tr(&"SHOP_LOCKED"), Fabric.THREAD)
+	elif relic != null and not relic.relic.guardians.is_empty() and GameState.chosen_guardian != null:
+		card.set_tag(tr(&"SHOP_ONLY_FOR") % tr(GameState.chosen_guardian.short_name_key), Fabric.THREAD)
+	elif picked:
+		card.set_tag(tr(&"SHOP_TAG_PICKED"), Fabric.ORANGE)
 	card.pressed.connect(press_card.bind(slot))
-	card.focus_entered.connect(_on_card_focus.bind(slot))
-	var box: VBoxContainer = UiStyle.column(2)
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 14)
-	card.add_child(box)
-	var icon: RewardIcon = RewardIcon.picture_of(offer.icon(), color, offer.rarity, CARD_ICON)
-	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	box.add_child(icon)
-	var can_pay: bool = GameState.luz >= offer.price
-	var words: Label = UiStyle.label("", 26, UiStyle.BONE)
-	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	words.custom_minimum_size = CARD_TITLE
-	Fabric.fill_label(words, offer.title(), 26, 18, CARD_TITLE)
-	box.add_child(words)
-	if offer.price == 0:
-		var free: Label = UiStyle.label(tr(&"SHOP_FREE_CARD"), 28, UiStyle.GOLD)
-		free.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		box.add_child(free)
-	else:
-		box.add_child(Fabric.price(str(offer.price), 31, UiStyle.GOLD if can_pay else UiStyle.RED))
-	if offer.locked:
-		var pin: Label = UiStyle.label(tr(&"SHOP_LOCKED"), 22, UiStyle.GOLD)
-		pin.position = Vector2(20.0, 14.0)
-		card.add_child(pin)
-	_add_paths(card, offer.paths())
+	card.buy_pressed.connect(press_buy.bind(slot))
+	card.lock_pressed.connect(press_lock.bind(slot))
+	card.full_text_asked.connect(press_full_text.bind(slot))
+	for part: Control in [card, card.price, card.padlock] as Array[Control]:
+		part.focus_entered.connect(_on_card_focus.bind(slot))
 	return card
 
 
-## The paths of an item: a dot of each colour at the top right of its card.
-func _add_paths(card: Control, ids: Array[StringName]) -> void:
-	var set_of: PathSet = shop.config.paths
-	if set_of == null:
-		return
-	var row: HBoxContainer = UiStyle.row(5, BoxContainer.ALIGNMENT_END)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 18)
-	row.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	card.add_child(row)
-	for id: StringName in ids:
-		var path: PathData = set_of.find(id)
-		if path != null:
-			row.add_child(_dot(path))
+## The controller goes along the cards, or along their prices, or along their padlocks.
+func _link_cards() -> void:
+	var open: Array[ShopCard] = []
+	for card: ShopCard in _cards:
+		if not card.disabled:
+			open.append(card)
+	for k: int in open.size():
+		var card: ShopCard = open[k]
+		var left: ShopCard = open[posmod(k - 1, open.size())]
+		var right: ShopCard = open[posmod(k + 1, open.size())]
+		var can_buy: bool = not card.price.disabled
+		card.focus_neighbor_left = left.get_path()
+		card.focus_neighbor_right = right.get_path()
+		card.focus_neighbor_top = card.padlock.get_path()
+		card.focus_neighbor_bottom = card.price.get_path() if can_buy else NodePath("")
+		card.padlock.focus_neighbor_left = left.padlock.get_path()
+		card.padlock.focus_neighbor_right = right.padlock.get_path()
+		card.padlock.focus_neighbor_bottom = card.get_path()
+		card.price.focus_neighbor_top = card.get_path()
+		card.price.focus_neighbor_left = (left.price if not left.price.disabled else left as Button).get_path()
+		card.price.focus_neighbor_right = (right.price if not right.price.disabled else right as Button).get_path()
 
 
 static func _dot(path: PathData) -> Panel:
@@ -322,123 +364,8 @@ static func _dot(path: PathData) -> Panel:
 	return dot
 
 
-## The play styles of what is selected: a dot and its name (the dots of the cards).
-func _fill_paths(ids: Array[StringName]) -> void:
-	_clear(_detail_paths)
-	if shop.config.paths == null:
-		return
-	for id: StringName in ids:
-		var path: PathData = shop.config.paths.find(id)
-		if path != null:
-			_detail_paths.add_child(_dot(path))
-			_detail_paths.add_child(UiStyle.label(tr(path.name_key), 22, path.color.lightened(0.25)))
-
-
-## Weapons first (with their level and the empty hands), then the relics with their copies.
-func _fill_owned() -> void:
-	_clear(_owned_box)
-	_owned.clear()
-	var build: RunBuild = shop.build
-	if build == null:
-		return
-	for k: int in build.weapon_slots:
-		if k < build.weapons.size():
-			var weapon: OwnedWeapon = build.weapons[k]
-			var b: Button = _owned_button(weapon.data.icon, weapon.level - 1, roman(weapon.level), weapon == selected_weapon, build.can_combine(weapon))
-			SewingTable.add_part(b, weapon)
-			b.name = "Hand%d" % (k + 1)
-			b.pressed.connect(press_weapon.bind(k))
-		else:
-			var empty: Panel = Panel.new()
-			empty.custom_minimum_size = OWNED_SIZE
-			empty.add_theme_stylebox_override(&"panel", Fabric.panel(UiStyle.EDGE.darkened(0.2), Fabric.FELT.darkened(0.45), 0.0, 8.0))
-			_owned_box.add_child(empty)
-	var gap: VSeparator = VSeparator.new()
-	gap.custom_minimum_size = Vector2(12.0, 0.0)
-	_owned_box.add_child(gap)
-	for k: int in build.relics.size():
-		var relic: RelicData = build.relics[k]
-		var copies: int = build.relic_count(relic.id)
-		var b: Button = _owned_button(relic.icon, relic.rarity, "" if copies < 2 else "×%d" % copies, relic == selected_relic, false)
-		b.name = "Relic%d" % (k + 1)
-		b.pressed.connect(press_relic.bind(k))
-
-
-func _owned_button(picture: Texture2D, rarity: int, tag: String, picked: bool, shines: bool) -> Button:
-	var b: Button = UiStyle.button("", 20, OWNED_SIZE)
-	Fabric.card_button(b, UiStyle.GOLD if picked else (UiStyle.MOSS if shines else UiStyle.EDGE), Fabric.FELT, picked)
-	var icon: RewardIcon = RewardIcon.picture_of(picture, shop.config.rarity_color(rarity), rarity, OWNED_ICON)
-	icon.position = (OWNED_SIZE - Vector2(OWNED_ICON, OWNED_ICON)) * 0.5
-	icon.size = Vector2(OWNED_ICON, OWNED_ICON)
-	b.add_child(icon)
-	if tag != "":
-		var words: Label = UiStyle.label(tag, 24, UiStyle.GOLD)
-		words.position = Vector2(10.0, 40.0)
-		b.add_child(words)
-	_owned_box.add_child(b)
-	_owned.append(b)
-	return b
-
-
 static func roman(level: int) -> String:
 	return ["I", "II", "III", "IV", "V"][clampi(level, 1, 5) - 1]
-
-
-func _fill_detail() -> void:
-	var offer: ShopOffer = selected_offer() if selected_weapon == null and selected_relic == null else null
-	_second.visible = false
-	_note.text = ""
-	_action.disabled = true
-	_action.modulate = Color.WHITE
-	_action.icon = Fabric.SCRAPS_ICON
-	var paths: Array[StringName] = []
-	if offer != null:
-		_write_detail(offer.title(), offer.kind_line(), offer.description(shop.build))
-		paths = offer.paths()
-		_action.disabled = false
-		_action.text = tr(&"SHOP_FREE") if offer.price == 0 else tr(&"SHOP_BUY") % offer.price
-		_action.icon = null if offer.price == 0 else Fabric.SCRAPS_ICON
-		_action.modulate = Color.WHITE if shop.can_buy(selected_slot) else POOR_TINT
-		var why: StringName = offer.refusal(shop.build)
-		_note.text = tr(why) if why != &"" else ""
-		_second.visible = true
-		_second.text = tr(&"SHOP_UNLOCK") if offer.locked else tr(&"SHOP_LOCK")
-	elif selected_weapon != null:
-		var lines: String = WeaponOffer.describe(selected_weapon.data, selected_weapon.level)
-		if selected_weapon.part != null:
-			lines += "\n" + StatText.paint("%s: %s" % [tr(selected_weapon.part.name_key), selected_weapon.part.rule_text()], UiStyle.GOLD)
-		_write_detail(tr(selected_weapon.data.name_key), WeaponOffer.kind_of(selected_weapon.data, selected_weapon.level), lines)
-		paths = selected_weapon.data.paths
-		_action.text = tr(&"SHOP_SELL") % shop.sell_price_of(selected_weapon)
-		_action.disabled = not shop.can_sell_weapon(selected_weapon)
-		_note.text = tr(&"SHOP_LAST_WEAPON") if _action.disabled else ""
-		_second.visible = shop.build.can_combine(selected_weapon)
-		_second.text = tr(&"SHOP_COMBINE")
-	elif selected_relic != null:
-		_write_detail(tr(selected_relic.name_key), tr(StringName("RARITY_%d" % selected_relic.rarity)),
-			RelicOffer.describe(selected_relic, shop.build.relic_count(selected_relic.id)))
-		paths = selected_relic.paths
-		_action.text = tr(&"SHOP_SELL") % shop.relic_sell_price(selected_relic)
-		_action.disabled = false
-	else:
-		_write_detail(tr(&"SHOP_EMPTY"), "", "")
-		_action.text = "—"
-		_action.icon = null
-	_fill_paths(paths)
-
-
-func _write_detail(title: String, kind: String, text: String) -> void:
-	_detail_title.add_theme_font_size_override(&"font_size", Fabric.font_size_for(title, 36, DETAIL_ROOM.x))
-	_detail_title.text = title
-	_detail_kind.text = kind
-	Fabric.fill_rich(_detail_text, text, 27, 18, DETAIL_ROOM)
-
-
-## The weapon whose family is explained: the one for sale or in hand that is selected.
-func _family_selected() -> WeaponOffer:
-	if selected_weapon != null:
-		return WeaponOffer.new(selected_weapon.data, selected_weapon.level)
-	return selected_offer() as WeaponOffer
 
 
 static func _clear(box: Node) -> void:
@@ -451,25 +378,26 @@ static func _clear(box: Node) -> void:
 # Actions
 # ---------------------------------------------------------------------------
 
-## The main button: buys the offer selected, or sells what is in hand.
+## Buys the offer selected, or sells what is in hand.
 func press_action() -> void:
 	if selected_weapon != null:
 		if shop.sell_weapon(selected_weapon):
 			_sold()
 	elif selected_relic != null:
-		if shop.sell_relic(selected_relic):
-			_sold()
+		_sell_find(selected_relic)
 	elif selected_offer() != null:
 		press_buy(selected_slot)
 
 
-## The second button: keeps an offer for the next shop, or combines two weapons.
+## Keeps an offer for the next shop, or combines two weapons.
 func press_second() -> void:
 	if selected_weapon != null:
 		if shop.combine(selected_weapon):
 			AudioManager.play_sfx(&"fusion")
-			_sparks.burst_on(_owned_box, UiStyle.GOLD, 26)
-			UiStyle.focus(_action if not _action.disabled else _next)
+			_sparks.burst_on(weapons_panel, UiStyle.GOLD, 26)
+			refresh()
+			var goal: Button = weapons_panel.main_button()
+			UiStyle.focus(goal if goal != null else _card_or_next())
 	elif selected_offer() != null:
 		press_lock(selected_slot)
 
@@ -485,7 +413,7 @@ func press_buy(slot: int) -> void:
 		if shop.config.vendor != null:
 			say(shop.config.vendor.bought)
 		refresh()
-		UiStyle.focus(_cards[selected_slot] if selected_slot >= 0 else _next)
+		UiStyle.focus(_card_or_next())
 	elif shop.config.vendor != null:
 		say(shop.config.vendor.broke)
 
@@ -506,14 +434,31 @@ func press_reroll() -> void:
 		say(shop.config.vendor.broke)
 
 
+func _sell_find(relic: RelicData) -> void:
+	if not shop.sell_relic(relic):
+		return
+	_sold()
+	if stats_sheet.visible and not shop.build.has_relic(relic.id):
+		stats_sheet.close_sheet()
+
+
 func _sold() -> void:
 	AudioManager.play_sfx(&"luz_pickup")
 	_bounce(_luz)
 	refresh()
-	UiStyle.focus(_cards[selected_slot] if selected_slot >= 0 else _next)
+	UiStyle.focus(_card_or_next())
 
 
-## B goes from the button back to the card.
+## "Ver tudo" closed: back to what was selected before it.
+func _on_sheet_closed() -> void:
+	if not visible:
+		return
+	if selected_relic != null:
+		_select(-1)
+	_focus_again(stats_sheet.return_to())
+
+
+## B goes from a price, a padlock or the buttons of a weapon back to the card or the weapon.
 func _unhandled_input(event: InputEvent) -> void:
 	if not visible or stats_sheet.visible or table.cinema.visible:
 		return
@@ -527,10 +472,18 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		press_tab(false)
 		return
-	var focused: Control = get_viewport().gui_get_focus_owner()
-	if (focused == _action or focused == _second) and selected_slot >= 0:
-		UiStyle.focus(_cards[selected_slot])
+	if selected_weapon != null:
+		var index: int = shop.build.weapons.find(selected_weapon)
 		get_viewport().set_input_as_handled()
+		_select(-1)
+		UiStyle.focus(weapons_panel.buttons[index])
+		return
+	var focused: Control = get_viewport().gui_get_focus_owner()
+	for card: ShopCard in _cards:
+		if not card.disabled and (focused == card.price or focused == card.padlock):
+			UiStyle.focus(card)
+			get_viewport().set_input_as_handled()
+			return
 
 
 ## One line of the vendor.
@@ -539,7 +492,7 @@ func say(lines: Array[StringName]) -> void:
 	if key == &"":
 		return
 	_last_line = key
-	Fabric.fill_label(_line, "\u201c%s\u201d" % tr(key), 24, 17, LINE_ROOM)
+	Fabric.fill_label(_line, tr(key), 26, ShopCard.SMALLEST, LINE_ROOM)
 	_portrait.speak()
 	AudioManager.play_sfx(&"malasartes")
 
@@ -562,138 +515,106 @@ func last_line() -> StringName:
 # ---------------------------------------------------------------------------
 
 func _build() -> void:
-	add_child(UiStyle.dim())
-	var box: VBoxContainer = UiStyle.column(10)
-	box.custom_minimum_size = Vector2(PAGE_WIDTH, 0.0)
-	var fit: FitBox = UiStyle.fit(box, 10.0)
+	add_child(Fabric.night())
+	var page: Control = Control.new()
+	page.name = "Page"
+	page.custom_minimum_size = PAGE
+	var fit: FitBox = UiStyle.fit(page, 0.0)
 	fit.grow = GROW
 	add_child(fit)
-	box.add_child(_build_head())
-	_shop_page = UiStyle.column(10)
-	_shop_page.name = "ShopPage"
-	box.add_child(_shop_page)
-	_offers_box = UiStyle.row(CARD_GAP)
-	_shop_page.add_child(_offers_box)
-	var middle: HBoxContainer = UiStyle.row(CARD_GAP)
-	_shop_page.add_child(middle)
-	middle.add_child(_build_detail())
-	middle.add_child(stats_panel)
-	box.add_child(table)
-	var row: HBoxContainer = UiStyle.row(14, BoxContainer.ALIGNMENT_BEGIN)
-	box.add_child(row)
-	_owned_box = UiStyle.row(6, BoxContainer.ALIGNMENT_BEGIN)
-	var scroll: ScrollContainer = ScrollContainer.new()
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size = Vector2(0.0, OWNED_SIZE.y + 14.0)
-	scroll.follow_focus = true
-	var things: HBoxContainer = UiStyle.row(0, BoxContainer.ALIGNMENT_BEGIN)
-	things.add_child(_owned_box)
-	things.add_child(table.living_box)
-	# Room for the thick border of the selected one, which would be cut at the edge.
-	var room: MarginContainer = MarginContainer.new()
-	room.add_theme_constant_override(&"margin_top", 7)
-	room.add_theme_constant_override(&"margin_bottom", 7)
-	room.add_child(things)
-	scroll.add_child(room)
-	row.add_child(scroll)
-	_reroll = UiStyle.button("", 25, Vector2(320.0, 72.0), &"")
+	_build_head(page)
+	_shop_page = _layer(page, "ShopPage")
+	_offers_box = _layer(_shop_page, "Offers")
+	_offers_box.position = Vector2(EDGE, CARDS_TOP)
+	Fabric.put(_shop_page, weapons_panel, Rect2(Vector2(EDGE, BOTTOM_TOP), WeaponsPanel.SIZE))
+	weapons_panel.weapon_pressed.connect(press_weapon)
+	weapons_panel.combine_pressed.connect(press_second)
+	weapons_panel.sell_pressed.connect(press_action)
+	Fabric.put(_shop_page, stats_panel, Rect2(Vector2(EDGE + WeaponsPanel.SIZE.x + 20.0, BOTTOM_TOP), StatsPanel.SIZE))
+	stats_panel.relic_pressed.connect(_press_find)
+	stats_panel.all_asked.connect(press_see_all)
+	_reroll = Fabric.cloth_button(UiStyle.button("", 32, Vector2.ZERO, &""))
 	_reroll.name = "Reroll"
-	Fabric.with_scraps(Fabric.sewing_button(_reroll, 24.0), 36)
 	_reroll.pressed.connect(press_reroll)
-	row.add_child(_reroll)
-	_next = UiStyle.button_key(&"SHOP_NEXT_WAVE", 28, Vector2(270.0, 72.0))
+	Fabric.put(_shop_page, _reroll, Rect2(RIGHT_LEFT, BOTTOM_TOP, RIGHT_WIDTH, REROLL_HEIGHT))
+	_table_page = _layer(page, "TablePage")
+	_table_page.add_child(table)
+	table.position = Vector2(EDGE, 96.0)
+	var living: PanelContainer = PanelContainer.new()
+	living.name = "LivingPanel"
+	living.add_theme_stylebox_override(&"panel", Fabric.quiet_panel(16.0))
+	living.add_child(table.living_box)
+	Fabric.put(_table_page, living, Rect2(Vector2(EDGE, LIVING_TOP), LIVING_SIZE))
+	# The largest button, below the other one and apart from it.
+	_next = Fabric.cloth_button(UiStyle.button_key(&"SHOP_NEXT_WAVE", 40, Vector2.ZERO), Fabric.ORANGE)
 	_next.name = "NextWave"
-	Fabric.sewing_button(_next, 24.0)
 	_next.pressed.connect(close_screen)
-	row.add_child(_next)
+	Fabric.put(page, _next, Rect2(RIGHT_LEFT, BOTTOM_TOP + 114.0, RIGHT_WIDTH, 159.0))
 	_sparks = UiSparks.new()
 	_sparks.name = "Sparks"
 	add_child(stats_sheet)
+	stats_sheet.closed.connect(_on_sheet_closed)
+	stats_sheet.sell_pressed.connect(_sell_find)
 	add_child(table.guide)
 	add_child(table.cinema)
 	add_child(_sparks)
 
 
-## The two tabs, the piggy bank with what he says, and the scraps.
-func _build_head() -> HBoxContainer:
-	var line: HBoxContainer = UiStyle.row(12, BoxContainer.ALIGNMENT_BEGIN)
-	line.name = "Head"
-	_shop_tab = Fabric.sewing_button(UiStyle.button_key(&"SHOP_TITLE", 28, Vector2(140.0, 72.0)), 26.0)
-	_shop_tab.name = "ShopTab"
-	_shop_tab.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_shop_tab.pressed.connect(press_tab.bind(false))
-	line.add_child(_shop_tab)
-	_table_tab = Fabric.sewing_button(UiStyle.button("", 28, Vector2(384.0, 72.0)), 28.0)
-	_table_tab.name = "TableTab"
-	_table_tab.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	Fabric.with_scraps(_table_tab, 46)
-	_table_tab.icon = Fabric.GOLDEN_THREAD
-	_table_tab.visible = false
-	_table_tab.pressed.connect(press_tab.bind(true))
-	line.add_child(_table_tab)
-	_tab_glow = TabGlow.new()
-	_table_tab.add_child(_tab_glow)
+func _layer(on: Control, id: String) -> Control:
+	var out: Control = Control.new()
+	out.name = id
+	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	on.add_child(out)
+	return out
+
+
+## The piggy bank with what he says, the two tabs, and the scraps.
+func _build_head(page: Control) -> void:
 	_portrait = VendorPortrait.new()
 	_portrait.name = "Vendor"
-	line.add_child(_portrait)
-	_portrait.custom_minimum_size = Vector2(76.0, 76.0)
-	_line = UiStyle.label("", 24, UiStyle.BONE)
+	Fabric.put(page, _portrait, Rect2(EDGE, 8.0, 78.0, 78.0))
+	var paper: PanelContainer = PanelContainer.new()
+	paper.name = "Speech"
+	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	paper.add_theme_stylebox_override(&"panel", Fabric.quiet_panel(12.0, Color("ffe9c4"), Color("d9573f")))
+	Fabric.put(page, paper, Rect2(122.0, 5.0, LINE_ROOM.x + 40.0, LINE_ROOM.y + 24.0))
+	_line = Fabric.ink_label("", 26)
 	_line.name = "Line"
 	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_line.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_line.custom_minimum_size = LINE_ROOM
-	_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	line.add_child(_line)
+	_line.add_theme_constant_override(&"line_spacing", -6)
+	paper.add_child(_line)
+	_shop_tab = Fabric.cloth_button(UiStyle.button_key(&"SHOP_TITLE", 32, Vector2.ZERO), Fabric.YELLOW)
+	_shop_tab.name = "ShopTab"
+	_shop_tab.pressed.connect(press_tab.bind(false))
+	Fabric.put(page, _shop_tab, Rect2(702.0, HEAD_TOP, 170.0, TAB_HEIGHT))
+	_table_tab = Fabric.cloth_button(UiStyle.button("", 32, Vector2.ZERO))
+	_table_tab.name = "TableTab"
+	_table_tab.visible = false
+	_table_tab.pressed.connect(press_tab.bind(true))
+	Fabric.put(page, _table_tab, Rect2(890.0, HEAD_TOP, 360.0, TAB_HEIGHT))
+	var line: HBoxContainer = UiStyle.row(12)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Fabric.put(_table_tab, line, Rect2(10.0, 4.0, 340.0, TAB_HEIGHT - 15.0))
+	_table_words = Fabric.ink_label(&"SEW_TAB", 32)
+	_table_words.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_ALWAYS
+	line.add_child(_table_words)
+	_badge = PanelContainer.new()
+	_badge.name = "Ready"
+	_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_badge.custom_minimum_size = Vector2(38.0, 36.0)
+	_badge.add_theme_stylebox_override(&"panel", UiStyle.flat(Color("f0485a"), 18))
+	_badge_count = UiStyle.label("", 26, Color.WHITE)
+	_badge_count.add_theme_constant_override(&"outline_size", 0)
+	_badge_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_badge.add_child(_badge_count)
+	line.add_child(_badge)
+	_tab_glow = TabGlow.new()
+	_table_tab.add_child(_tab_glow)
 	_luz = ScrapsPatch.new()
 	_luz.name = "Scraps"
-	_luz.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	line.add_child(_luz)
-	return line
+	page.add_child(_luz)
+	_luz.position = Vector2(PAGE.x - EDGE - _luz.size.x, 4.0)
 
-
-func _build_detail() -> PanelContainer:
-	var panel: PanelContainer = PanelContainer.new()
-	panel.name = "Detail"
-	panel.custom_minimum_size = DETAIL_SIZE
-	panel.add_theme_stylebox_override(&"panel", Fabric.panel(UiStyle.GOLD.darkened(0.1), Fabric.FELT, 0.0, 29.0))
-	var line: HBoxContainer = UiStyle.row(16, BoxContainer.ALIGNMENT_BEGIN)
-	panel.add_child(line)
-	var column: VBoxContainer = UiStyle.column(2, BoxContainer.ALIGNMENT_BEGIN)
-	column.custom_minimum_size = Vector2(DETAIL_ROOM.x, 0.0)
-	line.add_child(column)
-	_detail_title = UiStyle.heading("", 36)
-	_detail_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	column.add_child(_detail_title)
-	var about: HBoxContainer = UiStyle.row(16, BoxContainer.ALIGNMENT_BEGIN)
-	column.add_child(about)
-	_detail_kind = UiStyle.label("", 22, UiStyle.MUTED)
-	about.add_child(_detail_kind)
-	_detail_paths = UiStyle.row(7, BoxContainer.ALIGNMENT_BEGIN)
-	_detail_paths.name = "Paths"
-	about.add_child(_detail_paths)
-	_detail_text = UiStyle.rich(27)
-	_detail_text.name = "Text"
-	_detail_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_detail_text.custom_minimum_size = Vector2(DETAIL_ROOM.x, 0.0)
-	column.add_child(_detail_text)
-	var buttons: VBoxContainer = UiStyle.column(12)
-	buttons.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	line.add_child(buttons)
-	# The sale has a sound of its own.
-	_action = UiStyle.button("", 26, ACTION_SIZE, &"")
-	_action.name = "Action"
-	Fabric.with_scraps(Fabric.sewing_button(_action, 26.0), 36)
-	_action.pressed.connect(press_action)
-	buttons.add_child(_action)
-	_second = UiStyle.button("", 26, Vector2(ACTION_SIZE.x, 62.0))
-	_second.name = "Second"
-	Fabric.sewing_button(_second, 24.0)
-	_second.pressed.connect(press_second)
-	buttons.add_child(_second)
-	_note = UiStyle.label("", 21, UiStyle.RED)
-	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_note.custom_minimum_size = Vector2(ACTION_SIZE.x, 0.0)
-	buttons.add_child(_note)
-	return panel

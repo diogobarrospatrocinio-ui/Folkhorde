@@ -33,6 +33,7 @@ id = &"lua_cheia"
 name_key = &"RELIC_LUA_CHEIA_NAME"
 icon = ExtResource("icon")
 description_key = &"RELIC_LUA_CHEIA_DESC"
+short_key = &"RELIC_LUA_CHEIA_SHORT"
 paths = Array[StringName]([&"multidao", &"veteranos"])
 needs_allies = true
 rarity = 2

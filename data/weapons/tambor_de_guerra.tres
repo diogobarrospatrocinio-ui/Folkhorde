@@ -17,6 +17,7 @@ trauma = 0.12
 name_key = &"WEAPON_TAMBOR_DE_GUERRA_NAME"
 icon = ExtResource("icon")
 description_key = &"WEAPON_TAMBOR_DE_GUERRA_DESC"
+short_key = &"WEAPON_TAMBOR_DE_GUERRA_SHORT"
 visual = ExtResource("2_batida_do_tambor")
 max_level = 4
 damage = PackedFloat32Array(13, 21, 35, 58)

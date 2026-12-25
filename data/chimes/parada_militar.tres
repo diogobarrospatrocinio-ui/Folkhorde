@@ -10,6 +10,7 @@ script = ExtResource("1")
 id = &"parada_militar"
 name_key = &"CHIME_PARADA_MILITAR"
 rule_key = &"CHIME_PARADA_MILITAR_RULE"
+short_key = &"CHIME_PARADA_MILITAR_SHORT"
 icon = ExtResource("icon")
 duration = 6.0
 sfx = &"chime_parade"

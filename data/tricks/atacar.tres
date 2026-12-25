@@ -47,6 +47,7 @@ script = ExtResource("1")
 id = &"atacar"
 name_key = &"TRICK_ATACAR"
 rule_key = &"TRICK_ATACAR_RULE"
+short_key = &"TRICK_ATACAR_SHORT"
 icon = ExtResource("icon")
 duration = 0.9
 sfx = &"trick_order"

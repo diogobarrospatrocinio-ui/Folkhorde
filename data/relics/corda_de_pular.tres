@@ -34,6 +34,7 @@ id = &"corda_de_pular"
 name_key = &"RELIC_CORDA_DE_PULAR_NAME"
 icon = ExtResource("icon")
 description_key = &"RELIC_CORDA_DE_PULAR_DESC"
+short_key = &"RELIC_CORDA_DE_PULAR_SHORT"
 rarity = 1
 base_price = 28
 guardians = Array[StringName]([&"ibere"])

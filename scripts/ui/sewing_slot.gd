@@ -5,7 +5,7 @@ extends Button
 
 const SILHOUETTE: Color = Color(0.09, 0.06, 0.17)
 ## The number, and the word of its unit in small letters.
-const UNIT_LINE: String = "%s [font_size=18]%s[/font_size]"
+const UNIT_LINE: String = "%s [font_size=24]%s[/font_size]"
 
 var icon_side: float = 118.0
 var _name: Label
@@ -95,7 +95,7 @@ func _show(image: Texture2D, title: String) -> void:
 	var largest: int = 27
 	for word: String in title.split(" "):
 		largest = mini(largest, Fabric.font_size_for(word, 27, width - 6.0))
-	Fabric.fill_label(_name, title, largest, 16, Vector2(width, 72.0))
+	Fabric.fill_label(_name, title, largest, 22, Vector2(width, 72.0))
 
 
 func _clear_patch() -> void:

@@ -62,6 +62,51 @@ static func number(value: float) -> String:
 	return text.replace(".", ",") if TranslationServer.get_locale().begins_with("pt") else text
 
 
+## How many units, not a share of something.
+const COUNTS: Array[StatModifierData.Stat] = [
+	StatModifierData.Stat.TRIBE_FORCE, StatModifierData.Stat.FUSION_COUNT, StatModifierData.Stat.FUSION_MAX_LEVEL,
+	StatModifierData.Stat.DODGE_HEAL]
+
+
+## The number of a card, always with its sign: "+12%", "-1", "+0,1 s". Empty for a rule that is
+## simply on.
+static func big_number(stat: StatModifierData.Stat, value: float) -> String:
+	if stat == StatModifierData.Stat.FUSE_ALWAYS:
+		return ""
+	if ATTRIBUTES.has(stat):
+		return amount(stat, value)
+	var text: String
+	if COUNTS.has(stat):
+		text = RuleText.number(absf(value))
+	elif stat == StatModifierData.Stat.DODGE_WINDOW:
+		text = "%s s" % RuleText.number(absf(value))
+	else:
+		text = "%s%%" % RuleText.number(absf(value) * 100.0)
+	return ("-" if value < 0.0 else "+") + text
+
+
+static var _icons: Dictionary[StatModifierData.Stat, Texture2D] = {}
+
+
+## The picture of an attribute is the one of its level card.
+static func icon_of(stat: StatModifierData.Stat) -> Texture2D:
+	if _icons.is_empty():
+		var levels: LevelUpConfig = load("res://data/level_up_config.tres") as LevelUpConfig
+		for boon: BoonData in levels.attributes:
+			_icons[boon.modifiers_per_level[0].stat] = boon.icon
+	return _icons.get(stat, null)
+
+
+## The few words after the number of a card: "de ritmo".
+static func short_words(stat: StatModifierData.Stat) -> String:
+	return RuleText.fill(StringName("SHORT_%s" % _id(stat)), CROWD)
+
+
+## The name of an attribute in one or two words, for the small plates of the shop.
+static func tag_of(stat: StatModifierData.Stat) -> String:
+	return TranslationServer.translate(StringName("TAG_%s" % _id(stat)))
+
+
 static func line(modifier: StatModifierData, scale: float = 1.0) -> String:
 	var value: float = modifier.value * scale
 	if ATTRIBUTES.has(modifier.stat):

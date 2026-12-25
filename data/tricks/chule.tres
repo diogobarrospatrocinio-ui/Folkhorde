@@ -48,6 +48,7 @@ script = ExtResource("1")
 id = &"chule"
 name_key = &"TRICK_CHULE"
 rule_key = &"TRICK_CHULE_RULE"
+short_key = &"TRICK_CHULE_SHORT"
 icon = ExtResource("icon")
 duration = 2.0
 sfx = &"trick_stink"

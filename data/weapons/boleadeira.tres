@@ -17,6 +17,7 @@ sfx = &"bolas"
 name_key = &"WEAPON_BOLEADEIRA_NAME"
 icon = ExtResource("icon")
 description_key = &"WEAPON_BOLEADEIRA_DESC"
+short_key = &"WEAPON_BOLEADEIRA_SHORT"
 reach = 9.0
 visual = ExtResource("2_laco_da_boleadeira")
 max_level = 4

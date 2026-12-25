@@ -35,6 +35,10 @@ func kind_line() -> String:
 	return tr(&"SHOP_KIND_TRAINING")
 
 
+func card_lines(_build: RunBuild = null) -> Array[EffectLine]:
+	return EffectLine.parse(tr(&"SHOP_TRAINING_LINE") % [training.force_per_level, tr(bonus.name_key)])
+
+
 func description(_build: RunBuild = null) -> String:
 	return tr(description_key()) % [training.force_per_level, tr(bonus.name_key)]
 

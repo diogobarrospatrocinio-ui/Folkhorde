@@ -54,6 +54,7 @@ ready = true
 script = ExtResource("script")
 id = &"bebe"
 display_name_key = &"GUARDIAN_BEBE_NAME"
+short_name_key = &"SOCK_BEBE_SHORT"
 description_key = &"GUARDIAN_BEBE_DESC"
 style_key = &"GUARDIAN_BEBE_STYLE"
 mesh = ExtResource("mesh")

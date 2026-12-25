@@ -54,6 +54,7 @@ ready = true
 script = ExtResource("script")
 id = &"ibere"
 display_name_key = &"GUARDIAN_IBERE_NAME"
+short_name_key = &"SOCK_IBERE_SHORT"
 description_key = &"GUARDIAN_IBERE_DESC"
 style_key = &"GUARDIAN_IBERE_STYLE"
 mesh = ExtResource("mesh")

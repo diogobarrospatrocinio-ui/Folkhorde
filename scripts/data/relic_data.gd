@@ -11,6 +11,8 @@ enum Rarity { COMMON, RARE, EPIC, LEGENDARY }
 @export var icon: Texture2D
 ## What the lines of its modifiers do not say (triggers, rules); empty = nothing more.
 @export var description_key: StringName = &""
+## The same in two short lines, for the card of the shop (EffectLine).
+@export var short_key: StringName = &""
 @export var rarity: Rarity = Rarity.COMMON
 ## Price in Luz at wave 1 (ShopConfig makes it grow every wave).
 @export_range(0, 10000, 1) var base_price: int = 20

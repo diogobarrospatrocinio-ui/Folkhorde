@@ -8,6 +8,7 @@ extends RefCounted
 ##   {freed_power.per_toy%}   a property of a resource inside the resource
 ##   {triggers.0.interval}    the same through an item of a list
 ##   {mod.WEAPON_DAMAGE%}     a modifier of the list passive_modifiers, without its sign
+## A bar parts the big number of a card from its words (EffectLine); in a sentence it is a space.
 ## No digit is ever typed in one of these sentences (tests/test_rule_text.gd).
 
 const MODIFIER: String = "mod."
@@ -17,6 +18,15 @@ const MODIFIER_LISTS: Array[StringName] = [&"passive_modifiers", &"modifiers"]
 ## The translation of [param key] filled from [param data]; [param over] has values that win
 ## (the changes of an upgrade).
 static func fill(key: StringName, data: Resource, over: Dictionary = {}) -> String:
+	return fill_bars(key, data, over).replace(EffectLine.BAR, " ")
+
+
+## The same text with its bars, and the lines it has as a card (EffectLine).
+static func lines(key: StringName, data: Resource, over: Dictionary = {}) -> Array[EffectLine]:
+	return EffectLine.parse(fill_bars(key, data, over))
+
+
+static func fill_bars(key: StringName, data: Resource, over: Dictionary = {}) -> String:
 	var text: String = TranslationServer.translate(key)
 	# A number never leaves its unit in the line above.
 	for unit: String in ["s", "m"]:

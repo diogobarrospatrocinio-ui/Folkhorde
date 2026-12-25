@@ -1,70 +1,65 @@
 class_name SockDetails
 extends Control
-## "Ver mais" of the choice of the sock: the style, the numbers (life, speed, light, crew...) and
-## its two Truques. Everything is written by RuleText from the data, so that a sock never says
-## something it does not do.
+## What touching the big sock tells: who it is, and the numbers that are nice to know but do not
+## decide (light, healing, the most a hit takes, limit of the crew) with the best Noite won with
+## it. Everything is written by RuleText from the data.
 
 signal closed()
 
-const LEFT_WIDTH: float = 700.0
-const RIGHT_WIDTH: float = 980.0
-const TEXT_SIZE: int = 36
+const PANEL_SIZE: Vector2 = Vector2(980.0, 700.0)
+const INSIDE: float = 910.0
+const LINES: Array[StringName] = [&"SOCK_LIGHT", &"SOCK_REST", &"SOCK_HIT"]
 
 var _title: Label
 var _about: Label
 var _best: Label
-var _numbers: VBoxContainer
-var _rules: RichTextLabel
+var _numbers: SockStrips
 var _close: Button
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(UiStyle.dim())
-	var panel: PanelContainer = PanelContainer.new()
+	var back: ColorRect = UiStyle.dim()
+	back.gui_input.connect(_on_dim_input)
+	add_child(back)
+	var page: Control = Control.new()
+	page.custom_minimum_size = ShopScreen.PAGE
+	page.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fit: FitBox = UiStyle.fit(page, 0.0)
+	fit.grow = ShopScreen.GROW
+	fit.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(fit)
+	var panel: Panel = Panel.new()
+	panel.name = "Panel"
 	panel.add_theme_stylebox_override(&"panel", Fabric.panel(UiStyle.GOLD, Fabric.FELT, 0.0, 34.0))
-	add_child(UiStyle.fit(panel, 14.0))
-	var page: VBoxContainer = UiStyle.column(16)
-	panel.add_child(page)
-	_title = UiStyle.heading("", 60)
-	page.add_child(_title)
-	_about = _line(TEXT_SIZE, UiStyle.BONE)
-	page.add_child(_about)
-	var row: HBoxContainer = UiStyle.row(44)
-	page.add_child(row)
-	_numbers = UiStyle.column(6, BoxContainer.ALIGNMENT_BEGIN)
-	_numbers.custom_minimum_size = Vector2(LEFT_WIDTH, 0.0)
-	row.add_child(_numbers)
-	_rules = UiStyle.rich(TEXT_SIZE)
-	_rules.name = "Rules"
-	_rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_rules.custom_minimum_size = Vector2(RIGHT_WIDTH, 0.0)
-	_rules.add_theme_constant_override(&"line_separation", 6)
-	row.add_child(_rules)
-	_best = _line(30, UiStyle.MUTED)
-	page.add_child(_best)
-	_close = Fabric.sewing_button(UiStyle.button_key(&"SOCK_CLOSE", 38, Vector2(340.0, 80.0), &"ui_back"))
+	Fabric.put(page, panel, Rect2((ShopScreen.PAGE - PANEL_SIZE) * 0.5, PANEL_SIZE))
+	var left: float = (PANEL_SIZE.x - INSIDE) * 0.5
+	_title = UiStyle.heading("", 54)
+	Fabric.put(panel, _title, Rect2(left, 22.0, INSIDE, 68.0))
+	_about = _line(28, Fabric.CREAM)
+	Fabric.put(panel, _about, Rect2(left, 94.0, INSIDE, 72.0))
+	_numbers = SockStrips.new()
+	_numbers.name = "Numbers"
+	_numbers.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Fabric.put(panel, _numbers, Rect2(left, 176.0, INSIDE, 348.0))
+	_best = _line(28, UiStyle.GOLD)
+	Fabric.put(panel, _best, Rect2(left, 534.0, INSIDE, 40.0))
+	_close = Fabric.cloth_button(UiStyle.button_key(&"SOCK_CLOSE", 32, Vector2.ZERO, &"ui_back"))
 	_close.name = "Close"
-	_close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_close.pressed.connect(close)
-	page.add_child(_close)
+	Fabric.put(panel, _close, Rect2((PANEL_SIZE.x - 320.0) * 0.5, 586.0, 320.0, 88.0))
 	visible = false
 
 
 func open(guardian: GuardianData) -> void:
 	_title.text = tr(guardian.display_name_key)
 	_title.add_theme_color_override(&"font_color", guardian.color)
-	_about.text = tr(guardian.description_key)
-	for old: Node in _numbers.get_children():
-		_numbers.remove_child(old)
-		old.queue_free()
-	for text: String in numbers_of(guardian):
-		var line: Label = UiStyle.label(text, TEXT_SIZE, Fabric.CREAM)
-		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_numbers.add_child(line)
-	_rules.text = "\n".join(tricks_of(guardian))
+	Fabric.fill_label(_about, tr(guardian.description_key), 28, 24, Vector2(INSIDE, 72.0))
+	var none: Array[EffectLine] = []
+	_numbers.show_lines(lines_of(guardian), none, Vector2(INSIDE, 348.0), false)
 	var best: int = SaveSystem.sock_night(guardian.id)
-	_best.text = tr(&"MENU_BEST_NIGHT") % [best, tr(GuardianSelect.NIGHTS.night(best).name_key)] if best > 0 else tr(&"MENU_BEST_NIGHT_NONE")
+	Fabric.fill_label(_best, tr(&"MENU_BEST_NIGHT") % [best, tr(GuardianSelect.NIGHTS.night(best).name_key)] if best > 0 else tr(&"MENU_BEST_NIGHT_NONE"),
+		28, 24, Vector2(INSIDE, 40.0))
 	visible = true
 	UiStyle.focus(_close)
 
@@ -75,34 +70,30 @@ func close() -> void:
 		closed.emit()
 
 
-## The numbers every sock has, one per line: life, speed, light, healing, crew...
-static func numbers_of(guardian: GuardianData) -> PackedStringArray:
-	var all: PackedStringArray = PackedStringArray([RuleText.fill(&"SOCK_BASE", guardian)])
+## The numbers that do not decide, one line each.
+static func lines_of(guardian: GuardianData) -> Array[EffectLine]:
+	var keys: Array[StringName] = LINES.duplicate()
 	if guardian.freed_power == null:
-		all.append(RuleText.fill(&"SOCK_BASE_CREW", guardian))
-	all.append(RuleText.fill(&"SOCK_BASE_HIT", guardian))
-	var out: PackedStringArray = PackedStringArray()
-	for text: String in " · ".join(all).split(" · "):
-		out.append(text.left(1).to_upper() + text.substr(1))
+		keys.append(&"SOCK_CREW_LIMIT")
+	for good: bool in [true, false] as Array[bool]:
+		for line: SockLineData in guardian.lines_of(good, true):
+			keys.append(line.key)
+	var out: Array[EffectLine] = []
+	for key: StringName in keys:
+		out.append_array(RuleText.lines(key, guardian))
 	return out
 
 
-## Its two Truques with the exact rule, also the one still to be unlocked.
-static func tricks_of(guardian: GuardianData) -> PackedStringArray:
-	var out: PackedStringArray = PackedStringArray()
-	for trick: TrickData in guardian.tricks:
-		out.append(StatText.paint("%s: %s" % [_say(&"MENU_CHOOSE_TRICK"), _say(trick.name_key)], UiStyle.GOLD))
-		out.append(trick.rule_text())
-		out.append(StatText.paint(_say(&"MENU_RECHARGE") % RuleText.number(trick.cooldown), Fabric.THREAD))
-	return out
-
-
-static func _say(key: StringName) -> String:
-	return TranslationServer.translate(key)
+func _on_dim_input(event: InputEvent) -> void:
+	var click: InputEventMouseButton = event as InputEventMouseButton
+	if click != null and click.pressed:
+		AudioManager.play_sfx(&"ui_back")
+		close()
 
 
 func _line(font_size: int, color: Color) -> Label:
-	var out: Label = UiStyle.label("", font_size, color)
+	var out: Label = Fabric.ink_label("", font_size, color)
 	out.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	out.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	out.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return out

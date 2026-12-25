@@ -8,6 +8,7 @@ script = ExtResource("1")
 id = &"birra"
 name_key = &"CHIME_BIRRA"
 rule_key = &"CHIME_BIRRA_RULE"
+short_key = &"CHIME_BIRRA_SHORT"
 icon = ExtResource("icon")
 duration = 6.0
 sfx = &"chime_tantrum"

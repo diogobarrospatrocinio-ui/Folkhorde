@@ -53,6 +53,7 @@ ready = true
 script = ExtResource("script")
 id = &"general"
 display_name_key = &"GUARDIAN_GENERAL_NAME"
+short_name_key = &"SOCK_GENERAL_SHORT"
 description_key = &"GUARDIAN_GENERAL_DESC"
 style_key = &"GUARDIAN_GENERAL_STYLE"
 mesh = ExtResource("mesh")

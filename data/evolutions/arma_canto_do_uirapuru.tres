@@ -15,6 +15,7 @@ sfx = &"rattle"
 name_key = &"EVOLUTION_CANTO_DO_UIRAPURU_NAME"
 icon = ExtResource("icon")
 description_key = &"EVOLUTION_CANTO_DO_UIRAPURU_DESC"
+short_key = &"EVOLUTION_CANTO_DO_UIRAPURU_SHORT"
 max_level = 1
 interval = PackedFloat32Array(4.5)
 radius = PackedFloat32Array(7.0)

@@ -8,6 +8,7 @@ script = ExtResource("1")
 id = &"maquina_de_lavar"
 name_key = &"CHIME_MAQUINA_DE_LAVAR"
 rule_key = &"CHIME_MAQUINA_DE_LAVAR_RULE"
+short_key = &"CHIME_MAQUINA_DE_LAVAR_SHORT"
 icon = ExtResource("icon")
 duration = 6.0
 sfx = &"chime_washer"

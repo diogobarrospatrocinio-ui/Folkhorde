@@ -9,17 +9,18 @@ extends VBoxContainer
 ## The holey sock has no crew: her sum is [weapon] + [pieces of a toy] = [weapon with a piece].
 ## The rules are in PatchworkSystem.
 
-const TOY_SIZE: Vector2 = Vector2(178.0, 138.0)
-const TOY_ICON: float = 74.0
-const THREAD_SIZE: Vector2 = Vector2(240.0, 138.0)
-const SLOT_SIZE: Vector2 = Vector2(188.0, 280.0)
-const RESULT_SIZE: Vector2 = Vector2(232.0, 280.0)
-const SLOT_ICON: float = 118.0
-const TEXT_ROOM: Vector2 = Vector2(520.0, 112.0)
-const BUTTON_SIZE: Vector2 = Vector2(400.0, 80.0)
+const TOY_SIZE: Vector2 = Vector2(218.0, 146.0)
+const TOY_ICON: float = 80.0
+const THREAD_SIZE: Vector2 = Vector2(248.0, 146.0)
+const SLOT_SIZE: Vector2 = Vector2(220.0, 316.0)
+const RESULT_SIZE: Vector2 = Vector2(270.0, 316.0)
+const SLOT_ICON: float = 140.0
+const TEXT_ROOM: Vector2 = Vector2(690.0, 122.0)
+const BUTTON_SIZE: Vector2 = Vector2(440.0, 92.0)
+const LIVING_ICON: float = 76.0
 const GOLD: Color = Color(1.0, 0.82, 0.3)
 const DIM: Color = Color(1.0, 1.0, 1.0, 0.28)
-const PART_SIDE: float = 34.0
+const PART_SIDE: float = 40.0
 
 var patchworks: PatchworkSystem
 var guide: SewingGuide
@@ -97,6 +98,23 @@ func units() -> Array[UnitData]:
 
 func anything_possible() -> bool:
 	return patchworks.anything_possible(wave)
+
+
+## How many recipes (or pieces, for the holey sock) can be sewn right now: the number of the tab.
+func ready_count() -> int:
+	if not anything_possible():
+		return 0
+	var out: int = 0
+	if _parts():
+		for piece: WeaponPartData in patchworks.config.weapon_parts:
+			for owned: OwnedWeapon in patchworks.build.weapons:
+				if patchworks.part_block(owned, piece) == PatchworkSystem.Block.NONE:
+					out += 1
+					break
+		return maxi(out, 1)
+	for data: PatchworkData in patchworks.recipes_now(wave):
+		out += 1 if patchworks.block_of(data) == PatchworkSystem.Block.NONE else 0
+	return maxi(out, 1)
 
 
 func recipe() -> PatchworkData:
@@ -298,7 +316,7 @@ func _fill_toys() -> void:
 	line.add_child(_threads)
 	var words: Label = UiStyle.label("", 23, Fabric.CREAM)
 	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Fabric.fill_label(words, tr(&"SEW_THREADS"), 23, 16, Vector2(THREAD_SIZE.x - 46.0, 34.0))
+	Fabric.fill_label(words, tr(&"SEW_THREADS"), 26, 22, Vector2(THREAD_SIZE.x - 46.0, 34.0))
 	column.add_child(words)
 	_toys_box.add_child(plate)
 
@@ -324,7 +342,7 @@ func _toy_button(unit: UnitData) -> Button:
 	var text: String = tr(unit.short_name_key) if from <= wave else tr(&"SEW_FROM_WAVE") % from
 	var words: Label = UiStyle.label("", 24, Fabric.CREAM)
 	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Fabric.fill_label(words, text, 24, 16, Vector2(TOY_SIZE.x - 42.0, 32.0))
+	Fabric.fill_label(words, text, 26, 24, Vector2(TOY_SIZE.x - 42.0, 32.0))
 	column.add_child(words)
 	button.pressed.connect(press_toy.bind(unit))
 	if not open:
@@ -409,8 +427,8 @@ func _write(title: String, kind: String, text: String, reason: String) -> void:
 	_title.add_theme_font_size_override(&"font_size", Fabric.font_size_for(title, 38, TEXT_ROOM.x - (130.0 if kind != "" else 0.0)))
 	_title.text = title
 	_kind.text = kind
-	Fabric.fill_rich(_text, text, 27, 18, TEXT_ROOM)
-	Fabric.fill_label(_note, reason, 23, 17, Vector2(TEXT_ROOM.x, 56.0))
+	Fabric.fill_rich(_text, text, 29, 24, TEXT_ROOM)
+	Fabric.fill_label(_note, reason, 26, 24, Vector2(TEXT_ROOM.x, 64.0))
 
 
 ## Why it cannot be sewn now, in one short line ("" = it can).
@@ -455,8 +473,9 @@ func _fill_living() -> void:
 	var count: int = build.weapons.size() if _parts() else patchworks.living.size()
 	var most: int = build.weapon_slots if _parts() else patchworks.cap()
 	var words: Label = UiStyle.label(tr(&"SEW_WEAPONS") if _parts() else tr(&"SEW_LIVING") % [count, most], 26, Fabric.CREAM)
-	words.custom_minimum_size = Vector2(230.0, 0.0)
+	words.custom_minimum_size = Vector2(290.0, 0.0)
 	words.size_flags_vertical = Control.SIZE_FILL
+	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	living_box.add_child(words)
 	for k: int in most:
@@ -470,15 +489,15 @@ func _fill_living() -> void:
 		button.name = "Living%d" % (k + 1)
 		var picked: bool = build.weapons[k] == weapon if _parts() else patchworks.living[k].original == recipe()
 		Fabric.card_button(button, GOLD if picked else UiStyle.EDGE, Fabric.FELT, picked)
-		var icon: TextureRect = Fabric.image(build.weapons[k].data.icon if _parts() else patchworks.living[k].original.icon, 58.0)
-		icon.position = (ShopScreen.OWNED_SIZE - Vector2(58.0, 58.0)) * 0.5
-		icon.size = Vector2(58.0, 58.0)
+		var icon: TextureRect = Fabric.image(build.weapons[k].data.icon if _parts() else patchworks.living[k].original.icon, LIVING_ICON)
+		icon.position = (ShopScreen.OWNED_SIZE - Vector2(LIVING_ICON, LIVING_ICON)) * 0.5
+		icon.size = Vector2(LIVING_ICON, LIVING_ICON)
 		button.add_child(icon)
 		if _parts():
 			add_part(button, build.weapons[k])
 		else:
 			var tag: Label = UiStyle.label(ShopScreen.roman(patchworks.living[k].level), 24, GOLD)
-			tag.position = Vector2(10.0, 40.0)
+			tag.position = Vector2(12.0, 58.0)
 			button.add_child(tag)
 		button.pressed.connect(press_living.bind(k))
 		living_box.add_child(button)
@@ -499,7 +518,7 @@ static func add_part(on: Control, owned: OwnedWeapon) -> void:
 func _build_sum() -> PanelContainer:
 	var panel: PanelContainer = PanelContainer.new()
 	panel.name = "Sum"
-	panel.custom_minimum_size = Vector2(ShopScreen.PAGE_WIDTH, 326.0)
+	panel.custom_minimum_size = Vector2(ShopScreen.PAGE_WIDTH, 360.0)
 	panel.add_theme_stylebox_override(&"panel", Fabric.panel(GOLD, Fabric.FELT, 0.0, 20.0))
 	var line: HBoxContainer = UiStyle.row(10)
 	panel.add_child(line)
@@ -507,7 +526,7 @@ func _build_sum() -> PanelContainer:
 	_slot_a.pressed.connect(_press_slot.bind(true))
 	_slot_b = SewingSlot.make("SlotB", SLOT_SIZE, SLOT_ICON)
 	_slot_b.pressed.connect(_press_slot.bind(false))
-	_result = SewingSlot.make("Result", RESULT_SIZE, 158.0)
+	_result = SewingSlot.make("Result", RESULT_SIZE, 184.0)
 	_result.focus_mode = Control.FOCUS_NONE
 	_result.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	line.add_child(_slot_a)
@@ -537,7 +556,7 @@ func _build_sum() -> PanelContainer:
 	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_note.custom_minimum_size = Vector2(TEXT_ROOM.x, 0.0)
 	column.add_child(_note)
-	_sew = Fabric.sewing_button(UiStyle.button("", 36, BUTTON_SIZE, &""), 24.0)
+	_sew = Fabric.cloth_button(UiStyle.button("", 38, BUTTON_SIZE, &""), Fabric.ORANGE, 24.0)
 	_sew.name = "Sew"
 	_sew.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	Fabric.with_scraps(_sew, 60)

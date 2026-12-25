@@ -16,6 +16,7 @@ sfx = &"blowgun"
 name_key = &"EVOLUTION_DARDO_DA_CORUJA_NAME"
 icon = ExtResource("icon")
 description_key = &"EVOLUTION_DARDO_DA_CORUJA_DESC"
+short_key = &"EVOLUTION_DARDO_DA_CORUJA_SHORT"
 max_level = 1
 darts = PackedFloat32Array(3)
 interval = PackedFloat32Array(0.44)

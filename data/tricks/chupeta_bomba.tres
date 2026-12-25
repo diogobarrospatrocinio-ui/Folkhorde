@@ -50,6 +50,7 @@ script = ExtResource("1")
 id = &"chupeta_bomba"
 name_key = &"TRICK_CHUPETA_BOMBA"
 rule_key = &"TRICK_CHUPETA_BOMBA_RULE"
+short_key = &"TRICK_CHUPETA_BOMBA_SHORT"
 icon = ExtResource("icon")
 duration = 2.0
 sfx = &"trick_lob"

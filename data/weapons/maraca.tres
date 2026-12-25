@@ -15,6 +15,7 @@ sfx = &"rattle"
 name_key = &"WEAPON_MARACA_NAME"
 icon = ExtResource("icon")
 description_key = &"WEAPON_MARACA_DESC"
+short_key = &"WEAPON_MARACA_SHORT"
 visual = ExtResource("2_onda_do_maraca")
 max_level = 4
 damage = PackedFloat32Array(18, 26, 37, 53)

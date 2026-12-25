@@ -1,38 +1,38 @@
 class_name Clothesline
 extends Control
-## The rope with the socks: one peg per sock, a scroll when they do not fit (made for more than
-## twenty). The one selected comes alive (light, colour, movement); the others hang by the
-## cuff and only swing. Only the picture of the selected sock is drawn on every frame.
+## The row of portraits of the choice of the sock, pinned to a rope behind them: one per sock, a
+## scroll when they do not fit (made for more than twenty) and one box for all that are still to
+## come. Each portrait is drawn once; the sock that lives is the big one (GuardianSelect).
 
 signal picked(guardian: GuardianData)
 ## A key, the controller or a tap moved to another sock.
 signal looked_at(guardian: GuardianData)
 
-const SLOT: Vector2 = Vector2(214.0, 366.0)
-const VIEW_WIDTH: float = 1690.0
-const PICTURE: Vector2 = Vector2(400.0, 480.0)
-## Room around the model in its picture (when it wakes up it stretches and opens its mouth to
-## the sky), and where the pegs hold it.
-const ROOM: float = 2.18
-const PIXELS: Vector2i = Vector2i(720, 864)
-const ROPE_TOP: float = 22.0
-const ROPE_SAG: float = 16.0
-## Slots between two posts of the rope.
-const SPAN: float = 7.0
-const NAME_SIZE: int = 32
+## A portrait is 78 × 50 points on a phone, its touch area 87 × 78.
+const SLOT: Vector2 = Vector2(174.0, 156.0)
+const FACE: Vector2 = Vector2(156.0, 100.0)
+const FACE_TOP: float = 14.0
+const VIEW_WIDTH: float = 1072.0
+const PIXELS: Vector2i = Vector2i(468, 300)
+## What the portrait shows of the sock: its face.
+const TALL: float = 0.5
+const MIDDLE: Vector2 = Vector2(0.1, 0.74)
+const NAME_SIZE: int = 26
+const NAME_SMALLEST: int = 24
+const SOON_SIZE: int = 32
+const ROPE_TOP: float = 24.0
+const ROPE_SAG: float = 10.0
 const ROPE: Color = Color(0.86, 0.76, 0.58)
-const ROPE_SHADE: Color = Color(0.45, 0.36, 0.28)
+const ROPE_SHADE: Color = Color(0.2, 0.17, 0.3)
 const WOOD: Color = Color(0.93, 0.72, 0.42)
 const WOOD_DARK: Color = Color(0.62, 0.42, 0.22)
-const ASLEEP: Color = Color(0.56, 0.55, 0.7)
+const GROUND: Color = Color("3f3288")
+const GROUND_CHOSEN: Color = Color("6f5c24")
 const LOCKED: Color = Color(0.13, 0.1, 0.22)
-const SPOT: Color = Color(1.0, 0.85, 0.5, 0.16)
-const SWING: float = 0.045
-const ALIVE_SCALE: float = 0.8
-const ARROW_ROOM: float = 26.0
+const ARROW_ROOM: float = 22.0
 
 
-## One peg: a button with the sock (or only the peg, if there is nothing to choose).
+## One portrait (or the box of what is still to come): it draws its own frame.
 class Peg:
 	extends Button
 	var guardian: GuardianData
@@ -40,8 +40,22 @@ class Peg:
 	var portrait: ModelPortrait
 	var picture: TextureRect
 	var words: Label
-	var alive: float = 0.0
-	var index: int = 0
+	var chosen: bool = false
+
+	func face() -> Rect2:
+		return Rect2(Vector2((SLOT.x - FACE.x) * 0.5, FACE_TOP), FACE)
+
+	func _draw() -> void:
+		var place: Rect2 = face()
+		if guardian == null:
+			StitchBox.sew(get_canvas_item(), place.grow(-3.0), 16.0, Fabric.THREAD_SOFT, 3.0)
+			return
+		if chosen or has_focus():
+			draw_style_box(UiStyle.flat(Color.WHITE if has_focus() else UiStyle.GOLD, 24), place.grow(8.0))
+		if chosen:
+			draw_style_box(UiStyle.flat(UiStyle.GOLD, 22), place.grow(6.0))
+		draw_style_box(UiStyle.flat(Fabric.INK, 18), place)
+		draw_style_box(UiStyle.flat(GROUND_CHOSEN if chosen else GROUND, 14), place.grow(-4.0))
 
 
 var pegs: Array[Peg] = []
@@ -51,7 +65,6 @@ var _scroll: ScrollContainer
 var _line: Control
 var _over: Control
 var _arrows: Control
-var _clock: float = 0.0
 
 
 func _ready() -> void:
@@ -63,6 +76,7 @@ func _ready() -> void:
 	_scroll.follow_focus = true
 	_scroll.focus_mode = Control.FOCUS_NONE
 	add_child(_scroll)
+	_scroll.get_h_scroll_bar().value_changed.connect(func(_value: float) -> void: _arrows.queue_redraw())
 	_arrows = Control.new()
 	_arrows.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_arrows.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -75,19 +89,17 @@ func fill(socks: SockSet) -> void:
 		_scroll.remove_child(_line)
 		_line.queue_free()
 	pegs.clear()
-	var count: int = socks.socks.size() + socks.soon.size() + socks.empty_pegs
+	var soon: int = socks.soon.size() + socks.empty_pegs
 	_line = Control.new()
 	_line.name = "Line"
 	_line.mouse_filter = Control.MOUSE_FILTER_PASS
-	_line.custom_minimum_size = Vector2(maxf(SLOT.x * float(count), VIEW_WIDTH), SLOT.y)
+	_line.custom_minimum_size = Vector2(maxf(SLOT.x * float(socks.socks.size() + (1 if soon > 0 else 0)), VIEW_WIDTH), SLOT.y)
 	_line.draw.connect(_draw_rope)
 	_scroll.add_child(_line)
 	for sock: GuardianData in socks.socks:
-		_hang(count, sock.mesh, sock.material, sock.rig, sock)
-	for sock: SockPreviewData in socks.soon:
-		_hang(count, sock.mesh, sock.material, sock.rig, null).words.text = tr(sock.name_key)
-	for k: int in socks.empty_pegs:
-		_hang(count, null, null, null, null)
+		_hang(sock)
+	if soon > 0:
+		_hang_soon(soon)
 	_over = Control.new()
 	_over.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_over.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -95,7 +107,7 @@ func fill(socks: SockSet) -> void:
 	_line.add_child(_over)
 
 
-## The pegs that can be chosen or are at least playable socks.
+## The socks that can be played (also the ones still locked).
 func buttons() -> Array[Button]:
 	var out: Array[Button] = []
 	for peg: Peg in pegs:
@@ -114,15 +126,10 @@ func peg_of(guardian: GuardianData) -> Peg:
 func select(guardian: GuardianData) -> void:
 	selected = guardian
 	for peg: Peg in pegs:
-		if peg.portrait == null:
-			continue
-		var on: bool = peg.guardian != null and peg.guardian == guardian
-		if on and not peg.portrait.turning:
-			peg.portrait.turning = true
-			peg.portrait.wake()
-		elif not on and peg.portrait.turning:
-			peg.portrait.sleep()
-		peg.words.add_theme_color_override(&"font_color", UiStyle.GOLD if on else (UiStyle.BONE if peg.open else UiStyle.MUTED))
+		peg.chosen = peg.guardian != null and peg.guardian == guardian
+		if peg.guardian != null:
+			peg.words.add_theme_color_override(&"font_color", UiStyle.GOLD if peg.chosen else (Fabric.CREAM if peg.open else UiStyle.MUTED))
+		peg.queue_redraw()
 	var chosen: Peg = peg_of(guardian)
 	if chosen != null and is_inside_tree():
 		_show_peg.call_deferred(chosen)
@@ -133,44 +140,57 @@ func _show_peg(peg: Peg) -> void:
 		_scroll.ensure_control_visible(peg)
 
 
-func _hang(count: int, mesh: Mesh, paint: ShaderMaterial, rig: RigData, guardian: GuardianData) -> Peg:
+func _new_peg(called: String, text: String, letters: int, color: Color) -> Peg:
 	var peg: Peg = Peg.new()
-	peg.index = pegs.size()
-	peg.guardian = guardian
-	peg.open = guardian != null and SaveSystem.is_unlocked(guardian.id)
-	peg.name = "Card_%s" % guardian.id if guardian != null else "Soon_%d" % peg.index
-	peg.flat = true
+	peg.name = called
 	peg.mouse_filter = Control.MOUSE_FILTER_PASS
-	peg.focus_mode = Control.FOCUS_ALL if guardian != null else Control.FOCUS_NONE
+	peg.focus_mode = Control.FOCUS_NONE
 	for state: StringName in [&"normal", &"hover", &"pressed", &"focus", &"disabled"] as Array[StringName]:
 		peg.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	peg.custom_minimum_size = SLOT
 	peg.size = SLOT
-	var start: float = (_line.custom_minimum_size.x - SLOT.x * float(count)) * 0.5
-	peg.position = Vector2(start + SLOT.x * float(peg.index), 0.0)
-	if mesh != null:
-		peg.portrait = ModelPortrait.create(mesh, paint, PIXELS, rig, ROOM)
-		peg.portrait.sways = true
-		peg.portrait.sleep()
+	peg.position = Vector2(SLOT.x * float(pegs.size()), 0.0)
+	peg.words = UiStyle.label("", letters, color)
+	peg.words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Fabric.put(peg, peg.words, Rect2(2.0, FACE_TOP + FACE.y + 6.0, SLOT.x - 4.0, 34.0))
+	Fabric.fill_label(peg.words, text, letters, NAME_SMALLEST, Vector2(SLOT.x - 4.0, 40.0))
+	_line.add_child(peg)
+	pegs.append(peg)
+	return peg
+
+
+func _hang(guardian: GuardianData) -> void:
+	var is_open: bool = SaveSystem.is_unlocked(guardian.id)
+	var peg: Peg = _new_peg("Card_%s" % guardian.id, tr(guardian.short_name_key) if is_open else "???", NAME_SIZE, Fabric.CREAM)
+	peg.guardian = guardian
+	peg.open = is_open
+	peg.focus_mode = Control.FOCUS_ALL
+	if guardian.mesh != null:
+		peg.portrait = ModelPortrait.create(guardian.mesh, guardian.material, PIXELS, guardian.rig)
+		peg.portrait.look_closer(TALL, MIDDLE)
+		peg.portrait.rest()
 		peg.add_child(peg.portrait)
 		peg.picture = TextureRect.new()
 		peg.picture.texture = peg.portrait.get_texture()
 		peg.picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		peg.picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		peg.picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		peg.picture.size = PICTURE
+		peg.picture.modulate = Color.WHITE if is_open else LOCKED
+		var inside: Rect2 = peg.face().grow(-6.0)
 		peg.add_child(peg.picture)
-	var text: String = tr(&"MENU_SOON") if guardian == null else (tr(guardian.display_name_key) if peg.open else "???")
-	peg.words = UiStyle.label(text, NAME_SIZE if guardian != null else NAME_SIZE - 4, UiStyle.BONE if peg.open else UiStyle.MUTED)
-	peg.words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	peg.words.position = Vector2(0.0, SLOT.y - 42.0 if mesh != null else 112.0)
-	peg.words.size = Vector2(SLOT.x, 40.0)
-	peg.add_child(peg.words)
-	if guardian != null:
-		peg.pressed.connect(_on_pressed.bind(peg))
-		peg.focus_entered.connect(_on_focus.bind(peg))
-	_line.add_child(peg)
-	pegs.append(peg)
-	return peg
+		peg.picture.position = inside.position
+		peg.picture.size = inside.size
+	peg.pressed.connect(_on_pressed.bind(peg))
+	peg.focus_entered.connect(_on_focus.bind(peg))
+	peg.focus_exited.connect(peg.queue_redraw)
+
+
+func _hang_soon(count: int) -> void:
+	var peg: Peg = _new_peg("Soon", tr(&"MENU_SOON"), NAME_SIZE, UiStyle.MUTED)
+	var number: Label = UiStyle.label("+%d" % count, SOON_SIZE, UiStyle.MUTED)
+	number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	number.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	Fabric.put(peg, number, peg.face())
 
 
 func _on_pressed(peg: Peg) -> void:
@@ -179,92 +199,42 @@ func _on_pressed(peg: Peg) -> void:
 
 
 func _on_focus(peg: Peg) -> void:
+	peg.queue_redraw()
 	if peg.guardian != selected:
 		AudioManager.play_sfx(&"ui_move")
 	looked_at.emit(peg.guardian)
 
 
-## Height of the rope at [param x] of the line.
+## Height of the rope at [param x] of the line: it hangs a little between two portraits.
 func rope_at(x: float) -> float:
-	var share: float = fposmod(x / (SLOT.x * SPAN), 1.0)
+	var share: float = fposmod(x / SLOT.x + 0.5, 1.0)
 	return ROPE_TOP + ROPE_SAG * 4.0 * share * (1.0 - share)
-
-
-func _process(delta: float) -> void:
-	if not is_visible_in_tree() or _line == null:
-		return
-	_clock += delta
-	for peg: Peg in pegs:
-		if peg.picture == null:
-			continue
-		var on: bool = peg.guardian != null and peg.guardian == selected
-		peg.alive = move_toward(peg.alive, 1.0 if on else 0.0, delta * 5.0)
-		var eased: float = smoothstep(0.0, 1.0, peg.alive)
-		# Asleep: upside down, held by the cuff. Awake: on its own cuff, under the line.
-		var margin: float = PICTURE.y * (1.0 - 1.0 / ROOM) * 0.5
-		var rope: float = rope_at(peg.position.x + SLOT.x * 0.5)
-		peg.picture.pivot_offset = PICTURE * 0.5
-		# Its cuff stays right over its name, whatever its size.
-		var stand: float = SLOT.y - 46.0 - (PICTURE.y * 0.5 - margin) * ALIVE_SCALE - PICTURE.y * 0.5
-		var hop: float = absf(sin(_clock * 4.2)) * 6.0 * eased
-		var drop: float = lerpf(rope - margin - 6.0, stand - hop, eased)
-		peg.picture.position = Vector2((SLOT.x - PICTURE.x) * 0.5, drop)
-		peg.picture.scale = Vector2.ONE * lerpf(1.0, ALIVE_SCALE, eased)
-		peg.picture.rotation = PI * (1.0 - eased) + sin(_clock * 1.4 + float(peg.index) * 1.9) * SWING * (1.0 - eased)
-		peg.picture.modulate = LOCKED if peg.guardian != null and not peg.open else ASLEEP.lerp(Color.WHITE, eased)
-	_line.queue_redraw()
-	_over.queue_redraw()
-	_arrows.queue_redraw()
 
 
 func _draw_rope() -> void:
 	var points: PackedVector2Array = PackedVector2Array()
+	var wide: float = SLOT.x * float(buttons().size()) + 6.0
 	var x: float = 0.0
-	while x <= _line.size.x:
+	while x <= wide:
 		points.append(Vector2(x, rope_at(x)))
-		x += 20.0
-	points.append(Vector2(_line.size.x, rope_at(_line.size.x)))
+		x += 12.0
 	if points.size() < 2:
 		return
-	var chosen: Peg = peg_of(selected)
-	if chosen != null:
-		var middle: Vector2 = chosen.position + Vector2(SLOT.x * 0.5, SLOT.y * 0.45)
-		for ring: int in 4:
-			_line.draw_circle(middle, SLOT.x * (0.62 - 0.1 * float(ring)), Color(SPOT, SPOT.a * (0.3 + 0.2 * float(ring))), true, -1.0, true)
-	_line.draw_polyline(points, ROPE_SHADE, 9.0, true)
-	_line.draw_polyline(points, ROPE, 5.0, true)
+	_line.draw_polyline(points, ROPE_SHADE, 8.0, true)
+	_line.draw_polyline(points, ROPE, 4.0, true)
 
 
 func _draw_pegs() -> void:
 	for peg: Peg in pegs:
-		var x: float = peg.position.x + SLOT.x * 0.5
-		var spread: Array[float] = [-34.0, 34.0]
-		if peg.picture == null:
-			spread = [0.0]
-		for side: float in spread:
-			# The sock that came alive is off the line: its pegs stay open on the rope.
-			var at: float = x + side * (1.0 + 1.1 * peg.alive)
-			_draw_peg(Vector2(at, rope_at(at)), 0.2 * signf(side) * peg.alive)
-		if peg.picture == null:
-			var tag: Rect2 = Rect2(x - 78.0, 104.0, 156.0, 52.0)
-			_over.draw_line(Vector2(x, rope_at(x) + 30.0), Vector2(x, tag.position.y), ROPE_SHADE, 3.0, true)
-			_over.draw_style_box(_tag_style(), tag)
+		if peg.guardian != null:
+			for side: float in [-52.0, 52.0] as Array[float]:
+				_draw_peg(Vector2(peg.position.x + SLOT.x * 0.5 + side, FACE_TOP))
 
 
-func _draw_peg(at: Vector2, turn: float) -> void:
-	_over.draw_set_transform(at, turn)
-	_over.draw_style_box(UiStyle.flat(WOOD_DARK, 4), Rect2(-9.0, -17.0, 18.0, 46.0))
-	_over.draw_style_box(UiStyle.flat(WOOD, 4), Rect2(-7.0, -15.0, 6.0, 42.0))
-	_over.draw_style_box(UiStyle.flat(WOOD, 4), Rect2(1.0, -15.0, 6.0, 42.0))
-	_over.draw_rect(Rect2(-9.0, 0.0, 18.0, 4.0), Color(0.75, 0.77, 0.8))
-	_over.draw_set_transform(Vector2.ZERO)
-
-
-func _tag_style() -> StyleBoxFlat:
-	var style: StyleBoxFlat = UiStyle.flat(Color(0.0, 0.0, 0.0, 0.0), 8)
-	style.border_color = UiStyle.MUTED
-	style.set_border_width_all(2)
-	return style
+func _draw_peg(at: Vector2) -> void:
+	_over.draw_style_box(UiStyle.flat(WOOD_DARK, 3), Rect2(at + Vector2(-6.0, -11.0), Vector2(12.0, 26.0)))
+	_over.draw_style_box(UiStyle.flat(WOOD, 3), Rect2(at + Vector2(-4.0, -9.0), Vector2(8.0, 22.0)))
+	_over.draw_rect(Rect2(at + Vector2(-6.0, 0.0), Vector2(12.0, 3.0)), Color(0.75, 0.77, 0.8))
 
 
 ## Little arrows on the side where there are more socks.
@@ -273,9 +243,9 @@ func _draw_arrows() -> void:
 	var rest: float = bar.max_value - bar.page
 	if rest < 8.0:
 		return
-	var y: float = size.y * 0.45
+	var y: float = FACE_TOP + FACE.y * 0.5
 	if _scroll.scroll_horizontal > 4:
-		_arrows.draw_colored_polygon(PackedVector2Array([Vector2(4.0, y), Vector2(ARROW_ROOM, y - 26.0), Vector2(ARROW_ROOM, y + 26.0)]), UiStyle.GOLD)
+		_arrows.draw_colored_polygon(PackedVector2Array([Vector2(2.0, y), Vector2(ARROW_ROOM, y - 22.0), Vector2(ARROW_ROOM, y + 22.0)]), UiStyle.GOLD)
 	if float(_scroll.scroll_horizontal) < rest - 4.0:
 		var x: float = size.x
-		_arrows.draw_colored_polygon(PackedVector2Array([Vector2(x - 4.0, y), Vector2(x - ARROW_ROOM, y - 26.0), Vector2(x - ARROW_ROOM, y + 26.0)]), UiStyle.GOLD)
+		_arrows.draw_colored_polygon(PackedVector2Array([Vector2(x - 2.0, y), Vector2(x - ARROW_ROOM, y - 22.0), Vector2(x - ARROW_ROOM, y + 22.0)]), UiStyle.GOLD)

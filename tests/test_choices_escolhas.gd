@@ -176,7 +176,7 @@ func test_the_panel_shows_the_purchase_before_it_is_made() -> void:
 	var good: String = StatText.amount(vow.modifiers[0].stat, vow.modifiers[0].value)
 	var bad: String = StatText.amount(vow.modifiers[1].stat, vow.modifiers[1].value)
 	panel.show_stats(RelicOffer.new(vow), RunBuild.new())
-	assert_true(panel.line_text(StatModifierData.Stat.WEAPON_DAMAGE).contains(good), "the good side: %s" % panel.line_text(StatModifierData.Stat.WEAPON_DAMAGE))
+	assert_true(panel.line_text(StatModifierData.Stat.WEAPON_DAMAGE).ends_with(good), "the good side: %s" % panel.line_text(StatModifierData.Stat.WEAPON_DAMAGE))
 	assert_true(panel.line_text(StatModifierData.Stat.CREW_POWER).contains(bad), "the bad side")
 	assert_almost(GameState.stats.value(StatModifierData.Stat.WEAPON_DAMAGE), 0.0, 0.001, "nothing changed yet")
 	panel.show_stats()
@@ -205,7 +205,7 @@ func test_the_whole_shop_on_the_screen() -> void:
 	build.weapons[1].data = ZARABATANA
 	build.weapons[1].level = 1
 	screen.press_weapon(0)
-	assert_false((screen.find_child("Second", true, false) as Button).disabled, "two equal ones can be combined")
+	assert_false((screen.find_child("Combine", true, false) as Button).disabled, "two equal ones can be combined")
 	screen.press_second()
 	assert_eq([build.weapons.size(), build.weapons[0].level], [1, 2], "combined")
 	screen.queue_free()

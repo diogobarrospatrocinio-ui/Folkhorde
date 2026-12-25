@@ -12,8 +12,8 @@ const SEAM: float = 12.0
 
 ## Everything written inside [param box] stays inside its seam. Call it two frames after the
 ## cards were added.
-func _check(box: Control, about: String) -> void:
-	var inside: Rect2 = box.get_global_rect().grow(-SEAM * box.get_global_transform().get_scale().x)
+func _check(box: Control, about: String, seam: float = SEAM) -> void:
+	var inside: Rect2 = box.get_global_rect().grow(-seam * box.get_global_transform().get_scale().x)
 	var written: int = 0
 	for node: Node in box.find_children("*", "Control", true, false):
 		var words: Control = node as Control
@@ -29,6 +29,10 @@ func _check(box: Control, about: String) -> void:
 			text = str(words.get(&"text"))
 			area.size = area.size.max(words.get_combined_minimum_size() * k)
 		if text == "" or not words.is_visible_in_tree():
+			continue
+		# The label at the top of an offer sits on the border of the card, on its own piece of cloth.
+		if words.get_parent().name == &"Tag":
+			assert_true((words.get_parent() as Control).get_global_rect().grow(1.0).encloses(area), "%s: '%s' leaves its tag" % [about, text])
 			continue
 		written += 1
 		assert_true(inside.encloses(area), "%s: '%s' %s leaves %s" % [about, text.left(30), area, inside])
@@ -102,7 +106,6 @@ func test_every_offer_of_the_shop_keeps_its_text_inside() -> void:
 	for weapon: WeaponData in SHOP.weapons:
 		for level: int in range(1, weapon.max_level + 1):
 			offers.append(WeaponOffer.new(weapon, level))
-	var detail: Control = screen.find_child("Detail", true, false) as Control
 	for locale: String in LOCALES:
 		TranslationServer.set_locale(locale)
 		for offer: ShopOffer in offers:
@@ -112,9 +115,21 @@ func test_every_offer_of_the_shop_keeps_its_text_inside() -> void:
 			screen.refresh()
 			await tree().process_frame
 			await tree().process_frame
-			_check(screen.find_child("Offer1", true, false) as Control, "%s card %s" % [locale, offer.offer_id()])
-			_check(detail, "%s detail %s" % [locale, offer.offer_id()])
-			assert_true(detail.get_combined_minimum_size().y <= ShopScreen.DETAIL_SIZE.y + 1.0, "%s detail %s grew to %s" % [locale, offer.offer_id(), detail.get_combined_minimum_size()])
+			var card: ShopCard = screen.find_child("Offer1", true, false) as ShopCard
+			var about: String = "%s card %s" % [locale, offer.offer_id()]
+			_check(card, about)
+			_check_lines(card.effects, about)
+	# The whole text of each one, in "Ver tudo".
+	for locale: String in LOCALES:
+		TranslationServer.set_locale(locale)
+		for offer: ShopOffer in offers:
+			shop.offers[0] = offer
+			screen.refresh()
+			screen.press_full_text(0)
+			await tree().process_frame
+			await tree().process_frame
+			_check(screen.stats_sheet.find_child("Item", true, false) as Control, "%s whole text of %s" % [locale, offer.offer_id()])
+			screen.stats_sheet.close_sheet()
 	screen.queue_free()
 	shop.queue_free()
 	await tree().process_frame
@@ -122,8 +137,14 @@ func test_every_offer_of_the_shop_keeps_its_text_inside() -> void:
 	TranslationServer.set_locale("pt_BR")
 
 
-## The lines of the ficha take all the room and never more than it, in both languages.
-func test_the_ficha_of_each_sock_fits_with_large_letters() -> void:
+## At most two lines on a card, never smaller than 12 pixels on a phone.
+func _check_lines(effects: RichTextLabel, about: String) -> void:
+	assert_true(effects.get_line_count() <= ShopCard.MOST_LINES, "%s: %d lines ('%s')" % [about, effects.get_line_count(), effects.get_parsed_text()])
+	assert_true(effects.get_theme_font_size(&"normal_font_size") >= ShopCard.SMALLEST, "%s: large enough" % about)
+
+
+## The ficha, the three cards, the options and the details of each sock, in both languages.
+func test_every_text_of_each_sock_fits() -> void:
 	var socks: SockSet = load("res://data/guardians/sock_set.tres") as SockSet
 	var select: GuardianSelect = GuardianSelect.new()
 	select.socks = socks
@@ -135,12 +156,26 @@ func test_the_ficha_of_each_sock_fits_with_large_letters() -> void:
 			select.look_at_sock(sock)
 			await tree().process_frame
 			await tree().process_frame
-			var about: Control = select.find_child("About", true, false) as Control
-			_check(about, "%s ficha %s" % [locale, sock.id])
-			_check(select.find_child("Detail", true, false) as Control, "%s power %s" % [locale, sock.id])
-			assert_true(about.get_combined_minimum_size().y <= GuardianSelect.PANEL_HEIGHT + 1.0, "%s %s: %s" % [locale, sock.id, about.get_combined_minimum_size()])
-			var letters: int = GuardianSelect.letters_for(sock.card_texts(true), sock.card_texts(false))
-			assert_true(letters >= 44, "%s %s: letters of %d" % [locale, sock.id, letters])
+			_check(select.find_child("About", true, false) as Control, "%s ficha %s" % [locale, sock.id])
+			for card: PickCard in select.cards():
+				_check(card, "%s %s %s" % [locale, sock.id, card.name], 8.0)
+				assert_true(card.sentence_lines() <= PickCard.MOST_LINES, "%s %s: '%s'" % [locale, card.name, card.sentence.text])
+			for strip: Node in select.find_child("Lines", true, false).get_children():
+				_check(strip as Control, "%s %s %s" % [locale, sock.id, strip.name], 3.0)
+			select.open_details()
+			await tree().process_frame
+			_check(select.details.find_child("Panel", true, false) as Control, "%s details of %s" % [locale, sock.id])
+			select.close_details()
+			for kind: GuardianSelect.Kind in GuardianSelect.Kind.values() as Array[GuardianSelect.Kind]:
+				select.open_options(kind)
+				await tree().process_frame
+				for k: int in select.options.buttons().size():
+					select.options.tell(k)
+					var option: PickCard = select.options.buttons()[k] as PickCard
+					_check(option, "%s %s" % [locale, option.name], 3.0)
+					assert_true(option.sentence_lines() <= PickCard.MOST_LINES, "%s %s: '%s'" % [locale, option.name, option.sentence.text])
+					_check(select.options.find_child("RulePanel", true, false) as Control, "%s rule of %s" % [locale, option.name])
+				select.options.close()
 	select.queue_free()
 	await tree().process_frame
 	TranslationServer.set_locale("pt_BR")

@@ -6,4 +6,5 @@
 script = ExtResource("1")
 id = &"controle"
 name_key = &"PATH_CONTROLE"
+about_key = &"PATH_CONTROLE_ABOUT"
 color = Color(0.4, 0.92, 0.55, 1)

@@ -46,6 +46,7 @@ script = ExtResource("1")
 id = &"trincheira"
 name_key = &"TRICK_TRINCHEIRA"
 rule_key = &"TRICK_TRINCHEIRA_RULE"
+short_key = &"TRICK_TRINCHEIRA_SHORT"
 icon = ExtResource("icon")
 duration = 3.0
 sfx = &"trick_dig"

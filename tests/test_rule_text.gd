@@ -9,7 +9,7 @@ const LEVEL_UP: LevelUpConfig = preload("res://data/level_up_config.tres")
 const CROWD: CrowdConfig = preload("res://data/crowd_config.tres")
 const LOCALES: PackedStringArray = ["pt_BR", "en"]
 ## Numbers of a GuardianData that every sock shows in the line below its ficha.
-const BASE_KEYS: Array[StringName] = [&"SOCK_BASE", &"SOCK_BASE_CREW", &"SOCK_BASE_HIT"]
+const BASE_KEYS: Array[StringName] = [&"SOCK_LIGHT", &"SOCK_REST", &"SOCK_HIT", &"SOCK_CREW_LIMIT"]
 
 
 func _in_both(check: Callable) -> void:
@@ -105,7 +105,7 @@ func test_every_line_of_the_ficha_is_shown() -> void:
 		for line: SockLineData in sock.card_lines:
 			assert_true(line.ready, "%s is shown" % line.key)
 		shown += "\n".join(sock.card_texts(true)) + "\n"
-	for text: String in ["Remendados custam 4 de Força", "Começa com 1 Linha Dourada", "Até 6 Remendados", "Costura peças de brinquedo nas armas"]:
+	for text: String in ["4 de Força para costurar um Remendado", "1 Linha Dourada logo no começo", "6 Remendados ao mesmo tempo"]:
 		assert_true(shown.contains(text), text)
 
 

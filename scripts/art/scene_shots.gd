@@ -13,12 +13,12 @@ extends Node
 ## --looks wears the looks of the Caderno, --end shows the end screen,
 ## --curse the Maldição da Cuca and --shop opens the shop.
 ## --say=N shows the line N of the Cuca, --sunrise makes the Cuca fall (with --boss), --prank
-## lets a top steal a key, --cards opens a level-up.
+## lets a top steal a key, --cards opens a level-up (--cards=long: the longest texts).
 ## --purify sets off an Onda de Purificação, --weapons=all (or ids separated by commas) gives
 ## weapons at their last level, --evolve shows the light of an evolution.
 ## --life=0.2 leaves that part of the life, --luz=N gives scraps, --scraps drops scraps of every
-## shape around the Guardian, --socks takes the clothesline and "Ver mais" of each sock (with
-## --touch, at the size of a phone), --names shows the names of the pieces of the panel.
+## shape around the Guardian, --socks takes the choice of each sock, what touching it tells and the
+## options (with --touch, at the size of a phone), --names shows the names of the pieces of the panel.
 ## --touch turns the phone layout on, --toast shows a message, --pause opens the pause menu.
 ## --options opens the options and --upgrade the change of the Truque.
 
@@ -44,6 +44,12 @@ var _curse: bool = false
 var _shop: bool = false
 ## --stats: with --shop, the 14 attributes open and one of them explained.
 var _stats: bool = false
+## The shop with this many weapons in hand and the five kinds of offers (0 = as it comes).
+var _hands: int = 0
+## Slot that is selected in the shop.
+var _pick: int = -1
+## The weapon in hand that was touched.
+var _touched: int = -1
 ## --shop=armas: a build of that path half way through the run, with Luz to spend.
 var _shop_path: String = ""
 ## --sewing=guide|table|new|show: the Mesa de Costura (with --shop): its tab with the first step
@@ -63,6 +69,8 @@ var _say: int = -1
 var _sunrise: bool = false
 var _prank: bool = false
 var _cards: bool = false
+## --cards=long: the three cards with the longest texts, at a level with a sum.
+var _long_cards: bool = false
 var _trick: String = ""
 var _chime: String = ""
 var _options: bool = false
@@ -111,6 +119,13 @@ func _ready() -> void:
 				_shop_path = value
 			"--stats":
 				_stats = true
+			"--hands":
+				_shop = true
+				_hands = value.to_int()
+			"--pick":
+				_pick = value.to_int()
+			"--touched":
+				_touched = value.to_int()
 			"--recipes":
 				_recipes = value.to_int()
 				for k: int in mini(_recipes, SaveSystem.PATCHWORKS.recipes.size()):
@@ -154,6 +169,7 @@ func _ready() -> void:
 				_prank = true
 			"--cards":
 				_cards = true
+				_long_cards = value == "long"
 			"--clean":
 				_clean = true
 			"--at":
@@ -296,6 +312,12 @@ func _take_pictures() -> void:
 		print("[shots] prank: %s" % _main.saci_prank.try_prank())
 	if _cards:
 		_main.level_up.add_xp(_main.level_up.xp_to_next())
+		if _long_cards:
+			var long_ones: Array[LevelUpCard] = []
+			for boon: BoonData in _main.level_up.config.boons:
+				if [&"chama_que_convida", &"bencao_da_fusao", &"um_por_todos"].has(boon.id):
+					long_ones.append(LevelUpCard.for_boon(boon, 2))
+			_main.level_up_screen.show_cards(long_ones)
 	if _curse:
 		_main.curse.start()
 	if _legends >= 0:
@@ -312,11 +334,17 @@ func _take_pictures() -> void:
 		else:
 			_fill_build(StringName(_shop_path))
 		_main.shop.open_shop(_wave, _main.level_up.build)
+		if _hands > 0:
+			_fill_hands(_hands)
 		if _sewing != "":
 			_ready_to_sew()
 		_main.shop_screen.open_screen()
+		if _pick >= 0:
+			_main.shop_screen.press_card(_pick)
+		if _touched >= 0:
+			_main.shop_screen.press_weapon(_touched)
 		if _stats:
-			_main.shop_screen.stats_panel.press_stat(StatModifierData.Stat.WEAPON_SPEED)
+			_main.shop_screen.press_see_all()
 		get_tree().paused = true
 		if _sewing != "" and _sewing != "guide":
 			_main.shop_screen.press_tab(true)
@@ -374,13 +402,19 @@ func _pictures_of_the_socks() -> void:
 	await _wait(0.6)
 	title.press_play()
 	for sock: GuardianData in title.socks.socks:
-		title.select.look_at_sock(sock)
-		await _wait(1.2)
+		title.select.line.peg_of(sock).grab_focus()
+		await _wait(1.8)
 		await _picture("meia_%s" % sock.id)
-		title.select.open_details()
-		await _wait(0.4)
-		await _picture("meia_%s_mais" % sock.id)
-		title.select.close_details()
+	# The rest of the last one: what touching the big sock and each button opens.
+	title.select.open_details()
+	await _wait(0.3)
+	await _picture("meia_detalhes")
+	title.select.close_details()
+	for kind: GuardianSelect.Kind in GuardianSelect.Kind.values() as Array[GuardianSelect.Kind]:
+		title.select.open_options(kind)
+		await _wait(0.3)
+		await _picture("trocar_%d" % (kind + 1))
+		title.select.options.close()
 
 
 ## A crew that can sew, with two Remendados already in it.
@@ -424,6 +458,40 @@ func _fill_build(path: StringName) -> void:
 			build.add_relic(relic, 40)
 			if relic.rarity == RelicData.Rarity.COMMON:
 				build.add_relic(relic, 40)
+
+
+## Weapons in hand, a few Achados and one offer of each kind: one weapon that combines, a rare
+## Achado, one with two effects, a Pôster and another weapon.
+func _fill_hands(count: int) -> void:
+	var build: RunBuild = _main.level_up.build
+	var config: ShopConfig = _main.shop.config
+	GameState.luz = 210
+	var sling: WeaponData = load("res://data/weapons/zarabatana.tres") as WeaponData
+	while not build.weapons.is_empty():
+		build.remove_weapon(build.weapons[0])
+	build.weapon_slots = maxi(build.weapon_slots, count)
+	var other: PackedStringArray = PackedStringArray(["borduna", "tesoura", "corneta"])
+	for k: int in count:
+		match k:
+			0:
+				build.add_weapon(sling, 1, 14)
+			1, 3:
+				build.add_weapon(sling, 2, 40)
+			_:
+				build.add_weapon(load("res://data/weapons/%s.tres" % other[mini(floori(float(k) / 2.0), 2) if k != 2 else 0]) as WeaponData, 1 + k % 3, 40)
+	if count > 1:
+		for id: String in ["presa_de_onca", "corda_de_tucum", "cuia_de_farinha", "cuia_de_farinha", "colar_de_dentes", "figa_de_guine", "olho_da_coruja", "corda_de_tucum"]:
+			var relic: RelicData = load("res://data/relics/%s.tres" % id) as RelicData
+			if relic.fits(build):
+				build.add_relic(relic, 20)
+	var rare: String = "corda_de_pular" if build.guardian_id == &"jaci" else "colar_de_dentes"
+	var two: String = "presa_de_onca" if build.no_allies else "esteira_de_palha"
+	var offers: Array[ShopOffer] = [WeaponOffer.new(sling, 1), RelicOffer.new(load("res://data/relics/%s.tres" % rare) as RelicData),
+		RelicOffer.new(load("res://data/relics/%s.tres" % two) as RelicData), TotemOffer.new(config.totems[0]),
+		WeaponOffer.new(load("res://data/weapons/geleca.tres") as WeaponData, 1)]
+	_main.shop.offers = offers
+	for offer: ShopOffer in offers:
+		offer.update_price(config, _wave, build)
 
 
 func _give_weapons() -> void:

@@ -15,6 +15,7 @@ sfx = &"bolas"
 name_key = &"EVOLUTION_REDE_DA_IARA_NAME"
 icon = ExtResource("icon")
 description_key = &"EVOLUTION_REDE_DA_IARA_DESC"
+short_key = &"EVOLUTION_REDE_DA_IARA_SHORT"
 max_level = 1
 reach = 12.0
 root_seconds = PackedFloat32Array(2.4)

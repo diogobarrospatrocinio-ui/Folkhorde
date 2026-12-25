@@ -17,6 +17,16 @@ const GLOW_WAIT: Color = Color("5bc9a4")
 const FELT: Color = Color("2a2150")
 const FELT_LIGHT: Color = Color("3a2e6c")
 const THREAD: Color = Color("cfc4ee")
+const THREAD_SOFT: Color = Color("8d80c0")
+
+## The cloth of the shop and of the choice of the sock.
+const PAPER: Color = Color("fff3d6")
+const PAPER_CARD: Color = Color("fff7e4")
+const PAPER_SEAM: Color = Color("c9a876")
+const YELLOW: Color = Color("ffd34d")
+const ORANGE: Color = Color("ff8f4a")
+const CLOTH_OFF: Color = Color("8d86a8")
+const KIND: Color = Color("80604a")
 
 ## Canvas pixels of one pixel of a piece.
 const SCALE: float = 0.5
@@ -272,6 +282,102 @@ static func sewing_button(b: Button, side: float = 34.0) -> Button:
 	for state: StringName in [&"font_color", &"font_focus_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_disabled_color"] as Array[StringName]:
 		b.add_theme_color_override(state, INK)
 	return b
+
+
+## A plain cloth button of the shop and of the choice of the sock: a dark edge, a face of one
+## colour and a darker fold below it.
+static func cloth_button(b: Button, color: Color = PAPER, side: float = 18.0) -> Button:
+	for state: StringName in [&"normal", &"hover", &"focus", &"pressed", &"disabled"] as Array[StringName]:
+		var box: ClothButtonBox = ClothButtonBox.new()
+		var lit: bool = state == &"hover" or state == &"focus" or state == &"pressed"
+		box.face = CLOTH_OFF if state == &"disabled" else (color.lightened(0.22) if lit else color)
+		box.halo = Color.WHITE if lit else Color.TRANSPARENT
+		box.down = 4.0 if state == &"pressed" else 0.0
+		box.content_margin_left = side
+		box.content_margin_right = side
+		box.content_margin_top = 6.0
+		box.content_margin_bottom = 6.0 + ClothButtonBox.FOLD
+		b.add_theme_stylebox_override(state, box)
+	for state: StringName in [&"font_color", &"font_focus_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color"] as Array[StringName]:
+		b.add_theme_color_override(state, INK)
+	b.add_theme_color_override(&"font_disabled_color", Color("4d4569"))
+	b.add_theme_constant_override(&"outline_size", 0)
+	return b
+
+
+## A sheet of cream cloth that is a button (offers of the shop, portraits). [param ring] = the
+## colour around it; transparent = none.
+static func paper_button(b: Button, ground: Color, seam: Color, ring: Color = Color.TRANSPARENT) -> void:
+	for state: StringName in [&"normal", &"disabled", &"focus", &"hover", &"pressed"] as Array[StringName]:
+		var lit: bool = state != &"normal" and state != &"disabled"
+		var box: StitchBox = panel(seam, ground.lightened(0.3) if lit else ground, 0.0, 14.0)
+		box.seam_width = 2.0
+		box.halo = ring if ring.a > 0.0 else (Color.WHITE if lit else Color.TRANSPARENT)
+		b.add_theme_stylebox_override(state, box)
+
+
+## The felt under the plates of the shop and of the choice of the sock, with a thin seam.
+static func quiet_panel(margin: float = 24.0, felt: Color = FELT, seam: Color = THREAD_SOFT) -> StitchBox:
+	var box: StitchBox = panel(seam, felt, 0.0, margin)
+	box.seam_width = 2.0
+	return box
+
+
+## Words, the picture of the scraps and an amount, in the middle of a button.
+static func price_on(b: Button, before: String, amount: String, wanted: int, color: Color, room: Vector2) -> void:
+	var row: HBoxContainer = UiStyle.row(12)
+	row.name = "Price"
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var icon_side: float = float(wanted) * 1.3
+	var letters: int = font_size_for(before + amount, wanted, room.x - icon_side - 24.0)
+	if before != "":
+		row.add_child(ink_label(before, letters, color))
+	row.add_child(image(SCRAPS_ICON, icon_side))
+	row.add_child(ink_label(amount, letters, color))
+	put(b, row, Rect2(Vector2.ZERO, room - Vector2(0.0, ClothButtonBox.FOLD)))
+
+
+## "Vender: 20" with the picture of the scraps.
+static func sell_on(b: Button, amount: int, wanted: int) -> void:
+	for old: Node in b.get_children():
+		b.remove_child(old)
+		old.queue_free()
+	var words: String = TranslationServer.translate(&"SHOP_SELL")
+	price_on(b, words.get_slice("%d", 0).strip_edges(), str(amount), wanted, INK, b.custom_minimum_size)
+
+
+## The night behind a whole page: blue, lighter at the top left.
+static func night() -> TextureRect:
+	var ramp: Gradient = Gradient.new()
+	ramp.offsets = PackedFloat32Array([0.0, 0.55, 1.0])
+	ramp.colors = PackedColorArray([Color("2c4a80"), Color("26386a"), Color("1a2144")])
+	var picture: GradientTexture2D = GradientTexture2D.new()
+	picture.gradient = ramp
+	picture.width = 128
+	picture.height = 64
+	picture.fill_from = Vector2(0.15, 0.0)
+	picture.fill_to = Vector2(1.0, 0.9)
+	var out: TextureRect = TextureRect.new()
+	out.name = "Night"
+	out.texture = picture
+	out.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	out.set_anchors_preset(Control.PRESET_FULL_RECT)
+	return out
+
+
+## Dark words on the cream cloth.
+static func ink_label(text: String, size: int, color: Color = INK) -> Label:
+	var out: Label = UiStyle.label(text, size, color)
+	out.add_theme_constant_override(&"outline_size", 0)
+	return out
+
+
+## Puts [param what] inside [param on] at a fixed place.
+static func put(on: Control, what: Control, place: Rect2) -> void:
+	on.add_child(what)
+	what.position = place.position
+	what.custom_minimum_size = place.size
+	what.size = place.size
 
 
 ## The picture of the scraps after the text of a button (price instead of the word).

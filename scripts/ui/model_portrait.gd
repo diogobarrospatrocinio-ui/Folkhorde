@@ -15,6 +15,8 @@ var turning: bool = false:
 		render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE if value else SubViewport.UPDATE_ONCE
 
 var _body: MeshInstance3D
+var _camera: Camera3D
+var _box: AABB
 var _look: ModelLook
 var _angle: float = REST_ANGLE
 
@@ -56,12 +58,28 @@ func _build(mesh: Mesh, base: ShaderMaterial, rig: RigData, room: float) -> void
 	add_child(world)
 	var box: AABB = mesh.get_aabb()
 	var camera: Camera3D = Camera3D.new()
+	_camera = camera
+	_box = box
 	camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	camera.size = box.size.y * room
 	add_child(camera)
 	var middle: Vector3 = Vector3(0.0, box.get_center().y, 0.0)
 	camera.look_at_from_position(middle + Vector3(0.0, 1.0, -6.0), middle)
 	_body.rotation.y = _angle
+
+
+## Shows only a part of the model: the height of the picture and its middle, in shares of the
+## height of the model ([param middle] = to the right and up from its foot).
+func look_closer(tall: float, middle: Vector2) -> void:
+	_camera.size = _box.size.y * tall
+	var at: Vector3 = Vector3(-middle.x * _box.size.y, _box.position.y + middle.y * _box.size.y, 0.0)
+	_camera.look_at_from_position(at + Vector3(0.0, 1.0, -6.0), at)
+
+
+## Drawn once, standing still.
+func rest() -> void:
+	_look.step(0.001)
+	turning = false
 
 
 ## Only turns from side to side, so that the face is always seen.

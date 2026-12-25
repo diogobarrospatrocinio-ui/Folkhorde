@@ -9,6 +9,7 @@ id = &"corneta"
 name_key = &"WEAPON_CORNETA_NAME"
 icon = ExtResource("icon")
 description_key = &"WEAPON_CORNETA_DESC"
+short_key = &"WEAPON_CORNETA_SHORT"
 max_level = 4
 paths = Array[StringName]([&"controle", &"multidao"])
 family = &"barulho"

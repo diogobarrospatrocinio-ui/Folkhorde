@@ -12,3 +12,8 @@ extends Resource
 
 func rule_text(trick: TrickData) -> String:
 	return RuleText.fill(rule_key, trick, changes)
+
+
+## The same as a card: the number apart from its words.
+func lines(trick: TrickData) -> Array[EffectLine]:
+	return RuleText.lines(rule_key, trick, changes)

@@ -47,6 +47,7 @@ script = ExtResource("1")
 id = &"cambalhota"
 name_key = &"TRICK_CAMBALHOTA"
 rule_key = &"TRICK_CAMBALHOTA_RULE"
+short_key = &"TRICK_CAMBALHOTA_SHORT"
 icon = ExtResource("icon")
 duration = 0.32
 sfx = &"trick_tumble"
