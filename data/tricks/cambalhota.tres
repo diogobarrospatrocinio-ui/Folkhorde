@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="TumbleTrick" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tricks/tumble_trick.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/tricks/trick_upgrade_data.gd" id="up"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons/truque_cambalhota.svg" id="icon"]
+
+[sub_resource type="Resource" id="U0"]
+script = ExtResource("up")
+id = &"cambalhota_estalinho"
+name_key = &"TRICK_CAMBALHOTA_ESTALINHO"
+rule_key = &"TRICK_CAMBALHOTA_ESTALINHO_RULE"
+changes = Dictionary[StringName, Variant]({
+&"start_radius": 3.5,
+&"start_damage": 50.0
+})
+
+[sub_resource type="Resource" id="U1"]
+script = ExtResource("up")
+id = &"cambalhota_boliche"
+name_key = &"TRICK_CAMBALHOTA_BOLICHE"
+rule_key = &"TRICK_CAMBALHOTA_BOLICHE_RULE"
+changes = Dictionary[StringName, Variant]({
+&"bowl_damage": 45.0,
+&"bowl_stun": 1.0
+})
+
+[sub_resource type="Resource" id="U2"]
+script = ExtResource("up")
+id = &"cambalhota_reserva"
+name_key = &"TRICK_CAMBALHOTA_RESERVA"
+rule_key = &"TRICK_CAMBALHOTA_RESERVA_RULE"
+changes = Dictionary[StringName, Variant]({
+&"charges": 2
+})
+
+[sub_resource type="Resource" id="U3"]
+script = ExtResource("up")
+id = &"cambalhota_embalo"
+name_key = &"TRICK_CAMBALHOTA_EMBALO"
+rule_key = &"TRICK_CAMBALHOTA_EMBALO_RULE"
+changes = Dictionary[StringName, Variant]({
+&"safe_after": 0.8
+})
+
+[resource]
+script = ExtResource("1")
+id = &"cambalhota"
+name_key = &"TRICK_CAMBALHOTA"
+rule_key = &"TRICK_CAMBALHOTA_RULE"
+icon = ExtResource("icon")
+duration = 0.32
+sfx = &"trick_tumble"
+color = Color(1, 0.88, 0.5, 1)
+cooldown = 6.0
+motion = &"tumble"
+distance = 4.0
+first_upgrades = Array[ExtResource("up")]([SubResource("U0"), SubResource("U1")])
+second_upgrades = Array[ExtResource("up")]([SubResource("U2"), SubResource("U3")])

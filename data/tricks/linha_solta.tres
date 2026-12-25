@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="ThreadTrick" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tricks/thread_trick.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/tricks/trick_upgrade_data.gd" id="up"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons/truque_linha_solta.svg" id="icon"]
+
+[sub_resource type="Resource" id="U0"]
+script = ExtResource("up")
+id = &"linha_solta_no_cego"
+name_key = &"TRICK_LINHA_SOLTA_NO_CEGO"
+rule_key = &"TRICK_LINHA_SOLTA_NO_CEGO_RULE"
+changes = Dictionary[StringName, Variant]({
+&"touch_stun": 1.2
+})
+
+[sub_resource type="Resource" id="U1"]
+script = ExtResource("up")
+id = &"linha_solta_fecha_sozinha"
+name_key = &"TRICK_LINHA_SOLTA_FECHA_SOZINHA"
+rule_key = &"TRICK_LINHA_SOLTA_FECHA_SOZINHA_RULE"
+changes = Dictionary[StringName, Variant]({
+&"closes_itself": true
+})
+
+[sub_resource type="Resource" id="U2"]
+script = ExtResource("up")
+id = &"linha_solta_laco"
+name_key = &"TRICK_LINHA_SOLTA_LACO"
+rule_key = &"TRICK_LINHA_SOLTA_LACO_RULE"
+changes = Dictionary[StringName, Variant]({
+&"gather": 2.5
+})
+
+[sub_resource type="Resource" id="U3"]
+script = ExtResource("up")
+id = &"linha_solta_reaproveita"
+name_key = &"TRICK_LINHA_SOLTA_REAPROVEITA"
+rule_key = &"TRICK_LINHA_SOLTA_REAPROVEITA_RULE"
+changes = Dictionary[StringName, Variant]({
+&"refund": 0.5,
+&"refund_at": 8
+})
+
+[resource]
+script = ExtResource("1")
+id = &"linha_solta"
+name_key = &"TRICK_LINHA_SOLTA"
+rule_key = &"TRICK_LINHA_SOLTA_RULE"
+icon = ExtResource("icon")
+duration = 4.0
+sfx = &"trick_unravel"
+color = Color(1, 0.35, 0.35, 1)
+cooldown = 8.0
+motion = &"unravel"
+close_distance = 1.3
+shortest = 6.0
+elite_share = 0.35
+boss_damage = 90.0
+first_upgrades = Array[ExtResource("up")]([SubResource("U0"), SubResource("U1")])
+second_upgrades = Array[ExtResource("up")]([SubResource("U2"), SubResource("U3")])

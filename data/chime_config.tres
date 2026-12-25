@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ChimeConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/chimes/chime_config.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/chimes/chime_data.gd" id="chime"]
+[ext_resource type="Resource" path="res://data/chimes/turma_gigante.tres" id="turma_gigante"]
+[ext_resource type="Resource" path="res://data/chimes/parada_militar.tres" id="parada_militar"]
+[ext_resource type="Resource" path="res://data/chimes/tempo_parado.tres" id="tempo_parado"]
+[ext_resource type="Resource" path="res://data/chimes/birra.tres" id="birra"]
+[ext_resource type="Resource" path="res://data/chimes/maquina_de_lavar.tres" id="maquina_de_lavar"]
+[ext_resource type="Resource" path="res://data/chimes/bau_virado.tres" id="bau_virado"]
+[ext_resource type="Resource" path="res://data/chimes/luz_acesa.tres" id="luz_acesa"]
+[ext_resource type="Resource" path="res://data/chimes/pata_do_gato.tres" id="pata_do_gato"]
+
+[resource]
+script = ExtResource("1")
+chimes = Array[ExtResource("chime")]([ExtResource("turma_gigante"), ExtResource("parada_militar"), ExtResource("tempo_parado"), ExtResource("birra"), ExtResource("maquina_de_lavar"), ExtResource("bau_virado"), ExtResource("luz_acesa"), ExtResource("pata_do_gato")])
+marks = 12
+per_freed_first = 0.3
+per_freed_last = 0.028
+per_dodge = 0.5
+several = 5
+per_trick = 0.4
+per_elite = 2.0
+dodge_window = 0.3

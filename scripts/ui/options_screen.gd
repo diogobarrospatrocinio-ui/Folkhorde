@@ -7,8 +7,8 @@ extends CanvasLayer
 
 signal closed()
 
-const ROW_SIZE: Vector2 = Vector2(1060.0, 66.0)
-const CONTROL_SIZE: Vector2 = Vector2(420.0, 54.0)
+const ROW_SIZE: Vector2 = Vector2(1160.0, 66.0)
+const CONTROL_SIZE: Vector2 = Vector2(480.0, 62.0)
 const VOLUME_STEP: float = 5.0
 
 var _rows: VBoxContainer
@@ -118,10 +118,14 @@ func _build() -> void:
 	var back: ColorRect = UiStyle.dim()
 	back.color = Color(UiStyle.NIGHT, 0.97)
 	add_child(back)
-	var box: VBoxContainer = UiStyle.column(22)
-	add_child(UiStyle.fit(box))
+	var panel: PanelContainer = PanelContainer.new()
+	panel.name = "Felt"
+	panel.add_theme_stylebox_override(&"panel", Fabric.panel(UiStyle.GOLD, Fabric.FELT, 0.0, 36.0))
+	add_child(UiStyle.fit(panel, 14.0))
+	var box: VBoxContainer = UiStyle.column(16)
+	panel.add_child(box)
 	box.add_child(UiStyle.heading_key(&"OPTIONS_TITLE", 72))
-	_rows = UiStyle.column(10)
+	_rows = UiStyle.column(8)
 	box.add_child(_rows)
 	_add_volume(&"master", &"OPTION_MASTER")
 	_add_volume(&"music", &"OPTION_MUSIC")
@@ -133,7 +137,7 @@ func _build() -> void:
 	_add_toggle(&"damage_numbers", &"OPTION_DAMAGE_NUMBERS")
 	_add_toggle(&"reduced_shake", &"OPTION_REDUCED_SHAKE")
 	_add_toggle(&"show_fps", &"OPTION_FPS")
-	_back = UiStyle.button_key(&"LEGENDS_BACK", 30, Vector2(360.0, 66.0), &"ui_back")
+	_back = Fabric.sewing_button(UiStyle.button_key(&"LEGENDS_BACK", 36, Vector2(360.0, 76.0), &"ui_back"))
 	_back.name = "Back"
 	_back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_back.pressed.connect(close_screen)
@@ -143,7 +147,7 @@ func _build() -> void:
 func _add_row(key: StringName) -> HBoxContainer:
 	var row: HBoxContainer = UiStyle.row(24)
 	row.custom_minimum_size = ROW_SIZE
-	var name_label: Label = UiStyle.label_key(key, 30, UiStyle.BONE)
+	var name_label: Label = UiStyle.label_key(key, 34, Fabric.CREAM)
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(name_label)
 	_rows.add_child(row)
@@ -157,13 +161,14 @@ func _add_volume(id: StringName, key: StringName) -> void:
 	slider.min_value = 0.0
 	slider.max_value = 100.0
 	slider.step = VOLUME_STEP
-	slider.custom_minimum_size = Vector2(CONTROL_SIZE.x - 114.0, 40.0)
+	slider.custom_minimum_size = Vector2(CONTROL_SIZE.x - 124.0, 54.0)
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	Fabric.tape_slider(slider)
 	UiStyle.follow_focus(slider)
 	slider.value_changed.connect(func(percent: float) -> void: set_volume(id, percent))
 	row.add_child(slider)
-	var percent_label: Label = UiStyle.label("", 28, UiStyle.GOLD)
-	percent_label.custom_minimum_size = Vector2(90.0, 0.0)
+	var percent_label: Label = UiStyle.label("", 32, UiStyle.GOLD)
+	percent_label.custom_minimum_size = Vector2(100.0, 0.0)
 	percent_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	row.add_child(percent_label)
 	_sliders[id] = slider
@@ -171,7 +176,7 @@ func _add_volume(id: StringName, key: StringName) -> void:
 
 
 func _add_toggle(id: StringName, key: StringName) -> void:
-	var button: Button = UiStyle.button("", 28, CONTROL_SIZE)
+	var button: Button = Fabric.sewing_button(UiStyle.button("", 32, CONTROL_SIZE))
 	button.name = String(id).to_pascal_case()
 	button.pressed.connect(press_toggle.bind(id))
 	_add_row(key).add_child(button)
@@ -183,7 +188,7 @@ func _add_languages() -> void:
 	var pair: HBoxContainer = UiStyle.row(12)
 	row.add_child(pair)
 	for code: String in Settings.LOCALES:
-		var button: Button = UiStyle.button("", 28, Vector2((CONTROL_SIZE.x - 12.0) * 0.5, CONTROL_SIZE.y))
+		var button: Button = Fabric.sewing_button(UiStyle.button("", 28, Vector2((CONTROL_SIZE.x - 12.0) * 0.5, CONTROL_SIZE.y)), 22.0)
 		button.name = "Language_%s" % code
 		button.pressed.connect(press_language.bind(code))
 		pair.add_child(button)

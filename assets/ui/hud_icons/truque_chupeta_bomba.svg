@@ -1,0 +1,10 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='232' height='184' viewBox='0 0 232 184'>
+<circle cx='116' cy='138' r='26' fill='none' stroke='#23153a' stroke-width='27'/><circle cx='116' cy='138' r='26' fill='none' stroke='#35b5a8' stroke-width='11'/>
+<path d='M90 84 C78 40 96 18 116 18 C136 18 154 40 142 84 Z' fill='#ffd9a8' stroke='#23153a' stroke-width='9' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M102 50 C102 38 106 32 112 30' fill='none' stroke='#fff4dc' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M36 92 C60 68 172 68 196 92 C186 122 152 116 116 116 C80 116 46 122 36 92 Z' fill='#ff8fa8' stroke='#23153a' stroke-width='9' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M62 92 C82 84 102 82 118 82' fill='none' stroke='#ffd0da' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M140 30 C158 14 174 22 180 36' fill='none' stroke='#23153a' stroke-width='21' stroke-linecap='round' stroke-linejoin='round'/><path d='M140 30 C158 14 174 22 180 36' fill='none' stroke='#fff4dc' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/>
+<polygon points='194.0,21.0 201.1,36.3 217.8,38.3 205.4,49.7 208.7,66.2 194.0,58.0 179.3,66.2 182.6,49.7 170.2,38.3 186.9,36.3' fill='#ff8a35' stroke='#23153a' stroke-width='8' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='194' cy='47' r='7' fill='#fff4dc'/>
+</svg>

@@ -45,6 +45,8 @@ const MARK_OFF: Texture2D = preload("res://assets/ui/fabric/badalada_marca_apaga
 const STICK_RING: Texture2D = preload("res://assets/ui/fabric/direcional_anel.png")
 const STICK_BUTTON: Texture2D = preload("res://assets/ui/fabric/direcional_botao.png")
 const FELT_TILE: Texture2D = preload("res://assets/ui/fabric/feltro_azulejo.png")
+const KNOB: Texture2D = preload("res://assets/ui/hud_icons/botao.svg")
+const KNOB_LIT: Texture2D = preload("res://assets/ui/hud_icons/botao_aceso.svg")
 const SCISSORS: Texture2D = preload("res://assets/ui/hud_icons/tesoura.svg")
 
 
@@ -145,6 +147,53 @@ static func card_button(b: Button, edge: Color, felt: Color = FELT, picked: bool
 		b.add_theme_stylebox_override(state, lit)
 	for state: StringName in [&"font_color", &"font_focus_color", &"font_hover_color", &"font_pressed_color"] as Array[StringName]:
 		b.add_theme_color_override(state, UiStyle.BONE)
+
+
+## A small plate of felt that is a button (an attribute of the shop). [param marked] = explained now.
+static func plate_button(b: Button, marked: bool = false) -> void:
+	for state: StringName in [&"normal", &"disabled", &"focus", &"hover", &"pressed"] as Array[StringName]:
+		var lit: bool = state != &"normal" and state != &"disabled"
+		var box: StitchBox = panel(THREAD, FELT_LIGHT.lightened(0.14) if lit else FELT_LIGHT, 0.0, 6.0)
+		box.roundness = 13.0
+		box.seam = false
+		if lit or marked:
+			box.halo = CREAM if lit else UiStyle.GOLD
+		b.add_theme_stylebox_override(state, box)
+
+
+## A bar of felt being filled with thread (challenges of the album).
+static func bar(color: Color, min_size: Vector2) -> ProgressBar:
+	var b: ProgressBar = UiStyle.bar(color, min_size)
+	var groove: StyleBoxFlat = UiStyle.flat(TAPE_BACK, 9)
+	groove.border_color = INK
+	groove.set_border_width_all(3)
+	var yarn: StyleBoxFlat = UiStyle.flat(color, 9)
+	yarn.border_color = INK
+	yarn.set_border_width_all(3)
+	b.add_theme_stylebox_override(&"background", groove)
+	b.add_theme_stylebox_override(&"fill", yarn)
+	return b
+
+
+## A slider made of measuring tape, with a sewing button to pull.
+static func tape_slider(slider: HSlider) -> HSlider:
+	var track: StyleBoxTexture = StyleBoxTexture.new()
+	track.texture = TAPE
+	track.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	track.content_margin_top = 13.0
+	track.content_margin_bottom = 13.0
+	var groove: StyleBoxFlat = UiStyle.flat(TAPE_BACK, 9)
+	groove.border_color = INK
+	groove.set_border_width_all(3)
+	groove.content_margin_top = 13.0
+	groove.content_margin_bottom = 13.0
+	slider.add_theme_stylebox_override(&"slider", groove)
+	slider.add_theme_stylebox_override(&"grabber_area", track)
+	slider.add_theme_stylebox_override(&"grabber_area_highlight", track)
+	slider.add_theme_icon_override(&"grabber", KNOB)
+	slider.add_theme_icon_override(&"grabber_highlight", KNOB_LIT)
+	slider.add_theme_icon_override(&"grabber_disabled", KNOB)
+	return slider
 
 
 ## A button that looks like a sewing button: cream, orange when it is selected.

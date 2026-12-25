@@ -216,7 +216,7 @@ func take_damage(amount: float) -> void:
 	if state != State.FIGHTING or amount <= 0.0:
 		return
 	if crowd != null:
-		crowd.dealt[crowd.damage_source] += minf(amount, hp)
+		crowd.count_dealt(minf(amount, hp))
 	hp -= amount
 	damage_taken_total += amount
 	if _hit_flash <= -HIT_FLASH_REST_SECONDS:
@@ -303,6 +303,12 @@ func howl() -> void:
 
 func is_howl_buff_active() -> bool:
 	return _howl_buff_left > 0.0
+
+
+## Tempo Parado: a boss that is fighting stands still (it can be hurt).
+func set_frozen(on: bool) -> void:
+	set_physics_process(not on)
+	_look.set_flash(0.0)
 
 
 func _physics_process(delta: float) -> void:

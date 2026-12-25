@@ -33,6 +33,7 @@
 [ext_resource type="Resource" path="res://data/attributes/bravura.tres" id="a_bravura"]
 [ext_resource type="Resource" path="res://data/attributes/linhagem.tres" id="a_linhagem"]
 [ext_resource type="Resource" path="res://data/attributes/colheita.tres" id="a_colheita"]
+[ext_resource type="Resource" path="res://data/attributes/lampiao.tres" id="a_lampiao"]
 [ext_resource type="Resource" path="res://data/evolutions/canto_do_uirapuru.tres" id="e_canto_do_uirapuru"]
 [ext_resource type="Resource" path="res://data/evolutions/tambor_do_lobisomem.tres" id="e_tambor_do_lobisomem"]
 [ext_resource type="Resource" path="res://data/evolutions/rede_da_iara.tres" id="e_rede_da_iara"]
@@ -42,7 +43,7 @@
 [resource]
 script = ExtResource("1_config")
 boons = Array[ExtResource("2_boon")]([ExtResource("b_aura_ampla"), ExtResource("b_fileiras_maiores"), ExtResource("b_sangue_valente"), ExtResource("b_couro_grosso"), ExtResource("b_passo_ligeiro"), ExtResource("b_elo_da_tribo"), ExtResource("b_bencao_da_fusao"), ExtResource("b_vigor_do_guardiao"), ExtResource("b_chama_que_convida"), ExtResource("b_laco_da_caipora"), ExtResource("b_maos_de_cacador"), ExtResource("b_sangue_antigo"), ExtResource("b_mesa_farta"), ExtResource("b_um_por_todos"), ExtResource("b_caca_solitaria"), ExtResource("b_brasa_viva")])
-attributes = Array[ExtResource("2_boon")]([ExtResource("a_folego"), ExtResource("a_couro_curtido"), ExtResource("a_pes_leves"), ExtResource("a_braco_forte"), ExtResource("a_mao_ligeira"), ExtResource("a_olho_certeiro"), ExtResource("a_sopro_de_brasa"), ExtResource("a_manha"), ExtResource("a_fe_da_mata"), ExtResource("a_uniao"), ExtResource("a_bravura"), ExtResource("a_linhagem"), ExtResource("a_colheita")])
+attributes = Array[ExtResource("2_boon")]([ExtResource("a_folego"), ExtResource("a_couro_curtido"), ExtResource("a_pes_leves"), ExtResource("a_braco_forte"), ExtResource("a_mao_ligeira"), ExtResource("a_olho_certeiro"), ExtResource("a_sopro_de_brasa"), ExtResource("a_manha"), ExtResource("a_fe_da_mata"), ExtResource("a_uniao"), ExtResource("a_bravura"), ExtResource("a_linhagem"), ExtResource("a_colheita"), ExtResource("a_lampiao")])
 evolutions = Array[ExtResource("3_evolution")]([ExtResource("e_canto_do_uirapuru"), ExtResource("e_tambor_do_lobisomem"), ExtResource("e_rede_da_iara"), ExtResource("e_trilha_do_boitata"), ExtResource("e_dardo_da_coruja")])
 paths = ExtResource("paths")
 free_rerolls = 1

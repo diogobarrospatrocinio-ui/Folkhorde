@@ -4,10 +4,10 @@
 [ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat"]
 [ext_resource type="Texture2D" path="res://assets/icons/cuia_de_farinha.svg" id="icon"]
 
-[sub_resource type="Resource" id="Mod_1"]
+[sub_resource type="Resource" id="N0"]
 script = ExtResource("2_stat")
-stat = 3
-value = 0.06
+stat = 41
+value = 0.04
 
 [resource]
 script = ExtResource("1_relic")
@@ -18,4 +18,4 @@ description_key = &""
 rarity = 0
 base_price = 14
 paths = Array[StringName]([&"multidao", &"veteranos"])
-modifiers = Array[ExtResource("2_stat")]([SubResource("Mod_1")])
+modifiers = Array[ExtResource("2_stat")]([SubResource("N0")])

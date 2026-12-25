@@ -4,31 +4,28 @@ extends Node
 ## weapons in GameState.stats. Quiet for the socks that have allies.
 
 const SOURCE: StringName = &"freed_toys"
-const BOSS_SOURCE: StringName = &"freed_bosses"
-const EARLY_SOURCE: StringName = &"early_waves"
 ## The bonus follows the count at most this often (a great wave frees dozens in one tick).
 const REFRESH_SECONDS: float = 0.1
 
 var data: FreedPowerData
-var _guardian: Guardian
-## Worth of the toys of this wave, and how many of the run.
+## Toys of this wave (each one may count more than once, see each_counts), and of the run.
 var count: int = 0
 var total: int = 0
-var bosses: int = 0
+## Bonus brought from the wave before.
+var kept: float = 0.0
+## What each toy is worth now: more while the Luz Acesa is on.
+var each_counts: int = 1
 
+var _guardian: Guardian
+## Toys since the last life given back.
+var _to_heal: int = 0
 var _timer: float = 0.0
-## Part of a scrap still owed.
-var _scraps: float = 0.0
 var _shown: float = -1.0
-var _early_shown: float = 0.0
-## Hp and scraps given in this wave.
-var _healed: float = 0.0
-var _paid: int = 0
 
 
 func setup(guardian: Guardian) -> void:
-	data = guardian.data.freed_power
 	_guardian = guardian
+	data = guardian.data.freed_power
 	set_physics_process(data != null)
 	if data == null:
 		return
@@ -36,29 +33,30 @@ func setup(guardian: Guardian) -> void:
 	EventBus.wave_ended.connect(_on_wave_ended)
 
 
-func _on_freed(_unit_type: StringName, _at: Vector3, source: StringName) -> void:
+func _on_freed(_unit_type: StringName, _at: Vector3, _source: StringName) -> void:
+	_count_one()
+
+
+func _count_one() -> void:
 	total += 1
-	count += data.elite_worth if source == &"elite" else 1
-	if _healed < data.heal_most:
-		_healed += data.heal_per_toy
-		_guardian.heal(data.heal_per_toy)
-	if _paid >= data.luz_most:
-		return
-	_scraps += data.luz_per_toy
-	if _scraps >= 1.0:
-		var whole: int = floori(_scraps)
-		_scraps -= float(whole)
-		_paid += whole
-		GameState.add_luz(whole)
+	count += each_counts
+	_to_heal += 1
+	if _to_heal >= data.toys_per_heal:
+		_to_heal = 0
+		_guardian.heal(data.heal)
 
 
 ## Weapon damage given by the toys of this wave (0.5 = +50%).
 func bonus() -> float:
-	if data == null or count <= 0:
-		return 0.0
-	var each: float = data.per_toy * GameState.stats.multiplier(StatModifierData.Stat.FREED_POWER)
-	var most: float = data.most * GameState.stats.multiplier(StatModifierData.Stat.FREED_POWER)
-	return most * (1.0 - exp(-float(count) * each / most))
+	return minf(kept + float(count) * each(), most()) if data != null else 0.0
+
+
+func each() -> float:
+	return data.per_toy * GameState.stats.multiplier(StatModifierData.Stat.FREED_POWER)
+
+
+func most() -> float:
+	return data.most * GameState.stats.multiplier(StatModifierData.Stat.FREED_POWER)
 
 
 func _physics_process(delta: float) -> void:
@@ -68,22 +66,8 @@ func _physics_process(delta: float) -> void:
 		refresh()
 
 
-## Help of the first waves: 1 in wave 1, less in each wave, 0 after early_waves.
-func early_share(wave: int) -> float:
-	if data == null:
-		return 0.0
-	return clampf(1.0 - float(maxi(wave, 1) - 1) / float(data.early_waves), 0.0, 1.0)
-
-
 ## Public so tests can drive it.
 func refresh() -> void:
-	var early: float = early_share(GameState.wave)
-	if not is_equal_approx(early, _early_shown):
-		_early_shown = early
-		GameState.stats.set_source(EARLY_SOURCE, [
-			StatModifierData.make(StatModifierData.Stat.WEAPON_DAMAGE, data.early_bonus),
-			StatModifierData.make(StatModifierData.Stat.GUARDIAN_DAMAGE_TAKEN, -data.early_guard),
-		] as Array[StatModifierData], early, true)
 	var now: float = bonus()
 	if is_equal_approx(now, _shown):
 		return
@@ -94,28 +78,13 @@ func refresh() -> void:
 		GameState.stats.remove_source(SOURCE)
 
 
-## A boss set free helps for the rest of the run.
+## A boss without its thread is one more toy.
 func free_boss() -> void:
-	bosses += 1
-	GameState.stats.set_source(BOSS_SOURCE, [StatModifierData.make(StatModifierData.Stat.WEAPON_DAMAGE, data.per_boss * float(bosses))] as Array[StatModifierData])
+	_count_one()
 
 
-## Cost of her Big Show in toys of this wave.
-func show_cost() -> int:
-	return maxi(data.show_cost + roundi(GameState.stats.value(StatModifierData.Stat.OFFERING_COST)), 5)
-
-
-func spend(amount: int) -> bool:
-	if count < amount:
-		return false
-	count -= amount
-	refresh()
-	return true
-
-
-## A new wave starts from zero (or from the part a find keeps).
+## The next wave counts from zero, on top of the part of the bonus that stays (a find keeps more).
 func _on_wave_ended(_wave: int) -> void:
-	count = floori(float(count) * clampf(GameState.stats.value(StatModifierData.Stat.FREED_KEEP), 0.0, 1.0))
-	_healed = 0.0
-	_paid = 0
+	kept = bonus() * clampf(data.keep + GameState.stats.value(StatModifierData.Stat.FREED_KEEP), 0.0, 1.0)
+	count = 0
 	refresh()

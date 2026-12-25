@@ -16,22 +16,26 @@ var thread: Color = Fabric.THREAD
 var hem: float = 0.0
 ## A light line around everything (the selected card); transparent = none.
 var halo: Color = Color.TRANSPARENT
+var roundness: float = RADIUS
+## Off = no seam (the small plates of the attributes).
+var seam: bool = true
 
 var _flat: StyleBoxFlat = StyleBoxFlat.new()
 
 
 func _draw(to: RID, rect: Rect2) -> void:
 	if halo.a > 0.0:
-		_plate(to, rect.grow(5.0), halo, RADIUS + 5.0)
-	_plate(to, rect, Fabric.INK, RADIUS)
+		_plate(to, rect.grow(5.0), halo, roundness + 5.0)
+	_plate(to, rect, Fabric.INK, roundness)
 	var inner: Rect2 = rect.grow(-EDGE)
 	if hem > 0.0:
-		_plate(to, inner, thread, RADIUS - EDGE)
+		_plate(to, inner, thread, roundness - EDGE)
 		inner = inner.grow(-hem)
-	_plate(to, inner, felt, maxf(RADIUS - EDGE - hem, 4.0))
+	_plate(to, inner, felt, maxf(roundness - EDGE - hem, 4.0))
 	# The fibres stop before the round corners.
 	RenderingServer.canvas_item_add_texture_rect(to, inner.grow(-5.0), Fabric.FELT_TILE.get_rid(), true)
-	sew(to, inner.grow(-8.0), maxf(RADIUS - EDGE - hem - 6.0, 6.0), thread if hem <= 0.0 else thread.lightened(0.25), THREAD_WIDTH)
+	if seam:
+		sew(to, inner.grow(-8.0), maxf(roundness - EDGE - hem - 6.0, 6.0), thread if hem <= 0.0 else thread.lightened(0.25), THREAD_WIDTH)
 
 
 func _plate(to: RID, rect: Rect2, color: Color, radius: float) -> void:

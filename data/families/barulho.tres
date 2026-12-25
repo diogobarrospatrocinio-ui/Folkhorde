@@ -5,38 +5,28 @@
 
 [sub_resource type="Resource" id="two0"]
 script = ExtResource("m")
-stat = 18
-value = 0.15
+stat = 43
+value = 0.12
 
 [sub_resource type="Resource" id="two1"]
 script = ExtResource("m")
-stat = 2
-value = 0.1
-
-[sub_resource type="Resource" id="two2"]
-script = ExtResource("m")
-stat = 4
-value = 0.05
+stat = 41
+value = 0.08
 
 [sub_resource type="Resource" id="three0"]
 script = ExtResource("m")
-stat = 18
-value = 0.35
+stat = 43
+value = 0.28
 
 [sub_resource type="Resource" id="three1"]
 script = ExtResource("m")
-stat = 2
-value = 0.22
-
-[sub_resource type="Resource" id="three2"]
-script = ExtResource("m")
-stat = 4
-value = 0.12
+stat = 41
+value = 0.2
 
 [resource]
 script = ExtResource("1")
 id = &"barulho"
 name_key = &"FAMILY_BARULHO"
 color = Color(1.0, 0.82, 0.35, 1)
-with_two = Array[ExtResource("m")]([SubResource("two0"), SubResource("two1"), SubResource("two2")])
-with_three = Array[ExtResource("m")]([SubResource("three0"), SubResource("three1"), SubResource("three2")])
+with_two = Array[ExtResource("m")]([SubResource("two0"), SubResource("two1")])
+with_three = Array[ExtResource("m")]([SubResource("three0"), SubResource("three1")])

@@ -106,8 +106,46 @@ func test_every_toy_and_every_trick_has_its_picture() -> void:
 		assert_true(unit.hud_icon != null and not seen.has(unit.hud_icon), "%s" % unit.id)
 		seen[unit.hud_icon] = true
 	for sock: GuardianData in (preload("res://data/guardians/sock_set.tres") as SockSet).socks:
-		assert_true(sock.ability.icon != null and not seen.has(sock.ability.icon), "%s" % sock.ability.id)
-		seen[sock.ability.icon] = true
+		for trick: TrickData in sock.tricks:
+			assert_true(trick.icon != null and not seen.has(trick.icon), "Truque %s" % trick.id)
+			assert_true(trick.icon.resource_path.begins_with("res://assets/ui/"), "%s in the cloth style" % trick.id)
+			seen[trick.icon] = true
+	for chime: ChimeData in main.chime.config.chimes:
+		assert_true(chime.icon != null and not seen.has(chime.icon), "Badalada %s" % chime.id)
+		assert_true(chime.icon.resource_path.begins_with("res://assets/ui/"), "%s in the cloth style" % chime.id)
+		seen[chime.icon] = true
+	await _close(main)
+
+
+# --- the powers of Part 1 on the panel --------------------------------------------------------
+
+func test_the_clock_lights_the_real_marks_of_the_badalada() -> void:
+	var main: Main = await _main()
+	main.hud.set_touch_layout(false)
+	var slot: SkillSlot = main.hud._chime_slot
+	assert_eq(main.chime.config.marks, SkillSlot.MARKS, "as many marks as the drawing has")
+	for marks: int in main.chime.config.marks + 1:
+		main.chime.marks = float(marks)
+		main.hud.refresh()
+		assert_eq(SkillSlot.marks_lit(1.0 - slot.cooldown, slot.ready_to_use), marks, "%d marks" % marks)
+		assert_eq(slot.ready_to_use, marks == main.chime.config.marks, "ready only when full")
+	assert_eq(slot.icon, main.chime.chime.icon, "with the picture of the Badalada")
+	await _close(main)
+
+
+func test_the_patch_of_the_holey_sock_shows_the_bonus_of_the_run() -> void:
+	GameState.chosen_guardian = load("res://data/guardians/jaci.tres") as GuardianData
+	var main: Main = await _main()
+	for k: int in 7:
+		EventBus.unit_converted.emit(&"sapo", Vector3.ZERO, &"aura")
+	main.hud.refresh()
+	assert_true(main.freed.bonus() > 0.0, "seven toys are worth something")
+	assert_true(main.hud.crew_text().ends_with("+%d%%" % roundi(main.freed.bonus() * 100.0)), "after 7 toys: %s" % main.hud.crew_text())
+	main.freed._on_wave_ended(1)
+	main.hud.refresh()
+	assert_true(main.freed.kept > 0.0, "a part stays")
+	assert_true(main.hud.crew_text().ends_with("+%d%%" % roundi(main.freed.kept * 100.0)), "the part that stays for the next wave: %s" % main.hud.crew_text())
+	GameState.chosen_guardian = null
 	await _close(main)
 
 
@@ -150,6 +188,20 @@ func test_scraps_in_a_row_sound_higher() -> void:
 
 # --- choice of the sock -----------------------------------------------------------------------
 
+func _powers(select: GuardianSelect, sock: GuardianData) -> Array[Resource]:
+	var out: Array[Resource] = []
+	out.append_array(sock.starting_weapons)
+	out.append_array(sock.tricks)
+	out.append_array(select.CHIMES.chimes)
+	return out
+
+
+func _check_fit(select: GuardianSelect, what: String) -> void:
+	for node: Node in select.find_children("*", "FitBox", true, false):
+		var box: FitBox = node as FitBox
+		assert_true(Rect2(Vector2.ZERO, box.size).grow(1.0).encloses(box.content_rect()), "%s: %s does not fit" % [what, box.get_parent().name])
+
+
 func test_the_choice_shows_pros_and_cons_and_the_rest_behind_a_button() -> void:
 	SaveSystem.reset_progress()
 	var previous: String = TranslationServer.get_locale()
@@ -160,16 +212,21 @@ func test_the_choice_shows_pros_and_cons_and_the_rest_behind_a_button() -> void:
 		TranslationServer.set_locale(locale)
 		for sock: GuardianData in title.socks.socks:
 			title.select.look_at_sock(sock)
-			assert_true(title.select._pro.text.contains(tr(sock.pro_key)) and title.select._con.text.contains(tr(sock.con_key)), "%s: pro and con" % sock.id)
+			assert_eq(title.select._good.get_child_count(), sock.card_texts(true).size(), "%s: what is good" % sock.id)
+			assert_eq(title.select._bad.get_child_count(), sock.card_texts(false).size(), "%s: what it pays" % sock.id)
+			await tree().process_frame
+			for power: Resource in _powers(title.select, sock):
+				title.select.tell(power)
+				await tree().process_frame
+				await tree().process_frame
+				_check_fit(title.select, "%s in %s" % [sock.id, locale])
 			title.select.open_details()
 			await tree().process_frame
 			await tree().process_frame
 			assert_true(title.select.details.visible, "Ver mais")
-			for node: Node in title.select.find_children("*", "FitBox", true, false):
-				var box: FitBox = node as FitBox
-				assert_true(Rect2(Vector2.ZERO, box.size).grow(1.0).encloses(box.content_rect()), "%s in %s: %s does not fit" % [sock.id, locale, box.get_parent().name])
+			_check_fit(title.select, "%s in %s" % [sock.id, locale])
+			assert_eq(title.select.details._numbers.get_child_count(), SockDetails.numbers_of(sock).size(), "the numbers of %s" % sock.id)
 			title.select.close_details()
 			assert_false(title.select.details.visible, "closed")
 	TranslationServer.set_locale(previous)
-	assert_true("\n".join(SockDetails.rules_of(load("res://data/guardians/jaci.tres") as GuardianData)).contains("80%"), "the holey sock tells the top of her bonus")
 	title.free()

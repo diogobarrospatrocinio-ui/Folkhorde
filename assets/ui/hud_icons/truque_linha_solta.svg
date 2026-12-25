@@ -1,0 +1,12 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='232' height='184' viewBox='0 0 232 184'>
+<path d='M150 148 C80 182 18 140 26 86 C34 30 120 2 170 40 C196 60 200 92 184 118' fill='none' stroke='#23153a' stroke-width='29' stroke-linecap='round' stroke-linejoin='round'/><path d='M150 148 C80 182 18 140 26 86 C34 30 120 2 170 40 C196 60 200 92 184 118' fill='none' stroke='#ee4153' stroke-width='13' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M44 78 C54 48 94 30 128 34' fill='none' stroke='#ff9aa0' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M196 92 L150 160' fill='none' stroke='#23153a' stroke-width='26' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M196 92 L150 160' fill='none' stroke='#dfe8f4' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M190 101 L183 112' fill='none' stroke='#23153a' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/>
+<circle cx='100' cy='96' r='30' fill='#fff4dc' stroke='#23153a' stroke-width='9' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='90' cy='88' r='5' fill='#23153a'/>
+<circle cx='110' cy='88' r='5' fill='#23153a'/>
+<circle cx='90' cy='106' r='5' fill='#23153a'/>
+<circle cx='110' cy='106' r='5' fill='#23153a'/>
+</svg>

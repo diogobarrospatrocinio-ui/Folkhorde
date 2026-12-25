@@ -17,6 +17,9 @@ const BROKEN_SUFFIX: String = ".corrompido"
 const NO_SAVE_ARG: String = "--no-save"
 const UNLOCK_ALL_ARG: String = "--autoplay-unlocks"
 const RECORD_KEYS: Array[String] = ["max_force", "biggest_purification", "best_wave", "wins", "runs"]
+## Whoever won with a sock passed every wave.
+const WAVE_OF_A_VICTORY: int = 15
+const ALL_SOCKS: Array[StringName] = [&"ibere", &"general", &"jaci", &"bebe"]
 const NIGHTS: NightSet = preload("res://data/modes/night_set.tres")
 const CHALLENGES: ChallengeSet = preload("res://data/challenges/challenge_set.tres")
 
@@ -33,6 +36,8 @@ var _records: Dictionary[String, int] = {}
 var _night: int = 1
 ## Best Noite won with each sock (GuardianData.id).
 var _sock_nights: Dictionary[StringName, int] = {}
+## Furthest wave reached with each sock: it unlocks her second Truque.
+var _sock_waves: Dictionary[StringName, int] = {}
 var _daily: Dictionary[String, int] = {}
 var _looks: Dictionary[StringName, bool] = {}
 var _settings: Dictionary[String, Variant] = {}
@@ -127,8 +132,11 @@ func to_dictionary() -> Dictionary:
 	var sock_nights: Dictionary = {}
 	for sock: StringName in _sock_nights:
 		sock_nights[String(sock)] = _sock_nights[sock]
+	var sock_waves: Dictionary = {}
+	for sock: StringName in _sock_waves:
+		sock_waves[String(sock)] = _sock_waves[sock]
 	return {
-		"sock_nights": sock_nights,
+		"sock_nights": sock_nights, "sock_waves": sock_waves,
 		"version": VERSION, "unlocked": unlocked, "challenges": challenges, "evolutions": found,
 		"night": _night, "records": records, "looks": looks, "settings": _settings.duplicate(),
 	}
@@ -162,6 +170,10 @@ func from_dictionary(data: Dictionary) -> void:
 	for sock: Variant in sock_nights:
 		if sock is String and _int_of(sock_nights, sock as String) > 0:
 			_sock_nights[StringName(sock as String)] = mini(_int_of(sock_nights, sock as String), NIGHTS.count())
+	var sock_waves: Dictionary = _dictionary_of(data, "sock_waves")
+	for sock: Variant in sock_waves:
+		if sock is String and _int_of(sock_waves, sock as String) > 0:
+			_sock_waves[StringName(sock as String)] = _int_of(sock_waves, sock as String)
 	var looks: Dictionary = _dictionary_of(data, "looks")
 	for look: Variant in looks:
 		if look is String and looks[look] is bool:
@@ -249,6 +261,31 @@ func open_night() -> int:
 ## Best night won with this sock (0 = none yet).
 func sock_night(sock: StringName) -> int:
 	return _sock_nights.get(sock, 0)
+
+
+## Furthest wave reached with this sock. Who has already won with her has seen them all.
+func sock_wave(sock: StringName) -> int:
+	return maxi(_sock_waves.get(sock, 0), WAVE_OF_A_VICTORY if sock_night(sock) > 0 else 0)
+
+
+## A wave started. Returns true if it unlocked the second Truque of the sock.
+func reach_wave(sock: StringName, wave: int) -> bool:
+	var before: int = sock_wave(sock)
+	if wave <= before:
+		return false
+	_sock_waves[sock] = wave
+	_dirty = true
+	return before < GameState.TRICKS.unlock_wave and wave >= GameState.TRICKS.unlock_wave
+
+
+## The first Truque of a sock is free.
+func is_trick_open(guardian: GuardianData, trick: TrickData) -> bool:
+	return guardian.tricks.find(trick) == 0 or sock_wave(guardian.id) >= GameState.TRICKS.unlock_wave
+
+
+## Badaladas without a sock are free; the others need a victory with it, in any Noite.
+func is_chime_open(chime: ChimeData) -> bool:
+	return chime.unlock_sock == &"" or sock_night(chime.unlock_sock) > 0
 
 
 ## Winning a night opens the next one. Returns the number of the night that opened, or 0.
@@ -355,6 +392,8 @@ func unlock_everything() -> void:
 				_looks[look] = true
 	for evolution: EvolutionData in CHALLENGES.evolutions:
 		_evolutions[evolution.id] = true
+	for sock: StringName in ALL_SOCKS:
+		_sock_nights[sock] = maxi(sock_night(sock), 1)
 	_night = NIGHTS.count()
 	_dirty = true
 	flush()
@@ -365,6 +404,7 @@ func unlock_everything() -> void:
 func _clear() -> void:
 	_night = 1
 	_sock_nights.clear()
+	_sock_waves.clear()
 	_done.clear()
 	_progress.clear()
 	_evolutions.clear()

@@ -27,6 +27,8 @@ const ALLOWED: Dictionary[StringName, Array] = {&"TOAST_ALTAR": ["arrow*"]}
 
 func _found(text: String, old: PackedStringArray, key: StringName = &"") -> String:
 	var allowed: Array = ALLOWED.get(key, [])
+	# The names between braces are places for numbers, never shown.
+	text = RegEx.create_from_string("\\{[^}]*\\}").sub(text, "", true)
 	for term: String in old:
 		if allowed.has(term):
 			continue

@@ -2,12 +2,12 @@
 
 [ext_resource type="Script" path="res://scripts/data/boon_data.gd" id="1_boon"]
 [ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat"]
-[ext_resource type="Texture2D" path="res://assets/icons/sopro_de_brasa.svg" id="icon"]
+[ext_resource type="Texture2D" path="res://assets/icons/atributo_alcance.svg" id="icon"]
 
-[sub_resource type="Resource" id="Mod_1"]
+[sub_resource type="Resource" id="N0"]
 script = ExtResource("2_stat")
-stat = 17
-value = 0.12
+stat = 14
+value = 0.05
 
 [resource]
 script = ExtResource("1_boon")
@@ -17,5 +17,5 @@ icon = ExtResource("icon")
 description_key = &""
 max_level = 20
 attribute = true
-paths = Array[StringName]([&"fogo"])
-modifiers_per_level = Array[ExtResource("2_stat")]([SubResource("Mod_1")])
+paths = Array[StringName]([&"armas"])
+modifiers_per_level = Array[ExtResource("2_stat")]([SubResource("N0")])

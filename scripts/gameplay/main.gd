@@ -47,7 +47,8 @@ const LOOK_GUARDIAN: StringName = &"guardiao_dourado"
 @onready var triggers: TriggerSystem = $Triggers
 @onready var tribes: TribeSystem = $Tribes
 @onready var relics: RelicSystem = $Relics
-@onready var offering: OfferingSystem = $Offering
+@onready var chime: ChimeSystem = $Chime
+@onready var bed_eyes: BedEyes = $BedEyes
 @onready var ability: GuardianAbility = $Ability
 @onready var touch_controls: TouchControls = $TouchControls
 @onready var level_up: LevelUpSystem = $LevelUpSystem
@@ -56,6 +57,7 @@ const LOOK_GUARDIAN: StringName = &"guardiao_dourado"
 @onready var toast: Toast = $Toast
 @onready var level_up_screen: LevelUpScreen = $LevelUpScreen
 @onready var shop_screen: ShopScreen = $ShopScreen
+@onready var trick_screen: TrickScreen = $TrickScreen
 @onready var pause_screen: PauseScreen = $PauseScreen
 @onready var defeat_screen: DefeatScreen = $DefeatScreen
 @onready var stats: RunStats = $RunStats
@@ -171,12 +173,24 @@ func _ready() -> void:
 	triggers.setup(actions)
 	tribes.setup(crowd, triggers, level_up.build)
 	relics.setup(crowd, triggers, level_up.build)
-	offering.setup(crowd, guardian, actions, effects)
-	offering.freed = freed if crowd.no_allies else null
 	dodge_blast.setup(guardian, hazards, actions, effects)
+	dodge_blast.ability = ability
+	ability.setup(guardian, crowd, actions)
+	chime.setup(guardian, crowd, actions)
+	for runner: PowerRunner in [ability, chime] as Array[PowerRunner]:
+		runner.hazards = hazards
+		runner.effects = effects
+		runner.camera = camera
+	chime.arena = arena
+	chime.waves = waves
+	chime.projectiles = projectiles
+	chime.eyes = bed_eyes
+	chime.freed = freed if crowd.no_allies else null
+	hazards.perfect_dodge.connect(chime.count_dodge)
+	hazards.dodge_window = maxf(hazards.dodge_window, chime.config.dodge_window)
 	hud.freed = freed if crowd.no_allies else null
-	ability.setup(guardian, crowd, ground_effects)
-	ability.actions = actions
+	hud.dodge_blast = dodge_blast if guardian.data.dodge_blast != null else null
+	trick_screen.closed.connect(_on_trick_chosen)
 	if not guardian.data.passive_modifiers.is_empty():
 		GameState.stats.set_source(PASSIVE_SOURCE, guardian.data.passive_modifiers)
 	guardian.weapons.ground_effects = ground_effects
@@ -208,12 +222,14 @@ func _ready() -> void:
 	defeat_screen.menu_requested.connect(back_to_title)
 	apply_looks()
 	shop_screen.setup(shop)
+	shop_screen.stats_panel.main_stats = guardian.data.main_stats
 	shop_screen.stats_panel.bases = {
 		StatModifierData.Stat.GUARDIAN_MAX_HP: guardian.data.max_hp,
 		StatModifierData.Stat.AURA_RADIUS: guardian.data.aura_radius,
 		StatModifierData.Stat.ALLY_CAP: float(ally_cap_base()),
-		StatModifierData.Stat.OFFERING_COST: float(freed.data.show_cost if freed.data != null else offering.config.force_cost),
 	}
+	if guardian.data.max_hp_limit > 0.0:
+		shop_screen.stats_panel.limits[StatModifierData.Stat.GUARDIAN_MAX_HP] = guardian.data.max_hp_limit
 	shop_screen.closed.connect(_on_shop_closed)
 	GameState.stats.changed.connect(apply_stats)
 	apply_stats()
@@ -227,7 +243,7 @@ func _ready() -> void:
 	camera.target = guardian
 	camera.snap_to_target()
 	hud.setup(guardian, crowd, waves, level_up)
-	hud.setup_etapa6(tribes, offering, ability)
+	hud.setup_powers(tribes, chime, ability)
 	guardian.died.connect(_on_guardian_died)
 	defeat_screen.retry_requested.connect(restart_run)
 	pause_screen.closed.connect(_update_pause)
@@ -235,7 +251,7 @@ func _ready() -> void:
 	touch_controls.pause_pressed.connect(open_pause)
 	hud.pause_pressed.connect(open_pause)
 	pause_screen.visibility_changed.connect(_on_pause_shown)
-	touch_controls.setup(ability, offering, hud)
+	touch_controls.setup(ability, chime, hud)
 	hud.set_touch_layout(touch_controls.enabled)
 	toast.overlay = effects.overlay
 	spawn_starting_allies()
@@ -309,22 +325,26 @@ func apply_stats() -> void:
 	var crowd: CrowdManager = arena.crowd
 	crowd.set_ally_cap(ally_cap_base() + roundi(st.value(StatModifierData.Stat.ALLY_CAP)))
 	crowd.set_ally_stat_multipliers(
-		st.multiplier(StatModifierData.Stat.ALLY_DAMAGE),
-		st.multiplier(StatModifierData.Stat.ALLY_HP),
+		st.sum_multiplier(StatModifierData.Stat.ALLY_DAMAGE, StatModifierData.Stat.CREW_POWER),
+		st.sum_multiplier(StatModifierData.Stat.ALLY_HP, StatModifierData.Stat.CREW_POWER),
 		st.multiplier(StatModifierData.Stat.ALLY_ATTACK_SPEED),
 		st.multiplier(StatModifierData.Stat.ALLY_SPEED))
 	crowd.convert_level2_chance = st.value(StatModifierData.Stat.CONVERT_LEVEL2_CHANCE)
 	crowd.teamwork = st.value(StatModifierData.Stat.TEAMWORK)
 	crowd.weapons_in_hand = level_up.build.weapons.size()
 	crowd.crowd_bond = st.value(StatModifierData.Stat.CROWD_BOND)
-	crowd.control_duration = st.multiplier(StatModifierData.Stat.CONTROL_DURATION)
+	crowd.ally_bond = st.value(StatModifierData.Stat.ALLY_BOND)
+	crowd.control_duration = st.sum_multiplier(StatModifierData.Stat.CONTROL_DURATION, StatModifierData.Stat.EFFECTS)
 	crowd.controlled_damage = maxf(st.value(StatModifierData.Stat.CONTROLLED_DAMAGE), 0.0)
-	crowd.fire_damage = st.multiplier(StatModifierData.Stat.FIRE_DAMAGE)
+	crowd.fire_damage = st.sum_multiplier(StatModifierData.Stat.FIRE_DAMAGE, StatModifierData.Stat.EFFECTS)
 	crowd.set_veteran_power(st.multiplier(StatModifierData.Stat.VETERAN_POWER))
 	crowd.set_fusion_rules(st.value(StatModifierData.Stat.FUSE_ALWAYS) > 0.0,
 		roundi(st.value(StatModifierData.Stat.FUSION_COUNT)), roundi(st.value(StatModifierData.Stat.FUSION_MAX_LEVEL)))
 	waves.stat_multiplier = st.multiplier(StatModifierData.Stat.ENEMY_COUNT)
 	guardian.apply_stats(st)
+	if is_inside_tree() and get_tree().paused:
+		# The shop is open: the life bar behind it follows what was bought.
+		hud.refresh()
 
 
 func current_formation() -> FormationData:
@@ -358,10 +378,10 @@ func start_next_wave() -> void:
 		formations_unlocked = true
 		hud.formation = current_formation()
 		toast.show_message(tr(&"TOAST_FORMATIONS"), FORMATION_TOAST_SECONDS)
-	if not offering.unlocked and number >= offering.config.unlock_wave:
-		offering.unlocked = true
-		touch_controls.show_offering = true
-		toast.show_message(tr(&"TOAST_OFFERING_FREED" if arena.crowd.no_allies else &"TOAST_OFFERING"), FORMATION_TOAST_SECONDS)
+	if number == 2:
+		toast.show_message(tr(&"TOAST_CLOCK"), STORY_TOAST_SECONDS)
+	if SaveSystem.reach_wave(guardian.data.id, number) and guardian.data.tricks.size() > 1:
+		toast.show_message(tr(&"TOAST_TRICK_UNLOCKED") % tr(guardian.data.tricks[1].name_key), STORY_TOAST_SECONDS)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -400,7 +420,7 @@ func is_run_over() -> bool:
 
 
 func is_paused_for_menu() -> bool:
-	return level_up.choosing or shop.is_open or pause_screen.visible
+	return level_up.choosing or shop.is_open or trick_screen.visible or pause_screen.visible
 
 
 func is_cinematic() -> bool:
@@ -534,6 +554,8 @@ func _play_sunrise(node: Boss) -> void:
 	_victory_scene = true
 	cuca_balloon.in_fight = false
 	stats.tribe_force_at_end = tribes.strongest_force()
+	ability.cancel()
+	chime.end_wave()
 	replay.stop()
 	_close_choices()
 	waves.running = false
@@ -662,6 +684,7 @@ func _update_pause() -> void:
 	var stop: bool = _run_over or is_paused_for_menu() or _cinematic
 	if get_tree().paused and not stop:
 		ability.hold_input()
+		chime.hold_input()
 	get_tree().paused = stop
 
 
@@ -680,6 +703,8 @@ func _on_choices_done() -> void:
 func _on_wave_finished(wave_number: int) -> void:
 	if _run_over or _victory_scene:
 		return
+	ability.cancel()
+	chime.end_wave()
 	arena.crowd.despawn_team(CrowdManager.TEAM_ENEMY)
 	effects.conversion.clear_queue()
 	projectiles.clear()
@@ -707,6 +732,13 @@ func _open_shop() -> void:
 
 func _on_shop_closed() -> void:
 	shop.close_shop()
+	if trick_screen.open_for(ability, waves.wave_number + 1):
+		_update_pause()
+		return
+	_on_trick_chosen()
+
+
+func _on_trick_chosen() -> void:
 	_update_pause()
 	start_next_wave()
 
@@ -743,6 +775,10 @@ func _end_run(victory: bool) -> void:
 	summary["damage_horde"] = roundi(arena.crowd.dealt[CrowdManager.Source.HORDE])
 	summary["damage_weapons"] = roundi(arena.crowd.dealt[CrowdManager.Source.WEAPON])
 	summary["damage_effects"] = roundi(arena.crowd.dealt[CrowdManager.Source.EFFECT])
+	summary["damage_trick"] = roundi(arena.crowd.dealt[CrowdManager.Source.TRICK])
+	summary["damage_chime"] = roundi(arena.crowd.dealt[CrowdManager.Source.CHIME])
+	summary["trick"] = ability.original().id
+	summary["chime"] = chime.chime.id
 	summary["build"] = level_up.build.summary()
 	print(RunStats.format_line(summary))
 	summary["no_allies"] = freed.data != null
@@ -773,6 +809,7 @@ func _end_run(victory: bool) -> void:
 func _close_choices() -> void:
 	level_up.stop()
 	level_up_screen.hide_screen()
+	trick_screen.hide_screen()
 	_shop_pending = false
 	shop.close_shop()
 	shop_screen.visible = false

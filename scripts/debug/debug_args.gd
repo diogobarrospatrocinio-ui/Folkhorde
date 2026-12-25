@@ -12,6 +12,9 @@ const TELEMETRY_SCRIPT: String = "res://scripts/debug/telemetry.gd"
 const TELEMETRY_ARG: String = "--telemetry="
 const GUARDIAN_ARG: String = "--guardian="
 const NIGHT_ARG: String = "--night="
+const TRICK_ARG: String = "--trick="
+const CHIME_ARG: String = "--chime="
+const NO_POWERS_ARG: String = "--no-powers"
 const WEAPON_ARG: String = "--weapon="
 const SEED_ARG: String = "--seed="
 
@@ -73,7 +76,8 @@ static func guardian() -> GuardianData:
 	return load("res://data/guardians/%s.tres" % id) as GuardianData if id != "" else null
 
 
-## What the command line chooses instead of the menus: --guardian, --weapon and --night=N.
+## What the command line chooses instead of the menus: --guardian, --weapon, --trick, --chime and
+## --night=N.
 static func apply_choices() -> void:
 	var path: String = _value_of(PATH_ARG)
 	if path != "" and robot():
@@ -84,9 +88,20 @@ static func apply_choices() -> void:
 	var weapon: String = _value_of(WEAPON_ARG)
 	if weapon != "":
 		GameState.chosen_weapon = load("res://data/weapons/%s.tres" % weapon) as WeaponData
+	var trick: String = _value_of(TRICK_ARG)
+	if trick != "":
+		GameState.chosen_trick = load("res://data/tricks/%s.tres" % trick) as TrickData
+	var chime: String = _value_of(CHIME_ARG)
+	if chime != "":
+		GameState.chosen_chime = load("res://data/chimes/%s.tres" % chime) as ChimeData
 	var night: String = _value_of(NIGHT_ARG)
 	if night != "":
 		GameState.chosen_mode = GuardianSelect.NIGHTS.mode_for(night.to_int())
+
+
+## --no-powers: a run without Truques and Badaladas, to measure what they are worth.
+static func no_powers() -> bool:
+	return OS.is_debug_build() and OS.get_cmdline_user_args().has(NO_POWERS_ARG)
 
 
 static func _value_of(argument: String) -> String:

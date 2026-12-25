@@ -1,0 +1,9 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='232' height='184' viewBox='0 0 232 184'>
+<path d='M44 140 C44 84 78 78 104 98 C132 120 152 96 152 62' fill='none' stroke='#23153a' stroke-width='46' stroke-linecap='round' stroke-linejoin='round'/><path d='M44 140 C44 84 78 78 104 98 C132 120 152 96 152 62' fill='none' stroke='#ff8fa8' stroke-width='30' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M42 132 C44 92 74 82 98 98' fill='none' stroke='#ffc4cf' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M60 104 l14 14 M88 88 l-2 20 M120 106 l10 -18 M146 86 l-18 -8' fill='none' stroke='#d85a7d' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/>
+<rect x='20' y='134' width='50' height='30' rx='9' fill='#ee4153' stroke='#23153a' stroke-width='9' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M126 52 C124 20 152 10 176 16 C204 22 214 44 206 58 L172 58 L204 74 C196 92 160 92 140 80 C130 74 126 64 126 52 Z' fill='#ff8fa8' stroke='#23153a' stroke-width='9' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='160' cy='38' r='13' fill='#ffffff' stroke='#23153a' stroke-width='6' stroke-linejoin='round' stroke-linecap='round'/><circle cx='163' cy='39' r='5.46' fill='#23153a'/>
+<path d='M172 58 L200 66' fill='none' stroke='#ee4153' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/>
+</svg>

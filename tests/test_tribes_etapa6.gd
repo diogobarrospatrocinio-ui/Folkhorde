@@ -6,7 +6,6 @@ const CONFIG: CrowdConfig = preload("res://data/crowd_config.tres")
 const ARENA: ArenaData = preload("res://data/arenas/arena_default.tres")
 const ELITE: EliteConfig = preload("res://data/elite_config.tres")
 const TRIBES: TribeConfig = preload("res://data/tribes/tribe_config.tres")
-const OFFERINGS: OfferingConfig = preload("res://data/offerings/offering_config.tres")
 const SHOP: ShopConfig = preload("res://data/shop_config.tres")
 const GORRO: RelicData = preload("res://data/relics/gorro_do_saci.tres")
 const PENA: RelicData = preload("res://data/relics/pena_do_uirapuru.tres")
@@ -201,51 +200,6 @@ func test_vortices_close_together_become_a_tornado() -> void:
 	kit.crowd.pull_around(1, 3.0, 1.0, 5.0)
 	kit.crowd.step(DT)
 	assert_eq(kit.actions.tornados_total, 1, "two vortices merged")
-	kit.done()
-
-
-func test_offering_picks_the_most_numerous_and_costs_10() -> void:
-	var kit: Kit = _kit()
-	_allies(kit, T_SAPO, 12)
-	_allies(kit, T_ONCA, 5, 2)
-	assert_eq(kit.crowd.most_numerous_type(), T_ONCA, "counted in Force: 5 x 3 > 12 x 1")
-	var places: PackedVector3Array = PackedVector3Array()
-	var before: int = kit.crowd.legion_force
-	assert_eq(kit.crowd.sacrifice_force(T_ONCA, 10, places), 10, "10 of Force")
-	assert_eq(kit.crowd.legion_force, before - 10, "exactly 10, with change")
-	assert_eq(kit.crowd.legion_force_of_type(T_ONCA), 5, "15 - 10")
-	# The level with more bodies goes first.
-	_allies(kit, T_SACI, 9)
-	_allies(kit, T_SACI, 2, 3)
-	kit.crowd.sacrifice_force(T_SACI, 5, places)
-	assert_eq(kit.crowd.count_allies(T_SACI, 1), 4, "five level 1 went")
-	assert_eq(kit.crowd.count_allies(T_SACI, 3), 2, "veterans kept")
-	# Not enough: nothing happens.
-	assert_eq(kit.crowd.sacrifice_force(T_MULA, 10, places), 0, "no Mulas")
-	kit.done()
-
-
-func test_offering_system_cooldown_and_every_effect_runs() -> void:
-	var kit: Kit = _kit()
-	assert_eq(OFFERINGS.offerings.size(), 6, "one per tribe")
-	assert_eq(OFFERINGS.force_cost, 10, "10 of Force")
-	assert_almost(OFFERINGS.cooldown, 25.0, 0.001, "25 s")
-	assert_eq(OFFERINGS.unlock_wave, 6, "wave 6")
-	for offering: OfferingData in OFFERINGS.offerings:
-		var enemies: Array[int] = []
-		for k: int in 12:
-			enemies.append(kit.crowd.spawn_unit(T_MULA, ENEMY, Vector3(3.0 + float(k % 4), 0.0, float(k) - 6.0)))
-		kit.crowd.step(DT)
-		assert_true(offering.action.run(kit.actions, Vector3.ZERO, offering.unit.id), "%s runs" % offering.unit.id)
-		kit.tick(4.5)
-		var hurt: int = 0
-		for j: int in enemies:
-			if not kit.crowd.is_alive(j) or kit.crowd.get_team(j) != ENEMY or kit.crowd.get_hp(j) < kit.crowd.get_max_hp(j):
-				hurt += 1
-		assert_true(hurt >= 3, "%s hits hard (%d of 12)" % [offering.unit.id, hurt])
-		kit.crowd.despawn_team(ENEMY)
-		kit.actions.clear()
-		kit.ground.clear()
 	kit.done()
 
 

@@ -44,3 +44,4 @@ damage_number_merge_seconds = 0.35
 damage_number_merge_distance = 2.5
 damage_number_font_size = 26
 damage_number_color = Color(1, 1, 0.9, 1)
+power_numbers = 10

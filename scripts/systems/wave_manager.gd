@@ -46,8 +46,12 @@ func _ready() -> void:
 	EventBus.debug_skip_wave_requested.connect(skip_wave)
 
 
+## Tempo Parado: nobody comes in and the clock of the wave waits.
+var frozen: bool = false
+
+
 func _physics_process(delta: float) -> void:
-	if not running or current == null:
+	if not running or current == null or frozen:
 		return
 	time_in_wave += delta
 	if time_in_wave >= current.duration_seconds and not is_endless():

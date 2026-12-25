@@ -169,13 +169,11 @@ func test_f9_finds_the_benchmark_by_path() -> void:
 	Benchmark.interactive = before
 
 
-func test_offering_with_too_few_units_spends_nothing() -> void:
+func test_the_badalada_before_midnight_does_nothing() -> void:
 	var main: Main = await _game()
-	main.offering.unlocked = true
-	var before: int = main.arena.crowd.ally_count
-	assert_false(main.offering.use(), "5 Sapos are not enough")
-	assert_eq(main.arena.crowd.ally_count, before, "nobody leaves")
-	assert_almost(main.offering.cooldown_left, 0.0, 0.001, "no cooldown")
+	main.chime.marks = float(main.chime.config.marks) - 1.0
+	assert_false(main.chime.use(), "one mark is missing")
+	assert_almost(main.chime.marks, float(main.chime.config.marks) - 1.0, 0.001, "and nothing is spent")
 	await _leave(main)
 
 
@@ -223,5 +221,5 @@ func test_the_first_wave_teaches_only_movement_and_the_aura() -> void:
 		assert_true(altar.first_wave >= 2, "no altar in wave 1: %s" % altar.id)
 	assert_eq(main.altars.plan_wave(1).size(), 0, "nothing planned")
 	assert_true(main.altars.plan_wave(2).size() > 0, "from the second one on")
-	assert_false(main.offering.unlocked or main.formations_unlocked, "no Oferenda, no formations")
+	assert_false(main.formations_unlocked, "no formations")
 	await _leave(main)

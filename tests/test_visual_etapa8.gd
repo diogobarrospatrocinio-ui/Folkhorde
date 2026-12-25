@@ -206,7 +206,7 @@ func test_no_text_of_the_interface_overlaps_another() -> void:
 	runner.add_child(main)
 	await tree().process_frame
 	main.toast.show_message("Saia das marcas no chão! A horda não segura esses golpes", 5.0)
-	main.offering.unlocked = true
+	main.chime.marks = float(main.chime.config.marks)
 	main.hud.formation = main.current_formation()
 	main.hud.refresh()
 	await tree().process_frame

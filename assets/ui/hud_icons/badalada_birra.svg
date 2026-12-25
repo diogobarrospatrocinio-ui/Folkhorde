@@ -1,0 +1,10 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='208' height='200' viewBox='0 0 208 200'>
+<path d='M58 40 L134 40 L132 96 C132 112 176 112 178 138 C180 164 158 166 130 166 L88 166 C64 166 56 150 58 126 Z' fill='#ff8fa8' stroke='#23153a' stroke-width='11' stroke-linejoin='round' stroke-linecap='round'/>
+<rect x='50' y='14' width='92' height='32' rx='11' fill='#ee4153' stroke='#23153a' stroke-width='11' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='80' cy='84' r='14' fill='#ffffff' stroke='#23153a' stroke-width='6' stroke-linejoin='round' stroke-linecap='round'/><circle cx='83' cy='86' r='5.88' fill='#23153a'/>
+<circle cx='116' cy='84' r='14' fill='#ffffff' stroke='#23153a' stroke-width='6' stroke-linejoin='round' stroke-linecap='round'/><circle cx='113' cy='86' r='5.88' fill='#23153a'/>
+<path d='M62 60 L92 74 M134 60 L104 74' fill='none' stroke='#23153a' stroke-width='11' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M84 122 C94 110 106 110 114 122' fill='none' stroke='#23153a' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M30 184 H70 M98 190 H134 M160 184 H194' fill='none' stroke='#fff4dc' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/>
+<polygon points='178.0,40.0 184.2,53.5 198.9,55.2 188.0,65.3 190.9,79.8 178.0,72.6 165.1,79.8 168.0,65.3 157.1,55.2 171.8,53.5' fill='#ffd34f' stroke='#23153a' stroke-width='8' stroke-linejoin='round' stroke-linecap='round'/>
+</svg>

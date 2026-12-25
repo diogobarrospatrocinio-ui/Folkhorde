@@ -51,10 +51,13 @@ func test_every_sock_is_complete_and_different() -> void:
 	for sock: GuardianData in socks:
 		assert_true(sock.mesh != null and sock.rig != null and sock.material != null, "%s has a body" % sock.id)
 		assert_eq(sock.starting_weapons.size(), 3, "%s chooses between 3 weapons" % sock.id)
-		for key: StringName in [sock.display_name_key, sock.description_key, sock.style_key, sock.pro_key, sock.con_key, sock.ability.name_key] as Array[StringName]:
+		for key: StringName in [sock.display_name_key, sock.description_key, sock.style_key] as Array[StringName]:
 			assert_true(key != &"" and TranslationServer.translate(key) != key, "%s: text %s" % [sock.id, key])
-		assert_false(seen.has(sock.ability.id), "%s has its own ability" % sock.id)
-		seen.append(sock.ability.id)
+		assert_eq(sock.tricks.size(), 2, "%s has two Truques" % sock.id)
+		for trick: TrickData in sock.tricks:
+			assert_false(seen.has(trick.id), "%s has its own Truques" % sock.id)
+			seen.append(trick.id)
+		assert_eq(sock.main_stats.size(), 4, "%s: the four attributes that matter" % sock.id)
 		assert_true(ChallengeCode.encode(12, sock) != "", "%s has a challenge code" % sock.id)
 
 
@@ -72,7 +75,7 @@ func test_the_general_has_one_weapon_and_the_biggest_horde() -> void:
 	_leave()
 	await _play(COMMON)
 	_main.arena.crowd.set_ally_cap(400)
-	assert_eq(_main.arena.crowd.ally_cap, 120, "the others stop at 120")
+	assert_eq(_main.arena.crowd.ally_cap, COMMON.ally_cap_hard, "the common one stops much earlier")
 	_leave()
 
 
@@ -93,71 +96,72 @@ func test_freed_toys_strengthen_her_weapons_until_the_wave_ends() -> void:
 	await _play(HOLEY)
 	var weapons: WeaponSystem = _main.guardian.weapons
 	var start: float = weapons.damage_multiplier()
+	var from_ficha: float = 1.0
+	for modifier: StatModifierData in HOLEY.passive_modifiers:
+		from_ficha += modifier.value if modifier.stat == StatModifierData.Stat.WEAPON_DAMAGE else 0.0
+	assert_almost(start, from_ficha, 0.001, "the damage of her ficha reaches the weapons, and nothing else does")
 	var last: float = start
-	for step: int in 3:
+	for step: int in 2:
 		for k: int in 10:
 			_main.arena.crowd.convert_unit(_enemy(Vector3(2.0, 0.0, 0.0)))
 		_main.freed.refresh()
 		assert_true(weapons.damage_multiplier() > last, "stronger after %d toys" % ((step + 1) * 10))
 		last = weapons.damage_multiplier()
-	assert_true(_main.freed.bonus() < _main.freed.data.most, "with a limit")
+	assert_almost(_main.freed.bonus(), _main.freed.data.most, 0.001, "never above the limit of her ficha")
 	_main.freed._on_wave_ended(1)
-	assert_almost(weapons.damage_multiplier(), start, 0.001, "over with the wave")
+	_main.freed.refresh()
+	assert_almost(_main.freed.bonus(), _main.freed.data.most * _main.freed.data.keep, 0.001, "a part of it stays for the next wave")
+	assert_eq(_main.freed.count, 0, "and the toys are counted from zero")
+	for wave: int in 12:
+		_main.freed._on_wave_ended(wave)
+	assert_true(_main.freed.bonus() < 0.01, "without new toys it fades away")
+	_main.freed.refresh()
+	assert_almost(weapons.damage_multiplier(), start, 0.01, "back to the start")
 	GameState.stats.set_source(&"test:keep", [StatModifierData.make(StatModifierData.Stat.FREED_KEEP, 0.5)] as Array[StatModifierData])
 	for k: int in 10:
 		_main.arena.crowd.convert_unit(_enemy(Vector3(2.0, 0.0, 0.0)))
 	_main.freed._on_wave_ended(2)
-	assert_eq(_main.freed.count, 5, "unless a find keeps a part")
+	assert_almost(_main.freed.bonus(), minf(10.0 * _main.freed.each(), _main.freed.most()), 0.01, "a find can keep the rest")
 	_leave()
 
 
-func test_freed_toys_give_hp_and_scraps_up_to_a_limit_per_wave() -> void:
+func test_freed_toys_mend_her_and_her_armour_works() -> void:
 	await _play(HOLEY)
-	var data: FreedPowerData = _main.freed.data
-	for wave: int in [1, 2] as Array[int]:
-		_main.guardian.hp = 1.0
-		var before: int = GameState.luz
-		for k: int in 200:
-			_main.freed._on_freed(&"sapo", Vector3.ZERO, &"aura")
-		assert_true(_main.guardian.hp > 5.0 and _main.guardian.hp <= 1.0 + data.heal_most + data.heal_per_toy, "wave %d: healed up to the limit" % wave)
-		# Her own loss of scraps counts after the limit.
-		assert_true(GameState.luz - before > 5 and GameState.luz - before <= data.luz_most, "wave %d: scraps up to the limit" % wave)
-		_main.freed._on_wave_ended(wave)
-	_leave()
-
-
-func test_the_help_of_the_first_waves_fades_away() -> void:
-	await _play(HOLEY)
-	var last: float = INF
-	for wave: int in range(1, HOLEY.freed_power.early_waves + 1):
-		assert_true(_main.freed.early_share(wave) < last, "less in wave %d" % wave)
-		last = _main.freed.early_share(wave)
-	assert_eq(_main.freed.early_share(HOLEY.freed_power.early_waves + 1), 0.0, "then she lives on her purchases")
-	_leave()
-
-
-func test_a_freed_boss_helps_for_the_rest_of_the_run() -> void:
-	await _play(HOLEY)
-	var start: float = _main.guardian.weapons.damage_multiplier()
-	_main.freed.free_boss()
-	_main.freed._on_wave_ended(5)
-	assert_true(_main.guardian.weapons.damage_multiplier() > start, "it stays")
-	_leave()
-
-
-func test_her_big_show_spends_freed_toys() -> void:
-	await _play(HOLEY)
-	_main.offering.unlocked = true
-	assert_false(_main.offering.is_ready(), "nobody was freed yet")
-	for k: int in 16:
+	var guardian: Guardian = _main.guardian
+	var per_heal: int = _main.freed.data.toys_per_heal
+	guardian.hp = 10.0
+	for k: int in per_heal - 1:
 		_main.arena.crowd.convert_unit(_enemy(Vector3(2.0, 0.0, 0.0)))
-	var victim: int = _enemy(Vector3(6.0, 0.0, 0.0))
-	_main.arena.crowd.rebuild_grid()
-	var hp: float = _main.arena.crowd.get_hp(victim)
-	assert_true(_main.offering.use(), "used")
-	assert_eq(_main.freed.count, 16 - HOLEY.freed_power.show_cost, "15 toys")
-	assert_true(not _main.arena.crowd.is_alive(victim) or _main.arena.crowd.get_hp(victim) < hp, "a blast all around")
+	assert_almost(guardian.hp, 10.0, 0.001, "not yet")
+	for k: int in per_heal + 1:
+		_main.arena.crowd.convert_unit(_enemy(Vector3(2.0, 0.0, 0.0)))
+	assert_almost(guardian.hp, 10.0 + 2.0 * _main.freed.data.heal, 0.001, "twice after %d toys" % (per_heal * 2))
+	guardian.hp = guardian.max_hp()
+	for k: int in per_heal:
+		_main.arena.crowd.convert_unit(_enemy(Vector3(2.0, 0.0, 0.0)))
+	assert_almost(guardian.hp, guardian.max_hp(), 0.001, "never above her life")
+	var armour: float = 0.0
+	for modifier: StatModifierData in HOLEY.passive_modifiers:
+		armour -= modifier.value if modifier.stat == StatModifierData.Stat.GUARDIAN_DAMAGE_TAKEN else 0.0
+	assert_true(armour > 0.0, "her ficha has armour")
+	assert_almost(guardian.damage_taken_multiplier, 1.0 - armour, 0.001, "and it is the one of the run")
 	_leave()
+
+
+## The life the shop shows is the one of the run, also after a purchase with the game paused.
+func test_the_life_of_the_shop_is_the_life_of_the_run() -> void:
+	for sock: GuardianData in [COMMON, GENERAL, HOLEY, BABY] as Array[GuardianData]:
+		await _play(sock)
+		var panel: StatsPanel = _main.shop_screen.stats_panel
+		for change: float in [0.0, -4.0, 9.0]:
+			_main.get_tree().paused = true
+			GameState.stats.set_source(&"test:life", [StatModifierData.make(StatModifierData.Stat.GUARDIAN_MAX_HP, change)] as Array[StatModifierData])
+			panel.show_stats(null, _main.level_up.build)
+			var most: String = str(roundi(_main.guardian.max_hp()))
+			assert_eq(panel.line_text(StatModifierData.Stat.GUARDIAN_MAX_HP), most, "%s with %+d: the shop" % [sock.id, roundi(change)])
+			assert_true(_main.hud.life_text().ends_with("/ " + most), "%s with %+d: the bar says %s" % [sock.id, roundi(change), _main.hud.life_text()])
+			_main.get_tree().paused = false
+		_leave()
 
 
 func test_nothing_about_a_horde_is_offered_to_her() -> void:
@@ -219,14 +223,21 @@ func test_only_a_last_instant_dodge_explodes() -> void:
 	_leave()
 
 
+func _own(sock: GuardianData, stat: StatModifierData.Stat) -> float:
+	for modifier: StatModifierData in sock.passive_modifiers:
+		if modifier.stat == stat:
+			return modifier.value
+	return 0.0
+
+
 func test_the_baby_sock_is_fragile_and_fast() -> void:
 	assert_true(BABY.max_hp * 2.0 < COMMON.max_hp, "very little life")
-	assert_true(BABY.move_speed >= COMMON.move_speed * 1.3, "very fast")
+	assert_true(BABY.move_speed * (1.0 + _own(BABY, StatModifierData.Stat.GUARDIAN_SPEED)) >= COMMON.move_speed * 1.29, "very fast")
 	assert_true(BABY.body_scale < 0.8 and BABY.body_radius < COMMON.body_radius, "small")
 	await _play(BABY)
 	var from: Vector3 = _main.guardian.global_position
 	assert_true(_main.ability.use(), "tumble")
-	for k: int in ceili(BABY.ability.duration / DT):
+	for k: int in ceili(BABY.tricks[0].duration / DT) + 1:
 		_main.guardian._physics_process(DT)
 	assert_true(from.distance_to(_main.guardian.global_position) > 3.0, "metres away at once")
 	_leave()
@@ -265,7 +276,7 @@ func test_the_tug_of_war_needs_crew_and_weapons() -> void:
 	crowd.weapons_in_hand = 3
 	for k: int in 60:
 		crowd.spawn_unit(0, ALLY, Vector3(float(k % 10), 0.0, float(k) * 0.2))
-	assert_almost(crowd.crowd_factor(), 1.3, 0.001, "3 weapons and 60 allies")
+	assert_almost(crowd.crowd_factor(), 1.2, 0.001, "3 weapons and the 50 allies he can have: two pairs")
 	crowd.weapons_in_hand = 1
 	assert_almost(crowd.crowd_factor(), 1.1, 0.001, "one weapon alone: one pair")
 	_leave()

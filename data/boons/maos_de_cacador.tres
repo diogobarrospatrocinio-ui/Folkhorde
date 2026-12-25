@@ -4,10 +4,15 @@
 [ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat"]
 [ext_resource type="Texture2D" path="res://assets/icons/maos_de_cacador.svg" id="icon"]
 
-[sub_resource type="Resource" id="Mod_1"]
+[sub_resource type="Resource" id="N0"]
 script = ExtResource("2_stat")
-stat = 16
-value = 0.05
+stat = 15
+value = 0.04
+
+[sub_resource type="Resource" id="N1"]
+script = ExtResource("2_stat")
+stat = 14
+value = 0.03
 
 [resource]
 script = ExtResource("1_boon")
@@ -17,4 +22,4 @@ icon = ExtResource("icon")
 description_key = &""
 max_level = 5
 paths = Array[StringName]([&"armas"])
-modifiers_per_level = Array[ExtResource("2_stat")]([SubResource("Mod_1")])
+modifiers_per_level = Array[ExtResource("2_stat")]([SubResource("N0"), SubResource("N1")])

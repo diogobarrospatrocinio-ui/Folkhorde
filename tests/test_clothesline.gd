@@ -39,7 +39,8 @@ func test_the_focus_brings_a_sock_to_life() -> void:
 		for other: Clothesline.Peg in _title.select.line.pegs:
 			if other.portrait != null:
 				assert_eq(other.portrait.turning, other == peg, "only the picture of %s moves" % sock.id)
-		assert_true(_shown(tr(sock.pro_key)) and _shown(tr(sock.con_key)), "one good thing and one bad thing")
+		for text: String in sock.card_texts(true) + sock.card_texts(false):
+			assert_true(_shown(text), "%s: %s" % [sock.id, text])
 		assert_eq(_title.select.weapon_buttons().size(), 3, "its three weapons")
 	_close()
 

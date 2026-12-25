@@ -1,0 +1,19 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 128 128'>
+<path d='M46 6 H86 L88 54 Q112 62 108 90 Q104 114 66 114 Q26 114 22 88 Q20 62 44 54 Z' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<polygon points='25.0,110.0 35.0,110.0 30.0,124.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<polygon points='47.0,110.0 57.0,110.0 52.0,124.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<polygon points='75.0,110.0 85.0,110.0 80.0,124.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<polygon points='97.0,110.0 107.0,110.0 102.0,124.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<path d='M46 6 H86 L88 54 Q112 62 108 90 Q104 114 66 114 Q26 114 22 88 Q20 62 44 54 Z' fill='#e08a3c'/>
+<path d='M46 18 Q66 28 86 18 L86 25 Q66 35 46 25 Z' fill='#a86b3a'/>
+<path d='M46 34 Q66 44 86 34 L86 41 Q66 51 46 41 Z' fill='#a86b3a'/>
+<ellipse cx='65.0' cy='92.0' rx='17.0' ry='12.0' fill='#ff8fa3'/>
+<ellipse cx='38.0' cy='78.0' rx='7.0' ry='9.0' fill='#ff8fa3'/>
+<ellipse cx='55.0' cy='68.0' rx='7.0' ry='9.0' fill='#ff8fa3'/>
+<ellipse cx='76.0' cy='68.0' rx='7.0' ry='9.0' fill='#ff8fa3'/>
+<ellipse cx='93.0' cy='78.0' rx='7.0' ry='9.0' fill='#ff8fa3'/>
+<polygon points='25.0,110.0 35.0,110.0 30.0,124.0' fill='#fffaf0'/>
+<polygon points='47.0,110.0 57.0,110.0 52.0,124.0' fill='#fffaf0'/>
+<polygon points='75.0,110.0 85.0,110.0 80.0,124.0' fill='#fffaf0'/>
+<polygon points='97.0,110.0 107.0,110.0 102.0,124.0' fill='#fffaf0'/>
+</svg>

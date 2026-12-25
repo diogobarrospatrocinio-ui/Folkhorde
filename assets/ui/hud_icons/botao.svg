@@ -1,0 +1,8 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'>
+<circle cx='32' cy='32' r='27' fill='#f0d3a0' stroke='#23153a' stroke-width='6' stroke-linejoin='round' stroke-linecap='round'/>
+<circle cx='32' cy='30' r='20' fill='#fdeccb'/>
+<circle cx='26' cy='24' r='3.6' fill='#23153a'/>
+<circle cx='26' cy='36' r='3.6' fill='#23153a'/>
+<circle cx='38' cy='24' r='3.6' fill='#23153a'/>
+<circle cx='38' cy='36' r='3.6' fill='#23153a'/>
+</svg>

@@ -19,6 +19,8 @@ const SLIM: float = 0.85
 var crowd: CrowdManager
 var guardian: Guardian
 ## Counters for tests and the run log.
+## Tempo Parado: the shots hang in the air.
+var frozen: bool = false
 var fired_total: int = 0
 var blocked_total: int = 0
 var guardian_hits_total: int = 0
@@ -129,9 +131,20 @@ func clear() -> void:
 	_dirty = true
 
 
+## The shots within [param radius] of [param at] are gone (Puxão). Returns how many.
+func clear_around(at: Vector3, radius: float) -> int:
+	var gone: int = 0
+	for i: int in _active.size():
+		if _active[i] != 0 and Vector2(_position[i].x - at.x, _position[i].z - at.z).length() <= radius:
+			_time_left[i] = 0.0
+			gone += 1
+	return gone
+
+
 func _physics_process(delta: float) -> void:
 	var tp: int = PerfProbe.begin()
-	step(delta)
+	if not frozen:
+		step(delta)
 	PerfProbe.finish(PerfProbe.Slot.PROJECTILES, tp)
 
 

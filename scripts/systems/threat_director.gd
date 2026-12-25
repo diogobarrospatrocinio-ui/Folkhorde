@@ -124,7 +124,7 @@ func stop() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if waves != null and not waves.running:
+	if waves != null and (not waves.running or waves.frozen):
 		return
 	step(delta)
 

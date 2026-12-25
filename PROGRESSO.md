@@ -1,6 +1,6 @@
 # PROGRESSO — Meia-Noite (antes: Folkhorde)
 
-> **Branch atual do trabalho: `claude/busy-lovelace-h7l2ww`** (desde 2026-12-25). Ela continua a `claude/gracious-mayer-6fwlt1`, que parou no fim da Parte 1 da Grande Atualização. No GitHub Desktop, clique em **Fetch origin**, escolha esta em **Current branch** e clique em **Pull origin**.
+> **Branch atual do trabalho: `claude/busy-lovelace-h7l2ww`** (desde 2026-12-25). Ela junta a Parte 1 da Grande Atualização (`claude/gifted-noether-2qq4j8`, commit `1436dd8`) com o Painel de Tecido. No GitHub Desktop, clique em **Fetch origin**, escolha esta em **Current branch** e clique em **Pull origin**.
 
 > **Como voltar ao tema antigo:** no GitHub Desktop, escolha `claude/admiring-maxwell-g4uf8i` em **Current branch**. É o jogo do folclore, com as mesmas regras de hoje. Nada foi apagado.
 
@@ -11,15 +11,15 @@
 > 1. No GitHub Desktop, clique em **Fetch origin**.
 > 2. Clique em **Current branch** e escolha `claude/eager-ptolemy-c5osbw`. A pasta passa a mostrar o jogo antigo, e o trabalho novo continua guardado na outra branch.
 > 3. Abra o projeto na Godot e jogue. Não faça commit nessa branch.
-> 4. Para voltar ao trabalho novo, clique em **Current branch** e escolha `claude/gracious-mayer-6fwlt1`.
+> 4. Para voltar ao trabalho novo, clique em **Current branch** e escolha `claude/gifted-noether-2qq4j8`.
 >
 > Se decidir ficar de vez com a versão antiga, peça ao Claude: "crie uma branch nova a partir do commit 86cd49e e continue nela". Nada é apagado.
 
-## Etapa atual: 11, Etapa Visual, Etapa de Escolhas, Etapa Tema e Etapa Personagens e Arsenal (status: prontas na nuvem; faltam o equilíbrio final, na Parte 3 da Grande Atualização, o playtest e o FPS nos aparelhos do Diogo)
+## Etapa atual: Grande Atualização, Parte 1 de 3 (status: pronta na nuvem; faltam o teste do Diogo e as Partes 2 e 3)
 
-> **Funcionalidades congeladas desde a Etapa 9**, com duas exceções autorizadas pelo coordenador: a Etapa de Escolhas e a Etapa Personagens e Arsenal.
+> **Funcionalidades congeladas desde a Etapa 9**, com três exceções autorizadas: a Etapa de Escolhas, a Etapa Personagens e Arsenal e a Grande Atualização (`docs/GRANDE_ATUALIZACAO.md`).
 
-A Etapa Personagens e Arsenal traz 12 armas em 4 famílias, 4 meias com regras próprias, o varal e 8 achados, sem tag, pela correção do coordenador. **Parei antes da Etapa 12.**
+A Parte 1 traz 8 Truques, 8 Badaladas, fichas exatas das meias e 14 atributos. Sem tag, a pedido do Diogo. **Parei antes da Parte 2.**
 
 > Daqui para baixo, os textos das etapas antigas usam os nomes de antes. A tradução está em "Decisões da Etapa Tema".
 
@@ -40,7 +40,47 @@ A Etapa Personagens e Arsenal traz 12 armas em 4 famílias, 4 meias com regras p
 - 2026-12-23, sem tag (pendente): Etapa de Escolhas concluída na nuvem (armas compradas e combinadas na loja, 40 relíquias, 16 Dons, 13 atributos, 6 caminhos, 2 guardiões com estilos próprios, 5 Noites, prova com o robô).
 - 2026-12-24, sem tag (pendente): Etapa Tema concluída na nuvem (o folclore virou brinquedos à meia-noite: arte, nome, textos, 88 ícones, música e sons; regras e partidas idênticas).
 - 2026-12-24, sem tag (pendente): Etapa Personagens e Arsenal concluída na nuvem, com três meias fora da meta de vitórias (12 armas em 4 famílias, 4 meias jogáveis com regras próprias, tela em forma de varal, 8 achados exclusivos, ícone e tela de carregamento próprios, folga de triângulos, prova com o robô).
+- 2026-12-24, sem tag (a pedido): Parte 1 da Grande Atualização concluída na nuvem (8 Truques com melhorias nas ondas 4 e 8, 8 Badaladas no relógio de 12 marcas, fichas geradas dos valores reais, 14 atributos).
 - 2026-12-25, sem tag (como pedido): Painel de Tecido concluído na nuvem (painel da corrida, Retalhos no chão, loja, cartas e "Escolha a meia" com acabamento de pano; só aparência).
+- 2026-12-25, sem tag (como pedido): Parte 1 e Painel de Tecido juntos na mesma branch.
+
+## Parte 1 e Painel de Tecido juntos (2026-12-25, a pedido do Diogo)
+
+**Pronto.** O painel tinha partido de uma branch antiga. Agora a `claude/busy-lovelace-h7l2ww` contém a Parte 1 inteira (commit `1436dd8`) com o acabamento de pano. Nenhum número do jogo mudou e não houve teste de equilíbrio.
+
+### O que mudou
+
+- **Regra dos conflitos:** funcionamento, números e nomes são da Parte 1; a aparência é do painel. O que a Parte 1 apagou continua apagado.
+- **16 desenhos no estilo de pano**, um para cada Truque e cada Badalada. O Chulé é a peça pronta; o apito (Atacar!), a cambalhota e a agulha com linha (Linha Solta) vieram dos desenhos anteriores.
+- **Relógio:** cada marca acesa é uma marca real da Badalada. O teste novo achou um erro de arredondamento que apagava uma marca em 4 das 13 posições; foi corrigido.
+- **"Livres" da Furada:** mostra o bônus real das armas, com a metade guardada da onda anterior. O bônus da General ("Turma") e o da De Bebê ("Desvios") ficam ao lado do remendo.
+- **Escolha a meia:** vantagens, desvantagens, arma, Truque e Badalada à vista. "Ver mais" mostra vida, velocidade, luz, cura, mãos, turma e os dois Truques.
+- **Loja:** os 14 atributos em plaquinhas de pano.
+- **Pausa, opções, álbum, cartas e melhoria do Truque** com feltro, costura e botões de roupa. Os volumes são fitas métricas com um botão que desliza. O álbum passou a 3 colunas, com letra maior.
+
+### Conferido na nuvem
+
+- `tools/validate.sh`: zero erros e zero avisos. `tools/test.sh`: **476 testes, todos passaram** (os das duas partes e 2 novos).
+- **Mesma partida, tique a tique:** o robô jogou 6 ondas com cada meia na Parte 1 e nesta versão, com as mesmas sementes. Os resumos saíram idênticos nas quatro.
+- **Uma partida inteira na tela com cada meia** (`tools/playthrough.sh`): as quatro terminaram sem erro e sem aviso. Comum, Furada e De Bebê com a semente 7001. A General precisou da 7002: na 7001, o robô invencível ficou com 1 de vida e sem aliados contra a chefe, sem conseguir vencer, e encerrei a partida depois de 1.890 s. Um jogador já teria perdido; não é um travamento, mas mostra que a General sem turma quase não causa dano (para a Parte 3).
+- Batalha final na nuvem, sem placa de vídeo: 95 chamadas de desenho no pico (limite 100) e 338 mil triângulos (limite 500 mil). O FPS no PC e no celular não foi medido.
+- A versão Web abriu no navegador até o título. Arquivo: `folkhorde-web-parte1-tecido.zip` (22 MB), entregue na conversa.
+- Fotos em 844×390 e 1920×1080: `docs/screenshots/painel-tecido-parte-1/`.
+
+### Avisos
+
+1. Na loja do celular, a letra dos atributos e das descrições ainda é pequena. Aumentar pede reorganizar a tela, o que não estava no pedido.
+2. O menu do título continua com o acabamento antigo: também não estava no pedido.
+
+### Checklist manual (para o Diogo testar)
+
+- [ ] Em "Escolha a meia", tocar em cada Truque e Badalada troca a explicação embaixo.
+- [ ] "Ver mais" abre e fecha nas 4 meias, sem texto cortado.
+- [ ] Durante a corrida, o relógio acende marca por marca e brilha quando as 12 estão acesas.
+- [ ] Com a Furada, "Livres" sobe a cada brinquedo libertado e começa a onda seguinte com metade.
+- [ ] Nas ondas 4 e 8, a tela de melhoria do Truque aparece em feltro.
+- [ ] Na loja, "Ver todos" mostra os 14 atributos, e tocar em um deles explica o que faz.
+- [ ] Pausa, opções e álbum estão fáceis de ler no celular, e os volumes deslizam com o dedo.
 
 ## Painel de Tecido (2026-12-25, pedido curto entre a Parte 1 e a Parte 2 da Grande Atualização)
 
@@ -57,7 +97,7 @@ A Etapa Personagens e Arsenal traz 12 armas em 4 famílias, 4 meias com regras p
 - **Loja e cartas:** feltro, costura, botões de roupa e o remendo dos Retalhos. O preço virou desenho e número. A cor da raridade é a barra da carta.
 - **Escolha a meia:** só a vantagem e a desvantagem, em letra cerca de 40% maior. O botão **Ver mais** abre vida, velocidade, luz, armas, turma, cura, Truque e as regras da meia. A ficha da Furada cabe inteira, com as cinco linhas dos brinquedos livres, em português e em inglês (há um teste automático para isso).
 
-### Avisos para o coordenador
+### Avisos para o coordenador (de antes da junção; os itens 1, 2, 4 e 5 foram resolvidos acima)
 
 1. O pedido fala em 8 Truques, mas **o jogo só tem 4**: Chulé (veio pronto), Assobio, Remendo e Cambalhota (desenhados agora). Os outros 4 não foram desenhados, porque ainda não existem.
 2. A "Badalada" do pedido se chama **Grande Show** no jogo. O nome ficou, só o desenho mudou.
@@ -85,7 +125,112 @@ A Etapa Personagens e Arsenal traz 12 armas em 4 famílias, 4 meias com regras p
 - [ ] Na Furada, "Ver mais" mostra tudo sem cortar nada.
 - [ ] No computador, os botões mostram Espaço, Shift, Q / E e Esc.
 
-## Ajuste de equilíbrio (interrompido a pedido do Diogo, 2026-12-24)
+## O que foi feito nesta etapa (Grande Atualização, Parte 1)
+
+Pedido: `docs/GRANDE_ATUALIZACAO.md`, seções 2 a 5, a partir do commit `48625f5`. Mesma Godot **4.8.stable.official.6b1d9928d**.
+
+### O que ficou pronto
+
+- **8 Truques, 2 por meia** (Espaço, A ou o botão na tela). A escolha é feita antes da partida, e a recarga vai de 6 a 8 s. Nas ondas 4 e 8, uma tela oferece 1 de 2 melhorias que mudam o funcionamento (32 no total). O segundo Truque abre ao chegar à onda 10 com a meia.
+- **8 Badaladas** (Shift, X ou o botão do relógio). O relógio de 12 marcas enche com brinquedos libertados, desvios no último instante, Truques que acertam 5 ou mais e elites derrotadas. Ele não zera entre ondas. Quatro vêm liberadas, e vencer com cada meia libera mais uma. O sino toca, a luz do quarto e a música mudam, e olhos aparecem debaixo da cama.
+- **Fichas das meias** no varal: verde para vantagem, vermelho para desvantagem, com os números lidos dos arquivos do jogo. As três linhas que dependem da Parte 2 estão prontas nos dados e fora da tela. O mesmo cuidado vale para armas, Achados, Bordados, Truques e Badaladas.
+- **Bônus que cresce** em cima da barra de vida: "Livres", "Desvios" ou "Turma", com o valor do momento.
+- **14 atributos**, com os 4 mais úteis da meia na frente e o resto num toque. Tocar explica com o valor atual.
+- **Saíram do jogo:** as Oferendas (que sacrificavam aliados) e as habilidades antigas. Os arquivos antigos foram apagados com a autorização do Diogo (2026-12-25).
+
+### Medição (Noite 1, robô humano, boas escolhas, 12 seeds por meia: 7101 a 7112)
+
+| Meia | Com os poderes | Sem Truque e sem Badalada | Diferença | Dano do Truque + Badalada | Brinquedos libertados por eles |
+|---|---|---|---|---|---|
+| Comum | 6/12 (50%) | 2/12 (17%) | +33 pontos | 7% | 11% |
+| General | 3/12 (25%) | 3/12 (25%) | 0 | 29% | 15% |
+| Furada | **0/12** | **0/12** | 0 | 19% | 0% |
+| De Bebê | 9/12 (75%) | 6/12 (50%) | +25 pontos | 12% | 0% |
+| **Média** | **18/48 (37,5%)** | 11/48 (23%) | **+15 pontos** | | |
+
+- **A média passou de 30%.** Pela regra do Diogo, a dificuldade não mudou e não houve segunda medição.
+- **A Furada perdeu as 24 partidas**, quase sempre na onda 4. A ficha nova tirou o bônus escondido de +130% de dano dela, e os 60% a mais no dano base não cobriram a falta. **É o maior problema para a Parte 3.**
+- **A General não ganhou nada com os poderes.** Com eles, 6 das 12 partidas acabaram até a onda 8 (sem eles, só 1). A causa provável é o "Atacar!": a turma dispara para longe e deixa a meia sem proteção. Falta confirmar.
+- **A prova de utilidade passou só em parte.** O documento pede de 20% a 30% do dano ou das conversões e 20 pontos de vitória. A Comum e a De Bebê passam nos pontos; a General passa no dano; a média ficou em 15 pontos.
+- Antes da medição, fiz sondagens com o robô invencível só para acertar o tamanho dos poderes e a mira do robô. Elas não medem vitórias e não contam como medição.
+- Com 12 seeds por meia, a margem de erro é grande. Serve só como aproximação.
+
+### Conserto da Furada (2026-12-25, a pedido do Diogo): **meta não atingida**
+
+Meta: de 3 a 7 vitórias em 12. Foram quatro medições, todas autorizadas (Noite 1, boas escolhas, as mesmas seeds 7101 a 7112).
+
+| | Vitórias | Onda média | Inimigos derrotados por segundo |
+|---|---|---|---|
+| 1. Guarda metade do bônus de libertados para a onda seguinte | 0/12 | 3,8 | 1,5 |
+| 2. A regra acima e +300% de dano nas armas | 0/12 | 4,8 (uma chegou à onda 13) | 2,4 |
+| 3. Regra do bônus, 40% de armadura e dano extra reduzido para +100% | 0/12 | 5,1 | 2,3 |
+| 4. O mesmo, com cura de 1 de vida a cada 8 brinquedos libertados | 0/12 | 5,7 (uma chegou à onda 10) | 2,7 |
+
+- As medições 3 e 4 foram autorizadas depois, também com 12 seeds. **Não há mais nenhuma: o ajuste final é da Parte 3.**
+- **O que ficou no jogo, tudo na ficha:** 6 armas com +100% de dano e +15% de ritmo, 40% de armadura, +3% de dano por libertado (até 60%), metade desse bônus guardada para a onda seguinte e 1 de vida a cada 8 libertados.
+- **O robô joga mal com ela? Só em parte.** Registros da medição 4 (12 partidas, 1.932 s):
+  - Ele não fica parado: anda 99% do tempo, a 5,7 de 6 m/s, e passa só 1% do tempo com 3 ou mais inimigos a menos de 2 m. Nunca foi tocado sem ter um lado livre para sair.
+  - Mas 69 dos 226 toques (31%) aconteceram com ele andando na direção dos inimigos, e 17 com ele parado. Fugindo, foram 81; andando de lado, 59.
+  - O Puxão ajuda pouco a explicar: 27% dos toques vieram durante o Truque, que ocupa 21% do tempo.
+  - A vida acaba aos poucos: um toque a cada 8,5 s, em média, e 82% do dano vem desses toques.
+- **Para a Parte 3:** o robô precisa parar de andar na direção dos inimigos quando está sozinho. Depois disso, medir de novo antes de dar mais força a ela.
+- O achado Buraco Sem Fundo agora soma com a regra nova: guarda mais 35% do bônus.
+
+**Vida na loja e na partida:** o cálculo é o mesmo. Na imagem, a loja já mostrava 38 (42 menos 4 de um achado), e a barra atrás dela estava parada em 42 porque o jogo pausa na loja. Agora a barra muda na hora da compra. Achei também um erro de verdade: com a De Bebê, a loja podia mostrar mais que 15, o limite dela. Corrigido, com um teste para as quatro meias.
+
+### Os quatro consertos pendentes: conferidos
+
+- **Robô humano:** continua com 0,3 s de atraso e erra 1 em cada 5 ataques.
+- **Cabeça da Comum no varal:** aparece inteira com a boca aberta (`docs/screenshots/grande-parte-1/ficha-comum.png`).
+- **Contorno dos inimigos:** lilás longe da luz. O dourado só aparece dentro da luz.
+- **Arquivos `.whl`:** nenhum na pasta.
+
+### Conferências
+
+| Conferência | Resultado |
+|---|---|
+| Validação | zero erros, zero avisos |
+| Testes | 461 passaram, 0 falharam |
+| Multidão (limite 6 ms) | 3,8 a 4,2 ms, sem janela |
+| Processador por quadro (limite 8 ms) | até 5,1 ms |
+| Pior caso: luta final com 150 aliados da General, com as Badaladas em sequência | **369 mil triângulos na Alta** (limite 370 mil), 178 mil na Baixa (limite 200 mil), 97 desenhos na tela (limite 100) |
+| Uma partida inteira na tela com cada meia, do varal ao Card | Comum, Furada e De Bebê: zero erros e avisos. General: a primeira (seed 7001) **não terminou**; outras duas (7002 e 7003) terminaram sem erros nem avisos |
+
+- **A partida da General que não terminou (seed 7001):** não houve travamento nem erro de código. Ela perdeu a turma toda na onda 2 e só a recuperou por instantes, porque tem uma arma só, com metade do dano. O robô desse teste é invencível, então ficou vivo na onda 15 até acabar o tempo (90 minutos). Uma pessoa teria perdido por volta da onda 4. **É um problema de equilíbrio para a Parte 3: a General sem turma quase não tem como se recuperar.**
+- A primeira medição desse pior caso passou dos limites (385 mil triângulos e 157 desenhos). Os soldadinhos ficaram mais leves, e os poderes mostram no máximo 10 números de dano ao mesmo tempo.
+- **O pior caso está a mil triângulos do limite.** A Parte 2 precisa tirar algo antes de pôr enfeite novo na luta final.
+- FPS de verdade, no computador e no celular: ainda depende dos aparelhos do Diogo.
+
+### Decisões da Parte 1
+
+1. **As meias seguem só a ficha.** Os bônus escondidos de antes saíram (por exemplo, +130% de dano nas armas da Furada). Para compensar, **o dano base de todas as armas subiu 60%**.
+2. **Truques e Badaladas crescem 8% por onda**, além de acompanhar a vida dos inimigos. Sem isso, eles somavam só 7% do dano, porque as armas crescem com as compras e eles não. O menu diz isso ao jogador.
+3. **O que cada brinquedo libertado enche no relógio cai com as ondas**, porque a quantidade libertada cresce muito. Assim, sai cerca de uma Badalada por onda.
+4. **Tempo Parado não causa dano**: a força dele é parar inimigos e ataques.
+5. **"Vários inimigos" num Truque quer dizer 5 ou mais.**
+6. **O robô mira os Truques onde há mais inimigos**, como uma pessoa faria. O jeito de desviar não mudou.
+
+### Entrega
+
+- `meia-noite-grande-parte-1.zip` (versão Web, não vai para o GitHub).
+- `docs/screenshots/grande-parte-1/` (fichas e loja) e `docs/videos/grande-parte-1.mp4` (os 8 Truques e as 8 Badaladas).
+
+## Checklist manual da Parte 1 (para o Diogo testar)
+
+- [ ] No varal, toque em cada meia. A ficha mostra linhas verdes e vermelhas com números.
+- [ ] Escolha uma arma, um Truque e uma Badalada. O quadro ao lado explica o que foi tocado.
+- [ ] Na partida, use o Truque (Espaço ou o botão). Ele tem som, animação e recarga visível.
+- [ ] Veja o relógio encher. Quando brilhar, solte a Badalada (Shift ou o botão).
+- [ ] Durante a Badalada, as marcas dos ataques no chão continuam visíveis.
+- [ ] Na onda 4 e na onda 8, escolha uma das 2 melhorias do Truque.
+- [ ] Olhe acima da vida: com a Furada, "Livres" sobe quando você liberta brinquedos.
+- [ ] Na loja, toque num atributo. A frase explica com o valor de agora.
+- [ ] Toque em "Ver todos os atributos". São 14 no total (12 com a Furada, que não tem turma).
+- [ ] Chegue à onda 10 com uma meia e volte ao varal: o segundo Truque dela abriu.
+- [ ] Vença com uma meia: abre uma Badalada nova.
+- [ ] Repita uma partida no celular e diga se os botões do Truque e do relógio estão confortáveis.
+
+## Ajuste de equilíbrio antes da Parte 1 (interrompido a pedido do Diogo, 2026-12-24)
 
 **O equilíbrio não está pronto. O equilíbrio final será feito na Parte 3 da Grande Atualização.** A prova final de 40 seeds não foi feita, e nenhuma meia tem a meta confirmada.
 
@@ -942,18 +1087,19 @@ O servidor da nuvem está mais rápido hoje do que na Etapa 9 (4,08 ms no mesmo 
 
 ## O que falta / pendências
 
-1. **Jogar a versão nova com som** (checklist da Etapa Personagens e Arsenal), com atenção ao FPS, à música e aos textos da loja no celular.
+1. **Jogar a versão nova com som** (checklist da Parte 1 e da Etapa Personagens e Arsenal), com atenção ao FPS, à música e aos textos da loja no celular.
 2. **3º playtest** com pelo menos 2 pessoas novas (`PLAYTEST.md`) e os checklists das Etapas 6 a 11, sem teclas de debug.
 3. **Benchmark no PC do Diogo**, com janela: `tools/benchmark.sh`, `tools/benchmark.sh --all` e `tools/benchmark.sh --all --quality=low`.
 4. **FPS da versão Web (F9, depois Espaço)** no celular e no computador, com o zip de debug.
 5. Checklists das Etapas 1 a 5 e as pendências da Etapa 1 (Godot no Windows, `tools/godot_path.txt`, modelos de exportação, `Folkhorde.exe`, controle).
 6. **Tags**: nenhuma criada, por ordem do coordenador.
-7. **Branch**: o trabalho continua em `claude/gracious-mayer-6fwlt1` (o GitHub ainda não tem `main`). A `claude/eager-ptolemy-c5osbw` é a reserva.
+7. **Branch**: o trabalho continua em `claude/gifted-noether-2qq4j8` (o GitHub ainda não tem `main`). A `claude/eager-ptolemy-c5osbw` é a reserva.
 8. **Ouvir a música de verdade**: na nuvem não há caixa de som; conferi volume, repetição e ausência de estalos por medição.
 
 ## Problemas conhecidos
 
-- **Equilíbrio em aberto:** com os números atuais, o jogo provavelmente está difícil demais. Fica para a Parte 3 da Grande Atualização.
+- **Equilíbrio aproximado:** a Parte 1 mediu só 12 seeds por meia. A prova grande é da Parte 3.
+- **A Furada ainda não vence** (0 de 12 em cada uma das quatro medições de 2026-12-25). Veja "Conserto da Furada".
 - **Os caçadores inimigos são vermelhos, como o carrinho aliado.** O contorno e os fios roxos separam os dois; confira no celular.
 - **O equilíbrio foi medido só com robôs.** Uma pessoa lê os avisos de outro jeito; o 3º playtest decide os ajustes finos.
 - **O robô nunca erra por distração, mas também não planeja.** As vitórias dele dizem se a dificuldade é justa, não se é divertida.
@@ -976,9 +1122,9 @@ Continuam cortados só os **Dons Tribais** e as **evoluções de tribo** (decis�
 
 ## Próximos passos
 
-1. Diogo: jogar uma partida com cada meia e seguir o checklist da Etapa Personagens e Arsenal.
+1. Diogo: jogar uma partida com cada meia e seguir o checklist da Parte 1.
 2. Diogo: playtest com pessoas novas (`PLAYTEST.md`) e FPS no computador e no celular.
-3. Coordenador: mandar a Grande Atualização. O equilíbrio final é a Parte 3 dela e começa medindo a versão atual.
+3. Diogo: pedir a Parte 2 quando aprovar a Parte 1.
 
 ## Decisões e desvios do documento de design (com motivo)
 
@@ -1225,6 +1371,10 @@ Etapa de Escolhas (exceção ao congelamento, autorizada pelo coordenador):
 206. **Tag da reserva só na nuvem:** o GitHub recusou o envio (erro 403). A reserva é a branch `claude/eager-ptolemy-c5osbw`, mais o código do commit no topo deste arquivo.
 
 ## Resumo para o coordenador (3 a 5 linhas, PT-BR: o que ficou pronto, benchmark, problemas, decisões pendentes)
+
+**Parte 1 e Painel de Tecido juntos (2026-12-25):** pronto na `claude/busy-lovelace-h7l2ww`, sem mudar números e sem teste de equilíbrio. 16 ícones novos, relógio e "Livres" ligados às regras reais, fichas, loja, pausa, opções e álbum em pano. Pendente: na loja do celular, a letra dos atributos ainda é pequena; o FPS no celular não foi medido.
+
+Parte 1 da Grande Atualização pronta na nuvem, sem tag: 8 Truques, 8 Badaladas, fichas geradas dos dados e 14 atributos. Oferendas e habilidades antigas saíram. Única medição (Noite 1, 12 seeds por meia, boas escolhas): média de 37,5%, com Comum 50%, General 25%, Furada 0% (continua 0 de 12 depois dos consertos de 2026-12-25, com onda média de 3,8 para 5,7) e De Bebê 75%; a dificuldade não foi mexida, porque a média passou de 30%. Sem os poderes, a média cai para 23% (15 pontos; o documento pede 20). Pendências para a Parte 3: a Furada não vence, a General não ganha com o Truque "Atacar!", e a prova de utilidade passou só em parte. A General que perde a turma cedo quase não se recupera (uma partida do teste na tela ficou presa por isso). Multidão até 4,2 ms; pior caso com 369 mil triângulos e 97 desenhos, no limite. FPS real depende dos aparelhos do Diogo.
 
 **Painel de Tecido (2026-12-25):** pronto, só aparência, sem teste de equilíbrio. Decidir: os outros 4 Truques citados no pedido não existem no jogo; "Badalada" continua se chamando Grande Show; laço e rolo de pano só aparecem quando houver Retalhos que valem mais de 1.
 

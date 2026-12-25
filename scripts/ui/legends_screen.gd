@@ -7,12 +7,12 @@ extends CanvasLayer
 signal closed()
 
 const SHOP_CONFIG: ShopConfig = preload("res://data/shop_config.tres")
-const COLUMNS: int = 2
-const ROW_SIZE: Vector2 = Vector2(880.0, 104.0)
-const EVOLUTION_SIZE: Vector2 = Vector2(343.0, 118.0)
+const COLUMNS: int = 3
+const ROW_SIZE: Vector2 = Vector2(690.0, 142.0)
+const EVOLUTION_SIZE: Vector2 = Vector2(410.0, 146.0)
 const KIND_KEYS: Array[StringName] = [&"KIND_RELIC", &"KIND_WEAPON", &"KIND_GUARDIAN", &"KIND_MODE", &"KIND_LOOK"]
 const DONE_BORDER: Color = UiStyle.GOLD
-const OPEN_BORDER: Color = UiStyle.EDGE
+const OPEN_BORDER: Color = Fabric.THREAD
 
 var _box: VBoxContainer
 var _back: Button
@@ -106,24 +106,23 @@ func _challenge_row(challenge: ChallengeData) -> PanelContainer:
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	words.add_theme_constant_override(&"separation", 4)
 	row.add_child(words)
-	words.add_child(UiStyle.label("%d. %s" % [challenge.number, tr(challenge.goal_key)], 23, UiStyle.BONE))
+	var goal: Label = UiStyle.label("%d. %s" % [challenge.number, tr(challenge.goal_key)], 28, Fabric.CREAM)
+	goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.add_child(goal)
 	var line: HBoxContainer = HBoxContainer.new()
 	line.add_theme_constant_override(&"separation", 12)
 	words.add_child(line)
-	var bar: ProgressBar = ProgressBar.new()
+	var bar: ProgressBar = Fabric.bar(DONE_BORDER if done else Fabric.GLOW_WAIT, Vector2(0.0, 18.0))
 	bar.max_value = challenge.target
 	bar.value = SaveSystem.progress_of(challenge)
-	bar.show_percentage = false
-	bar.custom_minimum_size = Vector2(0.0, 14.0)
 	bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	bar.add_theme_stylebox_override(&"fill", UiStyle.flat(DONE_BORDER if done else Color(0.62, 0.45, 0.9)))
 	line.add_child(bar)
-	line.add_child(UiStyle.label("%d / %d" % [SaveSystem.progress_of(challenge), challenge.target], 18, UiStyle.BONE))
-	words.add_child(UiStyle.label(reward_text(challenge, done), 19, DONE_BORDER if done else UiStyle.MUTED))
+	line.add_child(UiStyle.label("%d / %d" % [SaveSystem.progress_of(challenge), challenge.target], 25, Fabric.CREAM))
+	words.add_child(UiStyle.label(reward_text(challenge, done), 25, DONE_BORDER if done else Fabric.THREAD))
 	if done and challenge.is_look():
 		var look: StringName = challenge.reward_ids[0]
-		var button: Button = UiStyle.button(tr(&"LEGENDS_LOOK_ON") if SaveSystem.is_look_on(look) else tr(&"LEGENDS_LOOK_OFF"), 20, Vector2(140.0, 48.0))
+		var button: Button = Fabric.sewing_button(UiStyle.button(tr(&"LEGENDS_LOOK_ON") if SaveSystem.is_look_on(look) else tr(&"LEGENDS_LOOK_OFF"), 22, Vector2(150.0, 56.0)), 20.0)
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		button.pressed.connect(press_look.bind(look))
 		row.add_child(button)
@@ -145,8 +144,8 @@ func _evolution_card(evolution: EvolutionData) -> PanelContainer:
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_child(words)
-	words.add_child(UiStyle.label(tr(evolution.evolved.name_key) if found else "???", 20, DONE_BORDER if found else UiStyle.MUTED))
-	var hint: Label = UiStyle.label(tr(StringName("EVO_HINT_%s" % String(evolution.id).to_upper())), 17, UiStyle.MUTED)
+	words.add_child(UiStyle.label(tr(evolution.evolved.name_key) if found else "???", 27, DONE_BORDER if found else Fabric.THREAD))
+	var hint: Label = UiStyle.label(tr(StringName("EVO_HINT_%s" % String(evolution.id).to_upper())), 23, Fabric.THREAD)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	words.add_child(hint)
 	return _panel(row, EVOLUTION_SIZE, DONE_BORDER if found else OPEN_BORDER)
@@ -155,10 +154,7 @@ func _evolution_card(evolution: EvolutionData) -> PanelContainer:
 func _panel(content: Control, min_size: Vector2, border: Color) -> PanelContainer:
 	var panel: PanelContainer = PanelContainer.new()
 	panel.custom_minimum_size = min_size
-	var style: StyleBoxFlat = UiStyle.panel_style(border)
-	style.set_border_width_all(2)
-	style.set_content_margin_all(10)
-	panel.add_theme_stylebox_override(&"panel", style)
+	panel.add_theme_stylebox_override(&"panel", Fabric.panel(border, Fabric.FELT, 0.0, 18.0))
 	panel.add_child(content)
 	return panel
 
@@ -173,19 +169,19 @@ func _build() -> void:
 	_box.add_child(_title)
 	var head: HBoxContainer = UiStyle.row(40)
 	_box.add_child(head)
-	_count = UiStyle.label("", 25, UiStyle.VIOLET)
+	_count = UiStyle.label("", 32, UiStyle.GOLD)
 	head.add_child(_count)
-	_records = UiStyle.label("", 25, UiStyle.BONE)
+	_records = UiStyle.label("", 32, Fabric.CREAM)
 	head.add_child(_records)
 	_rows = GridContainer.new()
 	_rows.columns = COLUMNS
 	_rows.add_theme_constant_override(&"h_separation", 14)
 	_rows.add_theme_constant_override(&"v_separation", 10)
 	_box.add_child(_rows)
-	_box.add_child(UiStyle.heading_key(&"LEGENDS_EVOLUTIONS", 34, UiStyle.VIOLET))
+	_box.add_child(UiStyle.heading_key(&"LEGENDS_EVOLUTIONS", 36, UiStyle.GOLD))
 	_found = UiStyle.row(14)
 	_box.add_child(_found)
-	_back = UiStyle.button_key(&"LEGENDS_BACK", 28, Vector2(340.0, 60.0), &"ui_back")
+	_back = Fabric.sewing_button(UiStyle.button_key(&"LEGENDS_BACK", 38, Vector2(340.0, 78.0), &"ui_back"))
 	_back.name = "Back"
 	_back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_back.pressed.connect(close_screen)

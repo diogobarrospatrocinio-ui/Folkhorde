@@ -3,7 +3,7 @@
 [ext_resource type="Shader" path="res://assets/brinquedos/shaders/toy_character_outline.gdshader" id="1_b54by"]
 [ext_resource type="Shader" path="res://assets/brinquedos/shaders/toy_character.gdshader" id="2_lc1bx"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_5m5he"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_b54by"]
 render_priority = 0
 shader = ExtResource("1_b54by")
 shader_parameter/night_brightness = null
@@ -16,7 +16,7 @@ shader_parameter/bones = null
 
 [resource]
 render_priority = 0
-next_pass = SubResource("ShaderMaterial_5m5he")
+next_pass = SubResource("ShaderMaterial_b54by")
 shader = ExtResource("2_lc1bx")
 shader_parameter/night_brightness = null
 shader_parameter/studio = null

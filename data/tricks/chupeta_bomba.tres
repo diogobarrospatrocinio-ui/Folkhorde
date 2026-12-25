@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="LureTrick" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tricks/lure_trick.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/tricks/trick_upgrade_data.gd" id="up"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons/truque_chupeta_bomba.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/ground/geleca.tres" id="geleca"]
+[ext_resource type="ArrayMesh" path="res://assets/brinquedos/models/poder_chupeta.res" id="mesh"]
+[ext_resource type="ShaderMaterial" path="res://assets/brinquedos/materials/arena_obstaculos.tres" id="paint"]
+
+[sub_resource type="Resource" id="U0"]
+script = ExtResource("up")
+id = &"chupeta_bomba_melada"
+name_key = &"TRICK_CHUPETA_BOMBA_MELADA"
+rule_key = &"TRICK_CHUPETA_BOMBA_MELADA_RULE"
+changes = Dictionary[StringName, Variant]({
+&"puddle": ExtResource("geleca")
+})
+
+[sub_resource type="Resource" id="U1"]
+script = ExtResource("up")
+id = &"chupeta_bomba_filhotes"
+name_key = &"TRICK_CHUPETA_BOMBA_FILHOTES"
+rule_key = &"TRICK_CHUPETA_BOMBA_FILHOTES_RULE"
+changes = Dictionary[StringName, Variant]({
+&"pieces": 4,
+&"piece_radius": 2.0,
+&"piece_share": 0.5
+})
+
+[sub_resource type="Resource" id="U2"]
+script = ExtResource("up")
+id = &"chupeta_bomba_rola"
+name_key = &"TRICK_CHUPETA_BOMBA_ROLA"
+rule_key = &"TRICK_CHUPETA_BOMBA_ROLA_RULE"
+changes = Dictionary[StringName, Variant]({
+&"roll_speed": 2.5
+})
+
+[sub_resource type="Resource" id="U3"]
+script = ExtResource("up")
+id = &"chupeta_bomba_berreiro"
+name_key = &"TRICK_CHUPETA_BOMBA_BERREIRO"
+rule_key = &"TRICK_CHUPETA_BOMBA_BERREIRO_RULE"
+changes = Dictionary[StringName, Variant]({
+&"stun_seconds": 1.5
+})
+
+[resource]
+script = ExtResource("1")
+id = &"chupeta_bomba"
+name_key = &"TRICK_CHUPETA_BOMBA"
+rule_key = &"TRICK_CHUPETA_BOMBA_RULE"
+icon = ExtResource("icon")
+duration = 2.0
+sfx = &"trick_lob"
+color = Color(1, 0.62, 0.64, 1)
+cooldown = 7.0
+motion = &"lob"
+distance = 6.0
+lure_radius = 8.0
+radius = 4.2
+damage = 75.0
+mesh = ExtResource("mesh")
+material = ExtResource("paint")
+first_upgrades = Array[ExtResource("up")]([SubResource("U0"), SubResource("U1")])
+second_upgrades = Array[ExtResource("up")]([SubResource("U2"), SubResource("U3")])

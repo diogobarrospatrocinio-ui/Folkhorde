@@ -34,22 +34,21 @@ const MAIN_SCENE: String = "res://scenes/main/main.tscn"
 const MAX_RECORDED_FRAMES: int = 200000
 const EDGE_INSET: float = 1.0
 const CUCA: CucaBossData = preload("res://data/bosses/cuca.tres")
-const OFFERINGS: OfferingConfig = preload("res://data/offerings/offering_config.tres")
+const CHIMES: ChimeConfig = preload("res://data/chime_config.tres")
 const REPLAY_CONFIG: ReplayConfig = preload("res://data/replay_config.tres")
 const MIRROR_BODIES: int = 150
-const OFFERING_SECONDS: float = 2.0
+const CHIME_SECONDS: float = 2.5
 const BENCHMARK_SEED: int = 20260202
 ## The worst moments: wave 14 (2 elites, all the types, marks, hunters, events), the Cuca with
 ## 150 bodies of mirror army, purifications in chain, several Oferendas at once, Lua Cheia +
 ## Fogo-Fatuo with allies falling all the time, the replay on the result screen.
-const SCENARIOS: PackedStringArray = ["wave14", "final", "chain", "offerings", "relics", "replay"]
+const SCENARIOS: PackedStringArray = ["wave14", "final", "chain", "chimes", "relics", "replay"]
 const WAVE_14: WaveData = preload("res://data/waves/wave_14.tres")
 const LUA_CHEIA: RelicData = preload("res://data/relics/lua_cheia.tres")
 const FOGO_FATUO: RelicData = preload("res://data/relics/fogo_fatuo.tres")
 ## Room left under the enemy limit for the hunters and the runners of the events.
 const WAVE_14_ROOM: int = 12
 const CHAIN_ELITES: int = 4
-const OFFERINGS_AT_ONCE: int = 3
 const ALLIES_LOST_PER_SECOND: float = 24.0
 const TOUR_SECONDS: float = 12.0
 const EFFECTS_SCENE: PackedScene = preload("res://scenes/main/effects.tscn")
@@ -107,8 +106,9 @@ var _wave_weights: float = 0.0
 var _no_unit_outline: bool = false
 var _actions: ActionSystem
 var _cuca: CucaBoss
-var _offering_timer: float = 0.0
-var _offerings_done: int = 0
+var _chime: ChimeSystem
+var _chime_timer: float = 0.0
+var _chimes_done: int = 0
 var _purify_every: float = 0.0
 var _purify_timer: float = 0.0
 var _purify_count: int = 0
@@ -178,7 +178,7 @@ func _ready() -> void:
 	_guardian.weapons.ground_effects = _ground_effects
 	if _final_battle:
 		_start_final_battle()
-	elif _scenario == "offerings" or _scenario == "relics":
+	elif _scenario == "chimes" or _scenario == "relics":
 		_make_actions()
 	if _scenario == "relics":
 		_start_relics()
@@ -211,8 +211,8 @@ func _physics_process(delta: float) -> void:
 		PerfProbe.finish(PerfProbe.Slot.BENCH_TOP_UP, tp)
 		if _final_battle:
 			_step_final_battle()
-		if _final_battle or _scenario == "offerings":
-			_step_offerings(delta)
+		if _final_battle or _scenario == "chimes":
+			_step_chimes(delta)
 		if _scenario == "relics":
 			_lose_allies(delta)
 		if _measuring and _purify_every > 0.0:
@@ -400,16 +400,27 @@ func _step_final_battle() -> void:
 			_cuca.global_position + Vector3(cos(a), 0.0, sin(a)) * rng.randf_range(2.0, 9.0), _cuca.cuca.mirror_hp, _cuca.cuca.mirror_damage)
 
 
-## The six Oferendas in turn, one at a time or OFFERINGS_AT_ONCE in the same tick.
-func _step_offerings(delta: float) -> void:
-	_offering_timer -= delta
-	if _offering_timer > 0.0:
+## The eight Badaladas in turn, one after the other.
+func _step_chimes(delta: float) -> void:
+	if _chime == null:
+		_chime = ChimeSystem.new()
+		_chime.config = CHIMES
+		_chime.effects = _effects
+		_chime.arena = _arena
+		_chime.projectiles = _projectiles
+		add_child(_chime)
+		_chime.set_physics_process(false)
+		_chime.setup(_guardian, _crowd, _actions)
+	_chime.step(delta)
+	_chime_timer -= delta
+	if _chime_timer > 0.0:
 		return
-	_offering_timer = OFFERING_SECONDS
-	for k: int in OFFERINGS_AT_ONCE if _scenario == "offerings" else 1:
-		var offering: OfferingData = OFFERINGS.offerings[_offerings_done % OFFERINGS.offerings.size()]
-		offering.action.run(_actions, _guardian.global_position, offering.unit.id)
-		_offerings_done += 1
+	_chime_timer = CHIME_SECONDS
+	_chime.end_wave()
+	_chime.wear(CHIMES.chimes[_chimes_done % CHIMES.chimes.size()])
+	_chime.marks = float(CHIMES.marks)
+	_chime.use()
+	_chimes_done += 1
 
 
 ## Turns the enemy nearest to the Guardian (inside the fight) into an elite and kills it:
@@ -549,8 +560,8 @@ func _finish(now: int) -> void:
 			float(_recorder.capture_usec) / float(maxi(_recorder.captures, 1)) / 1000.0, _recorder.captures, float(_recorder.memory_bytes()) / 1024.0,
 			_replay_frames, float(_replay_usec) / float(maxi(_replay_frames, 1)) / 1000.0, float(_replay_max_usec) / 1000.0, _replay_cpu, _replay_draws, _replay_prims])
 	if _final_battle:
-		print("PERF final_battle offerings=%d mirror=%d corrupted=%d ground_zones=%d" % [
-			_offerings_done, _crowd.mirror_count(), _cuca.corrupted_total, _ground_effects.active_count()])
+		print("PERF final_battle chimes=%d mirror=%d corrupted=%d ground_zones=%d" % [
+			_chimes_done, _crowd.mirror_count(), _cuca.corrupted_total, _ground_effects.active_count()])
 	if _scenario == "chain":
 		print("PERF chain waves=%d in_chain=%d converted=%d" % [_effects.conversion.waves_total, _effects.conversion.chain_total, _effects.conversion.converted_total])
 	if _threats != null:

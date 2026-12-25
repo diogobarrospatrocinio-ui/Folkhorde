@@ -10,8 +10,6 @@ var system: LevelUpSystem
 const SHOP_CONFIG: ShopConfig = preload("res://data/shop_config.tres")
 const DIM_SECONDS: float = 0.55
 const CARD_POP_SECONDS: float = 0.28
-const CARD_SIZE: Vector2 = Vector2(400.0, 440.0)
-const ICON_SIDE: float = 128.0
 const GOLDEN_FELT: Color = Color(0.42, 0.29, 0.08)
 
 var _dim: ColorRect
@@ -60,36 +58,13 @@ func show_cards(cards: Array[LevelUpCard]) -> void:
 ## colour of its level. The golden card of an evolution is filled with gold.
 func _make_card(card: LevelUpCard, index: int) -> Button:
 	var golden: bool = card.kind == LevelUpCard.Kind.EVOLUTION
-	var b: Button = UiStyle.button("", 24, CARD_SIZE, &"")
-	b.name = "Card%d" % (index + 1)
 	var look: int = system.config.card_look(card)
-	var color: Color = SHOP_CONFIG.rarity_color(look)
-	Fabric.card_button(b, color, GOLDEN_FELT if golden else Fabric.FELT)
-	var box: VBoxContainer = UiStyle.column(8, BoxContainer.ALIGNMENT_BEGIN)
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 24)
-	b.add_child(box)
-	var icon: RewardIcon = RewardIcon.picture_of(card.icon(), color, look, ICON_SIDE)
-	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	box.add_child(icon)
 	var kind_line: String = tr(&"LEVELUP_ATTRIBUTE") if card.kind == LevelUpCard.Kind.ATTRIBUTE else "%s · %s" % [tr(&"LEVELUP_BOON"),
 		tr(&"LEVELUP_NEW") if card.new_level == 1 else tr(&"LEVELUP_LEVEL") % card.new_level]
 	if golden:
 		kind_line = tr(&"LEVELUP_EVOLUTION") % tr(card.evolution.weapon.name_key)
-	for line: Array in [[tr(card.name_key()), 33, UiStyle.BONE], [kind_line, 23, color.lightened(0.15)]]:
-		var words: Label = UiStyle.label(line[0] as String, line[1] as int, line[2] as Color)
-		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		box.add_child(words)
-	var text: RichTextLabel = UiStyle.rich(26)
-	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	text.text = describe(card)
-	box.add_child(text)
-	var number: Label = UiStyle.label(str(index + 1), 26, UiStyle.MUTED)
-	number.position = Vector2(30.0, 22.0)
-	b.add_child(number)
-	return b
+	return ChoiceCard.make(card.icon(), SHOP_CONFIG.rarity_color(look), look, tr(card.name_key()), kind_line, describe(card), index,
+		ChoiceCard.SIZE, GOLDEN_FELT if golden else Fabric.FELT)
 
 
 ## The background darkens (only when the screen opens) and the cards jump in, one by one.
@@ -182,10 +157,10 @@ func _build() -> void:
 ## What one more level brings, and how much of it there will be.
 func describe(card: LevelUpCard) -> String:
 	if card.kind == LevelUpCard.Kind.EVOLUTION:
-		return tr(card.description_key())
+		return WeaponOffer.describe(card.weapon, card.weapon.max_level)
 	var lines: PackedStringArray = StatText.rich_lines(card.modifiers())
 	if card.description_key() != &"":
-		lines.append(tr(card.description_key()))
+		lines.append(RuleText.fill(card.description_key(), card.boon.at_level(card.new_level)))
 	if card.new_level > 1 and not card.modifiers().is_empty():
 		for modifier: StatModifierData in card.modifiers():
 			lines.append(StatText.paint(tr(&"LEVELUP_TOTAL") % StatText.line(modifier, float(card.new_level)), UiStyle.MUTED))

@@ -5,8 +5,8 @@
 
 [sub_resource type="Resource" id="two0"]
 script = ExtResource("m")
-stat = 17
-value = 0.12
+stat = 43
+value = 0.1
 
 [sub_resource type="Resource" id="two1"]
 script = ExtResource("m")
@@ -15,8 +15,8 @@ value = 0.1
 
 [sub_resource type="Resource" id="three0"]
 script = ExtResource("m")
-stat = 17
-value = 0.28
+stat = 43
+value = 0.24
 
 [sub_resource type="Resource" id="three1"]
 script = ExtResource("m")

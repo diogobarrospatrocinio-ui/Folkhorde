@@ -4,15 +4,10 @@
 [ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat"]
 [ext_resource type="Texture2D" path="res://assets/icons/manha.svg" id="icon"]
 
-[sub_resource type="Resource" id="Mod_1"]
+[sub_resource type="Resource" id="N0"]
 script = ExtResource("2_stat")
-stat = 18
-value = 0.06
-
-[sub_resource type="Resource" id="Mod_2"]
-script = ExtResource("2_stat")
-stat = 19
-value = 0.04
+stat = 43
+value = 0.07
 
 [resource]
 script = ExtResource("1_boon")
@@ -22,5 +17,5 @@ icon = ExtResource("icon")
 description_key = &""
 max_level = 20
 attribute = true
-paths = Array[StringName]([&"controle"])
-modifiers_per_level = Array[ExtResource("2_stat")]([SubResource("Mod_1"), SubResource("Mod_2")])
+paths = Array[StringName]([&"controle", &"fogo"])
+modifiers_per_level = Array[ExtResource("2_stat")]([SubResource("N0")])

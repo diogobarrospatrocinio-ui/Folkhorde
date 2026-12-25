@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="CatPawChime" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/chimes/cat_paw_chime.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons/badalada_pata_do_gato.svg" id="icon"]
+[ext_resource type="ArrayMesh" path="res://assets/brinquedos/models/poder_pata.res" id="mesh"]
+[ext_resource type="ShaderMaterial" path="res://assets/brinquedos/materials/arena_obstaculos.tres" id="paint"]
+
+[resource]
+script = ExtResource("1")
+id = &"pata_do_gato"
+name_key = &"CHIME_PATA_DO_GATO"
+rule_key = &"CHIME_PATA_DO_GATO_RULE"
+icon = ExtResource("icon")
+duration = 5.0
+sfx = &"chime_cat"
+color = Color(1, 0.72, 0.36, 1)
+room_color = Color(1, 0.7, 0.4, 1)
+unlock_sock = &"bebe"
+sweeps = 2
+half_width = 9.0
+damage = 80.0
+push = 14.0
+mesh = ExtResource("mesh")
+material = ExtResource("paint")

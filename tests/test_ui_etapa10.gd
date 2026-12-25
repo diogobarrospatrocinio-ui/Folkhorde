@@ -147,7 +147,11 @@ func test_the_whole_menu_with_the_keyboard_and_with_the_controller() -> void:
 		await tree().process_frame
 		assert_true(title.select.visible, "%s: choice of the guardian" % way)
 		await _press(KEY_ENTER, ok)
-		assert_true(_focused().begins_with("Weapon_"), "%s: then the first weapon" % way)
+		assert_eq(_focused(), "Pick_%s" % title.socks.socks[0].starting_weapons[0].id, "%s: then the first weapon" % way)
+		await _press(KEY_ENTER, ok)
+		assert_eq(_focused(), "Pick_%s" % title.socks.socks[0].tricks[0].id, "%s: then the Truque" % way)
+		await _press(KEY_ENTER, ok)
+		assert_eq(_focused(), "Pick_turma_gigante", "%s: then the Badalada" % way)
 		await _press(KEY_ENTER, ok)
 		assert_eq(_focused(), "Start", "%s: then the start" % way)
 		assert_true(opened.is_empty(), "%s: not yet in the game" % way)
@@ -238,7 +242,7 @@ func test_the_language_changes_every_visible_text_at_once() -> void:
 	Settings.set_language("pt_BR")
 	await _close(title)
 	var main: Main = await _main()
-	main.offering.unlocked = true
+	main.chime.marks = float(main.chime.config.marks)
 	main.hud.formation = main.current_formation()
 	main.hud.refresh()
 	main.open_pause()

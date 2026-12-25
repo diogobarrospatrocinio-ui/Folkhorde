@@ -23,4 +23,4 @@ ally_attack_speed = PackedFloat32Array(0.4)
 buff_seconds = PackedFloat32Array(3.0)
 convert_below_hp = 0.3
 visual = ExtResource("v")
-damage = PackedFloat32Array(34)
+damage = PackedFloat32Array(54)

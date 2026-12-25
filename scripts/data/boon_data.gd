@@ -35,6 +35,13 @@ func triggers_at(level: int) -> Array[TriggerEffectData]:
 	return out
 
 
+## A copy as it is at [param level], for its description.
+func at_level(level: int) -> BoonData:
+	var out: BoonData = duplicate() as BoonData
+	out.triggers = triggers_at(level)
+	return out
+
+
 ## True if the sock of the run can use it.
 func fits(build: RunBuild) -> bool:
 	return build == null or not build.no_allies or not (needs_allies or StatModifierData.about_horde(modifiers_per_level))

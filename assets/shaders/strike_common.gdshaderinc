@@ -52,6 +52,11 @@ void fragment() {
 		float head = 1.0 - smoothstep(0.0, 0.1, abs(along - 0.95));
 		alpha = body * smoothstep(t * 1.15 - 0.25, t * 1.15 + 0.15, along) * left * 1.3;
 		hot = clamp(1.0 - abs(p.x) * 3.0, 0.0, 1.0) * along + head * 0.5;
+	} else if (kind == 13) {
+		// Thread: twisted yarn, whole until its last moment.
+		float twist = fract(UV.y * 2.0 + p.x * 0.35);
+		alpha = (1.0 - smoothstep(0.8, 1.0, abs(p.x))) * min(left * 12.0, 1.0);
+		hot = 0.55 * smoothstep(0.35, 0.5, twist) * (1.0 - smoothstep(0.7, 0.95, twist)) * (1.0 - abs(p.x));
 	} else if (kind == 1) {
 		// Spin: a blade that goes around and leaves its cut in the air.
 		float behind = fract(t * 1.25 - a / TURN);
@@ -127,6 +132,27 @@ void fragment() {
 		float arcs = smoothstep(0.55, 0.8, sin((r - front) * 26.0)) * step(r, front) * smoothstep(front - 0.6, front, r);
 		alpha = side * (arcs + smoothstep(front - 0.4, front, r) * step(r, front) * 0.22) * min(left * 2.0, 1.0);
 		hot = arcs * 0.5;
+	} else if (kind == 10) {
+		// Cloud: round puffs that boil and thin out at the end.
+		vec2 q = p * 2.6 + vec2(fract(v_life.x * 5.3) * 30.0, 0.0);
+		float puff = noise(q + vec2(t * 1.7, 0.0)) * 0.6 + noise(q * 2.1 - vec2(0.0, t * 2.3)) * 0.4;
+		float edge = 0.72 + 0.3 * puff;
+		float body = 1.0 - smoothstep(edge - 0.22, edge, r);
+		alpha = body * (0.34 + 0.4 * smoothstep(0.35, 0.75, puff)) * min(t * 6.0, 1.0) * min(left * 2.2, 1.0);
+		hot = body * smoothstep(0.62, 0.85, puff) * 0.45;
+	} else if (kind == 11) {
+		// Ring: a thin circle of light with a dashed one inside, for places that count.
+		float line = 1.0 - smoothstep(0.012, 0.045, abs(r - 0.955));
+		float dash = (1.0 - smoothstep(0.02, 0.05, abs(r - 0.86))) * step(0.4, fract(a / TURN * 28.0 + t * 1.5));
+		alpha = (line + dash * 0.7) * min(left * 3.0, 1.0) * 0.9;
+		hot = line * 0.5;
+	} else if (kind == 12) {
+		// Pull: rings and threads that run to the middle.
+		float run = fract(r * 2.2 + t * 2.6);
+		float rings = smoothstep(0.72, 0.95, run) * (1.0 - smoothstep(0.9, 1.0, r));
+		float threads = (1.0 - smoothstep(0.0, 0.06, abs(fract(a / TURN * 16.0) - 0.5))) * step(r, 0.96) * 0.6;
+		alpha = max(rings * r, threads * smoothstep(0.1, 0.5, r)) * min(left * 2.4, 1.0) * 0.85;
+		hot = rings * 0.4;
 	} else {
 		// Dust of a charge: puffs that grow and thin out, with a lighter side.
 		vec2 q = vec2(p.x * 5.0, p.y * 2.0) + vec2(fract(v_life.x * 3.7) * 40.0, -t * 0.8);

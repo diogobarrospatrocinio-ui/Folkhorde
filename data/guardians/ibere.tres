@@ -6,31 +6,49 @@
 [ext_resource type="ArrayMesh" path="res://assets/brinquedos/models/meia_comum.res" id="mesh"]
 [ext_resource type="Resource" path="res://assets/brinquedos/models/meia_comum_rig.tres" id="rig"]
 [ext_resource type="ShaderMaterial" path="res://assets/brinquedos/materials/meia_comum_jogo.res" id="paint"]
-[ext_resource type="Resource" path="res://data/guardians/grito_da_mata.tres" id="ability"]
 [ext_resource type="Resource" path="res://data/units/sapo.tres" id="sapo"]
 [ext_resource type="Resource" path="res://data/weapons/zarabatana.tres" id="w_zarabatana"]
 [ext_resource type="Resource" path="res://data/weapons/borduna.tres" id="w_borduna"]
 [ext_resource type="Resource" path="res://data/weapons/maraca.tres" id="w_maraca"]
+[ext_resource type="Script" path="res://scripts/data/sock_line_data.gd" id="line"]
+[ext_resource type="Script" path="res://scripts/data/tricks/trick_data.gd" id="trick"]
+[ext_resource type="Resource" path="res://data/tricks/chule.tres" id="t_chule"]
+[ext_resource type="Resource" path="res://data/tricks/elastico.tres" id="t_elastico"]
 
 [sub_resource type="Resource" id="P0"]
 script = ExtResource("mod")
 stat = 12
-value = 0.6
-
-[sub_resource type="Resource" id="P1"]
-script = ExtResource("mod")
-stat = 34
-value = 0.02
-
-[sub_resource type="Resource" id="P2"]
-script = ExtResource("mod")
-stat = 2
-value = -0.12
-
-[sub_resource type="Resource" id="P3"]
-script = ExtResource("mod")
-stat = 3
 value = -0.15
+
+[sub_resource type="Resource" id="L0"]
+script = ExtResource("line")
+good = true
+key = &"SOCK_IBERE_STITCH"
+ready = false
+
+[sub_resource type="Resource" id="L1"]
+script = ExtResource("line")
+good = true
+key = &"SOCK_IBERE_THREAD"
+ready = false
+
+[sub_resource type="Resource" id="L2"]
+script = ExtResource("line")
+good = true
+key = &"SOCK_IBERE_WEAPONS"
+ready = true
+
+[sub_resource type="Resource" id="L3"]
+script = ExtResource("line")
+good = false
+key = &"SOCK_IBERE_CREW"
+ready = true
+
+[sub_resource type="Resource" id="L4"]
+script = ExtResource("line")
+good = false
+key = &"SOCK_IBERE_DAMAGE"
+ready = true
 
 [resource]
 script = ExtResource("script")
@@ -38,8 +56,6 @@ id = &"ibere"
 display_name_key = &"GUARDIAN_IBERE_NAME"
 description_key = &"GUARDIAN_IBERE_DESC"
 style_key = &"GUARDIAN_IBERE_STYLE"
-pro_key = &"GUARDIAN_IBERE_PRO"
-con_key = &"GUARDIAN_IBERE_CON"
 mesh = ExtResource("mesh")
 rig = ExtResource("rig")
 material = ExtResource("paint")
@@ -49,18 +65,21 @@ max_hp = 42.0
 max_hit_fraction = 0.3
 wave_end_heal_fraction = 0.25
 move_speed = 6.0
-aura_radius = 4.0
+aura_radius = 4.6
 aura_radius_max = 7.0
-weapon_slots = 3
-ally_cap_base = 68
+weapon_slots = 4
+ally_cap_base = 40
 starting_count = 5
-passive_aura_bonus = 0.6
-passive_id = &"ibere_wide_aura"
 hit_invulnerability = 0.5
 acceleration = 40.0
 deceleration = 50.0
 turn_speed = 14.0
 starting_weapon = ExtResource("w_zarabatana")
 starting_weapons = Array[ExtResource("wd")]([ExtResource("w_zarabatana"), ExtResource("w_borduna"), ExtResource("w_maraca")])
-ability = ExtResource("ability")
-passive_modifiers = Array[ExtResource("mod")]([SubResource("P0"), SubResource("P1"), SubResource("P2"), SubResource("P3")])
+ally_cap_hard = 50
+stitch_force_cost = 4
+golden_threads_start = 1
+tricks = Array[ExtResource("trick")]([ExtResource("t_chule"), ExtResource("t_elastico")])
+passive_modifiers = Array[ExtResource("mod")]([SubResource("P0")])
+card_lines = Array[ExtResource("line")]([SubResource("L0"), SubResource("L1"), SubResource("L2"), SubResource("L3"), SubResource("L4")])
+main_stats = Array[int]([12, 13, 1, 41])

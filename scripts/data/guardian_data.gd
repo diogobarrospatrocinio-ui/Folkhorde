@@ -20,9 +20,10 @@ extends Resource
 ## Colour of the card in the guardian choice.
 @export var color: Color = Color(0.45, 0.95, 1.0)
 
-## What it is best at and what it pays for it (one short line each, on the clothesline).
-@export var pro_key: StringName = &""
-@export var con_key: StringName = &""
+## The ficha: what it has and what it pays, each line with the exact rule (SockLineData).
+## The four attributes that help this sock the most: the shop shows them first (StatsPanel).
+@export var main_stats: Array[StatModifierData.Stat] = []
+@export var card_lines: Array[SockLineData] = []
 ## Size of the body on the field.
 @export_range(0.3, 2.0, 0.01) var body_scale: float = 1.0
 
@@ -36,9 +37,26 @@ extends Resource
 ## from the design document).
 @export_range(0.0, 1.0, 0.01) var wave_end_heal_fraction: float = 0.25
 
+## The max life never passes this, whatever she buys (0 = no limit).
+@export_range(0.0, 500.0, 1.0) var max_hp_limit: float = 0.0
+## Part that works of every healing between waves.
+@export_range(0.0, 2.0, 0.05) var wave_heal_factor: float = 1.0
+## Part of the life healed between waves in the end (the ficha writes this one).
+var wave_heal: float:
+	get:
+		return wave_end_heal_fraction * wave_heal_factor
+
 @export_group("Movement")
 ## Top speed in metres per second.
 @export_range(0.5, 30.0, 0.1, "suffix:m/s") var move_speed: float = 6.0
+## The same with what she has of her own (the ficha writes this one).
+var walk_speed: float:
+	get:
+		var share: float = 1.0
+		for modifier: StatModifierData in passive_modifiers:
+			if modifier.stat == StatModifierData.Stat.GUARDIAN_SPEED:
+				share += modifier.value
+		return move_speed * share
 ## How fast the Guardian reaches top speed (m/s²).
 @export_range(1.0, 200.0, 0.5, "suffix:m/s²") var acceleration: float = 40.0
 ## How fast the Guardian stops when there is no input (m/s²).
@@ -82,14 +100,29 @@ extends Resource
 @export_range(0, 120, 1) var starting_count: int = 5
 @export_range(0.5, 10.0, 0.1, "suffix:m") var starting_radius: float = 2.0
 
-@export_group("Ability")
-## Active ability (Space / A).
-@export var ability: GuardianAbilityData
+@export_group("Truques")
+## The two Truques of this sock (Space / A): the first is free, the second is unlocked by
+## reaching TrickConfig.unlock_wave with her.
+@export var tricks: Array[TrickData] = []
 
 @export_group("Passive")
 ## Id of the Guardian's passive (for its name and description in the UI later).
 @export var passive_id: StringName = &""
 ## Stat bonuses of the whole run (Jaci: allies +15% damage).
 @export var passive_modifiers: Array[StatModifierData] = []
-## Passive stat bonus: extra Aura de Luz radius (Iberê: +1 m, design section 5).
-@export_range(0.0, 10.0, 0.1, "suffix:m") var passive_aura_bonus: float = 0.0
+
+@export_group("Parte 2")
+## Remendados e Linhas Douradas (Parte 2 of the Grande Atualização): the numbers wait here.
+@export_range(1, 20, 1) var stitch_force_cost: int = 6
+@export_range(0, 10, 1) var golden_threads_start: int = 0
+@export_range(0, 20, 1) var patchwork_cap: int = 4
+@export var sews_toy_parts: bool = false
+
+
+## The lines that can be shown now, filled with the numbers of this resource.
+func card_texts(good: bool) -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray()
+	for line: SockLineData in card_lines:
+		if line.ready and line.good == good:
+			out.append(RuleText.fill(line.key, self))
+	return out

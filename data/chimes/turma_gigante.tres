@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="GiantCrewChime" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/chimes/giant_crew_chime.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons/badalada_turma_gigante.svg" id="icon"]
+
+[resource]
+script = ExtResource("1")
+id = &"turma_gigante"
+name_key = &"CHIME_TURMA_GIGANTE"
+rule_key = &"CHIME_TURMA_GIGANTE_RULE"
+icon = ExtResource("icon")
+duration = 7.0
+sfx = &"chime_giant"
+color = Color(0.55, 0.95, 0.5, 1)
+room_color = Color(0.5, 1, 0.55, 1)
+alone_rule_key = &"CHIME_TURMA_GIGANTE_ALONE"
+size = 2.0
+damage_factor = 2.0
+alone_reach = 0.5

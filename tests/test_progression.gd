@@ -385,12 +385,12 @@ func test_relics_and_boons_do_what_their_name_says() -> void:
 	var expect: Dictionary = {
 		"res://data/relics/dente_do_lobisomem.tres": [[StatModifierData.Stat.ALLY_ATTACK_SPEED, true]],
 		"res://data/relics/escama_da_iara.tres": [[StatModifierData.Stat.AURA_RADIUS, true]],
-		"res://data/relics/voto_de_silencio.tres": [[StatModifierData.Stat.WEAPON_DAMAGE, true], [StatModifierData.Stat.ALLY_DAMAGE, false]],
+		"res://data/relics/voto_de_silencio.tres": [[StatModifierData.Stat.WEAPON_DAMAGE, true], [StatModifierData.Stat.CREW_POWER, false]],
 		"res://data/relics/lua_nova.tres": [[StatModifierData.Stat.FUSION_COUNT, true], [StatModifierData.Stat.FUSION_MAX_LEVEL, true], [StatModifierData.Stat.ALLY_CAP, false]],
 		"res://data/boons/aura_ampla.tres": [[StatModifierData.Stat.AURA_RADIUS, true]],
 		"res://data/boons/fileiras_maiores.tres": [[StatModifierData.Stat.ALLY_CAP, true]],
-		"res://data/boons/sangue_valente.tres": [[StatModifierData.Stat.ALLY_DAMAGE, true]],
-		"res://data/boons/couro_grosso.tres": [[StatModifierData.Stat.ALLY_HP, true]],
+		"res://data/boons/sangue_valente.tres": [[StatModifierData.Stat.CREW_POWER, true], [StatModifierData.Stat.ALLY_ATTACK_SPEED, true]],
+		"res://data/boons/couro_grosso.tres": [[StatModifierData.Stat.CREW_POWER, true]],
 	}
 	for path: String in expect:
 		var res: Resource = load(path)

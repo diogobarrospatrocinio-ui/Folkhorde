@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="PullTrick" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tricks/pull_trick.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/tricks/trick_upgrade_data.gd" id="up"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons/truque_puxao.svg" id="icon"]
+
+[sub_resource type="Resource" id="U0"]
+script = ExtResource("up")
+id = &"puxao_amarra"
+name_key = &"TRICK_PUXAO_AMARRA"
+rule_key = &"TRICK_PUXAO_AMARRA_RULE"
+changes = Dictionary[StringName, Variant]({
+&"ties": true
+})
+
+[sub_resource type="Resource" id="U1"]
+script = ExtResource("up")
+id = &"puxao_solta"
+name_key = &"TRICK_PUXAO_SOLTA"
+rule_key = &"TRICK_PUXAO_SOLTA_RULE"
+changes = Dictionary[StringName, Variant]({
+&"end_damage": 34.0,
+&"end_push": 12.0
+})
+
+[sub_resource type="Resource" id="U2"]
+script = ExtResource("up")
+id = &"puxao_novelo"
+name_key = &"TRICK_PUXAO_NOVELO"
+rule_key = &"TRICK_PUXAO_NOVELO_RULE"
+changes = Dictionary[StringName, Variant]({
+&"per_pulled": 0.1,
+&"per_pulled_most": 2.0
+})
+
+[sub_resource type="Resource" id="U3"]
+script = ExtResource("up")
+id = &"puxao_come_tiros"
+name_key = &"TRICK_PUXAO_COME_TIROS"
+rule_key = &"TRICK_PUXAO_COME_TIROS_RULE"
+changes = Dictionary[StringName, Variant]({
+&"eats_shots": true
+})
+
+[resource]
+script = ExtResource("1")
+id = &"puxao"
+name_key = &"TRICK_PUXAO"
+rule_key = &"TRICK_PUXAO_RULE"
+icon = ExtResource("icon")
+duration = 2.0
+sfx = &"trick_yank"
+color = Color(0.62, 0.8, 1, 1)
+cooldown = 7.0
+motion = &"yank"
+radius = 6.0
+gather_ahead = 2.6
+pull_seconds = 0.5
+shots_factor = 2.0
+first_upgrades = Array[ExtResource("up")]([SubResource("U0"), SubResource("U1")])
+second_upgrades = Array[ExtResource("up")]([SubResource("U2"), SubResource("U3")])

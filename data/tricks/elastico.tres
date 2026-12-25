@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="StretchTrick" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tricks/stretch_trick.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/tricks/trick_upgrade_data.gd" id="up"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons/truque_elastico.svg" id="icon"]
+
+[sub_resource type="Resource" id="U0"]
+script = ExtResource("up")
+id = &"elastico_arrasta"
+name_key = &"TRICK_ELASTICO_ARRASTA"
+rule_key = &"TRICK_ELASTICO_ARRASTA_RULE"
+changes = Dictionary[StringName, Variant]({
+&"drags": true
+})
+
+[sub_resource type="Resource" id="U1"]
+script = ExtResource("up")
+id = &"elastico_volta"
+name_key = &"TRICK_ELASTICO_VOLTA"
+rule_key = &"TRICK_ELASTICO_VOLTA_RULE"
+changes = Dictionary[StringName, Variant]({
+&"comes_back": true,
+&"duration": 0.8
+})
+
+[sub_resource type="Resource" id="U2"]
+script = ExtResource("up")
+id = &"elastico_pouso"
+name_key = &"TRICK_ELASTICO_POUSO"
+rule_key = &"TRICK_ELASTICO_POUSO_RULE"
+changes = Dictionary[StringName, Variant]({
+&"landing_radius": 4.0,
+&"landing_damage": 80.0
+})
+
+[sub_resource type="Resource" id="U3"]
+script = ExtResource("up")
+id = &"elastico_de_novo"
+name_key = &"TRICK_ELASTICO_DE_NOVO"
+rule_key = &"TRICK_ELASTICO_DE_NOVO_RULE"
+changes = Dictionary[StringName, Variant]({
+&"again_at": 6
+})
+
+[resource]
+script = ExtResource("1")
+id = &"elastico"
+name_key = &"TRICK_ELASTICO"
+rule_key = &"TRICK_ELASTICO_RULE"
+icon = ExtResource("icon")
+duration = 0.4
+sfx = &"trick_stretch"
+color = Color(1, 0.62, 0.7, 1)
+cooldown = 7.0
+motion = &"stretch"
+distance = 7.0
+half_width = 2.4
+damage = 90.0
+stun_seconds = 1.0
+first_upgrades = Array[ExtResource("up")]([SubResource("U0"), SubResource("U1")])
+second_upgrades = Array[ExtResource("up")]([SubResource("U2"), SubResource("U3")])

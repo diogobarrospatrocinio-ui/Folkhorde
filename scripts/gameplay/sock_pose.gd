@@ -110,6 +110,97 @@ const CLIPS: Dictionary[StringName, Dictionary] = {
 		"jaw_slide": [Vector2(0.0, 0.0), Vector2(0.08, 0.1), Vector2(0.22, -0.08), Vector2(0.42, 0.0)],
 		"brow": [Vector2(0.0, -30.0), Vector2(0.4, -26.0), Vector2(0.55, 0.0)],
 		"brow_up": [Vector2(0.0, 0.06), Vector2(0.55, 0.0)]}},
+	# The Truques. Chulé: she squats, swells and blows from below.
+	&"stink": {"length": 0.7, "keys": {
+		"squash": [Vector2(0.0, 0.84), Vector2(0.16, 0.62), Vector2(0.3, 1.34), Vector2(0.46, 1.14), Vector2(0.7, 1.0)],
+		"push": [Vector2(0.0, 0.1), Vector2(0.16, 0.2), Vector2(0.3, -0.2), Vector2(0.7, 0.0)],
+		"low": [Vector2(0.0, 10.0), Vector2(0.16, 24.0), Vector2(0.3, -26.0), Vector2(0.7, 0.0)],
+		"head": [Vector2(0.0, 4.0), Vector2(0.16, 30.0), Vector2(0.3, -4.0), Vector2(0.7, 13.0)],
+		"up": [Vector2(0.0, 0.0), Vector2(0.22, 0.0), Vector2(0.3, 24.0), Vector2(0.52, 20.0), Vector2(0.62, 0.0), Vector2(0.7, 0.0)],
+		"down": [Vector2(0.0, 0.0), Vector2(0.22, 0.0), Vector2(0.3, 40.0), Vector2(0.52, 32.0), Vector2(0.62, 0.0), Vector2(0.7, 0.0)],
+		"brow": [Vector2(0.0, -20.0), Vector2(0.3, 24.0), Vector2(0.7, 0.0)],
+		"tuft": [Vector2(0.0, -20.0), Vector2(0.3, 50.0), Vector2(0.7, 0.0)]}},
+	# Elástico: long and thin, flat over the floor.
+	&"stretch": {"length": 0.55, "keys": {
+		"squash": [Vector2(0.0, 0.7), Vector2(0.08, 1.75), Vector2(0.3, 1.6), Vector2(0.4, 0.72), Vector2(0.55, 1.0)],
+		"push": [Vector2(0.0, 0.2), Vector2(0.08, -0.6), Vector2(0.3, -0.5), Vector2(0.4, 0.0), Vector2(0.55, 0.0)],
+		"low": [Vector2(0.0, 18.0), Vector2(0.08, -52.0), Vector2(0.3, -48.0), Vector2(0.42, 10.0), Vector2(0.55, 0.0)],
+		"middle": [Vector2(0.0, 10.0), Vector2(0.08, -18.0), Vector2(0.3, -16.0), Vector2(0.55, 0.0)],
+		"head": [Vector2(0.0, 0.0), Vector2(0.08, 46.0), Vector2(0.3, 42.0), Vector2(0.55, 13.0)],
+		"up": [Vector2(0.0, 0.0), Vector2(0.07, 38.0), Vector2(0.14, 2.0), Vector2(0.4, 2.0), Vector2(0.55, 0.0)],
+		"down": [Vector2(0.0, 0.0), Vector2(0.07, 48.0), Vector2(0.14, 4.0), Vector2(0.4, 4.0), Vector2(0.55, 0.0)],
+		"brow": [Vector2(0.0, 26.0), Vector2(0.4, 26.0), Vector2(0.55, 0.0)],
+		"tuft": [Vector2(0.0, 0.0), Vector2(0.1, 60.0), Vector2(0.4, -20.0), Vector2(0.55, 0.0)]}},
+	# Atacar!: she stands up straight and points with her whole head.
+	&"order": {"length": 0.8, "keys": {
+		"squash": [Vector2(0.0, 1.0), Vector2(0.18, 1.34), Vector2(0.3, 1.18), Vector2(0.62, 1.2), Vector2(0.8, 1.0)],
+		"low": [Vector2(0.0, 0.0), Vector2(0.18, 16.0), Vector2(0.3, -24.0), Vector2(0.62, -20.0), Vector2(0.8, 0.0)],
+		"neck": [Vector2(0.0, 0.0), Vector2(0.18, 14.0), Vector2(0.3, -6.0), Vector2(0.8, 4.0)],
+		"head": [Vector2(0.0, 8.0), Vector2(0.18, 40.0), Vector2(0.3, 16.0), Vector2(0.8, 13.0)],
+		"up": [Vector2(0.0, 0.0), Vector2(0.2, 6.0), Vector2(0.28, 36.0), Vector2(0.4, 26.0), Vector2(0.52, 36.0), Vector2(0.68, 0.0), Vector2(0.8, 0.0)],
+		"down": [Vector2(0.0, 0.0), Vector2(0.2, 6.0), Vector2(0.28, 48.0), Vector2(0.4, 32.0), Vector2(0.52, 48.0), Vector2(0.68, 0.0), Vector2(0.8, 0.0)],
+		"brow": [Vector2(0.0, 24.0), Vector2(0.65, 30.0), Vector2(0.8, 0.0)],
+		"tuft": [Vector2(0.0, -20.0), Vector2(0.3, 40.0), Vector2(0.8, 0.0)]}},
+	# Trincheira: down behind the wall, shaking, one eye over it.
+	&"dig": {"length": 1.0, "keys": {
+		"squash": [Vector2(0.0, 1.0), Vector2(0.1, 0.62), Vector2(0.2, 0.7), Vector2(0.3, 0.6), Vector2(0.4, 0.7), Vector2(0.8, 0.66), Vector2(1.0, 1.0)],
+		"low": [Vector2(0.0, 0.0), Vector2(0.12, 20.0), Vector2(0.8, 16.0), Vector2(1.0, 0.0)],
+		"neck": [Vector2(0.0, 4.0), Vector2(0.12, -14.0), Vector2(0.8, -10.0), Vector2(1.0, 4.0)],
+		"twist": [Vector2(0.0, 0.0), Vector2(0.2, 16.0), Vector2(0.4, -16.0), Vector2(0.6, 14.0), Vector2(0.8, -8.0), Vector2(1.0, 0.0)],
+		"up": [Vector2(0.0, 0.0), Vector2(0.1, 20.0), Vector2(0.24, 0.0), Vector2(1.0, 0.0)],
+		"down": [Vector2(0.0, 0.0), Vector2(0.1, 30.0), Vector2(0.24, 0.0), Vector2(1.0, 0.0)],
+		"brow": [Vector2(0.0, 30.0), Vector2(0.8, 30.0), Vector2(1.0, 0.0)],
+		"tuft": [Vector2(0.0, 0.0), Vector2(0.12, -40.0), Vector2(1.0, 0.0)]}},
+	# Puxão: she bites every thread around her and jerks back.
+	&"yank": {"length": 0.6, "keys": {
+		"squash": [Vector2(0.0, 1.1), Vector2(0.1, 1.3), Vector2(0.24, 0.78), Vector2(0.42, 1.04), Vector2(0.6, 1.0)],
+		"push": [Vector2(0.0, -0.1), Vector2(0.1, -0.34), Vector2(0.24, 0.4), Vector2(0.6, 0.0)],
+		"low": [Vector2(0.0, -8.0), Vector2(0.1, -26.0), Vector2(0.24, 34.0), Vector2(0.6, 0.0)],
+		"middle": [Vector2(0.0, 0.0), Vector2(0.24, 16.0), Vector2(0.6, 0.0)],
+		"head": [Vector2(0.0, 10.0), Vector2(0.1, 18.0), Vector2(0.24, -20.0), Vector2(0.6, 13.0)],
+		"twist": [Vector2(0.0, 0.0), Vector2(0.24, 22.0), Vector2(0.4, -10.0), Vector2(0.6, 0.0)],
+		"up": [Vector2(0.0, 0.0), Vector2(0.08, 30.0), Vector2(0.14, 2.0), Vector2(0.6, 0.0)],
+		"down": [Vector2(0.0, 0.0), Vector2(0.08, 42.0), Vector2(0.14, 4.0), Vector2(0.6, 0.0)],
+		"brow": [Vector2(0.0, 26.0), Vector2(0.4, 28.0), Vector2(0.6, 0.0)],
+		"tuft": [Vector2(0.0, -30.0), Vector2(0.24, 56.0), Vector2(0.6, 0.0)]}},
+	# Linha Solta: a quick twirl that pulls a thread out of her cuff.
+	&"unravel": {"length": 0.6, "keys": {
+		"squash": [Vector2(0.0, 0.8), Vector2(0.14, 1.2), Vector2(0.6, 1.0)],
+		"yaw": [Vector2(0.0, 0.0), Vector2(0.42, -360.0), Vector2(0.6, -360.0)],
+		"lift": [Vector2(0.0, 0.0), Vector2(0.2, 0.18), Vector2(0.4, 0.0), Vector2(0.6, 0.0)],
+		"roll": [Vector2(0.0, 0.0), Vector2(0.2, 14.0), Vector2(0.6, 0.0)],
+		"neck": [Vector2(0.0, 0.0), Vector2(0.2, 18.0), Vector2(0.6, 4.0)],
+		"brow": [Vector2(0.0, 14.0), Vector2(0.4, 14.0), Vector2(0.6, 0.0)],
+		"tuft": [Vector2(0.0, 0.0), Vector2(0.2, 50.0), Vector2(0.6, 0.0)]}},
+	# Cambalhota: a ball that goes head over cuff.
+	&"tumble": {"length": 0.42, "keys": {
+		"squash": [Vector2(0.0, 0.7), Vector2(0.1, 0.55), Vector2(0.32, 0.58), Vector2(0.42, 1.0)],
+		"lift": [Vector2(0.0, 0.1), Vector2(0.2, 0.42), Vector2(0.36, 0.05), Vector2(0.42, 0.0)],
+		"roll": [Vector2(0.0, 0.0), Vector2(0.36, -360.0), Vector2(0.42, -360.0)],
+		"middle": [Vector2(0.0, -30.0), Vector2(0.32, -30.0), Vector2(0.42, 0.0)],
+		"neck": [Vector2(0.0, -34.0), Vector2(0.32, -34.0), Vector2(0.42, 4.0)],
+		"brow": [Vector2(0.0, 20.0), Vector2(0.42, 0.0)],
+		"tuft": [Vector2(0.0, 40.0), Vector2(0.42, 0.0)]}},
+	# Chupeta-Bomba: up from below, a high throw.
+	&"lob": {"length": 0.55, "keys": {
+		"squash": [Vector2(0.0, 0.8), Vector2(0.14, 0.66), Vector2(0.26, 1.4), Vector2(0.55, 1.0)],
+		"lift": [Vector2(0.0, 0.0), Vector2(0.14, 0.0), Vector2(0.28, 0.26), Vector2(0.42, 0.0), Vector2(0.55, 0.0)],
+		"low": [Vector2(0.0, -10.0), Vector2(0.14, -28.0), Vector2(0.26, 18.0), Vector2(0.55, 0.0)],
+		"head": [Vector2(0.0, 0.0), Vector2(0.14, -16.0), Vector2(0.26, 44.0), Vector2(0.55, 13.0)],
+		"up": [Vector2(0.0, 0.0), Vector2(0.18, 6.0), Vector2(0.25, 40.0), Vector2(0.4, 0.0), Vector2(0.55, 0.0)],
+		"down": [Vector2(0.0, 0.0), Vector2(0.18, 6.0), Vector2(0.25, 50.0), Vector2(0.4, 0.0), Vector2(0.55, 0.0)],
+		"brow": [Vector2(0.0, 20.0), Vector2(0.3, 26.0), Vector2(0.55, 0.0)],
+		"tuft": [Vector2(0.0, 0.0), Vector2(0.14, 40.0), Vector2(0.3, -40.0), Vector2(0.55, 0.0)]}},
+	# Birra: one stomp of a giant.
+	&"stomp": {"length": 0.7, "keys": {
+		"squash": [Vector2(0.0, 1.0), Vector2(0.22, 1.3), Vector2(0.36, 0.56), Vector2(0.5, 1.12), Vector2(0.7, 1.0)],
+		"lift": [Vector2(0.0, 0.0), Vector2(0.22, 0.6), Vector2(0.36, 0.0), Vector2(0.7, 0.0)],
+		"low": [Vector2(0.0, 0.0), Vector2(0.22, 12.0), Vector2(0.36, -12.0), Vector2(0.7, 0.0)],
+		"twist": [Vector2(0.0, -20.0), Vector2(0.18, 24.0), Vector2(0.34, -24.0), Vector2(0.52, 20.0), Vector2(0.7, 0.0)],
+		"up": [Vector2(0.0, 26.0), Vector2(0.35, 38.0), Vector2(0.7, 24.0)],
+		"down": [Vector2(0.0, 36.0), Vector2(0.35, 50.0), Vector2(0.7, 34.0)],
+		"brow": [Vector2(0.0, 32.0), Vector2(0.7, 30.0)],
+		"tuft": [Vector2(0.0, 0.0), Vector2(0.24, -40.0), Vector2(0.4, 50.0), Vector2(0.7, 0.0)]}},
 	# The ability: she fills herself with air and calls the toys.
 	&"call": {"length": 1.0, "keys": {
 		"squash": [Vector2(0.0, 0.8), Vector2(0.2, 1.24), Vector2(0.7, 1.2), Vector2(1.0, 1.0)],

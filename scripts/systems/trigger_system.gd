@@ -27,7 +27,7 @@ func _ready() -> void:
 	EventBus.ally_died.connect(_on_ally_died)
 	EventBus.unit_converted.connect(_on_unit_converted)
 	EventBus.vortices_merged.connect(_on_vortices_merged)
-	EventBus.offering_used.connect(_on_offering_used)
+	EventBus.chime_rang.connect(_on_chime_rang)
 
 
 func setup(action_system: ActionSystem) -> void:
@@ -163,5 +163,5 @@ func _on_vortices_merged(position: Vector3) -> void:
 	_notify(TriggerEffectData.When.VORTICES_MERGED, &"", position)
 
 
-func _on_offering_used(unit_type: StringName, _force: int) -> void:
-	_notify(TriggerEffectData.When.OFFERING_USED, unit_type, _center())
+func _on_chime_rang(_chime_id: StringName) -> void:
+	_notify(TriggerEffectData.When.OFFERING_USED, &"", _center())

@@ -34,6 +34,7 @@ static func make(icon_shape: Shape, is_locked: bool, side: float) -> RewardIcon:
 	icon.locked = is_locked
 	icon.custom_minimum_size = Vector2(side, side)
 	icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	icon.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return icon
 
@@ -53,7 +54,10 @@ func _draw() -> void:
 	var color: Color = tint if tint.a > 0.0 else COLORS[shape]
 	if picture != null:
 		_draw_plate(c, u, LOCKED_EDGE if locked else color)
-		var box: Rect2 = Rect2(c - Vector2.ONE * PICTURE * 0.5 * u, Vector2.ONE * PICTURE * u)
+		# The pictures of the panel are wider than tall: they keep their shape.
+		var side: Vector2 = picture.get_size()
+		side *= PICTURE * u / maxf(side.x, side.y)
+		var box: Rect2 = Rect2(c - side * 0.5, side)
 		draw_texture_rect(picture, box, false, Color(0.0, 0.0, 0.0, 0.55) if locked else Color.WHITE)
 	else:
 		draw_circle(c, 48.0 * u, BACK)

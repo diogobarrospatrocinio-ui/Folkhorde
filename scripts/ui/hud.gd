@@ -3,7 +3,7 @@ extends CanvasLayer
 ## Panel of the run, made of the cloth of the sock (pieces in assets/ui/fabric): the level on a
 ## measuring tape across the top, the life in knitting and the crew on a denim patch at the left,
 ## the wave on a linen tag in the middle, the scraps and the pause at the right, and the round
-## buttons of the trick, the Big Show and the formation at the bottom right (on a touch screen
+## buttons of the Truque, the Relógio and the formation at the bottom right (on a touch screen
 ## TouchControls draws the pause and the round buttons). The middle of the screen stays free.
 ##
 ## Pictures instead of words: each piece says its name for a few seconds in the first run, and
@@ -32,7 +32,8 @@ var crowd: CrowdManager
 var waves: WaveManager
 var level_up: LevelUpSystem
 var tribes: TribeSystem
-var offering: OfferingSystem
+var chime: ChimeSystem
+var dodge_blast: DodgeBlast
 var ability: GuardianAbility
 ## The holey sock: toys set free in the wave take the place of the crew.
 var freed: FreedPower
@@ -61,12 +62,14 @@ var _names: Dictionary[Control, Label] = {}
 var _names_left: float = 0.0
 var _formation_name_left: float = 0.0
 var _fury_label: Label
+## "Turma: +20% de dano": what this sock is piling up right now.
+var _growing: Label
 var _fps_label: Label
 var _tribe_box: PanelContainer
 var _tribe_label: Label
 var _skills: Control
 var _ability_slot: SkillSlot
-var _offering_slot: SkillSlot
+var _chime_slot: SkillSlot
 var _formation_slot: SkillSlot
 var _touch: bool = false
 ## The last thing pressed was on a controller: the slots show its buttons.
@@ -91,10 +94,10 @@ func setup(the_guardian: Guardian, the_crowd: CrowdManager, the_waves: WaveManag
 	refresh()
 
 
-## Etapa 6 systems (null in tests that only need the basics).
-func setup_etapa6(the_tribes: TribeSystem, the_offering: OfferingSystem, the_ability: GuardianAbility) -> void:
+## The powers (null in tests that only need the basics).
+func setup_powers(the_tribes: TribeSystem, the_chime: ChimeSystem, the_ability: GuardianAbility) -> void:
 	tribes = the_tribes
-	offering = the_offering
+	chime = the_chime
 	ability = the_ability
 	refresh()
 
@@ -167,6 +170,7 @@ func fps_text() -> String:
 
 func refresh() -> void:
 	_refresh_crew()
+	_growing.text = growing_text() if not names_shown() else ""
 	if guardian != null and guardian.data != null:
 		_life.show_life(guardian.hp, guardian.max_hp())
 		_fury_label.visible = guardian.fury != null and guardian.fury.blend > 0.01 and not names_shown()
@@ -184,7 +188,8 @@ func refresh() -> void:
 		_tribe_box.size = Vector2(0.0 if _touch else _tribe_box.size.x, 0.0)
 	var named: bool = names_shown()
 	for piece: Control in _names:
-		_names[piece].visible = named and piece.visible
+		# The patch of the holey sock already says what it is.
+		_names[piece].visible = named and piece.visible and not (piece == _crew and freed != null)
 	if not _touch:
 		_refresh_slots()
 		_pause.show_key(tr(&"HUD_PAD_PAUSE") if _gamepad else tr(&"HUD_KEY_PAUSE"))
@@ -217,14 +222,15 @@ func _refresh_slots() -> void:
 	var named: bool = names_shown()
 	_ability_slot.visible = ability != null and ability.data() != null
 	if _ability_slot.visible:
-		var left: float = ability.cooldown_left
 		_ability_slot.icon = ability.data().icon
+		_ability_slot.stock = ability.stock() if ability.data().stock() > 1 else 0
 		_ability_slot.show_state(tr(ability.data().name_key) if named else "", tr(&"HUD_PAD_ABILITY") if _gamepad else tr(&"HUD_KEY_ABILITY"),
-			left / maxf(ability.cooldown_total(), 0.01), ceili(left), left <= 0.0)
-	_offering_slot.visible = offering != null and offering.unlocked
-	if _offering_slot.visible:
-		_offering_slot.show_state(tr(&"HUD_OFFERING") if named else "", tr(&"HUD_PAD_OFFERING") if _gamepad else tr(&"HUD_KEY_OFFERING"),
-			1.0 - offering.charge(), 0, offering.is_ready())
+			ability.part_left(), ability.seconds_left(), ability.is_ready())
+	_chime_slot.visible = chime != null and chime.chime != null
+	if _chime_slot.visible:
+		_chime_slot.icon = chime.chime.icon
+		_chime_slot.show_state(tr(chime.chime.name_key) if named else "", tr(&"HUD_PAD_OFFERING") if _gamepad else tr(&"HUD_KEY_OFFERING"),
+			1.0 - chime.filled(), 0, chime.is_ready())
 	_formation_slot.visible = formation != null and freed == null
 	if _formation_slot.visible:
 		_formation_slot.show_state(tr(formation.name_key) if formation_name_shown() else "",
@@ -236,6 +242,21 @@ func _on_scraps_collected(_amount: int, at: Vector3) -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera != null and visible and not camera.is_position_behind(at):
 		_sparks.launch(camera.unproject_position(at + Vector3.UP))
+
+
+## The bonus this sock is piling up, or "". The one of the holey sock is on her patch.
+func growing_text() -> String:
+	if freed != null or crowd == null:
+		return ""
+	if dodge_blast != null:
+		return tr(&"HUD_GROWING_DODGE") % roundi(dodge_blast.bonus() * 100.0) if dodge_blast.bonus() > 0.0 else ""
+	var bond: float = crowd.bond_bonus()
+	return tr(&"HUD_GROWING_CREW") % roundi(bond * 100.0) if bond > 0.0 else ""
+
+
+## "36 / 36": what the life bar shows.
+func life_text() -> String:
+	return "%d / %d" % [_life.hp, _life.most]
 
 
 ## The words on the patch of the crew: "5/68", or the bonus of the holey sock.
@@ -292,6 +313,9 @@ func _build() -> void:
 	_fury_label = UiStyle.label_key(&"HUD_FURY", 32, FURY_COLOR)
 	_fury_label.visible = false
 	_root.add_child(_fury_label)
+	_growing = UiStyle.label("", 23, UiStyle.MOSS)
+	_growing.name = "Growing"
+	_root.add_child(_growing)
 	_build_skills()
 	_sparks = ScrapSparks.new()
 	_sparks.name = "Sparks"
@@ -322,17 +346,17 @@ static func _tribe_board() -> StitchBox:
 	return board
 
 
-## Formation, Big Show and trick, each with its key.
+## Formation, Relógio and Truque, each with its key.
 func _build_skills() -> void:
 	_skills = Control.new()
 	_skills.name = "Skills"
 	_skills.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_skills)
 	_formation_slot = SkillSlot.make(SkillSlot.Kind.FORMATION, "Formation", TouchControls.FORMATION_RADIUS * SLOT_SCALE)
-	_offering_slot = SkillSlot.make(SkillSlot.Kind.OFFERING, "Offering", TouchControls.OFFERING_RADIUS * SLOT_SCALE)
-	_ability_slot = SkillSlot.make(SkillSlot.Kind.ABILITY, "Ability", TouchControls.ABILITY_RADIUS * SLOT_SCALE)
+	_chime_slot = SkillSlot.make(SkillSlot.Kind.CHIME, "Clock", TouchControls.OFFERING_RADIUS * SLOT_SCALE)
+	_ability_slot = SkillSlot.make(SkillSlot.Kind.TRICK, "Ability", TouchControls.ABILITY_RADIUS * SLOT_SCALE)
 	var x: float = 0.0
-	for slot: SkillSlot in [_formation_slot, _offering_slot, _ability_slot]:
+	for slot: SkillSlot in [_formation_slot, _chime_slot, _ability_slot]:
 		slot.visible = false
 		_skills.add_child(slot)
 		slot.size = slot.custom_minimum_size
@@ -356,7 +380,8 @@ func _place() -> void:
 	_scraps.position = Vector2(right - 310.0, safe.y + 34.0)
 	_skills.position = Vector2(right - _skills.size.x - MARGIN, view.y - safe.w - _skills.size.y - 14.0)
 	_fps_label.position = Vector2(left + MARGIN, view.y - safe.w - 44.0)
-	_fury_label.position = Vector2(_crew.position.x + _crew.size.x + 12.0, _crew.position.y + 18.0)
+	_fury_label.position = Vector2(_crew.position.x + _crew.size.x + 12.0, _crew.position.y + 26.0)
+	_growing.position = Vector2(_crew.position.x + _crew.size.x + 10.0, _crew.position.y - 2.0)
 	_tribe_box.position = Vector2(left + MARGIN, _crew.position.y + _crew.size.y + 6.0)
 	_tribe_box.size = Vector2(0.0 if _touch else clampf(_wave.position.x - left - MARGIN * 2.0, 200.0, 460.0), 0.0)
 	for piece: Control in _names:
@@ -367,5 +392,6 @@ func _place() -> void:
 			under.x = minf(under.x, right - label.size.x - 8.0)
 			under.y += 10.0 if not _touch else 0.0
 		elif piece != _scraps:
-			under = Vector2(piece.position.x + piece.size.x + 6.0, piece.position.y + (piece.size.y - label.size.y) * 0.5)
+			# The loose thread of the life ends a little further.
+			under = Vector2(piece.position.x + piece.size.x + (32.0 if piece == _life else 6.0), piece.position.y + (piece.size.y - label.size.y) * 0.5)
 		label.position = under

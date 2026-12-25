@@ -1077,6 +1077,172 @@ def _(i):
     i.path("M56 100 C38 86 46 72 56 81 C66 72 74 86 56 100 Z", RED_L, False)
 
 
+# --- The Truques ---
+
+@icon("chule")
+def _(i):
+    i.path("M22 92 Q6 78 22 64 Q22 42 46 46 Q58 24 80 36 Q104 32 104 56 Q124 66 110 86 Q104 106 82 98 Q64 114 48 102 Q30 108 22 92 Z", GREEN_L)
+    i.path("M34 88 Q24 78 36 70 Q40 56 54 60 Q66 46 78 56 Q94 54 92 70 Q98 84 82 86 Q66 96 54 88 Q42 94 34 88 Z", GREEN, False)
+    sock(i, 64, 72, 0.62, CREAM, CREAM_D, RED, 12.0)
+    for x in (30, 98):
+        i.line("M%d 30 q-8 -8 0 -14 q8 -6 0 -14" % x, GREEN, 5)
+
+
+@icon("elastico")
+def _(i):
+    i.line("M16 98 Q40 60 62 74 Q84 86 104 38", PINK_D, 17).line("M16 98 Q40 60 62 74 Q84 86 104 38", PINK, 9, False)
+    i.poly(at(104, 36, 1.0, [(-16, 8), (-14, -16), (16, -18), (18, 6), (4, 16)]), CREAM).disc(100, 28, 4, INK, False).disc(112, 28, 4, INK, False)
+    i.poly([(8, 88), (28, 100), (20, 116), (4, 108)], RED)
+    for x, y in ((52, 40), (38, 50), (68, 32)):
+        i.line([(x, y), (x + 14, y - 12)], GOLD_L, 5)
+
+
+@icon("atacar")
+def _(i):
+    i.line([(30, 116), (30, 14)], WOOD_L, 7).path("M34 18 Q58 8 78 20 Q94 28 114 18 L108 62 Q92 72 76 62 Q56 52 34 62 Z", RED)
+    i.poly(star(72, 40, 5, 17, 8), GOLD, False)
+    for y in (82, 98, 114):
+        i.poly([(52, y - 6), (88, y - 6), (88, y - 11), (106, y), (88, y + 11), (88, y + 6), (52, y + 6)], GOLD_L if y != 98 else GOLD)
+
+
+@icon("trincheira")
+def _(i):
+    for y, xs in ((96, (24, 64, 104)), (70, (44, 84)), (44, (24, 64, 104))):
+        for x in xs:
+            i.poly(at(x, y, 1.0, [(-19, -11), (19, -11), (19, 12), (-19, 12)]), (BLUE, RED, GOLD, GREEN, ORANGE_WOOD)[(x // 20 + y // 26) % 5])
+            i.disc(x - 9, y - 14, 5, WOOL_L, False).disc(x + 9, y - 14, 5, WOOL_L, False)
+    i.poly([(56, 6), (72, 6), (72, 24), (56, 24)], STONE_L)
+
+
+@icon("puxao")
+def _(i):
+    for a in range(0, 360, 60):
+        x, y = 64 + 52 * math.cos(math.radians(a)), 64 + 52 * math.sin(math.radians(a))
+        i.line([(x, y), (64 + 24 * math.cos(math.radians(a)), 64 + 24 * math.sin(math.radians(a)))], BLUE_L, 6)
+        i.poly(turn([(0, 0), (15, -9), (15, 9)], a, (64 + 17 * math.cos(math.radians(a)), 64 + 17 * math.sin(math.radians(a)))), BLUE)
+    i.disc(64, 64, 13, GOLD).disc(64, 64, 6, GOLD_L, False)
+
+
+@icon("linha_solta")
+def _(i):
+    i.line("M20 100 Q10 40 60 24 Q116 14 112 66 Q108 112 62 104 Q36 98 34 84", RED, 8)
+    i.line("M62 50 l18 34 M80 50 l-18 34", STONE_L, 7).disc(58, 92, 8, RED_D).disc(84, 92, 8, RED_D)
+    needle(i, (14, 112), (40, 74), 5)
+
+
+@icon("cambalhota")
+def _(i):
+    i.line("M20 92 Q10 34 62 22 Q108 16 112 58", GOLD, 9).poly([(98, 54), (124, 50), (114, 78)], GOLD)
+    i.disc(62, 76, 34, CREAM).path("M34 62 Q62 40 92 62 L88 74 Q62 54 38 76 Z", PINK, False)
+    i.disc(52, 82, 5, INK, False).disc(74, 82, 5, INK, False).path("M54 94 Q63 102 74 94", PINK_D, False)
+
+
+@icon("chupeta_bomba")
+def _(i):
+    i.line("M76 34 Q88 12 106 22", WOOD_L, 6).poly(star(108, 22, 6, 17, 7), FIRE_L).disc(108, 22, 5, FIRE, False)
+    i.line("M44 92 A22 22 0 1 0 82 92", TEAL, 9)
+    i.path("M46 56 Q34 26 63 26 Q92 26 80 56 Z", DARK_L).oval(63, 66, 44, 15, PINK).oval(63, 63, 13, 6, PINK_L, False)
+
+
+# --- The Badaladas ---
+
+@icon("turma_gigante")
+def _(i):
+    i.disc(64, 52, 38, GREEN).disc(42, 20, 14, GREEN_L).disc(86, 20, 14, GREEN_L).disc(42, 20, 7, INK, False).disc(86, 20, 7, INK, False)
+    i.path("M34 60 Q64 92 94 60 Q64 72 34 60 Z", CREAM)
+    for x in (22, 106):
+        i.disc(x, 106, 10, GREEN).disc(x - 5, 97, 4, GREEN_L).disc(x + 5, 97, 4, GREEN_L)
+    i.poly([(64, 90), (80, 108), (70, 108), (70, 122), (58, 122), (58, 108), (48, 108)], GOLD)
+
+
+@icon("parada_militar")
+def _(i):
+    for x, s in ((26, 0.8), (102, 0.8), (64, 1.05)):
+        i.poly(at(x, 74, s, [(-17, -8), (17, -8), (15, 34), (-15, 34)]), RED).disc(x, 74 - 20 * s, 13 * s, "#f8c79a")
+        i.poly(at(x, 74, s, [(-14, -27), (14, -27), (13, -56), (-13, -56)]), DARK)
+        i.line(at(x, 74, s, [(-15, -6), (13, 24)]), WOOL_L, 5 * s, False)
+        i.disc(x, 74 - 40 * s, 4 * s, GOLD, False)
+
+
+@icon("tempo_parado")
+def _(i):
+    i.disc(64, 64, 52, BLUE).disc(64, 64, 42, PAPER, False)
+    for k in range(12):
+        a = math.pi * k / 6
+        i.disc(64 + 35 * math.cos(a), 64 + 35 * math.sin(a), 4 if k % 3 == 0 else 2.5, INK, False)
+    i.poly([(48, 44), (59, 44), (59, 84), (48, 84)], BLUE_D, False).poly([(69, 44), (80, 44), (80, 84), (69, 84)], BLUE_D, False)
+
+
+@icon("birra")
+def _(i):
+    sock(i, 60, 50, 1.0, PINK, PINK_D, RED)
+    i.disc(54, 36, 6, INK, False).disc(72, 36, 6, INK, False).line([(46, 26), (60, 32)], INK, 5, False).line([(80, 26), (68, 32)], INK, 5, False)
+    for x1, y1, x2, y2 in ((14, 112, 34, 102), (50, 118, 50, 106), (82, 118, 80, 106), (116, 110, 100, 102)):
+        i.line([(x1, y1), (x2, y2)], GOLD, 7)
+    i.poly(star(108, 24, 5, 14, 6), FIRE)
+
+
+@icon("maquina_de_lavar")
+def _(i):
+    i.poly([(16, 10), (112, 10), (112, 118), (16, 118)], PAPER).poly([(16, 10), (112, 10), (112, 32), (16, 32)], STONE_L, False)
+    i.disc(34, 21, 6, RED, False).disc(52, 21, 6, BLUE, False)
+    i.disc(64, 74, 36, STONE_D).disc(64, 74, 29, BLUE, False)
+    i.line("M42 74 Q48 54 66 56 Q86 60 80 78 Q74 90 62 84 Q56 76 66 72", BLUE_L, 7, False).disc(82, 58, 5, PAPER, False).disc(48, 90, 4, PAPER, False)
+
+
+@icon("bau_virado")
+def _(i):
+    i.poly(at(64, 34, 1.0, [(-42, -20), (42, -20), (36, 18), (-36, 18)], 172), ORANGE_WOOD).poly(at(64, 34, 1.0, [(-42, -20), (42, -20), (40, -8), (-40, -8)], 172), WOOD, False)
+    i.poly(at(64, 32, 1.0, [(-6, -10), (6, -10), (6, 6), (-6, 6)], 172), GOLD, False)
+    i.disc(34, 84, 14, RED).disc(34, 84, 5, WOOL_L, False)
+    i.poly(at(68, 94, 1.0, [(-13, -13), (13, -13), (13, 13), (-13, 13)], 18), BLUE)
+    i.poly(star(100, 80, 5, 18, 8), GOLD).line([(48, 66), (46, 58)], GOLD_L, 5, False).line([(84, 68), (86, 60)], GOLD_L, 5, False)
+
+
+@icon("luz_acesa")
+def _(i):
+    for k in range(8):
+        a = math.pi * k / 4
+        i.line([(64 + 42 * math.cos(a), 52 + 42 * math.sin(a)), (64 + 56 * math.cos(a), 52 + 56 * math.sin(a))], GOLD, 7)
+    i.path("M36 50 A28 28 0 1 1 92 50 Q90 68 78 76 L78 86 L50 86 L50 76 Q38 68 36 50 Z", FIRE_L).disc(56, 42, 9, WOOL_L, False)
+    i.poly([(50, 86), (78, 86), (74, 112), (54, 112)], STONE).line([(52, 95), (76, 93)], STONE_D, 4, False).line([(53, 104), (75, 102)], STONE_D, 4, False)
+
+
+@icon("pata_do_gato")
+def _(i):
+    i.path("M46 6 H86 L88 54 Q112 62 108 90 Q104 114 66 114 Q26 114 22 88 Q20 62 44 54 Z", ORANGE_WOOD)
+    for y in (18, 34):
+        i.path("M46 %d Q66 %d 86 %d L86 %d Q66 %d 46 %d Z" % (y, y + 10, y, y + 7, y + 17, y + 7), WOOD, False)
+    i.oval(65, 92, 17, 12, PINK, False)
+    for x, y in ((38, 78), (55, 68), (76, 68), (93, 78)):
+        i.oval(x, y, 7, 9, PINK, False)
+    for x in (30, 52, 80, 102):
+        i.poly([(x - 5, 110), (x + 5, 110), (x, 124)], WOOL_L)
+
+
+# --- The attributes that had no picture of their own ---
+
+@icon("atributo_truque")
+def _(i):
+    i.line("M34 104 Q18 92 34 82 Q96 86 94 72 Q30 74 34 60 Q96 62 94 48 Q34 50 38 34", STONE_L, 9)
+    i.poly(star(84, 26, 5, 22, 10), GOLD).poly([(20, 104), (108, 104), (108, 118), (20, 118)], RED)
+
+
+@icon("atributo_alcance")
+def _(i):
+    i.poly([(8, 76), (120, 76), (120, 108), (8, 108)], GOLD).line([(24, 92), (104, 92)], INK, 4, False)
+    for x in range(22, 118, 14):
+        i.line([(x, 78), (x, 88 if x % 28 else 84)], INK, 4, False)
+    i.line([(18, 44), (98, 44)], TEAL, 10).poly([(92, 24), (120, 44), (92, 64)], TEAL)
+
+
+@icon("atributo_luz")
+def _(i):
+    i.poly([(40, 30), (88, 30), (106, 78), (22, 78)], FIRE_L).poly([(64, 30), (88, 30), (106, 78), (64, 78)], GOLD, False)
+    i.line([(64, 78), (64, 108)], WOOD, 9).oval(64, 114, 28, 8, WOOD_L)
+    i.line([(20, 94), (12, 106)], GOLD_L, 6).line([(108, 94), (116, 106)], GOLD_L, 6).disc(64, 20, 7, RED)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     drawn = {}

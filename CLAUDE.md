@@ -235,14 +235,31 @@ Added in the characters and arsenal stage ("Etapa Personagens e Arsenal", after 
 - `UnitSkin` (`scripts/systems/unit_skin.gd`): leaves out the inner faces of the outline, which freed about 50 k triangles in the final battle.
 - `docs/screenshots/etapa-personagens/`.
 
+Added in the Grande Atualização, Parte 1 (`docs/GRANDE_ATUALIZACAO.md`, by Diogo's request, another exception to the feature freeze; it has more parts, each one only when Diogo asks):
+- **Truques** (tricks, action `ability`): `scripts/data/tricks/` (`TrickData` and one class per way of working, `TrickUpgradeData`, `TrickConfig`), `data/tricks/` (8, two per sock in `GuardianData.tricks`), `data/trick_config.tres` (waves 4 and 8 of the upgrades, wave 10 that unlocks the second Truque, growth per wave). Run by `scripts/gameplay/guardian_ability.gd`. An upgrade changes properties of a copy of the Truque (`TrickUpgradeData`), never code.
+- **Badaladas** (midnight strikes, action `offering`): `scripts/data/chimes/` (`ChimeData` family, `ChimeConfig`), `data/chimes/` (8), `data/chime_config.tres` (what fills the clock). Run by `scripts/systems/chime_system.gd` (`ChimeSystem`). Any sock uses any of them; what a sock without crew gets is in the same data (`alone_rule_key`). Both kinds share `PowerData` and `scripts/gameplay/power_runner.gd` (`PowerRunner`: the only way a power touches the crowd, the sounds and the drawings).
+- **Exact texts:** `scripts/ui/rule_text.gd` (`RuleText`) writes the lines of the socks, Truques, Badaladas, upgrades and rules from the values in the `.tres`: in `strings.csv` they carry `{property}`, `{property%}`… and never a number by hand. `tests/test_rule_text.gd` proves it. The lines that depend on Parte 2 are ready in the data and hidden (the test lists them).
+- **14 attributes** (`StatText.SOCK`, `WEAPONS`, `CREW`, `POWERS`): Força da turma = damage and life of the allies, Efeitos = fire, glue and stun, Crítico includes the double hit. What is no longer an attribute is a rule written on the item (`EXPLAIN_*`, `RULE_*`). `GuardianData.main_stats`: the four shown first. The old values of `StatModifierData.Stat` stay, because the `.tres` store the number.
+- Holey sock after Parte 1: `FreedPowerData.keep` (half of the bonus of a wave stays for the next one; the find Buraco Sem Fundo adds to it) `heal` / `toys_per_heal` (life back for freed toys), and weapon damage and armour in her `passive_modifiers`; all of them are lines of her ficha. `scripts/debug/stance_log.gd` (`StanceLog`): `[stance]` lines of the robot, one per wave (mobbed, still, walking into the enemies, touches). The shop shows the life of the run: `StatsPanel.limits` holds the limit of the baby sock, and `Main.apply_stats()` refreshes the HUD while the game is paused.
+- Names: Dom = **Bordado**, veterano = **Grandão**, Grande Show = replaced by the Badaladas.
+- `scripts/art/power_film.gd` + `scenes/art/power_film.tscn` + `tools/film_powers.sh`: pictures and video of the 16 powers. `assets/brinquedos/workshop/power_toys.gd`: the toys only the powers bring.
+- `docs/screenshots/grande-parte-1/`.
+
 Added in the cloth panel ("Painel de Tecido", between Parts 1 and 2 of the "Grande Atualização", by the coordinator's request; looks only, no gameplay number changed):
-- `assets/ui/fabric/`: the ready pieces of the panel (4 times their size on a phone of 844×390; made outside the project, **never redrawn**), plus the purple knitting of the bosses and the felt tile. `assets/ui/hud_icons/`: the faces of the other toys, the other tricks and the scissors, made by `tools/generate_hud_icons.py`. Both import with mipmaps, and whoever draws them uses `TEXTURE_FILTER_LINEAR_WITH_MIPMAPS`.
+- `assets/ui/fabric/`: the ready pieces of the panel (4 times their size on a phone of 844×390; made outside the project, **never redrawn**), plus the purple knitting of the bosses and the felt tile. `assets/ui/hud_icons/`: the faces of the other toys, the pictures of the Truques (`truque_*`; the Chulé is a ready piece) and of the Badaladas (`badalada_*`), the scissors and the button of the sliders, made by `tools/generate_hud_icons.py`. Both import with mipmaps, and whoever draws them uses `TEXTURE_FILTER_LINEAR_WITH_MIPMAPS`.
 - `scripts/ui/fabric/`: `Fabric` (pieces, colours, numbers that always fit, felt panels, sewing buttons, price with the picture of the scraps), one script per piece of the panel (`HudPiece` family: draws again only when its value changes, hops only without "fewer effects"), `ScrapSparks`, `SafeArea`.
-- `Hud`: pictures instead of words. The names show for 3 s in the first run (`Hud.NAMES_SEEN` in the options of the save) and in the pause. New toys and tricks need a picture: `UnitData.hud_icon`, `GuardianAbilityData.icon`.
+- `Hud`: pictures instead of words. The names show for 3 s in the first run (`Hud.NAMES_SEEN` in the options of the save) and in the pause. New toys and tricks need a picture: `UnitData.hud_icon`, `TrickData.icon`, `ChimeData.icon` (the 16 powers have their picture in `assets/ui/`, all different; a test checks it).
 - `scripts/systems/scrap_meshes.gd` + `assets/shaders/scrap.gdshader`: the Retalhos on the ground (square, bow, roll of cloth by worth: `LuzPickupConfig.bow_from`, `roll_from`; at most 60 triangles; render priority 1, no depth). The jump and the sway are only looks: the place, the worth and the random draws did not change.
 - `scripts/ui/sock_details.gd` (`SockDetails`): "Ver mais" in the choice of the sock, written from the data of `GuardianData`.
 - `tools/screenshots.sh`: `--socks`, `--life=0.2`, `--luz=N`, `--scraps`, `--names`.
 - `docs/screenshots/painel-tecido/`.
+
+Added when Part 1 and the cloth panel were joined (2026-12-25; behaviour, numbers and names of Part 1, looks of the panel; no number changed):
+- The clock of the HUD shows `ChimeSystem.marks` (one lit mark per mark, never rounded away), the patch of the holey sock shows `FreedPower.bonus()` (what she kept included), and `Hud.growing_text()` writes the bonus of the others beside the patch.
+- Every menu is made of `Fabric`: pause, options (`Fabric.tape_slider`), album, cards, change of the Truque and the 14 attributes (`Fabric.plate_button`). A new screen uses these helpers, never a flat panel.
+- `SockDetails.numbers_of()` / `tricks_of()`: what "Ver mais" shows. The good and the bad lines always stay in sight in the choice of the sock.
+- `tools/screenshots.sh`: `--options`, `--upgrade` (the change of the Truque).
+- `docs/screenshots/painel-tecido-parte-1/`.
 
 ## 10. Autoloads
 
@@ -273,7 +290,8 @@ Added in the cloth panel ("Painel de Tecido", between Parts 1 and 2 of the "Gran
 | `boss_phase_changed` | `boss_id: StringName, phase: int, mirror_bodies: int` (the Cuca's second phase) |
 | `cauldron_broken` | `position: Vector3, phase: int, left: int` (a cauldron of the Cuca was destroyed) |
 | `ally_corrupted` | `unit_type: StringName, position: Vector3` (a cauldron turned an ally back into an enemy) |
-| `offering_used` | `unit_type: StringName, force: int` |
+| `chime_rang` | `chime_id: StringName` (a Badalada was let go) |
+| `trick_landed` | `trick_id: StringName, hits: int` (a Truque ended: how many enemies it reached) |
 | `guardian_ability_used` | `ability_id: StringName` |
 | `vortices_merged` | `position: Vector3` (two Saci vortices met: Sacis 27 tornado) |
 | `altar_activated` | `altar_id: StringName, position: Vector3` |
@@ -289,8 +307,8 @@ New signals are allowed; add them to this table in the same commit. Never emit s
 | Action | Keyboard | Controller | Actions |
 |---|---|---|---|
 | Move | WASD / arrows | Left stick | `move_left`, `move_right`, `move_up`, `move_down` |
-| Guardian ability | Space | A | `ability` |
-| Offering | Shift | X | `offering` |
+| Truque | Space | A | `ability` |
+| Badalada | Shift | X | `offering` |
 | Previous / next formation | Q / E | LB / RB | `formation_prev`, `formation_next` |
 | Level-up choice | 1 / 2 / 3 or mouse | D-pad + A | `choice_1`, `choice_2`, `choice_3` |
 | Pause | Esc | Start | `pause` |
@@ -331,8 +349,8 @@ Working commands (run from the project root):
 - Test robot: `"$GODOT" --headless --fixed-fps 60 --path . res://scenes/main/main.tscn -- --autoplay --autoplay-waves=9 --seed=123` (also `--autoplay-invincible`, `--autoplay-still`, `--autoplay-dodge` (reads the marks and gets out of them, with a human reaction time; prints `[hit]` lines and `[bot] hits` totals), `--autoplay-seconds=S`, `--autoplay-menu-delay=S`, `--autoplay-report=S` (status line every S seconds), `--autoplay-skip-to=N` (F2 until wave N), `--autoplay-force=N` (after the skip, adds a mixed horde up to N Legion Force), `--autoplay-level=N` (starts with the cards of N levels), `--autoplay-perf` (`PERF` lines at the end), `--path=ID` (shops and picks cards like a player of that path, or `random`), `--night=N` and `--weapon=ID` (what the menus choose), `--autoplay-end=S` (after the run, S seconds of the result screen and then the Card, for videos), `--guardian=jaci` (plays with that guardian, debug builds; also for the picture tool and `tools/robots.sh`), `--autoplay-digest` (a line with a summary of the state at each report: two versions of the game with the same lines played the same run), `--autoplay-unlocks` (everything of the Caderno unlocked; without it the robot plays like a new player), `--autoplay-title=S` (with `title.tscn`: the robot opens the run through the menus after S seconds, for videos), `--telemetry=DIR` (writes the CSV of the run in DIR)). `--autoplay-blind` (headless only: skips everything that is only seen, about 25 % less CPU, same run tick by tick; `tools/paths.py`, `seeds.sh` and `robots.sh` always use it). `--film` (`FilmCut`: draws only the pieces of the run that go into the video and prints their frames in `[film]` lines; cut them with ffmpeg). Video: add `--write-movie file.avi --fixed-fps 30` under `xvfb-run` with `--rendering-driver opengl3 --audio-driver Dummy`, then convert with ffmpeg.
 - `tools/benchmark.sh` also records the Godot performance monitors (CPU per frame = TIME_PROCESS + TIME_PHYSICS_PROCESS, draw calls, primitives) and reports the coordinator's budget (CPU ≤ 8 ms, draw calls ≤ 100, triangles ≤ 500 k). In the cloud, read the CPU from `--headless` (under Xvfb it includes software rendering) and draw calls / triangles from `--sim-only` (they are 0 headless).
 - `tools/benchmark.sh --purify` → also forces an Onda de Purificação every 2 s (benchmark option `--purify-every=S`: the enemy nearest to the Guardian becomes an elite and dies) and prints `PERF purification … min_fps=…` for the second after each wave. Combine with `--headless` / `--sim-only`.
-- `tools/benchmark.sh --scenario=wave14|final|chain|offerings|relics|replay` → one worst case (wave 14 with 2 elites; the second phase of the Cuca; chained purifications; the six Oferendas together; Lua Cheia + Fogo-Fátuo; the replay). `--all` runs the normal battle and the six, and prints a table. Combine with `--headless`, `--sim-only`, `--quality=low`, `--duration=S`.
-- `tools/benchmark.sh --final` → final battle: the Cuca fighting with 150 bodies of mirror army inside the 250 enemies, and one of the six Oferendas every 2 s. Combine with `--headless` / `--sim-only`.
+- `tools/benchmark.sh --scenario=wave14|final|chain|chimes|relics|replay` → one worst case (wave 14 with 2 elites; the second phase of the Cuca; chained purifications; the Badaladas one after the other; Lua Cheia + Fogo-Fátuo; the replay). `--all` runs the normal battle and the six, and prints a table. Combine with `--headless`, `--sim-only`, `--quality=low`, `--duration=S`.
+- `tools/benchmark.sh --final` → final battle: the Cuca fighting with 150 bodies of mirror army inside the 250 enemies, and one Badalada after the other. Combine with `--headless` / `--sim-only`.
 - `tools/benchmark.sh --replay` → records the best moment during the first half and plays it in the second one, like on the result screen (`PERF replay` line: capture, memory, playback, triangles).
 - `tools/benchmark.sh --quality=low` → the Low quality (the default of the tool is High). Checks the peak of triangles of each one.
 - `tools/benchmark.sh --allies=150` → the full horde of the General (combine with `--final`).
@@ -354,6 +372,8 @@ Working commands (run from the project root):
   2. The robots of the balance play with `--autoplay-blind` (headless, nothing is drawn, same run).
   3. Because nobody sees those runs, before every delivery `tools/playthrough.sh` plays one whole run **on the screen** for each sock, through the clothesline, the shop and the cards like a player. The four logs must end with no error and no warning.
   4. No other test is added on top of these.
+- `--trick=ID`, `--chime=ID` (robot and pictures: which powers; without them the robot takes the good ones of its path) and `--no-powers` (neither of them). `python3 tools/paths.py --no-powers` plays the same seeds without Truque and Badalada (logs with `_sem` in the same `--out`); its table has the columns truq%, badal% and libert (shares of the damage and of the toys set free).
+- `tools/film_powers.sh DIR shots` → one picture of each Truque and Badalada; `tools/film_powers.sh DIR film OUT.mp4` → one clip of each, joined.
 - `tools/playthrough.sh [--out=DIR] [--seed=N] [sock ...]` → that last check (the four socks in parallel; the robot is invincible so that every run reaches wave 15; `--seconds=N` only to try the script).
 - **The human robot (coordinator, 2026-12-24):** every balance measurement uses `--autoplay-dodge` as it is now (`DodgePilot`): 0.3 s of reaction, one attack in five missed. `tools/paths.py` also takes `random_comum|general|furada|bebe` (choices by lot, always that sock). The final balance is Part 3 of the "Grande Atualização".
 - **Long jobs (no waste of time or tokens):** record videos after the robots, never at the same time (the software renderer takes the cores); put the slow steps of the end of a stage (proof, videos, validate, tests, benchmarks, export) in one background script that writes one summary, and read only the summary; a proof that stops goes on where it was, with the same `--out`.

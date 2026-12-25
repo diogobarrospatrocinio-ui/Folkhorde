@@ -4,6 +4,7 @@ extends Node
 ## Every piece of gameplay randomness must come from one of these streams.
 ## Never use the global randf()/randi()/shuffle()/pick_random() for gameplay.
 
+const TRICKS: TrickConfig = preload("res://data/trick_config.tres")
 const STREAM_SPAWN: StringName = &"spawn"
 const STREAM_SHOP: StringName = &"shop"
 const STREAM_CARDS: StringName = &"cards"
@@ -43,6 +44,9 @@ var chosen_guardian: GuardianData
 var chosen_mode: RunModeData
 ## Starting weapon (null = the first of the guardian).
 var chosen_weapon: WeaponData
+## The Truque and the Badalada of the run (null = the first ones).
+var chosen_trick: TrickData
+var chosen_chime: ChimeData
 ## How this run was started (title screen). "Jogar de novo" keeps it: the daily and a code
 ## start the same seed again, a free run draws a new one.
 enum RunKind { FREE, DAILY, CODE }

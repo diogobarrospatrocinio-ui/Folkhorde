@@ -12,3 +12,5 @@ follows_enemy_hp = true
 stun_seconds = 0.8
 color = Color(1, 0.86, 0.45, 1)
 sfx = &"baby_pop"
+crit_per_dodge = 0.02
+crit_most = 0.3

@@ -98,7 +98,7 @@ func hit_part(part: int, amount: float) -> void:
 	if state != State.FIGHTING or part_open[part] == 0 or amount <= 0.0:
 		return
 	if crowd != null:
-		crowd.dealt[crowd.damage_source] += minf(amount, _cauldron_hp[k])
+		crowd.count_dealt(minf(amount, _cauldron_hp[k]))
 	_cauldron_hp[k] -= amount
 	_cauldrons[k].hit()
 	if damage_numbers != null:

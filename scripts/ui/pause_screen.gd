@@ -9,7 +9,10 @@ signal restart_requested()
 signal legends_requested()
 signal menu_requested()
 
-const BUTTON_SIZE: Vector2 = Vector2(560.0, 70.0)
+const BUTTON_SIZE: Vector2 = Vector2(620.0, 84.0)
+
+## Height of the tag of the wave, over the menu.
+const TAG_ROOM: float = 116.0
 
 var _continue: Button
 var _box: VBoxContainer
@@ -59,9 +62,16 @@ func take_focus() -> void:
 
 func _build() -> void:
 	add_child(UiStyle.dim())
-	_box = UiStyle.column(16)
-	add_child(UiStyle.fit(_box))
-	_box.add_child(UiStyle.heading_key(&"PAUSE_TITLE", 92))
+	var panel: PanelContainer = PanelContainer.new()
+	panel.name = "Felt"
+	panel.add_theme_stylebox_override(&"panel", Fabric.panel(UiStyle.GOLD, Fabric.FELT, 0.0, 32.0))
+	var room: FitBox = UiStyle.fit(panel, 12.0)
+	# The tag of the wave stays in sight, with its name.
+	room.offset_top = TAG_ROOM
+	add_child(room)
+	_box = UiStyle.column(12)
+	panel.add_child(_box)
+	_box.add_child(UiStyle.heading_key(&"PAUSE_TITLE", 80))
 	_continue = _add_button("Continue", &"PAUSE_CONTINUE", close_screen)
 	_add_button("Options", &"OPTIONS_TITLE", options_requested.emit)
 	_add_button("Legends", &"LEGENDS_TITLE", legends_requested.emit)
@@ -71,7 +81,7 @@ func _build() -> void:
 
 
 func _add_button(node_name: String, key: StringName, action: Callable, sound: StringName = &"ui_click") -> Button:
-	var button: Button = UiStyle.button_key(key, 32, BUTTON_SIZE, sound)
+	var button: Button = Fabric.sewing_button(UiStyle.button_key(key, 38, BUTTON_SIZE, sound), 60.0)
 	button.name = node_name
 	button.pressed.connect(func() -> void:
 		_last = button

@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="TrenchTrick" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tricks/trench_trick.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/tricks/trick_upgrade_data.gd" id="up"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons/truque_trincheira.svg" id="icon"]
+
+[sub_resource type="Resource" id="U0"]
+script = ExtResource("up")
+id = &"trincheira_roda"
+name_key = &"TRICK_TRINCHEIRA_RODA"
+rule_key = &"TRICK_TRINCHEIRA_RODA_RULE"
+changes = Dictionary[StringName, Variant]({
+&"ring_radius": 3.4
+})
+
+[sub_resource type="Resource" id="U1"]
+script = ExtResource("up")
+id = &"trincheira_marcha"
+name_key = &"TRICK_TRINCHEIRA_MARCHA"
+rule_key = &"TRICK_TRINCHEIRA_MARCHA_RULE"
+changes = Dictionary[StringName, Variant]({
+&"march_speed": 2.4
+})
+
+[sub_resource type="Resource" id="U2"]
+script = ExtResource("up")
+id = &"trincheira_gruda"
+name_key = &"TRICK_TRINCHEIRA_GRUDA"
+rule_key = &"TRICK_TRINCHEIRA_GRUDA_RULE"
+changes = Dictionary[StringName, Variant]({
+&"root_seconds": 1.5
+})
+
+[sub_resource type="Resource" id="U3"]
+script = ExtResource("up")
+id = &"trincheira_desaba"
+name_key = &"TRICK_TRINCHEIRA_DESABA"
+rule_key = &"TRICK_TRINCHEIRA_DESABA_RULE"
+changes = Dictionary[StringName, Variant]({
+&"end_radius": 3.0,
+&"end_damage": 36.0
+})
+
+[resource]
+script = ExtResource("1")
+id = &"trincheira"
+name_key = &"TRICK_TRINCHEIRA"
+rule_key = &"TRICK_TRINCHEIRA_RULE"
+icon = ExtResource("icon")
+duration = 3.0
+sfx = &"trick_dig"
+color = Color(1, 0.8, 0.4, 1)
+cooldown = 8.0
+motion = &"dig"
+ahead = 3.0
+half_width = 5.0
+hit_every = 0.5
+damage = 24.0
+push = 9.0
+first_upgrades = Array[ExtResource("up")]([SubResource("U0"), SubResource("U1")])
+second_upgrades = Array[ExtResource("up")]([SubResource("U2"), SubResource("U3")])

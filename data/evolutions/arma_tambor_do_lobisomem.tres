@@ -23,6 +23,6 @@ buff_seconds = PackedFloat32Array(4.2)
 ally_lifesteal = PackedFloat32Array(0.15)
 whole_horde = true
 visual = ExtResource("v")
-damage = PackedFloat32Array(28)
+damage = PackedFloat32Array(45)
 interval = PackedFloat32Array(5)
 ally_damage = PackedFloat32Array(0.35)

@@ -36,7 +36,7 @@ func description(build: RunBuild = null) -> String:
 static func describe(item: RelicData, owned: int) -> String:
 	var lines: PackedStringArray = StatText.rich_lines(item.modifiers)
 	if item.description_key != &"":
-		lines.append(TranslationServer.translate(item.description_key))
+		lines.append(RuleText.fill(item.description_key, item))
 	if not item.guardians.is_empty():
 		var sock: GuardianData = GameState.chosen_guardian
 		var sock_key: StringName = sock.display_name_key if sock != null else &"GUARDIAN_IBERE_NAME"

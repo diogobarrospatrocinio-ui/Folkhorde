@@ -23,12 +23,6 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/saci_laugh.wav" id="s18"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/malasartes.wav" id="s19"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/wave_start.wav" id="s20"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/offering_sapo.wav" id="s21"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/offering_morcego.wav" id="s22"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/offering_onca.wav" id="s23"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/offering_saci.wav" id="s24"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/offering_curupira.wav" id="s25"]
-[ext_resource type="AudioStream" path="res://assets/audio/sfx/offering_mula.wav" id="s26"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/ui_move.wav" id="s27"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/ui_click.wav" id="s28"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/ui_back.wav" id="s29"]
@@ -50,6 +44,30 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/horn.wav" id="n3"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/slime.wav" id="n4"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/baby_pop.wav" id="n5"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/trick_stink.wav" id="g_trick_stink"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/trick_stretch.wav" id="g_trick_stretch"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/trick_order.wav" id="g_trick_order"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/trick_dig.wav" id="g_trick_dig"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/trick_yank.wav" id="g_trick_yank"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/trick_unravel.wav" id="g_trick_unravel"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/trick_tumble.wav" id="g_trick_tumble"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/trick_lob.wav" id="g_trick_lob"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/trick_ready.wav" id="g_trick_ready"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/clock_tick.wav" id="g_clock_tick"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/clock_ready.wav" id="g_clock_ready"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/midnight_bell.wav" id="g_midnight_bell"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/chime_giant.wav" id="g_chime_giant"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/chime_parade.wav" id="g_chime_parade"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/march.wav" id="g_march"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/chime_freeze.wav" id="g_chime_freeze"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/chime_tantrum.wav" id="g_chime_tantrum"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/stomp.wav" id="g_stomp"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/chime_washer.wav" id="g_chime_washer"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/chime_chest.wav" id="g_chime_chest"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/toy_drop.wav" id="g_toy_drop"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/chime_lights.wav" id="g_chime_lights"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/chime_cat.wav" id="g_chime_cat"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/cat_swipe.wav" id="g_cat_swipe"]
 
 [sub_resource type="Resource" id="sfx_conversion"]
 script = ExtResource("2_sfx")
@@ -280,72 +298,6 @@ volume_db = -5.0
 max_instances = 1
 min_interval = 0.5
 pitch_variation = 0.0
-plays_when_paused = false
-
-[sub_resource type="Resource" id="sfx_offering_sapo"]
-script = ExtResource("2_sfx")
-id = &"offering_sapo"
-stream = ExtResource("s21")
-bus = &"SFX"
-volume_db = 0.0
-max_instances = 1
-min_interval = 0.3
-pitch_variation = 0.02
-plays_when_paused = false
-
-[sub_resource type="Resource" id="sfx_offering_morcego"]
-script = ExtResource("2_sfx")
-id = &"offering_morcego"
-stream = ExtResource("s22")
-bus = &"SFX"
-volume_db = 0.0
-max_instances = 1
-min_interval = 0.3
-pitch_variation = 0.02
-plays_when_paused = false
-
-[sub_resource type="Resource" id="sfx_offering_onca"]
-script = ExtResource("2_sfx")
-id = &"offering_onca"
-stream = ExtResource("s23")
-bus = &"SFX"
-volume_db = 0.0
-max_instances = 1
-min_interval = 0.3
-pitch_variation = 0.02
-plays_when_paused = false
-
-[sub_resource type="Resource" id="sfx_offering_saci"]
-script = ExtResource("2_sfx")
-id = &"offering_saci"
-stream = ExtResource("s24")
-bus = &"SFX"
-volume_db = 0.0
-max_instances = 1
-min_interval = 0.3
-pitch_variation = 0.02
-plays_when_paused = false
-
-[sub_resource type="Resource" id="sfx_offering_curupira"]
-script = ExtResource("2_sfx")
-id = &"offering_curupira"
-stream = ExtResource("s25")
-bus = &"SFX"
-volume_db = 0.0
-max_instances = 1
-min_interval = 0.3
-pitch_variation = 0.02
-plays_when_paused = false
-
-[sub_resource type="Resource" id="sfx_offering_mula"]
-script = ExtResource("2_sfx")
-id = &"offering_mula"
-stream = ExtResource("s26")
-bus = &"SFX"
-volume_db = 0.0
-max_instances = 1
-min_interval = 0.3
-pitch_variation = 0.02
 plays_when_paused = false
 
 [sub_resource type="Resource" id="sfx_ui_move"]
@@ -579,7 +531,271 @@ min_interval = 0.2
 pitch_variation = 0.06
 plays_when_paused = false
 
+[sub_resource type="Resource" id="sfx_trick_stink"]
+script = ExtResource("2_sfx")
+id = &"trick_stink"
+stream = ExtResource("g_trick_stink")
+bus = &"SFX"
+volume_db = -3.0
+max_instances = 2
+min_interval = 0.05
+pitch_variation = 0.0
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_trick_stretch"]
+script = ExtResource("2_sfx")
+id = &"trick_stretch"
+stream = ExtResource("g_trick_stretch")
+bus = &"SFX"
+volume_db = -3.0
+max_instances = 2
+min_interval = 0.05
+pitch_variation = 0.0
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_trick_order"]
+script = ExtResource("2_sfx")
+id = &"trick_order"
+stream = ExtResource("g_trick_order")
+bus = &"SFX"
+volume_db = -4.0
+max_instances = 1
+min_interval = 0.05
+pitch_variation = 0.0
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_trick_dig"]
+script = ExtResource("2_sfx")
+id = &"trick_dig"
+stream = ExtResource("g_trick_dig")
+bus = &"SFX"
+volume_db = -4.0
+max_instances = 1
+min_interval = 0.05
+pitch_variation = 0.0
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_trick_yank"]
+script = ExtResource("2_sfx")
+id = &"trick_yank"
+stream = ExtResource("g_trick_yank")
+bus = &"SFX"
+volume_db = -3.0
+max_instances = 2
+min_interval = 0.05
+pitch_variation = 0.0
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_trick_unravel"]
+script = ExtResource("2_sfx")
+id = &"trick_unravel"
+stream = ExtResource("g_trick_unravel")
+bus = &"SFX"
+volume_db = -5.0
+max_instances = 1
+min_interval = 0.05
+pitch_variation = 0.0
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_trick_tumble"]
+script = ExtResource("2_sfx")
+id = &"trick_tumble"
+stream = ExtResource("g_trick_tumble")
+bus = &"SFX"
+volume_db = -6.0
+max_instances = 2
+min_interval = 0.05
+pitch_variation = 0.05
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_trick_lob"]
+script = ExtResource("2_sfx")
+id = &"trick_lob"
+stream = ExtResource("g_trick_lob")
+bus = &"SFX"
+volume_db = -5.0
+max_instances = 2
+min_interval = 0.05
+pitch_variation = 0.0
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_trick_ready"]
+script = ExtResource("2_sfx")
+id = &"trick_ready"
+stream = ExtResource("g_trick_ready")
+bus = &"SFX"
+volume_db = -10.0
+max_instances = 1
+min_interval = 0.05
+pitch_variation = 0.0
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_clock_tick"]
+script = ExtResource("2_sfx")
+id = &"clock_tick"
+stream = ExtResource("g_clock_tick")
+bus = &"SFX"
+volume_db = -9.0
+max_instances = 1
+min_interval = 0.05
+pitch_variation = 0.0
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_clock_ready"]
+script = ExtResource("2_sfx")
+id = &"clock_ready"
+stream = ExtResource("g_clock_ready")
+bus = &"SFX"
+volume_db = -3.0
+max_instances = 1
+min_interval = 0.05
+pitch_variation = 0.0
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_midnight_bell"]
+script = ExtResource("2_sfx")
+id = &"midnight_bell"
+stream = ExtResource("g_midnight_bell")
+bus = &"SFX"
+volume_db = 0.0
+max_instances = 1
+min_interval = 0.05
+pitch_variation = 0.0
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_chime_giant"]
+script = ExtResource("2_sfx")
+id = &"chime_giant"
+stream = ExtResource("g_chime_giant")
+bus = &"SFX"
+volume_db = -3.0
+max_instances = 1
+min_interval = 0.05
+pitch_variation = 0.0
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_chime_parade"]
+script = ExtResource("2_sfx")
+id = &"chime_parade"
+stream = ExtResource("g_chime_parade")
+bus = &"SFX"
+volume_db = -3.0
+max_instances = 1
+min_interval = 0.05
+pitch_variation = 0.0
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_march"]
+script = ExtResource("2_sfx")
+id = &"march"
+stream = ExtResource("g_march")
+bus = &"SFX"
+volume_db = -7.0
+max_instances = 2
+min_interval = 0.05
+pitch_variation = 0.05
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_chime_freeze"]
+script = ExtResource("2_sfx")
+id = &"chime_freeze"
+stream = ExtResource("g_chime_freeze")
+bus = &"SFX"
+volume_db = -2.0
+max_instances = 1
+min_interval = 0.05
+pitch_variation = 0.0
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_chime_tantrum"]
+script = ExtResource("2_sfx")
+id = &"chime_tantrum"
+stream = ExtResource("g_chime_tantrum")
+bus = &"SFX"
+volume_db = -4.0
+max_instances = 1
+min_interval = 0.05
+pitch_variation = 0.0
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_stomp"]
+script = ExtResource("2_sfx")
+id = &"stomp"
+stream = ExtResource("g_stomp")
+bus = &"SFX"
+volume_db = -4.0
+max_instances = 2
+min_interval = 0.05
+pitch_variation = 0.05
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_chime_washer"]
+script = ExtResource("2_sfx")
+id = &"chime_washer"
+stream = ExtResource("g_chime_washer")
+bus = &"SFX"
+volume_db = -3.0
+max_instances = 1
+min_interval = 0.05
+pitch_variation = 0.0
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_chime_chest"]
+script = ExtResource("2_sfx")
+id = &"chime_chest"
+stream = ExtResource("g_chime_chest")
+bus = &"SFX"
+volume_db = -3.0
+max_instances = 1
+min_interval = 0.05
+pitch_variation = 0.0
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_toy_drop"]
+script = ExtResource("2_sfx")
+id = &"toy_drop"
+stream = ExtResource("g_toy_drop")
+bus = &"SFX"
+volume_db = -8.0
+max_instances = 4
+min_interval = 0.05
+pitch_variation = 0.05
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_chime_lights"]
+script = ExtResource("2_sfx")
+id = &"chime_lights"
+stream = ExtResource("g_chime_lights")
+bus = &"SFX"
+volume_db = -2.0
+max_instances = 1
+min_interval = 0.05
+pitch_variation = 0.0
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_chime_cat"]
+script = ExtResource("2_sfx")
+id = &"chime_cat"
+stream = ExtResource("g_chime_cat")
+bus = &"SFX"
+volume_db = -3.0
+max_instances = 1
+min_interval = 0.05
+pitch_variation = 0.0
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_cat_swipe"]
+script = ExtResource("2_sfx")
+id = &"cat_swipe"
+stream = ExtResource("g_cat_swipe")
+bus = &"SFX"
+volume_db = -3.0
+max_instances = 1
+min_interval = 0.05
+pitch_variation = 0.0
+plays_when_paused = false
+
 [resource]
 script = ExtResource("1_lib")
-sounds = Array[ExtResource("2_sfx")]([SubResource("sfx_conversion"), SubResource("sfx_purification"), SubResource("sfx_hit"), SubResource("sfx_death"), SubResource("sfx_luz_pickup"), SubResource("sfx_fusion"), SubResource("sfx_elite_fall"), SubResource("sfx_boss_growl"), SubResource("sfx_boss_howl"), SubResource("sfx_boss_joins"), SubResource("sfx_shop"), SubResource("sfx_warning"), SubResource("sfx_level_up"), SubResource("sfx_guardian_hurt"), SubResource("sfx_corrupt"), SubResource("sfx_cauldron_break"), SubResource("sfx_mirror_rise"), SubResource("sfx_cuca_voice"), SubResource("sfx_saci_laugh"), SubResource("sfx_malasartes"), SubResource("sfx_wave_start"), SubResource("sfx_offering_sapo"), SubResource("sfx_offering_morcego"), SubResource("sfx_offering_onca"), SubResource("sfx_offering_saci"), SubResource("sfx_offering_curupira"), SubResource("sfx_offering_mula"), SubResource("sfx_ui_move"), SubResource("sfx_ui_click"), SubResource("sfx_ui_back"), SubResource("sfx_blowgun"), SubResource("sfx_club"), SubResource("sfx_bow"), SubResource("sfx_bolas"), SubResource("sfx_rattle"), SubResource("sfx_drum"), SubResource("sfx_fire"), SubResource("sfx_weapon_crit"), SubResource("sfx_stink_wave"), SubResource("sfx_whistle"), SubResource("sfx_train_whistle"), SubResource("sfx_puppet_laugh"), SubResource("sfx_scissors"), SubResource("sfx_pins"), SubResource("sfx_hanger"), SubResource("sfx_horn"), SubResource("sfx_slime"), SubResource("sfx_baby_pop")])
+sounds = Array[ExtResource("2_sfx")]([SubResource("sfx_conversion"), SubResource("sfx_purification"), SubResource("sfx_hit"), SubResource("sfx_death"), SubResource("sfx_luz_pickup"), SubResource("sfx_fusion"), SubResource("sfx_elite_fall"), SubResource("sfx_boss_growl"), SubResource("sfx_boss_howl"), SubResource("sfx_boss_joins"), SubResource("sfx_shop"), SubResource("sfx_warning"), SubResource("sfx_level_up"), SubResource("sfx_guardian_hurt"), SubResource("sfx_corrupt"), SubResource("sfx_cauldron_break"), SubResource("sfx_mirror_rise"), SubResource("sfx_cuca_voice"), SubResource("sfx_saci_laugh"), SubResource("sfx_malasartes"), SubResource("sfx_wave_start"), SubResource("sfx_ui_move"), SubResource("sfx_ui_click"), SubResource("sfx_ui_back"), SubResource("sfx_blowgun"), SubResource("sfx_club"), SubResource("sfx_bow"), SubResource("sfx_bolas"), SubResource("sfx_rattle"), SubResource("sfx_drum"), SubResource("sfx_fire"), SubResource("sfx_weapon_crit"), SubResource("sfx_stink_wave"), SubResource("sfx_whistle"), SubResource("sfx_train_whistle"), SubResource("sfx_puppet_laugh"), SubResource("sfx_scissors"), SubResource("sfx_pins"), SubResource("sfx_hanger"), SubResource("sfx_horn"), SubResource("sfx_slime"), SubResource("sfx_baby_pop"), SubResource("sfx_trick_stink"), SubResource("sfx_trick_stretch"), SubResource("sfx_trick_order"), SubResource("sfx_trick_dig"), SubResource("sfx_trick_yank"), SubResource("sfx_trick_unravel"), SubResource("sfx_trick_tumble"), SubResource("sfx_trick_lob"), SubResource("sfx_trick_ready"), SubResource("sfx_clock_tick"), SubResource("sfx_clock_ready"), SubResource("sfx_midnight_bell"), SubResource("sfx_chime_giant"), SubResource("sfx_chime_parade"), SubResource("sfx_march"), SubResource("sfx_chime_freeze"), SubResource("sfx_chime_tantrum"), SubResource("sfx_stomp"), SubResource("sfx_chime_washer"), SubResource("sfx_chime_chest"), SubResource("sfx_toy_drop"), SubResource("sfx_chime_lights"), SubResource("sfx_chime_cat"), SubResource("sfx_cat_swipe")])
 pool_size = 16

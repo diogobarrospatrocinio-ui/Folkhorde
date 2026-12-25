@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="ChargeTrick" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tricks/charge_trick.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/tricks/trick_upgrade_data.gd" id="up"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons/truque_atacar.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/ground/fogo_da_brasa.tres" id="brasa"]
+
+[sub_resource type="Resource" id="U0"]
+script = ExtResource("up")
+id = &"atacar_ida_e_volta"
+name_key = &"TRICK_ATACAR_IDA_E_VOLTA"
+rule_key = &"TRICK_ATACAR_IDA_E_VOLTA_RULE"
+changes = Dictionary[StringName, Variant]({
+&"comes_back": true,
+&"duration": 1.8
+})
+
+[sub_resource type="Resource" id="U1"]
+script = ExtResource("up")
+id = &"atacar_atordoa"
+name_key = &"TRICK_ATACAR_ATORDOA"
+rule_key = &"TRICK_ATACAR_ATORDOA_RULE"
+changes = Dictionary[StringName, Variant]({
+&"stun_seconds": 1.0
+})
+
+[sub_resource type="Resource" id="U2"]
+script = ExtResource("up")
+id = &"atacar_liberta"
+name_key = &"TRICK_ATACAR_LIBERTA"
+rule_key = &"TRICK_ATACAR_LIBERTA_RULE"
+changes = Dictionary[StringName, Variant]({
+&"frees": true
+})
+
+[sub_resource type="Resource" id="U3"]
+script = ExtResource("up")
+id = &"atacar_rastro"
+name_key = &"TRICK_ATACAR_RASTRO"
+rule_key = &"TRICK_ATACAR_RASTRO_RULE"
+changes = Dictionary[StringName, Variant]({
+&"trail": ExtResource("brasa")
+})
+
+[resource]
+script = ExtResource("1")
+id = &"atacar"
+name_key = &"TRICK_ATACAR"
+rule_key = &"TRICK_ATACAR_RULE"
+icon = ExtResource("icon")
+duration = 0.9
+sfx = &"trick_order"
+color = Color(1, 0.55, 0.35, 1)
+cooldown = 8.0
+motion = &"order"
+distance = 8.0
+damage = 17.0
+reach = 1.2
+push = 6.0
+first_upgrades = Array[ExtResource("up")]([SubResource("U0"), SubResource("U1")])
+second_upgrades = Array[ExtResource("up")]([SubResource("U2"), SubResource("U3")])
