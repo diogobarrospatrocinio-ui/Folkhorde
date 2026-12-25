@@ -84,7 +84,7 @@ func test_the_damage_per_second_follows_the_attributes() -> void:
 	for weapon: WeaponData in SHOP.weapons:
 		for level: int in range(1, weapon.max_level + 1):
 			assert_true(WeaponPower.per_second(weapon, level) > 0.0, "%s %d does damage" % [weapon.id, level])
-			assert_eq(WeaponPower.card_lines(weapon, level, false).size(), 2, "%s: the damage and the effect" % weapon.id)
+			assert_eq(WeaponPower.card_lines(weapon, level, false).size(), 3 if weapon.last_key != &"" else 2, "%s: the damage, the effect and what the last level brings" % weapon.id)
 	GameState.start_run(0)
 
 

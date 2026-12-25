@@ -9,7 +9,8 @@ extends WeaponData
 @export var shot_range: PackedFloat32Array = PackedFloat32Array([9, 9, 9, 9])
 @export var width: PackedFloat32Array = PackedFloat32Array([0.9, 0.9, 0.9, 0.9])
 @export_range(2.0, 40.0, 0.5, "suffix:m/s") var speed: float = 15.0
-## How far to each side the loop opens.
+## How far to each side the loop opens. Less than the width, so that who it aims at is hit going
+## and coming back.
 @export_range(0.0, 10.0, 0.05, "suffix:m") var loop_width: float = 1.4
 @export_group("Last level")
 ## Loops before it comes back.

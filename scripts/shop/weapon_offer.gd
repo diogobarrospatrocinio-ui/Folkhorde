@@ -56,13 +56,15 @@ static func kind_of(item: WeaponData, item_level: int) -> String:
 
 
 func description(build: RunBuild = null) -> String:
-	var text: String = describe(weapon, level, build != null and build.no_allies)
+	var alone: bool = build != null and build.no_allies
 	if build != null and build.twin_of(weapon, level) != null:
-		text += "\n" + StatText.paint(tr(&"SHOP_COMBINES") % (level + 1), UiStyle.GOLD)
-	return text
+		# The player already has one: what they become matters more than what it is.
+		return describe(weapon, level, alone, StatText.paint(tr(&"SHOP_COMBINES") % (level + 1), UiStyle.GOLD))
+	return describe(weapon, level, alone)
 
 
-static func describe(item: WeaponData, item_level: int, alone: bool = false) -> String:
+## [param first]: the first line, instead of what the weapon is.
+static func describe(item: WeaponData, item_level: int, alone: bool = false, first: String = "") -> String:
 	var parts: PackedStringArray = PackedStringArray()
 	for line: Array in item.stat_lines(item_level):
 		var value: float = line[1] as float
@@ -71,7 +73,9 @@ static func describe(item: WeaponData, item_level: int, alone: bool = false) -> 
 		parts.append("%s %s" % [TranslationServer.translate(line[0] as StringName), StatText.paint(number, UiStyle.GOLD)])
 	if item.crit_bonus > 0.0:
 		parts.append("%s %s" % [TranslationServer.translate(&"WSTAT_CRIT"), StatText.paint("+%d%%" % roundi(item.crit_bonus * 100.0), UiStyle.GOLD)])
-	var out: String = "%s\n%s" % [TranslationServer.translate(item.description_key), "  ·  ".join(parts)]
+	if first == "":
+		first = TranslationServer.translate(item.description_key)
+	var out: String = "%s\n%s" % [first, "  ·  ".join(parts)]
 	out += "\n" + WeaponPower.growth_line(item, alone)
 	var last: String = item.last_rule(alone)
 	if last != "":

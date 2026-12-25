@@ -412,10 +412,12 @@ func test_borduna_spins_hits_around_and_knocks_back_from_level_3() -> void:
 	var far: int = crowd.spawn_unit(T_ONCA, ENEMY, Vector3(8.0, 0.0, 0.0))
 	crowd.step(DT)
 	var hp_near: float = crowd.get_hp(near)
-	guardian.weapons._physics_process(DT)
+	# The weapon prepares, then goes round once.
+	for k: int in 24:
+		guardian.weapons._physics_process(DT)
 	assert_almost(hp_near - crowd.get_hp(near), WeaponData.at_level(BORDUNA.damage, 3), 0.01, "spin damage at level 3")
 	assert_almost(crowd.get_hp(far), crowd.get_max_hp(far), 0.001, "out of reach")
-	assert_true(guardian.weapons.is_spin_visible(), "spin shown")
+	assert_true(guardian.weapons.find_runtime(BORDUNA.id).blows == 1, "one spin")
 	var x_before: float = crowd.get_unit_position(near).x
 	crowd.step(DT)
 	assert_true(crowd.get_unit_position(near).x > x_before + 0.05, "knocked back")
@@ -432,7 +434,9 @@ func test_zarabatana_hits_the_nearest_enemies() -> void:
 	var b: int = crowd.spawn_unit(T_ONCA, ENEMY, Vector3(-4.0, 0.0, 0.0))
 	var c: int = crowd.spawn_unit(T_ONCA, ENEMY, Vector3(0.0, 0.0, 7.5))
 	crowd.step(DT)
-	guardian.weapons._physics_process(DT)
+	# The buttons fly.
+	for k: int in 30:
+		guardian.weapons._physics_process(DT)
 	var dmg: float = WeaponData.at_level(ZARABATANA.damage, 2)
 	assert_almost(crowd.get_max_hp(a) - crowd.get_hp(a), dmg, 0.01, "nearest hit")
 	assert_almost(crowd.get_max_hp(b) - crowd.get_hp(b), dmg, 0.01, "second nearest hit (2 darts)")

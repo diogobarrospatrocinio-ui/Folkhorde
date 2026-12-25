@@ -18,7 +18,7 @@ const TITLE_LINE: float = 38.0
 ## No text of the shop is smaller than this: 12 pixels on a phone of 844×390.
 const SMALLEST: int = 24
 const LARGEST: int = 26
-const MOST_LINES: int = 2
+const MOST_LINES: int = 3
 const PRICE_SIZE: Vector2 = Vector2(270.0, 88.0)
 const PRICE_TOP: float = 266.0
 ## The tag ends above the icon and the circle of the padlock.
@@ -67,7 +67,7 @@ func _fill(offer: ShopOffer, build: RunBuild, slot: int, icon_color: Color) -> v
 	var kind: PackedStringArray = offer.kind_words()
 	for k: int in kind.size():
 		# The first line is short: the padlock is beside it.
-		var room: float = 116.0 if k == 0 and kind.size() > 1 else 174.0
+		var room: float = 112.0 if k == 0 and kind.size() > 1 else 158.0
 		var words: Label = Fabric.ink_label(kind[k], Fabric.font_size_for(kind[k], SMALLEST, room), Fabric.KIND)
 		Fabric.put(self, words, Rect2(EDGE + ICON + 14.0, (42.0 if k == 0 else 74.0) if kind.size() > 1 else 74.0, room, 32.0))
 	_write_title(offer.title())
@@ -77,7 +77,7 @@ func _fill(offer: ShopOffer, build: RunBuild, slot: int, icon_color: Color) -> v
 	effects.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var top: float = TITLE_TOP + TITLE_LINE * float(_title_lines) + 2.0
 	var room_left: Vector2 = Vector2(WIDTH, PRICE_TOP - top - 4.0)
-	EffectLine.write(effects, lines, LARGEST, SMALLEST, room_left, true, 1.25 if lines.size() <= MOST_LINES else 1.12, maxi(MOST_LINES, lines.size()))
+	EffectLine.write(effects, lines, LARGEST, SMALLEST, room_left, true, 1.25 if EffectLine.measure(lines, SMALLEST, WIDTH, 1.25).x < 2.5 else 1.12, MOST_LINES)
 	Fabric.put(self, effects, Rect2(Vector2(EDGE, top), Vector2(WIDTH, 0.0)))
 	price = UiStyle.button("", 34, PRICE_SIZE, &"")
 	price.name = "Buy%d" % (slot + 1)

@@ -315,7 +315,8 @@ func test_owl_dart_ricochets_between_3_enemies() -> void:
 	for k: int in 3:
 		hit.append(_crowd.spawn_unit(1, ENEMY, Vector3(5.0 + float(k) * 3.0, 0.0, 0.0)))
 	_crowd.rebuild_grid()
-	dart.tick(DT, _guardian.weapons)
+	for k: int in 60:
+		_guardian.weapons._physics_process(DT)
 	assert_true(dart.jumps >= 2, "jumps twice")
 	for j: int in hit:
 		assert_true(not _crowd.is_alive(j) or _crowd.get_team(j) == ALLY or _crowd.get_hp(j) < _crowd.get_max_hp(j), "all three hurt")

@@ -291,7 +291,7 @@ func test_end_screen_tells_records_and_unlocks() -> void:
 	assert_true(main.challenges.broken_records.has("max_force"), "record broken")
 	assert_eq(main.challenges.completed_now.size(), 1, "one challenge")
 	assert_true(main.defeat_screen._unlocked.visible and main.defeat_screen._unlocked.text.contains(tr(&"WEAPON_TAMBOR_DE_GUERRA_NAME")), "says what was unlocked")
-	assert_true(main.defeat_screen._records_label.text.contains(tr(&"END_NEW_RECORD")), "says the record")
+	assert_true(main.defeat_screen._records_label.text.contains(tr(&"END_RECORD")), "says the record")
 	tree().paused = false
 	main.queue_free()
 	await tree().process_frame

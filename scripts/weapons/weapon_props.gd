@@ -46,7 +46,7 @@ var _buffers: Array[PackedFloat32Array] = []
 var _used: PackedInt32Array = PackedInt32Array()
 var _shown: PackedInt32Array = PackedInt32Array()
 ## The camera looks down at this angle: everything turns its face to it.
-var _face: Vector3 = Vector3(0.0, 0.82, 0.57)
+var _face: Vector3 = Vector3(0.0, 0.82, 0.57).normalized()
 var _zoom: float = 1.0
 var _clock: float = 0.0
 

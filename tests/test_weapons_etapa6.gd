@@ -49,9 +49,9 @@ func _weapon(weapon: WeaponData, level: int = 1) -> WeaponRuntime:
 	return _guardian.weapons.find_runtime(weapon.id)
 
 
-func test_pools_have_12_weapons_16_dons_and_14_attributes() -> void:
+func test_pools_have_16_weapons_16_dons_and_14_attributes() -> void:
 	var shop: ShopConfig = load("res://data/shop_config.tres") as ShopConfig
-	assert_eq(shop.weapons.size(), 12, "12 weapons")
+	assert_eq(shop.weapons.size(), 16, "16 weapons")
 	assert_eq(LEVEL_UP.boons.size(), 16, "16 Dons")
 	assert_eq(LEVEL_UP.attributes.size(), 14, "14 attributes")
 	for weapon: WeaponData in shop.weapons:
@@ -107,7 +107,10 @@ func test_boleadeira_prefers_enemies_inside_the_aura() -> void:
 		outside.append(_crowd.spawn_unit(0, ENEMY, Vector3(7.0, 0.0, float(k) - 2.0)))
 	_crowd.rebuild_grid()
 	var runtime: SnareWeaponRuntime = _weapon(BOLAS) as SnareWeaponRuntime
-	runtime.tick(DT, _guardian.weapons)
+	for k: int in 90:
+		_guardian.weapons._physics_process(DT)
+		if runtime.tied >= int(BOLAS.targets[0]):
+			break
 	assert_eq(runtime.tied, int(BOLAS.targets[0]), "all the targets of level 1")
 	for i: int in inside:
 		assert_almost(_crowd.status_left(i, CrowdManager.Status.ROOT), BOLAS.root_seconds[0], 0.001, "inside the aura: tied")

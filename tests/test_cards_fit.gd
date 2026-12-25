@@ -137,7 +137,7 @@ func test_every_offer_of_the_shop_keeps_its_text_inside() -> void:
 	TranslationServer.set_locale("pt_BR")
 
 
-## At most two lines on a card, never smaller than 12 pixels on a phone.
+## At most three lines on a card, never smaller than 12 pixels on a phone.
 func _check_lines(effects: RichTextLabel, about: String) -> void:
 	assert_true(effects.get_line_count() <= ShopCard.MOST_LINES, "%s: %d lines ('%s')" % [about, effects.get_line_count(), effects.get_parsed_text()])
 	assert_true(effects.get_theme_font_size(&"normal_font_size") >= ShopCard.SMALLEST, "%s: large enough" % about)

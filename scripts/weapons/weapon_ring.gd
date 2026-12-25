@@ -47,7 +47,7 @@ var _gleam: PackedFloat32Array = PackedFloat32Array()
 var _signature: Array[Variant] = []
 var _clock: float = 0.0
 var _look_rest: float = 0.0
-var _face: Vector3 = Vector3(0.0, 0.82, 0.57)
+var _face: Vector3 = Vector3(0.0, 0.82, 0.57).normalized()
 ## Where each weapon points now (it turns, it does not jump).
 var _aim: PackedVector2Array = PackedVector2Array()
 

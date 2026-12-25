@@ -853,7 +853,7 @@ SHORT_VETERAN_POWER,de força dos Grandões,Big One strength
 SHORT_WAVE_HEAL,de cura entre as ondas,healing between waves
 SHORT_SHOP_PRICE,nos preços da loja,on shop prices
 SHORT_ENEMY_COUNT,de inimigos,more enemies
-SHORT_CROWD_BOND,de dano da turma e das armas a cada {bond_allies} aliados,crew and weapon damage for every {bond_allies} allies
+SHORT_CROWD_BOND,de dano seu e da turma a cada {bond_allies} aliados,your and crew damage per {bond_allies} allies
 SHORT_LONE_HUNTER,de dano das armas por aliado que faltar para {lone_allies},weapon damage per ally short of {lone_allies}
 SHORT_FUSE_ALWAYS,Iguais viram Grandão na hora,Equal toys become a Big One at once
 SHORT_FUSION_COUNT,para um Grandão,for a Big One
@@ -881,7 +881,7 @@ TAG_GUARDIAN_SPEED,Velocidade,Speed
 TAG_CREW_POWER,Força da turma,Crew strength
 TAG_CLOCK_SPEED,Relógio,Clock
 TAG_EFFECTS,Efeitos,Effects
-SHOP_DPS,de dano por segundo,damage per second
+SHOP_DPS,dano por segundo,damage per second
 SHOP_DPS_LONG,dano por segundo,damage per second
 SHOP_MY_WEAPONS,Minhas armas,My weapons
 SHOP_HANDS,%d de %d,%d of %d
@@ -914,13 +914,13 @@ WEAPON_BOLINHAS_DE_GUDE_DESC,Rolam pelo chão atravessando os inimigos e batem n
 WEAPON_BOLINHAS_DE_GUDE_SHORT,Rolam e quicam,They roll and bounce
 WEAPON_CAIXINHA_DE_MUSICA_NAME,Caixinha de Música,Music Box
 WEAPON_CAIXINHA_DE_MUSICA_DESC,"Fica no chão e abre: a bailarina gira e fere quem está em volta.","It stays on the floor and opens: the ballerina spins and hurts everyone around."
-WEAPON_CAIXINHA_DE_MUSICA_SHORT,Bailarina que fere em volta,Ballerina hurts all around
+WEAPON_CAIXINHA_DE_MUSICA_SHORT,Bailarina gira e fere,Ballerina spins and hurts
 WEAPON_PISTOLA_DE_AGUA_NAME,Pistola de Água,Water Squirter
 WEAPON_PISTOLA_DE_AGUA_DESC,Jato contínuo que empurra e varre de um lado ao outro.,A steady jet that pushes and sweeps from side to side.
 WEAPON_PISTOLA_DE_AGUA_SHORT,Jato que empurra,A jet that pushes
 WSTAT_MARBLES,Bolinhas,Marbles
 WEAPON_ARCO_DA_LUA_LAST,"A linha aperta e fere de novo todos por onde passou, com {thread_damage.3%} do dano.","The thread tightens and hurts again everyone it went through, with {thread_damage.3%} of the damage."
-WEAPON_ARCO_DA_LUA_LAST_SHORT,IV: a linha fere de novo,IV: the thread hurts again
+WEAPON_ARCO_DA_LUA_LAST_SHORT,IV: a linha fere de novo,IV: the thread cuts too
 WEAPON_TESOURA_LAST,"Corta na hora quem tem menos de {cut_below.3%} da vida, menos chefes.","Cuts at once whoever has less than {cut_below.3%} of its life, except bosses."
 WEAPON_TESOURA_LAST_SHORT,IV: corta quem está fraco,IV: cuts off the weak
 WEAPON_ALFINETEIRO_LAST,"Com {burst_pins.3} alfinetes espetados, o inimigo estoura e espalha os dele.","With {burst_pins.3} pins stuck in it, an enemy bursts and spreads its own."

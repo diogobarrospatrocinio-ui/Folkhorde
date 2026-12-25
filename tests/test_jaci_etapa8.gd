@@ -57,21 +57,27 @@ func test_her_numbers_are_the_design_ones() -> void:
 
 func test_an_arrow_goes_through_four_enemies() -> void:
 	_begin()
+	var bow: ArrowWeaponRuntime = _bow(1)
+	# In line with the needle, which floats beside the sock.
+	var hold: Vector3 = _guardian.weapons.hold_point(bow)
+	var out: Vector3 = Vector3(hold.x, 0.0, hold.z).normalized()
 	var line: PackedInt32Array = PackedInt32Array()
 	for k: int in 6:
-		line.append(_crowd.spawn_unit(1, ENEMY, Vector3(2.0 + 1.4 * float(k), 0.0, 0.0)))
-	var aside: int = _crowd.spawn_unit(1, ENEMY, Vector3(0.0, 0.0, 6.0))
+		line.append(_crowd.spawn_unit(1, ENEMY, out * (2.2 + 1.4 * float(k))))
+	var aside: int = _crowd.spawn_unit(1, ENEMY, Vector3(-out.z, 0.0, out.x) * 6.0)
 	_crowd.rebuild_grid()
-	var bow: ArrowWeaponRuntime = _bow(1)
-	bow.tick(DT, _guardian.weapons)
+	for k: int in 30:
+		_guardian.weapons._physics_process(DT)
 	assert_eq(bow.last_hits, 4, "4 enemies")
 	for k: int in 6:
 		var lost: float = _crowd.get_max_hp(line[k]) - _crowd.get_hp(line[k])
 		assert_almost(lost, 16.0 if k < 4 else 0.0, 0.01, "enemy %d of the line" % (k + 1))
 	assert_almost(_crowd.get_hp(aside), _crowd.get_max_hp(aside), 0.01, "the one aside is not hit")
-	bow.tick(0.5, _guardian.weapons)
+	for k: int in 12:
+		_guardian.weapons._physics_process(DT)
 	assert_almost(_crowd.get_max_hp(line[0]) - _crowd.get_hp(line[0]), 16.0, 0.01, "still recharging")
-	bow.tick(0.6, _guardian.weapons)
+	for k: int in 45:
+		_guardian.weapons._physics_process(DT)
 	assert_almost(_crowd.get_max_hp(line[0]) - _crowd.get_hp(line[0]), 32.0, 0.01, "one arrow per second")
 	_end()
 

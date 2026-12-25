@@ -168,11 +168,17 @@ static func effects_of(card: LevelUpCard) -> Array[EffectLine]:
 	return out
 
 
+## Longer than this, the sum of the levels is only the number.
+const LONGEST_IN_SUM: int = 28
+
+
 ## The sum of the levels in one quiet line; empty at the first level, or if nothing adds up.
 static func sum_of(card: LevelUpCard) -> String:
 	var sums: PackedStringArray = PackedStringArray()
 	if card.new_level > 1:
 		for modifier: StatModifierData in card.modifiers():
 			if StatText.line(modifier, float(card.new_level)) != StatText.line(modifier):
-				sums.append(EffectLine.of(modifier, float(card.new_level)).plain())
+				var sum: EffectLine = EffectLine.of(modifier, float(card.new_level))
+				# Long words are already right above, in the same order.
+				sums.append(sum.number if sum.words.length() > LONGEST_IN_SUM and sum.number != "" else sum.plain())
 	return TranslationServer.translate(&"LEVELUP_TOTAL") % " · ".join(sums) if not sums.is_empty() else ""

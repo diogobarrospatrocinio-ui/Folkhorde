@@ -213,6 +213,7 @@ func test_the_event_never_covers_a_mark() -> void:
 	_ring("parada_militar")
 	_tick(0.3)
 	for node: Node in _main.effects.get_children():
-		if node is GeometryInstance3D and (node as GeometryInstance3D).material_override != null:
+		# Numbers are to be read: they stay over everything.
+		if node != _main.effects.damage_numbers and node is GeometryInstance3D and (node as GeometryInstance3D).material_override != null:
 			assert_true((node as GeometryInstance3D).material_override.render_priority < 4, "%s below the marks" % node.name)
 	_leave()
