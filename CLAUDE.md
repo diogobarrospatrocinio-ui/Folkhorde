@@ -279,6 +279,18 @@ Added with the new shop and the new choice of the sock (2026-12-25, by Diogo's r
 - `tools/screenshots.sh`: `--hands=1..6` (the shop with that many weapons), `--pick=K`, `--touched=K`, `--stats` ("Ver tudo"), `--cards=long`; `--socks` also takes the page of each option.
 - `docs/screenshots/loja-e-meias/`.
 
+Added in the Arsenal stage (`docs/ARSENAL.md`, between Parts 2 and 3 of the "Grande Atualização"; it replaces its section 7.1 and what the older entries say about "12 weapons, 3 per family"):
+- **The rule of the weapons ("photo test"):** in a picture without the panel a person can tell which weapons are equipped and which has just attacked. Every weapon is an object of the world that prepares, attacks from its own place and comes back; every shot is an object that flies; every hit leaves its own mark for up to 1 s. Colours of toys, never purple or pink. A new weapon that does not follow this is not finished.
+- **16 weapons, 4 per family.** New: `fita_metrica`, `bolinhas_de_gude`, `caixinha_de_musica`, `pistola_de_agua` (`TapeWeaponData`, `MarbleWeaponData`, `MusicBoxWeaponData`, `JetWeaponData` with their runtimes in `scripts/weapons/`).
+- `scripts/data/weapon_look_data.gd` + `data/weapon_looks/` (`WeaponLookData`: model, how it moves, shot, mark, where the golden patch and the sewn piece go). `scripts/weapons/`: `WeaponRing` (all the weapons around the sock in one mesh, posed by the shader), `WeaponShots` (shots in flight: **the damage happens when they arrive**), `WeaponProps` (what is drawn of them, one MultiMesh per shape), `HitMarks` (marks of the hits, one MultiMesh), `WeaponLedger` (damage of each weapon of the run). Models: `assets/brinquedos/workshop/weapon_toys.gd` → `peca_*.res`, `arma_*.res`, `tiro_*.res`. Limits: 250 triangles per weapon, 40 per shot (a test counts them).
+- **Last level:** each weapon has a rule of its own at level IV, always on the card (`last_key`, `last_short_key`; dimmed with `EffectLine.Mood.DIM` until then). **Families grow with an attribute** (`WeaponFamilyData.grows_with`, `growth`, `growth_most`; `WeaponFamilies.growth_of()`): critical, reach, size of the crew (`GameState.crew_size`; for the holey sock, the toys freed in the wave), effects. Fire (`TrailWeaponData`) is left out: it already grows with the effects.
+- `scripts/juice/damage_numbers.gd` (`DamageNumbers`): one MultiMesh of glyphs from `assets/ui/number_atlas.png` (`tools/generate_number_atlas.py`). White, yellow with "!" for a critical, red for what the sock takes (always shown, even with the numbers off). Damage of the crew shows none; `CrowdManager` shows the ones of the Truques, Badaladas and Remendados by itself. Whoever adds a source of damage that goes on uses `show_steady()`.
+- `scripts/ui/damage_panel.gd` (`DamagePanel`): the bars of the damage per weapon, in the pause and at the end. `CrowdManager.dealt_to` says which row of the ledger gets the damage of now.
+- `AudioManager.play_weapon()`: with many weapons, only the first few sounds of a moment are heard, each one quieter (`AudioConfig`, group Weapons).
+- `scripts/art/weapon_film.gd` + `scenes/art/weapon_film.tscn` + `tools/film_weapons.sh`. `tools/screenshots.sh`: `--fight=S` (S seconds of battle before what is opened, e.g. with `--pause` or `--end`).
+- No abbreviations on the screen ("dmg", "dano/dez"): the words of an effect are a phrase.
+- `docs/screenshots/arsenal/`, `docs/videos/arsenal.mp4`.
+
 ## 10. Autoloads
 
 `GameState` (run state, seed and RNG streams), `EventBus` (global signals), `SaveSystem`, `AudioManager`, `Settings`. Do not add autoloads without recording them here.
@@ -376,6 +388,7 @@ Working commands (run from the project root):
 - `tools/benchmark.sh --replay` → records the best moment during the first half and plays it in the second one, like on the result screen (`PERF replay` line: capture, memory, playback, triangles).
 - `tools/benchmark.sh --quality=low` → the Low quality (the default of the tool is High). Checks the peak of triangles of each one.
 - `tools/benchmark.sh --allies=150` → the full horde of the General (combine with `--final`).
+- `tools/benchmark.sh --weapons` → six weapons at level IV in hand (combine with `--scenario=final`): the worst case of the arsenal.
 - `tools/benchmark.sh --no-outline` → the units without their outline, to measure what the outline costs.
 - `tools/build_models.sh` → rebuilds every mesh in `assets/models/` from primitives (deterministic; run it after changing `scripts/art/`, then commit the `.res` files).
 - `python3 tools/generate_ground.py` → paints the textures of the ground (needs numpy and Pillow; deterministic); `python3 tools/generate_icons.py [--sheet F.png]` → the icons (the sheet needs cairosvg).
@@ -397,6 +410,7 @@ Working commands (run from the project root):
 - `--trick=ID`, `--chime=ID` (robot and pictures: which powers; without them the robot takes the good ones of its path) and `--no-powers` (neither of them). `python3 tools/paths.py --no-powers` plays the same seeds without Truque and Badalada (logs with `_sem` in the same `--out`); its table has the columns truq%, badal% and libert (shares of the damage and of the toys set free).
 - `tools/film_powers.sh DIR shots` → one picture of each Truque and Badalada; `tools/film_powers.sh DIR film OUT.mp4` → one clip of each, joined.
 - `--no-sewing` (robot and `tools/paths.py`): never uses the Mesa de Costura; columns `remen%` and `r/turma` (share of the Remendados in the damage of the crew; goal 20–35 %). `PATCHWORKS=1 tools/film_powers.sh DIR shots|film OUT.mp4`: the first guided sewing and the 7 Remendados. `tools/screenshots.sh`: `--shop --sewing=guide|table|new|show`, `--legends=N --recipes=N`.
+- `tools/film_weapons.sh DIR --set=tesoura:4,geleca:2 [--set=...] [--moments=0.1,0.4] [--allies=N --enemies=N --guardian=jaci --part=onca --quality=low --panel]` → pictures of the weapons attacking in the real game, a set per picture (`SHOT_SIZE=844x390` = a phone); `FILM=OUT.mp4 tools/film_weapons.sh DIR --seconds=2.5 --set=...` → one clip with sound.
 - `tools/playthrough.sh [--out=DIR] [--seed=N] [sock ...]` → that last check (the four socks in parallel; the robot is invincible so that every run reaches wave 15; `--seconds=N` only to try the script).
 - **The human robot (coordinator, 2026-12-24):** every balance measurement uses `--autoplay-dodge` as it is now (`DodgePilot`): 0.3 s of reaction, one attack in five missed. `tools/paths.py` also takes `random_comum|general|furada|bebe` (choices by lot, always that sock). The final balance is Part 3 of the "Grande Atualização".
 - **Long jobs (no waste of time or tokens):** record videos after the robots, never at the same time (the software renderer takes the cores); put the slow steps of the end of a stage (proof, videos, validate, tests, benchmarks, export) in one background script that writes one summary, and read only the summary; a proof that stops goes on where it was, with the same `--out`.

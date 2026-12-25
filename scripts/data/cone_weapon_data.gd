@@ -17,6 +17,8 @@ extends WeaponData
 
 ## From the start of the blow until it hurts: the time the toy takes to get there.
 @export_range(0.0, 0.5, 0.01, "suffix:s") var strike_delay: float = 0.07
+## Whoever takes a step back during that time is still hit.
+@export_range(0.0, 2.0, 0.05, "suffix:m") var strike_slack: float = 0.0
 @export_group("Last level")
 ## Cuts at once whoever would be left with less than this share of its life (never a boss).
 @export var cut_below: PackedFloat32Array = PackedFloat32Array()

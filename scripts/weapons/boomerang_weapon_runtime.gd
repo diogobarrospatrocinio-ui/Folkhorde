@@ -84,11 +84,13 @@ func _begin_half(way: float) -> void:
 	_boss_hit = false
 
 
-## Point of the loop: a long oval from the start to the farthest point.
+## Point of the loop: a long drop, narrow beside the sock (who is near is hit going and coming
+## back) and wide at its far end.
 func _point(way: float) -> Vector3:
 	var axis: Vector3 = _goal - _start
 	var across: Vector3 = Vector3(-axis.z, 0.0, axis.x).normalized() * _hanger.loop_width * _side
-	return _start + axis * (0.5 - 0.5 * cos(way * TAU)) + across * sin(way * TAU)
+	var far: float = 0.5 - 0.5 * cos(way * TAU)
+	return _start + axis * far + across * sin(way * TAU) * far
 
 
 func _fly(delta: float, weapons: WeaponSystem) -> void:

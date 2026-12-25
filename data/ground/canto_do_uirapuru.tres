@@ -10,5 +10,5 @@ lifetime = 0.8
 tick_interval = 5.0
 max_active = 3
 look = 4
-ally_color = Color(1.0, 0.8, 0.95, 1.0)
+ally_color = Color(1.0, 0.9, 0.45, 1.0)
 enemy_color = Color(0.8, 0.3, 0.9, 1.0)

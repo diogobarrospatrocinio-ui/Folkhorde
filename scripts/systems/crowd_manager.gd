@@ -2253,6 +2253,10 @@ func state_digest() -> int:
 	return hash([_alive_count, _position, _velocity, _hp, _max_hp, _type, _level, _team, _flags, _damage, _stun, _root, _confusion, _slow])
 
 
+func get_unit_velocity(index: int) -> Vector3:
+	return _velocity[index]
+
+
 func get_unit_position(index: int) -> Vector3:
 	return _position[index]
 

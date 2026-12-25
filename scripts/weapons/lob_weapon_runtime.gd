@@ -32,6 +32,7 @@ var _slimed: PackedFloat32Array = PackedFloat32Array()
 var _carriers: PackedInt32Array = PackedInt32Array()
 var _carrier_count: int = 0
 var _carry_beats: int = 0
+var _aimed: int = 0
 
 
 func _init(weapon_data: LobWeaponData) -> void:
@@ -74,6 +75,8 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 		_places.append(at)
 		if n == 0:
 			goes_off(at)
+		if n > 0 or boss == null:
+			at = _ahead(crowd, at, weapons.hold_point(self))
 		weapons.shots.throw_to(self, weapons.hold_point(self), at, damage, BUBBLE_HEIGHT)
 
 
@@ -136,6 +139,13 @@ func _carry(weapons: WeaponSystem) -> void:
 			_slimed[j] = now + seconds
 
 
+## Where they will be when the bubble comes down.
+func _ahead(crowd: CrowdManager, at: Vector3, from: Vector3) -> Vector3:
+	var flight: float = Vector2(at.x - from.x, at.z - from.z).length() / maxf(data.look.shot_speed, 1.0)
+	var moved: Vector3 = crowd.get_unit_velocity(_aimed) * flight
+	return at + Vector3(moved.x, 0.0, moved.z)
+
+
 func _fullest(crowd: CrowdManager, count: int, radius: float) -> Vector3:
 	var best: Vector3 = Vector3.INF
 	var most: int = 0
@@ -151,4 +161,5 @@ func _fullest(crowd: CrowdManager, count: int, radius: float) -> Vector3:
 		if around > most:
 			most = around
 			best = at
+			_aimed = _found[k]
 	return best

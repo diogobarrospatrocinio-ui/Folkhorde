@@ -54,7 +54,7 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 func _strike(weapons: WeaponSystem) -> void:
 	var crowd: CrowdManager = weapons.crowd
 	var from: Vector3 = weapons.guardian_position()
-	var reach: float = WeaponData.at_level(_cone.reach, level) * reach_factor()
+	var reach: float = WeaponData.at_level(_cone.reach, level) * reach_factor() + _cone.strike_slack
 	if _found.size() != crowd.unit_capacity():
 		_found.resize(crowd.unit_capacity())
 	var count: int = crowd.get_units_in_radius(from, reach, CrowdManager.TEAM_ENEMY, _found)

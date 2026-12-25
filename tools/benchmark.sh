@@ -15,6 +15,7 @@
 #   tools/benchmark.sh --all        the normal battle and every scenario, with a table at the end
 #   tools/benchmark.sh --quality=low  the Low quality (default: high)
 #   tools/benchmark.sh --allies=150 the horde of the General (default: 120)
+#   tools/benchmark.sh --weapons    six weapons at level IV in hand
 #   tools/benchmark.sh --no-outline the units without their outline: what the outline costs
 # Extra: --duration=SECONDS (default 30). Thresholds can be overridden with the
 # environment variables BENCH_MIN_AVG_FPS, BENCH_MIN_MIN_FPS and BENCH_MAX_CROWD_MS.
@@ -66,6 +67,7 @@ for arg in "$@"; do
 		--final) FINAL=1 ;;
 		--replay) REPLAY=1 ;;
 		--no-outline) NO_OUTLINE=1 ;;
+		--weapons) WEAPONS=1 ;;
 		--allies=*) ALLIES="${arg#--allies=}" ;;
 		--quality=low|--quality=high) QUALITY="${arg#--quality=}" ;;
 		*) echo "Opção desconhecida: $arg" >&2; exit 2 ;;
@@ -115,6 +117,10 @@ fi
 if [[ $REPLAY -eq 1 ]]; then
 	EXTRA_ARGS+=(--replay)
 	MACHINE="$MACHINE-replay"
+fi
+if [[ ${WEAPONS:-0} -eq 1 ]]; then
+	EXTRA_ARGS+=(--full-hands)
+	MACHINE="$MACHINE-weapons"
 fi
 if [[ $NO_OUTLINE -eq 1 ]]; then
 	EXTRA_ARGS+=(--no-unit-outline)

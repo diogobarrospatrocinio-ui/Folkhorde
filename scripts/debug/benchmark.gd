@@ -108,6 +108,8 @@ var _loss: float = 0.0
 var _wave_weights: float = 0.0
 ## Measures what the outline of the units costs (tools/benchmark.sh --no-outline).
 var _no_unit_outline: bool = false
+## Six weapons at the last level (tools/benchmark.sh --weapons).
+var _full_hands: bool = false
 var _actions: ActionSystem
 var _cuca: CucaBoss
 var _patchworks: PatchworkSystem
@@ -166,6 +168,10 @@ func _ready() -> void:
 	_guardian.weapons.crowd = _crowd
 	if _guardian.data.starting_weapon != null:
 		_guardian.weapons.set_weapon_level(_guardian.data.starting_weapon, 1)
+	if _full_hands:
+		_guardian.weapons.clear_weapons()
+		for id: String in ["bolinhas_de_gude", "alfineteiro", "zarabatana", "geleca", "caixinha_de_musica", "arco_da_lua"]:
+			_guardian.weapons.set_weapon_level(load("res://data/weapons/%s.tres" % id) as WeaponData, 4)
 	_crowd.guardian = _guardian
 	_crowd.projectiles = _projectiles
 	_projectiles.crowd = _crowd
@@ -724,6 +730,8 @@ func _read_args() -> void:
 			Settings.set_quality(Settings.Quality.LOW if arg.trim_prefix("--quality=") == "low" else Settings.Quality.HIGH, false)
 		elif arg.begins_with("--allies="):
 			allies = clampi(arg.trim_prefix("--allies=").to_int(), 0, 500)
+		elif arg == "--full-hands":
+			_full_hands = true
 		elif arg == "--no-unit-outline":
 			_no_unit_outline = true
 		elif arg.begins_with("--purify-every="):

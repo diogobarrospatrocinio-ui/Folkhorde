@@ -23,6 +23,7 @@ interval = PackedFloat32Array(0.62, 0.58, 0.54, 0.5)
 damage = PackedFloat32Array(18, 22, 30, 42)
 reach = PackedFloat32Array(3.0, 3.2, 3.5, 3.8)
 angle = 90.0
+strike_slack = 0.25
 look = ExtResource("look")
 cut_below = PackedFloat32Array(0, 0, 0, 0.15)
 last_key = &"WEAPON_TESOURA_LAST"
