@@ -45,6 +45,11 @@ A Parte 2 traz a Mesa de Costura: 7 Remendados, as peças da Furada, os Grandõe
 - 2026-12-25, sem tag (como pedido): Parte 1 e Painel de Tecido juntos na mesma branch.
 - 2026-12-25, sem tag (como na Parte 1): Parte 2 da Grande Atualização concluída na nuvem (Mesa de Costura, 7 Remendados, peças da Furada, Grandões, página do Álbum, loja e cartas com letra maior).
 
+## Loja nova no visual de tecido (2026-12-25, pedido do Diogo; em andamento)
+
+- **Feito:** as manchas rosa do chão (o fogo dos carrinhos inimigos) ficaram menores e mais transparentes, só no desenho (`ground_effect.gdshader`). A área que queima, o dano e os avisos de ataque não mudaram; uma marca fraca no chão ainda mostra a área.
+- **Falta:** a disposição nova da loja e igualar a Mesa de Costura a ela. O zip com o LEIA.md e as imagens não chegou à sessão.
+
 ## Parte 2 da Grande Atualização: Mesa de Costura (2026-12-25)
 
 **Pronta na nuvem, na branch `claude/laughing-hypatia-74qnlq`.** Partiu do commit `5588a9d`. Só a Parte 2 foi feita.
