@@ -442,6 +442,12 @@ func _reason_of_part() -> String:
 	return ""
 
 
+## The balloon of the first sewing says it in the place of the text.
+func show_words(on: bool) -> void:
+	for words: CanvasItem in [_title, _text] as Array[CanvasItem]:
+		words.modulate.a = 1.0 if on else 0.0
+
+
 func _fill_living() -> void:
 	ShopScreen._clear(living_box)
 	_living_buttons.clear()

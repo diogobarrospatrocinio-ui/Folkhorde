@@ -15,12 +15,16 @@ static func make(size: Vector2) -> GroundShadow:
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = size
 	shadow.mesh = plane
+	shadow.material_override = paint()
+	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	shadow.position.y = HEIGHT
+	return shadow
+
+
+static func paint() -> ShaderMaterial:
 	if _material == null:
 		_material = ShaderMaterial.new()
 		_material.shader = SHADER
 		_material.render_priority = 1
 		_material.set_shader_parameter(&"strength", STRENGTH)
-	shadow.material_override = _material
-	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	shadow.position.y = HEIGHT
-	return shadow
+	return _material

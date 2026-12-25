@@ -293,5 +293,8 @@ static func _crown(k: ToyKit, at: Vector3, radius: float) -> void:
 	k.gloss(JEWEL, 1.0, MeshKit.Kind.BLOOM)
 	for n: int in (2 if MeshKit.simple else 3):
 		var a: float = TAU * float(n) / 3.0
-		k.ball(at + Vector3(sin(a), 0.0, -cos(a)) * radius * 1.12 + Vector3(0.0, radius * 1.15, 0.0), Vector3.ONE * radius * 0.26, 4, 2)
-	k.ball(at + Vector3(0.0, radius * 0.75, 0.0), Vector3.ONE * radius * 0.6, 5, 2)
+		var gem: Vector3 = at + Vector3(sin(a), 0.0, -cos(a)) * radius * 1.12 + Vector3(0.0, radius * 1.02, 0.0)
+		k.cone(gem, gem + Vector3(0.0, radius * 0.4, 0.0), radius * 0.28, 4)
+	# Only the upper half: the camera never sees the other one, and every toy of the horde carries
+	# these triangles folded away.
+	k.cone(at + Vector3(0.0, radius * 0.6, 0.0), at + Vector3(0.0, radius * 1.3, 0.0), radius * 0.6, 5)

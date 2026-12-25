@@ -159,7 +159,8 @@ func _write_caption(title: String, below: String) -> void:
 	var box: VBoxContainer = UiStyle.column(0)
 	box.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	box.offset_top = 128.0
+	# The panel of the run is hidden while a Remendado is filmed.
+	box.offset_top = 128.0 if _toy == null else 14.0
 	layer.add_child(box)
 	box.add_child(UiStyle.heading(title, CAPTION_SIZE))
 	var who: Label = UiStyle.label(below, 26, UiStyle.BONE)

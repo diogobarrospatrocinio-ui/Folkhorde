@@ -54,6 +54,8 @@ func begin() -> void:
 	_on = table != null and table.patchworks != null and not (SaveSystem.setting(SewingShow.SEEN, false) as bool) and table.anything_possible()
 	visible = _on
 	step = Step.OPEN
+	if table != null:
+		table.show_words(true)
 	if _on:
 		table.reset()
 		look()
@@ -62,6 +64,8 @@ func begin() -> void:
 func done() -> void:
 	_on = false
 	visible = false
+	if table != null:
+		table.show_words(true)
 
 
 ## The step follows what is on the screen.
@@ -69,6 +73,7 @@ func look() -> void:
 	if not _on:
 		return
 	step = Step.OPEN if not table.visible else (Step.SEW if table.can_sew() else Step.CHOOSE)
+	table.show_words(step != Step.CHOOSE)
 	_count.text = "%d/%d" % [step + 1, Step.size()]
 	_label.text = tr((PART_KEYS if table.patchworks.sews_parts() else TEXT_KEYS)[step])
 
@@ -122,9 +127,14 @@ func _process(delta: float) -> void:
 	var box: Vector2 = _balloon.size * k
 	var at: Rect2 = goals[0].get_global_rect()
 	var place: Vector2 = Vector2(at.get_center().x - box.x * 0.5, at.end.y + GAP * k)
-	if step == Step.SEW:
-		# Above the button there is only what the Remendado does.
-		place = Vector2(at.position.x - box.x - GAP * k, at.get_center().y - box.y * 0.5)
+	# The sum stays in sight: the balloon covers only the text beside it, which says the same, or
+	# the empty places below it.
+	var sew: Rect2 = (shop.find_child("Sew", true, false) as Control).get_global_rect()
+	if step == Step.CHOOSE:
+		place = Vector2(sew.position.x, at.end.y + GAP * k)
+	elif step == Step.SEW:
+		var next: Rect2 = (shop.find_child("NextWave", true, false) as Control).get_global_rect()
+		place = Vector2(next.position.x - box.x - GAP * k, next.get_center().y - box.y * 0.5)
 	_balloon.position = place.clamp(Vector2(12.0, 12.0), (size - box - Vector2(12.0, 12.0)).max(Vector2(12.0, 12.0)))
 
 

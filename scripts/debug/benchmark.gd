@@ -36,6 +36,10 @@ const EDGE_INSET: float = 1.0
 const CUCA: CucaBossData = preload("res://data/bosses/cuca.tres")
 const CHIMES: ChimeConfig = preload("res://data/chime_config.tres")
 const REPLAY_CONFIG: ReplayConfig = preload("res://data/replay_config.tres")
+const PATCHWORKS: PatchworkConfig = preload("res://data/patchwork_config.tres")
+## The Remendados of the General, all at the last level, in the scenes of the end of a run.
+const PATCHWORKS_LIVING: int = 6
+const PATCHWORK_SCENARIOS: PackedStringArray = ["wave14", "final", "chain", "chimes"]
 const MIRROR_BODIES: int = 150
 const CHIME_SECONDS: float = 2.5
 const BENCHMARK_SEED: int = 20260202
@@ -106,6 +110,7 @@ var _wave_weights: float = 0.0
 var _no_unit_outline: bool = false
 var _actions: ActionSystem
 var _cuca: CucaBoss
+var _patchworks: PatchworkSystem
 var _chime: ChimeSystem
 var _chime_timer: float = 0.0
 var _chimes_done: int = 0
@@ -184,6 +189,8 @@ func _ready() -> void:
 		_start_relics()
 	if _scenario == "wave14":
 		_start_wave_14()
+	if _final_battle or PATCHWORK_SCENARIOS.has(_scenario):
+		_start_patchworks()
 	if _with_replay:
 		_recorder = ReplayRecorder.new()
 		_recorder.config = REPLAY_CONFIG
@@ -208,6 +215,7 @@ func _physics_process(delta: float) -> void:
 	if not _finished and _preview == null:
 		var tp: int = PerfProbe.begin()
 		_top_up()
+		_step_patchworks()
 		PerfProbe.finish(PerfProbe.Slot.BENCH_TOP_UP, tp)
 		if _final_battle:
 			_step_final_battle()
@@ -332,6 +340,37 @@ func _make_actions() -> void:
 	add_child(_actions)
 	_actions.setup(_crowd, _guardian, _ground_effects, _effects.particles)
 	_actions.strikes = _effects.strikes
+
+
+func _start_patchworks() -> void:
+	if _actions == null:
+		_make_actions()
+	_guardian.data = _guardian.data.duplicate() as GuardianData
+	_guardian.data.patchwork_cap = PATCHWORKS_LIVING
+	_patchworks = PatchworkSystem.new()
+	_patchworks.config = PATCHWORKS
+	_patchworks.effects = _effects
+	add_child(_patchworks)
+	_patchworks.setup(_crowd, _guardian, _actions, RunBuild.new())
+	# The last recipes are the heaviest ones; the first one stays out.
+	for k: int in PATCHWORKS_LIVING:
+		_patchworks.levels[PATCHWORKS.recipes[k + 1].id] = PATCHWORKS.recipes[k + 1].top_level()
+
+
+## Sews again whatever came apart, one per tick.
+func _step_patchworks() -> void:
+	if _patchworks == null or _patchworks.living.size() >= PATCHWORKS_LIVING:
+		return
+	for k: int in PATCHWORKS_LIVING:
+		var recipe: PatchworkData = PATCHWORKS.recipes[k + 1]
+		if _patchworks.toy_of(recipe.id) != null:
+			continue
+		_patchworks.threads = 1
+		for unit: UnitData in recipe.toys():
+			for n: int in _patchworks.cost():
+				_crowd.spawn_over_cap(_crowd.type_index_of(unit.id), _guardian.global_position, 1)
+		_patchworks.sew(recipe)
+		return
 
 
 ## The threats of the wave 14, as in the game: marked lines, jumps of the elites, hunters, the
@@ -562,6 +601,8 @@ func _finish(now: int) -> void:
 	if _final_battle:
 		print("PERF final_battle chimes=%d mirror=%d corrupted=%d ground_zones=%d" % [
 			_chimes_done, _crowd.mirror_count(), _cuca.corrupted_total, _ground_effects.active_count()])
+	if _patchworks != null:
+		print("PERF patchworks living=%d sewn=%d" % [_patchworks.living.size(), _patchworks.sewn_total])
 	if _scenario == "chain":
 		print("PERF chain waves=%d in_chain=%d converted=%d" % [_effects.conversion.waves_total, _effects.conversion.chain_total, _effects.conversion.converted_total])
 	if _threats != null:

@@ -32,6 +32,8 @@ var sewn_total: int = 0
 var falls_total: int = 0
 var parts_total: int = 0
 
+## The shadows of all the living ones, in one draw call.
+var _shadows: MultiMesh
 ## Pieces of each toy already used (per unit id).
 var _used_pieces: Dictionary[StringName, int] = {}
 
@@ -201,6 +203,8 @@ func _bring(recipe: PatchworkData, level: int) -> PatchworkToy:
 	toy.learn(level)
 	toy.rest_left = config.first_rest + 0.7 * float(living.size())
 	if crowd.drawing:
+		if _shadows == null:
+			_make_shadows()
 		toy.body = PatchworkBody.new()
 		toy.body.dress(recipe)
 		add_child(toy.body)
@@ -210,6 +214,35 @@ func _bring(recipe: PatchworkData, level: int) -> PatchworkToy:
 	for unit: UnitData in recipe.toys():
 		crowd.lend_force(crowd.type_index_of(unit.id), config.tribe_force)
 	return toy
+
+
+func _make_shadows() -> void:
+	var square: PlaneMesh = PlaneMesh.new()
+	square.size = Vector2.ONE
+	_shadows = MultiMesh.new()
+	_shadows.transform_format = MultiMesh.TRANSFORM_3D
+	_shadows.mesh = square
+	_shadows.instance_count = config.recipes.size()
+	_shadows.visible_instance_count = 0
+	var node: MultiMeshInstance3D = MultiMeshInstance3D.new()
+	node.name = "Shadows"
+	node.multimesh = _shadows
+	node.material_override = GroundShadow.paint()
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# They follow the interpolated bodies, every rendered frame.
+	node.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	add_child(node)
+
+
+func _process(_delta: float) -> void:
+	if _shadows == null:
+		return
+	var shown: int = 0
+	for toy: PatchworkToy in living:
+		if toy.body != null:
+			_shadows.set_instance_transform(shown, toy.body.shadow_place())
+			shown += 1
+	_shadows.visible_instance_count = shown
 
 
 ## It came apart: small toys of both kinds go back to the crew.

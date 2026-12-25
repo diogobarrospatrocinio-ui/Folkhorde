@@ -5,7 +5,7 @@ extends Button
 
 const SILHOUETTE: Color = Color(0.09, 0.06, 0.17)
 ## The number, and the word of its unit in small letters.
-const UNIT_LINE: String = "%s [font_size=19]%s[/font_size]"
+const UNIT_LINE: String = "%s [font_size=18]%s[/font_size]"
 
 var icon_side: float = 118.0
 var _name: Label
@@ -64,6 +64,7 @@ func show_thing(image: Texture2D, title: String, have: int, need: int, unit_word
 	_show(image, title)
 	var enough: bool = have >= need
 	_count.visible = have >= 0
+	_count.add_theme_font_size_override(&"normal_font_size", 32 if have < 10 else 27)
 	_count.text = UNIT_LINE % [StatText.paint("%d/%d" % [have, need], UiStyle.MOSS if enough else UiStyle.RED), StatText.paint(unit_word, UiStyle.MUTED)]
 	Fabric.card_button(self, UiStyle.MOSS if enough or have < 0 else UiStyle.RED, Fabric.FELT_LIGHT)
 
