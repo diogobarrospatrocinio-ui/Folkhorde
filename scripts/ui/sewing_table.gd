@@ -298,7 +298,7 @@ func _fill_toys() -> void:
 	line.add_child(_threads)
 	var words: Label = UiStyle.label("", 23, Fabric.CREAM)
 	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Fabric.fill_label(words, tr(&"SEW_THREADS"), 23, 16, Vector2(THREAD_SIZE.x - 30.0, 34.0))
+	Fabric.fill_label(words, tr(&"SEW_THREADS"), 23, 16, Vector2(THREAD_SIZE.x - 46.0, 34.0))
 	column.add_child(words)
 	_toys_box.add_child(plate)
 
@@ -324,7 +324,7 @@ func _toy_button(unit: UnitData) -> Button:
 	var text: String = tr(unit.short_name_key) if from <= wave else tr(&"SEW_FROM_WAVE") % from
 	var words: Label = UiStyle.label("", 24, Fabric.CREAM)
 	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Fabric.fill_label(words, text, 24, 16, Vector2(TOY_SIZE.x - 26.0, 32.0))
+	Fabric.fill_label(words, text, 24, 16, Vector2(TOY_SIZE.x - 42.0, 32.0))
 	column.add_child(words)
 	button.pressed.connect(press_toy.bind(unit))
 	if not open:

@@ -215,3 +215,39 @@ func test_the_texts_of_the_page_fit() -> void:
 				assert_true((card as Control).size.is_equal_approx(RecipesPage.CARD), "%s %s keeps its size: %s" % [locale, card.name, (card as Control).size])
 			page.queue_free()
 	TranslationServer.set_locale("pt_BR")
+
+
+func _press(action: StringName) -> void:
+	for down: bool in [true, false]:
+		var event: InputEventAction = InputEventAction.new()
+		event.action = action
+		event.pressed = down
+		Input.parse_input_event(event)
+		await tree().process_frame
+		await tree().process_frame
+
+
+## Only with the buttons of a controller (the keyboard uses the same actions): to the Mesa, sew,
+## go on, back to the shop.
+func test_everything_is_done_with_a_controller() -> void:
+	await _open(COMMON, true)
+	_allies(&"sapo", 5)
+	_allies(&"morcego", 5)
+	var shop: ShopScreen = _shop(1)
+	tree().paused = true
+	await _press(&"formation_next")
+	assert_true(shop.table.visible, "RB opens the Mesa")
+	var focus: Control = shop.get_viewport().gui_get_focus_owner()
+	assert_true(focus != null and focus.name == &"Sew", "the focus waits on the button: %s" % focus)
+	await _press(&"ui_accept")
+	assert_eq(_main.patchworks.living.size(), 1, "A sews")
+	assert_true(shop.table.cinema.visible, "the cinematic plays")
+	shop.table.cinema.skip()
+	await tree().process_frame
+	await _press(&"ui_accept")
+	assert_false(shop.table.cinema.visible, "A goes on")
+	focus = shop.get_viewport().gui_get_focus_owner()
+	assert_true(focus != null and shop.is_ancestor_of(focus) and focus.is_visible_in_tree(), "something is selected again: %s" % focus)
+	await _press(&"formation_prev")
+	assert_false(shop.table.visible, "LB goes back to the shop")
+	await _close()

@@ -261,6 +261,15 @@ Added when Part 1 and the cloth panel were joined (2026-12-25; behaviour, number
 - `tools/screenshots.sh`: `--options`, `--upgrade` (the change of the Truque).
 - `docs/screenshots/painel-tecido-parte-1/`.
 
+Added in the Grande Atualização, Parte 2 (Mesa de Costura, section 6 of the document):
+- **Rules:** `scripts/patchwork/patchwork_system.gd` (`PatchworkSystem`: Linhas Douradas, cost, sewing, falls, pieces of the holey sock) and `patchwork_toy.gd` (`PatchworkToy`, one normal node per living Remendado; its row in the crowd is a guest of kind `SEWN`: outside the cap, never drawn by the crowd, 3 of Força for both tribes through `tribe_force`). `scripts/gameplay/patchwork_body.gd` and `patchwork_pose.gd`: the looks.
+- **Data:** `scripts/data/patchworks/` (`PatchworkData` and one class per way of working, `PatchworkConfig`, `PatchworkRigData`, `WeaponPartData`), `data/patchworks/` (7 recipes, `parts/` = the 6 pieces of the holey sock), `data/patchwork_config.tres`. Limit and price by sock: `GuardianData.patchwork_cap`, `stitch_force_cost`, `golden_threads_start`.
+- **Screens:** `scripts/ui/sewing_table.gd` (`SewingTable`, a page of the shop), `sewing_slot.gd`, `sewing_guide.gd` (`SewingGuide`, the first sewing in 3 steps), `sewing_show.gd` (`SewingShow`, the cinematic; skipped with any key from the second time on), `part_patch.gd`, `tab_glow.gd`, `fabric/patchwork_row.gd` (icons of the living ones on the panel), `recipes_page.gd` (page of the album; the whole page gives the look `SaveSystem.LOOK_PATCHES`). The save keeps the recipes found (`"recipes"`).
+- **Shop:** only the 4 main attributes in sight (`StatsPanel`), the 14 on top (`StatsSheet`, `StatsGrid`). `FitBox.grow`: a screen drawn for a phone grows on a computer too.
+- **Text that always fits:** `Fabric.fill_label()` / `fill_rich()` write as large as the room allows. `tests/test_cards_fit.gd` lays out every card, offer and ficha in both languages; a new item is covered by itself.
+- **Grandões:** level 2 = Grandão, level 3 = Chefão; patch of cloth on the body in `unit.gdshader` (`big_patch`, `giant_patch`), `CrowdConfig.big_jump_*`. The words "veterano" and "fusão" never appear on the screen (a test looks for them).
+- `docs/screenshots/grande-parte-2/`, `docs/videos/grande-parte-2.mp4`.
+
 ## 10. Autoloads
 
 `GameState` (run state, seed and RNG streams), `EventBus` (global signals), `SaveSystem`, `AudioManager`, `Settings`. Do not add autoloads without recording them here.
@@ -378,6 +387,7 @@ Working commands (run from the project root):
   4. No other test is added on top of these.
 - `--trick=ID`, `--chime=ID` (robot and pictures: which powers; without them the robot takes the good ones of its path) and `--no-powers` (neither of them). `python3 tools/paths.py --no-powers` plays the same seeds without Truque and Badalada (logs with `_sem` in the same `--out`); its table has the columns truq%, badal% and libert (shares of the damage and of the toys set free).
 - `tools/film_powers.sh DIR shots` → one picture of each Truque and Badalada; `tools/film_powers.sh DIR film OUT.mp4` → one clip of each, joined.
+- `--no-sewing` (robot and `tools/paths.py`): never uses the Mesa de Costura; columns `remen%` and `r/turma` (share of the Remendados in the damage of the crew; goal 20–35 %). `PATCHWORKS=1 tools/film_powers.sh DIR shots|film OUT.mp4`: the first guided sewing and the 7 Remendados. `tools/screenshots.sh`: `--shop --sewing=guide|table|new|show`, `--legends=N --recipes=N`.
 - `tools/playthrough.sh [--out=DIR] [--seed=N] [sock ...]` → that last check (the four socks in parallel; the robot is invincible so that every run reaches wave 15; `--seconds=N` only to try the script).
 - **The human robot (coordinator, 2026-12-24):** every balance measurement uses `--autoplay-dodge` as it is now (`DodgePilot`): 0.3 s of reaction, one attack in five missed. `tools/paths.py` also takes `random_comum|general|furada|bebe` (choices by lot, always that sock). The final balance is Part 3 of the "Grande Atualização".
 - **Long jobs (no waste of time or tokens):** record videos after the robots, never at the same time (the software renderer takes the cores); put the slow steps of the end of a stage (proof, videos, validate, tests, benchmarks, export) in one background script that writes one summary, and read only the summary; a proof that stops goes on where it was, with the same `--out`.

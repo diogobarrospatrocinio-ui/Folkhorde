@@ -585,12 +585,17 @@ func _build() -> void:
 	var scroll: ScrollContainer = ScrollContainer.new()
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.custom_minimum_size = Vector2(0.0, OWNED_SIZE.y + 10.0)
+	scroll.custom_minimum_size = Vector2(0.0, OWNED_SIZE.y + 14.0)
 	scroll.follow_focus = true
 	var things: HBoxContainer = UiStyle.row(0, BoxContainer.ALIGNMENT_BEGIN)
 	things.add_child(_owned_box)
 	things.add_child(table.living_box)
-	scroll.add_child(things)
+	# Room for the thick border of the selected one, which would be cut at the edge.
+	var room: MarginContainer = MarginContainer.new()
+	room.add_theme_constant_override(&"margin_top", 7)
+	room.add_theme_constant_override(&"margin_bottom", 7)
+	room.add_child(things)
+	scroll.add_child(room)
 	row.add_child(scroll)
 	_reroll = UiStyle.button("", 25, Vector2(320.0, 72.0), &"")
 	_reroll.name = "Reroll"

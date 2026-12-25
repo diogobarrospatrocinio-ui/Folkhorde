@@ -35,7 +35,10 @@ func _build(box: Vector2) -> void:
 	column.add_child(_picture)
 	_name = UiStyle.label("", 27, Fabric.CREAM)
 	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_name.custom_minimum_size = Vector2(box.x - 24.0, 0.0)
+	_name.custom_minimum_size = Vector2(box.x - 44.0, 0.0)
+	_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_name.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_name.add_theme_constant_override(&"line_spacing", -4)
 	column.add_child(_name)
 	_count = UiStyle.rich(32)
 	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -86,8 +89,12 @@ func _show(image: Texture2D, title: String) -> void:
 	_picture.modulate = Color.WHITE
 	_mark.visible = false
 	_name.visible = true
-	_name.add_theme_font_size_override(&"font_size", Fabric.font_size_for(title, 27, custom_minimum_size.x - 26.0))
-	_name.text = title
+	# One long word gets smaller; more words may take a second line.
+	var width: float = custom_minimum_size.x - 44.0
+	var largest: int = 27
+	for word: String in title.split(" "):
+		largest = mini(largest, Fabric.font_size_for(word, 27, width - 6.0))
+	Fabric.fill_label(_name, title, largest, 16, Vector2(width, 72.0))
 
 
 func _clear_patch() -> void:

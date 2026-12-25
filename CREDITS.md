@@ -32,6 +32,9 @@ Os 42 efeitos em `assets/audio/sfx/` foram **gerados pelo próprio projeto** com
 |---|---|
 | `conversion_bell.wav`, `purification_choir.wav` | A tesourinha que corta um fio e a Tesourada |
 | `hit.wav`, `death.wav`, `guardian_hurt.wav` | Golpes, brinquedo que cai e pano que rasga |
+| `golden_thread.wav`, `sew_stitch.wav`, `sew_fright.wav`, `sew_awake.wav`, `patchwork_fall.wav` | Linha Dourada, pontos da costura, o susto, o Remendado que acorda e o que se descostura |
+| `cry_*.wav` (7) | A voz de cada Remendado |
+| `big_toy.wav` | Três brinquedos que viram um Grandão |
 | `luz_pickup.wav`, `fusion.wav`, `level_up.wav` | Retalho recolhido, costura de três brinquedos em um e subir de nível |
 | `elite_fall.wav` | Um brinquedo gigante derrotado |
 | `blowgun.wav`, `club.wav`, `bow.wav`, `bolas.wav`, `rattle.wav`, `drum.wav`, `fire.wav`, `weapon_crit.wav` | Estilingue, régua, agulha, ioiô, chocalho, tambor, fogo e o golpe crítico |

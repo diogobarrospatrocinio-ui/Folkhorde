@@ -169,6 +169,9 @@ func _ready() -> void:
 				_trick = value
 			"--chime":
 				_chime = value
+			"--locale":
+				Settings.locale = value
+				Settings.apply_locale()
 			"--mirror":
 				_with_boss = true
 				_mirror = true
