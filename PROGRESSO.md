@@ -1,6 +1,6 @@
 # PROGRESSO — Meia-Noite (antes: Folkhorde)
 
-> **Branch atual do trabalho: `claude/gracious-mayer-6fwlt1`** (desde 2026-12-24). Ela continua a `claude/affectionate-carson-j8nbbp`, que parou no fim da Etapa Tema. No GitHub Desktop, clique em **Fetch origin**, escolha esta em **Current branch** e clique em **Pull origin**.
+> **Branch atual do trabalho: `claude/busy-lovelace-h7l2ww`** (desde 2026-12-25). Ela continua a `claude/gracious-mayer-6fwlt1`, que parou no fim da Parte 1 da Grande Atualização. No GitHub Desktop, clique em **Fetch origin**, escolha esta em **Current branch** e clique em **Pull origin**.
 
 > **Como voltar ao tema antigo:** no GitHub Desktop, escolha `claude/admiring-maxwell-g4uf8i` em **Current branch**. É o jogo do folclore, com as mesmas regras de hoje. Nada foi apagado.
 
@@ -40,6 +40,50 @@ A Etapa Personagens e Arsenal traz 12 armas em 4 famílias, 4 meias com regras p
 - 2026-12-23, sem tag (pendente): Etapa de Escolhas concluída na nuvem (armas compradas e combinadas na loja, 40 relíquias, 16 Dons, 13 atributos, 6 caminhos, 2 guardiões com estilos próprios, 5 Noites, prova com o robô).
 - 2026-12-24, sem tag (pendente): Etapa Tema concluída na nuvem (o folclore virou brinquedos à meia-noite: arte, nome, textos, 88 ícones, música e sons; regras e partidas idênticas).
 - 2026-12-24, sem tag (pendente): Etapa Personagens e Arsenal concluída na nuvem, com três meias fora da meta de vitórias (12 armas em 4 famílias, 4 meias jogáveis com regras próprias, tela em forma de varal, 8 achados exclusivos, ícone e tela de carregamento próprios, folga de triângulos, prova com o robô).
+- 2026-12-25, sem tag (como pedido): Painel de Tecido concluído na nuvem (painel da corrida, Retalhos no chão, loja, cartas e "Escolha a meia" com acabamento de pano; só aparência).
+
+## Painel de Tecido (2026-12-25, pedido curto entre a Parte 1 e a Parte 2 da Grande Atualização)
+
+**Pronto. Só mudou a aparência: nenhum número do jogo mudou e não houve teste de equilíbrio.** Sem tag e sem pull request, como pedido.
+
+### O que mudou
+
+- **Painel da corrida** montado com as peças prontas: fita métrica do nível no topo, vida de tricô com fio solto (abaixo de 35% o coração rasga e pulsa), remendo da turma com o brinquedo mais comum e "5/68", etiqueta da onda (vermelha e com pulinho nos últimos 5 segundos), Retalhos, pausa, Truque com anel e segundos, relógio de 12 marcas do Grande Show e direcional novo no mesmo lugar.
+- **Sem palavras na corrida:** a frase "Força da turma" saiu. Os nomes aparecem por 3 segundos na primeira partida e sempre na pausa. O nome da formação aparece por 3 segundos quando ela muda.
+- **Meia Furada:** tesoura e "Livres +45%" no lugar da turma.
+- **Chefe:** barra de tricô roxa embaixo da etiqueta, que mostra só a onda. Se o chefe passar por trás, a barra vai para baixo da tela e volta.
+- **Computador:** o direcional some e os botões mostram a tecla (ou o botão do controle).
+- **Retalhos no chão:** as lascas laranja **eram os próprios Retalhos**. Agora são quadradinhos de pano com costura e contorno escuro. Pulam ao cair, quicam uma vez, balançam, voam até a meia e soltam um brilho que sobe até o remendo. Em sequência, o som fica mais agudo. O valor, o lugar e o ímã são os mesmos.
+- **Loja e cartas:** feltro, costura, botões de roupa e o remendo dos Retalhos. O preço virou desenho e número. A cor da raridade é a barra da carta.
+- **Escolha a meia:** só a vantagem e a desvantagem, em letra cerca de 40% maior. O botão **Ver mais** abre vida, velocidade, luz, armas, turma, cura, Truque e as regras da meia. A ficha da Furada cabe inteira, com as cinco linhas dos brinquedos livres, em português e em inglês (há um teste automático para isso).
+
+### Avisos para o coordenador
+
+1. O pedido fala em 8 Truques, mas **o jogo só tem 4**: Chulé (veio pronto), Assobio, Remendo e Cambalhota (desenhados agora). Os outros 4 não foram desenhados, porque ainda não existem.
+2. A "Badalada" do pedido se chama **Grande Show** no jogo. O nome ficou, só o desenho mudou.
+3. **O laço e o rolo de pano estão prontos, mas ainda não aparecem**, porque hoje todo Retalho vale 1. Laço a partir de 3 e rolo a partir de 10, em `data/luz_pickup_config.tres`. A foto dos Retalhos mostra os três de propósito.
+4. O botão da formação não veio nas peças. Usei a base do Truque com o desenho que já existia.
+5. O menu de pausa, as opções e o álbum continuam com o acabamento antigo: não estavam no pedido.
+
+### Conferido na nuvem
+
+- `tools/validate.sh`: zero erros e zero avisos. `tools/test.sh`: 451 testes, todos passaram (11 novos, só do painel).
+- Medição rápida de 10 s na nuvem (sem placa de vídeo, então o FPS não vale): 53 chamadas de desenho (limite 100) e 286 mil triângulos (limite 500 mil). **O FPS no celular do Diogo ainda não foi medido.**
+- Fotos em 844×390 e 1920×1080: `docs/screenshots/painel-tecido/` (as 4 meias com 100% e 20% de vida, chefe, loja, cartas, Retalhos no chão, "Escolha a meia" e "Ver mais").
+- Web: `folkhorde-web-painel-tecido.zip` (21 MB), entregue na conversa. O arquivo não vai para o GitHub.
+
+### Checklist manual (para o Diogo testar)
+
+- [ ] No celular, na primeira partida, os nomes das peças aparecem por 3 segundos e somem.
+- [ ] Dá para ler vida, turma, onda e Retalhos sem esforço, e nada fica atrás da câmera do aparelho.
+- [ ] Com pouca vida, o coração rasga e pulsa.
+- [ ] Um brinquedo derrotado fora da luz solta um pano que pula, quica e balança. Chegando perto, ele voa até você.
+- [ ] Pegando vários em sequência, o som fica cada vez mais agudo.
+- [ ] Um ataque marcado no chão continua visível por cima dos Retalhos.
+- [ ] Na onda 5, a barra roxa do chefe fica embaixo da etiqueta e nunca cobre o chefe.
+- [ ] Em "Escolha a meia", a vantagem e a desvantagem são fáceis de ler, e "Ver mais" abre e fecha com o toque.
+- [ ] Na Furada, "Ver mais" mostra tudo sem cortar nada.
+- [ ] No computador, os botões mostram Espaço, Shift, Q / E e Esc.
 
 ## Ajuste de equilíbrio (interrompido a pedido do Diogo, 2026-12-24)
 
@@ -1181,6 +1225,8 @@ Etapa de Escolhas (exceção ao congelamento, autorizada pelo coordenador):
 206. **Tag da reserva só na nuvem:** o GitHub recusou o envio (erro 403). A reserva é a branch `claude/eager-ptolemy-c5osbw`, mais o código do commit no topo deste arquivo.
 
 ## Resumo para o coordenador (3 a 5 linhas, PT-BR: o que ficou pronto, benchmark, problemas, decisões pendentes)
+
+**Painel de Tecido (2026-12-25):** pronto, só aparência, sem teste de equilíbrio. Decidir: os outros 4 Truques citados no pedido não existem no jogo; "Badalada" continua se chamando Grande Show; laço e rolo de pano só aparecem quando houver Retalhos que valem mais de 1.
 
 Etapa Personagens e Arsenal pronta na nuvem, sem tag: 12 armas em 4 famílias, 4 meias com regras próprias, varal, 8 achados, ícone e carregamento próprios. Prova única com 40 seeds novas: Comum 40% (na meta), General 20%, Furada 82%, De Bebê 85% e ao acaso 48%, fora da meta. Depois dela, um ajuste com robô mais humano foi interrompido a pedido do Diogo: o acaso caiu para 2 vitórias em 50, mas as boas escolhas também perdem quase sempre. O equilíbrio final será feito na Parte 3 da Grande Atualização. Pior caso com 360 mil triângulos na Alta e 183 mil na Baixa.
 

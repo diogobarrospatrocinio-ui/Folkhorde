@@ -6,6 +6,8 @@ extends Resource
 
 @export var id: StringName = &""
 @export var name_key: StringName = &""
+## Picture on its button.
+@export var icon: Texture2D
 @export_range(0.0, 600.0, 0.5, "suffix:s") var cooldown: float = 15.0
 @export_range(0.1, 120.0, 0.1, "suffix:s") var duration: float = 5.0
 @export var modifiers: Array[StatModifierData] = []

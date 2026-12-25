@@ -161,7 +161,7 @@ layer = 11
 script = ExtResource("26_boss_bar")
 
 [node name="CucaBalloon" type="CanvasLayer" parent="."]
-layer = 12
+layer = 21
 script = ExtResource("49_balloon")
 config = ExtResource("48_voice_config")
 

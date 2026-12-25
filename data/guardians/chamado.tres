@@ -1,11 +1,13 @@
 [gd_resource type="Resource" script_class="RallyAbilityData" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons/truque_chamado.svg" id="icon"]
 [ext_resource type="Script" path="res://scripts/data/rally_ability_data.gd" id="1_rally_ability_data"]
 [ext_resource type="Resource" path="res://data/ground/chamado.tres" id="2_chamado"]
 [ext_resource type="Resource" path="res://data/ground/chamado_chegada.tres" id="3_chegada"]
 
 [resource]
 script = ExtResource("1_rally_ability_data")
+icon = ExtResource("icon")
 id = &"chamado"
 name_key = &"ABILITY_CHAMADO"
 cooldown = 12.0

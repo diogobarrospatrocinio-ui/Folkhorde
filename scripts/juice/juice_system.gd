@@ -16,6 +16,9 @@ const BLOW_HEIGHT: float = 0.7
 ## Seconds between two purple bursts while the mirror army rises.
 const RISE_BURST_INTERVAL: float = 0.05
 const RISE_RADIUS: float = 9.0
+## Scraps picked up in a row: half tones above the first one, and the pause that starts again.
+const SCRAP_SCALE: Array[int] = [0, 2, 4, 7, 9, 12, 14, 16, 19]
+const SCRAP_PAUSE_MSEC: int = 900
 const GUARDIAN_HIT_COLOR: Color = Color(1.0, 0.25, 0.2)
 
 @export var config: JuiceConfig
@@ -30,6 +33,8 @@ var strikes: Strikes
 ## Effects shown (tests, the run log).
 var purification_effects: int = 0
 
+var _scrap_note: int = 0
+var _last_scrap_msec: int = 0
 var _last_melee_hits: int = 0
 var _last_ally_hits: int = 0
 var _last_vortices: int = 0
@@ -304,4 +309,16 @@ func _step_rise(delta: float) -> void:
 
 
 func _on_luz_collected(_amount: int, _position: Vector3) -> void:
-	AudioManager.play_sfx(&"luz_pickup")
+	# One after another they climb a scale; after a pause it starts again.
+	var now: int = Time.get_ticks_msec()
+	if now - _last_scrap_msec > SCRAP_PAUSE_MSEC:
+		_scrap_note = 0
+	_last_scrap_msec = now
+	if AudioManager.play_sfx(&"luz_pickup", scrap_pitch(_scrap_note)):
+		_scrap_note += 1
+
+
+## Pitch of the scrap number [param note] in a row: a scale without sad notes.
+static func scrap_pitch(note: int) -> float:
+	var step: int = mini(note, SCRAP_SCALE.size() - 1)
+	return pow(2.0, float(SCRAP_SCALE[step]) / 12.0)

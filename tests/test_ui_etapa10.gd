@@ -324,7 +324,7 @@ func test_the_bar_and_the_name_never_cover_the_boss() -> void:
 			main.boss_bar.keep_clear()
 			moved[main.boss_bar._at_top] += 1
 			assert_eq(BossBar.covered(main.boss_bar.bar_rect(), main.boss_bar.boss_points()), 0, "%s at %s is behind its bar" % [data.id, way])
-		assert_true(moved[true] > 0 and moved[false] > moved[true], "%s: mostly at the bottom, away when it has to be (%s)" % [data.id, moved])
+		assert_true(moved[false] > 0 and moved[true] > moved[false], "%s: mostly under the tag of the wave, away when it has to be (%s)" % [data.id, moved])
 		boss.global_position = main.guardian.global_position + Vector3(0.0, 0.0, 5.0)
 		main.boss_bar.keep_clear()
 		main.effects.overlay.big_text("X", 1.0, Color.WHITE, 90)

@@ -899,6 +899,20 @@ func sacrificable_force(type_index: int) -> int:
 	return total
 
 
+## The ally type with the most bodies, or -1.
+func most_common_ally() -> int:
+	var best: int = -1
+	var best_count: int = 0
+	for t: int in _type_count:
+		var count: int = 0
+		for level: int in range(1, _level_slots):
+			count += count_allies(t, level)
+		if count > best_count:
+			best_count = count
+			best = t
+	return best
+
+
 ## The ally type with the most Force the Oferenda can take, or -1.
 func most_numerous_type() -> int:
 	var best: int = -1

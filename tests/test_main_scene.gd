@@ -178,7 +178,7 @@ func test_enemies_spawn_and_the_guardian_fights() -> void:
 	await _teardown()
 
 
-func test_run_starts_with_five_sapos_and_shows_the_force() -> void:
+func test_run_starts_with_five_sapos_and_shows_the_crew() -> void:
 	await _setup()
 	var crowd: CrowdManager = _main.get_node("Arena/CrowdManager") as CrowdManager
 	assert_eq(crowd.ally_count, 5, "5 starting allies")
@@ -189,7 +189,7 @@ func test_run_starts_with_five_sapos_and_shows_the_force() -> void:
 			assert_eq(crowd.get_type_index(i), sapo, "starting allies are Sapos")
 	var hud: Hud = _main.get_node("Hud") as Hud
 	hud.refresh()
-	assert_eq(hud.force_text(), "5", "HUD shows the Legion Force")
+	assert_eq(hud.crew_text(), "5/%d" % crowd.ally_cap, "the patch shows the allies and their limit")
 	assert_false(_guardian.fury.unlocked, "Fury is locked at the start of the run")
 	assert_false(_guardian.is_furious(), "5 allies at the start: no Fury (needs 15 allies once)")
 	assert_false(hud.is_fury_shown(), "HUD does not show Fury at the start")

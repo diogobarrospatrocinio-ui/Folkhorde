@@ -84,7 +84,7 @@ func test_the_balloon_stays_clear_of_the_interface_in_the_fight() -> void:
 		main.cuca_balloon.say(tr(line.text_key))
 		var box: Rect2 = main.cuca_balloon.balloon_rect().merge(Rect2(main.cuca_balloon.HOME, Vector2(128.0, 128.0)))
 		assert_false(box.intersects(main.boss_bar.bar_rect()), "%s over the boss bar" % line.text_key)
-		for node_name: String in ["Life", "Skills", "Formation", "Wave", "LegionForce"]:
+		for node_name: String in ["Life", "Skills", "Formation", "Wave", "Crew", "Scraps", "Level"]:
 			assert_false(box.intersects((main.hud.find_child(node_name, true, false) as Control).get_global_rect()), "%s over %s" % [line.text_key, node_name])
 		assert_true(box.end.x < 700.0, "far from the Guardian")
 	main.cuca_balloon.advance(VOICE.seconds + 0.1)

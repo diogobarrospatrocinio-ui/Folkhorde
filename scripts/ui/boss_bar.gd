@@ -1,14 +1,17 @@
 class_name BossBar
 extends CanvasLayer
-## The boss's name, state and life while it fights: a thin bar at the bottom of the screen. It
-## never covers the boss: when the boss walks behind it, it moves to its other place, under the
-## Legion Force, and back.
+## The boss's name, state and life while it fights: the same knitting as the life of the sock, in
+## the purple of the villain, under the tag of the wave. It never covers the boss: when the boss
+## walks behind it, it moves to its other place, at the bottom of the screen, and comes back.
 
 const WIDTH: float = 660.0
-const HEIGHT: float = 66.0
+const HEIGHT: float = 72.0
+const BAR_HEIGHT: float = 48.0
+## Corners of the track that are not stretched, in pixels of the piece.
+const TRACK_END: float = 60.0
 const BOTTOM: float = 20.0
-## Its other place, below the Legion Force block of the HUD.
-const TOP: float = 176.0
+## Its usual place, under the tag of the wave.
+const TOP: float = 128.0
 ## Kept free at both sides of the bottom (life of the Guardian, slots of the skills).
 const SIDE_SPACE: float = 440.0
 const NARROWEST: float = 420.0
@@ -19,17 +22,46 @@ const STAY_SECONDS: float = 0.8
 const FADE_SECONDS: float = 0.15
 const ROOM: float = 14.0
 
+
+## The purple knitting on its track.
+class KnitBar:
+	extends HudPiece
+	var _pixels: int = 0
+	var _share: float = 1.0
+
+	func _init() -> void:
+		super()
+		texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+	func show_share(share: float) -> void:
+		_share = clampf(share, 0.0, 1.0)
+		var pixels: int = roundi(_share * (size.x - 28.0))
+		if pixels != _pixels:
+			_pixels = pixels
+			queue_redraw()
+
+	func _draw() -> void:
+		var u: float = BAR_HEIGHT / Fabric.LIFE_TRACK.get_size().y * 1.18
+		var piece: Vector2 = Fabric.LIFE_TRACK.get_size()
+		var end: float = TRACK_END * u
+		var tall: float = piece.y * u
+		for part: Array in [[0.0, end, 0.0, TRACK_END], [end, size.x - end * 2.0, TRACK_END, piece.x - TRACK_END * 2.0], [size.x - end, end, piece.x - TRACK_END, TRACK_END]]:
+			draw_texture_rect_region(Fabric.LIFE_TRACK, Rect2(part[0] as float, 0.0, part[1] as float, tall), Rect2(part[2] as float, 0.0, part[3] as float, piece.y))
+		Fabric.knit(self, Fabric.KNIT_BOSS, Vector2(14.0, 11.0), Vector2(float(_pixels), 28.0))
+
+
 var boss: Boss
 var camera: Camera3D
 
 var _box: VBoxContainer
 var _name: Label
-var _bar: ProgressBar
+var _bar: KnitBar
 var _status: Label
 var _status_timer: float = 0.0
 var _check_timer: float = 0.0
 var _stayed: float = 0.0
-var _at_top: bool = false
+var _at_top: bool = true
 var _points: PackedVector2Array = PackedVector2Array()
 
 
@@ -38,16 +70,20 @@ func _ready() -> void:
 	_box.name = "Box"
 	_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_box)
-	var line: HBoxContainer = UiStyle.row(20)
-	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_box.add_child(line)
-	_name = UiStyle.heading("", 34, UiStyle.RED)
-	line.add_child(_name)
-	_status = UiStyle.label("", 23, UiStyle.VIOLET)
-	_status.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	line.add_child(_status)
-	_bar = UiStyle.bar(Color(0.88, 0.24, 0.18), Vector2(0.0, 22.0))
+	_bar = KnitBar.new()
+	_bar.custom_minimum_size = Vector2(0.0, BAR_HEIGHT)
 	_box.add_child(_bar)
+	_name = UiStyle.label("", 27, Fabric.CREAM)
+	_name.add_theme_color_override(&"font_outline_color", Fabric.INK)
+	_name.add_theme_constant_override(&"outline_size", 10)
+	_name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_name.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_name.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_name.offset_bottom = -5.0
+	_bar.add_child(_name)
+	_status = UiStyle.label("", 23, UiStyle.VIOLET)
+	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_box.add_child(_status)
 	_box.visible = false
 	_place()
 
@@ -55,7 +91,7 @@ func _ready() -> void:
 func show_boss(value: Boss) -> void:
 	boss = value
 	_name.text = tr(boss.data.name_key) if boss != null and boss.data != null else ""
-	_at_top = false
+	_at_top = true
 	_stayed = STAY_SECONDS
 	_place()
 
@@ -65,8 +101,7 @@ func _process(delta: float) -> void:
 	_box.visible = shown
 	if not shown:
 		return
-	_bar.max_value = boss.max_hp
-	_bar.value = boss.hp
+	_bar.show_share(boss.hp / maxf(boss.max_hp, 0.01))
 	_status_timer -= delta
 	if _status_timer <= 0.0:
 		_status_timer = STATUS_SECONDS
@@ -88,7 +123,8 @@ func keep_clear() -> void:
 	if _stayed < STAY_SECONDS:
 		return
 	var here: int = covered(place(_at_top), _points)
-	if here > 0 and covered(place(not _at_top), _points) < here:
+	var there: int = covered(place(not _at_top), _points)
+	if (here > 0 and there < here) or (not _at_top and there == 0):
 		_at_top = not _at_top
 		_stayed = 0.0
 		_place()
@@ -119,11 +155,12 @@ static func covered(area: Rect2, points: PackedVector2Array) -> int:
 	return count
 
 
-## The bar at the bottom of the screen or, [param top], under the Legion Force.
+## The bar at the bottom of the screen or, [param top], under the tag of the wave.
 func place(top: bool) -> Rect2:
 	var view: Vector2 = get_viewport().get_visible_rect().size
 	var width: float = clampf(view.x - SIDE_SPACE * 2.0, NARROWEST, WIDTH)
-	return Rect2((view.x - width) * 0.5, TOP if top else view.y - BOTTOM - HEIGHT, width, HEIGHT)
+	var safe: Vector4 = SafeArea.margins(view)
+	return Rect2((view.x - width) * 0.5, safe.y + TOP if top else view.y - safe.w - BOTTOM - HEIGHT, width, HEIGHT)
 
 
 func _place() -> void:

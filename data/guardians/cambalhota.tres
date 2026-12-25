@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="DashAbilityData" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons/truque_cambalhota.svg" id="icon"]
 [ext_resource type="Script" path="res://scripts/data/dash_ability_data.gd" id="1"]
 
 [resource]
 script = ExtResource("1")
+icon = ExtResource("icon")
 id = &"cambalhota"
 name_key = &"ABILITY_CAMBALHOTA"
 cooldown = 3.0

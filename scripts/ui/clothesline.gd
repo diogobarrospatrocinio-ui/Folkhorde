@@ -9,7 +9,7 @@ signal picked(guardian: GuardianData)
 signal looked_at(guardian: GuardianData)
 
 const SLOT: Vector2 = Vector2(214.0, 366.0)
-const VIEW_WIDTH: float = 1520.0
+const VIEW_WIDTH: float = 1690.0
 const PICTURE: Vector2 = Vector2(400.0, 480.0)
 ## Room around the model in its picture (when it wakes up it stretches and opens its mouth to
 ## the sky), and where the pegs hold it.
@@ -19,7 +19,7 @@ const ROPE_TOP: float = 22.0
 const ROPE_SAG: float = 16.0
 ## Slots between two posts of the rope.
 const SPAN: float = 7.0
-const NAME_SIZE: int = 30
+const NAME_SIZE: int = 32
 const ROPE: Color = Color(0.86, 0.76, 0.58)
 const ROPE_SHADE: Color = Color(0.45, 0.36, 0.28)
 const WOOD: Color = Color(0.93, 0.72, 0.42)

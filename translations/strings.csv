@@ -4,10 +4,6 @@ GUARDIAN_IBERE_NAME,Meia Comum,Plain Sock
 GUARDIAN_IBERE_DESC,"Equilibrada: 3 armas e uma turma média. As armas crescem com cada aliado vivo.","Balanced: 3 weapons and a medium crew. Weapons grow with every living ally."
 UNIT_SAPO_NAME,Sapo de Corda,Wind-Up Frog
 UNIT_MORCEGO_NAME,Aviãozinho de Papel,Paper Plane
-HUD_LEGION_FORCE,FORÇA DA TURMA,CREW FORCE
-HUD_HP,Vida %d / %d,Life %d / %d
-HUD_WAVE,Onda %d,Wave %d
-HUD_LUZ,Retalhos: %d,Scraps: %d
 HUD_FURY,FÚRIA!,FURY!
 HUD_FPS,FPS: %d,FPS: %d
 DEFEAT_TITLE,Derrota,Defeat
@@ -15,8 +11,6 @@ DEFEAT_SUBTITLE,A Meia caiu da mão.,The Sock slipped off the hand.
 DEFEAT_RETRY,Jogar de novo,Play again
 UNIT_ONCA_NAME,Dinossauro de Plástico,Plastic Dinosaur
 UNIT_SACI_NAME,Pião,Spinning Top
-HUD_TIME_LEFT,faltam %s,%s left
-HUD_LEVEL,Nível %d,Level %d
 FORMATION_ESCUDO,Escudo,Shield
 FORMATION_INVESTIDA,Investida,Charge
 FORMATION_CACADA,Caçada,Hunt
@@ -28,7 +22,7 @@ LEVELUP_NEW,Novo!,New!
 LEVELUP_LEVEL,Nível %d,Level %d
 LEVELUP_BOON,Costura,Stitch
 LEVELUP_REROLL,Trocar cartas (grátis: %d),Reroll (free: %d)
-LEVELUP_SKIP,Pular (+%d Retalhos),Skip (+%d Scraps)
+LEVELUP_SKIP,Pular: +%d,Skip: +%d
 WEAPON_ZARABATANA_NAME,Estilingue de Botões,Button Slingshot
 WEAPON_ZARABATANA_DESC,Botões nos inimigos mais próximos.,Buttons at the nearest enemies.
 WEAPON_BORDUNA_NAME,Régua de Madeira,Wooden Ruler
@@ -47,14 +41,13 @@ RARITY_2,Épico,Epic
 RARITY_3,Lendário,Legendary
 SHOP_TITLE,Loja,Shop
 SHOP_EMPTY,Esgotado,Sold out
-SHOP_BUY,Comprar: %d Retalhos,Buy: %d Scraps
+SHOP_BUY,Comprar: %d,Buy: %d
 SHOP_LOCK,Travar,Lock
 SHOP_UNLOCK,Destravar,Unlock
-SHOP_REROLL,Trocar ofertas: %d Retalhos,Reroll: %d Scraps
+SHOP_REROLL,Trocar ofertas: %d,Reroll: %d
 SHOP_NEXT_WAVE,Próxima onda,Next wave
 VICTORY_TITLE,Amanhecer!,Dawn!
 VICTORY_SUBTITLE,Os fios caíram e o quarto é dos brinquedos outra vez.,The threads fell and the room belongs to the toys again.
-TOUCH_FORMATION,Formação,Formation
 PURIFICATION_COUNT,+%d!,+%d!
 BOSS_LOBISOMEM,URSO RASGADO,TORN TEDDY
 BOSS_LOBISOMEM_WITH_ARTICLE,O URSO RASGADO,THE TORN TEDDY
@@ -94,7 +87,6 @@ TRIBE_MULA_9,imunes a lentidão,immune to slowing
 TRIBE_MULA_27,corrida a cada 12 s,race every 12 s
 HUD_TRIBE_NEAR,%s %d/%d: %s,%s %d/%d: %s
 HUD_TRIBE_REACHED,%s com %d de Força: %s!,%s at %d Force: %s!
-HUD_NEEDS_FORCE,Precisa de %d,Needs %d
 HUD_OFFERING,Grande Show,Big Show
 TOAST_OFFERING,Grande Show liberado! Shift (ou X) gasta 10 de Força num número enorme,Big Show unlocked! Shift (or X) spends 10 Force on a huge number
 OFFERING_SAPO,Chuva de Cola!,Glue Rain!
@@ -113,7 +105,6 @@ BOON_PASSO_LIGEIRO_NAME,Rodinhas,Little Wheels
 BOON_ELO_DA_TRIBO_NAME,Colecionador,Collector
 BOON_BENCAO_DA_FUSAO_NAME,Remendo Caprichado,Careful Patch
 BOON_VIGOR_DO_GUARDIAO_NAME,Lã Grossa,Thick Wool
-TOUCH_OFFERING,Grande Show,Big Show
 WEAPON_FOGO_DE_TOCHA_NAME,Vela de Aniversário,Birthday Candle
 WEAPON_FOGO_DE_TOCHA_DESC,Deixa um rastro de fogo por onde você anda.,Leaves a trail of fire where you walk.
 WEAPON_MARACA_NAME,Chocalho,Baby Rattle
@@ -122,7 +113,6 @@ WEAPON_BOLEADEIRA_NAME,Ioiô,Yo-Yo
 WEAPON_BOLEADEIRA_DESC,"Fere e prende inimigos no lugar, primeiro os de dentro da luz.","Hurts enemies and ties them to the spot, first those inside the light."
 WEAPON_TAMBOR_DE_GUERRA_NAME,Tambor de Lata,Tin Drum
 WEAPON_TAMBOR_DE_GUERRA_DESC,Cada batida fere os inimigos e fortalece os aliados perto.,Every beat hurts the enemies and strengthens nearby allies.
-TOUCH_ABILITY,Habilidade,Ability
 BOSS_BOITATA,TREM ELÉTRICO,ELECTRIC TRAIN
 BOSS_BOITATA_WITH_ARTICLE,O TREM ELÉTRICO,THE ELECTRIC TRAIN
 BOSS_CUCA,MARIONETISTA,THE PUPPETEER
@@ -130,7 +120,6 @@ BOSS_CUCA_PHASE2,TURMA ESPELHO!,MIRROR CREW!
 BOSS_CUCA_CAULDRONS,Caixas-surpresa abertas: %d,Jack-in-the-boxes open: %d
 BOSS_CUCA_MIRROR,Caixas-surpresa abertas: %d · Turma espelho: %d,Jack-in-the-boxes open: %d · Mirror crew: %d
 VICTORY_SUNRISE,AMANHECEU!,THE SUN RISES!
-HUD_TIME_ENDLESS,Até o fim,To the end
 END_WAVE,Onda alcançada,Wave reached
 END_TIME,Tempo,Time
 END_MAX_FORCE,Maior Força da Turma,Highest Crew Force
@@ -448,7 +437,7 @@ SHOP_STACKS,"Comum: pode comprar várias, os efeitos se somam.","Common: buy as 
 SHOP_OWNED_COPIES,Você tem %d. Os efeitos se somam.,You have %d. The effects add up.
 SHOP_COMBINES,Você tem uma igual: juntas viram nível %d.,You have an equal one: together they become level %d.
 SHOP_HANDS_FULL,Mãos cheias: venda ou combine uma arma.,Hands full: sell or combine a weapon.
-SHOP_SELL,Vender · %d Retalhos,Sell · %d Scraps
+SHOP_SELL,Vender: %d,Sell: %d
 SHOP_COMBINE,Combinar,Combine
 SHOP_LAST_WEAPON,A Meia não fica sem arma.,The Sock is never left unarmed.
 WSTAT_DAMAGE,Dano,Damage
@@ -526,7 +515,6 @@ OFFERING_FREED,"O BURACÃO!","THE BIG HOLE!"
 TOAST_OFFERING_FREED,"Grande Show liberado! Shift (ou X) gasta 15 brinquedos libertados num estouro","Big Show unlocked! Shift (or X) spends 15 freed toys on a blast"
 TOAST_FREED,"%s foi para casa: %s. Suas armas ficam mais fortes!","%s went home: %s. Your weapons get stronger!"
 BOSS_FREED,"%s ESTÁ LIVRE!","%s IS FREE!"
-HUD_FREED,"LIVRES: ARMAS +%d%%","FREED: WEAPONS +%d%%"
 CARD_MAX_FREED,"Libertados numa onda","Freed in one wave"
 END_MAX_FREED,"Mais libertados numa onda","Most freed in one wave"
 STAT_FREED_POWER,"Força de cada brinquedo libertado","Strength of each freed toy"
@@ -549,3 +537,29 @@ RELIC_BURACO_SEM_FUNDO_NAME,Buraco Sem Fundo,Bottomless Hole
 RELIC_CHUPETA_NAME,Chupeta,Pacifier
 RELIC_MAMADEIRA_NAME,Mamadeira,Baby Bottle
 SHOP_ONLY_FOR,Só para a %s,Only for the %s
+HUD_LEVEL_SHORT,Nv %d,Lv %d
+HUD_WAVE_WORD,ONDA,WAVE
+HUD_FREED,Livres,Freed
+HUD_NAME_LEVEL,Nível,Level
+HUD_NAME_LIFE,Vida,Life
+HUD_NAME_CREW,Turma,Crew
+HUD_NAME_TIME,Onda e tempo,Wave and time
+HUD_NAME_SCRAPS,Retalhos,Scraps
+HUD_NAME_PAUSE,Pausa,Pause
+HUD_KEY_PAUSE,Esc,Esc
+HUD_PAD_PAUSE,Start,Start
+SOCK_MORE,Ver mais,See more
+SOCK_CLOSE,Fechar,Close
+SOCK_SPEED,%s m por segundo,%s m per second
+SOCK_HANDS,Armas na mão,Weapons in hand
+SOCK_CREW_MOST,"%d, até %d","%d, up to %d"
+SOCK_CREW_NONE,Sem aliados,No allies
+SOCK_TRICK,Truque: %s,Trick: %s
+SOCK_RECHARGE,recarga de %s s,%s s recharge
+SOCK_ALWAYS,Ela sempre tem,She always has
+SOCK_FREED_POWER,"Cada brinquedo livre: +%s de dano, até +%s","Each freed toy: +%s damage, up to +%s"
+SOCK_FREED_HEAL,"Cada livre costura %s de vida (até %s por onda)","Each one mends %s life (up to %s per wave)"
+SOCK_FREED_LUZ,"Cada livre dá %s Retalho (até %s por onda)","Each one gives %s Scraps (up to %s per wave)"
+SOCK_FREED_BOSS,"Cada chefe livre: +%s de dano até o fim","Each freed boss: +%s damage until the end"
+SOCK_FREED_EARLY,"Começa com +%s de dano, que vai sumindo até a onda %d","Starts with +%s damage, fading until wave %d"
+SOCK_PACE,Velocidade,Speed

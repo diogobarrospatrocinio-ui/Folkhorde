@@ -12,7 +12,7 @@ shift
 shoot() {
 	local command=("$GODOT" --path "$ROOT_DIR" --rendering-driver opengl3 --audio-driver Dummy --resolution "${SHOT_SIZE:-1600x900}" --fixed-fps 30 res://scenes/art/scene_shots.tscn -- "--out=$OUT" "$@")
 	if [[ "$(uname -s)" == "Linux" && -z "${DISPLAY:-}" ]]; then
-		command=(xvfb-run -a -s "-screen 0 1600x900x24" "${command[@]}")
+		command=(xvfb-run -a -s "-screen 0 ${SHOT_SIZE:-1600x900}x24" "${command[@]}")
 	fi
 	timeout 100 "${command[@]}" 2>&1 | grep -E "^\[shots\]|ERROR|WARNING|   at:" | grep -v "V-Sync" || true
 }

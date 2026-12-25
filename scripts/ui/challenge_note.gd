@@ -6,9 +6,9 @@ extends CanvasLayer
 
 const SIZE: Vector2 = Vector2(348.0, 74.0)
 const MARGIN: float = 16.0
-## Under the panel of the wave (right) and under the lines of the collections (left).
-const TOP_RIGHT: float = 172.0
-const TOP_LEFT: float = 176.0
+## Under the scraps (right) and under the crew (left).
+const TOP_RIGHT: float = 166.0
+const TOP_LEFT: float = 238.0
 const ICON: float = 50.0
 const TITLE_SIZE: int = 22
 const TEXT_SIZE: int = 20

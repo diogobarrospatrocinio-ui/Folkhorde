@@ -173,7 +173,7 @@ func test_totem_doubles_the_spawn_weight_and_blesses() -> void:
 	crowd.free()
 
 
-func test_boss_bar_stays_below_the_legion_force_block() -> void:
+func test_boss_bar_stays_below_the_tag_of_the_wave() -> void:
 	GameState.start_run(1)
 	var hud: Hud = Hud.new()
 	var bar: BossBar = BossBar.new()
@@ -181,10 +181,8 @@ func test_boss_bar_stays_below_the_legion_force_block() -> void:
 	runner.add_child(bar)
 	await tree().process_frame
 	await tree().process_frame
-	hud._fury_label.visible = true
-	await tree().process_frame
 	var block: Rect2 = hud.top_block_rect()
-	assert_true(block.end.y <= bar.place(true).position.y, "in its place at the top, the boss name starts below level and Fury (%.0f <= %.0f)" % [block.end.y, bar.place(true).position.y])
+	assert_true(block.end.y <= bar.place(true).position.y, "in its place at the top, the bar starts below the tag (%.0f <= %.0f)" % [block.end.y, bar.place(true).position.y])
 	hud.free()
 	bar.free()
 

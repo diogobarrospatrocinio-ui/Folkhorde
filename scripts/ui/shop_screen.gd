@@ -19,7 +19,7 @@ const DETAIL_SIZE: Vector2 = Vector2(610.0, 336.0)
 const OWNED_ICON: float = 72.0
 const OWNED_SIZE: Vector2 = Vector2(82.0, 82.0)
 const ACTION_SIZE: Vector2 = Vector2(330.0, 66.0)
-const SMALL_ACTION_SIZE: Vector2 = Vector2(230.0, 66.0)
+const SMALL_ACTION_SIZE: Vector2 = Vector2(214.0, 66.0)
 
 var shop: ShopSystem
 var stats_panel: StatsPanel
@@ -33,7 +33,7 @@ var _portrait: VendorPortrait
 var _line: Label
 var _last_line: StringName = &""
 var _title: Label
-var _luz: Label
+var _luz: ScrapsPatch
 var _offers_box: HBoxContainer
 var _legend: HBoxContainer
 var _cards: Array[Button] = []
@@ -136,7 +136,7 @@ func refresh() -> void:
 	if shop == null or _title == null:
 		return
 	_title.text = tr(&"SHOP_TITLE") if shop.config.vendor == null else tr(&"SHOP_TITLE_OF") % tr(shop.config.vendor.name_key)
-	_luz.text = tr(&"HUD_LUZ") % GameState.luz
+	_luz.show_amount(GameState.luz)
 	var focused: Control = get_viewport().gui_get_focus_owner() if visible else null
 	var focus_card: int = _cards.find(focused as Button)
 	var focus_owned: int = _owned.find(focused as Button)
@@ -189,13 +189,13 @@ func _offer_card(offer: ShopOffer, slot: int) -> Button:
 	var card: Button = UiStyle.button("", 24, CARD_SIZE)
 	card.name = "Offer%d" % (slot + 1)
 	if offer == null:
-		UiStyle.card_button(card, UiStyle.EDGE.darkened(0.35))
+		Fabric.card_button(card, UiStyle.EDGE.darkened(0.35), Fabric.FELT.darkened(0.35))
 		card.text = tr(&"SHOP_EMPTY")
 		card.disabled = true
 		card.focus_mode = Control.FOCUS_NONE
 		return card
 	var color: Color = shop.rarity_color(offer)
-	UiStyle.card_button(card, UiStyle.GOLD if slot == selected_slot else color.darkened(0.25))
+	Fabric.card_button(card, color, Fabric.FELT, slot == selected_slot)
 	card.pressed.connect(press_card.bind(slot))
 	card.focus_entered.connect(_on_card_focus.bind(slot))
 	var box: VBoxContainer = UiStyle.column(3)
@@ -206,15 +206,20 @@ func _offer_card(offer: ShopOffer, slot: int) -> Button:
 	icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(icon)
 	var can_pay: bool = GameState.luz >= offer.price
-	var price: String = tr(&"SHOP_FREE_CARD") if offer.price == 0 else tr(&"HUD_LUZ") % offer.price
-	for line: Array in [[offer.title(), 26, UiStyle.BONE], [offer.kind_line(), 20, color], [price, 28, UiStyle.GOLD if can_pay else UiStyle.RED]]:
+	for line: Array in [[offer.title(), 26, UiStyle.BONE], [offer.kind_line(), 20, color]]:
 		var words: Label = UiStyle.label(line[0] as String, line[1] as int, line[2] as Color)
 		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		words.clip_text = true
 		box.add_child(words)
+	if offer.price == 0:
+		var free: Label = UiStyle.label(tr(&"SHOP_FREE_CARD"), 28, UiStyle.GOLD)
+		free.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		box.add_child(free)
+	else:
+		box.add_child(Fabric.price(str(offer.price), 32, UiStyle.GOLD if can_pay else UiStyle.RED))
 	if offer.locked:
 		var pin: Label = UiStyle.label(tr(&"SHOP_LOCKED"), 20, UiStyle.BONE)
-		pin.position = Vector2(14.0, 10.0)
+		pin.position = Vector2(26.0, 20.0)
 		card.add_child(pin)
 	_add_paths(card, offer.paths())
 	return card
@@ -227,7 +232,7 @@ func _add_paths(card: Control, ids: Array[StringName]) -> void:
 		return
 	var row: HBoxContainer = UiStyle.row(5, BoxContainer.ALIGNMENT_END)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 12)
+	row.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 24)
 	row.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	card.add_child(row)
 	for id: StringName in ids:
@@ -274,7 +279,7 @@ func _fill_owned() -> void:
 		else:
 			var empty: Panel = Panel.new()
 			empty.custom_minimum_size = OWNED_SIZE
-			empty.add_theme_stylebox_override(&"panel", UiStyle.panel_style(UiStyle.EDGE.darkened(0.4), Color(0.0, 0.0, 0.0, 0.35)))
+			empty.add_theme_stylebox_override(&"panel", Fabric.panel(UiStyle.EDGE.darkened(0.2), Fabric.FELT.darkened(0.45), 0.0, 8.0))
 			_owned_box.add_child(empty)
 	var gap: VSeparator = VSeparator.new()
 	gap.custom_minimum_size = Vector2(18.0, 0.0)
@@ -289,14 +294,14 @@ func _fill_owned() -> void:
 
 func _owned_button(picture: Texture2D, rarity: int, tag: String, picked: bool, shines: bool) -> Button:
 	var b: Button = UiStyle.button("", 20, OWNED_SIZE)
-	UiStyle.card_button(b, UiStyle.GOLD if picked else (UiStyle.MOSS if shines else UiStyle.EDGE))
+	Fabric.card_button(b, UiStyle.GOLD if picked else (UiStyle.MOSS if shines else UiStyle.EDGE), Fabric.FELT, picked)
 	var icon: RewardIcon = RewardIcon.picture_of(picture, shop.config.rarity_color(rarity), rarity, OWNED_ICON)
 	icon.position = (OWNED_SIZE - Vector2(OWNED_ICON, OWNED_ICON)) * 0.5
 	icon.size = Vector2(OWNED_ICON, OWNED_ICON)
 	b.add_child(icon)
 	if tag != "":
 		var words: Label = UiStyle.label(tag, 24, UiStyle.GOLD)
-		words.position = Vector2(8.0, 48.0)
+		words.position = Vector2(12.0, 44.0)
 		b.add_child(words)
 	_owned_box.add_child(b)
 	_owned.append(b)
@@ -313,12 +318,14 @@ func _fill_detail() -> void:
 	_note.text = ""
 	_action.disabled = true
 	_action.modulate = Color.WHITE
+	_action.icon = Fabric.SCRAPS_ICON
 	if offer != null:
 		_detail_title.text = offer.title()
 		_detail_kind.text = _kind_and_paths(offer.kind_line(), offer.paths())
 		_detail_text.text = offer.description(shop.build)
 		_action.disabled = false
 		_action.text = tr(&"SHOP_FREE") if offer.price == 0 else tr(&"SHOP_BUY") % offer.price
+		_action.icon = null if offer.price == 0 else Fabric.SCRAPS_ICON
 		_action.modulate = Color.WHITE if shop.can_buy(selected_slot) else POOR_TINT
 		var why: StringName = offer.refusal(shop.build)
 		_note.text = tr(why) if why != &"" else ""
@@ -344,6 +351,7 @@ func _fill_detail() -> void:
 		_detail_kind.text = ""
 		_detail_text.text = ""
 		_action.text = "—"
+		_action.icon = null
 
 
 ## The weapon whose family is explained: the one for sale or in hand that is selected.
@@ -455,12 +463,12 @@ func say(lines: Array[StringName]) -> void:
 	AudioManager.play_sfx(&"malasartes")
 
 
-## The Luz counter jumps when it changes.
-func _bounce(label: Label) -> void:
+## The patch of the scraps jumps when it changes.
+func _bounce(label: Control) -> void:
 	if _bounce_tween != null:
 		_bounce_tween.kill()
-	label.pivot_offset = Vector2(0.0, label.size.y * 0.5)
-	label.scale = Vector2.ONE * 1.35
+	label.pivot_offset = label.size * 0.5
+	label.scale = Vector2.ONE * 1.25
 	_bounce_tween = create_tween()
 	_bounce_tween.tween_property(label, ^"scale", Vector2.ONE, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
@@ -499,10 +507,12 @@ func _build() -> void:
 	row.add_child(scroll)
 	_reroll = UiStyle.button("", 27, Vector2(330.0, 72.0), &"")
 	_reroll.name = "Reroll"
+	Fabric.with_scraps(Fabric.sewing_button(_reroll))
 	_reroll.pressed.connect(press_reroll)
 	row.add_child(_reroll)
 	_next = UiStyle.button_key(&"SHOP_NEXT_WAVE", 29, Vector2(330.0, 72.0))
 	_next.name = "NextWave"
+	Fabric.sewing_button(_next)
 	_next.pressed.connect(close_screen)
 	row.add_child(_next)
 	_sparks = UiSparks.new()
@@ -512,7 +522,7 @@ func _build() -> void:
 
 func _build_head() -> PanelContainer:
 	var head: PanelContainer = PanelContainer.new()
-	head.add_theme_stylebox_override(&"panel", UiStyle.panel_style(UiStyle.EDGE))
+	head.add_theme_stylebox_override(&"panel", Fabric.panel(UiStyle.EDGE, Fabric.FELT, 0.0, 18.0))
 	var line: HBoxContainer = UiStyle.row(26, BoxContainer.ALIGNMENT_BEGIN)
 	head.add_child(line)
 	_portrait = VendorPortrait.new()
@@ -528,9 +538,9 @@ func _build_head() -> PanelContainer:
 	_line.name = "Line"
 	_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	words.add_child(_line)
-	_luz = UiStyle.label("", 44, UiStyle.GOLD)
-	_luz.custom_minimum_size = Vector2(240.0, 0.0)
-	_luz.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_luz = ScrapsPatch.new()
+	_luz.name = "Scraps"
+	_luz.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	line.add_child(_luz)
 	return head
 
@@ -539,7 +549,7 @@ func _build_detail() -> PanelContainer:
 	var panel: PanelContainer = PanelContainer.new()
 	panel.name = "Detail"
 	panel.custom_minimum_size = DETAIL_SIZE
-	panel.add_theme_stylebox_override(&"panel", UiStyle.panel_style(UiStyle.GOLD.darkened(0.3)))
+	panel.add_theme_stylebox_override(&"panel", Fabric.panel(UiStyle.GOLD.darkened(0.1), Fabric.FELT, 0.0, 26.0))
 	var column: VBoxContainer = UiStyle.column(4, BoxContainer.ALIGNMENT_BEGIN)
 	panel.add_child(column)
 	_detail_title = UiStyle.heading("", 36)
@@ -559,10 +569,12 @@ func _build_detail() -> PanelContainer:
 	# The sale has a sound of its own.
 	_action = UiStyle.button("", 29, ACTION_SIZE, &"")
 	_action.name = "Action"
+	Fabric.with_scraps(Fabric.sewing_button(_action))
 	_action.pressed.connect(press_action)
 	row.add_child(_action)
 	_second = UiStyle.button("", 24, SMALL_ACTION_SIZE)
 	_second.name = "Second"
+	Fabric.sewing_button(_second)
 	_second.pressed.connect(press_second)
 	row.add_child(_second)
 	return panel

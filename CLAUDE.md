@@ -235,6 +235,15 @@ Added in the characters and arsenal stage ("Etapa Personagens e Arsenal", after 
 - `UnitSkin` (`scripts/systems/unit_skin.gd`): leaves out the inner faces of the outline, which freed about 50 k triangles in the final battle.
 - `docs/screenshots/etapa-personagens/`.
 
+Added in the cloth panel ("Painel de Tecido", between Parts 1 and 2 of the "Grande Atualização", by the coordinator's request; looks only, no gameplay number changed):
+- `assets/ui/fabric/`: the ready pieces of the panel (4 times their size on a phone of 844×390; made outside the project, **never redrawn**), plus the purple knitting of the bosses and the felt tile. `assets/ui/hud_icons/`: the faces of the other toys, the other tricks and the scissors, made by `tools/generate_hud_icons.py`. Both import with mipmaps, and whoever draws them uses `TEXTURE_FILTER_LINEAR_WITH_MIPMAPS`.
+- `scripts/ui/fabric/`: `Fabric` (pieces, colours, numbers that always fit, felt panels, sewing buttons, price with the picture of the scraps), one script per piece of the panel (`HudPiece` family: draws again only when its value changes, hops only without "fewer effects"), `ScrapSparks`, `SafeArea`.
+- `Hud`: pictures instead of words. The names show for 3 s in the first run (`Hud.NAMES_SEEN` in the options of the save) and in the pause. New toys and tricks need a picture: `UnitData.hud_icon`, `GuardianAbilityData.icon`.
+- `scripts/systems/scrap_meshes.gd` + `assets/shaders/scrap.gdshader`: the Retalhos on the ground (square, bow, roll of cloth by worth: `LuzPickupConfig.bow_from`, `roll_from`; at most 60 triangles; render priority 1, no depth). The jump and the sway are only looks: the place, the worth and the random draws did not change.
+- `scripts/ui/sock_details.gd` (`SockDetails`): "Ver mais" in the choice of the sock, written from the data of `GuardianData`.
+- `tools/screenshots.sh`: `--socks`, `--life=0.2`, `--luz=N`, `--scraps`, `--names`.
+- `docs/screenshots/painel-tecido/`.
+
 ## 10. Autoloads
 
 `GameState` (run state, seed and RNG streams), `EventBus` (global signals), `SaveSystem`, `AudioManager`, `Settings`. Do not add autoloads without recording them here.

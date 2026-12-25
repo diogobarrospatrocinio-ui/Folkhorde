@@ -1,15 +1,23 @@
 class_name LuzPickups
 extends Node3D
-## Retalhos on the ground ("luz" in the code and the data; design section 9): small scraps of golden cloth. Enemies killed outside the Aura de Luz drop
-## luz_drop_min..luz_drop_max pickups; pickups within the magnet radius of the Guardian fly
-## to it and are collected. At the end of a wave everything left is collected at once.
-## Pooled: fixed arrays and one MultiMesh, nothing allocated during gameplay.
+## Retalhos on the ground ("luz" in the code and the data; design section 9): small squares of
+## cloth, bows for the ones worth more and rolls of cloth for the best (ScrapMeshes). Enemies
+## killed outside the Aura de Luz drop luz_drop_min..luz_drop_max pickups; pickups within the
+## magnet radius of the Guardian fly to it and are collected. At the end of a wave everything
+## left is collected at once. They jump out of the enemy and bounce once: only looks, the place
+## where they can be picked up is the one where they land.
+## Pooled: fixed arrays and one MultiMesh per shape, nothing allocated during gameplay.
 
 const FLOATS_PER_INSTANCE: int = 16
 const HEIGHT: float = 0.35
-## The cloths they were cut from.
-const CLOTHS: Array[Color] = [Color(1.0, 1.0, 1.0), Color(1.0, 0.82, 0.62), Color(1.0, 1.0, 1.35)]
-const TURN: float = 2.4
+## How far a scrap turns to the side: its drawing stays on its feet.
+const TURN: float = 0.45
+## The jump out of the enemy, then one bounce: when each one ends and how high it goes.
+const JUMP_SECONDS: float = 0.42
+const LAND_SECONDS: float = 0.68
+const JUMP_HEIGHT: float = 1.15
+const BOUNCE_HEIGHT: float = 0.34
+const SHADER: Shader = preload("res://assets/shaders/scrap.gdshader")
 
 @export var config: LuzPickupConfig
 
@@ -29,8 +37,15 @@ var _free_count: int = 0
 var _active_count: int = 0
 var _high: int = 0
 var _dirty: bool = false
-var _buffer: PackedFloat32Array
-var _multimesh: MultiMesh
+## Seconds since it fell (LAND_SECONDS = it rests) and from where, seen from where it lands.
+var _age: PackedFloat32Array
+var _from: PackedVector3Array
+## One buffer and one MultiMesh per shape; a scrap keeps its index in all of them.
+var _buffers: Array[PackedFloat32Array] = []
+var _multimeshes: Array[MultiMesh] = []
+var _shape_used: PackedByteArray
+var _material: ShaderMaterial
+var _still: bool = false
 
 
 func _ready() -> void:
@@ -51,29 +66,57 @@ func _ready() -> void:
 	for k: int in n:
 		_free[k] = n - 1 - k
 	_free_count = n
-	_buffer = PackedFloat32Array()
-	_buffer.resize(n * FLOATS_PER_INSTANCE)
-	_buffer.fill(0.0)
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.vertex_color_use_as_albedo = true
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	var mesh: ArrayMesh = _scrap_mesh(config.size)
-	mesh.surface_set_material(0, material)
-	_multimesh = MultiMesh.new()
-	_multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	_multimesh.use_colors = true
-	_multimesh.mesh = mesh
-	_multimesh.instance_count = n
-	_multimesh.visible_instance_count = 0
-	_multimesh.custom_aabb = AABB(Vector3(-40.0, -2.0, -40.0), Vector3(80.0, 6.0, 80.0))
-	_multimesh.buffer = _buffer
+	_age = PackedFloat32Array()
+	_age.resize(n)
+	_age.fill(LAND_SECONDS)
+	_from = _position.duplicate()
+	_shape_used = PackedByteArray()
+	_shape_used.resize(ScrapMeshes.Shape.size())
+	_shape_used.fill(0)
+	_material = ShaderMaterial.new()
+	_material.shader = SHADER
+	# Over the ground, under every effect and every mark of an attack.
+	_material.render_priority = 1
+	for shape: int in ScrapMeshes.Shape.size():
+		_add_shape(shape as ScrapMeshes.Shape, n)
+	EventBus.enemy_killed.connect(_on_enemy_killed)
+
+
+func _add_shape(shape: ScrapMeshes.Shape, n: int) -> void:
+	var buffer: PackedFloat32Array = PackedFloat32Array()
+	buffer.resize(n * FLOATS_PER_INSTANCE)
+	buffer.fill(0.0)
+	_buffers.append(buffer)
+	var mesh: ArrayMesh = ScrapMeshes.build(shape, config.size)
+	mesh.surface_set_material(0, _material)
+	var multimesh: MultiMesh = MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.use_colors = true
+	multimesh.mesh = mesh
+	multimesh.instance_count = n
+	multimesh.visible_instance_count = 0
+	multimesh.custom_aabb = AABB(Vector3(-40.0, -2.0, -40.0), Vector3(80.0, 6.0, 80.0))
+	multimesh.buffer = buffer
+	_multimeshes.append(multimesh)
 	var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
-	instance.name = "LuzOnGround"
-	instance.multimesh = _multimesh
+	instance.name = "Scraps%d" % shape
+	instance.multimesh = multimesh
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(instance)
-	EventBus.enemy_killed.connect(_on_enemy_killed)
+
+
+## Fewer effects (an option): they lie still.
+func _follow_option() -> void:
+	if _still != Settings.reduced_shake:
+		_still = Settings.reduced_shake
+		_material.set_shader_parameter(&"sway", 0.0 if _still else 1.0)
+
+
+## What a scrap of this value looks like.
+func shape_for(value: int) -> ScrapMeshes.Shape:
+	if value >= config.roll_from:
+		return ScrapMeshes.Shape.ROLL
+	return ScrapMeshes.Shape.BOW if value >= config.bow_from else ScrapMeshes.Shape.SQUARE
 
 
 ## Drops [param amount] pickups around [param at]. When the pool is full the rest goes
@@ -93,6 +136,9 @@ func drop(at: Vector3, amount: int) -> void:
 		_reset[k] = 1
 		_value[k] = config.value
 		_position[k] = Vector3(at.x + cos(angle) * radius, HEIGHT, at.z + sin(angle) * radius)
+		_from[k] = Vector3(at.x - _position[k].x, 0.0, at.z - _position[k].z)
+		_age[k] = LAND_SECONDS if Settings.reduced_shake else 0.0
+		_write_one(k)
 		_active_count += 1
 		_high = maxi(_high, k + 1)
 		_dirty = true
@@ -127,6 +173,7 @@ func _physics_process(delta: float) -> void:
 
 ## One tick: magnet, flight, collection, render buffer. Public so tests can drive it.
 func step(delta: float) -> void:
+	_follow_option()
 	if guardian != null and _active_count > 0:
 		var g: Vector3 = guardian.global_position
 		var magnet: float = magnet_radius()
@@ -137,6 +184,10 @@ func step(delta: float) -> void:
 		for k: int in _high:
 			if _active[k] == 0:
 				continue
+			if _age[k] < LAND_SECONDS:
+				_age[k] = minf(_age[k] + delta, LAND_SECONDS)
+				_write_one(k)
+				_dirty = true
 			var p: Vector3 = _position[k]
 			var dx: float = g.x - p.x
 			var dz: float = g.z - p.z
@@ -151,6 +202,7 @@ func step(delta: float) -> void:
 				continue
 			var d: float = sqrt(d2)
 			_position[k] = Vector3(p.x + dx / d * move, HEIGHT, p.z + dz / d * move)
+			_write_one(k)
 			_dirty = true
 		if picked > 0:
 			# One event per tick, not per pickup (sound, HUD).
@@ -171,65 +223,62 @@ func _release(k: int) -> void:
 	_active[k] = 0
 	_flying[k] = 0
 	_active_count -= 1
+	_write_one(k)
 	_free[_free_count] = k
 	_free_count += 1
 	_dirty = true
 
 
+## The scrap [param k] in the buffer of its shape (scale 0 = gone).
+func _write_one(k: int) -> void:
+	var shape: int = shape_for(_value[k])
+	_shape_used[shape] = 1
+	var o: int = k * FLOATS_PER_INSTANCE
+	var sc: float = 1.0 if _active[k] != 0 else 0.0
+	var age: float = _age[k]
+	var p: Vector3 = _position[k]
+	if age < LAND_SECONDS:
+		p += _from[k] * (1.0 - minf(age / JUMP_SECONDS, 1.0))
+		if age < JUMP_SECONDS:
+			p.y += JUMP_HEIGHT * _arc(age / JUMP_SECONDS)
+		else:
+			p.y += BOUNCE_HEIGHT * _arc((age - JUMP_SECONDS) / (LAND_SECONDS - JUMP_SECONDS))
+	# Each scrap lies in its own way (the place in the pool decides, nothing is drawn).
+	var turn: float = sin(float(k) * 2.4) * TURN
+	var cloth: Color = config.cloths[k % config.cloths.size()]
+	var buffer: PackedFloat32Array = _buffers[shape]
+	_buffers[shape] = PackedFloat32Array()
+	buffer[o] = cos(turn) * sc
+	buffer[o + 1] = -sin(turn) * sc
+	buffer[o + 3] = p.x
+	buffer[o + 4] = sin(turn) * sc
+	buffer[o + 5] = cos(turn) * sc
+	buffer[o + 7] = p.y
+	buffer[o + 10] = sc
+	buffer[o + 11] = p.z
+	buffer[o + 12] = cloth.r
+	buffer[o + 13] = cloth.g
+	buffer[o + 14] = cloth.b
+	buffer[o + 15] = 1.0
+	_buffers[shape] = buffer
+
+
+static func _arc(t: float) -> float:
+	return 4.0 * t * (1.0 - t)
+
+
 func _write_buffer() -> void:
-	var buf: PackedFloat32Array = _buffer
-	_buffer = PackedFloat32Array()
-	for k: int in _high:
-		var o: int = k * FLOATS_PER_INSTANCE
-		var sc: float = 1.0 if _active[k] != 0 else 0.0
-		var p: Vector3 = _position[k]
-		# Each scrap lies in its own way (the place in the pool decides, nothing is drawn).
-		var turn: float = float(k) * TURN
-		buf[o] = cos(turn) * sc
-		buf[o + 2] = sin(turn) * sc
-		buf[o + 5] = sc
-		buf[o + 8] = -sin(turn) * sc
-		buf[o + 10] = cos(turn) * sc
-		buf[o + 3] = p.x
-		buf[o + 7] = p.y
-		buf[o + 11] = p.z
-		var cloth: Color = CLOTHS[k % CLOTHS.size()]
-		buf[o + 12] = config.color.r * cloth.r
-		buf[o + 13] = config.color.g * cloth.g
-		buf[o + 14] = config.color.b * cloth.b
-		buf[o + 15] = 1.0
-	_buffer = buf
-	_multimesh.buffer = buf
-	_multimesh.visible_instance_count = _high
+	for shape: int in _multimeshes.size():
+		if _shape_used[shape] != 0:
+			_multimeshes[shape].buffer = _buffers[shape]
+			_multimeshes[shape].visible_instance_count = _high
 	_dirty = false
 	if _active_count == 0:
 		_high = 0
 	for k: int in _high:
 		if _reset[k] != 0:
 			_reset[k] = 0
-			_multimesh.reset_instance_physics_interpolation(k)
-
-
-## A square of cloth with two raised corners, a darker hem and a cross stitch.
-static func _scrap_mesh(size: float) -> ArrayMesh:
-	var tool: SurfaceTool = SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	_scrap_quad(tool, Vector2.ZERO, Vector2.ONE * size, 0.0, 0.0, Color(0.62, 0.4, 0.2))
-	_scrap_quad(tool, Vector2.ZERO, Vector2.ONE * size * 0.78, 0.0, 0.012, Color.WHITE)
-	for turn: float in [PI * 0.25, -PI * 0.25]:
-		_scrap_quad(tool, Vector2.ZERO, Vector2(size * 0.09, size * 0.4), turn, 0.024, Color(0.55, 0.25, 0.12))
-	return tool.commit()
-
-
-static func _scrap_quad(tool: SurfaceTool, at: Vector2, half: Vector2, turn: float, lift: float, color: Color) -> void:
-	var corners: Array[Vector3] = []
-	for corner: Vector2 in [Vector2(-1.0, -1.0), Vector2(1.0, -1.0), Vector2(1.0, 1.0), Vector2(-1.0, 1.0)] as Array[Vector2]:
-		var place: Vector2 = at + (corner * half).rotated(turn)
-		corners.append(Vector3(place.x, lift + 0.9 * place.x * place.y / 0.22, place.y))
-	for k: int in [0, 1, 2, 0, 2, 3] as Array[int]:
-		tool.set_color(color)
-		tool.set_normal(Vector3.UP)
-		tool.add_vertex(corners[k])
+			_multimeshes[shape_for(_value[k])].reset_instance_physics_interpolation(k)
 
 
 func _on_enemy_killed(unit_type: StringName, at: Vector3, inside_aura: bool) -> void:

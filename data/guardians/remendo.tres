@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="GuardianAbilityData" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons/truque_remendo.svg" id="icon"]
 [ext_resource type="Script" path="res://scripts/data/guardian_ability_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="mod"]
 [ext_resource type="Resource" path="res://data/ground/chamado_chegada.tres" id="look"]
@@ -16,6 +17,7 @@ value = 0.15
 
 [resource]
 script = ExtResource("1")
+icon = ExtResource("icon")
 id = &"remendo"
 name_key = &"ABILITY_REMENDO"
 cooldown = 14.0

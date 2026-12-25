@@ -28,9 +28,9 @@ func test_csv_header_and_complete_rows() -> void:
 func test_both_locales_translate() -> void:
 	var previous: String = TranslationServer.get_locale()
 	TranslationServer.set_locale("pt_BR")
-	assert_eq(tr(&"HUD_LEGION_FORCE"), "FORÇA DA TURMA", "pt_BR")
+	assert_eq(tr(&"HUD_NAME_CREW"), "Turma", "pt_BR")
 	TranslationServer.set_locale("en")
-	assert_eq(tr(&"HUD_LEGION_FORCE"), "CREW FORCE", "en")
+	assert_eq(tr(&"HUD_NAME_CREW"), "Crew", "en")
 	TranslationServer.set_locale(previous)
 
 

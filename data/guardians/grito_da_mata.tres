@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="GuardianAbilityData" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/ui/fabric/truque_icone_chule.png" id="icon"]
 [ext_resource type="Script" path="res://scripts/data/guardian_ability_data.gd" id="1_guardian_ability_data"]
 [ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat_modifier_data"]
 [ext_resource type="Resource" path="res://data/ground/grito_da_mata.tres" id="3_grito_da_mata"]
@@ -16,6 +17,7 @@ value = 0.5
 
 [resource]
 script = ExtResource("1_guardian_ability_data")
+icon = ExtResource("icon")
 id = &"grito_da_mata"
 name_key = &"ABILITY_GRITO_DA_MATA"
 cooldown = 15.0

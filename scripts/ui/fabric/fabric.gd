@@ -1,0 +1,194 @@
+class_name Fabric
+extends RefCounted
+## The fabric finish of the interface: the ready pieces of assets/ui/fabric (wool, felt, denim,
+## buttons, measuring tape), how numbers are written on them, and the felt panels and sewing
+## buttons of the menus. The pieces are four times the size they have on a phone of 844×390.
+
+const INK: Color = Color("23153a")
+const CREAM: Color = Color("fff6e4")
+const PINK: Color = Color("ffd3cd")
+const ICE: Color = Color("c4f0ee")
+const TAPE_BACK: Color = Color("1e1a3c")
+const BROWN: Color = Color("8a4437")
+const DANGER: Color = Color("d8303c")
+const GLOW: Color = Color("8bf0c2")
+const GLOW_WAIT: Color = Color("5bc9a4")
+## Felt of the menus.
+const FELT: Color = Color("2a2150")
+const FELT_LIGHT: Color = Color("3a2e6c")
+const THREAD: Color = Color("cfc4ee")
+
+## Canvas pixels of one pixel of a piece.
+const SCALE: float = 0.5
+
+const HEART: Texture2D = preload("res://assets/ui/fabric/vida_coracao.png")
+const HEART_TORN: Texture2D = preload("res://assets/ui/fabric/vida_coracao_rasgado.png")
+const LIFE_TRACK: Texture2D = preload("res://assets/ui/fabric/vida_trilho.png")
+const KNIT: Texture2D = preload("res://assets/ui/fabric/vida_trico_azulejo.png")
+const KNIT_BOSS: Texture2D = preload("res://assets/ui/fabric/chefe_trico_azulejo.png")
+const THREAD_END: Texture2D = preload("res://assets/ui/fabric/vida_fio_solto.png")
+const CREW: Texture2D = preload("res://assets/ui/fabric/turma_remendo.png")
+const WAVE: Texture2D = preload("res://assets/ui/fabric/onda_etiqueta.png")
+const WAVE_URGENT: Texture2D = preload("res://assets/ui/fabric/onda_etiqueta_urgente.png")
+const SCRAPS: Texture2D = preload("res://assets/ui/fabric/retalhos_remendo.png")
+const SCRAPS_ICON: Texture2D = preload("res://assets/ui/fabric/icone_retalhos.png")
+const PAUSE: Texture2D = preload("res://assets/ui/fabric/pausa.png")
+const LEVEL: Texture2D = preload("res://assets/ui/fabric/nivel_etiqueta.png")
+const TAPE: Texture2D = preload("res://assets/ui/fabric/nivel_fita_azulejo.png")
+const TAPE_END: Texture2D = preload("res://assets/ui/fabric/nivel_ponta.png")
+const TRICK: Texture2D = preload("res://assets/ui/fabric/truque_base_pronto.png")
+const TRICK_WAIT: Texture2D = preload("res://assets/ui/fabric/truque_base_recarga.png")
+const CLOCK: Texture2D = preload("res://assets/ui/fabric/badalada_base.png")
+const CLOCK_READY: Texture2D = preload("res://assets/ui/fabric/badalada_base_pronta.png")
+const MARK_ON: Texture2D = preload("res://assets/ui/fabric/badalada_marca_acesa.png")
+const MARK_OFF: Texture2D = preload("res://assets/ui/fabric/badalada_marca_apagada.png")
+const STICK_RING: Texture2D = preload("res://assets/ui/fabric/direcional_anel.png")
+const STICK_BUTTON: Texture2D = preload("res://assets/ui/fabric/direcional_botao.png")
+const FELT_TILE: Texture2D = preload("res://assets/ui/fabric/feltro_azulejo.png")
+const SCISSORS: Texture2D = preload("res://assets/ui/hud_icons/tesoura.svg")
+
+
+## Draws [param piece] centred on [param at]; [param size] = canvas pixels per pixel of the piece.
+static func stamp(on: CanvasItem, piece: Texture2D, at: Vector2, size: float = SCALE, tint: Color = Color.WHITE) -> void:
+	var box: Vector2 = piece.get_size() * size
+	on.draw_texture_rect(piece, Rect2(at - box * 0.5, box), false, tint)
+
+
+## Largest size up to [param wanted] at which [param text] is not wider than [param room].
+static func font_size_for(text: String, wanted: int, room: float) -> int:
+	var width: float = width_of(text, wanted)
+	return wanted if width <= room else maxi(floori(float(wanted) * room / width), 8)
+
+
+static func width_of(text: String, size: int) -> float:
+	return UiStyle.TEXT_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, size).x
+
+
+## Text with its left end and its middle line at [param at]. [param border] = width of the dark line.
+static func write(on: CanvasItem, text: String, at: Vector2, size: int, color: Color, border: float = 0.17) -> void:
+	var font: Font = UiStyle.TEXT_FONT
+	# The digits and capitals of Fredoka are about 0.7 of the size.
+	var place: Vector2 = at + Vector2(0.0, float(size) * 0.345)
+	if border > 0.0:
+		on.draw_string_outline(font, place, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, size, maxi(roundi(float(size) * border * 2.0), 2), INK)
+	on.draw_string(font, place, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, size, color)
+
+
+static func write_centered(on: CanvasItem, text: String, at: Vector2, size: int, color: Color, room: float = INF, border: float = 0.17) -> void:
+	var fitted: int = font_size_for(text, size, room)
+	write(on, text, at - Vector2(width_of(text, fitted) * 0.5, 0.0), fitted, color, border)
+
+
+## "48/50": the first number large, the second smaller. Never wider than [param room].
+## [param side]: 0 = starts at [param at], 0.5 = centred on it.
+static func write_share(on: CanvasItem, first: String, second: String, at: Vector2, size: int, small: Color, room: float, side: float = 0.0) -> void:
+	var share: float = 0.68
+	var gap: float = float(size) * 0.08
+	var width: float = width_of(first, size) + gap + width_of(second, roundi(float(size) * share))
+	var k: float = minf(room / width, 1.0)
+	var big: int = maxi(floori(float(size) * k), 8)
+	var little: int = maxi(floori(float(size) * k * share), 8)
+	var x: float = at.x - width * k * side
+	write(on, second, Vector2(x + width_of(first, big) + gap * k, at.y + float(big - little) * 0.32), little, small)
+	write(on, first, Vector2(x, at.y), big, CREAM)
+
+
+## A band of knitting from [param from] with a round right end, [param size] pixels, 
+## made of the stitches of [param tile].
+static func knit(on: CanvasItem, tile: Texture2D, from: Vector2, size: Vector2) -> void:
+	if size.x < 2.0:
+		return
+	var r: float = minf(size.y * 0.5, size.x)
+	var points: PackedVector2Array = PackedVector2Array([from, from + Vector2(size.x - r, 0.0)])
+	for k: int in range(1, 8):
+		var a: float = -PI * 0.5 + PI * float(k) / 8.0
+		points.append(from + Vector2(size.x - r + cos(a) * r, size.y * 0.5 + sin(a) * size.y * 0.5))
+	points.append(from + Vector2(size.x - r, size.y))
+	points.append(from + Vector2(0.0, size.y))
+	var step: Vector2 = tile.get_size() * SCALE
+	var places: PackedVector2Array = PackedVector2Array()
+	for p: Vector2 in points:
+		places.append((p - from) / step)
+	on.draw_colored_polygon(points, Color.WHITE, places, tile)
+
+
+## The name of a piece (first run and pause).
+static func name_label(key: StringName) -> Label:
+	var label: Label = UiStyle.label_key(key, 25, CREAM)
+	label.add_theme_color_override(&"font_outline_color", INK)
+	label.add_theme_constant_override(&"outline_size", 9)
+	return label
+
+
+# --- menus ------------------------------------------------------------------------------------
+
+## A felt panel with a seam. [param edge] = colour of the seam and of the hem (rarity, choice).
+static func panel(edge: Color = THREAD, felt: Color = FELT, hem: float = 0.0, margin: float = 24.0) -> StitchBox:
+	var box: StitchBox = StitchBox.new()
+	box.felt = felt
+	box.thread = edge
+	box.hem = hem
+	box.set_content_margin_all(margin)
+	return box
+
+
+## A card of felt that is a button: hem in the colour of the rarity, lit when it is selected.
+static func card_button(b: Button, edge: Color, felt: Color = FELT, picked: bool = false) -> void:
+	var normal: StitchBox = panel(edge, felt.lightened(0.1) if picked else felt, 6.0, 18.0)
+	if picked:
+		normal.halo = UiStyle.GOLD
+	var lit: StitchBox = panel(edge.lightened(0.2), felt.lightened(0.16), 6.0, 18.0)
+	lit.halo = CREAM
+	for state: StringName in [&"normal", &"disabled"] as Array[StringName]:
+		b.add_theme_stylebox_override(state, normal)
+	for state: StringName in [&"focus", &"hover", &"pressed"] as Array[StringName]:
+		b.add_theme_stylebox_override(state, lit)
+	for state: StringName in [&"font_color", &"font_focus_color", &"font_hover_color", &"font_pressed_color"] as Array[StringName]:
+		b.add_theme_color_override(state, UiStyle.BONE)
+
+
+## A button that looks like a sewing button: cream, orange when it is selected.
+static func sewing_button(b: Button, side: float = 34.0) -> Button:
+	var looks: Dictionary[StringName, Array] = {
+		&"normal": [Color("f0d3a0"), Color("fdeccb"), 0.0], &"hover": [Color("ff8f3c"), Color("ffb45c"), 0.0],
+		&"focus": [Color("ff8f3c"), Color("ffb45c"), 0.0], &"pressed": [Color("e0702a"), Color("ff9a45"), 3.0],
+		&"disabled": [Color("6f6688"), Color("877ea0"), 0.0]}
+	for state: StringName in looks:
+		var box: SewingButtonBox = SewingButtonBox.new()
+		box.rim = looks[state][0] as Color
+		box.face = looks[state][1] as Color
+		box.down = looks[state][2] as float
+		box.content_margin_left = side
+		box.content_margin_right = side
+		box.content_margin_top = 6.0
+		box.content_margin_bottom = 12.0
+		b.add_theme_stylebox_override(state, box)
+	for state: StringName in [&"font_color", &"font_focus_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_disabled_color"] as Array[StringName]:
+		b.add_theme_color_override(state, INK)
+	return b
+
+
+## The picture of the scraps after the text of a button (price instead of the word).
+static func with_scraps(b: Button, side: int = 42) -> Button:
+	b.icon = SCRAPS_ICON
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	b.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	b.add_theme_constant_override(&"icon_max_width", side)
+	b.add_theme_constant_override(&"h_separation", 8)
+	return b
+
+
+## The picture of the scraps and a number.
+static func price(text: String, size: int, color: Color) -> HBoxContainer:
+	var row: HBoxContainer = UiStyle.row(8)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var picture: TextureRect = TextureRect.new()
+	picture.texture = SCRAPS_ICON
+	picture.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	picture.custom_minimum_size = Vector2(float(size) * 1.35, float(size) * 1.1)
+	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(picture)
+	row.add_child(UiStyle.label(text, size, color))
+	return row

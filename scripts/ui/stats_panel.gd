@@ -26,7 +26,7 @@ var _names: Dictionary[StatModifierData.Stat, Label] = {}
 
 
 func _ready() -> void:
-	add_theme_stylebox_override(&"panel", UiStyle.panel_style(UiStyle.EDGE))
+	add_theme_stylebox_override(&"panel", Fabric.panel(UiStyle.EDGE, Fabric.FELT, 0.0, 26.0))
 	var page: VBoxContainer = UiStyle.column(10, BoxContainer.ALIGNMENT_BEGIN)
 	add_child(page)
 	var row: HBoxContainer = UiStyle.row(26)

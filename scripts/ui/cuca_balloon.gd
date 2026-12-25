@@ -5,8 +5,8 @@ extends CanvasLayer
 ## it must never hide an attack. It never covers the Legion Force, the boss bar, the messages
 ## or the touch buttons either.
 
-## Left edge and top of the balloon when she is not in the arena (under the tribe lines).
-const HOME: Vector2 = Vector2(24.0, 208.0)
+## Left edge and top of the balloon when she is not in the arena (under the crew).
+const HOME: Vector2 = Vector2(24.0, 238.0)
 const PORTRAIT: float = 128.0
 const EDGE: float = 24.0
 const TOP: float = 170.0

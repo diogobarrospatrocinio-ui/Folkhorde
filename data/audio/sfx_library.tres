@@ -103,7 +103,7 @@ bus = &"SFX"
 volume_db = -14.0
 max_instances = 3
 min_interval = 0.05
-pitch_variation = 0.04
+pitch_variation = 0.0
 plays_when_paused = false
 
 [sub_resource type="Resource" id="sfx_fusion"]

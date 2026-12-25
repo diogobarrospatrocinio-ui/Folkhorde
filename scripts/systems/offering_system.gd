@@ -46,6 +46,15 @@ func is_ready() -> bool:
 	return unlocked and cooldown_left <= 0.0 and has_enough_force()
 
 
+## How full it is, 0 to 1: what is still missing of the cooldown or of the Force, whichever is
+## further away (the twelve marks of its button).
+func charge() -> float:
+	var rested: float = 1.0 - cooldown_left / maxf(cooldown_total(), 0.01)
+	var type_index: int = crowd.most_numerous_type() if crowd != null else -1
+	var force: int = freed.count if freed != null else (crowd.sacrificable_force(type_index) if type_index >= 0 else 0)
+	return clampf(minf(rested, float(force) / float(maxi(force_cost(), 1))), 0.0, 1.0)
+
+
 func has_enough_force() -> bool:
 	if freed != null:
 		return freed.count >= force_cost()

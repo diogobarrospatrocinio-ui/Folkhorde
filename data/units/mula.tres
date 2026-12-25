@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons/brinquedo_mula.svg" id="hud_icon"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_unit_data"]
 [ext_resource type="Resource" path="res://data/abilities/mula_galope.tres" id="2_ability"]
 [ext_resource type="Script" path="res://scripts/data/ability_data.gd" id="3_ability_data"]
@@ -9,6 +10,7 @@
 
 [resource]
 script = ExtResource("1_unit_data")
+hud_icon = ExtResource("hud_icon")
 id = &"mula"
 display_name_key = &"UNIT_MULA_NAME"
 tag_key = &"UNIT_MULA_TAG"

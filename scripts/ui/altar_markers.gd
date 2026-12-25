@@ -45,6 +45,8 @@ var touch: TouchControls
 ## What the Cuca says is kept readable. May be null.
 var balloon: CucaBalloon
 var note: ChallengeNote
+## The panel of the run is kept free. May be null.
+var hud: Hud
 ## The marks of the attacks. May be null.
 var hazards: HazardSystem
 ## Knows where the boss is on the screen. May be null.
@@ -93,6 +95,8 @@ func _process(delta: float) -> void:
 	_taken.clear()
 	if touch != null and touch.enabled:
 		_taken = touch.used_rects()
+	if hud != null:
+		_taken.append_array(hud.used_rects())
 	if balloon != null and balloon.used_rect().has_area():
 		_taken.append(balloon.used_rect().grow(6.0))
 	if note != null and note.is_shown():

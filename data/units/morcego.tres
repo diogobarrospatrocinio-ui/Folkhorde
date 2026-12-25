@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="UnitData" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="UnitData" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons/brinquedo_morcego.svg" id="hud_icon"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_unit_data"]
 [ext_resource type="Resource" path="res://data/abilities/morcego_lifesteal.tres" id="2_morcego_lifesteal"]
 [ext_resource type="Script" path="res://scripts/data/ability_data.gd" id="3_ability_data"]
@@ -10,6 +11,7 @@
 
 [resource]
 script = ExtResource("1_unit_data")
+hud_icon = ExtResource("hud_icon")
 id = &"morcego"
 display_name_key = &"UNIT_MORCEGO_NAME"
 tag_key = &"UNIT_MORCEGO_TAG"

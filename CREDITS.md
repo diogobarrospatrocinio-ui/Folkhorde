@@ -83,3 +83,8 @@ As únicas peças de terceiros do jogo, além do motor. Todas têm licença livr
 | `assets/fonts/new_rocker.ttf` | [New Rocker](https://fonts.google.com/specimen/New+Rocker) | Pablo Impallari, Brenda Gallo e Rodrigo Fuenzalida | Tema anterior; sem uso e fora do jogo exportado |
 
 Todo recurso de terceiros que entrar no projeto precisa ser listado aqui, com autor, licença e link.
+
+## Painel de Tecido
+
+- `assets/ui/fabric/`: peças do painel entregues pelo coordenador do projeto no pedido "Painel de Tecido", usadas sem redesenhar. `chefe_trico_azulejo.png` e `feltro_azulejo.png` foram gerados pelo projeto.
+- `assets/ui/hud_icons/`: desenhos próprios, gerados por `tools/generate_hud_icons.py` no mesmo estilo.

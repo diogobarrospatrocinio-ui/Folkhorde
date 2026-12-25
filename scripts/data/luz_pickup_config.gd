@@ -12,5 +12,10 @@ extends Resource
 @export_range(1, 100, 1) var value: int = 1
 ## Pickups of one kill land this far apart.
 @export_range(0.0, 3.0, 0.05, "suffix:m") var scatter_radius: float = 0.7
-@export_range(0.05, 2.0, 0.05, "suffix:m") var size: float = 0.22
-@export var color: Color = Color(1.0, 0.9, 0.45)
+## Half the width of a square of cloth.
+@export_range(0.05, 2.0, 0.01, "suffix:m") var size: float = 0.26
+## Pickups worth this much or more are bows, and rolls of cloth (only looks).
+@export_range(2, 100, 1) var bow_from: int = 3
+@export_range(2, 100, 1) var roll_from: int = 10
+## The cloths they were cut from (never purple: that is the colour of the enemies).
+@export var cloths: Array[Color] = [Color(0.95, 0.27, 0.3), Color(0.18, 0.78, 0.76), Color(1.0, 0.78, 0.2)]

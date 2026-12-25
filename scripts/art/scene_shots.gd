@@ -15,6 +15,9 @@ extends Node
 ## lets a top steal a key, --cards opens a level-up.
 ## --purify sets off an Onda de Purificação, --weapons=all (or ids separated by commas) gives
 ## weapons at their last level, --evolve shows the light of an evolution.
+## --life=0.2 leaves that part of the life, --luz=N gives scraps, --scraps drops scraps of every
+## shape around the Guardian, --socks takes the clothesline and "Ver mais" of each sock (with
+## --touch, at the size of a phone), --names shows the names of the pieces of the panel.
 ## --touch turns the phone layout on, --toast shows a message, --pause opens the pause menu.
 
 const MAIN: PackedScene = preload("res://scenes/main/main.tscn")
@@ -41,6 +44,11 @@ var _shop: bool = false
 var _shop_path: String = ""
 var _legends: int = -1
 var _title: bool = false
+var _socks: bool = false
+var _life: float = 1.0
+var _luz: int = 0
+var _scraps: bool = false
+var _names: bool = false
 var _end: bool = false
 var _toast: String = ""
 var _say: int = -1
@@ -92,6 +100,16 @@ func _ready() -> void:
 				_legends = value.to_int()
 			"--title":
 				_title = true
+			"--socks":
+				_socks = true
+			"--life":
+				_life = value.to_float()
+			"--luz":
+				_luz = value.to_int()
+			"--scraps":
+				_scraps = true
+			"--names":
+				_names = true
 			"--end":
 				_end = true
 			"--looks":
@@ -130,6 +148,11 @@ func _ready() -> void:
 				_with_boss = true
 				_mirror = true
 	GameState.guardian_invincible = true
+	SaveSystem.set_setting(Hud.NAMES_SEEN, not _names)
+	if _socks:
+		await _pictures_of_the_socks()
+		get_tree().quit()
+		return
 	if _title:
 		await _picture_of_the_title()
 		get_tree().quit()
@@ -150,6 +173,7 @@ func _set_the_scene() -> void:
 	_main.waves.set_physics_process(false)
 	_main.arena.light_wave(_wave, 0.0)
 	_main.waves.wave_number = _wave
+	_main.waves.current = _main.waves.wave_set.wave(_wave)
 	GameState.wave = _wave
 	if _at.is_finite():
 		_main.guardian.global_position = _at
@@ -160,7 +184,13 @@ func _set_the_scene() -> void:
 		_main.touch_controls.show_offering = true
 		_main.offering.unlocked = true
 		_main.hud.set_touch_layout(true)
+	if _wave >= _main.offering.config.unlock_wave:
+		_main.offering.unlocked = true
+		if not crowd.no_allies:
+			_main.hud.formation = _main.current_formation()
 	var center: Vector3 = _main.guardian.global_position
+	GameState.add_luz(_luz)
+	_main.guardian.hp = _main.guardian.max_hp() * _life
 	crowd.set_ally_cap(maxi(_allies, crowd.ally_cap))
 	var types: int = crowd.unit_types.size() if _wave > 5 else 2
 	var wanted_force: int = maxi(_force, _allies)
@@ -223,6 +253,7 @@ func _take_pictures() -> void:
 		if _clean:
 			(layer as CanvasLayer).visible = false
 	var done: float = 0.0
+	_main.toast.clear()
 	if _toast != "":
 		_main.toast.show_message(tr(StringName(_toast)), 30.0)
 	if _say >= 0:
@@ -264,6 +295,8 @@ func _take_pictures() -> void:
 		# The grid of the crowd has to know the enemies first.
 		await get_tree().create_timer(0.6).timeout
 		_main.effects.conversion.queue_wave(_main.guardian.global_position + Vector3(4.0, 0.0, -1.5))
+	if _scraps:
+		_drop_scraps()
 	if _evolve:
 		EventBus.weapon_evolved.emit(&"zarabatana", &"dardo_da_coruja")
 	if _offering != "":
@@ -276,6 +309,35 @@ func _take_pictures() -> void:
 		await _picture("%02ds" % roundi(t) if is_equal_approx(t, roundf(t)) else "%.1fs" % t)
 	if _end:
 		await _pictures_of_the_card()
+
+
+## Squares as in the game, and a few bows and rolls (nothing in the game is worth that much yet).
+func _drop_scraps() -> void:
+	var pickups: LuzPickups = _main.luz_pickups
+	var usual: int = pickups.config.value
+	var center: Vector3 = _main.guardian.global_position
+	for k: int in 26:
+		var way: Vector2 = Vector2.from_angle(float(k) * CrowdManager.GOLDEN_ANGLE) * (3.2 + 0.2 * float(k))
+		pickups.config.value = 10 if k % 9 == 4 else (3 if k % 5 == 2 else 1)
+		pickups.drop(center + Vector3(way.x, 0.0, way.y), 1)
+	pickups.config.value = usual
+
+
+func _pictures_of_the_socks() -> void:
+	var title: TitleScreen = (load("res://scenes/main/title.tscn") as PackedScene).instantiate() as TitleScreen
+	add_child(title)
+	if _touch:
+		Settings.menu_scale = Settings.HANDHELD_MENU_SCALE
+	await _wait(0.6)
+	title.press_play()
+	for sock: GuardianData in title.socks.socks:
+		title.select.look_at_sock(sock)
+		await _wait(1.2)
+		await _picture("meia_%s" % sock.id)
+		title.select.open_details()
+		await _wait(0.4)
+		await _picture("meia_%s_mais" % sock.id)
+		title.select.close_details()
 
 
 ## Weapons, relics and Dons of a path, as in the middle of a run.

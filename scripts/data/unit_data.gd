@@ -12,6 +12,8 @@ enum Role { MELEE, RANGED, TANK, SUPPORT }
 ## Who it is, in a few words ("the one-legged trickster"): the message of the first one that
 ## joins the horde and the Card da Partida.
 @export var tag_key: StringName = &""
+## Its face on the patch of the crew (panel of the run).
+@export var hud_icon: Texture2D
 @export var role: Role = Role.MELEE
 ## First wave in which this unit can appear as an enemy.
 @export_range(1, 15, 1) var first_wave: int = 1

@@ -23,6 +23,9 @@ const GOLDEN_TEXT_SECONDS: float = 1.8
 const ALTAR_TOAST_SECONDS: float = 3.2
 const CHALLENGE_NOTE_SECONDS: float = 4.0
 const STORY_TOAST_SECONDS: float = 5.0
+## Layers of the panel and of the touch buttons (main.tscn).
+const HUD_LAYER: int = 10
+const TOUCH_LAYER: int = 20
 const TITLE_SCENE: String = "res://scenes/main/title.tscn"
 const PASSIVE_SOURCE: StringName = &"guardian_passive"
 const NIGHTS: NightSet = preload("res://data/modes/night_set.tres")
@@ -188,6 +191,7 @@ func _ready() -> void:
 	altar_markers.balloon = cuca_balloon
 	altar_markers.hazards = hazards
 	altar_markers.boss_bar = boss_bar
+	altar_markers.hud = hud
 	challenges.stats = stats
 	challenges.completed.connect(_on_challenge_completed)
 	challenge_note.seconds = CHALLENGE_NOTE_SECONDS
@@ -229,6 +233,8 @@ func _ready() -> void:
 	pause_screen.closed.connect(_update_pause)
 	pause_screen.restart_requested.connect(restart_run)
 	touch_controls.pause_pressed.connect(open_pause)
+	hud.pause_pressed.connect(open_pause)
+	pause_screen.visibility_changed.connect(_on_pause_shown)
 	touch_controls.setup(ability, offering, hud)
 	hud.set_touch_layout(touch_controls.enabled)
 	toast.overlay = effects.overlay
@@ -260,6 +266,7 @@ func _process(_delta: float) -> void:
 	camera.set_legion_force(alone.like_force if alone != null else arena.crowd.legion_force)
 	AudioManager.music.set_force(float(freed.count if alone != null else arena.crowd.legion_force))
 	hud.top_is_in_the_way = boss_bar.boss_is_behind(hud.top_block_rect())
+	hud.left_is_taken = cuca_balloon.used_rect().has_area() or (challenge_note.is_shown() and challenge_note.rect().position.x < 100.0)
 
 
 ## Quick start (design section 2): the run begins with a few allies around the Guardian.
@@ -369,6 +376,15 @@ func open_pause() -> void:
 		return
 	pause_screen.open_screen()
 	_update_pause()
+
+
+## The names of the pieces of the panel go over the dark back of the pause menu.
+func _on_pause_shown() -> void:
+	var on: bool = pause_screen.visible
+	hud.layer = pause_screen.layer + 1 if on else HUD_LAYER
+	hud.show_names(on)
+	touch_controls.layer = hud.layer + 1 if on else TOUCH_LAYER
+	touch_controls.redraw()
 
 
 ## Another window or tab, a call on the phone: the game waits. In the entrance of a boss the

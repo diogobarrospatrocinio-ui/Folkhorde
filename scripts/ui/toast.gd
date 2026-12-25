@@ -5,7 +5,7 @@ extends CanvasLayer
 ## queue, and all of them wait while a menu, the giant text or a boss entrance is on screen.
 ## Warnings of the wave (urgent) pass in front and are dropped when they arrive too late.
 
-const MAX_WIDTH: float = 1000.0
+const MAX_WIDTH: float = 920.0
 const SIDE_MARGIN: float = 40.0
 ## The free band above the skill slots, the life and the bar of the boss.
 const BAND_TOP: float = -238.0

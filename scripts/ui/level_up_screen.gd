@@ -12,7 +12,7 @@ const DIM_SECONDS: float = 0.55
 const CARD_POP_SECONDS: float = 0.28
 const CARD_SIZE: Vector2 = Vector2(400.0, 440.0)
 const ICON_SIDE: float = 128.0
-const GOLDEN_BACKGROUND: Color = Color(0.36, 0.25, 0.05, 0.97)
+const GOLDEN_FELT: Color = Color(0.42, 0.29, 0.08)
 
 var _dim: ColorRect
 var _sparks: UiSparks
@@ -64,7 +64,7 @@ func _make_card(card: LevelUpCard, index: int) -> Button:
 	b.name = "Card%d" % (index + 1)
 	var look: int = system.config.card_look(card)
 	var color: Color = SHOP_CONFIG.rarity_color(look)
-	UiStyle.card_button(b, color, GOLDEN_BACKGROUND if golden else UiStyle.PANEL)
+	Fabric.card_button(b, color, GOLDEN_FELT if golden else Fabric.FELT)
 	var box: VBoxContainer = UiStyle.column(8, BoxContainer.ALIGNMENT_BEGIN)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 24)
@@ -87,7 +87,7 @@ func _make_card(card: LevelUpCard, index: int) -> Button:
 	text.text = describe(card)
 	box.add_child(text)
 	var number: Label = UiStyle.label(str(index + 1), 26, UiStyle.MUTED)
-	number.position = Vector2(18.0, 8.0)
+	number.position = Vector2(30.0, 22.0)
 	b.add_child(number)
 	return b
 
@@ -166,10 +166,12 @@ func _build() -> void:
 	box.add_child(row)
 	_reroll = UiStyle.button("", 27, Vector2(380.0, 64.0))
 	_reroll.name = "Reroll"
+	Fabric.sewing_button(_reroll)
 	_reroll.pressed.connect(press_reroll)
 	row.add_child(_reroll)
 	_skip = UiStyle.button("", 27, Vector2(340.0, 64.0), &"ui_back")
 	_skip.name = "Skip"
+	Fabric.with_scraps(Fabric.sewing_button(_skip))
 	_skip.pressed.connect(press_skip)
 	row.add_child(_skip)
 	_sparks = UiSparks.new()

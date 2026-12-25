@@ -212,12 +212,12 @@ func test_no_text_of_the_interface_overlaps_another() -> void:
 	await tree().process_frame
 	await tree().process_frame
 	var message: Rect2 = main.toast.message_rect()
-	for node_name: String in ["Life", "Skills", "Formation", "Wave", "LegionForce", "Tribes"]:
+	for node_name: String in ["Life", "Skills", "Formation", "Wave", "Crew", "Tribes"]:
 		var control: Control = main.hud.find_child(node_name, true, false) as Control
 		assert_false(message.intersects(control.get_global_rect()), "the message over %s" % node_name)
 	assert_false(message.intersects(main.boss_bar.bar_rect()), "the message over the boss bar")
 	var tribes: Control = main.hud.find_child("Tribes", true, false) as Control
-	assert_false(tribes.get_global_rect().intersects(main.hud.top_block_rect()), "tribes over the Legion Force")
+	assert_false(tribes.get_global_rect().intersects(main.hud.top_block_rect()), "tribes over the tag of the wave")
 	main.queue_free()
 	await tree().process_frame
 
