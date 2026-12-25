@@ -579,8 +579,10 @@ SOCK_GENERAL_BOND,"A cada dez aliados, a turma causa mais {mod.ALLY_BOND%} de da
 SOCK_GENERAL_PATCH,Até {patchwork_cap} Remendados,Up to {patchwork_cap} Patchworks
 SOCK_GENERAL_WEAPON,"Só {weapon_slots} arma, com {mod.WEAPON_DAMAGE%} menos dano","Only {weapon_slots} weapon, with {mod.WEAPON_DAMAGE%} less damage"
 SOCK_JACI_WEAPONS,"Leva {weapon_slots} armas, com {mod.WEAPON_DAMAGE%} mais dano e {mod.WEAPON_SPEED%} mais ritmo","Carries {weapon_slots} weapons, with {mod.WEAPON_DAMAGE%} more damage and {mod.WEAPON_SPEED%} more rhythm"
+SOCK_JACI_ARMOUR,"Tem {mod.GUARDIAN_DAMAGE_TAKEN%} de armadura: os golpes doem menos","Has {mod.GUARDIAN_DAMAGE_TAKEN%} armour: hits hurt less"
 SOCK_JACI_FREED,"Cada brinquedo libertado na onda dá mais {freed_power.per_toy%} de dano às armas, até {freed_power.most%}","Each toy freed in the wave gives weapons {freed_power.per_toy%} more damage, up to {freed_power.most%}"
 SOCK_JACI_KEEP,Guarda {freed_power.keep%} desse bônus para a onda seguinte,Keeps {freed_power.keep%} of that bonus for the next wave
+SOCK_JACI_MEND,Recupera {freed_power.heal} de vida a cada {freed_power.toys_per_heal} brinquedos libertados,Gets {freed_power.heal} life back for every {freed_power.toys_per_heal} freed toys
 SOCK_JACI_PARTS,Costura peças de brinquedo nas armas,Sews toy parts into the weapons
 SOCK_JACI_ALONE,Nunca tem aliados,Never has allies
 SOCK_JACI_HEAL,A cura entre as ondas é {wave_heal_factor-%} menor,Healing between waves is {wave_heal_factor-%} smaller

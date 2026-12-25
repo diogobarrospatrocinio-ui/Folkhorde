@@ -125,6 +125,29 @@ func test_freed_toys_strengthen_her_weapons_until_the_wave_ends() -> void:
 	_leave()
 
 
+func test_freed_toys_mend_her_and_her_armour_works() -> void:
+	await _play(HOLEY)
+	var guardian: Guardian = _main.guardian
+	var per_heal: int = _main.freed.data.toys_per_heal
+	guardian.hp = 10.0
+	for k: int in per_heal - 1:
+		_main.arena.crowd.convert_unit(_enemy(Vector3(2.0, 0.0, 0.0)))
+	assert_almost(guardian.hp, 10.0, 0.001, "not yet")
+	for k: int in per_heal + 1:
+		_main.arena.crowd.convert_unit(_enemy(Vector3(2.0, 0.0, 0.0)))
+	assert_almost(guardian.hp, 10.0 + 2.0 * _main.freed.data.heal, 0.001, "twice after %d toys" % (per_heal * 2))
+	guardian.hp = guardian.max_hp()
+	for k: int in per_heal:
+		_main.arena.crowd.convert_unit(_enemy(Vector3(2.0, 0.0, 0.0)))
+	assert_almost(guardian.hp, guardian.max_hp(), 0.001, "never above her life")
+	var armour: float = 0.0
+	for modifier: StatModifierData in HOLEY.passive_modifiers:
+		armour -= modifier.value if modifier.stat == StatModifierData.Stat.GUARDIAN_DAMAGE_TAKEN else 0.0
+	assert_true(armour > 0.0, "her ficha has armour")
+	assert_almost(guardian.damage_taken_multiplier, 1.0 - armour, 0.001, "and it is the one of the run")
+	_leave()
+
+
 ## The life the shop shows is the one of the run, also after a purchase with the game paused.
 func test_the_life_of_the_shop_is_the_life_of_the_run() -> void:
 	for sock: GuardianData in [COMMON, GENERAL, HOLEY, BABY] as Array[GuardianData]:

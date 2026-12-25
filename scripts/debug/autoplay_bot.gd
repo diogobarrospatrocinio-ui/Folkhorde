@@ -84,6 +84,8 @@ var _perf: bool = false
 ## Hits taken per source.
 var _hits: Dictionary[StringName, int] = {}
 var _elites: PackedInt32Array = PackedInt32Array()
+## How it moves among the enemies (StanceLog).
+var _stance: StanceLog
 var _perf_frames_start: int = 0
 var _perf_ticks_start: int = 0
 
@@ -124,6 +126,7 @@ func _ready() -> void:
 			film.main = main
 			add_child(film)
 	_found.resize(main.arena.crowd.unit_capacity())
+	_stance = StanceLog.new(main)
 	if BuildPilot.wanted() != &"":
 		chooser = BuildPilot.new(BuildPilot.wanted(), main)
 	if _perf:
@@ -185,6 +188,7 @@ func _physics_process(delta: float) -> void:
 		print("[bot] horde added: %d units, force %d" % [_add_horde(wanted_force), main.arena.crowd.legion_force])
 		wanted_force = 0
 	_time += delta
+	_stance.watch(delta)
 	_move()
 	if main.formations_unlocked:
 		_formation_timer += delta
@@ -468,6 +472,7 @@ func _report() -> void:
 func _on_guardian_damaged(amount: float, hp_left: float) -> void:
 	var source: StringName = main.guardian.last_hit_source
 	_hits[source] = _hits.get(source, 0) + 1
+	_stance.hit(source)
 	print("[hit] t=%.1f wave=%d source=%s amount=%.1f hp=%.1f" % [GameState.run_time, GameState.wave, source, amount, hp_left])
 
 
@@ -485,6 +490,7 @@ func _report_hits() -> void:
 func _on_wave_ended(wave_number: int) -> void:
 	_report()
 	_report_hits()
+	_stance.report()
 	print("[bot] wave %d ended" % wave_number)
 	if quit_after_wave > 0 and wave_number >= quit_after_wave:
 		print("[bot] wave limit reached")
@@ -494,6 +500,7 @@ func _on_wave_ended(wave_number: int) -> void:
 
 func _on_run_ended(victory: bool, _stats: Dictionary) -> void:
 	_report_hits()
+	_stance.report()
 	print("[bot] run ended, victory=%s" % victory)
 	_print_perf()
 	if end_seconds > 0.0:
@@ -518,4 +525,4 @@ func _print_perf() -> void:
 
 
 func _on_trick_landed(trick_id: StringName, hits: int) -> void:
-	print("[trick] %s hit %d, wave %d" % [trick_id, hits, GameState.wave])
+	print("[trick] %s hit %d, wave %d, t=%.1f" % [trick_id, hits, GameState.wave, GameState.run_time])

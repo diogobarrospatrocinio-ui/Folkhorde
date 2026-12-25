@@ -9,6 +9,10 @@ extends Resource
 ## Part of the bonus of a wave that is still there when the next one starts (0.5 = half).
 @export_range(0.0, 1.0, 0.05) var keep: float = 0.5
 
+## Life that comes back with every `toys_per_heal` toys set free in the run (0 = never).
+@export_range(0.0, 20.0, 0.5) var heal: float = 1.0
+@export_range(1, 100, 1) var toys_per_heal: int = 8
+
 @export_group("Look")
 ## Distance of the camera and fullness of the music, as if the horde had this Force.
 @export_range(0, 500, 1) var like_force: int = 60

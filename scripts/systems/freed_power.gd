@@ -16,11 +16,15 @@ var kept: float = 0.0
 ## What each toy is worth now: more while the Luz Acesa is on.
 var each_counts: int = 1
 
+var _guardian: Guardian
+## Toys since the last life given back.
+var _to_heal: int = 0
 var _timer: float = 0.0
 var _shown: float = -1.0
 
 
 func setup(guardian: Guardian) -> void:
+	_guardian = guardian
 	data = guardian.data.freed_power
 	set_physics_process(data != null)
 	if data == null:
@@ -30,8 +34,16 @@ func setup(guardian: Guardian) -> void:
 
 
 func _on_freed(_unit_type: StringName, _at: Vector3, _source: StringName) -> void:
+	_count_one()
+
+
+func _count_one() -> void:
 	total += 1
 	count += each_counts
+	_to_heal += 1
+	if _to_heal >= data.toys_per_heal:
+		_to_heal = 0
+		_guardian.heal(data.heal)
 
 
 ## Weapon damage given by the toys of this wave (0.5 = +50%).
@@ -68,8 +80,7 @@ func refresh() -> void:
 
 ## A boss without its thread is one more toy.
 func free_boss() -> void:
-	total += 1
-	count += each_counts
+	_count_one()
 
 
 ## The next wave counts from zero, on top of the part of the bonus that stays (a find keeps more).
