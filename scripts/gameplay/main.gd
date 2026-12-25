@@ -224,6 +224,8 @@ func _ready() -> void:
 		StatModifierData.Stat.AURA_RADIUS: guardian.data.aura_radius,
 		StatModifierData.Stat.ALLY_CAP: float(ally_cap_base()),
 	}
+	if guardian.data.max_hp_limit > 0.0:
+		shop_screen.stats_panel.limits[StatModifierData.Stat.GUARDIAN_MAX_HP] = guardian.data.max_hp_limit
 	shop_screen.closed.connect(_on_shop_closed)
 	GameState.stats.changed.connect(apply_stats)
 	apply_stats()
@@ -333,6 +335,9 @@ func apply_stats() -> void:
 		roundi(st.value(StatModifierData.Stat.FUSION_COUNT)), roundi(st.value(StatModifierData.Stat.FUSION_MAX_LEVEL)))
 	waves.stat_multiplier = st.multiplier(StatModifierData.Stat.ENEMY_COUNT)
 	guardian.apply_stats(st)
+	if is_inside_tree() and get_tree().paused:
+		# The shop is open: the life bar behind it follows what was bought.
+		hud.refresh()
 
 
 func current_formation() -> FormationData:

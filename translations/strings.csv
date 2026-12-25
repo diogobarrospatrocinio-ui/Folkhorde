@@ -546,7 +546,7 @@ RULE_FUSION_COUNT_LESS,Um Grandão precisa de {v} brinquedo a menos,A Big One ne
 RULE_FUSION_MAX_LEVEL,Os Grandões podem subir {v} nível a mais,Big Ones can go up {v} more level
 RULE_CROWD_ARMS,As armas causam {v%} mais dano para cada aliado vivo,Weapons deal {v%} more damage for each living ally
 RULE_FREED_POWER,"Cada brinquedo libertado fortalece as armas {v%} mais, e o limite também sobe {v%}","Each freed toy strengthens the weapons {v%} more, and the limit also rises {v%}"
-RULE_FREED_KEEP,{v%} dos libertados continuam contando na onda seguinte,{v%} of the freed toys still count in the next wave
+RULE_FREED_KEEP,Guarda mais {v%} do bônus de libertados para a onda seguinte,Keeps {v%} more of the freed toys bonus for the next wave
 RULE_DODGE_BLAST,A explosão do desvio causa {v%} mais dano,The dodge blast deals {v%} more damage
 RULE_DODGE_WINDOW,Você tem {v} s a mais para desviar no último instante,You have {v} s more for a last-instant dodge
 RULE_DODGE_HEAL,Cada desvio no último instante cura {v} de vida,Each last-instant dodge heals {v} life
@@ -578,8 +578,9 @@ SOCK_GENERAL_CREW,"Turma de até {ally_cap_hard}, e já começa com {starting_co
 SOCK_GENERAL_BOND,"A cada dez aliados, a turma causa mais {mod.ALLY_BOND%} de dano","For every ten allies, the crew deals {mod.ALLY_BOND%} more damage"
 SOCK_GENERAL_PATCH,Até {patchwork_cap} Remendados,Up to {patchwork_cap} Patchworks
 SOCK_GENERAL_WEAPON,"Só {weapon_slots} arma, com {mod.WEAPON_DAMAGE%} menos dano","Only {weapon_slots} weapon, with {mod.WEAPON_DAMAGE%} less damage"
-SOCK_JACI_WEAPONS,"Leva {weapon_slots} armas, com {mod.WEAPON_SPEED%} mais ritmo","Carries {weapon_slots} weapons, with {mod.WEAPON_SPEED%} more rhythm"
+SOCK_JACI_WEAPONS,"Leva {weapon_slots} armas, com {mod.WEAPON_DAMAGE%} mais dano e {mod.WEAPON_SPEED%} mais ritmo","Carries {weapon_slots} weapons, with {mod.WEAPON_DAMAGE%} more damage and {mod.WEAPON_SPEED%} more rhythm"
 SOCK_JACI_FREED,"Cada brinquedo libertado na onda dá mais {freed_power.per_toy%} de dano às armas, até {freed_power.most%}","Each toy freed in the wave gives weapons {freed_power.per_toy%} more damage, up to {freed_power.most%}"
+SOCK_JACI_KEEP,Guarda {freed_power.keep%} desse bônus para a onda seguinte,Keeps {freed_power.keep%} of that bonus for the next wave
 SOCK_JACI_PARTS,Costura peças de brinquedo nas armas,Sews toy parts into the weapons
 SOCK_JACI_ALONE,Nunca tem aliados,Never has allies
 SOCK_JACI_HEAL,A cura entre as ondas é {wave_heal_factor-%} menor,Healing between waves is {wave_heal_factor-%} smaller

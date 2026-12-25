@@ -11,6 +11,8 @@ var data: FreedPowerData
 ## Toys of this wave (each one may count more than once, see each_counts), and of the run.
 var count: int = 0
 var total: int = 0
+## Bonus brought from the wave before.
+var kept: float = 0.0
 ## What each toy is worth now: more while the Luz Acesa is on.
 var each_counts: int = 1
 
@@ -34,7 +36,7 @@ func _on_freed(_unit_type: StringName, _at: Vector3, _source: StringName) -> voi
 
 ## Weapon damage given by the toys of this wave (0.5 = +50%).
 func bonus() -> float:
-	return minf(float(count) * each(), most()) if data != null else 0.0
+	return minf(kept + float(count) * each(), most()) if data != null else 0.0
 
 
 func each() -> float:
@@ -70,7 +72,8 @@ func free_boss() -> void:
 	count += each_counts
 
 
-## A new wave starts from zero (or from the part a find keeps).
+## The next wave counts from zero, on top of the part of the bonus that stays (a find keeps more).
 func _on_wave_ended(_wave: int) -> void:
-	count = floori(float(count) * clampf(GameState.stats.value(StatModifierData.Stat.FREED_KEEP), 0.0, 1.0))
+	kept = bonus() * clampf(data.keep + GameState.stats.value(StatModifierData.Stat.FREED_KEEP), 0.0, 1.0)
+	count = 0
 	refresh()

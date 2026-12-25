@@ -6,4 +6,5 @@
 script = ExtResource("1")
 per_toy = 0.03
 most = 0.6
+keep = 0.5
 like_force = 60

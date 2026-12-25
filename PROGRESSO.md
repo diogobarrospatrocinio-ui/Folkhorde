@@ -53,7 +53,7 @@ Pedido: `docs/GRANDE_ATUALIZACAO.md`, seções 2 a 5, a partir do commit `48625f
 - **Fichas das meias** no varal: verde para vantagem, vermelho para desvantagem, com os números lidos dos arquivos do jogo. As três linhas que dependem da Parte 2 estão prontas nos dados e fora da tela. O mesmo cuidado vale para armas, Achados, Bordados, Truques e Badaladas.
 - **Bônus que cresce** em cima da barra de vida: "Livres", "Desvios" ou "Turma", com o valor do momento.
 - **14 atributos**, com os 4 mais úteis da meia na frente e o resto num toque. Tocar explica com o valor atual.
-- **Saíram do jogo:** as Oferendas (que sacrificavam aliados) e as habilidades antigas. Os arquivos estão em `docs/aposentados/`, até o Diogo autorizar a exclusão.
+- **Saíram do jogo:** as Oferendas (que sacrificavam aliados) e as habilidades antigas. Os arquivos antigos foram apagados com a autorização do Diogo (2026-12-25).
 
 ### Medição (Noite 1, robô humano, boas escolhas, 12 seeds por meia: 7101 a 7112)
 
@@ -71,6 +71,22 @@ Pedido: `docs/GRANDE_ATUALIZACAO.md`, seções 2 a 5, a partir do commit `48625f
 - **A prova de utilidade passou só em parte.** O documento pede de 20% a 30% do dano ou das conversões e 20 pontos de vitória. A Comum e a De Bebê passam nos pontos; a General passa no dano; a média ficou em 15 pontos.
 - Antes da medição, fiz sondagens com o robô invencível só para acertar o tamanho dos poderes e a mira do robô. Elas não medem vitórias e não contam como medição.
 - Com 12 seeds por meia, a margem de erro é grande. Serve só como aproximação.
+
+### Conserto da Furada (2026-12-25, a pedido do Diogo): **meta não atingida**
+
+Meta: de 3 a 7 vitórias em 12. As duas medições permitidas foram usadas (Noite 1, boas escolhas, as mesmas seeds 7101 a 7112).
+
+| | Vitórias | Onda média | Inimigos derrotados por segundo |
+|---|---|---|---|
+| 1. Guarda metade do bônus de libertados para a onda seguinte | 0/12 | 3,8 | 1,5 |
+| 2. A regra acima e +300% de dano nas armas | 0/12 | 4,8 (uma chegou à onda 13) | 2,4 |
+
+- As duas mudanças ficaram no jogo e estão na ficha. O dano também aparece na loja.
+- **Causa: falta defesa, não ataque.** Sem turma para segurar os golpes, ela perde quase toda a vida em golpes de perto. Na onda 4, cada toque tira 7,6 de cerca de 55 de vida, e 9 das 12 partidas acabam ali.
+- **Proposta para a Parte 3 (não aplicada):** armadura, como ela tinha antes da Parte 1 (40%), ou um pouco de cura por brinquedo libertado, sempre escrito na ficha. Se a defesa resolver, os +300% de dano podem precisar cair.
+- O achado Buraco Sem Fundo agora soma com a regra nova: guarda mais 35% do bônus.
+
+**Vida na loja e na partida:** o cálculo é o mesmo. Na imagem, a loja já mostrava 38 (42 menos 4 de um achado), e a barra atrás dela estava parada em 42 porque o jogo pausa na loja. Agora a barra muda na hora da compra. Achei também um erro de verdade: com a De Bebê, a loja podia mostrar mais que 15, o limite dela. Corrigido, com um teste para as quatro meias.
 
 ### Os quatro consertos pendentes: conferidos
 
@@ -993,7 +1009,7 @@ O servidor da nuvem está mais rápido hoje do que na Etapa 9 (4,08 ms no mesmo 
 ## Problemas conhecidos
 
 - **Equilíbrio aproximado:** a Parte 1 mediu só 12 seeds por meia. A prova grande é da Parte 3.
-- **`docs/aposentados/`** guarda os arquivos das Oferendas e das habilidades antigas, fora do jogo. Podem ser apagados quando o Diogo autorizar.
+- **A Furada ainda não vence** (0 de 12 depois do conserto de 2026-12-25). Falta defesa, não ataque: veja "Conserto da Furada".
 - **Os caçadores inimigos são vermelhos, como o carrinho aliado.** O contorno e os fios roxos separam os dois; confira no celular.
 - **O equilíbrio foi medido só com robôs.** Uma pessoa lê os avisos de outro jeito; o 3º playtest decide os ajustes finos.
 - **O robô nunca erra por distração, mas também não planeja.** As vitórias dele dizem se a dificuldade é justa, não se é divertida.
@@ -1266,7 +1282,7 @@ Etapa de Escolhas (exceção ao congelamento, autorizada pelo coordenador):
 
 ## Resumo para o coordenador (3 a 5 linhas, PT-BR: o que ficou pronto, benchmark, problemas, decisões pendentes)
 
-Parte 1 da Grande Atualização pronta na nuvem, sem tag: 8 Truques, 8 Badaladas, fichas geradas dos dados e 14 atributos. Oferendas e habilidades antigas saíram. Única medição (Noite 1, 12 seeds por meia, boas escolhas): média de 37,5%, com Comum 50%, General 25%, Furada 0% e De Bebê 75%; a dificuldade não foi mexida, porque a média passou de 30%. Sem os poderes, a média cai para 23% (15 pontos; o documento pede 20). Pendências para a Parte 3: a Furada não vence, a General não ganha com o Truque "Atacar!", e a prova de utilidade passou só em parte. A General que perde a turma cedo quase não se recupera (uma partida do teste na tela ficou presa por isso). Multidão até 4,2 ms; pior caso com 369 mil triângulos e 97 desenhos, no limite. FPS real depende dos aparelhos do Diogo.
+Parte 1 da Grande Atualização pronta na nuvem, sem tag: 8 Truques, 8 Badaladas, fichas geradas dos dados e 14 atributos. Oferendas e habilidades antigas saíram. Única medição (Noite 1, 12 seeds por meia, boas escolhas): média de 37,5%, com Comum 50%, General 25%, Furada 0% (continua 0 de 12 depois do conserto de 2026-12-25: falta defesa) e De Bebê 75%; a dificuldade não foi mexida, porque a média passou de 30%. Sem os poderes, a média cai para 23% (15 pontos; o documento pede 20). Pendências para a Parte 3: a Furada não vence, a General não ganha com o Truque "Atacar!", e a prova de utilidade passou só em parte. A General que perde a turma cedo quase não se recupera (uma partida do teste na tela ficou presa por isso). Multidão até 4,2 ms; pior caso com 369 mil triângulos e 97 desenhos, no limite. FPS real depende dos aparelhos do Diogo.
 
 ## Anexo: o que foi feito na Etapa Visual
 

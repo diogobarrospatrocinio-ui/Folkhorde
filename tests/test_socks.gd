@@ -96,6 +96,10 @@ func test_freed_toys_strengthen_her_weapons_until_the_wave_ends() -> void:
 	await _play(HOLEY)
 	var weapons: WeaponSystem = _main.guardian.weapons
 	var start: float = weapons.damage_multiplier()
+	var from_ficha: float = 1.0
+	for modifier: StatModifierData in HOLEY.passive_modifiers:
+		from_ficha += modifier.value if modifier.stat == StatModifierData.Stat.WEAPON_DAMAGE else 0.0
+	assert_almost(start, from_ficha, 0.001, "the damage of her ficha reaches the weapons, and nothing else does")
 	var last: float = start
 	for step: int in 2:
 		for k: int in 10:
@@ -106,13 +110,35 @@ func test_freed_toys_strengthen_her_weapons_until_the_wave_ends() -> void:
 	assert_almost(_main.freed.bonus(), _main.freed.data.most, 0.001, "never above the limit of her ficha")
 	_main.freed._on_wave_ended(1)
 	_main.freed.refresh()
-	assert_almost(weapons.damage_multiplier(), start, 0.001, "over with the wave")
+	assert_almost(_main.freed.bonus(), _main.freed.data.most * _main.freed.data.keep, 0.001, "a part of it stays for the next wave")
+	assert_eq(_main.freed.count, 0, "and the toys are counted from zero")
+	for wave: int in 12:
+		_main.freed._on_wave_ended(wave)
+	assert_true(_main.freed.bonus() < 0.01, "without new toys it fades away")
+	_main.freed.refresh()
+	assert_almost(weapons.damage_multiplier(), start, 0.01, "back to the start")
 	GameState.stats.set_source(&"test:keep", [StatModifierData.make(StatModifierData.Stat.FREED_KEEP, 0.5)] as Array[StatModifierData])
 	for k: int in 10:
 		_main.arena.crowd.convert_unit(_enemy(Vector3(2.0, 0.0, 0.0)))
 	_main.freed._on_wave_ended(2)
-	assert_eq(_main.freed.count, 5, "unless a find keeps a part")
+	assert_almost(_main.freed.bonus(), minf(10.0 * _main.freed.each(), _main.freed.most()), 0.01, "a find can keep the rest")
 	_leave()
+
+
+## The life the shop shows is the one of the run, also after a purchase with the game paused.
+func test_the_life_of_the_shop_is_the_life_of_the_run() -> void:
+	for sock: GuardianData in [COMMON, GENERAL, HOLEY, BABY] as Array[GuardianData]:
+		await _play(sock)
+		var panel: StatsPanel = _main.shop_screen.stats_panel
+		for change: float in [0.0, -4.0, 9.0]:
+			_main.get_tree().paused = true
+			GameState.stats.set_source(&"test:life", [StatModifierData.make(StatModifierData.Stat.GUARDIAN_MAX_HP, change)] as Array[StatModifierData])
+			panel.show_stats(null, _main.level_up.build)
+			var most: String = str(roundi(_main.guardian.max_hp()))
+			assert_eq(panel.line_text(StatModifierData.Stat.GUARDIAN_MAX_HP), most, "%s with %+d: the shop" % [sock.id, roundi(change)])
+			assert_true(_main.hud.life_text().ends_with("/ " + most), "%s with %+d: the bar says %s" % [sock.id, roundi(change), _main.hud.life_text()])
+			_main.get_tree().paused = false
+		_leave()
 
 
 func test_nothing_about_a_horde_is_offered_to_her() -> void:

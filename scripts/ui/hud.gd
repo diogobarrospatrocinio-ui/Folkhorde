@@ -204,6 +204,10 @@ func growing_text() -> String:
 	return tr(&"HUD_GROWING_CREW") % roundi(bond * 100.0) if bond > 0.0 else ""
 
 
+func life_text() -> String:
+	return _hp_label.text
+
+
 func force_text() -> String:
 	return _force_label.text
 

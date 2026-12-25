@@ -91,7 +91,7 @@ func test_the_ficha_tells_everything() -> void:
 		for rule: Array in [
 				[sock.ally_cap_hard > 0, "{ally_cap_hard}"], [sock.max_hp_limit > 0.0, "{max_hp_limit}"],
 				[not is_equal_approx(sock.wave_heal_factor, 1.0), "{wave_heal_factor-%}"], [sock.freed_power != null, "{freed_power.per_toy%}"],
-				[sock.freed_power != null, "{freed_power.most%}"], [sock.dodge_blast != null, "{dodge_blast.damage}"],
+				[sock.freed_power != null, "{freed_power.most%}"], [sock.freed_power != null, "{freed_power.keep%}"], [sock.dodge_blast != null, "{dodge_blast.damage}"],
 				[sock.dodge_blast != null, "{dodge_blast.crit_per_dodge%}"], [sock.dodge_blast != null, "{dodge_blast.crit_most%}"],
 				[not is_equal_approx(sock.body_scale, 1.0), "{body_scale%}"]] as Array[Array]:
 			if rule[0] as bool:

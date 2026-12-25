@@ -11,6 +11,8 @@ const CELL: Vector2 = Vector2(346.0, 40.0)
 
 ## What the flat stats start from (hp of the guardian, limit of the horde...): Main fills it.
 var bases: Dictionary = {}
+## Where a flat stat stops for this sock (the life of the baby one): Main fills it.
+var limits: Dictionary = {}
 ## The four of the sock of the run (GuardianData.main_stats).
 var main_stats: Array[StatModifierData.Stat] = []
 var open: bool = false
@@ -108,7 +110,7 @@ func _explain() -> void:
 
 func explanation() -> String:
 	var stat: StatModifierData.Stat = explained as StatModifierData.Stat
-	return StatText.explain(stat, GameState.stats.lasting(stat), bases.get(stat, 0.0) as float)
+	return StatText.explain(stat, _within(stat, GameState.stats.lasting(stat)), bases.get(stat, 0.0) as float)
 
 
 ## Shows the stats now, or before and after taking [param offer].
@@ -122,6 +124,8 @@ func show_stats(offer: ShopOffer = null, build: RunBuild = null) -> void:
 		var then: float = now
 		if offer != null and offer.stat_source() != &"":
 			then = stats.value_with(stat, offer.stat_source(), offer.stat_modifiers(build), offer.stat_scale(build))
+		now = _within(stat, now)
+		then = _within(stat, then)
 		_write(stat, now, then)
 		var wanted: bool = open or main_stats.is_empty() or main_stats.has(stat) or not is_equal_approx(now, then)
 		_cells[stat].visible = wanted and not (alone and StatModifierData.HORDE_STATS.has(stat))
@@ -130,6 +134,11 @@ func show_stats(offer: ShopOffer = null, build: RunBuild = null) -> void:
 	_grid.columns = COLUMNS if open or _shown_count() > 4 else 2
 	_more.text = tr(&"STATS_LESS") if open else tr(&"STATS_MORE")
 	_explain()
+
+
+## A bonus above the limit of the sock is not worth anything: the panel shows what the run has.
+func _within(stat: StatModifierData.Stat, value: float) -> float:
+	return minf(value, (limits[stat] as float) - (bases.get(stat, 0.0) as float)) if limits.has(stat) else value
 
 
 func _shown_count() -> int:
