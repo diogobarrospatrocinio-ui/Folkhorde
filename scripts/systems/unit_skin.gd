@@ -2,7 +2,7 @@ class_name UnitSkin
 extends RefCounted
 ## The mesh that the horde really draws: the painted model plus, as a second surface, only the
 ## triangles that its outline can show. The outline shader folds the shadow, the eyes and the
-## crown away, so drawing them again (a next_pass draws the whole model twice) costs 130
+## crown away, so drawing them again (a next_pass draws the whole model twice) costs 100
 ## triangles per creature and not one pixel.
 
 ## Kinds (UV.x, model_common.gdshaderinc and toy_unit.gdshaderinc) that the outline never shows:

@@ -12,6 +12,7 @@ const MassToys: GDScript = preload("res://assets/brinquedos/workshop/mass_toys.g
 const GOLD_PAPER: Color = Color(1.0, 0.82, 0.24)
 const JEWEL: Color = Color(0.95, 0.2, 0.14)
 const PAPER: Color = Color(0.98, 0.97, 0.92)
+const CROWN_POINTS: int = 4
 const SPARK: Color = Color(1.0, 0.62, 0.12)
 
 
@@ -273,22 +274,28 @@ static func _wheel(k: ToyKit, at: Vector3, side: float, radius: float) -> void:
 
 ## Veterans: a crown cut from golden paper (level 2 and up) and, at level 3, its red jewels.
 static func _crown(k: ToyKit, at: Vector3, radius: float) -> void:
-	var points: int = 4 if MeshKit.simple else 5
 	k.gloss(GOLD_PAPER, 0.5, MeshKit.Kind.CROWN)
+	# A band and one triangle per point, seen from both sides: every toy of the horde carries it
+	# folded away, so each triangle here is counted hundreds of times.
 	for face: float in [-1.0, 1.0]:
 		var first: int = k._positions.size()
-		for n: int in points * 2:
-			var a: float = TAU * float(n) / float(points * 2)
-			var dir: Vector3 = Vector3(sin(a), 0.0, -cos(a))
-			k._vertex(at + dir * (radius + 0.004 * face), 0.0)
-			k._vertex(at + dir * (radius * 1.18 + 0.004 * face) + Vector3(0.0, radius * (1.05 if n % 2 == 0 else 0.5), 0.0), 0.0)
-		for n: int in points * 2:
-			var v: int = first + n * 2
-			var w: int = first + ((n + 1) % (points * 2)) * 2
+		for n: int in CROWN_POINTS:
+			for share: float in [0.0, 0.5]:
+				var a: float = TAU * (float(n) + share) / float(CROWN_POINTS)
+				var dir: Vector3 = Vector3(sin(a), 0.0, -cos(a))
+				if share > 0.0:
+					k._vertex(at + dir * (radius * 1.2 + 0.004 * face) + Vector3(0.0, radius * 1.1, 0.0), 0.0)
+				else:
+					k._vertex(at + dir * (radius * 1.06 + 0.004 * face), 0.0)
+					k._vertex(at + dir * (radius * 1.22 + 0.004 * face) + Vector3(0.0, radius * 0.5, 0.0), 0.0)
+		for n: int in CROWN_POINTS:
+			var v: int = first + n * 3
+			var w: int = first + ((n + 1) % CROWN_POINTS) * 3
 			var middle: Vector3 = (k._positions[v] + k._positions[w]) * 0.5
 			var behind: Vector3 = middle - (middle - at) * face * 0.5
 			k._face(v, w, v + 1, behind)
 			k._face(w, w + 1, v + 1, behind)
+			k._face(v + 1, w + 1, v + 2, behind)
 		k._finish(first)
 	k.gloss(JEWEL, 1.0, MeshKit.Kind.BLOOM)
 	for n: int in (2 if MeshKit.simple else 3):

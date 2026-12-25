@@ -251,5 +251,6 @@ func test_outline_switch() -> void:
 		var mesh: Mesh = body.multimesh.mesh
 		var painted: int = (mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
 		var lined: int = (mesh.surface_get_arrays(1)[Mesh.ARRAY_INDEX] as PackedInt32Array).size()
-		assert_true(painted - lined >= 3 * 120, "%s: the outline leaves out what it cannot show" % body.name)
+		# Shadow, eyes, crown and jewels (24 and 17 triangles since the Mesa de Costura).
+		assert_true(painted - lined >= 3 * 87, "%s: the outline leaves out what it cannot show" % body.name)
 	crowd.free()
