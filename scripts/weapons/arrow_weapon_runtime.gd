@@ -28,7 +28,7 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 	var from: Vector3 = weapons.guardian_position()
 	if _found.size() != crowd.unit_capacity():
 		_found.resize(crowd.unit_capacity())
-	var shot_range: float = _arrow.shot_range * reach_multiplier()
+	var shot_range: float = _arrow.shot_range * reach_factor()
 	var count: int = crowd.get_units_in_radius(from, shot_range, CrowdManager.TEAM_ENEMY, _found)
 	var boss: Boss = weapons.boss_in_reach(from, shot_range)
 	var aim: Vector3 = boss.parts[boss.nearest_part(from)] if boss != null else _nearest(crowd, from, count)
@@ -90,7 +90,7 @@ func _shoot(weapons: WeaponSystem, from: Vector3, direction: Vector2, count: int
 			_line.resize(pierce)
 			_along.resize(pierce)
 	last_hits = _line.size()
-	var reach: float = _arrow.shot_range * reach_multiplier() if last_hits < pierce else _along[last_hits - 1]
+	var reach: float = _arrow.shot_range * reach_factor() if last_hits < pierce else _along[last_hits - 1]
 	for j: int in _line:
 		weapons.hit_enemy(j, damage)
 	var start: Vector3 = Vector3(from.x, SHOT_HEIGHT, from.z)

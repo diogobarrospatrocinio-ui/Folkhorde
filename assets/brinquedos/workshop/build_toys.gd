@@ -12,6 +12,7 @@ const AltarToys: GDScript = preload("res://assets/brinquedos/workshop/altar_toys
 const RoomPlan: GDScript = preload("res://assets/brinquedos/workshop/room_plan.gd")
 const RoomShadows: GDScript = preload("res://assets/brinquedos/workshop/room_shadows.gd")
 const SmallThings: GDScript = preload("res://assets/brinquedos/workshop/small_things.gd")
+const PatchworkToys: GDScript = preload("res://assets/brinquedos/workshop/patchwork_toys.gd")
 const PowerToys: GDScript = preload("res://assets/brinquedos/workshop/power_toys.gd")
 ## The teddy bear was modelled 7 m tall; the boss of the game is a little over 4 m.
 const BEAR_SIZE: float = 0.6
@@ -85,8 +86,25 @@ func build_all() -> bool:
 		var toy: ToyKit = PowerToys.build(name_of)
 		_save(toy.finish(true), "models/poder_%s.res" % name_of)
 		print("%-22s %5d triangles" % ["poder_%s" % name_of, toy.triangle_count()])
+	_patchworks()
 	_save(RoomShadows.paint(), "models/quarto_sombras.res")
 	return not _failed
+
+
+## The Remendados: one mesh and one rig each, and one material for all of them.
+func _patchworks() -> void:
+	var sewn: ShaderMaterial = _character(false, null, Color(1.0, 0.82, 0.38), 0.04)
+	sewn.set_shader_parameter(&"shade_height", 0.5)
+	sewn.set_shader_parameter(&"rim_strength", 0.35)
+	sewn.set_shader_parameter(&"glow_strength", 1.1)
+	sewn.set_shader_parameter(&"night_brightness", 1.15)
+	_save(sewn, "materials/remendado.tres")
+	for id: StringName in PatchworkToys.ids():
+		var toy: PatchworkToys = PatchworkToys.new()
+		toy.build(id)
+		_save(toy.kit.finish(true), "models/remendado_%s.res" % id)
+		_save(toy.rig, "models/remendado_%s_rig.tres" % id)
+		print("%-22s %5d triangles, %d joints" % ["remendado_%s" % id, toy.triangles(), toy.rig.joints.size()])
 
 
 ## The bosses, the boxes and the altars keep the files of the game (assets/models/).

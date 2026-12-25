@@ -914,6 +914,170 @@ def cat_swipe(r):
     return m.room(0.7, 0.2).x
 
 
+# --- The Mesa de Costura ---
+
+@sound(0.5)
+def golden_thread(r):
+    """A Linha Dourada: a string that shines."""
+    m = Mix(1.2, r)
+    for k, name in enumerate(("D5", "A5", "D6", "F#6", "A6")):
+        m.add(kit.pluck(r, note(name), 0.8, 0.8, 0.995), 0.05 * k, 0.5)
+        m.add(kit.music_box(note(name), 0.7, 0.9), 0.05 * k, 0.45)
+    return m.room(1.0, 0.3).x
+
+
+@sound(0.6)
+def sew_stitch(r):
+    """The needle goes in, the thread runs through."""
+    m = Mix(0.5, r)
+    m.add(kit.woodblock(1300.0, 0.7, 0.06), 0.0, 0.7)
+    t = kit.axis(0.24)
+    m.add(band(kit.noise(r, 0.24) * (0.5 + 0.5 * np.sin(TAU * (90.0 + 420.0 * t) * t)), 1500.0, 6500.0) * gate(t, 0.02, 0.15, 0.07), 0.03, 0.9)
+    m.add(kit.pluck(r, note("A5"), 0.3, 0.8, 0.98), 0.2, 0.6)
+    return m.room(0.3, 0.12).x
+
+
+@sound(0.7)
+def sew_fright(r):
+    """Hic! It was not dead, only asleep."""
+    m = Mix(0.7, r)
+    m.add(kit.squeaker(420.0, 1350.0, 0.2, 1.0), 0.0, 0.8)
+    m.add(kit.spring(260.0, 0.5, 0.9), 0.08, 0.5)
+    m.add(kit.toy_tom(r, 90.0, 0.9, 0.4), 0.0, 0.7)
+    return m.room(0.4, 0.16).x
+
+
+@sound(0.8)
+def sew_awake(r):
+    """It opens its eyes: a proud little fanfare."""
+    m = Mix(2.4, r)
+    for at, names in ((0.0, ("D4", "A4")), (0.16, ("F#4", "D5")), (0.32, ("D5", "F#5", "A4"))):
+        for name in names:
+            m.add(kit.kazoo(r, note(name), 0.12 if at < 0.3 else 0.8, 1.0), at, 0.26)
+            m.add(kit.melodica(r, note(name), 0.14 if at < 0.3 else 0.9, 1.0), at, 0.26)
+        m.add(kit.toy_tom(r, 80.0, 1.0, 0.5), at, 0.7)
+    for k, name in enumerate(("D5", "F#5", "A5", "D6", "F#6", "A6")):
+        m.add(kit.xylophone(note(name), 0.95), 0.34 + 0.055 * k, 0.4)
+        m.add(kit.music_box(note(name), 0.8, 1.2), 0.36 + 0.055 * k, 0.3)
+    m.add(kit.bell(note("D6"), 0.5, 0.5, 1.2), 0.32, 0.2)
+    return m.room(1.2, 0.26).x
+
+
+@sound(0.7)
+def patchwork_fall(r):
+    """The seams burst and four toys roll out."""
+    m = Mix(1.0, r)
+    t = kit.axis(0.3)
+    m.add(band(kit.noise(r, 0.3), 800.0, 5200.0) * (0.4 + 0.6 * np.abs(np.sin(TAU * 48.0 * t))) * gate(t, 0.004, 0.2, 0.09), 0.0, 1.0)
+    m.add(kit.squeaker(900.0, 260.0, 0.4, 1.0), 0.05, 0.6)
+    for k in range(4):
+        m.add(kit.woodblock(r.uniform(420.0, 900.0), 0.9, 0.1), 0.28 + 0.09 * k, 0.6)
+    return m.room(0.5, 0.16).x
+
+
+@sound(0.75)
+def big_toy(r):
+    """Three toys became a Grandao: a sewing machine, a jump and a heavy landing."""
+    m = Mix(1.0, r)
+    for k in range(6):
+        m.add(kit.tick(r, 1700.0, 0.8), 0.028 * k, 0.5)
+    m.add(kit.spring(180.0, 0.45, 1.0), 0.12, 0.6)
+    for k, name in enumerate(("D4", "A4", "D5")):
+        m.add(kit.xylophone(note(name), 0.95), 0.1 + 0.07 * k, 0.7)
+    m.add(kit.toy_tom(r, 62.0, 1.0, 0.8), 0.42, 1.2)
+    m.add(kit.kazoo(r, note("D4"), 0.22, 1.0), 0.42, 0.35)
+    return m.room(0.6, 0.18).x
+
+
+@sound(0.65)
+def cry_frog_bomb(r):
+    """A croak with its mouth full, and the splat."""
+    m = Mix(0.7, r)
+    t = kit.axis(0.22)
+    m.add(voice(r, 120.0 + 50.0 * np.sin(np.pi * t / 0.22), t, ((420.0, 130.0, 1.0), (1100.0, 200.0, 0.5)), 0.3) * (0.5 + 0.5 * np.sign(np.sin(TAU * 38.0 * t))) * gate(t, 0.02, 0.13, 0.07), 0.0, 0.8)
+    m.add(kit.toy_tom(r, 105.0, 1.0, 0.3), 0.14, 0.9)
+    m.add(whoosh(r, 0.3, 350.0, 1900.0, 0.15), 0.14, 1.2)
+    return m.room(0.35, 0.12).x
+
+
+@sound(0.6)
+def cry_pterodactyl(r):
+    """A screech of paper and plastic."""
+    m = Mix(0.75, r)
+    t = kit.axis(0.42)
+    pitch = np.interp(t, (0.0, 0.08, 0.42), (700.0, 1350.0, 620.0)) * (1.0 + 0.05 * np.sin(TAU * 31.0 * t))
+    m.add(voice(r, pitch, t, ((1300.0, 300.0, 1.0), (2900.0, 500.0, 0.6)), 0.1) * gate(t, 0.02, 0.24, 0.14), 0.0, 0.8)
+    m.add(whoosh(r, 0.5, 400.0, 3000.0, 0.3), 0.05, 0.8)
+    return m.room(0.6, 0.2).x
+
+
+@sound(0.65)
+def cry_helicopter(r):
+    """The rotor of a toy, faster and faster."""
+    m = Mix(1.5, r)
+    at, gap = 0.0, 0.11
+    while at < 1.15:
+        m.add(whoosh(r, 0.09, 220.0, 2600.0, 0.3), at, 1.0)
+        m.add(kit.toy_tom(r, 120.0, 0.6, 0.12), at, 0.45)
+        at += gap
+        gap = max(gap * 0.93, 0.05)
+    m.add(kit.squeaker(380.0, 820.0, 0.9, 1.0), 0.1, 0.2)
+    return m.room(0.4, 0.12).x
+
+
+@sound(0.62)
+def cry_disco(r):
+    """One stab of the band: drum, clap, cymbal and an organ of toy."""
+    m = Mix(0.7, r)
+    m.add(kit.toy_tom(r, 74.0, 1.0, 0.5), 0.0, 1.0)
+    m.add(kit.clap(r, 1.0), 0.0, 0.6)
+    m.add(kit.triangle(r, 0.8), 0.0, 0.35)
+    for name in ("D4", "F4", "A4", "C5"):
+        m.add(kit.melodica(r, note(name), 0.16, 1.0, 0.01), 0.0, 0.3)
+    return m.room(0.5, 0.18).x
+
+
+@sound(0.85)
+def cry_king(r):
+    """A roar twice its size, between two cymbals."""
+    m = Mix(1.5, r)
+    t = kit.axis(0.95)
+    pitch = np.interp(t, (0.0, 0.15, 0.95), (150.0, 240.0, 95.0)) + 7.0 * np.sin(TAU * 17.0 * t)
+    m.add(kit.soft_clip(voice(r, pitch, t, ((520.0, 150.0, 1.0), (1250.0, 260.0, 0.8), (2600.0, 400.0, 0.3)), 0.35), 2.2) * gate(t, 0.05, 0.6, 0.3), 0.0, 0.8)
+    for at in (0.0, 0.34):
+        t2 = kit.axis(0.8)
+        m.add(band(kit.noise(r, 0.8), 3200.0, 11000.0) * envelope(t2, 0.002, 0.2), at, 0.8)
+        m.add(kit.bell(520.0, 0.8, 0.25), at, 0.25)
+    m.add(kit.toy_tom(r, 60.0, 1.0, 0.8), 0.0, 1.0)
+    return m.room(0.9, 0.22).x
+
+
+@sound(0.8)
+def cry_frogmobile(r):
+    """Boing, croak, crash."""
+    m = Mix(0.9, r)
+    m.add(kit.toy_tom(r, 58.0, 1.0, 0.7), 0.0, 1.2)
+    t = kit.axis(0.3)
+    m.add(band(kit.noise(r, 0.3), 200.0, 2600.0) * envelope(t, 0.002, 0.06), 0.0, 1.2)
+    m.add(kit.spring(150.0, 0.6, 1.0), 0.06, 0.6)
+    for k in range(5):
+        m.add(kit.woodblock(r.uniform(500.0, 1300.0), 0.8, 0.1), 0.05 + 0.05 * k, 0.4)
+    return m.room(0.5, 0.16).x
+
+
+@sound(0.75)
+def cry_dino_turbo(r):
+    """An engine with teeth."""
+    m = Mix(1.2, r)
+    t = kit.axis(0.95)
+    pitch = np.interp(t, (0.0, 0.5, 0.95), (70.0, 210.0, 170.0))
+    engine = np.sign(tone(pitch, t)) * 0.5 + tone(pitch * 0.5, t) * 0.6
+    m.add(band(kit.soft_clip(engine, 2.0), 60.0, 1800.0) * gate(t, 0.04, 0.62, 0.28), 0.0, 0.6)
+    m.add(voice(r, pitch * 1.6, t, ((600.0, 160.0, 1.0), (1500.0, 260.0, 0.6)), 0.3) * gate(t, 0.05, 0.4, 0.2), 0.0, 0.5)
+    m.add(whoosh(r, 0.9, 400.0, 4200.0, 0.35), 0.05, 0.8)
+    return m.room(0.5, 0.14).x
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     wanted = sys.argv[1:]

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PatchworkRigData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/motion_data.gd" id="1_6bupm"]
+[ext_resource type="Script" path="res://scripts/data/pose_data.gd" id="2_kqoy5"]
+[ext_resource type="Script" path="res://scripts/data/patchworks/patchwork_rig_data.gd" id="3_ybs43"]
+
+[resource]
+script = ExtResource("3_ybs43")
+hangs_from = PackedInt32Array(-1, 0, 0, 2, 2, 0, 0)
+drives = PackedInt32Array(0, 3, 4, 7, 7, 2, 2)
+axes = PackedVector3Array(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0)
+amounts = PackedFloat32Array(0, 0, 0.16, 0, 0, -0.55, 0.55)
+speeds = PackedFloat32Array(0, 3, 5.87, 0, 0, 5.87, 5.87)
+phases = PackedFloat32Array(0, 0, 0, 0, 0, 0, 0)
+hop = 0.1
+joints = PackedVector3Array(0, 0, 0, 0, 0.5, 0, 0, 1.3, 0, 0.15, 1.64, -0.28, -0.15, 1.66, -0.27, -0.3, 1.2, 0, 0.3, 1.2, 0)

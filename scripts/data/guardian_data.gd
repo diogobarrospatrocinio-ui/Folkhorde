@@ -111,8 +111,8 @@ var walk_speed: float:
 ## Stat bonuses of the whole run (Jaci: allies +15% damage).
 @export var passive_modifiers: Array[StatModifierData] = []
 
-@export_group("Parte 2")
-## Remendados e Linhas Douradas (Parte 2 of the Grande Atualização): the numbers wait here.
+@export_group("Mesa de Costura")
+## Remendados and Linhas Douradas (PatchworkSystem).
 @export_range(1, 20, 1) var stitch_force_cost: int = 6
 @export_range(0, 10, 1) var golden_threads_start: int = 0
 @export_range(0, 20, 1) var patchwork_cap: int = 4

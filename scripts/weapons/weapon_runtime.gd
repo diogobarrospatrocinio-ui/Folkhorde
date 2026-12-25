@@ -14,6 +14,8 @@ var cooldown: float = 0.0
 ## Which copy of the same weapon this is (0 = the first one): the others start later and keep
 ## to another side, so that two copies do not look like one.
 var copy: int = 0
+## Piece of a toy sewn onto the weapon (the holey sock), or null.
+var part: WeaponPartData
 ## Blows so far (tests).
 var blows: int = 0
 
@@ -60,6 +62,11 @@ func rest(seconds: float, _weapons: WeaponSystem) -> void:
 ## Damage of a blow: the table at this level with the bonuses of the Guardian and of the run.
 func damage_of(table: PackedFloat32Array, weapons: WeaponSystem) -> float:
 	return WeaponData.at_level(table, level) * weapons.damage_multiplier()
+
+
+## How much farther this weapon reaches: the run and the piece sewn onto it.
+func reach_factor() -> float:
+	return reach_multiplier() * (1.0 + (part.reach_bonus if part != null else 0.0))
 
 
 static func attack_speed() -> float:

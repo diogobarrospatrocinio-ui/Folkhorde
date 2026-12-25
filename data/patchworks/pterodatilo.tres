@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="ThrowPatchwork" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/patchworks/throw_patchwork.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/patchworks/patchwork_level_data.gd" id="lv"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons/remendado_pterodatilo.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/units/morcego.tres" id="a"]
+[ext_resource type="Resource" path="res://data/units/onca.tres" id="b"]
+[ext_resource type="ArrayMesh" path="res://assets/brinquedos/models/remendado_pterodatilo.res" id="mesh"]
+[ext_resource type="Material" path="res://assets/brinquedos/materials/remendado.tres" id="mat"]
+[ext_resource type="Resource" path="res://assets/brinquedos/models/remendado_pterodatilo_rig.tres" id="rig"]
+
+[sub_resource type="Resource" id="L2"]
+script = ExtResource("lv")
+rule_key = &"PATCH_PTERODATILO_2"
+changes = Dictionary[StringName, Variant]({
+&"grabs": 2
+})
+
+[sub_resource type="Resource" id="L3"]
+script = ExtResource("lv")
+rule_key = &"PATCH_PTERODATILO_3"
+changes = Dictionary[StringName, Variant]({
+&"frees": 1
+})
+
+[resource]
+script = ExtResource("1")
+id = &"pterodatilo"
+name_key = &"PATCH_PTERODATILO"
+rule_key = &"PATCH_PTERODATILO_RULE"
+hint_key = &"PATCH_PTERODATILO_HINT"
+icon = ExtResource("icon")
+toy_a = ExtResource("a")
+toy_b = ExtResource("b")
+walks_as = ExtResource("a")
+first_wave = 4
+levels = Array[ExtResource("lv")]([SubResource("L2"), SubResource("L3")])
+mesh = ExtResource("mesh")
+material = ExtResource("mat")
+rig = ExtResource("rig")
+sfx = &"cry_pterodactyl"
+color = Color(1, 0.62, 0.25, 1)
+body_size = 1.7
+hover = 1.6
+shadow_size = Vector2(2.6, 1.9)
+max_hp = 150.0
+blow = 10.0
+power_damage = 26.0
+rest = 3.6
+sight = 8.0

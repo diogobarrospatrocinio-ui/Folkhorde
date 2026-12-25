@@ -147,6 +147,12 @@ func play_sfx(sfx_id: StringName, pitch_scale: float = 1.0) -> bool:
 
 
 ## Instances of [param sfx_id] playing right now.
+## Until the next beat of the music that plays now ([param beat] seconds long); 0 without music.
+func seconds_to_the_beat(beat: float) -> float:
+	var at: float = music.position() if music != null else -1.0
+	return beat - fposmod(at, beat) if at >= 0.0 else 0.0
+
+
 func playing_count(sfx_id: StringName) -> int:
 	var count: int = 0
 	for k: int in _players.size():

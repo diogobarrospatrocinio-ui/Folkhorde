@@ -94,7 +94,7 @@ func try_prank() -> bool:
 	var start: int = rng.randi_range(0, maxi(count - 1, 0))
 	for k: int in count:
 		var i: int = _found[(start + k) % count]
-		if crowd.get_type_index(i) != saci_type:
+		if crowd.get_type_index(i) != saci_type or crowd.is_sewn(i):
 			continue
 		tries += 1
 		var victim: int = crowd.get_nearest(crowd.get_unit_position(i), CrowdManager.TEAM_ENEMY, config.prank_reach)

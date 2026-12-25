@@ -421,6 +421,7 @@ func _use_shop() -> void:
 		print("[bot] shop closed (bought %d, Luz %d)" % [shop.purchases - before, GameState.luz])
 		main.shop_screen.close_screen()
 		return
+	BuildPilot.sew(main)
 	for k: int in shop.offers.size():
 		if shop.can_buy(k):
 			print("[bot] shop: bought %s for %d" % [shop.offers[k].offer_id(), shop.offers[k].price])

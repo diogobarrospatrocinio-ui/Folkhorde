@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="PatchworkConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/patchworks/patchwork_config.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/patchworks/patchwork_data.gd" id="recipe"]
+[ext_resource type="Script" path="res://scripts/data/patchworks/weapon_part_data.gd" id="part"]
+[ext_resource type="Resource" path="res://data/patchworks/sapo_bomba.tres" id="r0"]
+[ext_resource type="Resource" path="res://data/patchworks/pterodatilo.tres" id="r1"]
+[ext_resource type="Resource" path="res://data/patchworks/helicoptero.tres" id="r2"]
+[ext_resource type="Resource" path="res://data/patchworks/discoteca.tres" id="r3"]
+[ext_resource type="Resource" path="res://data/patchworks/rei_do_barulho.tres" id="r4"]
+[ext_resource type="Resource" path="res://data/patchworks/sapomovel.tres" id="r5"]
+[ext_resource type="Resource" path="res://data/patchworks/dino_turbo.tres" id="r6"]
+[ext_resource type="Resource" path="res://data/patchworks/parts/peca_sapo.tres" id="p0"]
+[ext_resource type="Resource" path="res://data/patchworks/parts/peca_morcego.tres" id="p1"]
+[ext_resource type="Resource" path="res://data/patchworks/parts/peca_onca.tres" id="p2"]
+[ext_resource type="Resource" path="res://data/patchworks/parts/peca_saci.tres" id="p3"]
+[ext_resource type="Resource" path="res://data/patchworks/parts/peca_curupira.tres" id="p4"]
+[ext_resource type="Resource" path="res://data/patchworks/parts/peca_mula.tres" id="p5"]
+
+[resource]
+script = ExtResource("1")
+recipes = Array[ExtResource("recipe")]([ExtResource("r0"), ExtResource("r1"), ExtResource("r2"), ExtResource("r3"), ExtResource("r4"), ExtResource("r5"), ExtResource("r6")])
+weapon_parts = Array[ExtResource("part")]([ExtResource("p0"), ExtResource("p1"), ExtResource("p2"), ExtResource("p3"), ExtResource("p4"), ExtResource("p5")])
+threads_per_elite = 1
+threads_per_boss = 1
+threads_per_sewing = 1
+tribe_force = 3
+toys_back = 2
+level_hp = PackedFloat32Array(1, 1.6, 2.4)
+level_damage = PackedFloat32Array(1, 1.5, 2.2)
+hp_per_wave = 0.09
+damage_per_wave = 0.09
+first_rest = 1.5
+parts_per_sewing = 6

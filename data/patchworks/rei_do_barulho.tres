@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="RoarPatchwork" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/patchworks/roar_patchwork.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/patchworks/patchwork_level_data.gd" id="lv"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons/remendado_rei_do_barulho.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/units/curupira.tres" id="a"]
+[ext_resource type="Resource" path="res://data/units/onca.tres" id="b"]
+[ext_resource type="ArrayMesh" path="res://assets/brinquedos/models/remendado_rei_do_barulho.res" id="mesh"]
+[ext_resource type="Material" path="res://assets/brinquedos/materials/remendado.tres" id="mat"]
+[ext_resource type="Resource" path="res://assets/brinquedos/models/remendado_rei_do_barulho_rig.tres" id="rig"]
+
+[sub_resource type="Resource" id="L2"]
+script = ExtResource("lv")
+rule_key = &"PATCH_REI_DO_BARULHO_2"
+changes = Dictionary[StringName, Variant]({
+&"scare_stun": 1.0,
+&"scare_radius": 4.0
+})
+
+[sub_resource type="Resource" id="L3"]
+script = ExtResource("lv")
+rule_key = &"PATCH_REI_DO_BARULHO_3"
+changes = Dictionary[StringName, Variant]({
+&"crew_heal": 0.06
+})
+
+[resource]
+script = ExtResource("1")
+id = &"rei_do_barulho"
+name_key = &"PATCH_REI_DO_BARULHO"
+rule_key = &"PATCH_REI_DO_BARULHO_RULE"
+hint_key = &"PATCH_REI_DO_BARULHO_HINT"
+icon = ExtResource("icon")
+toy_a = ExtResource("a")
+toy_b = ExtResource("b")
+walks_as = ExtResource("b")
+first_wave = 8
+levels = Array[ExtResource("lv")]([SubResource("L2"), SubResource("L3")])
+mesh = ExtResource("mesh")
+material = ExtResource("mat")
+rig = ExtResource("rig")
+sfx = &"cry_king"
+color = Color(1, 0.72, 0.25, 1)
+body_size = 1.9
+shadow_size = Vector2(2.2, 2.2)
+max_hp = 260.0
+blow = 16.0
+power_damage = 22.0
+rest = 6.0
+sight = 8.0

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Draws what the fabric kit of the HUD (assets/ui/fabric, art approved by Diogo) does not have:
-the other toys, the pictures of 7 Truques and 8 Badaladas, the scissors and the button of the sliders (assets/ui/hud_icons/*.svg), in the style of
+the other toys, the Remendados, the pieces of toy, the golden thread, the pictures of 7 Truques and
+8 Badaladas, the scissors and the button of the sliders (assets/ui/hud_icons/*.svg), in the style of
 icone_sapo.png and truque_icone_chule.png: dark outline, flat colours, readable at 30 px. Also
 the purple knitting of the bosses and the felt of the menus. Own art, CC0. Deterministic.
 
@@ -203,6 +204,112 @@ CHIMES = {
 }
 
 
+GOLD, GREEN = "#ffc93c", "#5fc43a"
+
+
+def sewn(*stitches):
+    """The thick golden thread that joins the two halves of a Remendado: (x1, y1, x2, y2) each."""
+    d = " ".join("M%s %s L%s %s" % one for one in stitches)
+    return line(d, INK, 13) + line(d, GOLD, 7)
+
+
+def wing(side):
+    """A folded paper wing with a red point, at the left (-1) or right (1)."""
+    def x(v):
+        return 64 + side * v
+    return [shape("path d='M%s 62 L%s 26 L%s 50 L%s 84 Z'" % (x(28), x(60), x(62), x(30)), "#f7fbff", 7),
+            flat("path d='M%s 30 L%s 28 L%s 49 L%s 57 Z'" % (x(53), x(59), x(60), x(50)), RED)]
+
+
+def brow(d):
+    return line(d, INK, 8)
+
+
+# The seven Remendados (Mesa de Costura): two toys, one crooked face, golden stitches.
+PATCHWORKS = {
+    "sapo_bomba": wing(-1) + wing(1) + [
+        shape("circle cx='44' cy='34' r='18'", GREEN), shape("circle cx='84' cy='34' r='18'", GREEN),
+        shape("path d='M64 36 C94 34 106 56 102 80 C98 104 82 112 64 112 C46 112 30 104 26 80 C22 56 34 34 64 36 Z'", GREEN),
+        flat("path d='M33 86 C44 80 84 80 95 86 C92 102 78 107 64 107 C50 107 36 102 33 86 Z'", "#fff0a8"),
+        eye(43, 33, 15, (2, 2)), eye(85, 34, 12, (-2, 2)), brow("M30 14 L54 20 M76 20 L98 12"),
+        shape("path d='M38 66 C50 72 78 72 92 62 C90 84 78 90 64 90 C50 90 40 82 38 66 Z'", "#7a1f35", 6),
+        flat("path d='M52 84 C58 76 72 76 78 83 C70 88 60 88 52 84 Z'", "#ff7d8a"),
+        sewn((26, 58, 38, 52), (25, 72, 37, 69), (92, 52, 104, 58), (93, 69, 104, 72))],
+    "pterodatilo": wing(-1) + wing(1) + [
+        shape("path d='M58 32 L104 6 L86 44 Z'", "#f7fbff", 7), flat("path d='M84 21 L100 11 L91 30 Z'", RED),
+        shape("path d='M64 26 C88 26 96 44 94 60 C92 74 82 80 78 88 L64 116 L50 88 C46 80 36 74 34 60 C32 44 40 26 64 26 Z'", ORANGE),
+        flat("path d='M50 80 L78 80 L64 108 Z'", YELLOW), line("M48 84 C58 90 70 90 80 84", INK, 6),
+        eye(48, 52, 15, (3, 2)), eye(81, 53, 12, (-2, 2)), brow("M33 32 L58 38 M72 38 L95 30"),
+        sewn((58, 20, 62, 36), (72, 16, 74, 32), (84, 22, 82, 36))],
+    "helicoptero": [
+        shape("path d='M6 22 C6 14 40 12 60 18 L60 28 C40 32 6 30 6 22 Z'", "#f7fbff", 6), shape("path d='M122 22 C122 14 88 12 68 18 L68 28 C88 32 122 30 122 22 Z'", "#f7fbff", 6),
+        flat("path d='M10 22 C10 18 18 17 28 17 L28 28 C18 28 10 26 10 22 Z M118 22 C118 18 110 17 100 17 L100 28 C110 28 118 26 118 22 Z'", RED),
+        shape("rect x='57' y='14' width='14' height='24' rx='6'", GOLD, 6),
+        shape("path d='M64 34 C90 34 98 50 96 66 L32 66 C30 50 38 34 64 34 Z'", "#f2c48a"),
+        shape("path d='M18 70 C24 60 104 60 110 70 C108 90 80 98 64 118 C48 98 20 90 18 70 Z'", RED),
+        flat("path d='M23 78 C44 86 84 86 105 78 C100 86 92 91 85 96 C72 100 56 100 43 96 C36 91 28 86 23 78 Z'", YELLOW),
+        flat("path d='M47 98 C58 101 70 101 81 98 L64 113 Z'", GREEN),
+        eye(48, 50, 13, (2, 1)), eye(79, 51, 11, (-1, 1)), brow("M34 34 L56 38 M72 38 L92 32"),
+        sewn((36, 62, 34, 76), (55, 65, 54, 79), (74, 65, 75, 79), (92, 62, 95, 75))],
+    "discoteca": [
+        shape("circle cx='28' cy='46' r='12'", "#f6cfa0", 7), shape("circle cx='100' cy='46' r='12'", "#f6cfa0", 7),
+        shape("path d='M64 18 C92 18 98 36 96 52 C94 68 80 74 64 74 C48 74 34 68 32 52 C30 36 36 18 64 18 Z'", "#a5623a"),
+        flat("path d='M64 38 C74 30 90 34 90 48 C90 62 78 69 64 69 C50 69 38 62 38 48 C38 34 54 30 64 38 Z'", "#f6cfa0"),
+        shape("path d='M40 24 C42 6 86 4 90 22 C74 16 54 18 40 24 Z'", RED, 7), shape("circle cx='66' cy='8' r='7'", CREAM, 6),
+        eye(50, 44, 12, (1, 1)), eye(79, 45, 10, (0, 1)), line("M52 58 C58 66 72 66 80 56", INK, 7),
+        shape("path d='M16 84 C22 72 106 72 112 84 C110 104 86 108 64 120 C42 108 18 104 16 84 Z'", "#dfe8f2"),
+        flat("path d='M22 82 L40 78 L42 92 L25 94 Z M60 77 L78 78 L78 92 L60 92 Z M42 92 L60 92 L60 106 L46 104 Z M78 92 L96 90 L88 102 L78 104 Z'", TEAL),
+        flat("path d='M40 78 L60 77 L60 92 L42 92 Z M78 78 L98 80 L96 90 L78 92 Z M60 92 L78 92 L78 104 L64 112 L60 106 Z'", YELLOW),
+        flat("path d='M25 94 L42 92 L46 104 L32 100 Z M98 80 L107 84 L104 93 L96 90 Z'", "#ff6b6b"),
+        sewn((38, 66, 36, 82), (54, 70, 53, 86), (72, 70, 73, 86), (89, 66, 92, 81))],
+    "rei_do_barulho": [
+        shape("circle cx='106' cy='70' r='14'", "#f6cfa0", 7), shape("path d='M26 50 L4 34 L16 72 Z'", GREEN, 7),
+        shape("path d='M64 34 C94 34 104 50 104 72 C104 98 86 114 64 114 C42 114 24 98 24 72 C24 50 34 34 64 34 Z'", ORANGE),
+        flat("path d='M64 38 C91 38 100 52 100 72 C100 95 84 110 64 110 Z'", "#a5623a"),
+        shape("path d='M34 40 L28 8 L48 24 L64 4 L80 24 L100 8 L94 40 C76 32 52 32 34 40 Z'", YELLOW, 7),
+        shape("path d='M38 82 C50 74 78 74 92 80 C92 100 80 107 64 107 C48 107 38 100 38 82 Z'", "#7a1f35", 7),
+        flat("path d='M46 81 L53 91 L59 79 Z M70 79 L76 91 L84 80 Z'", "#ffffff"), flat("path d='M50 99 C58 91 72 91 79 98 C72 104 58 104 50 99 Z'", "#ff7d8a"),
+        eye(45, 59, 14, (2, 1)), eye(82, 60, 12, (-1, 1)), brow("M29 42 L54 48 M74 48 L98 42"),
+        sewn((57, 40, 71, 44), (57, 54, 71, 58), (57, 68, 71, 71))],
+    "sapomovel": [
+        shape("circle cx='42' cy='26' r='16'", GREEN), shape("circle cx='84' cy='26' r='16'", GREEN),
+        shape("path d='M64 28 C92 28 100 46 98 66 L30 66 C28 46 36 28 64 28 Z'", GREEN),
+        eye(41, 25, 14, (2, 2)), eye(85, 26, 11, (-2, 2)), brow("M28 8 L52 13 M75 13 L97 6"),
+        line("M44 52 C54 60 74 60 86 49", INK, 7),
+        shape("path d='M10 74 C10 64 24 62 34 62 L98 62 C112 64 118 72 118 84 L116 98 L12 98 Z'", RED),
+        flat("rect x='16' y='82' width='96' height='8' rx='3'", YELLOW),
+        shape("circle cx='36' cy='100' r='17'", "#4a3f63"), shape("circle cx='94' cy='100' r='17'", "#4a3f63"),
+        flat("circle cx='36' cy='100' r='7'", YELLOW), flat("circle cx='94' cy='100' r='7'", YELLOW),
+        sewn((36, 56, 33, 72), (52, 58, 51, 74), (68, 58, 69, 74), (86, 57, 89, 72))],
+    "dino_turbo": [
+        shape("path d='M96 94 L124 70 L118 88 L126 98 L112 104 Z'", YELLOW, 6),
+        shape("path d='M50 26 L62 6 L74 22 L88 8 L96 30 L112 28 L108 52 Z'", GREEN, 7),
+        shape("path d='M14 48 C14 24 42 18 62 24 C84 26 104 44 106 68 L34 68 C22 66 14 60 14 48 Z'", ORANGE),
+        eye(50, 38, 14, (-2, 1)), flat("circle cx='24' cy='46' r='4'", INK), brow("M34 20 L62 24"), line("M22 58 C32 64 44 62 52 56", INK, 7),
+        shape("path d='M8 82 C8 70 20 66 34 66 L98 66 C108 68 112 74 112 86 L110 100 L10 100 Z'", RED),
+        flat("path d='M18 88 L64 78 L104 84 L104 90 L18 94 Z'", YELLOW),
+        shape("circle cx='32' cy='102' r='16'", "#4a3f63"), shape("circle cx='88' cy='102' r='16'", "#4a3f63"),
+        flat("circle cx='32' cy='102' r='6'", YELLOW), flat("circle cx='88' cy='102' r='6'", YELLOW),
+        sewn((40, 60, 37, 76), (56, 61, 55, 77), (72, 61, 73, 77), (88, 60, 91, 75))],
+}
+
+# The pieces of toy that the holey sock sews onto a weapon.
+PARTS = {
+    "sapo": [line("M40 104 L88 92 L40 78 L88 64 L40 50 L84 38", INK, 21), line("M40 104 L88 92 L40 78 L88 64 L40 50 L84 38", "#dfe8f2", 8),
+             shape("path d='M36 34 C36 14 92 14 92 34 C92 46 36 46 36 34 Z'", GREEN)],
+    "morcego": [shape("path d='M14 92 L112 14 L100 84 L62 78 Z'", "#f7fbff"), flat("path d='M112 14 L62 78 L100 84 Z'", "#a9d2f2"),
+                shape("path d='M92 30 L112 14 L108 40 Z'", RED, 6), line("M112 14 L62 78", INK, 7)],
+    "onca": [shape("path d='M22 26 C44 14 84 14 106 26 C104 48 92 96 82 112 C74 98 70 72 64 56 C58 72 54 98 46 112 C36 96 24 48 22 26 Z'", "#fffaf0"),
+             flat("path d='M26 28 C44 18 84 18 102 28 C100 42 28 42 26 28 Z'", ORANGE), line("M24 42 C48 50 80 50 104 42", INK, 7)],
+    "saci": [shape("rect x='56' y='6' width='16' height='26' rx='7'", CREAM), shape("path d='M14 46 C20 28 108 28 114 46 C114 72 82 90 64 114 C46 90 14 72 14 46 Z'", RED),
+             flat("path d='M18 56 C40 68 88 68 110 56 C106 68 98 76 90 84 C74 90 54 90 38 84 C30 76 22 68 18 56 Z'", YELLOW), flat("path d='M42 88 C56 92 72 92 86 88 L64 109 Z'", TEAL)],
+    "curupira": [shape("circle cx='64' cy='60' r='52'", "#ffc84a"), "<circle cx='64' cy='60' r='34' fill='none' stroke='#e09a22' stroke-width='6'/>",
+                 shape("circle cx='64' cy='60' r='16'", "#ffe08a", 7), shape("path d='M56 50 C48 34 80 34 72 50 Z'", RED, 7), line("M28 38 C36 24 48 18 58 16", "#fff2c4", 7)],
+    "mula": [shape("circle cx='64' cy='60' r='52'", "#4a3f63"), shape("circle cx='64' cy='60' r='30'", YELLOW, 7), shape("circle cx='64' cy='60' r='10'", RED, 6),
+             line("M64 34 L64 42 M64 78 L64 86 M38 60 L46 60 M82 60 L90 60", INK, 7), line("M26 40 C32 28 42 20 54 17", "#8577a8", 7)],
+}
+
+
 def knob(rim, face):
     """The sewing button that slides along the tape in the options."""
     return [shape("circle cx='32' cy='32' r='27'", rim, 6), flat("circle cx='32' cy='30' r='20'", face)] + [
@@ -210,6 +317,16 @@ def knob(rim, face):
 
 
 EXTRA = {
+    # The Linha Dourada: a wooden spool with its needle.
+    "linha_dourada": [
+        shape("path d='M40 24 L88 24 L88 98 L40 98 Z'", GOLD), line("M42 42 L86 36 M42 56 L86 50 M42 70 L86 64 M42 84 L86 78", "#e8961e", 5),
+        shape("rect x='28' y='10' width='72' height='18' rx='8'", "#f2c48a"), shape("rect x='28' y='92' width='72' height='18' rx='8'", "#f2c48a"),
+        line("M88 74 C112 70 118 88 108 104", INK, 13), line("M88 74 C112 70 118 88 108 104", GOLD, 6)],
+    "agulha": [
+        line("M16 108 L92 32", INK, 17), line("M16 108 L92 32", "#eef4fb", 7),
+        "<ellipse cx='98' cy='26' rx='17' ry='10' transform='rotate(-45 98 26)' fill='#eef4fb' stroke='%s' stroke-width='7'/>" % INK,
+        flat("ellipse cx='98' cy='26' rx='8' ry='3.5' transform='rotate(-45 98 26)'", INK),
+        line("M98 26 C120 36 124 60 104 74 C88 84 96 106 116 104", INK, 13), line("M98 26 C120 36 124 60 104 74 C88 84 96 106 116 104", GOLD, 6)],
     "tesoura": [
         line("M46 84 L96 14 M82 84 L32 14", INK, 23), line("M46 84 L96 14 M82 84 L32 14", "#e6eef8", 9),
         flat("circle cx='64' cy='58' r='6'", INK),
@@ -260,6 +377,10 @@ if __name__ == "__main__":
         save("badalada_" + key, (208, 200), parts)
     save("botao", (64, 64), knob("#f0d3a0", "#fdeccb"))
     save("botao_aceso", (64, 64), knob("#ff8f3c", "#ffb45c"))
+    for key, parts in PATCHWORKS.items():
+        save("remendado_" + key, (128, 124), parts)
+    for key, parts in PARTS.items():
+        save("peca_" + key, (128, 120), parts)
     for key, parts in EXTRA.items():
         save(key, (128, 120), parts)
     purple_knit()

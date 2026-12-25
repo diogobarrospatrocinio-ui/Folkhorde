@@ -28,14 +28,14 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 	if _found.size() != crowd.unit_capacity():
 		_found.resize(crowd.unit_capacity())
 		_near.resize(crowd.unit_capacity())
-	var reach: float = _lob.reach * reach_multiplier()
+	var reach: float = _lob.reach * reach_factor()
 	var count: int = crowd.get_units_in_radius(from, reach, CrowdManager.TEAM_ENEMY, _found)
 	var boss: Boss = weapons.boss_in_reach(from, reach)
 	if count == 0 and boss == null:
 		return
 	rest(WeaponData.at_level(_lob.interval, level), weapons)
 	weapons.show_blow(data)
-	var radius: float = WeaponData.at_level(_lob.radius, level) * reach_multiplier()
+	var radius: float = WeaponData.at_level(_lob.radius, level) * reach_factor()
 	var power: float = WeaponData.at_level(_lob.damage_per_second, level) / maxf(_lob.effect.damage_per_second, 0.001) * weapons.damage_multiplier()
 	var time: float = WeaponData.at_level(_lob.seconds, level) / maxf(_lob.effect.lifetime, 0.001)
 	_places.clear()
@@ -47,6 +47,7 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 		weapons.show_streak(data, from + Vector3(0.0, 1.2, 0.0), Vector3(at.x, 0.3, at.z), false)
 		if weapons.ground_effects.spawn(_lob.effect, Vector3(at.x, 0.0, at.z), CrowdManager.TEAM_ALLY, power, radius / maxf(_lob.effect.radius, 0.01), 1.0, 0.0, time):
 			puddles += 1
+			weapons.zone_blow(at, radius, WeaponData.at_level(_lob.damage_per_second, level) * weapons.damage_multiplier())
 
 
 func _fullest(crowd: CrowdManager, count: int, radius: float) -> Vector3:

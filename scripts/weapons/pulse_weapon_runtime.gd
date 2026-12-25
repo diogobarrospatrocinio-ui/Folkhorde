@@ -45,7 +45,7 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 	weapons.show_blow(data)
 	var crowd: CrowdManager = weapons.crowd
 	var from: Vector3 = weapons.guardian_position()
-	var radius: float = WeaponData.at_level(_pulse.radius, level) * reach_multiplier()
+	var radius: float = WeaponData.at_level(_pulse.radius, level) * reach_factor()
 	weapons.show_pulse(data, from, radius)
 	var seconds: float = WeaponData.at_level(_pulse.buff_seconds, level)
 	var stun: float = WeaponData.at_level(_pulse.stun_seconds, level)

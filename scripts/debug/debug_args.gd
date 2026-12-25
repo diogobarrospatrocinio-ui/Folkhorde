@@ -15,6 +15,7 @@ const NIGHT_ARG: String = "--night="
 const TRICK_ARG: String = "--trick="
 const CHIME_ARG: String = "--chime="
 const NO_POWERS_ARG: String = "--no-powers"
+const NO_SEWING_ARG: String = "--no-sewing"
 const WEAPON_ARG: String = "--weapon="
 const SEED_ARG: String = "--seed="
 
@@ -102,6 +103,11 @@ static func apply_choices() -> void:
 ## --no-powers: a run without Truques and Badaladas, to measure what they are worth.
 static func no_powers() -> bool:
 	return OS.is_debug_build() and OS.get_cmdline_user_args().has(NO_POWERS_ARG)
+
+
+## --no-sewing: the robot never uses the Mesa de Costura, to measure what it is worth.
+static func no_sewing() -> bool:
+	return OS.is_debug_build() and OS.get_cmdline_user_args().has(NO_SEWING_ARG)
 
 
 static func _value_of(argument: String) -> String:

@@ -3,6 +3,7 @@ extends Node3D
 ## convertible, elite) in one picture. Open the scene and press play, or run it with
 ##   -- --shot=/path/file.png [--view=units|purify|low|guardian|bosses|props]
 ##   -- --view=rig:bosses/lobisomem   (the movements of a character, one picture of each)
+##   -- --view=patchworks   (the seven Remendados; patchwork:sapo_bomba = one of them, big)
 ## to save a picture and quit (purify = the steps of a conversion, low = the Low quality).
 
 const CONFIG: CrowdConfig = preload("res://data/crowd_config.tres")
@@ -34,8 +35,12 @@ func _ready() -> void:
 				["bosses/cuca", "bosses/cuca"], ["bosses/cauldron_pot", "bosses/cauldron"]], 5.0, 2.0)
 		"altars":
 			_show_models([["altars/altar_luz", "bosses/cauldron"], ["altars/altar_desafio", "bosses/cauldron"], ["altars/bau", "bosses/cauldron"], ["altars/altar_corrompido", "bosses/cauldron"], ["bosses/cauldron_brew", "bosses/cauldron"]], 3.4, 1.0)
+		"patchworks":
+			_show_patchworks()
 		"legends":
 			_show_legends()
+		_ when _view.begins_with("patchwork:"):
+			_show_patchworks(_view.trim_prefix("patchwork:"))
 		_ when _view.begins_with("rig:"):
 			_show_rig(_view.trim_prefix("rig:"))
 		_:
@@ -114,6 +119,31 @@ func _show_legends() -> void:
 
 
 ## The walk (four moments) and the peak of every movement of a rig, seen like in the game.
+## The seven Remendados: from the front, from the side with their power, and asleep. With
+## --view=patchwork:ID a single one, big.
+func _show_patchworks(only: String = "") -> void:
+	var ids: PackedStringArray = PackedStringArray(["sapo_bomba", "pterodatilo", "helicoptero", "discoteca", "rei_do_barulho", "sapomovel", "dino_turbo"])
+	if only != "":
+		ids = PackedStringArray([only])
+	var material: ShaderMaterial = load("res://assets/brinquedos/materials/remendado.tres") as ShaderMaterial
+	for k: int in ids.size():
+		for row: int in 3:
+			var body: MeshInstance3D = MeshInstance3D.new()
+			body.mesh = load("res://assets/brinquedos/models/remendado_%s.res" % ids[k]) as Mesh
+			var look: ModelLook = ModelLook.new(material, load("res://assets/brinquedos/models/remendado_%s_rig.tres" % ids[k]) as RigData)
+			look.wear([body] as Array[GeometryInstance3D])
+			if row > 0:
+				look.hold(&"power" if row == 1 else &"asleep", 1.0)
+			look.pose.step(1.0, 0.0, 0.0)
+			body.position = Vector3((float(k) - float(ids.size() - 1) * 0.5) * 3.3, 0.0, (float(row) - 1.0) * 3.4)
+			if only != "":
+				body.position = Vector3((float(row) - 1.0) * 3.0, 0.0, 0.0)
+			body.rotation_degrees.y = ([180.0, 145.0, 215.0] as Array[float])[row]
+			add_child(body)
+	_camera.position = Vector3(0.0, 11.0, 15.5) if only == "" else Vector3(0.0, 3.2, 6.2)
+	_camera.look_at(Vector3(0.0, 0.8 if only != "" else 0.0, 0.0))
+
+
 func _show_rig(model: String) -> void:
 	var rig: RigData = load("res://assets/models/%s_rig.tres" % model) as RigData
 	var mesh_path: String = "res://assets/models/%s.res" % model

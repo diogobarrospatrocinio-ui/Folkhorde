@@ -62,6 +62,15 @@ signal challenge_completed(challenge_id: StringName)
 ## Etapa Personagens: the baby sock left a marked attack at the last instant and it exploded.
 signal dodge_blast(position: Vector3, hits: int)
 
+## Grande Atualização, Parte 2: an elite or a boss left a Linha Dourada ([param total] in hand).
+signal golden_thread_found(total: int, position: Vector3)
+## A Remendado was sewn, or sewn again to a higher level.
+signal patchwork_sewn(patchwork_id: StringName, level: int)
+## A Remendado came apart; its small toys are back in the crew.
+signal patchwork_fell(patchwork_id: StringName, position: Vector3)
+## The holey sock sewed a piece of toy onto a weapon.
+signal weapon_part_sewn(weapon_id: StringName, unit_type: StringName)
+
 ## Debug only (F2). WaveManager will listen to it from Etapa 4.
 signal debug_skip_wave_requested()
 

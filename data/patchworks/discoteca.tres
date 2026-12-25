@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="DiscoPatchwork" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/patchworks/disco_patchwork.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/patchworks/patchwork_level_data.gd" id="lv"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons/remendado_discoteca.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/units/saci.tres" id="a"]
+[ext_resource type="Resource" path="res://data/units/curupira.tres" id="b"]
+[ext_resource type="ArrayMesh" path="res://assets/brinquedos/models/remendado_discoteca.res" id="mesh"]
+[ext_resource type="Material" path="res://assets/brinquedos/materials/remendado.tres" id="mat"]
+[ext_resource type="Resource" path="res://assets/brinquedos/models/remendado_discoteca_rig.tres" id="rig"]
+
+[sub_resource type="Resource" id="L2"]
+script = ExtResource("lv")
+rule_key = &"PATCH_DISCOTECA_2"
+changes = Dictionary[StringName, Variant]({
+&"pull": 7.0,
+&"pulse_radius": 4.0
+})
+
+[sub_resource type="Resource" id="L3"]
+script = ExtResource("lv")
+rule_key = &"PATCH_DISCOTECA_3"
+changes = Dictionary[StringName, Variant]({
+&"dance_seconds": 2.5,
+&"pulses": 4
+})
+
+[resource]
+script = ExtResource("1")
+id = &"discoteca"
+name_key = &"PATCH_DISCOTECA"
+rule_key = &"PATCH_DISCOTECA_RULE"
+hint_key = &"PATCH_DISCOTECA_HINT"
+icon = ExtResource("icon")
+toy_a = ExtResource("a")
+toy_b = ExtResource("b")
+walks_as = ExtResource("a")
+first_wave = 8
+levels = Array[ExtResource("lv")]([SubResource("L2"), SubResource("L3")])
+mesh = ExtResource("mesh")
+material = ExtResource("mat")
+rig = ExtResource("rig")
+sfx = &"cry_disco"
+color = Color(1, 0.8, 0.4, 1)
+body_size = 1.7
+shadow_size = Vector2(2.0, 2.0)
+max_hp = 200.0
+blow = 9.0
+power_damage = 10.0
+rest = 5.0
+sight = 5.0

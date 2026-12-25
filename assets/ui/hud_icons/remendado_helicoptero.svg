@@ -1,0 +1,14 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='128' height='124' viewBox='0 0 128 124'>
+<path d='M6 22 C6 14 40 12 60 18 L60 28 C40 32 6 30 6 22 Z' fill='#f7fbff' stroke='#23153a' stroke-width='6' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M122 22 C122 14 88 12 68 18 L68 28 C88 32 122 30 122 22 Z' fill='#f7fbff' stroke='#23153a' stroke-width='6' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M10 22 C10 18 18 17 28 17 L28 28 C18 28 10 26 10 22 Z M118 22 C118 18 110 17 100 17 L100 28 C110 28 118 26 118 22 Z' fill='#ee4153'/>
+<rect x='57' y='14' width='14' height='24' rx='6' fill='#ffc93c' stroke='#23153a' stroke-width='6' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M64 34 C90 34 98 50 96 66 L32 66 C30 50 38 34 64 34 Z' fill='#f2c48a' stroke='#23153a' stroke-width='8' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M18 70 C24 60 104 60 110 70 C108 90 80 98 64 118 C48 98 20 90 18 70 Z' fill='#ee4153' stroke='#23153a' stroke-width='8' stroke-linejoin='round' stroke-linecap='round'/>
+<path d='M23 78 C44 86 84 86 105 78 C100 86 92 91 85 96 C72 100 56 100 43 96 C36 91 28 86 23 78 Z' fill='#ffd34f'/>
+<path d='M47 98 C58 101 70 101 81 98 L64 113 Z' fill='#5fc43a'/>
+<circle cx='48' cy='50' r='13' fill='#ffffff' stroke='#23153a' stroke-width='6' stroke-linejoin='round' stroke-linecap='round'/><circle cx='50' cy='51' r='5.46' fill='#23153a'/>
+<circle cx='79' cy='51' r='11' fill='#ffffff' stroke='#23153a' stroke-width='6' stroke-linejoin='round' stroke-linecap='round'/><circle cx='78' cy='52' r='4.62' fill='#23153a'/>
+<path d='M34 34 L56 38 M72 38 L92 32' fill='none' stroke='#23153a' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M36 62 L34 76 M55 65 L54 79 M74 65 L75 79 M92 62 L95 75' fill='none' stroke='#23153a' stroke-width='13' stroke-linecap='round' stroke-linejoin='round'/><path d='M36 62 L34 76 M55 65 L54 79 M74 65 L75 79 M92 62 L95 75' fill='none' stroke='#ffc93c' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/>
+</svg>

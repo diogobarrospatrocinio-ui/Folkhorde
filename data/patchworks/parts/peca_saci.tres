@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="WeaponPartData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/patchworks/weapon_part_data.gd" id="1"]
+[ext_resource type="Resource" path="res://data/units/saci.tres" id="unit"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons/peca_saci.svg" id="icon"]
+
+[resource]
+script = ExtResource("1")
+unit = ExtResource("unit")
+name_key = &"PART_SACI"
+rule_key = &"PART_SACI_RULE"
+icon = ExtResource("icon")
+color = Color(1, 0.35, 0.35, 1)
+pull_speed = 6.0
+pull_seconds = 0.25

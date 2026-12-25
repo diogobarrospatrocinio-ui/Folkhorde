@@ -69,6 +69,13 @@ const COMMON: Dictionary[String, float] = {
 	"CLOCK_SPEED": 0.3, "ABILITY_COOLDOWN": 0.25, "SHOP_PRICE": 0.3, "GUARDIAN_SPEED": 0.25, "MAGNET_RADIUS": 0.05, "ENEMY_COUNT": 0.15,
 }
 const GOOD: float = 0.55
+## How much a player likes each Remendado: the latest ones are the strongest.
+const SEWING: Dictionary[StringName, float] = {
+	&"sapo_bomba": 1.0, &"pterodatilo": 1.1, &"helicoptero": 1.2, &"discoteca": 1.3, &"rei_do_barulho": 1.4, &"sapomovel": 2.0, &"dino_turbo": 2.1}
+## Pieces of toy in the order the holey sock wants them.
+const PIECES: Array[StringName] = [&"sapo", &"onca", &"morcego", &"mula", &"saci", &"curupira"]
+## From this wave on it saves its last Linhas Douradas for the recipes of the Carrinho (wave 11).
+const SAVE_FROM_WAVE: int = 9
 
 var path: StringName = &""
 var main: Main
@@ -147,8 +154,75 @@ func choose_upgrade(upgrades: Array[TrickUpgradeData]) -> int:
 	return 0
 
 
+## The Mesa de Costura, before the purchases. [param dice] = any recipe that is possible.
+static func sew(game: Main, dice: RandomNumberGenerator = null) -> void:
+	if DebugArgs.no_sewing():
+		return
+	var table: PatchworkSystem = game.patchworks
+	for step: int in 6:
+		if table.sews_parts():
+			if not _sew_piece(game, dice):
+				return
+			continue
+		var pick: PatchworkData = next_recipe(game, dice)
+		if pick == null or table.sew(pick) == null:
+			return
+
+
+## The recipe it would sew now, or null.
+static func next_recipe(game: Main, dice: RandomNumberGenerator = null) -> PatchworkData:
+	var table: PatchworkSystem = game.patchworks
+	var open: Array[PatchworkData] = []
+	for recipe: PatchworkData in table.recipes_now(game.waves.wave_number):
+		if table.block_of(recipe) == PatchworkSystem.Block.NONE:
+			open.append(recipe)
+	if open.is_empty():
+		return null
+	if dice != null:
+		return open[dice.randi() % open.size()]
+	var wave: int = game.waves.wave_number
+	var best: PatchworkData = null
+	var most: float = 0.0
+	for recipe: PatchworkData in open:
+		var level: int = table.level_of(recipe.id)
+		# A new friend first; one that fell comes back with its level; then the higher levels.
+		var worth: float = SEWING[recipe.id] * (1.0 + 0.5 * float(level) if table.toy_of(recipe.id) == null else 0.75)
+		if wave >= SAVE_FROM_WAVE and wave < 11 and recipe.first_wave < 11 and table.threads <= 2:
+			continue
+		if worth > most:
+			most = worth
+			best = recipe
+	return best
+
+
+static func _sew_piece(game: Main, dice: RandomNumberGenerator) -> bool:
+	var table: PatchworkSystem = game.patchworks
+	var open: Array[WeaponPartData] = []
+	var on: Array[OwnedWeapon] = []
+	for weapon: OwnedWeapon in game.level_up.build.weapons:
+		for part: WeaponPartData in table.config.weapon_parts:
+			if table.part_block(weapon, part) == PatchworkSystem.Block.NONE:
+				open.append(part)
+				on.append(weapon)
+	if open.is_empty():
+		return false
+	var pick: int = dice.randi() % open.size() if dice != null else -1
+	if pick < 0:
+		var best: float = -1.0
+		for k: int in open.size():
+			var worth: float = float(PIECES.size() - PIECES.find(open[k].unit.id)) + 2.0 * float(on[k].level)
+			for other: OwnedWeapon in game.level_up.build.weapons:
+				if other.part == open[k]:
+					worth -= 1.5
+			if worth > best:
+				best = worth
+				pick = k
+	return table.sew_part(on[pick], open[pick])
+
+
 func use_shop() -> void:
 	var shop: ShopSystem = main.shop
+	sew(main, rng if path == RANDOM else null)
 	if path == RANDOM:
 		_buy_anything(shop)
 		return

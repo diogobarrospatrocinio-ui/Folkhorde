@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="LiftPatchwork" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/patchworks/lift_patchwork.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/patchworks/patchwork_level_data.gd" id="lv"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons/remendado_helicoptero.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/units/morcego.tres" id="a"]
+[ext_resource type="Resource" path="res://data/units/saci.tres" id="b"]
+[ext_resource type="ArrayMesh" path="res://assets/brinquedos/models/remendado_helicoptero.res" id="mesh"]
+[ext_resource type="Material" path="res://assets/brinquedos/materials/remendado.tres" id="mat"]
+[ext_resource type="Resource" path="res://assets/brinquedos/models/remendado_helicoptero_rig.tres" id="rig"]
+
+[sub_resource type="Resource" id="L2"]
+script = ExtResource("lv")
+rule_key = &"PATCH_HELICOPTERO_2"
+changes = Dictionary[StringName, Variant]({
+&"lifts": 7,
+&"impact_stun": 1.2
+})
+
+[sub_resource type="Resource" id="L3"]
+script = ExtResource("lv")
+rule_key = &"PATCH_HELICOPTERO_3"
+changes = Dictionary[StringName, Variant]({
+&"to_the_light": 1,
+&"power_damage": 34.0
+})
+
+[resource]
+script = ExtResource("1")
+id = &"helicoptero"
+name_key = &"PATCH_HELICOPTERO"
+rule_key = &"PATCH_HELICOPTERO_RULE"
+hint_key = &"PATCH_HELICOPTERO_HINT"
+icon = ExtResource("icon")
+toy_a = ExtResource("a")
+toy_b = ExtResource("b")
+walks_as = ExtResource("a")
+first_wave = 6
+levels = Array[ExtResource("lv")]([SubResource("L2"), SubResource("L3")])
+mesh = ExtResource("mesh")
+material = ExtResource("mat")
+rig = ExtResource("rig")
+sfx = &"cry_helicopter"
+color = Color(1, 0.86, 0.45, 1)
+body_size = 1.6
+hover = 1.7
+shadow_size = Vector2(2.2, 2.2)
+max_hp = 170.0
+blow = 9.0
+power_damage = 26.0
+rest = 5.5
+sight = 7.0
+impact_stun = 0.6

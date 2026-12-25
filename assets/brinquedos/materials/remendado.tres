@@ -1,0 +1,39 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/brinquedos/shaders/toy_character_outline.gdshader" id="1_fwoi2"]
+[ext_resource type="Shader" path="res://assets/brinquedos/shaders/toy_character.gdshader" id="2_jhgqw"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vqh72"]
+render_priority = 0
+shader = ExtResource("1_fwoi2")
+shader_parameter/night_brightness = null
+shader_parameter/studio = null
+shader_parameter/outline_color = Color(1, 0.82, 0.38, 1)
+shader_parameter/outline_width = 0.04
+shader_parameter/near_distance = null
+shader_parameter/rigged = 1.0
+shader_parameter/bones = null
+
+[resource]
+render_priority = 0
+next_pass = SubResource("ShaderMaterial_vqh72")
+shader = ExtResource("2_jhgqw")
+shader_parameter/night_brightness = 1.15
+shader_parameter/studio = null
+shader_parameter/rigged = 1.0
+shader_parameter/bones = null
+shader_parameter/chart_size = null
+shader_parameter/glow_color = null
+shader_parameter/glow_strength = 1.1
+shader_parameter/flash = null
+shader_parameter/rim_color = null
+shader_parameter/rim_strength = 0.35
+shader_parameter/shade_height = 0.5
+shader_parameter/tint_color = null
+shader_parameter/tint_amount = null
+shader_parameter/copy_color = null
+shader_parameter/tint_purple_only = null
+shader_parameter/eye_color = null
+shader_parameter/eye_glow = null
+shader_parameter/aura_color = null
+shader_parameter/aura_amount = null

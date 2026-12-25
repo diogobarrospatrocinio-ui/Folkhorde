@@ -7,6 +7,8 @@ var data: WeaponData
 var level: int = 1
 ## Luz it is worth to the shop (all the copies inside it).
 var paid: int = 0
+## Piece of a toy sewn onto it (the holey sock), or null.
+var part: WeaponPartData
 
 
 func _init(weapon: WeaponData, weapon_level: int = 1, price: int = 0) -> void:

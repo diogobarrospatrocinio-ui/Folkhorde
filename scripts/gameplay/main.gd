@@ -48,6 +48,7 @@ const LOOK_GUARDIAN: StringName = &"guardiao_dourado"
 @onready var tribes: TribeSystem = $Tribes
 @onready var relics: RelicSystem = $Relics
 @onready var chime: ChimeSystem = $Chime
+@onready var patchworks: PatchworkSystem = $Patchworks
 @onready var bed_eyes: BedEyes = $BedEyes
 @onready var ability: GuardianAbility = $Ability
 @onready var touch_controls: TouchControls = $TouchControls
@@ -186,6 +187,10 @@ func _ready() -> void:
 	chime.projectiles = projectiles
 	chime.eyes = bed_eyes
 	chime.freed = freed if crowd.no_allies else null
+	patchworks.effects = effects
+	patchworks.camera = camera
+	patchworks.setup(crowd, guardian, actions, level_up.build)
+	replay.patchworks = patchworks
 	hazards.perfect_dodge.connect(chime.count_dodge)
 	hazards.dodge_window = maxf(hazards.dodge_window, chime.config.dodge_window)
 	hud.freed = freed if crowd.no_allies else null
@@ -777,6 +782,8 @@ func _end_run(victory: bool) -> void:
 	summary["damage_effects"] = roundi(arena.crowd.dealt[CrowdManager.Source.EFFECT])
 	summary["damage_trick"] = roundi(arena.crowd.dealt[CrowdManager.Source.TRICK])
 	summary["damage_chime"] = roundi(arena.crowd.dealt[CrowdManager.Source.CHIME])
+	summary["damage_patchwork"] = roundi(arena.crowd.dealt[CrowdManager.Source.PATCHWORK])
+	summary["patchworks"] = patchworks.summary()
 	summary["trick"] = ability.original().id
 	summary["chime"] = chime.chime.id
 	summary["build"] = level_up.build.summary()

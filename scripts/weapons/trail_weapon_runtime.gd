@@ -30,9 +30,10 @@ func tick(_delta: float, weapons: WeaponSystem) -> void:
 	_last = p
 	var power: float = WeaponData.at_level(_trail.damage_per_second, level) / maxf(_trail.effect.damage_per_second, 0.001)
 	power *= weapons.damage_multiplier() * attack_speed()
-	var size: float = WeaponData.at_level(_trail.radius, level) * reach_multiplier() / maxf(_trail.effect.radius, 0.001)
+	var size: float = WeaponData.at_level(_trail.radius, level) * reach_factor() / maxf(_trail.effect.radius, 0.001)
 	var time: float = WeaponData.at_level(_trail.seconds, level) / maxf(_trail.effect.lifetime, 0.001)
 	if zones % SOUND_EVERY == 0:
 		weapons.show_blow(data)
 	if weapons.ground_effects.spawn(_trail.effect, p + side, CrowdManager.TEAM_ALLY, power, size, 1.0, 0.0, time):
 		zones += 1
+		weapons.zone_blow(p + side, size * _trail.effect.radius, WeaponData.at_level(_trail.damage_per_second, level) * weapons.damage_multiplier())

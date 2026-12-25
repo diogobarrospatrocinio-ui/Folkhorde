@@ -7,6 +7,7 @@ const COUNT: int = 10
 const SECONDS: float = 0.45
 ## At most one light in this time: a full pocket is one stream, not a cloud.
 const WAIT: float = 0.07
+const OUTSIDE: float = 60.0
 const COLOR: Color = Color(1.0, 0.86, 0.36)
 
 var patch: ScrapsPatch
@@ -27,6 +28,9 @@ func _init() -> void:
 
 func launch(from: Vector2) -> void:
 	if patch == null or _wait > 0.0 or Settings.reduced_shake:
+		return
+	# While the camera flies to a boss the sock can be behind it: no place on the screen.
+	if not from.is_finite() or not get_viewport_rect().grow(OUTSIDE).has_point(from):
 		return
 	_wait = WAIT
 	if _age[_next] < 0.0:

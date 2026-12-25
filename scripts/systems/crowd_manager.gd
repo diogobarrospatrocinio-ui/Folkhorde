@@ -39,6 +39,10 @@ extends Node3D
 ##
 ## Gameplay systems use the public methods only; the arrays are private.
 
+## A Remendado fell: PatchworkSystem brings its toys back. Local, because only that system may
+## touch the row (the game hears EventBus.patchwork_fell).
+signal sewn_fell(index: int, position: Vector3)
+
 enum Status { STUN, ROOT, CONFUSION, SLOW }
 
 ## Levels that StatModifierData.Stat.FUSION_MAX_LEVEL can add.
@@ -110,6 +114,11 @@ const LONG_AGO: float = -1000.0
 ## Average body radius added to the reach of a piercing charge.
 const CHARGE_BODY: float = 0.3
 ## Status bits of one unit during a tick.
+## Values of _guest: an ally that leaves with the wave, a Remendado.
+const VISITOR: int = 1
+const SEWN: int = 2
+## A carried enemy stays stunned this long after the last tick of whoever holds it.
+const CARRY_SECONDS: float = 0.1
 const ST_STUN: int = 1
 const ST_AIM: int = 16
 ## Part of the overlap with the free space around the Guardian undone per tick.
@@ -180,10 +189,10 @@ var fusion_need: int = 3
 var fusion_top: int = 3
 ## Who is hitting the enemies right now (the caller sets it and puts it back) and how much
 ## each one has really taken off them (no overkill), bosses included.
-## TRICK and CHIME: the Truque and the Badalada of the player.
-enum Source { HORDE, WEAPON, EFFECT, TRICK, CHIME }
+## TRICK and CHIME: the Truque and the Badalada of the player. PATCHWORK: the Remendados.
+enum Source { HORDE, WEAPON, EFFECT, TRICK, CHIME, PATCHWORK }
 var damage_source: Source = Source.HORDE
-var dealt: PackedFloat64Array = PackedFloat64Array([0.0, 0.0, 0.0, 0.0, 0.0])
+var dealt: PackedFloat64Array = PackedFloat64Array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
 ## The horde hits this many times harder (Turma Gigante), and so do the weapons (Puxão; Turma
 ## Gigante without a crew). What they add counts as damage of the power that lent it.
 var crew_factor: float = 1.0
@@ -338,6 +347,8 @@ var _guardian_pending_damage: float = 0.0
 ## Damage of the allies on each part of the boss, added up during the tick.
 var _boss_pending: PackedFloat32Array = PackedFloat32Array([0.0])
 var _boss_pending_parts: int = 0
+## The same, from the Remendados.
+var _boss_sewn: PackedFloat32Array = PackedFloat32Array([0.0])
 ## Part of the boss each ally attacks (only while its target is TARGET_BOSS).
 var _boss_part: PackedInt32Array
 ## Strongest hit of the tick (EventBus.strong_hit, emitted once after the loop).
@@ -363,8 +374,13 @@ var _rally_half: float = 0.0
 var _rally_ring: float = 0.0
 ## Allies that only visit (Baú Virado): they leave when the wave ends and take no place in the
 ## horde, in its Force or in a fusion.
+## Allies outside the cap of the horde: 1 = a visitor that leaves with the wave (Baú), 2 = a
+## Remendado (PatchworkToy draws it and runs its power).
 var _guest: PackedByteArray
 var guest_count: int = 0
+var sewn_count: int = 0
+## Force that the Remendados lend to the tribes of their two toys (lend_force).
+var _lent_force: int = 0
 
 # Free list (stack of unused indices) and compact list of alive indices.
 var _free: PackedInt32Array
@@ -620,7 +636,7 @@ func step(delta: float) -> void:
 func spawn_unit(type_index: int, team: int, at: Vector3, level: int = 1) -> int:
 	if not _is_setup or type_index < 0 or type_index >= _type_count:
 		return -1
-	if team == TEAM_ALLY and not _inviting and (ally_count - guest_count >= ally_cap or no_allies):
+	if team == TEAM_ALLY and _inviting == 0 and not _over_cap and (ally_count - guest_count >= ally_cap or no_allies):
 		return -1
 	if team == TEAM_ENEMY and enemy_count >= enemy_cap:
 		return -1
@@ -630,7 +646,7 @@ func spawn_unit(type_index: int, team: int, at: Vector3, level: int = 1) -> int:
 	var i: int = _free[_free_count]
 	_alive[i] = 1
 	_dying[i] = 0
-	_guest[i] = 1 if _inviting else 0
+	_guest[i] = _inviting if team == TEAM_ALLY else 0
 	_team[i] = team
 	_type[i] = type_index
 	_level[i] = maxi(level, 1)
@@ -675,15 +691,16 @@ func spawn_unit(type_index: int, team: int, at: Vector3, level: int = 1) -> int:
 	return i
 
 
-var _inviting: bool = false
+var _inviting: int = 0
+var _over_cap: bool = false
 
 
 ## An ally that fights until the wave ends (dismiss_guests), even with a full horde. Returns its
 ## index or -1.
 func spawn_guest(type_index: int, at: Vector3, level: int) -> int:
-	_inviting = true
+	_inviting = VISITOR
 	var i: int = spawn_unit(type_index, TEAM_ALLY, at, level)
-	_inviting = false
+	_inviting = 0
 	if i >= 0:
 		guest_count += 1
 		_flash[i] = config.absorb_flash_seconds
@@ -691,7 +708,116 @@ func spawn_guest(type_index: int, at: Vector3, level: int) -> int:
 
 
 func is_guest(index: int) -> bool:
-	return is_alive(index) and _guest[index] != 0
+	return is_alive(index) and _guest[index] == VISITOR
+
+
+## The body of a Remendado: it walks, fights and falls like an ally, but outside the cap, the
+## fusions and the abilities of its type, and the crowd does not draw it (PatchworkToy does).
+## [param size] multiplies the body of the type. Returns its index or -1.
+func spawn_sewn(type_index: int, at: Vector3, hp: float, damage: float, size: float) -> int:
+	_inviting = SEWN
+	var i: int = spawn_unit(type_index, TEAM_ALLY, at)
+	_inviting = 0
+	if i >= 0:
+		guest_count += 1
+		sewn_count += 1
+		_ability_cd[i] = INF
+		_size_mult[i] = size
+		_position[i].y = _unit_height(i)
+		set_sewn_strength(i, hp, damage)
+	return i
+
+
+## Life (healed in full) and blow of a Remendado: a new level.
+func set_sewn_strength(index: int, hp: float, damage: float) -> void:
+	if is_sewn(index):
+		_max_hp[index] = hp * ally_hp_multiplier
+		_hp[index] = _max_hp[index]
+		_damage[index] = damage
+
+
+func is_sewn(index: int) -> bool:
+	return is_alive(index) and _guest[index] == SEWN
+
+
+## An ally even with the horde full (the toys of a Remendado that came apart).
+func spawn_over_cap(type_index: int, at: Vector3, level: int = 1) -> int:
+	_over_cap = true
+	var i: int = spawn_unit(type_index, TEAM_ALLY, at, level)
+	_over_cap = false
+	return i
+
+
+## Force that counts for a tribe without a body behind it (a Remendado counts for two).
+func lend_force(type_index: int, amount: int) -> void:
+	_lent_force += amount
+	legion_force += amount
+	_force_by_type[type_index] += amount
+
+
+## Damage of one blow of an ally with everything that strengthens the horde now.
+func ally_blow(index: int, amount: float) -> float:
+	return amount * _ally_damage_factor(index)
+
+
+## Metres above its usual height (a jump, a dive).
+func get_lift(index: int) -> float:
+	return _position[index].y - _unit_height(index)
+
+
+## Up to [param out].size() small allies of a type (never elites, visitors or Remendados) of one
+## level. Returns how many.
+func list_common_allies(type_index: int, level: int, out: PackedInt32Array) -> int:
+	var found: int = 0
+	for k: int in _alive_count:
+		var i: int = _alive_list[k]
+		if found < out.size() and _team[i] == TEAM_ALLY and _type[i] == type_index and _level[i] == level and _dying[i] == 0 and _guest[i] == 0 and (_flags[i] & FLAG_ELITE) == 0:
+			out[found] = i
+			found += 1
+	return found
+
+
+## Holds an enemy in the air (or anywhere) for this instant: the claws of the Pterodátilo, the
+## wind of the Helicóptero. Whoever holds it calls this every tick and put_down() at the end.
+func carry_unit(index: int, at: Vector3) -> void:
+	if not is_alive(index):
+		return
+	_cancel_lunge(index)
+	_aim_until[index] = 0.0
+	_stun[index] = maxf(_stun[index], sim_time + CARRY_SECONDS)
+	_status_until[index] = maxf(_status_until[index], _stun[index])
+	_velocity[index] = Vector3.ZERO
+	var p: Vector3 = _clamp_to_arena(at, _type_body[_type[index]])
+	p.y = _unit_height(index) + maxf(at.y, 0.0)
+	_position[index] = p
+
+
+## A Remendado goes exactly there (its power moves it), or stays where it is for this instant.
+func move_sewn(index: int, at: Vector3) -> void:
+	if not is_sewn(index):
+		return
+	var p: Vector3 = _clamp_to_arena(at, _type_body[_type[index]] * _size_mult[index])
+	p.y = _position[index].y
+	_position[index] = p
+	hold_sewn(index)
+
+
+func hold_sewn(index: int) -> void:
+	if is_sewn(index):
+		_velocity[index] = Vector3.ZERO
+		_aim_until[index] = sim_time + CARRY_SECONDS
+		_status_until[index] = maxf(_status_until[index], _aim_until[index])
+
+
+func turn_sewn(index: int, direction: Vector2) -> void:
+	if is_sewn(index) and direction.length_squared() > 0.0001:
+		_facing[index] = direction.normalized() * 0.2
+
+
+func put_down(index: int) -> void:
+	if is_alive(index):
+		_position[index].y = _unit_height(index)
+
 
 
 ## The visitors go home. Returns how many.
@@ -699,7 +825,7 @@ func dismiss_guests() -> int:
 	var gone: int = 0
 	for k: int in range(_alive_count - 1, -1, -1):
 		var i: int = _alive_list[k]
-		if _guest[i] != 0:
+		if _guest[i] == VISITOR:
 			_free_unit(i)
 			gone += 1
 	return gone
@@ -733,6 +859,10 @@ func make_golden(index: int) -> void:
 		_flags[index] = _flags[index] | FLAG_GOLDEN
 		_render_dirty[index] = 1
 		EventBus.golden_elite_appeared.emit(unit_types[_type[index]].id, _position[index])
+
+
+func is_common(index: int) -> bool:
+	return is_alive(index) and _dying[index] == 0 and (_flags[index] & (FLAG_ELITE | FLAG_GOLDEN)) == 0
 
 
 func is_golden(index: int) -> bool:
@@ -891,10 +1021,16 @@ func hidden_unit() -> int:
 ## Everything the replay of the best moment needs (ReplayRecorder): one row of
 ## ReplayFormat.UNIT_BYTES per living unit, written from [param offset] on. Returns the rows.
 func write_snapshot(out: PackedByteArray, offset: int, max_units: int) -> int:
-	var rows: int = mini(_alive_count, max_units)
+	var rows: int = 0
 	var o: int = offset
-	for k: int in rows:
+	for k: int in _alive_count:
 		var i: int = _alive_list[k]
+		if _guest[i] == SEWN:
+			# Drawn as a model of its own (PatchworkToy.write_replay).
+			continue
+		if rows >= max_units:
+			break
+		rows += 1
 		var p: Vector3 = _position[i]
 		out.encode_u16(o, i)
 		out.encode_u16(o + 2, ReplayFormat.pack_place(p.x))
@@ -913,7 +1049,7 @@ func write_snapshot(out: PackedByteArray, offset: int, max_units: int) -> int:
 func corrupt_unit(index: int) -> bool:
 	if _stepping or not is_alive(index) or _team[index] != TEAM_ALLY or _dying[index] != 0:
 		return false
-	if (_flags[index] & FLAG_ELITE) != 0 or enemy_count >= enemy_cap:
+	if (_flags[index] & FLAG_ELITE) != 0 or _guest[index] == SEWN or enemy_count >= enemy_cap:
 		return false
 	_add_force(index, -1)
 	_team[index] = TEAM_ENEMY
@@ -1231,7 +1367,7 @@ func damage_unit(index: int, amount: float, attacker_team: int) -> bool:
 ## Adds damage really taken off an enemy to who dealt it (bosses call it too).
 func count_dealt(amount: float) -> void:
 	var lent: float = 0.0
-	if damage_source == Source.HORDE and crew_factor > 1.0:
+	if (damage_source == Source.HORDE or damage_source == Source.PATCHWORK) and crew_factor > 1.0:
 		lent = 1.0 - 1.0 / crew_factor
 		dealt[Source.CHIME] += amount * lent
 	elif damage_source == Source.WEAPON and weapon_factor * weapon_growth > 1.0:
@@ -2013,9 +2149,9 @@ func recompute_legion_force() -> int:
 	var total: int = 0
 	for k: int in _alive_count:
 		var i: int = _alive_list[k]
-		if _team[i] == TEAM_ALLY:
+		if _team[i] == TEAM_ALLY and _guest[i] == 0:
 			total += force_for_level(_level[i])
-	return total
+	return total + _lent_force
 
 
 ## Damage per hit of a unit (wave scaling included for enemies).
@@ -2879,13 +3015,18 @@ func _melee_hit(i: int, target_index: int) -> void:
 					apply_status(target_index, Status.STUN, stun)
 			if (_flags[target_index] & FLAG_HUNTER) != 0 and hunter_config != null:
 				amount *= hunter_config.damage_from_allies
-			if _guest[i] != 0:
-				damage_source = Source.CHIME
-			_credit(ty, amount, damage_unit(target_index, amount, TEAM_ALLY))
+			if _guest[i] == SEWN:
+				damage_source = Source.PATCHWORK
+				damage_unit(target_index, amount, TEAM_ALLY)
+			else:
+				if _guest[i] != 0:
+					damage_source = Source.CHIME
+				_credit(ty, amount, damage_unit(target_index, amount, TEAM_ALLY))
 			damage_source = Source.HORDE
 		elif target_index == TARGET_BOSS:
-			_note_boss_damage(_boss_part[i], amount)
-			_credit(ty, amount, false)
+			_note_boss_damage(_boss_part[i], amount, _guest[i] == SEWN)
+			if _guest[i] != SEWN:
+				_credit(ty, amount, false)
 	elif target_index >= 0:
 		damage_unit(target_index, amount, TEAM_ENEMY)
 	elif target_index == TARGET_GUARDIAN:
@@ -2931,10 +3072,14 @@ func _credit(type_index: int, amount: float, killed: bool) -> void:
 		kills_by_type[type_index] += 1
 
 
-func _note_boss_damage(part: int, amount: float) -> void:
+func _note_boss_damage(part: int, amount: float, sewn: bool = false) -> void:
 	if part >= _boss_pending.size():
 		_boss_pending.resize(part + 1)
-	_boss_pending[part] += amount
+		_boss_sewn.resize(part + 1)
+	if sewn:
+		_boss_sewn[part] += amount
+	else:
+		_boss_pending[part] += amount
 	_boss_pending_parts = maxi(_boss_pending_parts, part + 1)
 
 
@@ -2945,6 +3090,12 @@ func _flush_boss_damage() -> void:
 		_boss_pending[part] = 0.0
 		if amount > 0.0 and boss != null and boss.is_hostile():
 			boss.hit_part(part, amount)
+		var by_sewn: float = _boss_sewn[part]
+		_boss_sewn[part] = 0.0
+		if by_sewn > 0.0 and boss != null and boss.is_hostile():
+			damage_source = Source.PATCHWORK
+			boss.hit_part(part, by_sewn)
+			damage_source = Source.HORDE
 	_boss_pending_parts = 0
 
 
@@ -3062,6 +3213,10 @@ func _resolve_death(i: int) -> void:
 		_free_unit(i)
 	else:
 		var minion: bool = (_flags[i] & FLAG_MINION) != 0
+		if _guest[i] == SEWN:
+			_free_unit(i)
+			sewn_fell.emit(i, p)
+			return
 		_free_unit(i)
 		dying_is_minion = minion
 		EventBus.ally_died.emit(unit.id, p)
@@ -3088,6 +3243,8 @@ func _free_unit(i: int) -> void:
 		ally_count -= 1
 		_add_force(i, -1)
 		if _guest[i] != 0:
+			if _guest[i] == SEWN:
+				sewn_count -= 1
 			_guest[i] = 0
 			guest_count -= 1
 	else:
@@ -3217,7 +3374,7 @@ func _write_render_buffers() -> void:
 			buf[o + 19] = f.y
 			if _render_dirty[unit_owner] != 0:
 				_render_dirty[unit_owner] = 0
-				var sc: float = _level_scale(unit_owner)
+				var sc: float = _level_scale(unit_owner) if _guest[unit_owner] != SEWN else 0.0
 				buf[o] = sc
 				buf[o + 1] = 0.0
 				buf[o + 2] = 0.0
@@ -3321,6 +3478,8 @@ func _allocate_units() -> void:
 	_render_dirty = _bytes(n)
 	_guest = _bytes(n)
 	guest_count = 0
+	sewn_count = 0
+	_lent_force = 0
 	_type = _ints(n, 0)
 	_level = _ints(n, 1)
 	_target = _ints(n, NO_TARGET)

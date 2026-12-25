@@ -30,7 +30,7 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 	if _found.size() != crowd.unit_capacity():
 		_found.resize(crowd.unit_capacity())
 		_near.resize(crowd.unit_capacity())
-	var shot_range: float = WeaponData.at_level(_dart.shot_range, level) * reach_multiplier()
+	var shot_range: float = WeaponData.at_level(_dart.shot_range, level) * reach_factor()
 	var count: int = crowd.get_units_in_radius(from, shot_range, CrowdManager.TEAM_ENEMY, _found)
 	var boss: Boss = weapons.boss_in_reach(from, shot_range)
 	if count == 0 and boss == null:

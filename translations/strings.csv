@@ -692,3 +692,50 @@ HUD_KEY_PAUSE,Esc,Esc
 HUD_PAD_PAUSE,Start,Start
 SOCK_MORE,Ver mais,See more
 SOCK_CLOSE,Fechar,Close
+PATCH_SAPO_BOMBA,Sapo-Bomba,Frog Bomb
+PATCH_SAPO_BOMBA_HINT,voa e gruda,flies and sticks
+PATCH_SAPO_BOMBA_RULE,Voa até {sight} m e solta uma poça de cola: machuca a até {splash_radius} m e gruda no chão quem pisar.,Flies up to {sight} m and drops a puddle of glue: hurts within {splash_radius} m and sticks whoever steps on it.
+PATCH_SAPO_BOMBA_2,Solta {puddles} poças em fila.,Drops {puddles} puddles in a row.
+PATCH_SAPO_BOMBA_3,As poças estouram: {burst+%} mais dano e {burst_stun} s de tontura.,The puddles burst: {burst+%} more damage and a {burst_stun} s stun.
+PATCH_PTERODATILO,Pterodátilo,Pterodactyl
+PATCH_PTERODATILO_HINT,agarra e arremessa,grabs and throws
+PATCH_PTERODATILO_RULE,"Mergulha, agarra um inimigo e joga em cima dos outros: machuca e atordoa por {impact_stun} s a até {impact_radius} m.","Dives, grabs an enemy and throws it at the others: hurts and stuns for {impact_stun} s within {impact_radius} m."
+PATCH_PTERODATILO_2,Agarra {grabs} inimigos de uma vez.,Grabs {grabs} enemies at once.
+PATCH_PTERODATILO_3,Quem ele joga perde o fio e entra na turma.,Whoever it throws loses the thread and joins the crew.
+PATCH_HELICOPTERO,Helicóptero,Helicopter
+PATCH_HELICOPTERO_HINT,levanta e derruba,lifts and drops
+PATCH_HELICOPTERO_RULE,Levanta até {lifts} inimigos a até {lift_radius} m e solta todos juntos: machuca e atordoa por {impact_stun} s.,Lifts up to {lifts} enemies within {lift_radius} m and drops them together: hurts and stuns for {impact_stun} s.
+PATCH_HELICOPTERO_2,Levanta até {lifts} e atordoa por {impact_stun} s.,Lifts up to {lifts} and stuns for {impact_stun} s.
+PATCH_HELICOPTERO_3,Leva todos para dentro da sua luz antes de soltar.,Carries them all into your light before dropping them.
+PATCH_DISCOTECA,Discoteca,Disco
+PATCH_DISCOTECA_HINT,gira e atordoa,spins and stuns
+PATCH_DISCOTECA_RULE,Gira no ritmo da música: {pulses} batidas que machucam e atordoam por {pulse_stun} s a até {pulse_radius} m.,Spins to the beat of the music: {pulses} beats that hurt and stun for {pulse_stun} s within {pulse_radius} m.
+PATCH_DISCOTECA_2,As batidas chegam a {pulse_radius} m e puxam os inimigos.,The beats reach {pulse_radius} m and pull the enemies in.
+PATCH_DISCOTECA_3,"São {pulses} batidas, e a última confunde por {dance_seconds} s.","It plays {pulses} beats, and the last one confuses for {dance_seconds} s."
+PATCH_REI_DO_BARULHO,Rei do Barulho,Noise King
+PATCH_REI_DO_BARULHO_HINT,ruge e dá força,roars and gives strength
+PATCH_REI_DO_BARULHO_RULE,Ruge: a turma a até {roar_radius} m bate {crew_bonus%} mais forte por {crew_seconds} s.,Roars: the crew within {roar_radius} m hits {crew_bonus%} harder for {crew_seconds} s.
+PATCH_REI_DO_BARULHO_2,O rugido atordoa por {scare_stun} s quem estiver a até {scare_radius} m.,The roar stuns for {scare_stun} s whoever is within {scare_radius} m.
+PATCH_REI_DO_BARULHO_3,O rugido cura a turma em volta: {crew_heal%} da vida do Rei para cada um.,The roar heals the crew around: {crew_heal%} of the King's life each.
+PATCH_SAPOMOVEL,Sapomóvel,Frogmobile
+PATCH_SAPOMOVEL_HINT,salta e atropela,jumps and runs over
+PATCH_SAPOMOVEL_RULE,Pula até {sight} m e atropela quem estiver embaixo: dano forte e {crush_stun} s de tontura a até {crush_radius} m.,Jumps up to {sight} m and runs over whoever is below: heavy damage and a {crush_stun} s stun within {crush_radius} m.
+PATCH_SAPOMOVEL_2,Dá {jumps} pulos seguidos.,Jumps {jumps} times in a row.
+PATCH_SAPOMOVEL_3,O último pulo solta uma onda de {wave_radius} m.,The last jump makes a wave of {wave_radius} m.
+PATCH_DINO_TURBO,Dino-Turbo,Dino Turbo
+PATCH_DINO_TURBO_HINT,dispara e queima,dashes and burns
+PATCH_DINO_TURBO_RULE,"Dispara {charge_length} m em linha reta, atropela todos e deixa fogo por {fire.lifetime} s.","Dashes {charge_length} m in a straight line, runs over everyone and leaves fire for {fire.lifetime} s."
+PATCH_DINO_TURBO_2,Vai e volta: passa {passes} vezes.,There and back: it passes {passes} times.
+PATCH_DINO_TURBO_3,"O fogo dura {fire.lifetime} s, e ele explode no fim, a até {blast_radius} m.","The fire lasts {fire.lifetime} s, and it explodes at the end, within {blast_radius} m."
+PART_SAPO,Mola de Sapo,Frog Spring
+PART_SAPO_RULE,"O golpe pula para mais {jumps} inimigo, com {jump_damage%} do dano.","The blow jumps to {jumps} more enemy, with {jump_damage%} of the damage."
+PART_MORCEGO,Asa de Papel,Paper Wing
+PART_MORCEGO_RULE,A arma alcança {reach_bonus%} mais longe.,The weapon reaches {reach_bonus%} farther.
+PART_ONCA,Garra de Dinossauro,Dinosaur Claw
+PART_ONCA_RULE,Golpe crítico machuca por mais {wound_seconds} s: {wound_damage%} do golpe.,A critical blow hurts for {wound_seconds} s more: {wound_damage%} of the blow.
+PART_SACI,Ponta de Pião,Top Tip
+PART_SACI_RULE,O golpe puxa o alvo para perto de você.,The blow pulls the target towards you.
+PART_CURUPIRA,Prato de Macaco,Monkey Cymbal
+PART_CURUPIRA_RULE,{stun_chance%} de chance de atordoar por {stun_seconds} s.,{stun_chance%} chance to stun for {stun_seconds} s.
+PART_MULA,Roda de Carrinho,Car Wheel
+PART_MULA_RULE,O golpe deixa fogo no chão por {fire.lifetime} s.,The blow leaves fire on the ground for {fire.lifetime} s.

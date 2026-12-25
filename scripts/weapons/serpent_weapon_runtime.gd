@@ -46,12 +46,13 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 	_walked = 0.0
 	var power: float = WeaponData.at_level(_serpent.damage_per_second, level) / maxf(_serpent.effect.damage_per_second, 0.001)
 	power *= weapons.damage_multiplier() * attack_speed()
-	var size: float = WeaponData.at_level(_serpent.radius, level) * reach_multiplier() / maxf(_serpent.effect.radius, 0.001)
+	var size: float = WeaponData.at_level(_serpent.radius, level) * reach_factor() / maxf(_serpent.effect.radius, 0.001)
 	var time: float = WeaponData.at_level(_serpent.seconds, level) / maxf(_serpent.effect.lifetime, 0.001)
 	if zones % SOUND_EVERY == 0:
 		weapons.show_blow(data)
 	if weapons.ground_effects.spawn(_serpent.effect, _at, CrowdManager.TEAM_ALLY, power, size, 1.0, 0.0, time):
 		zones += 1
+		weapons.zone_blow(_at, size * _serpent.effect.radius, WeaponData.at_level(_serpent.damage_per_second, level) * weapons.damage_multiplier())
 
 
 ## Where it wants to go: the boss, the nearest enemy near the Guardian, or a circle around
@@ -60,8 +61,8 @@ func _goal(delta: float, weapons: WeaponSystem, home: Vector3) -> Vector2:
 	var crowd: CrowdManager = weapons.crowd
 	var boss: Boss = weapons.boss_in_reach(home, _serpent.leash)
 	if boss != null:
-		var part: Vector3 = boss.parts[boss.nearest_part(_at)]
-		return Vector2(part.x - _at.x, part.z - _at.z)
+		var piece: Vector3 = boss.parts[boss.nearest_part(_at)]
+		return Vector2(piece.x - _at.x, piece.z - _at.z)
 	_retarget -= delta
 	var lost: bool = _target < 0 or not crowd.is_alive(_target) or crowd.get_team(_target) != CrowdManager.TEAM_ENEMY
 	if lost or _retarget <= 0.0 or _flat(crowd.get_unit_position(_target) - _at).length() < REACHED:

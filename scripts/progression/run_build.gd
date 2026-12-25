@@ -8,6 +8,8 @@ signal weapon_added(weapon: OwnedWeapon)
 ## Its level (combination) or what it is (evolution) changed.
 signal weapon_changed(weapon: OwnedWeapon)
 signal weapon_removed(weapon: OwnedWeapon)
+## A piece of toy lost its weapon (sold, or joined to one that already had a piece).
+signal part_lost(part: WeaponPartData)
 ## The number of copies of a relic changed (0 = sold).
 signal relic_changed(relic: RelicData, copies: int)
 ## A tribe was trained in the shop (TribeSystem counts it).
@@ -93,7 +95,14 @@ func combine(weapon: OwnedWeapon) -> bool:
 	weapons.erase(twin)
 	weapon.level += 1
 	weapon.paid += twin.paid
+	var spare: WeaponPartData = twin.part
+	twin.part = null
+	if weapon.part == null:
+		weapon.part = spare
+		spare = null
 	weapon_removed.emit(twin)
+	if spare != null:
+		part_lost.emit(spare)
 	weapon_changed.emit(weapon)
 	return true
 
@@ -103,7 +112,15 @@ func remove_weapon(weapon: OwnedWeapon) -> bool:
 		return false
 	weapons.erase(weapon)
 	weapon_removed.emit(weapon)
+	if weapon.part != null:
+		part_lost.emit(weapon.part)
 	return true
+
+
+## Sews a piece of toy onto a weapon that has none (PatchworkSystem pays for it).
+func set_part(weapon: OwnedWeapon, part: WeaponPartData) -> void:
+	weapon.part = part
+	weapon_changed.emit(weapon)
 
 
 func is_locked(content_id: StringName) -> bool:

@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="ChargePatchwork" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/patchworks/charge_patchwork.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/patchworks/patchwork_level_data.gd" id="lv"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons/remendado_dino_turbo.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/units/onca.tres" id="a"]
+[ext_resource type="Resource" path="res://data/units/mula.tres" id="b"]
+[ext_resource type="ArrayMesh" path="res://assets/brinquedos/models/remendado_dino_turbo.res" id="mesh"]
+[ext_resource type="Material" path="res://assets/brinquedos/materials/remendado.tres" id="mat"]
+[ext_resource type="Resource" path="res://assets/brinquedos/models/remendado_dino_turbo_rig.tres" id="rig"]
+[ext_resource type="Resource" path="res://data/ground/fogo_do_turbo.tres" id="z"]
+[ext_resource type="Resource" path="res://data/ground/fogo_do_turbo_longo.tres" id="z2"]
+
+[sub_resource type="Resource" id="L2"]
+script = ExtResource("lv")
+rule_key = &"PATCH_DINO_TURBO_2"
+changes = Dictionary[StringName, Variant]({
+&"passes": 2
+})
+
+[sub_resource type="Resource" id="L3"]
+script = ExtResource("lv")
+rule_key = &"PATCH_DINO_TURBO_3"
+changes = Dictionary[StringName, Variant]({
+&"blast_radius": 3.2,
+&"fire": ExtResource("z2")
+})
+
+[resource]
+script = ExtResource("1")
+id = &"dino_turbo"
+name_key = &"PATCH_DINO_TURBO"
+rule_key = &"PATCH_DINO_TURBO_RULE"
+hint_key = &"PATCH_DINO_TURBO_HINT"
+icon = ExtResource("icon")
+toy_a = ExtResource("a")
+toy_b = ExtResource("b")
+walks_as = ExtResource("a")
+first_wave = 11
+levels = Array[ExtResource("lv")]([SubResource("L2"), SubResource("L3")])
+mesh = ExtResource("mesh")
+material = ExtResource("mat")
+rig = ExtResource("rig")
+sfx = &"cry_dino_turbo"
+color = Color(1, 0.55, 0.15, 1)
+body_size = 2.0
+shadow_size = Vector2(2.3, 3.0)
+max_hp = 280.0
+blow = 18.0
+power_damage = 34.0
+rest = 4.0
+sight = 9.0
+fire = ExtResource("z")

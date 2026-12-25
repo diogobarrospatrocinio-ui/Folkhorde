@@ -29,7 +29,7 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 	var wanted: int = roundi(WeaponData.at_level(_snare.targets, level))
 	var seconds: float = WeaponData.at_level(_snare.root_seconds, level)
 	# Inside the aura first, then the rest of the reach.
-	var reach: float = _snare.reach * reach_multiplier()
+	var reach: float = _snare.reach * reach_factor()
 	var damage: float = damage_of(_snare.damage, weapons)
 	var boss: Boss = weapons.boss_in_reach(from, reach) if damage > 0.0 else null
 	if boss != null:
@@ -58,7 +58,7 @@ func _finish(done: int, weapons: WeaponSystem) -> void:
 ## so they convert when they fall.
 func _tie_everyone(weapons: WeaponSystem, from: Vector3) -> int:
 	var crowd: CrowdManager = weapons.crowd
-	var reach: float = _snare.reach * reach_multiplier()
+	var reach: float = _snare.reach * reach_factor()
 	var count: int = crowd.get_units_in_radius(from, reach, CrowdManager.TEAM_ENEMY, _found)
 	var damage: float = damage_of(_snare.damage, weapons)
 	var boss: Boss = weapons.boss_in_reach(from, reach) if damage > 0.0 else null

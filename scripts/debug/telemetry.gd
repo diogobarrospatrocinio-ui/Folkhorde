@@ -6,7 +6,7 @@ extends Node
 ## builds. The robots write into the folder given by --telemetry=FOLDER.
 
 const FOLDER: String = "user://telemetry"
-const HEADER: String = "started,seed,guardian,mode,player,wave,result,time_s,duration_s,force,allies,allies_peak,enemies_peak,hp_min,hp_max,luz_earned,luz_spent,luz_left,level,xp_total,conv_aura,conv_purification,conv_relic,kills_inside,kills_outside,allies_lost,purchases,rerolls,altars,offerings,abilities,elites,biggest_purification,first_elite_s,fury_s,damage_taken,fusions"
+const HEADER: String = "started,seed,guardian,mode,player,wave,result,time_s,duration_s,force,allies,allies_peak,enemies_peak,hp_min,hp_max,luz_earned,luz_spent,luz_left,level,xp_total,conv_aura,conv_purification,conv_relic,kills_inside,kills_outside,allies_lost,purchases,rerolls,altars,offerings,abilities,elites,biggest_purification,first_elite_s,fury_s,damage_taken,fusions,threads,sewn,patchworks_alive,patchworks_fallen"
 
 const PURIFICATION_SOURCES: Array[StringName] = [&"purification", &"elite", &"sunrise"]
 
@@ -101,6 +101,7 @@ func _totals() -> Dictionary:
 		"rerolls": main.shop.rerolls_total, "altars": stats.altars, "offerings": stats.offerings,
 		"abilities": stats.abilities, "elites": stats.elites_defeated, "damage": stats.damage_taken,
 		"fusions": stats.fusions, "luz": GameState.luz,
+		"threads": main.patchworks.threads_total, "sewn": main.patchworks.sewn_total + main.patchworks.parts_total, "fallen": main.patchworks.falls_total,
 	}
 
 
@@ -130,6 +131,7 @@ func _write_row(result: String) -> void:
 		since.call("inside"), since.call("outside"), since.call("lost"), since.call("purchases"),
 		since.call("rerolls"), since.call("altars"), since.call("offerings"), since.call("abilities"), since.call("elites"),
 		_biggest, "%.1f" % _first_elite, "%.1f" % _fury, "%.1f" % (float(now["damage"]) - float(_before.get("damage", 0.0))), since.call("fusions"),
+		since.call("threads"), since.call("sewn"), main.patchworks.living.size(), since.call("fallen"),
 	]
 	var cells: PackedStringArray = PackedStringArray()
 	for value: Variant in values:

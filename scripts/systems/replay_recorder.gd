@@ -11,6 +11,8 @@ var crowd: CrowdManager
 var guardian: Guardian
 ## The bosses in the arena (the hostile one and the recruited ones).
 var bosses: Array[Boss] = []
+## The living Remendados, or null (tests, benchmark).
+var patchworks: PatchworkSystem
 var recording: bool = true
 ## Cost of the recording (benchmark).
 var captures: int = 0
@@ -95,6 +97,8 @@ func capture() -> void:
 	for boss: Boss in bosses:
 		if boss.visible:
 			boss.write_replay(self)
+	if patchworks != null:
+		patchworks.write_replay(self)
 	_ring[o + 9] = _models
 	_ring.encode_u16(o + 12, crowd.write_snapshot(_ring, o + ReplayFormat.UNITS_OFFSET, _max_units))
 	_ring.encode_u16(o + 14, mini(_new_conversions, 65535))

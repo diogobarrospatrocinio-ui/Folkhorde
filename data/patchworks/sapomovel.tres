@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="JumpPatchwork" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/patchworks/jump_patchwork.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/patchworks/patchwork_level_data.gd" id="lv"]
+[ext_resource type="Texture2D" path="res://assets/ui/hud_icons/remendado_sapomovel.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/units/sapo.tres" id="a"]
+[ext_resource type="Resource" path="res://data/units/mula.tres" id="b"]
+[ext_resource type="ArrayMesh" path="res://assets/brinquedos/models/remendado_sapomovel.res" id="mesh"]
+[ext_resource type="Material" path="res://assets/brinquedos/materials/remendado.tres" id="mat"]
+[ext_resource type="Resource" path="res://assets/brinquedos/models/remendado_sapomovel_rig.tres" id="rig"]
+
+[sub_resource type="Resource" id="L2"]
+script = ExtResource("lv")
+rule_key = &"PATCH_SAPOMOVEL_2"
+changes = Dictionary[StringName, Variant]({
+&"jumps": 3
+})
+
+[sub_resource type="Resource" id="L3"]
+script = ExtResource("lv")
+rule_key = &"PATCH_SAPOMOVEL_3"
+changes = Dictionary[StringName, Variant]({
+&"wave_radius": 4.5
+})
+
+[resource]
+script = ExtResource("1")
+id = &"sapomovel"
+name_key = &"PATCH_SAPOMOVEL"
+rule_key = &"PATCH_SAPOMOVEL_RULE"
+hint_key = &"PATCH_SAPOMOVEL_HINT"
+icon = ExtResource("icon")
+toy_a = ExtResource("a")
+toy_b = ExtResource("b")
+walks_as = ExtResource("a")
+first_wave = 11
+levels = Array[ExtResource("lv")]([SubResource("L2"), SubResource("L3")])
+mesh = ExtResource("mesh")
+material = ExtResource("mat")
+rig = ExtResource("rig")
+sfx = &"cry_frogmobile"
+color = Color(1, 0.5, 0.3, 1)
+body_size = 2.0
+shadow_size = Vector2(2.4, 2.8)
+max_hp = 280.0
+blow = 14.0
+power_damage = 42.0
+rest = 4.0
+sight = 8.0

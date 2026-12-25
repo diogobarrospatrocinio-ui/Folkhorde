@@ -61,6 +61,9 @@
 [ext_resource type="Script" path="res://scripts/ui/trick_screen.gd" id="g_trick"]
 [ext_resource type="Script" path="res://scripts/juice/bed_eyes.gd" id="g_eyes"]
 
+[ext_resource type="Script" path="res://scripts/patchwork/patchwork_system.gd" id="q_patch"]
+[ext_resource type="Resource" path="res://data/patchwork_config.tres" id="q_patch_config"]
+
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
 formation_config = ExtResource("13_formations")
@@ -116,6 +119,10 @@ script = ExtResource("31_relics")
 [node name="Chime" type="Node" parent="."]
 script = ExtResource("32_chime")
 config = ExtResource("35_chime_config")
+
+[node name="Patchworks" type="Node3D" parent="."]
+script = ExtResource("q_patch")
+config = ExtResource("q_patch_config")
 
 [node name="Ability" type="Node" parent="."]
 script = ExtResource("33_ability")

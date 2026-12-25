@@ -42,7 +42,7 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 		return
 	var crowd: CrowdManager = weapons.crowd
 	var from: Vector3 = weapons.guardian_position()
-	var reach: float = WeaponData.at_level(_hanger.shot_range, level) * reach_multiplier()
+	var reach: float = WeaponData.at_level(_hanger.shot_range, level) * reach_factor()
 	var boss: Boss = weapons.boss_in_reach(from, reach)
 	var at: Vector3 = Vector3.INF
 	if boss != null:

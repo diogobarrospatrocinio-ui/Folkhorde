@@ -104,6 +104,12 @@ func is_track_playing(track_id: StringName) -> bool:
 	return voice != null and voice.playing
 
 
+## Where the track that plays now is, in seconds (-1 = none).
+func position() -> float:
+	var voice: Voice = _voices.get(current, null) as Voice
+	return voice.players[0].get_playback_position() if voice != null and voice.playing and not voice.players.is_empty() else -1.0
+
+
 ## Where each layer of a track is, in seconds (tests: they must agree).
 func layer_positions(track_id: StringName) -> PackedFloat32Array:
 	var out: PackedFloat32Array = PackedFloat32Array()
