@@ -11,9 +11,11 @@
 [ext_resource type="Script" path="res://scripts/data/decor_layer.gd" id="10_layer"]
 [ext_resource type="ArrayMesh" path="res://assets/brinquedos/models/miudeza_botao.res" id="20_botao"]
 [ext_resource type="ArrayMesh" path="res://assets/brinquedos/models/miudeza_quebra_cabeca.res" id="21_quebra_cabeca"]
-[ext_resource type="ArrayMesh" path="res://assets/brinquedos/models/miudeza_giz.res" id="22_giz"]
 [ext_resource type="ArrayMesh" path="res://assets/brinquedos/models/miudeza_clipe.res" id="23_clipe"]
 [ext_resource type="ArrayMesh" path="res://assets/brinquedos/models/miudeza_retalho_velho.res" id="24_retalho_velho"]
+[ext_resource type="ArrayMesh" path="res://assets/brinquedos/models/miudeza_botao_longe.res" id="30_botao_longe"]
+[ext_resource type="ArrayMesh" path="res://assets/brinquedos/models/miudeza_quebra_cabeca_longe.res" id="31_quebra_cabeca_longe"]
+[ext_resource type="ArrayMesh" path="res://assets/brinquedos/models/miudeza_giz.res" id="22_giz"]
 
 [sub_resource type="Resource" id="obstacle_0"]
 script = ExtResource("2_obstacle")
@@ -174,7 +176,7 @@ shade_height = 0.2
 [sub_resource type="Resource" id="decor_quebra_cabeca_ring"]
 script = ExtResource("10_layer")
 id = &"quebra_cabeca_ring"
-mesh = ExtResource("21_quebra_cabeca")
+mesh = ExtResource("31_quebra_cabeca_longe")
 count = 34
 low_quality_share = 0.5
 zone = 1
@@ -212,7 +214,7 @@ shade_height = 0.2
 [sub_resource type="Resource" id="decor_botao_ring"]
 script = ExtResource("10_layer")
 id = &"botao_ring"
-mesh = ExtResource("20_botao")
+mesh = ExtResource("30_botao_longe")
 count = 40
 low_quality_share = 0.5
 zone = 1

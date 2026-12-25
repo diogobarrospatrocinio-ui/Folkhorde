@@ -13,12 +13,16 @@ const RoomPlan: GDScript = preload("res://assets/brinquedos/workshop/room_plan.g
 const RoomShadows: GDScript = preload("res://assets/brinquedos/workshop/room_shadows.gd")
 const SmallThings: GDScript = preload("res://assets/brinquedos/workshop/small_things.gd")
 const PatchworkToys: GDScript = preload("res://assets/brinquedos/workshop/patchwork_toys.gd")
+const WeaponToys: GDScript = preload("res://assets/brinquedos/workshop/weapon_toys.gd")
 const PowerToys: GDScript = preload("res://assets/brinquedos/workshop/power_toys.gd")
 ## The teddy bear was modelled 7 m tall; the boss of the game is a little over 4 m.
 const BEAR_SIZE: float = 0.6
 const FOLDER: String = "res://assets/brinquedos/"
 ## Priority of the Guardian of the game: over the horde and the marks on the ground.
 const FRONT_PRIORITY: int = 8
+## Everywhere a camera of the game can be (the title is the lowest one). It looks to the north.
+const EYES_FROM: Vector3 = Vector3(-34.0, 1.0, -32.0)
+const EYES_TO: Vector3 = Vector3(34.0, 48.0, 68.0)
 
 var _failed: bool = false
 
@@ -87,8 +91,24 @@ func build_all() -> bool:
 		_save(toy.finish(true), "models/poder_%s.res" % name_of)
 		print("%-22s %5d triangles" % ["poder_%s" % name_of, toy.triangle_count()])
 	_patchworks()
+	_weapons()
 	_save(RoomShadows.paint(), "models/quarto_sombras.res")
 	return not _failed
+
+
+## The weapons around the sock, what they throw and what is sewn on them.
+func _weapons() -> void:
+	for id: StringName in WeaponToys.ids():
+		_weapon(WeaponToys.build(id), "arma_%s" % id)
+	for id: StringName in WeaponToys.thrown_ids():
+		_weapon(WeaponToys.build_thrown(id), "tiro_%s" % id)
+	for id: StringName in WeaponToys.piece_ids():
+		_weapon(WeaponToys.build_piece(id), "peca_%s" % id)
+
+
+func _weapon(kit: ToyKit, file: String) -> void:
+	_save(kit.finish(true), "models/%s.res" % file)
+	print("%-22s %5d triangles" % [file, kit.triangle_count()])
 
 
 ## The Remendados: one mesh and one rig each, and one material for all of them.
@@ -157,10 +177,23 @@ func _side_of_the_room(side: StringName) -> ArrayMesh:
 		joined._paints.append_array(one._paints)
 		joined._fabric.append_array(one._fabric)
 		joined._skin.append_array(one._skin)
-		for id: int in one._indices:
-			joined._indices.append(first + id)
+		for k: int in range(0, one._indices.size(), 3):
+			if _can_be_seen(at * one._positions[one._indices[k]], at * one._positions[one._indices[k + 1]], at * one._positions[one._indices[k + 2]]):
+				for id: int in one._indices.slice(k, k + 3):
+					joined._indices.append(first + id)
 	print("%-22s %5d triangles" % ["quarto_%s" % side, joined.triangle_count()])
 	return joined.finish(true)
+
+
+## The furniture never moves: what turns its back on every place of the camera is left out.
+static func _can_be_seen(a: Vector3, b: Vector3, c: Vector3) -> bool:
+	var normal: Vector3 = (c - a).cross(b - a)
+	for x: float in [EYES_FROM.x, EYES_TO.x]:
+		for y: float in [EYES_FROM.y, EYES_TO.y]:
+			for z: float in [maxf(EYES_FROM.z, a.z), EYES_TO.z]:
+				if normal.dot(Vector3(x, y, z) - a) > 0.0:
+					return true
+	return false
 
 
 func _turned(turn: Basis, normals: PackedVector3Array) -> PackedVector3Array:

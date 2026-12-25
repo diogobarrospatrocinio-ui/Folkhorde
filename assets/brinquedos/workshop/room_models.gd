@@ -36,6 +36,8 @@ static func arena_ids() -> Array[StringName]:
 static func build(id: StringName) -> ToyKit:
 	var k: ToyKit = ToyKit.new()
 	k.one_bone(0)
+	# Everything around the rug is far from the camera: round things need fewer sides there.
+	MeshKit.simple = not arena_ids().has(id)
 	match id:
 		&"bloco_estrela":
 			_block(k, [_star(), _circle(), _moon()] as Array[PackedVector2Array], [RED, MUSTARD, TEAL] as Array[Color])
@@ -75,6 +77,7 @@ static func build(id: StringName) -> ToyKit:
 			_arena_block(k, [_heart(), _star(), _moon()] as Array[PackedVector2Array], [TEAL, RED, MUSTARD] as Array[Color])
 		&"arena_lapis":
 			_arena_pencils(k)
+	MeshKit.simple = false
 	return k
 
 
@@ -222,7 +225,7 @@ static func _dresser(k: ToyKit) -> void:
 			k.bevel_box(Transform3D(Basis.IDENTITY, at), Vector3(20.0, 6.0, 0.8), 0.25)
 			k.dye(GOLD, Stuff.METAL)
 			for knob: float in [-4.6, 4.6]:
-				k.lathe(at + Vector3(knob, 0.0, 0.4), Vector3.BACK, PackedVector2Array([Vector2(0.4, 0.0), Vector2(0.35, 0.5), Vector2(0.85, 0.9), Vector2(0.75, 1.35), Vector2(0.0, 1.5)]), 12)
+				k.lathe(at + Vector3(knob, 0.0, 0.4), Vector3.BACK, PackedVector2Array([Vector2(0.35, 0.0), Vector2(0.85, 0.9), Vector2(0.0, 1.5)]), 12)
 
 
 static func _ball_toy(k: ToyKit) -> void:
@@ -355,8 +358,9 @@ static func _bed(k: ToyKit) -> void:
 	k.ball(Vector3(left + 6.5, 10.2, -41.5), Vector3(5.2, 1.7, 6.4), 18, 9)
 	# The quilt: over the mattress and down in folds.
 	var rows: Array[PackedVector3Array] = []
-	var across: int = 72
-	for r: int in 13:
+	var across: int = 44
+	var quilt_rows: PackedInt32Array = PackedInt32Array([0, 5, 6, 8, 10, 12])
+	for r: int in quilt_rows:
 		var row: PackedVector3Array = PackedVector3Array()
 		for s: int in across + 1:
 			var u: float = float(s) / float(across)
@@ -369,7 +373,11 @@ static func _bed(k: ToyKit) -> void:
 				row.append(Vector3(x + 0.4 * sin(u * 23.0) * fall, 9.2 - 6.6 * fall - 0.35 * sin(u * 58.0 + 0.6) * fall * fall, BED_FRONT + 0.45 + fold * fall * 0.75 + 0.3 * sin(PI * fall)))
 		rows.append(row)
 	k.dye(Color.WHITE, Stuff.QUILT)
+	var first: int = k._fabric.size()
 	k.sheet(rows, Vector3(0.0, 4.0, -44.0))
+	# The squares of the patchwork are counted on 72 x 12 stitches, however few points there are.
+	for n: int in rows.size() * (across + 1):
+		k._fabric[first + n] = Vector2(k._fabric[first + n].x * 72.0 / float(across), float(quilt_rows[floori(float(n) / float(across + 1))]))
 	# The dark under the bed, and who lives there.
 	k.dye(DARK, Stuff.GLOW)
 	k.box(Vector3((left + right) * 0.5, 3.0, BED_FRONT - 5.0), Vector3(right - left, 6.4, 0.2))
@@ -409,13 +417,12 @@ static func _wall(k: ToyKit) -> void:
 		var hook: float = c.x + side * (WINDOW.size.x * 0.5 + 9.4)
 		k.ball(Vector3(hook, WINDOW.end.y + 3.4, WALL_Z + 1.8), Vector3.ONE * 0.75, 10, 7)
 		var rows: Array[PackedVector3Array] = []
-		for r: int in 9:
+		for v: float in [0.0, 0.35, 0.56, 0.68, 0.8, 1.0] as Array[float]:
 			var row: PackedVector3Array = PackedVector3Array()
-			var v: float = float(r) / 8.0
 			# Gathered by a band at two thirds.
 			var gather: float = 1.0 - 0.5 * exp(-pow((v - 0.68) * 5.0, 2.0))
-			for s: int in 41:
-				var u: float = float(s) / 40.0
+			for s: int in 29:
+				var u: float = float(s) / 28.0
 				row.append(Vector3(c.x + side * (WINDOW.size.x * 0.5 + 8.6 - (1.0 - u) * 9.6 * gather), lerpf(WINDOW.end.y + 3.3, 13.0, v), WALL_Z + 1.8 + 0.55 * sin(u * 44.0) * gather))
 			rows.append(row)
 		k.dye(Color(0.45, 0.56, 0.62), Stuff.CLOTH)
