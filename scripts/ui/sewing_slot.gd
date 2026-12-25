@@ -5,7 +5,7 @@ extends Button
 
 const SILHOUETTE: Color = Color(0.09, 0.06, 0.17)
 ## The number, and the word of its unit in small letters.
-const UNIT_LINE: String = "%s [font_size=22]%s[/font_size]"
+const UNIT_LINE: String = "%s [font_size=19]%s[/font_size]"
 
 var icon_side: float = 118.0
 var _name: Label

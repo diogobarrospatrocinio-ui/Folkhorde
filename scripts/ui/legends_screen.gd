@@ -1,7 +1,8 @@
 class_name LegendsScreen
 extends CanvasLayer
 ## Caderno de Lendas: the 12 challenges with their progress, what they
-## unlock (a silhouette while locked), the weapon evolutions already found and the records.
+## unlock (a silhouette while locked), the weapon evolutions already found and the records; and, on
+## its second page, the Remendados (RecipesPage).
 ## Opened from the title, the pause menu and the end screen. Fully usable with a controller.
 
 signal closed()
@@ -13,6 +14,8 @@ const EVOLUTION_SIZE: Vector2 = Vector2(410.0, 146.0)
 const KIND_KEYS: Array[StringName] = [&"KIND_RELIC", &"KIND_WEAPON", &"KIND_GUARDIAN", &"KIND_MODE", &"KIND_LOOK"]
 const DONE_BORDER: Color = UiStyle.GOLD
 const OPEN_BORDER: Color = Fabric.THREAD
+const TAB_SIZE: Vector2 = Vector2(420.0, 78.0)
+const TAB_ASLEEP: Color = Color(0.62, 0.6, 0.72)
 
 var _box: VBoxContainer
 var _back: Button
@@ -22,6 +25,11 @@ var _found: HBoxContainer
 var _records: Label
 var _title: Label
 var _count: Label
+## The two pages and their tabs.
+var recipes: RecipesPage
+var _stickers: VBoxContainer
+var _stickers_tab: Button
+var _recipes_tab: Button
 var _look_buttons: Dictionary[StringName, Button] = {}
 
 
@@ -34,8 +42,23 @@ func _ready() -> void:
 
 func open_screen() -> void:
 	refresh()
+	show_page(false)
 	visible = true
 	UiStyle.focus(_back)
+
+
+## The stickers of the challenges, or the Remendados.
+func show_page(patchworks: bool) -> void:
+	recipes.visible = patchworks
+	_stickers.visible = not patchworks
+	_stickers_tab.modulate = TAB_ASLEEP if patchworks else Color.WHITE
+	_recipes_tab.modulate = Color.WHITE if patchworks else TAB_ASLEEP
+
+
+func press_tab(patchworks: bool) -> void:
+	if visible and recipes.visible != patchworks:
+		AudioManager.play_sfx(&"ui_move")
+		show_page(patchworks)
 
 
 func close_screen() -> void:
@@ -49,6 +72,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		AudioManager.play_sfx(&"ui_back")
 		close_screen()
+	elif visible and (event.is_action_pressed(&"formation_prev") or event.is_action_pressed(&"formation_next")):
+		get_viewport().set_input_as_handled()
+		press_tab(not recipes.visible)
 
 
 func _notification(what: int) -> void:
@@ -62,6 +88,7 @@ func refresh() -> void:
 		old.queue_free()
 	_look_buttons.clear()
 	var challenges: ChallengeSet = SaveSystem.CHALLENGES
+	recipes.refresh()
 	_title.text = tr(&"LEGENDS_TITLE")
 	_count.text = tr(&"LEGENDS_COUNT") % [SaveSystem.done_count(), challenges.challenges.size()]
 	_records.text = tr(&"LEGENDS_RECORDS") % [SaveSystem.record("max_force"), SaveSystem.record("biggest_purification"),
@@ -165,10 +192,20 @@ func _build() -> void:
 	add_child(back)
 	_box = UiStyle.column(10)
 	add_child(UiStyle.fit(_box, 16.0))
+	var top: HBoxContainer = UiStyle.row(36)
+	_box.add_child(top)
 	_title = UiStyle.heading("", 64)
-	_box.add_child(_title)
+	top.add_child(_title)
+	_stickers_tab = _tab(&"ALBUM_TAB_STICKERS", false)
+	top.add_child(_stickers_tab)
+	_recipes_tab = _tab(&"ALBUM_TAB_PATCHWORKS", true)
+	top.add_child(_recipes_tab)
+	recipes = RecipesPage.new()
+	_box.add_child(recipes)
+	_stickers = UiStyle.column(10)
+	_box.add_child(_stickers)
 	var head: HBoxContainer = UiStyle.row(40)
-	_box.add_child(head)
+	_stickers.add_child(head)
 	_count = UiStyle.label("", 32, UiStyle.GOLD)
 	head.add_child(_count)
 	_records = UiStyle.label("", 32, Fabric.CREAM)
@@ -177,12 +214,20 @@ func _build() -> void:
 	_rows.columns = COLUMNS
 	_rows.add_theme_constant_override(&"h_separation", 14)
 	_rows.add_theme_constant_override(&"v_separation", 10)
-	_box.add_child(_rows)
-	_box.add_child(UiStyle.heading_key(&"LEGENDS_EVOLUTIONS", 36, UiStyle.GOLD))
+	_stickers.add_child(_rows)
+	_stickers.add_child(UiStyle.heading_key(&"LEGENDS_EVOLUTIONS", 36, UiStyle.GOLD))
 	_found = UiStyle.row(14)
-	_box.add_child(_found)
+	_stickers.add_child(_found)
 	_back = Fabric.sewing_button(UiStyle.button_key(&"LEGENDS_BACK", 38, Vector2(340.0, 78.0), &"ui_back"))
 	_back.name = "Back"
 	_back.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_back.pressed.connect(close_screen)
 	_box.add_child(_back)
+
+
+func _tab(key: StringName, patchworks: bool) -> Button:
+	var out: Button = Fabric.sewing_button(UiStyle.button_key(key, 38, TAB_SIZE))
+	out.name = "Tab_%s" % key
+	out.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	out.pressed.connect(press_tab.bind(patchworks))
+	return out

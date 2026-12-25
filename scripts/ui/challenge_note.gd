@@ -7,7 +7,7 @@ extends CanvasLayer
 const SIZE: Vector2 = Vector2(348.0, 74.0)
 const MARGIN: float = 16.0
 ## Under the scraps (right) and under the crew (left).
-const TOP_RIGHT: float = 166.0
+const TOP_RIGHT: float = 246.0
 const TOP_LEFT: float = 238.0
 const ICON: float = 50.0
 const TITLE_SIZE: int = 22

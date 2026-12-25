@@ -8,7 +8,8 @@ extends Node
 ## the interface, --threats starts the marked attacks, hunters and first event of the wave.
 ## --altars raises the four altars around the Guardian, --golden brings an Elite Dourada,
 ## --marked gives one kind of enemy the mark of a poster (golden thread),
-## --legends=N opens the Caderno de Lendas with N challenges done, --title takes the title and its menus,
+## --legends=N opens the Caderno de Lendas with N challenges done (and --recipes=N its page of the
+## Remendados with N recipes found), --title takes the title and its menus,
 ## --looks wears the looks of the Caderno, --end shows the end screen,
 ## --curse the Maldição da Cuca and --shop opens the shop.
 ## --say=N shows the line N of the Cuca, --sunrise makes the Cuca fall (with --boss), --prank
@@ -49,6 +50,7 @@ var _shop_path: String = ""
 ## of the guide, the page, a recipe never made, the sewing itself.
 var _sewing: String = ""
 var _legends: int = -1
+var _recipes: int = -1
 var _title: bool = false
 var _socks: bool = false
 var _life: float = 1.0
@@ -109,6 +111,10 @@ func _ready() -> void:
 				_shop_path = value
 			"--stats":
 				_stats = true
+			"--recipes":
+				_recipes = value.to_int()
+				for k: int in mini(_recipes, SaveSystem.PATCHWORKS.recipes.size()):
+					SaveSystem.find_recipe(SaveSystem.PATCHWORKS.recipes[k].id)
 			"--legends":
 				_legends = value.to_int()
 			"--title":
@@ -292,6 +298,7 @@ func _take_pictures() -> void:
 	if _legends >= 0:
 		_fill_save(_legends)
 		_main.legends.open_screen()
+		_main.legends.show_page(_recipes >= 0)
 	if _end:
 		_fill_save(2)
 		await _play_and_end()

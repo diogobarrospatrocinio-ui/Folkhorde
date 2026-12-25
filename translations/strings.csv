@@ -775,3 +775,8 @@ UNIT_MULA_SHORT,Carrinho,Car
 TOAST_THREAD,Linha Dourada! Leve-a à Mesa de Costura na loja,Golden Thread! Take it to the Sewing Table in the shop
 TOAST_PATCH_FELL,%s se descosturou! Costure de novo: ele volta com o mesmo nível,%s came apart! Sew it again: it comes back at the same level
 TOAST_ALBUM_FULL,"Álbum dos Remendados completo! Sua turma ganhou roupa de retalhos","Patchwork album complete! Your crew now wears patches"
+ALBUM_TAB_STICKERS,Figurinhas,Stickers
+ALBUM_TAB_PATCHWORKS,Remendados,Patchworks
+ALBUM_PRIZE,Costure todos os Remendados para ganhar um visual novo para a turma.,Sew every Patchwork to earn a new look for the crew.
+ALBUM_PRIZE_DONE,Sua turma inteira vestida de retalhos e linha dourada!,Your whole crew dressed in patches and golden thread!
+LOOK_TURMA_COSTURADA,Turma de Retalhos,Patchwork Crew

@@ -196,6 +196,12 @@ static func next_recipe(game: Main, dice: RandomNumberGenerator = null) -> Patch
 
 
 static func _sew_piece(game: Main, dice: RandomNumberGenerator) -> bool:
+	var pick: Array = next_piece(game, dice)
+	return not pick.is_empty() and game.patchworks.sew_part(pick[0] as OwnedWeapon, pick[1] as WeaponPartData)
+
+
+## The weapon and the piece it would sew now, or nothing.
+static func next_piece(game: Main, dice: RandomNumberGenerator = null) -> Array:
 	var table: PatchworkSystem = game.patchworks
 	var open: Array[WeaponPartData] = []
 	var on: Array[OwnedWeapon] = []
@@ -205,7 +211,7 @@ static func _sew_piece(game: Main, dice: RandomNumberGenerator) -> bool:
 				open.append(part)
 				on.append(weapon)
 	if open.is_empty():
-		return false
+		return []
 	var pick: int = dice.randi() % open.size() if dice != null else -1
 	if pick < 0:
 		var best: float = -1.0
@@ -217,7 +223,7 @@ static func _sew_piece(game: Main, dice: RandomNumberGenerator) -> bool:
 			if worth > best:
 				best = worth
 				pick = k
-	return table.sew_part(on[pick], open[pick])
+	return [on[pick], open[pick]]
 
 
 func use_shop() -> void:
@@ -242,6 +248,7 @@ func shop_on_screen(pause: float) -> void:
 	var shop: ShopSystem = main.shop
 	var screen: ShopScreen = main.shop_screen
 	await _wait(pause)
+	await _sew_on_screen(pause)
 	_tidy_hands(shop)
 	_sell_useless_relics(shop)
 	# The first purchases are read with calm, the next ones go faster.
@@ -264,6 +271,51 @@ func shop_on_screen(pause: float) -> void:
 	_lock_best(shop)
 	await _wait(pause * 0.5)
 	screen.close_screen()
+
+
+## Opens the Mesa de Costura, touches the toys, sews and reads the name of who woke up.
+func _sew_on_screen(pause: float) -> void:
+	var screen: ShopScreen = main.shop_screen
+	var table: SewingTable = screen.table
+	if DebugArgs.no_sewing():
+		return
+	for step: int in 6:
+		var weapon: OwnedWeapon = null
+		var toys: Array[UnitData] = []
+		if main.patchworks.sews_parts():
+			var piece: Array = next_piece(main)
+			if not piece.is_empty():
+				weapon = piece[0]
+				toys = [(piece[1] as WeaponPartData).unit]
+		else:
+			var recipe: PatchworkData = next_recipe(main)
+			if recipe != null:
+				toys = recipe.toys()
+		if toys.is_empty():
+			break
+		if not table.visible:
+			screen.press_tab(true)
+			await _wait(pause)
+		if weapon != null:
+			table.press_living(main.patchworks.build.weapons.find(weapon))
+		else:
+			table.first = null
+			table.second = null
+			table.refresh()
+			table.guide.look()
+		await _wait(pause * 0.7)
+		for unit: UnitData in toys:
+			table.press_toy(unit)
+			await _wait(pause * 0.7)
+		table.press_sew()
+		while table.cinema.visible and table.cinema.step != SewingShow.Step.AWAKE:
+			await _wait(0.1)
+		await _wait(pause * 1.6)
+		table.cinema.close()
+		await _wait(pause * 0.5)
+	if table.visible:
+		screen.press_tab(false)
+		await _wait(pause * 0.5)
 
 
 func _combine_on_screen(pause: float) -> void:

@@ -216,6 +216,7 @@ func refresh_mode() -> void:
 	var number: int = NIGHTS.number_of(GameState.chosen_mode)
 	var night: RunModeData = NIGHTS.night(number)
 	_mode.text = tr(&"MENU_NIGHT") % [number, tr(night.name_key)]
+	_mode.add_theme_font_size_override(&"font_size", Fabric.font_size_for(_mode.text, 38, TOP_WIDTH - 88.0))
 	_mode_hint.text = tr(night.description_key)
 	if number == SaveSystem.open_night() and number < NIGHTS.count():
 		_mode_hint.text += "  ·  " + tr(&"MENU_NIGHT_NEXT") % (number + 1)
