@@ -193,6 +193,10 @@ var fusion_top: int = 3
 enum Source { HORDE, WEAPON, EFFECT, TRICK, CHIME, PATCHWORK }
 var damage_source: Source = Source.HORDE
 var dealt: PackedFloat64Array = PackedFloat64Array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
+## Which weapon is hitting (row of WeaponLedger; -1 = none) and what each one has dealt, counted
+## like dealt: it adds up to dealt[Source.WEAPON].
+var dealt_to: int = -1
+var dealt_by_weapon: PackedFloat64Array = PackedFloat64Array()
 ## The horde hits this many times harder (Turma Gigante), and so do the weapons (Puxão; Turma
 ## Gigante without a crew). What they add counts as damage of the power that lent it.
 var crew_factor: float = 1.0
@@ -1380,6 +1384,8 @@ func count_dealt(amount: float) -> void:
 		dealt[Source.TRICK] += amount * lent * by_trick
 		dealt[Source.CHIME] += amount * lent * (1.0 - by_trick)
 	dealt[damage_source] += amount * (1.0 - lent)
+	if damage_source == Source.WEAPON and dealt_to >= 0 and dealt_to < dealt_by_weapon.size():
+		dealt_by_weapon[dealt_to] += amount * (1.0 - lent)
 
 
 ## Takes off all the life an enemy has left and sets it free where it is. False inside the

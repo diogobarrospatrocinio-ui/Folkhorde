@@ -15,8 +15,16 @@ extends WeaponData
 @export var ally_damage: PackedFloat32Array = PackedFloat32Array()
 @export var buff_seconds: PackedFloat32Array = PackedFloat32Array([3, 3, 3, 3])
 
+## From the start of the blow until it hurts: the time the toy takes to get there.
+@export_range(0.0, 0.5, 0.01, "suffix:s") var strike_delay: float = 0.07
+@export_group("Last level")
+## Cuts at once whoever would be left with less than this share of its life (never a boss).
+@export var cut_below: PackedFloat32Array = PackedFloat32Array()
+## The blow sends the shots of the enemies back, this many times as far as it reaches.
+@export var returns_shots: PackedFloat32Array = PackedFloat32Array()
+
 @export_group("Look")
-## Claws (cuts) or a wave of sound.
+## Cuts, or a wave of sound.
 @export var sound_wave: bool = false
 
 

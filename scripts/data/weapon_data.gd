@@ -23,13 +23,15 @@ extends Resource
 ## Chance of a critical blow of its own, added to the one of the run.
 @export_range(0.0, 1.0, 0.01) var crit_bonus: float = 0.0
 @export_group("Blow")
+## Its toy in the world, what it throws and the mark it leaves.
+@export var look: WeaponLookData
 ## Its own sound, with how loud it is among the others.
 @export var sfx: StringName = &""
 ## Shake of the camera on every blow (0 = none).
 @export_range(0.0, 1.0, 0.01) var trauma: float = 0.0
 ## What the Guardian does when it goes off (a name in RigData.motions; empty = nothing).
 @export var motion: StringName = &""
-## Colour of its light (the streak of a shot, the cut of a blow) and width of the streak.
+## Colour of what it draws in the air (thread, jet, waves) and its width.
 @export var strike_color: Color = Color(1.0, 0.9, 0.5)
 @export_range(0.05, 3.0, 0.01, "suffix:m") var strike_width: float = 0.3
 

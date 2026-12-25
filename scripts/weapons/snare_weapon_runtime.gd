@@ -33,8 +33,8 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 	var damage: float = damage_of(_snare.damage, weapons)
 	var boss: Boss = weapons.boss_in_reach(from, reach) if damage > 0.0 else null
 	if boss != null:
-		var place: Vector3 = weapons.hit_boss(boss, damage)
-		weapons.show_streak(data, from + Vector3(0.0, 0.8, 0.0), Vector3(place.x, 0.8, place.z))
+		var spot: Vector3 = weapons.hit_boss(boss, damage)
+		weapons.show_streak(data, from + Vector3(0.0, 0.8, 0.0), Vector3(spot.x, 0.8, spot.z))
 		wanted -= 1
 	var done: int = _tie(weapons, from, minf(weapons.aura_radius(), reach), wanted, seconds, damage)
 	if done < wanted:

@@ -1,10 +1,12 @@
 class_name LobWeaponRuntime
 extends WeaponRuntime
-## Runs a LobWeaponData: each puddle falls where most enemies stand, away from the others.
+## Runs a LobWeaponData: the pot turns over and throws a bubble; each puddle falls where most enemies stand, away from the others.
 
 ## Places looked at for each puddle, and how far from the last ones it falls (in radii).
 const SAMPLES: int = 10
 const APART: float = 1.5
+## Metres the bubble goes up on its way.
+const BUBBLE_HEIGHT: float = 1.7
 
 var _lob: LobWeaponData
 var _found: PackedInt32Array = PackedInt32Array()
@@ -36,18 +38,30 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 	rest(WeaponData.at_level(_lob.interval, level), weapons)
 	weapons.show_blow(data)
 	var radius: float = WeaponData.at_level(_lob.radius, level) * reach_factor()
-	var power: float = WeaponData.at_level(_lob.damage_per_second, level) / maxf(_lob.effect.damage_per_second, 0.001) * weapons.damage_multiplier()
-	var time: float = WeaponData.at_level(_lob.seconds, level) / maxf(_lob.effect.lifetime, 0.001)
+	var damage: float = damage_of(_lob.damage_per_second, weapons)
 	_places.clear()
 	for n: int in maxi(roundi(WeaponData.at_level(_lob.count, level)), 1):
 		var at: Vector3 = boss.parts[boss.nearest_part(from)] if n == 0 and boss != null else _fullest(crowd, count, radius)
 		if not at.is_finite():
 			break
 		_places.append(at)
-		weapons.show_streak(data, from + Vector3(0.0, 1.2, 0.0), Vector3(at.x, 0.3, at.z), false)
-		if weapons.ground_effects.spawn(_lob.effect, Vector3(at.x, 0.0, at.z), CrowdManager.TEAM_ALLY, power, radius / maxf(_lob.effect.radius, 0.01), 1.0, 0.0, time):
-			puddles += 1
-			weapons.zone_blow(at, radius, WeaponData.at_level(_lob.damage_per_second, level) * weapons.damage_multiplier())
+		if n == 0:
+			goes_off(at)
+		weapons.shots.throw_to(self, weapons.hold_point(self), at, damage, BUBBLE_HEIGHT)
+
+
+## The bubble bursts and becomes a puddle.
+func shot_arrived(weapons: WeaponSystem) -> void:
+	var at: Vector3 = weapons.shots.end_at
+	var radius: float = WeaponData.at_level(_lob.radius, level) * reach_factor()
+	var damage: float = weapons.shots.end_power
+	var time: float = WeaponData.at_level(_lob.seconds, level) / maxf(_lob.effect.lifetime, 0.001)
+	if weapons.props != null:
+		weapons.props.scatter(WeaponProps.Shape.BUBBLE, at + Vector3(0.0, 0.3, 0.0), 5, 3.2, 0.45, Color.WHITE, 0.42)
+	weapons.leave_mark(at, Vector2.ZERO)
+	if weapons.ground_effects.spawn(_lob.effect, at, CrowdManager.TEAM_ALLY, damage / maxf(_lob.effect.damage_per_second, 0.001), radius / maxf(_lob.effect.radius, 0.01), 1.0, 0.0, time):
+		puddles += 1
+		weapons.zone_blow(at, radius, damage)
 
 
 func _fullest(crowd: CrowdManager, count: int, radius: float) -> Vector3:

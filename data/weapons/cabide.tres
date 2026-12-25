@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/boomerang_weapon_data.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/icons/cabide.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/weapon_looks/cabide.tres" id="look"]
 
 [resource]
 script = ExtResource("1")
@@ -18,7 +19,9 @@ sfx = &"hanger"
 motion = &"throw"
 strike_color = Color(1, 0.86, 0.5, 1)
 interval = PackedFloat32Array(2.3, 2.2, 2.1, 2.0)
-damage = PackedFloat32Array(21, 27, 37, 50)
+damage = PackedFloat32Array(21, 27, 37, 30)
 shot_range = PackedFloat32Array(9, 9.5, 10, 11)
 width = PackedFloat32Array(0.9, 1.0, 1.1, 1.25)
 speed = 15.0
+look = ExtResource("look")
+loops = PackedFloat32Array(1, 1, 1, 2)

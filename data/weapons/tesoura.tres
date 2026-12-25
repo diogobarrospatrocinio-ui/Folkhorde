@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/cone_weapon_data.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/icons/tesoura.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/weapon_looks/tesoura.tres" id="look"]
 
 [resource]
 script = ExtResource("1")
@@ -22,3 +23,5 @@ interval = PackedFloat32Array(0.62, 0.58, 0.54, 0.5)
 damage = PackedFloat32Array(18, 22, 30, 42)
 reach = PackedFloat32Array(3.0, 3.2, 3.5, 3.8)
 angle = 90.0
+look = ExtResource("look")
+cut_below = PackedFloat32Array(0, 0, 0, 0.15)

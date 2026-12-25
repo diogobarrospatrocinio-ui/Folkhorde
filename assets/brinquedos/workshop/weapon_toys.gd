@@ -10,7 +10,7 @@ extends RefCounted
 const ToyKit: GDScript = preload("res://assets/brinquedos/workshop/toy_kit.gd")
 const Stuff := ToyKit.Stuff
 
-const STEEL: Color = Color(0.82, 0.88, 0.94)
+const STEEL: Color = Color(0.66, 0.8, 0.95)
 const GOLD: Color = Color(1.0, 0.76, 0.2)
 const RED: Color = Color(0.95, 0.2, 0.14)
 const ORANGE: Color = Color(1.0, 0.5, 0.1)
@@ -340,16 +340,18 @@ static func _slime_pot(k: ToyKit) -> void:
 	k.lathe(Vector3(0.0, -0.72, 0.0), Vector3.UP, PackedVector2Array([Vector2(0.0, 0.0), Vector2(0.46, 0.0), Vector2(0.56, 0.16), Vector2(0.56, 0.78), Vector2(0.48, 0.92)]), 10)
 	k.dye(CREAM, Stuff.PLASTIC)
 	k.lathe(Vector3(0.0, -0.5, 0.0), Vector3.UP, PackedVector2Array([Vector2(0.575, 0.0), Vector2(0.575, 0.36)]), 10)
+	# A wide rim: from above it is still a pot, not a green ball.
+	k.lathe(Vector3(0.0, 0.12, 0.0), Vector3.UP, PackedVector2Array([Vector2(0.6, 0.0), Vector2(0.72, 0.08), Vector2(0.7, 0.2), Vector2(0.5, 0.18)]), 10)
 	k.dye(LIME, Stuff.PLASTIC)
-	k.lathe(Vector3(0.0, 0.1, 0.0), Vector3.UP, PackedVector2Array([Vector2(0.62, 0.0), Vector2(0.64, 0.12), Vector2(0.44, 0.32), Vector2(0.0, 0.42)]), 10)
+	k.lathe(Vector3(0.0, 0.26, 0.0), Vector3.UP, PackedVector2Array([Vector2(0.52, 0.0), Vector2(0.34, 0.1), Vector2(0.0, 0.14)]), 9)
 	# It runs over the edge.
 	for n: int in 3:
 		var a: float = 0.45 + 1.15 * float(n)
-		var out: Vector3 = Vector3(cos(a) * 0.58, 0.0, sin(a) * 0.58)
-		k.limb(out + Vector3(0.0, 0.18, 0.0), out + Vector3(0.0, -0.12 - 0.16 * float((n + 1) % 3), 0.0), 0.1, 0.13, 4)
+		var out: Vector3 = Vector3(cos(a) * 0.68, 0.0, sin(a) * 0.68)
+		k.limb(out + Vector3(0.0, 0.34, 0.0), out + Vector3(0.0, -0.1 - 0.16 * float((n + 1) % 3), 0.0), 0.11, 0.13, 4)
 	k.one_bone(1)
 	k.dye(LIME.lightened(0.2), Stuff.PLASTIC)
-	k.ball(Vector3(0.12, 0.56, 0.0), Vector3.ONE * 0.24, 7, 4)
+	k.ball(Vector3(0.05, 0.5, 0.0), Vector3.ONE * 0.22, 6, 4)
 
 
 ## A water toy: fat, round, orange, with its tank.

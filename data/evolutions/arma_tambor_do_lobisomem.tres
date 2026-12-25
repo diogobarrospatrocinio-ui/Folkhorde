@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/pulse_weapon_data.gd" id="1_pulse_weapon_data"]
 [ext_resource type="Resource" path="res://data/ground/uivo_do_lobisomem.tres" id="v"]
 [ext_resource type="Texture2D" path="res://assets/icons/tambor_do_lobisomem.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/weapon_looks/tambor.tres" id="look"]
 
 [resource]
 script = ExtResource("1_pulse_weapon_data")
@@ -27,3 +28,4 @@ visual = ExtResource("v")
 damage = PackedFloat32Array(45)
 interval = PackedFloat32Array(5)
 ally_damage = PackedFloat32Array(0.35)
+look = ExtResource("look")

@@ -154,7 +154,7 @@ func _close_eyes() -> void:
 	main.arena.crowd.drawing = false
 	main.arena.crowd.set_process(false)
 	var only_seen: Array[Node] = [main.hud, main.boss_bar, main.altar_markers, main.touch_controls, main.camera,
-		main.ground_effects, main.hazards, main.actions, main.guardian.weapons, main.effects.particles,
+		main.ground_effects, main.hazards, main.actions, main.guardian.weapons.ring, main.guardian.weapons.props, main.guardian.weapons.marks, main.effects.particles,
 		main.effects.damage_numbers, main.effects.elite_bars, main.effects.strikes, AudioManager.music, main]
 	for node: Node in only_seen:
 		node.set_process(false)

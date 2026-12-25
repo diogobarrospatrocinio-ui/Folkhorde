@@ -25,6 +25,8 @@ var _wounded: PackedInt32Array = PackedInt32Array()
 var _wound_dps: PackedFloat32Array = PackedFloat32Array()
 var _wound_ends: PackedFloat32Array = PackedFloat32Array()
 var _wound_color: PackedColorArray = PackedColorArray()
+## The weapon that opened each one (WeaponLedger).
+var _wound_ledger: PackedInt32Array = PackedInt32Array()
 var _wound_timer: float = 0.0
 
 
@@ -47,7 +49,7 @@ func apply(part: WeaponPartData, weapons: WeaponSystem, target: int, at: Vector3
 	if not crowd.is_alive(target) or crowd.get_team(target) != CrowdManager.TEAM_ENEMY:
 		return
 	if part.wound_seconds > 0.0 and critical:
-		_wound(part, target, amount)
+		_wound(part, target, amount, crowd.dealt_to)
 	if part.stun_chance > 0.0 and GameState.rng_combat.randf() < part.stun_chance:
 		crowd.apply_status(target, CrowdManager.Status.STUN, part.stun_seconds)
 	if part.pull_speed > 0.0 and not crowd.is_elite(target):
@@ -68,10 +70,13 @@ func step(delta: float, weapons: WeaponSystem) -> void:
 			_wound_dps.remove_at(k)
 			_wound_ends.remove_at(k)
 			_wound_color.remove_at(k)
+			_wound_ledger.remove_at(k)
 			continue
 		if weapons.particles != null:
 			weapons.particles.burst(crowd.get_unit_position(j) + Vector3(0.0, 0.5, 0.0), _wound_color[k], 1, 2.0, 1.0)
+		crowd.dealt_to = _wound_ledger[k]
 		crowd.damage_unit(j, _wound_dps[k] * WOUND_EVERY, CrowdManager.TEAM_ALLY)
+	crowd.dealt_to = -1
 
 
 func _jump(part: WeaponPartData, weapons: WeaponSystem, target: int, at: Vector3, amount: float) -> void:
@@ -103,7 +108,7 @@ func _jump(part: WeaponPartData, weapons: WeaponSystem, target: int, at: Vector3
 		crowd.damage_unit(next, amount, CrowdManager.TEAM_ALLY)
 
 
-func _wound(part: WeaponPartData, target: int, amount: float) -> void:
+func _wound(part: WeaponPartData, target: int, amount: float, ledger: int) -> void:
 	var dps: float = amount * part.wound_damage / part.wound_seconds
 	var k: int = _wounded.find(target)
 	if k < 0:
@@ -113,6 +118,7 @@ func _wound(part: WeaponPartData, target: int, amount: float) -> void:
 		_wound_dps.append(dps)
 		_wound_ends.append(_clock + part.wound_seconds)
 		_wound_color.append(part.color)
+		_wound_ledger.append(ledger)
 	else:
 		_wound_dps[k] = maxf(_wound_dps[k], dps)
 		_wound_ends[k] = _clock + part.wound_seconds

@@ -1,7 +1,8 @@
 class_name WeaponSystem
 extends Node3D
-## The Guardian's weapons (up to LevelUpConfig.weapon_slots), replacing the Etapa 2 basic
-## attack. Its light (the streak of a shot, the cut of the Borduna) is drawn by Strikes.
+## The weapons of the sock (up to GuardianData.weapon_slots). Each one is a toy that floats around
+## her (WeaponRing) and does its own attack: what it throws is in WeaponShots (drawn by
+## WeaponProps), what it leaves where it hits in HitMarks, and the waves and threads in Strikes.
 
 ## Drawings grow this much per level of the weapon.
 const STRIKE_GROWTH: float = 0.22
@@ -15,9 +16,6 @@ const CRIT_STAR: float = 0.95
 ## Seconds between the first blows of two copies of the same weapon.
 const COPY_DELAY: float = 0.21
 const CONE_SECONDS: float = 0.4
-const SPIN_HEIGHT: float = 0.6
-## How long a spin lasts when nothing draws it (tests).
-const SPIN_SECONDS: float = 0.36
 
 var crowd: CrowdManager
 ## Pooled floating numbers for the weapons' hits (Main sets it; null = no numbers).
@@ -43,15 +41,32 @@ var _own_crit: float = 0.0
 ## Pieces of toy sewn onto the weapons, and the one of the weapon being ticked.
 var parts: WeaponPartEffects = WeaponPartEffects.new()
 var _part: WeaponPartData
+## The weapon that is acting now.
+var _held: WeaponRuntime
 
 ## The copies of the build (OwnedWeapon -> its runtime).
 var _hands: Dictionary[OwnedWeapon, WeaponRuntime] = {}
 
-## The cut of the Borduna follows the Guardian while it lasts.
-var _spin_drawing: int = -1
-var _spin_time: float = 0.0
+## What is on its way, the toys around the sock, what they throw and the marks they leave.
+var shots: WeaponShots = WeaponShots.new()
+var ring: WeaponRing
+var props: WeaponProps
+var marks: HitMarks
+## Damage of each weapon in this run.
+var ledger: WeaponLedger = WeaponLedger.new()
 
 @onready var _guardian: Guardian = get_parent() as Guardian
+
+
+func _ready() -> void:
+	ring = WeaponRing.new()
+	ring.weapons = self
+	add_child(ring)
+	props = WeaponProps.new()
+	props.weapons = self
+	add_child(props)
+	marks = HitMarks.new()
+	add_child(marks)
 
 
 func _physics_process(delta: float) -> void:
@@ -62,24 +77,32 @@ func _physics_process(delta: float) -> void:
 	crowd.damage_source = CrowdManager.Source.WEAPON
 	_bursts = 0
 	for runtime: WeaponRuntime in runtimes:
-		strike_scale = 1.0 + STRIKE_GROWTH * float(runtime.level - 1)
-		_own_crit = runtime.data.crit_bonus
-		_part = runtime.part
+		hold(runtime)
+		runtime.since_blow += delta
 		runtime.tick(delta, self)
-	_own_crit = 0.0
-	_part = null
+	shots.step(delta, self)
+	hold(null)
 	parts.step(delta, self)
 	crowd.damage_source = source_before
 	PerfProbe.finish(PerfProbe.Slot.WEAPONS, tp)
 
 
-func _process(delta: float) -> void:
-	var tp: int = PerfProbe.begin()
-	if _spin_time > 0.0:
-		_spin_time -= delta
-		if strikes != null:
-			strikes.move(_spin_drawing, _guardian.global_position + Vector3(0.0, SPIN_HEIGHT, 0.0))
-	PerfProbe.finish(PerfProbe.Slot.WEAPON_VISUALS, tp)
+## Everything that happens next is done by this weapon (null = none): its critical chance, the piece
+## sewn onto it, the size of its drawings and who the damage is counted for.
+func hold(runtime: WeaponRuntime) -> void:
+	_held = runtime
+	_own_crit = runtime.data.crit_bonus if runtime != null else 0.0
+	_part = runtime.part if runtime != null else null
+	if crowd != null:
+		ledger.make_room(crowd)
+		crowd.dealt_to = runtime.ledger if runtime != null else -1
+	strike_scale = 1.0 + STRIKE_GROWTH * float(runtime.level - 1) if runtime != null else 1.0
+
+
+## Where this weapon floats, on the ground: everything it does leaves from there.
+func hold_point(runtime: WeaponRuntime) -> Vector3:
+	var place: Vector2 = WeaponRing.place_of(maxi(runtimes.find(runtime), 0), runtimes.size())
+	return guardian_position() + Vector3(place.x, 0.0, place.y)
 
 
 ## Follows the weapons of a build: every copy in hand gets its own runtime.
@@ -95,6 +118,7 @@ func _on_weapon_added(weapon: OwnedWeapon) -> void:
 	var runtime: WeaponRuntime = _make(weapon.data, weapon.level)
 	if runtime == null:
 		return
+	runtime.ledger = ledger.row_for(weapon.data, crowd)
 	runtime.part = weapon.part
 	_hands[weapon] = runtime
 	runtimes.append(runtime)
@@ -114,6 +138,8 @@ func _on_weapon_changed(weapon: OwnedWeapon) -> void:
 		# An evolution: the new weapon takes the place of the old one.
 		var runtime: WeaponRuntime = _make(weapon.data, weapon.level)
 		old.stop(self)
+		var still_used: bool = runtimes.any(func(other: WeaponRuntime) -> bool: return other != old and other.ledger == old.ledger)
+		runtime.ledger = ledger.evolve(old.ledger, weapon.data, still_used, crowd)
 		runtime.part = weapon.part
 		runtimes[runtimes.find(old)] = runtime
 		_hands[weapon] = runtime
@@ -156,6 +182,7 @@ func set_weapon_level(weapon: WeaponData, level: int) -> void:
 		runtime = _make(weapon, level)
 		if runtime == null:
 			return
+		runtime.ledger = ledger.row_for(weapon, crowd)
 		runtimes.append(runtime)
 	runtime.set_level(level)
 
@@ -181,6 +208,11 @@ func clear_weapons() -> void:
 
 func guardian_position() -> Vector3:
 	return _guardian.global_position
+
+
+## Where the sock is drawn in this frame (between two ticks).
+func shown_position() -> Vector3:
+	return _guardian.get_global_transform_interpolated().origin if _guardian.is_inside_tree() else _guardian.position
 
 
 func aura_radius() -> float:
@@ -278,58 +310,56 @@ func blow_color(weapon: WeaponData) -> Color:
 	return weapon.strike_color.lerp(_part.color, 0.6) if _part != null else weapon.strike_color
 
 
-## The streak of a shot; [param star] also lights the place it hit.
-func show_streak(weapon: WeaponData, from: Vector3, to: Vector3, star: bool = true) -> void:
-	if strikes == null:
+## The mark of the weapon that is acting, where it hit.
+func leave_mark(at: Vector3, facing: Vector2 = Vector2.ZERO, bigger: float = 1.0) -> void:
+	var look: WeaponLookData = _held.data.look if _held != null else null
+	if look == null or marks == null:
 		return
-	strikes.streak(from, to, blow_color(weapon), weapon.strike_width * strike_scale, strikes.config.streak_seconds)
-	if star:
-		strikes.draw(Strikes.Kind.STAR, to, weapon.strike_width * 1.9 * strike_scale, blow_color(weapon), strikes.config.star_seconds)
+	var color: Color = look.mark_color.lerp(_part.color, 0.5) if _part != null else look.mark_color
+	marks.add(look.mark, at, look.mark_size * bigger, color, look.mark_seconds, facing)
 
 
-## The wave of a drum or a maraca: a ring of light as wide as its reach.
+## The wave of a drum or a rattle: a ring of light as wide as its reach.
 func show_pulse(weapon: WeaponData, at: Vector3, radius: float) -> void:
 	if strikes != null:
 		strikes.draw(Strikes.Kind.WAVE, Vector3(at.x, Strikes.GROUND_HEIGHT, at.z), radius, Color(blow_color(weapon), 0.7), 0.35)
 
 
-## The blow of a cone: two crossed claws of the scissors, or the arcs of the horn.
-func show_cone(weapon: WeaponData, from: Vector3, direction: Vector2, reach: float, sound: bool) -> void:
-	if strikes == null:
-		return
-	if sound:
+## The fan of sound of the horn.
+func show_sound(weapon: WeaponData, from: Vector3, direction: Vector2, reach: float) -> void:
+	if strikes != null:
 		strikes.draw(Strikes.Kind.CONE, Vector3(from.x, CRIT_HEIGHT, from.z), reach, Color(blow_color(weapon), 0.85), CONE_SECONDS, direction)
-		return
-	var at: Vector3 = Vector3(from.x + direction.x * reach * 0.55, CRIT_HEIGHT, from.z + direction.y * reach * 0.55)
-	for side: float in [-0.5, 0.5]:
-		strikes.draw(Strikes.Kind.CLAWS, at, reach * 0.5, blow_color(weapon), strikes.config.star_seconds, direction.rotated(side))
 
 
-## Something that flies for a while (the hanger). Returns its ticket for move and end.
-func show_flying(weapon: WeaponData, at: Vector3, radius: float, seconds: float) -> Vector2i:
+## A line in the air that goes on being pulled (thread, string, jet): (-1, 0) to start one, then
+## the ticket this returned. [param seconds] is how long it stays after the last pull.
+func pull_line(ticket: Vector2i, kind: Strikes.Kind, from: Vector3, to: Vector3, color: Color, width: float, seconds: float) -> Vector2i:
 	if strikes == null:
-		return Vector2i(-1, 0)
-	var index: int = strikes.draw(Strikes.Kind.HANGER, at, radius * strike_scale, blow_color(weapon), seconds)
-	return Vector2i(index, strikes.drawn_total)
-
-
-func move_flying(ticket: Vector2i, at: Vector3) -> void:
+		return ticket
+	var a: Vector3 = Vector3(from.x, WeaponProps.FLY_HEIGHT, from.z)
+	var b: Vector3 = Vector3(to.x, WeaponProps.FLY_HEIGHT, to.z)
 	if ticket.x >= 0 and strikes.still_there(ticket.y):
-		strikes.move(ticket.x, at)
+		strikes.stretch(ticket.x, a, b, width, seconds)
+		return ticket
+	var row: int = strikes.line(kind, a, b, color, width, seconds)
+	return Vector2i(row, strikes.drawn_total)
 
 
-func end_flying(ticket: Vector2i) -> void:
-	if ticket.x >= 0 and strikes.still_there(ticket.y):
+func end_line(ticket: Vector2i) -> void:
+	if ticket.x >= 0 and strikes != null and strikes.still_there(ticket.y):
 		strikes.erase(ticket.x)
 
 
-## The cut that goes around the Guardian.
+## TEMPORARY (until every weapon has its own attack).
+func show_streak(weapon: WeaponData, from: Vector3, to: Vector3, _star: bool = true) -> void:
+	if strikes != null:
+		strikes.streak(from, to, blow_color(weapon), weapon.strike_width * strike_scale, strikes.config.streak_seconds)
+
+
 func show_spin(weapon: WeaponData, radius: float) -> void:
-	_spin_time = SPIN_SECONDS if strikes == null else strikes.config.spin_seconds
-	if strikes == null:
-		return
-	_spin_drawing = strikes.draw(Strikes.Kind.SPIN, _guardian.global_position + Vector3(0.0, SPIN_HEIGHT, 0.0), radius, blow_color(weapon), _spin_time)
+	if strikes != null:
+		strikes.draw(Strikes.Kind.SPIN, guardian_position() + Vector3(0.0, 0.6, 0.0), radius, blow_color(weapon), strikes.config.spin_seconds)
 
 
 func is_spin_visible() -> bool:
-	return _spin_time > 0.0
+	return true

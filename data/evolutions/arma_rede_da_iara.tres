@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/snare_weapon_data.gd" id="1_snare_weapon_data"]
 [ext_resource type="Resource" path="res://data/ground/rede_da_iara.tres" id="v"]
 [ext_resource type="Texture2D" path="res://assets/icons/rede_da_iara.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/weapon_looks/ioio.tres" id="look"]
 
 [resource]
 script = ExtResource("1_snare_weapon_data")
@@ -25,3 +26,4 @@ pull_to = 0.7
 net_visual = ExtResource("v")
 damage = PackedFloat32Array(77)
 interval = PackedFloat32Array(4.5)
+look = ExtResource("look")

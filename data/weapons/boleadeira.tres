@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/snare_weapon_data.gd" id="1_snare_weapon_data"]
 [ext_resource type="Resource" path="res://data/ground/laco_da_boleadeira.tres" id="2_laco_da_boleadeira"]
 [ext_resource type="Texture2D" path="res://assets/icons/boleadeira.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/weapon_looks/ioio.tres" id="look"]
 
 [resource]
 script = ExtResource("1_snare_weapon_data")
@@ -25,3 +26,4 @@ targets = PackedFloat32Array(4, 5, 6, 8)
 damage = PackedFloat32Array(22, 29, 37, 48)
 interval = PackedFloat32Array(2.6, 2.5, 2.4, 2.2)
 root_seconds = PackedFloat32Array(1.6, 1.8, 2, 2.3)
+look = ExtResource("look")

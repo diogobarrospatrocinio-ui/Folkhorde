@@ -11,6 +11,10 @@ const ALLY_BLOCK_RADIUS: float = 0.45
 ## Looks: a shot is drawn as a drop, long in the way it flies.
 const STRETCH: float = 1.9
 const SLIM: float = 0.85
+## Shots sent back by the horn fly faster, for this long at least, in the colour of the horn.
+const RETURN_SPEED: float = 1.8
+const RETURN_SECONDS: float = 1.2
+const RETURN_COLOR: Color = Color(1.0, 0.86, 0.25)
 
 ## Projectiles alive at most; when full the oldest slot is reused.
 @export_range(8, 2048, 1) var pool_size: int = 160
@@ -24,6 +28,7 @@ var frozen: bool = false
 var fired_total: int = 0
 var blocked_total: int = 0
 var guardian_hits_total: int = 0
+var returned_total: int = 0
 
 var _active: PackedByteArray
 var _position: PackedVector3Array
@@ -32,6 +37,9 @@ var _damage: PackedFloat32Array
 var _radius: PackedFloat32Array
 var _time_left: PackedFloat32Array
 var _reset: PackedByteArray
+## Sent back by the horn, and the row of WeaponLedger it counts for.
+var _ours: PackedByteArray
+var _ours_ledger: PackedInt32Array
 var _color: PackedColorArray
 var _scale: PackedFloat32Array
 var _next: int = 0
@@ -56,6 +64,9 @@ func _ready() -> void:
 	_slot_used.resize(pool_size)
 	_active.fill(0)
 	_reset = _active.duplicate()
+	_ours = _active.duplicate()
+	_ours_ledger = PackedInt32Array()
+	_ours_ledger.resize(pool_size)
 	_position = PackedVector3Array()
 	_position.resize(pool_size)
 	_velocity = PackedVector3Array()
@@ -107,6 +118,7 @@ func fire(from: Vector3, at: Vector3, attack: ProjectileAttackData, amount: floa
 		_slot_used[slot] = 1
 		_drawn = maxi(_drawn, slot + 1)
 	_active[k] = 1
+	_ours[k] = 0
 	_reset[k] = 1
 	_position[k] = Vector3(from.x, FLIGHT_HEIGHT, from.z)
 	_velocity[k] = dir.normalized() * attack.speed
@@ -141,6 +153,48 @@ func clear_around(at: Vector3, radius: float) -> int:
 	return gone
 
 
+## The horn blows the shots of the enemies back: those within [param reach] of [param from] and
+## inside the fan around [param direction] ([param least] = cosine of half its angle) turn around and
+## hurt the enemies they touch for [param amount]. Returns how many.
+func send_back(from: Vector3, direction: Vector2, least: float, reach: float, amount: float) -> int:
+	var turned: int = 0
+	for k: int in _active.size():
+		if _active[k] == 0 or _ours[k] != 0:
+			continue
+		var to: Vector2 = Vector2(_position[k].x - from.x, _position[k].z - from.z)
+		if to.length() > reach or (to.length_squared() > 0.6 and to.normalized().dot(direction) < least):
+			continue
+		var speed: float = _velocity[k].length() * RETURN_SPEED
+		var back: Vector2 = to.normalized() if to.length_squared() > 0.01 else direction
+		_velocity[k] = Vector3(back.x * speed, 0.0, back.y * speed)
+		_ours[k] = 1
+		_ours_ledger[k] = crowd.dealt_to if crowd != null else -1
+		_damage[k] = amount
+		_time_left[k] = maxf(_time_left[k], RETURN_SECONDS)
+		_color[k] = RETURN_COLOR
+		turned += 1
+	returned_total += turned
+	return turned
+
+
+## A shot that was sent back hits the first enemy it touches. True = it ends here.
+func _hit_enemy(k: int, p: Vector3) -> bool:
+	var before: CrowdManager.Source = crowd.damage_source
+	var ledger: int = crowd.dealt_to
+	crowd.damage_source = CrowdManager.Source.WEAPON
+	crowd.dealt_to = _ours_ledger[k]
+	var hit: bool = false
+	var enemy: int = crowd.get_nearest(p, CrowdManager.TEAM_ENEMY, _radius[k] + ALLY_BLOCK_RADIUS)
+	if enemy >= 0:
+		crowd.damage_unit(enemy, _damage[k], CrowdManager.TEAM_ALLY)
+		hit = true
+	elif crowd.damage_boss_at(p, _radius[k], _damage[k]):
+		hit = true
+	crowd.damage_source = before
+	crowd.dealt_to = ledger
+	return hit
+
+
 func _physics_process(delta: float) -> void:
 	var tp: int = PerfProbe.begin()
 	if not frozen:
@@ -161,13 +215,16 @@ func step(delta: float) -> void:
 		_position[k] = p
 		_time_left[k] -= delta
 		var done: bool = _time_left[k] <= 0.0
-		if not done and crowd != null:
+		if not done and _ours[k] != 0:
+			if crowd != null and _hit_enemy(k, p):
+				done = true
+		elif not done and crowd != null:
 			var ally: int = crowd.get_nearest(p, CrowdManager.TEAM_ALLY, _radius[k] + ALLY_BLOCK_RADIUS)
 			if ally >= 0:
 				crowd.damage_unit(ally, _damage[k], CrowdManager.TEAM_ENEMY)
 				blocked_total += 1
 				done = true
-		if not done and guardian != null:
+		if not done and guardian != null and _ours[k] == 0:
 			var dx: float = p.x - g_pos.x
 			var dz: float = p.z - g_pos.z
 			var rr: float = _radius[k] + g_body

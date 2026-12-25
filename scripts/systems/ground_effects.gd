@@ -32,6 +32,8 @@ var _next_tick: PackedFloat32Array
 var _power: PackedFloat32Array
 ## CrowdManager.Source of what lit it: the damage is counted for the weapon that left it.
 var _source: PackedInt32Array
+## Row of WeaponLedger each zone counts for (-1 = none).
+var _ledger: PackedInt32Array
 var _status_mult: PackedFloat32Array
 var _extra_root: PackedFloat32Array
 var _hits_left: PackedInt32Array
@@ -70,6 +72,7 @@ func _ready() -> void:
 	_next_tick = _radius.duplicate()
 	_power = _radius.duplicate()
 	_source.resize(_radius.size())
+	_ledger.resize(_radius.size())
 	_status_mult = _radius.duplicate()
 	_extra_root = _radius.duplicate()
 	_buffer = PackedFloat32Array()
@@ -131,6 +134,7 @@ func spawn(effect: GroundEffectData, at: Vector3, team: int, power: float = 1.0,
 		_next_tick[z] = INF
 	_power[z] = power
 	_source[z] = crowd.damage_source if crowd != null else 0
+	_ledger[z] = crowd.dealt_to if crowd != null else -1
 	_status_mult[z] = status_mult
 	_extra_root[z] = extra_root
 	_hits_left[z] = effect.max_hits if effect.max_hits > 0 else -1
@@ -235,14 +239,17 @@ func _affect(z: int) -> void:
 	var team: int = _team[z]
 	var damage: float = effect.damage_per_second * effect.tick_interval * _power[z]
 	var source_before: CrowdManager.Source = crowd.damage_source
+	var ledger_before: int = crowd.dealt_to
 	if team == CrowdManager.TEAM_ALLY:
 		crowd.damage_source = _source[z] as CrowdManager.Source
+		crowd.dealt_to = _ledger[z]
 		if effect.look == GroundEffectData.Look.FIRE:
 			damage *= crowd.fire_damage
 			crowd.damage_is_fire = true
 	_affect_units(z, effect, team, damage)
 	crowd.damage_is_fire = false
 	crowd.damage_source = source_before
+	crowd.dealt_to = ledger_before
 
 
 func _affect_units(z: int, effect: GroundEffectData, team: int, damage: float) -> void:

@@ -32,8 +32,17 @@ varying vec3 v_rest;
 varying vec3 v_world;
 varying vec2 v_fabric;
 varying flat float v_stuff;
+#ifdef WEAPON_RING
+// The weapons around the sock (WeaponRing): three bones each, and how much each one shines
+// (level IV: a band of light that runs over it).
+uniform float gleam[6];
+varying flat float v_gleam;
+#endif
 
 void vertex() {
+#ifdef WEAPON_RING
+	v_gleam = gleam[int(CUSTOM1.x + 0.5) / 3];
+#endif
 	// COLOR = the paint of each copy (wagons of the train); white for everything else.
 	v_paint = is_stuff(CUSTOM1.a, GLOW) ? CUSTOM0.rgb : CUSTOM0.rgb * COLOR.rgb * copy_color;
 	v_rest = VERTEX;
@@ -209,6 +218,12 @@ void fragment() {
 		color = paint * 0.35 + glow_color.rgb * 0.75 * glow_strength;
 	}
 	color += emission;
+#ifdef WEAPON_RING
+	// Small things far from the camera: a little more light than the room gives, and never dark.
+	color = max(color * 1.12, paint * 0.62);
+	float band = fract(TIME * 0.55 + (v_world.x + v_world.y - v_world.z) * 0.22);
+	color += vec3(1.0, 0.95, 0.7) * v_gleam * (0.03 + 0.5 * smoothstep(0.82, 0.9, band) * (1.0 - smoothstep(0.92, 1.0, band)));
+#endif
 	ALBEDO = mix(color, vec3(1.0, 0.95, 0.9), flash * 0.75);
 #ifdef IN_FRONT
 	ALPHA = 1.0;

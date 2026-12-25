@@ -1,42 +1,45 @@
 class_name BoomerangWeaponRuntime
 extends WeaponRuntime
-## Runs a BoomerangWeaponData: one hanger in the air at a time per copy.
+## Runs a BoomerangWeaponData: the hanger itself leaves its place around the sock and flies a loop,
+## spinning. At the last level it goes around once more, to the other side.
 
-const HEIGHT: float = 0.8
+const MOST_HIT: int = 64
+const HOME_SPEED: float = 22.0
 
 var _hanger: BoomerangWeaponData
 var _found: PackedInt32Array = PackedInt32Array()
-var _flying: bool = false
-var _back: bool = false
-var _place: Vector3 = Vector3.ZERO
-var _aim: Vector3 = Vector3.ZERO
-## Units already hit on this trip, and whether the boss was.
-var _hit: Dictionary[int, bool] = {}
+## Way of the loop: 0 = leaving, 0.5 = the farthest point, 1 = back.
+var _way: float = 0.0
+var _loops_left: int = 0
+var _side: float = 1.0
+var _start: Vector3 = Vector3.ZERO
+var _goal: Vector3 = Vector3.ZERO
+## Units already hit in this half of the loop, and whether the boss was.
+var _hit: PackedInt32Array = PackedInt32Array()
+var _hit_count: int = 0
 var _boss_hit: bool = false
-var _drawing: Vector2i = Vector2i(-1, 0)
-## Enemies hit so far (tests).
+## Enemies hit, and loops flown, so far (tests).
 var hits: int = 0
+var loops_flown: int = 0
 
 
 func _init(weapon_data: BoomerangWeaponData) -> void:
 	super(weapon_data)
 	_hanger = weapon_data
+	_hit.resize(MOST_HIT)
 
 
 func is_flying() -> bool:
-	return _flying
-
-
-func stop(weapons: WeaponSystem) -> void:
-	if _flying:
-		weapons.end_flying(_drawing)
-	_flying = false
+	return away
 
 
 func tick(delta: float, weapons: WeaponSystem) -> void:
 	cooldown -= delta
-	if _flying:
-		_fly(delta, weapons)
+	if away:
+		if returning:
+			fly_home(HOME_SPEED, delta, weapons)
+		else:
+			_fly(delta, weapons)
 		return
 	if cooldown > 0.0:
 		return
@@ -57,49 +60,77 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 		_found.resize(crowd.unit_capacity())
 	rest(WeaponData.at_level(_hanger.interval, level), weapons)
 	weapons.show_blow(data)
-	var direction: Vector3 = Vector3(at.x - from.x, 0.0, at.z - from.z).normalized()
+	goes_off(at)
+	_start = weapons.hold_point(self)
+	var direction: Vector3 = Vector3(at.x - _start.x, 0.0, at.z - _start.z).normalized()
 	if direction == Vector3.ZERO:
 		direction = Vector3(crowd.guardian_forward.x, 0.0, crowd.guardian_forward.y)
-	_place = Vector3(from.x, 0.0, from.z)
-	_aim = _place + direction * reach
-	_flying = true
-	_turn(false)
-	_drawing = weapons.show_flying(data, _place + Vector3(0.0, HEIGHT, 0.0), _width(), 2.0 * reach / _hanger.speed + 1.0)
+	_goal = _start + direction * reach
+	place = _start
+	away = true
+	returning = false
+	_side = 1.0 if (blows + copy) % 2 == 0 else -1.0
+	_loops_left = maxi(roundi(WeaponData.at_level(_hanger.loops, level)), 1)
+	_begin_half(0.0)
 
 
 func _width() -> float:
 	return WeaponData.at_level(_hanger.width, level)
 
 
-func _turn(back: bool) -> void:
-	_back = back
-	_hit.clear()
+func _begin_half(way: float) -> void:
+	_way = way
+	_hit_count = 0
 	_boss_hit = false
 
 
+## Point of the loop: a long oval from the start to the farthest point.
+func _point(way: float) -> Vector3:
+	var axis: Vector3 = _goal - _start
+	var across: Vector3 = Vector3(-axis.z, 0.0, axis.x).normalized() * _hanger.loop_width * _side
+	return _start + axis * (0.5 - 0.5 * cos(way * TAU)) + across * sin(way * TAU)
+
+
 func _fly(delta: float, weapons: WeaponSystem) -> void:
-	var home: Vector3 = weapons.guardian_position()
-	var goal: Vector3 = Vector3(home.x, 0.0, home.z) if _back else _aim
-	_place = _place.move_toward(goal, _hanger.speed * delta)
-	weapons.move_flying(_drawing, _place + Vector3(0.0, HEIGHT, 0.0))
+	var half_before: bool = _way >= 0.5
+	# The oval is about 2.1 times as long as its axis.
+	_way += _hanger.speed * delta / maxf(_start.distance_to(_goal) * 2.1, 0.5)
+	if _way >= 0.5 and not half_before:
+		_begin_half(_way)
+	place = _point(minf(_way, 1.0))
+	_hit_around(weapons)
+	if _way < 1.0:
+		return
+	loops_flown += 1
+	_loops_left -= 1
+	if _loops_left > 0:
+		_side = -_side
+		_begin_half(0.0)
+	else:
+		returning = true
+
+
+func _hit_around(weapons: WeaponSystem) -> void:
 	var crowd: CrowdManager = weapons.crowd
 	var damage: float = damage_of(_hanger.damage, weapons)
-	var count: int = crowd.get_units_in_radius(_place, _width(), CrowdManager.TEAM_ENEMY, _found)
+	var count: int = crowd.get_units_in_radius(place, _width(), CrowdManager.TEAM_ENEMY, _found)
 	for k: int in count:
 		var j: int = _found[k]
-		if _hit.has(j) or not crowd.is_alive(j) or crowd.get_team(j) != CrowdManager.TEAM_ENEMY:
+		if not crowd.is_alive(j) or crowd.get_team(j) != CrowdManager.TEAM_ENEMY or _was_hit(j) or _hit_count >= MOST_HIT:
 			continue
-		_hit[j] = true
+		_hit[_hit_count] = j
+		_hit_count += 1
 		hits += 1
+		weapons.leave_mark(crowd.get_unit_position(j))
 		weapons.hit_enemy(j, damage)
-	var boss: Boss = weapons.boss_in_reach(_place, _width())
+	var boss: Boss = weapons.boss_in_reach(place, _width())
 	if boss != null and not _boss_hit:
 		_boss_hit = true
-		weapons.hit_boss(boss, damage)
-	if _place.distance_squared_to(goal) > 0.04:
-		return
-	if _back:
-		_flying = false
-		weapons.end_flying(_drawing)
-	else:
-		_turn(true)
+		weapons.leave_mark(weapons.hit_boss(boss, damage), Vector2.ZERO, 1.6)
+
+
+func _was_hit(index: int) -> bool:
+	for k: int in _hit_count:
+		if _hit[k] == index:
+			return true
+	return false

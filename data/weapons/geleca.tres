@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/lob_weapon_data.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/icons/geleca.svg" id="icon"]
 [ext_resource type="Resource" path="res://data/ground/geleca.tres" id="2"]
+[ext_resource type="Resource" path="res://data/weapon_looks/geleca.tres" id="look"]
 
 [resource]
 script = ExtResource("1")
@@ -26,3 +27,4 @@ radius = PackedFloat32Array(1.7, 1.9, 2.0, 2.3)
 seconds = PackedFloat32Array(4, 4, 4, 4.5)
 reach = 9.0
 effect = ExtResource("2")
+look = ExtResource("look")

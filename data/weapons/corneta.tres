@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/cone_weapon_data.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/icons/corneta.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/weapon_looks/corneta.tres" id="look"]
 
 [resource]
 script = ExtResource("1")
@@ -27,3 +28,5 @@ knockback = PackedFloat32Array(3, 4, 5, 6)
 ally_damage = PackedFloat32Array(0.1, 0.13, 0.17, 0.22)
 buff_seconds = PackedFloat32Array(3, 3, 3, 3)
 sound_wave = true
+look = ExtResource("look")
+returns_shots = PackedFloat32Array(0, 0, 0, 1.3)

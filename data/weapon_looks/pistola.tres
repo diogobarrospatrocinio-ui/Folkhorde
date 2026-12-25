@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="WeaponLookData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/weapon_look_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/brinquedos/models/arma_pistola.res" id="2"]
+
+[resource]
+script = ExtResource("1")
+mesh = ExtResource("2")
+act = 15
+size = 1.0
+windup = 0.3
+upright = false
+patch_at = Vector3(0, -0.1, 0.27)
+patch_size = 0.8
+piece_at = Vector3(0, -0.45, 0.26)
+piece_size = 0.8
+shot = 6
+shot_size = 0.8
+shot_colors = PackedColorArray(1, 1, 1, 1)
+shot_speed = 20.0
+mark = 9
+mark_color = Color(0.45, 0.8, 1, 1)
+mark_size = 0.6
+mark_seconds = 0.6

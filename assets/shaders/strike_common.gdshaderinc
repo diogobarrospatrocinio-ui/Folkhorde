@@ -6,10 +6,13 @@ uniform float now = 0.0;
 
 varying vec4 v_color;
 varying vec3 v_life;
+// The whole way of a line, in metres.
+varying vec3 v_axis;
 
 void vertex() {
 	v_life = MODEL_MATRIX[1].xyz;
 	v_color = COLOR;
+	v_axis = MODEL_MATRIX[2].xyz * 2.0;
 	float t = (now - v_life.x) / v_life.y;
 	if (t < 0.0 || t > 1.0) {
 		VERTEX = vec3(0.0);
@@ -45,6 +48,8 @@ void fragment() {
 	float alpha = 0.0;
 	// Share of white: the hottest part of each drawing.
 	float hot = 0.0;
+	// Share of black (print, edges).
+	float dark = 0.0;
 	if (kind == 0) {
 		// Streak: a needle of light whose tail goes out first.
 		float along = UV.y;
@@ -57,6 +62,37 @@ void fragment() {
 		float twist = fract(UV.y * 2.0 + p.x * 0.35);
 		alpha = (1.0 - smoothstep(0.8, 1.0, abs(p.x))) * min(left * 12.0, 1.0);
 		hot = 0.55 * smoothstep(0.35, 0.5, twist) * (1.0 - smoothstep(0.7, 0.95, twist)) * (1.0 - abs(p.x));
+	} else if (kind == 14) {
+		// Tape measure: it unrolls, snaps and comes back. Ticks and numbers in black.
+		float rolled = smoothstep(0.0, 0.22, t) * (1.0 - smoothstep(0.5, 0.95, t));
+		float metres = length(v_axis);
+		float along = UV.y * metres;
+		float inside = step(UV.y, rolled) * step(abs(p.x), 0.82);
+		float tick = step(0.78, fract(along * 2.5)) * step(p.x, mix(-0.1, 0.35, step(0.5, fract(along * 1.25))));
+		float tip = step(rolled - 0.35 / metres, UV.y) * step(UV.y, rolled) * step(abs(p.x), 1.0);
+		alpha = max(inside, tip);
+		dark = max(tick * inside * 0.9, max(step(0.68, abs(p.x)) * inside * 0.7, 0.0));
+		hot = tip;
+	} else if (kind == 15) {
+		// Jet of water: round, with foam that runs along it.
+		float metres = length(v_axis);
+		float along = UV.y * metres;
+		float wide = 0.45 + 0.5 * UV.y + 0.08 * sin(along * 7.0 - now * 34.0);
+		float body = 1.0 - smoothstep(wide - 0.12, wide, abs(p.x));
+		float foam = noise(vec2(p.x * 3.0, along * 2.6 - now * 26.0));
+		alpha = body * (0.62 + 0.38 * foam) * min(left * 8.0, 1.0) * (1.0 - smoothstep(0.94, 1.0, UV.y + 0.05 * foam));
+		hot = max(smoothstep(0.6, 0.8, foam), smoothstep(wide - 0.3, wide - 0.14, abs(p.x)) * 0.8) * body;
+	} else if (kind == 16) {
+		// The floor shakes under the drum: three rings that jump one after the other, broken like
+		// a cracked line.
+		float beat = 0.0;
+		for (int k = 0; k < 3; k++) {
+			float front = clamp(t * 1.5 - float(k) * 0.16, 0.0, 1.0);
+			float crack = 0.03 * sin(a * 21.0 + float(k) * 2.0) + 0.02 * sin(a * 47.0);
+			beat = max(beat, (1.0 - smoothstep(0.03, 0.055, abs(r - front * 0.94 + crack))) * step(0.02, front) * (1.0 - front * front));
+		}
+		alpha = beat * min(left * 2.5, 1.0);
+		hot = beat * 0.35;
 	} else if (kind == 1) {
 		// Spin: a blade that goes around and leaves its cut in the air.
 		float behind = fract(t * 1.25 - a / TURN);
@@ -163,5 +199,6 @@ void fragment() {
 		hot = smoothstep(edge + 0.16, edge + 0.3, body) * 0.35;
 	}
 	ALBEDO = mix(v_color.rgb, vec3(1.0), clamp(hot, 0.0, 1.0) * 0.75);
+	ALBEDO = mix(ALBEDO, vec3(0.12, 0.08, 0.14), clamp(dark, 0.0, 1.0));
 	ALPHA = clamp(alpha, 0.0, 1.0) * v_color.a;
 }

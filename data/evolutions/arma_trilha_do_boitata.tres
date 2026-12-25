@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/serpent_weapon_data.gd" id="1_serpent_weapon_data"]
 [ext_resource type="Resource" path="res://data/ground/serpente_de_fogo.tres" id="v"]
 [ext_resource type="Texture2D" path="res://assets/icons/trilha_do_boitata.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/weapon_looks/trenzinho.tres" id="look"]
 
 [resource]
 script = ExtResource("1_serpent_weapon_data")
@@ -25,3 +26,4 @@ spacing = 0.55
 radius = PackedFloat32Array(1.3)
 seconds = PackedFloat32Array(1.6)
 damage_per_second = PackedFloat32Array(70)
+look = ExtResource("look")

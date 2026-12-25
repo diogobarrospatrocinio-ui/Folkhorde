@@ -1,7 +1,7 @@
 class_name ArrowWeaponData
 extends WeaponData
-## Arco da Lua (Jaci's own weapon): arrows that fly straight through several enemies in a
-## line. Every table has one entry per level (1..5).
+## Agulha e Linha: needles that fly straight through several enemies in a line. Every table has
+## one entry per level.
 
 @export_group("Per level")
 @export var arrows: PackedFloat32Array = PackedFloat32Array([1, 1, 2, 2, 3])
@@ -15,6 +15,11 @@ extends WeaponData
 @export_range(0.0, 5.0, 0.05, "suffix:m") var half_width: float = 0.3
 ## Angle between two arrows of the same volley.
 @export_range(0.0, 90.0, 0.5, "suffix:°") var spread_degrees: float = 14.0
+
+@export_group("Last level")
+## The thread tightens: everybody it went through takes this share of the blow again.
+@export var thread_damage: PackedFloat32Array = PackedFloat32Array()
+@export_range(0.0, 2.0, 0.05, "suffix:s") var thread_delay: float = 0.3
 
 
 func create_runtime() -> WeaponRuntime:

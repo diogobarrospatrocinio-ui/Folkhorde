@@ -19,9 +19,13 @@ const float QUILT = 12.0;
 const float WALL = 13.0;
 const float SKY = 14.0;
 
+#ifndef BONE_COUNT
+#define BONE_COUNT 16
+#endif
+
 group_uniforms movement;
 uniform float rigged = 0.0;
-uniform mat4 bones[16];
+uniform mat4 bones[BONE_COUNT];
 group_uniforms;
 
 bool is_stuff(float a, float b) {

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/dart_weapon_data.gd" id="1_dart_weapon_data"]
 [ext_resource type="Texture2D" path="res://assets/icons/dardo_da_coruja.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/weapon_looks/estilingue.tres" id="look"]
 
 [resource]
 script = ExtResource("1_dart_weapon_data")
@@ -24,3 +25,4 @@ shot_range = PackedFloat32Array(10)
 ricochets = 2
 ricochet_range = 5.0
 damage = PackedFloat32Array(32)
+look = ExtResource("look")

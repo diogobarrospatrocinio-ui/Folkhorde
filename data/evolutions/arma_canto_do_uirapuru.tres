@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/pulse_weapon_data.gd" id="1_pulse_weapon_data"]
 [ext_resource type="Resource" path="res://data/ground/canto_do_uirapuru.tres" id="v"]
 [ext_resource type="Texture2D" path="res://assets/icons/canto_do_uirapuru.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/weapon_looks/chocalho.tres" id="look"]
 
 [resource]
 script = ExtResource("1_pulse_weapon_data")
@@ -25,3 +26,4 @@ buff_seconds = PackedFloat32Array(3.0)
 convert_below_hp = 0.3
 visual = ExtResource("v")
 damage = PackedFloat32Array(54)
+look = ExtResource("look")

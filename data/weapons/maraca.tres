@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/pulse_weapon_data.gd" id="1_pulse_weapon_data"]
 [ext_resource type="Resource" path="res://data/ground/onda_do_maraca.tres" id="2_onda_do_maraca"]
 [ext_resource type="Texture2D" path="res://assets/icons/maraca.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/weapon_looks/chocalho.tres" id="look"]
 
 [resource]
 script = ExtResource("1_pulse_weapon_data")
@@ -24,3 +25,4 @@ ally_attack_speed = PackedFloat32Array(0.15, 0.2, 0.25, 0.3)
 interval = PackedFloat32Array(3.4, 3.3, 3.2, 3.1)
 radius = PackedFloat32Array(4, 4.6, 5.2, 6)
 buff_seconds = PackedFloat32Array(3, 3, 3, 3)
+look = ExtResource("look")

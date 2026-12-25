@@ -7,7 +7,7 @@ extends Node3D
 ## under it); the shader draws and fades them, so the CPU only writes a row when one is born.
 ## Always drawn under the marks of the attacks (HazardSystem), so it never hides one. Looks only.
 
-enum Kind { STREAK, SPIN, STAR, FLOWER, WAVE, CLAWS, DUST, SWIRL, HANGER, CONE, CLOUD, RING, PULL, THREAD }
+enum Kind { STREAK, SPIN, STAR, FLOWER, WAVE, CLAWS, DUST, SWIRL, HANGER, CONE, CLOUD, RING, PULL, THREAD, TAPE, JET, QUAKE }
 
 const FLOATS_PER_INSTANCE: int = 16
 const OVER_SHADER: Shader = preload("res://assets/shaders/strike.gdshader")
@@ -115,6 +115,32 @@ func thread(from: Vector3, to: Vector3, color: Color, width: float, seconds: flo
 	return _write(Kind.THREAD, (from + to) * 0.5, across, half * 1.25, color, seconds)
 
 
+## A line between two places that goes on being pulled (stretch): the thread of the needle, the
+## string of the yo-yo, the tape, the jet of water. Returns its row.
+func line(kind: Kind, from: Vector3, to: Vector3, color: Color, width: float, seconds: float) -> int:
+	var half: Vector3 = Vector3(to.x - from.x, 0.0, to.z - from.z) * 0.5
+	if half.length_squared() < 0.0001:
+		half = Vector3(0.0, 0.0, 0.01)
+	return _write(kind, (from + to) * 0.5, Vector3(-half.z, 0.0, half.x).normalized() * width * 0.5, half, color, seconds)
+
+
+## The same line between two other places, with [param seconds] left from now.
+func stretch(index: int, from: Vector3, to: Vector3, width: float, seconds: float) -> void:
+	var half: Vector3 = Vector3(to.x - from.x, 0.0, to.z - from.z) * 0.5
+	if half.length_squared() < 0.0001:
+		half = Vector3(0.0, 0.0, 0.01)
+	var across: Vector3 = Vector3(-half.z, 0.0, half.x).normalized() * width * 0.5
+	var o: int = index * FLOATS_PER_INSTANCE
+	var buffer: PackedFloat32Array = _over.buffer
+	buffer[o + 0] = across.x
+	buffer[o + 8] = across.z
+	buffer[o + 2] = half.x
+	buffer[o + 10] = half.z
+	buffer[o + 5] = maxf(clock - buffer[o + 1] + seconds, 0.02)
+	_over.buffer = buffer
+	move(index, (from + to) * 0.5)
+
+
 ## A drawing of [param radius] metres around [param at]; [param facing] turns it.
 func draw(kind: Kind, at: Vector3, radius: float, color: Color, seconds: float, facing: Vector2 = Vector2.ZERO) -> int:
 	var z: Vector3 = Vector3(facing.x, 0.0, facing.y) if facing != Vector2.ZERO else _any_direction()
@@ -172,7 +198,7 @@ func _any_direction() -> Vector3:
 ## (the instance custom data would arrive as half floats, too coarse for a clock).
 func _write(kind: Kind, at: Vector3, x: Vector3, z: Vector3, color: Color, seconds: float) -> int:
 	drawn_total += 1
-	var layer: Layer = _ground if kind == Kind.FLOWER or kind == Kind.DUST or kind == Kind.SWIRL or kind == Kind.RING or kind == Kind.PULL else _over
+	var layer: Layer = _ground if kind == Kind.FLOWER or kind == Kind.DUST or kind == Kind.SWIRL or kind == Kind.RING or kind == Kind.PULL or kind == Kind.QUAKE else _over
 	var index: int = layer.next
 	var o: int = index * FLOATS_PER_INSTANCE
 	layer.next = (layer.next + 1) % _count
