@@ -178,6 +178,7 @@ func _ready() -> void:
 	# The benchmark camera is fixed (not a FollowCamera): no shake or pull-back here.
 	_effects.setup(_crowd, null)
 	_guardian.weapons.damage_numbers = _effects.damage_numbers
+	_crowd.numbers = _effects.damage_numbers
 	_guardian.weapons.strikes = _effects.strikes
 	_top_up_types = _crowd.unit_types.size()
 	_guardian.weapons.ground_effects = _ground_effects

@@ -9,6 +9,8 @@ extends Container
 @export_range(1.0, 4.0, 0.05) var grow: float = 1.0
 ## Where the child goes when there is room left: 0 = left, 0.5 = middle, 1 = right.
 @export_range(0.0, 1.0, 0.05) var side: float = 0.5
+## At the top of the room instead of the middle.
+@export var top: bool = false
 
 
 func _notification(what: int) -> void:
@@ -35,7 +37,7 @@ func _place() -> void:
 		var s: float = minf(minf(free.x / maxf(wanted.x, 1.0), free.y / maxf(wanted.y, 1.0)), maxf(largest_scale(get_window()), grow))
 		content.pivot_offset = Vector2.ZERO
 		content.scale = Vector2(s, s)
-		content.position = Vector2(lerpf(room, size.x - room - wanted.x * s, side), (size.y - wanted.y * s) * 0.5)
+		content.position = Vector2(lerpf(room, size.x - room - wanted.x * s, side), room if top else (size.y - wanted.y * s) * 0.5)
 
 
 ## Part of the window the child takes (tests).

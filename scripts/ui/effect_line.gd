@@ -5,13 +5,15 @@ extends RefCounted
 ## (StatText, RuleText); in the translations the number and the words are parted by a bar and
 ## the lines of a text by a slash: "+{value%}|de ritmo / {seconds} s, a cada {every_nth} amigos".
 
-enum Mood { PLAIN, GAIN, LOSS }
+## DIM: something that is still to come.
+enum Mood { PLAIN, GAIN, LOSS, DIM }
 
 const BAR: String = "|"
 const NEXT: String = " / "
 ## On felt and on the cream cards of the shop.
 const GAIN_DARK: Color = Color("1f7a3d")
 const LOSS_DARK: Color = Color("c22b34")
+const DIM_INK: Color = Color("93816c")
 ## A line that says less than the item does (the full text has the rest).
 const MORE: String = "…"
 
@@ -90,7 +92,7 @@ func color(on_cream: bool) -> Color:
 
 func rich(big: int, on_cream: bool) -> String:
 	if number == "":
-		return words
+		return StatText.paint(words, DIM_INK if on_cream else Fabric.THREAD) if mood == Mood.DIM else words
 	return "[font_size=%d]%s[/font_size]%s" % [big, StatText.paint(number, color(on_cream)), "" if words == "" else " " + words]
 
 

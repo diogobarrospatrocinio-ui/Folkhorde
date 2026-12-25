@@ -302,11 +302,13 @@ func test_damage_numbers_are_pooled_and_can_be_turned_off() -> void:
 	var before: bool = Settings.show_damage_numbers
 	Settings.show_damage_numbers = true
 	for k: int in 100:
-		numbers.show_number(Vector3.ZERO, 5.0)
-	assert_eq(numbers.get_child_count(), JUICE.damage_number_pool, "fixed pool of labels")
-	assert_true(numbers.active_count() <= JUICE.damage_number_pool, "never more than the pool")
+		numbers.show_number(Vector3(float(k) * 2.0, 0.0, 0.0), 5.0)
+	assert_eq(numbers.multimesh.instance_count, JUICE.damage_number_pool * DamageNumbers.MOST_GLYPHS, "fixed pool of glyphs")
+	assert_eq(numbers.active_count(), JUICE.damage_number_pool, "never more than the pool")
 	Settings.show_damage_numbers = false
 	assert_false(numbers.show_number(Vector3.ZERO, 5.0), "off with Settings.show_damage_numbers")
+	numbers.hurt(Vector3.ZERO, 5.0)
+	assert_eq(numbers.shown_total, 101, "what the sock takes is always shown")
 	Settings.show_damage_numbers = before
 	numbers.queue_free()
 

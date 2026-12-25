@@ -27,3 +27,5 @@ radius = PackedFloat32Array(4, 4.6, 5.2, 6)
 buff_seconds = PackedFloat32Array(3, 3, 3, 3)
 look = ExtResource("look")
 strong_every = PackedFloat32Array(0, 0, 0, 4)
+last_key = &"WEAPON_MARACA_LAST"
+last_short_key = &"WEAPON_MARACA_LAST_SHORT"

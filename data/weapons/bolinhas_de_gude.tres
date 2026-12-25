@@ -25,3 +25,5 @@ marbles = PackedFloat32Array(2, 3, 3, 4)
 damage = PackedFloat32Array(11, 13, 20, 24)
 roll = PackedFloat32Array(16, 18, 20, 22)
 growths = PackedFloat32Array(0, 0, 0, 3)
+last_key = &"WEAPON_BOLINHAS_DE_GUDE_LAST"
+last_short_key = &"WEAPON_BOLINHAS_DE_GUDE_LAST_SHORT"

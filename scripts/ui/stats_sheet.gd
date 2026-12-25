@@ -213,7 +213,7 @@ func _explain() -> void:
 		_sell.visible = true
 		Fabric.sell_on(_sell, (_sell_price.call(relic) as int), 28)
 	elif _weapon != null:
-		var lines: String = WeaponOffer.describe(_weapon.data, _weapon.level)
+		var lines: String = WeaponOffer.describe(_weapon.data, _weapon.level, _build != null and _build.no_allies)
 		if _weapon.part != null:
 			lines += "\n" + StatText.paint("%s: %s" % [tr(_weapon.part.name_key), _weapon.part.rule_text()], UiStyle.GOLD)
 		_write(tr(_weapon.data.name_key), lines)

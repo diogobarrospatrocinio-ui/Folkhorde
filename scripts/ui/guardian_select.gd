@@ -318,7 +318,7 @@ func options_for(kind: Kind) -> Array[OptionsPage.Option]:
 		Kind.WEAPON:
 			for item: WeaponData in guardian.starting_weapons:
 				var weapon_option: OptionsPage.Option = _option(item, item.id, item.icon, item.name_key, weapon_texts(item, guardian))
-				weapon_option.rule = WeaponOffer.describe(item, 1)
+				weapon_option.rule = WeaponOffer.describe(item, 1, guardian.freed_power != null)
 				weapon_option.chosen = item == weapon
 				out.append(weapon_option)
 		Kind.TRICK:

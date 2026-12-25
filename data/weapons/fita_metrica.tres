@@ -24,3 +24,5 @@ interval = PackedFloat32Array(1.5, 1.42, 1.34, 1.25)
 damage = PackedFloat32Array(24, 33, 46, 60)
 reach = PackedFloat32Array(6, 6.5, 7, 7.5)
 pulls_to = PackedFloat32Array(0, 0, 0, 2)
+last_key = &"WEAPON_FITA_METRICA_LAST"
+last_short_key = &"WEAPON_FITA_METRICA_LAST_SHORT"

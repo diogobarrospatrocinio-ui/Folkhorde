@@ -3,7 +3,7 @@ extends PanelContainer
 ## The replay of the best moment on the result screen: a small window with its own 3D world,
 ## in slow motion, over and over ("+73!" pops up at the peak).
 
-const VIEW_SIZE: Vector2 = Vector2(816.0, 459.0)
+const VIEW_SIZE: Vector2 = Vector2(608.0, 342.0)
 const POP_SECONDS: float = 1.5
 
 var stage: ReplayStage

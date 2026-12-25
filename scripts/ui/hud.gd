@@ -375,6 +375,16 @@ func _build_skills() -> void:
 	_skills.size = Vector2(x - 6.0, _ability_slot.size.y)
 
 
+## Where the pieces at the left end, and the margin of the safe area there (the pause menu puts the
+## bars of the damage below them).
+func left_end() -> float:
+	return _tribe_box.position.y + _tribe_box.size.y if _tribe_box.visible and _tribe_box.size.x > 0.0 else _tribe_box.position.y
+
+
+func left_margin() -> float:
+	return SafeArea.margins(_root.size).x
+
+
 ## Everything in its place, inside the safe area; the tape crosses the whole screen.
 func _place() -> void:
 	var view: Vector2 = _root.size

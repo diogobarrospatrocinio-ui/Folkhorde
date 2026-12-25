@@ -26,3 +26,5 @@ seconds = PackedFloat32Array(3.4, 3.8, 4.2, 4.8)
 look = ExtResource("look")
 joins = PackedFloat32Array(0, 0, 0, 3)
 flame = ExtResource("flame")
+last_key = &"WEAPON_FOGO_DE_TOCHA_LAST"
+last_short_key = &"WEAPON_FOGO_DE_TOCHA_LAST_SHORT"

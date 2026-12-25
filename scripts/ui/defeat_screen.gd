@@ -42,6 +42,8 @@ var _stats: Dictionary = {}
 var _row: HBoxContainer
 var _board: PanelContainer
 var _daily: Label
+## Who dealt the damage of the run.
+var damage: DamagePanel = DamagePanel.new()
 var _code: Button
 var _card: Button
 var _still: TextureRect
@@ -69,7 +71,7 @@ func show_stats(stats: Dictionary, victory: bool = false, broken: Array[String] 
 	for line: Array in summary_lines(stats):
 		names.append(tr(line[0] as StringName))
 		values.append(line[1] as String)
-		records.append(tr(&"END_NEW_RECORD") if broken.has(RECORD_LINES.get(line[0], "")) else " ")
+		records.append(tr(&"END_RECORD") if broken.has(RECORD_LINES.get(line[0], "")) else " ")
 	_records_label.text = "\n".join(records)
 	_records_label.visible = not broken.is_empty()
 	var unlocked: PackedStringArray = PackedStringArray()
@@ -84,6 +86,10 @@ func show_stats(stats: Dictionary, victory: bool = false, broken: Array[String] 
 	_names_label.text = "\n".join(names)
 	_values_label.text = "\n".join(values)
 	_stats = stats
+	var bars: Array[DamagePanel.Line] = []
+	bars.assign(stats.get("damage_lines", []) as Array)
+	damage.visible = not bars.is_empty()
+	damage.show_lines(bars)
 	var code: String = stats.get("code", "") as String
 	_code.visible = code != ""
 	_code.text = tr(&"END_CODE") % code
@@ -233,15 +239,18 @@ func _build() -> void:
 	box.add_child(_title)
 	_subtitle = _label("", 32, UiStyle.BONE)
 	box.add_child(_subtitle)
-	_row = UiStyle.row(40)
+	_row = UiStyle.row(30)
 	box.add_child(_row)
 	_board = PanelContainer.new()
 	_board.name = "Board"
 	_board.add_theme_stylebox_override(&"panel", UiStyle.panel_style(UiStyle.EDGE, BOARD))
 	_row.add_child(_board)
+	damage.add_theme_stylebox_override(&"panel", UiStyle.panel_style(UiStyle.EDGE, BOARD))
+	damage.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_row.add_child(damage)
 	var column: VBoxContainer = UiStyle.column(18)
 	_board.add_child(column)
-	var row: HBoxContainer = UiStyle.row(34)
+	var row: HBoxContainer = UiStyle.row(20)
 	column.add_child(row)
 	_names_label = _label("", 29, UiStyle.BONE)
 	_names_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT

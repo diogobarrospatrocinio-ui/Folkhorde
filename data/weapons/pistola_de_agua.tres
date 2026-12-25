@@ -26,3 +26,5 @@ damage_per_second = PackedFloat32Array(44, 60, 86, 120)
 reach = PackedFloat32Array(6, 6.5, 7, 7.5)
 push = PackedFloat32Array(1.4, 1.6, 1.8, 2.0)
 slip_seconds = PackedFloat32Array(0, 0, 0, 0.7)
+last_key = &"WEAPON_PISTOLA_DE_AGUA_LAST"
+last_short_key = &"WEAPON_PISTOLA_DE_AGUA_LAST_SHORT"

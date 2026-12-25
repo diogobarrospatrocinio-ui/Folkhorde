@@ -104,7 +104,7 @@ func _jump(part: WeaponPartData, weapons: WeaponSystem, target: int, at: Vector3
 		if weapons.strikes != null:
 			weapons.strikes.streak(Vector3(at.x, JUMP_HEIGHT, at.z), Vector3(to.x, JUMP_HEIGHT, to.z), part.color, 0.22, 0.22)
 		if weapons.damage_numbers != null:
-			weapons.damage_numbers.show_number(Vector3(to.x, crowd.get_unit_top(next) + 0.3, to.z), amount, part.color)
+			weapons.damage_numbers.show_number(Vector3(to.x, crowd.get_unit_top(next), to.z), amount)
 		crowd.damage_unit(next, amount, CrowdManager.TEAM_ALLY)
 
 

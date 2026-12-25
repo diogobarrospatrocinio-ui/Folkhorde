@@ -139,6 +139,7 @@ func _ready() -> void:
 	guardian.weapons.crowd = crowd
 	effects.setup(crowd, camera)
 	guardian.weapons.damage_numbers = effects.damage_numbers
+	arena.crowd.numbers = effects.damage_numbers
 	guardian.weapons.strikes = effects.strikes
 	guardian.weapons.particles = effects.particles
 	cuca_balloon.camera = camera
@@ -408,6 +409,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func open_pause() -> void:
 	if _run_over or _cinematic or _victory_scene or is_paused_for_menu():
 		return
+	pause_screen.show_damage(DamagePanel.lines_of(arena.crowd, guardian.weapons.ledger), hud.left_end(), hud.left_margin())
 	pause_screen.open_screen()
 	_update_pause()
 
@@ -418,6 +420,7 @@ func _on_pause_shown() -> void:
 	hud.layer = pause_screen.layer + 1 if on else HUD_LAYER
 	hud.show_names(on)
 	touch_controls.layer = hud.layer + 1 if on else TOUCH_LAYER
+	touch_controls.stick_hidden = on
 	touch_controls.redraw()
 
 
@@ -836,6 +839,7 @@ func _end_run(victory: bool) -> void:
 		summary["daily_date"] = GameState.daily_date
 		summary["daily_record"] = SaveSystem.set_daily_record(GameState.daily_date, maxi(stats.max_force, stats.max_freed))
 	summary["night_opened"] = SaveSystem.win_night(NIGHTS.number_of(GameState.chosen_mode), guardian.data.id) if victory else 0
+	summary["damage_lines"] = DamagePanel.lines_of(arena.crowd, guardian.weapons.ledger)
 	challenges.finish(summary)
 	EventBus.run_ended.emit(victory, summary)
 	if not victory:

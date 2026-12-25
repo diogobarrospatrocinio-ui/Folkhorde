@@ -29,3 +29,5 @@ reach = 9.0
 effect = ExtResource("2")
 look = ExtResource("look")
 carry_seconds = PackedFloat32Array(0, 0, 0, 2.5)
+last_key = &"WEAPON_GELECA_LAST"
+last_short_key = &"WEAPON_GELECA_LAST_SHORT"

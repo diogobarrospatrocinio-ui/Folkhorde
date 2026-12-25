@@ -19,13 +19,23 @@ static func per_second(weapon: WeaponData, level: int) -> float:
 		var lob: LobWeaponData = weapon as LobWeaponData
 		var share: float = WeaponData.at_level(lob.count, level) * WeaponData.at_level(lob.seconds, level) / maxf(WeaponData.at_level(lob.interval, level), 0.01)
 		out = WeaponData.at_level(lob.damage_per_second, level) * share * speed * _ground_factor(lob.effect)
+	elif weapon is MusicBoxWeaponData:
+		var box: MusicBoxWeaponData = weapon as MusicBoxWeaponData
+		out = WeaponData.at_level(box.damage_per_second, level) * WeaponData.at_level(box.seconds, level) / maxf(WeaponData.at_level(box.interval, level), 0.01) * speed * _critical(weapon)
+	elif weapon is JetWeaponData:
+		var jet: JetWeaponData = weapon as JetWeaponData
+		out = WeaponData.at_level(jet.damage_per_second, level) * WeaponData.at_level(jet.seconds, level) / maxf(WeaponData.at_level(jet.interval, level), 0.01) * speed * _critical(weapon)
 	elif &"damage" in weapon and &"interval" in weapon:
 		var damage: float = WeaponData.at_level(weapon.get(&"damage") as PackedFloat32Array, level) * _shots(weapon, level)
-		var critical: float = clampf(stats.value(StatModifierData.Stat.WEAPON_CRIT) + weapon.crit_bonus, 0.0, StatModifiers.LIMITS.max_crit)
 		var again: float = clampf(stats.value(StatModifierData.Stat.WEAPON_REPEAT), 0.0, StatModifiers.LIMITS.max_repeat)
 		out = damage / maxf(WeaponData.at_level(weapon.get(&"interval") as PackedFloat32Array, level), 0.01) * speed
-		out *= (1.0 + critical * (WeaponSystem.CRIT_MULTIPLIER - 1.0)) * (1.0 + again)
-	return out * stats.multiplier(StatModifierData.Stat.WEAPON_DAMAGE)
+		out *= _critical(weapon) * (1.0 + again)
+	return out * stats.multiplier(StatModifierData.Stat.WEAPON_DAMAGE) * WeaponFamilies.growth_of(weapon)
+
+
+static func _critical(weapon: WeaponData) -> float:
+	var chance: float = clampf(GameState.stats.value(StatModifierData.Stat.WEAPON_CRIT) + weapon.crit_bonus, 0.0, StatModifiers.LIMITS.max_crit)
+	return 1.0 + chance * (WeaponSystem.CRIT_MULTIPLIER - 1.0)
 
 
 static func text(weapon: WeaponData, level: int) -> String:
@@ -37,7 +47,9 @@ static func _shots(weapon: WeaponData, level: int) -> float:
 		return WeaponData.at_level((weapon as DartWeaponData).darts, level)
 	if weapon is ArrowWeaponData:
 		return WeaponData.at_level((weapon as ArrowWeaponData).arrows, level)
-	return 2.0 if weapon is BoomerangWeaponData else 1.0
+	if weapon is MarbleWeaponData:
+		return WeaponData.at_level((weapon as MarbleWeaponData).marbles, level)
+	return 2.0 * WeaponData.at_level((weapon as BoomerangWeaponData).loops, level) if weapon is BoomerangWeaponData else 1.0
 
 
 ## Fire burns with the Efeitos of the run.
@@ -58,8 +70,44 @@ static func effect_of(weapon: WeaponData, level: int, alone: bool) -> Array[Effe
 	return EffectLine.parse(TranslationServer.translate(weapon.short_key))
 
 
-## The two lines of its card.
+## The attribute that makes its family stronger, with its value now: "Alcance +12%".
+static func growth_words(weapon: WeaponData, alone: bool) -> String:
+	var family: WeaponFamilyData = WeaponFamilies.SET.find(weapon.family)
+	if family == null:
+		return ""
+	if family.grows_with == WeaponFamilyData.Grows.CREW:
+		return TranslationServer.translate(&"GROWS_FREED" if alone else &"GROWS_CREW") % roundi(family.grown())
+	return TranslationServer.translate(_grows_key(&"GROWS_%s", family)) % roundi(family.grown() * 100.0)
+
+
+## The same in a sentence, with the damage that it gives now.
+static func growth_line(weapon: WeaponData, alone: bool) -> String:
+	var family: WeaponFamilyData = WeaponFamilies.SET.find(weapon.family)
+	if family == null:
+		return ""
+	var with: StringName = &"GROWS_WITH_FREED" if alone and family.grows_with == WeaponFamilyData.Grows.CREW else _grows_key(&"GROWS_WITH_%s", family)
+	# Fire counts the whole attribute, on the ground.
+	var gives: float = family.grown() if weapon is TrailWeaponData else family.bonus_now()
+	return TranslationServer.translate(&"GROWS_LINE") % [TranslationServer.translate(family.name_key), TranslationServer.translate(with), StatText.paint("+%d%%" % roundi(gives * 100.0), UiStyle.GOLD)]
+
+
+static func _grows_key(pattern: StringName, family: WeaponFamilyData) -> StringName:
+	return StringName(String(pattern) % (WeaponFamilyData.Grows.find_key(family.grows_with) as String))
+
+
+## What only the last level does, dimmed until then; null = nothing.
+static func last_line(weapon: WeaponData, level: int, alone: bool) -> EffectLine:
+	var key: StringName = weapon.last_alone_short_key if alone and weapon.last_alone_short_key != &"" else weapon.last_short_key
+	if key == &"":
+		return null
+	return EffectLine.make("", TranslationServer.translate(key), EffectLine.Mood.PLAIN if level >= weapon.max_level else EffectLine.Mood.DIM)
+
+
+## The lines of its card: the damage, what it does and what waits at level IV.
 static func card_lines(weapon: WeaponData, level: int, alone: bool) -> Array[EffectLine]:
 	var out: Array[EffectLine] = [EffectLine.make(text(weapon, level), TranslationServer.translate(&"SHOP_DPS"))]
 	out.append_array(effect_of(weapon, level, alone))
+	var last: EffectLine = last_line(weapon, level, alone)
+	if last != null:
+		out.append(last)
 	return out

@@ -26,6 +26,15 @@ static func kinds(build: RunBuild, family_id: StringName, extra: WeaponData = nu
 	return seen.size()
 
 
+## What the attribute of its family gives to a weapon now (1.1 = +10% of damage). Fire on the
+## ground already burns with the Efeitos of the run, so it does not count them twice.
+static func growth_of(weapon: WeaponData) -> float:
+	if weapon is TrailWeaponData:
+		return 1.0
+	var family: WeaponFamilyData = SET.find(weapon.family)
+	return 1.0 + family.bonus_now() if family != null else 1.0
+
+
 func follow(build: RunBuild) -> void:
 	_build = build
 	for change: Signal in [build.weapon_added, build.weapon_changed, build.weapon_removed]:

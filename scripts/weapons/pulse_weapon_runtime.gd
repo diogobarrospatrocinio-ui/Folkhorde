@@ -32,6 +32,7 @@ var _jumping_count: int = 0
 var _landing_left: float = -1.0
 var _landed_on: PackedByteArray = PackedByteArray()
 var _blow: float = 0.0
+var _echo_radius: float = 0.0
 
 
 func _init(weapon_data: PulseWeaponData) -> void:
@@ -110,7 +111,13 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 		crowd.set_horde_lifesteal(steal, seconds)
 	if WeaponData.at_level(_pulse.crew_jump, level) > 0.0:
 		_blow = blow
-		_jump(weapons, from, radius)
+		if crowd.no_allies:
+			# Nobody to jump: the floor beats back, on everyone in reach.
+			_jumping_count = 0
+			_echo_radius = radius
+			_landing_left = JUMP_SECONDS
+		else:
+			_jump(weapons, from, radius)
 	if _pulse.whole_horde:
 		crowd.flash_allies(HOWL_FLASH_SECONDS)
 	if weapons.ground_effects != null and _pulse.visual != null:
@@ -139,6 +146,9 @@ func _land(weapons: WeaponSystem) -> void:
 	if _landed_on.size() != crowd.unit_capacity():
 		_landed_on.resize(crowd.unit_capacity())
 	_landed_on.fill(0)
+	if crowd.no_allies:
+		_beat_back(weapons, damage)
+		return
 	for n: int in _jumping_count:
 		var ally: int = _jumping[n]
 		if not crowd.is_alive(ally) or crowd.get_team(ally) != CrowdManager.TEAM_ALLY:
@@ -152,6 +162,17 @@ func _land(weapons: WeaponSystem) -> void:
 				_landed_on[j] = 1
 				landings += 1
 				weapons.hit_enemy(j, damage)
+
+
+func _beat_back(weapons: WeaponSystem, damage: float) -> void:
+	var crowd: CrowdManager = weapons.crowd
+	var from: Vector3 = weapons.guardian_position()
+	weapons.show_pulse(data, from, _echo_radius * 0.7)
+	var count: int = crowd.get_units_in_radius(from, _echo_radius, CrowdManager.TEAM_ENEMY, _found)
+	for k: int in count:
+		if crowd.is_alive(_found[k]):
+			landings += 1
+			weapons.hit_enemy(_found[k], damage)
 
 
 func stop(weapons: WeaponSystem) -> void:

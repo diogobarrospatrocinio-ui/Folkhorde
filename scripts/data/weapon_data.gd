@@ -12,6 +12,13 @@ extends Resource
 ## The same in three or four words, for the card of the shop.
 @export var short_key: StringName = &""
 @export_range(1, 10, 1) var max_level: int = 4
+## What only its last level does: the sentence of the rule (RuleText) and three or four words for
+## the card, that shows it dimmed since level I. Empty = nothing (an evolution).
+@export var last_key: StringName = &""
+@export var last_short_key: StringName = &""
+## The same for a sock without crew; empty = the same rule.
+@export var last_alone_key: StringName = &""
+@export var last_alone_short_key: StringName = &""
 ## Paths (PathData.id) this weapon belongs to.
 @export var paths: Array[StringName] = []
 ## Family of the arsenal (WeaponFamilyData.id): different weapons of one family help each other.
@@ -51,6 +58,12 @@ static func at_level(table: PackedFloat32Array, level: int) -> float:
 ## What a copy of this level does, for the shop: [translation key, value, unit].
 func stat_lines(_level: int) -> Array[Array]:
 	return []
+
+
+## The sentence of what its last level does.
+func last_rule(alone: bool = false) -> String:
+	var key: StringName = last_alone_key if alone and last_alone_key != &"" else last_key
+	return RuleText.fill(key, self) if key != &"" else ""
 
 
 ## A line of stat_lines when the table says something at this level.

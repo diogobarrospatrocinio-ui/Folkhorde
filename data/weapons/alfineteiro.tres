@@ -28,3 +28,5 @@ look = ExtResource("look")
 burst_pins = PackedFloat32Array(0, 0, 0, 5)
 ricochet_damage = 0.5
 ricochet_range = 4.0
+last_key = &"WEAPON_ALFINETEIRO_LAST"
+last_short_key = &"WEAPON_ALFINETEIRO_LAST_SHORT"

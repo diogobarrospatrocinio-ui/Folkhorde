@@ -25,3 +25,5 @@ interval = PackedFloat32Array(0.66, 0.6, 0.54, 0.46)
 shot_range = PackedFloat32Array(8, 8.5, 9, 9.5)
 look = ExtResource("look")
 ricochets = PackedFloat32Array(0, 0, 0, 3)
+last_key = &"WEAPON_ZARABATANA_LAST"
+last_short_key = &"WEAPON_ZARABATANA_LAST_SHORT"

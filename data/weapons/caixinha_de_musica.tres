@@ -25,3 +25,5 @@ seconds = PackedFloat32Array(3, 3.1, 3.2, 3.4)
 damage_per_second = PackedFloat32Array(26, 36, 52, 74)
 radius = PackedFloat32Array(2.3, 2.6, 2.9, 3.3)
 dance_seconds = PackedFloat32Array(0, 0, 0, 0.6)
+last_key = &"WEAPON_CAIXINHA_DE_MUSICA_LAST"
+last_short_key = &"WEAPON_CAIXINHA_DE_MUSICA_LAST_SHORT"

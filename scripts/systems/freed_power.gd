@@ -31,6 +31,7 @@ func setup(guardian: Guardian) -> void:
 		return
 	EventBus.unit_converted.connect(_on_freed)
 	EventBus.wave_ended.connect(_on_wave_ended)
+	EventBus.wave_started.connect(_on_wave_started)
 
 
 func _on_freed(_unit_type: StringName, _at: Vector3, _source: StringName) -> void:
@@ -40,6 +41,8 @@ func _on_freed(_unit_type: StringName, _at: Vector3, _source: StringName) -> voi
 func _count_one() -> void:
 	total += 1
 	count += each_counts
+	if _guardian != null and _guardian.crowd != null:
+		_guardian.crowd.toys_freed += each_counts
 	_to_heal += 1
 	if _to_heal >= data.toys_per_heal:
 		_to_heal = 0
@@ -81,6 +84,12 @@ func refresh() -> void:
 ## A boss without its thread is one more toy.
 func free_boss() -> void:
 	_count_one()
+
+
+## The noise weapons count the toys of this wave, and the shop still shows them after it.
+func _on_wave_started(_wave: int) -> void:
+	if _guardian != null and _guardian.crowd != null:
+		_guardian.crowd.toys_freed = 0
 
 
 ## The next wave counts from zero, on top of the part of the bonus that stays (a find keeps more).

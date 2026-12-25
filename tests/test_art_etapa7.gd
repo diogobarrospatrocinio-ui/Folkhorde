@@ -219,12 +219,14 @@ func test_boss_damage_numbers_add_up() -> void:
 	runner.add_child(numbers)
 	Settings.show_damage_numbers = true
 	for _k: int in 6:
-		numbers.show_number(Vector3.ZERO, 8.0, Color(0, 0, 0, 0), true)
+		numbers.hit_boss(0, Vector3.ZERO, 8.0, false)
 	assert_eq(numbers.active_count(), 1, "hits on a boss at the same moment share one number")
-	numbers.show_number(Vector3(12.0, 0.0, 0.0), 8.0, Color(0, 0, 0, 0), true)
-	assert_eq(numbers.active_count(), 2, "another target far away has its own")
+	assert_almost(numbers.amount_of(0), 48.0, 0.001, "and add up in it")
+	numbers.hit_boss(1, Vector3(12.0, 0.0, 0.0), 8.0, false)
+	assert_eq(numbers.active_count(), 2, "another part has its own")
 	numbers.show_number(Vector3.ZERO, 8.0)
-	assert_eq(numbers.active_count(), 3, "common enemies side by side keep separate numbers")
+	numbers.show_number(Vector3(3.0, 0.0, 0.0), 8.0)
+	assert_eq(numbers.active_count(), 4, "blows apart from each other keep separate numbers")
 	numbers.queue_free()
 
 

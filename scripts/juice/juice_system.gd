@@ -12,6 +12,7 @@ const ALLY_DEATH_PITCH: float = 0.75
 const CROWD_HIT_SOUND_INTERVAL: float = 0.09
 const HIT_SPARK_COLOR: Color = Color(1.0, 0.97, 0.85)
 const HIT_SPARKS: int = 6
+const HURT_HEIGHT: float = 1.6
 const BLOW_HEIGHT: float = 0.7
 ## Seconds between two purple bursts while the mirror army rises.
 const RISE_BURST_INTERVAL: float = 0.05
@@ -24,6 +25,8 @@ const GUARDIAN_HIT_COLOR: Color = Color(1.0, 0.25, 0.2)
 @export var config: JuiceConfig
 
 var crowd: CrowdManager
+## What the sock takes is written over it (Effects sets it).
+var numbers: DamageNumbers
 var camera: FollowCamera
 var time_scale: TimeScaleController
 var overlay: JuiceOverlay
@@ -155,7 +158,9 @@ func _on_strong_hit(position: Vector3, strength: float) -> void:
 	AudioManager.play_sfx(&"hit", 0.8)
 
 
-func _on_guardian_damaged(_amount: float, _hp_left: float) -> void:
+func _on_guardian_damaged(amount: float, _hp_left: float) -> void:
+	if numbers != null and crowd != null:
+		numbers.hurt(crowd.guardian_position + Vector3(0.0, HURT_HEIGHT, 0.0), amount)
 	if camera != null:
 		camera.add_trauma(config.guardian_hit_trauma)
 	if particles != null and crowd != null:

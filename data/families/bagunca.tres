@@ -35,3 +35,6 @@ name_key = &"FAMILY_BAGUNCA"
 color = Color(0.55, 0.88, 0.42, 1)
 with_two = Array[ExtResource("m")]([SubResource("two0"), SubResource("two1")])
 with_three = Array[ExtResource("m")]([SubResource("three0"), SubResource("three1"), SubResource("three2")])
+grows_with = 3
+growth = 0.4
+growth_most = 0.4

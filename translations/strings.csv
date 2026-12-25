@@ -521,7 +521,7 @@ RULE_VETERAN_POWER,Os Grandões têm {v%} mais dano e {v%} mais vida,Big Ones ha
 RULE_WAVE_HEAL,"Entre as ondas, cura mais {v%} da vida","Between waves, heals {v%} more of the life"
 RULE_SHOP_PRICE_LESS,Tudo na loja custa {v%} menos,Everything in the shop costs {v%} less
 RULE_ENEMY_COUNT,Vêm {v%} mais inimigos,{v%} more enemies come
-RULE_CROWD_BOND,Turma e armas causam {v%} mais dano a cada dez aliados vivos,Crew and weapons deal {v%} more damage for every ten living allies
+RULE_CROWD_BOND,Turma e armas causam {v%} mais dano a cada {bond_allies} aliados vivos,Crew and weapons deal {v%} more damage for every {bond_allies} living allies
 RULE_LONE_HUNTER,As armas causam {v%} mais dano para cada aliado que faltar para {lone_allies},Weapons deal {v%} more damage for each ally short of {lone_allies}
 RULE_FUSE_ALWAYS,"Brinquedos iguais viram Grandão na hora, mesmo com vaga na turma","Equal toys become a Big One at once, even with room in the crew"
 RULE_FUSION_COUNT_LESS,Um Grandão precisa de {v} brinquedo a menos,A Big One needs {v} toy less
@@ -800,13 +800,13 @@ EVOLUTION_REDE_DA_IARA_SHORT,Prende e puxa todos,Ties and pulls all
 EVOLUTION_TRILHA_DO_BOITATA_SHORT,Trem de fogo,Train of fire
 EVOLUTION_DARDO_DA_CORUJA_SHORT,Tiro que ricocheteia,Shots that ricochet
 RELIC_CACHIMBO_DO_SACI_SHORT,{triggers.0.action.radius} m|de redemoinho / a cada {triggers.0.interval} s,{triggers.0.action.radius} m|whirlwind / every {triggers.0.interval} s
-RELIC_CORACAO_DA_MATA_SHORT,Tesourada grátis / a cada {triggers.0.interval} s ({triggers.0.min_force} Força),Free Snip / every {triggers.0.interval} s ({triggers.0.min_force} Force)
+RELIC_CORACAO_DA_MATA_SHORT,Tesourada grátis / a cada {triggers.0.interval} s com {triggers.0.min_force} de Força,Free Snip / every {triggers.0.interval} s with {triggers.0.min_force} Force
 RELIC_CORDA_DE_PULAR_SHORT,"+{triggers.0.action.modifiers.0.value%}|de ritmo / {triggers.0.action.seconds} s, a cada {triggers.0.every_nth} amigos","+{triggers.0.action.modifiers.0.value%}|rhythm / {triggers.0.action.seconds} s, every {triggers.0.every_nth} toys"
 RELIC_FOGO_FATUO_SHORT,{triggers.0.action.damage}|de dano em volta / quando um aliado cai,{triggers.0.action.damage}|damage around / when an ally falls
-RELIC_FOGUEIRA_DOS_ANCESTRAIS_SHORT,+{triggers.0.action.amount}|de vida/s / na turma perto de você,+{triggers.0.action.amount}|life/s / for the crew near you
+RELIC_FOGUEIRA_DOS_ANCESTRAIS_SHORT,+{triggers.0.action.amount}|de vida por segundo / na turma perto de você,+{triggers.0.action.amount}|life per second / for the crew near you
 RELIC_GORRO_DO_SACI_SHORT,Um a cada {triggers.0.every_nth} fora / da luz é libertado,One in {triggers.0.every_nth} outside / the light is freed
-RELIC_LUA_CHEIA_SHORT,"+{triggers.0.action.modifiers.0.value%}|dano da turma / {triggers.0.action.seconds} s, a cada {triggers.0.interval} s","+{triggers.0.action.modifiers.0.value%}|crew damage / {triggers.0.action.seconds} s, every {triggers.0.interval} s"
-RELIC_SOLDADINHO_DE_CHUMBO_SHORT,"+{triggers.0.action.modifiers.0.value%}|dano da turma / {triggers.0.action.seconds} s, a cada {triggers.0.interval} s","+{triggers.0.action.modifiers.0.value%}|crew damage / {triggers.0.action.seconds} s, every {triggers.0.interval} s"
+RELIC_LUA_CHEIA_SHORT,"+{triggers.0.action.modifiers.0.value%}|de dano da turma / {triggers.0.action.seconds} s, a cada {triggers.0.interval} s","+{triggers.0.action.modifiers.0.value%}|crew damage / {triggers.0.action.seconds} s, every {triggers.0.interval} s"
+RELIC_SOLDADINHO_DE_CHUMBO_SHORT,"+{triggers.0.action.modifiers.0.value%}|de dano da turma / {triggers.0.action.seconds} s, a cada {triggers.0.interval} s","+{triggers.0.action.modifiers.0.value%}|crew damage / {triggers.0.action.seconds} s, every {triggers.0.interval} s"
 RELIC_TICAO_SHORT,{triggers.0.action.effect.lifetime} s|de fogo no chão / a cada {triggers.0.every_nth} queimados,{triggers.0.action.effect.lifetime} s|of fire / every {triggers.0.every_nth} burned
 TRICK_CHULE_SHORT,Nuvem que atordoa por {stun_seconds} s e corta o fio dos fracos,Cloud that stuns for {stun_seconds} s and cuts the thread of the weak
 TRICK_ELASTICO_SHORT,Lança você {distance} m à frente: {damage} de dano no caminho,Launches you {distance} m ahead: {damage} damage on the way
@@ -831,29 +831,29 @@ SHORT_AURA_RADIUS,de luz,light
 SHORT_ALLY_CAP,vagas na turma,crew places
 SHORT_GUARDIAN_DAMAGE_TAKEN,de armadura,armor
 SHORT_GUARDIAN_MAX_HP,de vida,life
-SHORT_ABILITY_COOLDOWN,espera do Truque,Trick recharge
+SHORT_ABILITY_COOLDOWN,de espera do Truque,Trick recharge
 SHORT_WEAPON_DAMAGE,de dano,damage
 SHORT_WEAPON_SPEED,de ritmo,rhythm
 SHORT_WEAPON_RANGE,de alcance,reach
 SHORT_WEAPON_CRIT,de crítico,critical
 SHORT_LUZ_GAIN,de Retalhos,Scraps
 SHORT_GUARDIAN_SPEED,de velocidade,speed
-SHORT_CREW_POWER,força da turma,crew strength
+SHORT_CREW_POWER,de força da turma,crew strength
 SHORT_CLOCK_SPEED,de Relógio,Clock speed
 SHORT_EFFECTS,de efeitos,effects
-SHORT_ALLY_ATTACK_SPEED,ritmo da turma,crew rhythm
-SHORT_ALLY_SPEED,passo da turma,crew speed
+SHORT_ALLY_ATTACK_SPEED,de ritmo da turma,crew rhythm
+SHORT_ALLY_SPEED,de velocidade da turma,crew speed
 SHORT_TRIBE_FORCE,de Força por coleção,Force per collection
 SHORT_CONVERT_LEVEL2_CHANCE,de virar Grandão,to be a Big One
-SHORT_MAGNET_RADIUS,ímã de Retalhos,Scrap magnet
-SHORT_CONTROLLED_DAMAGE,dano em presos,dmg to tied toys
-SHORT_OFFERING_POWER,de Badalada,Strike time
-SHORT_OFFERING_ECHO,relógio já cheio,clock kept full
-SHORT_VETERAN_POWER,força do Grandão,Big One power
-SHORT_WAVE_HEAL,cura entre ondas,wave healing
-SHORT_SHOP_PRICE,preços da loja,shop prices
-SHORT_ENEMY_COUNT,inimigos,enemies
-SHORT_CROWD_BOND,dano/dez aliados,dmg/ten allies
+SHORT_MAGNET_RADIUS,de alcance do ímã de Retalhos,Scrap magnet reach
+SHORT_CONTROLLED_DAMAGE,de dano em inimigos presos,damage to tied enemies
+SHORT_OFFERING_POWER,de duração da Badalada,Strike duration
+SHORT_OFFERING_ECHO,do relógio já volta cheio,of the clock stays full
+SHORT_VETERAN_POWER,de força dos Grandões,Big One strength
+SHORT_WAVE_HEAL,de cura entre as ondas,healing between waves
+SHORT_SHOP_PRICE,nos preços da loja,on shop prices
+SHORT_ENEMY_COUNT,de inimigos,more enemies
+SHORT_CROWD_BOND,de dano da turma e das armas a cada {bond_allies} aliados,crew and weapon damage for every {bond_allies} allies
 SHORT_LONE_HUNTER,de dano das armas por aliado que faltar para {lone_allies},weapon damage per ally short of {lone_allies}
 SHORT_FUSE_ALWAYS,Iguais viram Grandão na hora,Equal toys become a Big One at once
 SHORT_FUSION_COUNT,para um Grandão,for a Big One
@@ -861,12 +861,12 @@ SHORT_FUSION_MAX_LEVEL,nível de Grandão,Big One level
 SHORT_CROWD_ARMS,de dano das armas por aliado vivo,weapon damage per living ally
 SHORT_FREED_POWER,de força por brinquedo libertado,strength per freed toy
 SHORT_FREED_KEEP,do bônus fica para a onda seguinte,of the bonus stays for the next wave
-SHORT_DODGE_BLAST,dano do desvio,dodge damage
+SHORT_DODGE_BLAST,de dano do desvio,dodge damage
 SHORT_DODGE_WINDOW,para desviar,to dodge
 SHORT_DODGE_HEAL,de vida a cada desvio,life per dodge
 SHORT_TEAMWORK,de dano por arma com {teamwork_allies} aliados,damage per weapon with {teamwork_allies} allies
-SHORT_CREW_DAMAGE,dano da turma,crew damage
-SHORT_CREW_SPEED,ritmo da turma,crew rhythm
+SHORT_CREW_DAMAGE,de dano da turma,crew damage
+SHORT_CREW_SPEED,de ritmo da turma,crew rhythm
 TAG_AURA_RADIUS,Luz,Light
 TAG_ALLY_CAP,Vagas na turma,Crew places
 TAG_GUARDIAN_DAMAGE_TAKEN,Armadura,Armor
@@ -881,7 +881,7 @@ TAG_GUARDIAN_SPEED,Velocidade,Speed
 TAG_CREW_POWER,Força da turma,Crew strength
 TAG_CLOCK_SPEED,Relógio,Clock
 TAG_EFFECTS,Efeitos,Effects
-SHOP_DPS,de dano/s,damage/s
+SHOP_DPS,de dano por segundo,damage per second
 SHOP_DPS_LONG,dano por segundo,damage per second
 SHOP_MY_WEAPONS,Minhas armas,My weapons
 SHOP_HANDS,%d de %d,%d of %d
@@ -919,3 +919,53 @@ WEAPON_PISTOLA_DE_AGUA_NAME,Pistola de Água,Water Squirter
 WEAPON_PISTOLA_DE_AGUA_DESC,Jato contínuo que empurra e varre de um lado ao outro.,A steady jet that pushes and sweeps from side to side.
 WEAPON_PISTOLA_DE_AGUA_SHORT,Jato que empurra,A jet that pushes
 WSTAT_MARBLES,Bolinhas,Marbles
+WEAPON_ARCO_DA_LUA_LAST,"A linha aperta e fere de novo todos por onde passou, com {thread_damage.3%} do dano.","The thread tightens and hurts again everyone it went through, with {thread_damage.3%} of the damage."
+WEAPON_ARCO_DA_LUA_LAST_SHORT,IV: a linha fere de novo,IV: the thread hurts again
+WEAPON_TESOURA_LAST,"Corta na hora quem tem menos de {cut_below.3%} da vida, menos chefes.","Cuts at once whoever has less than {cut_below.3%} of its life, except bosses."
+WEAPON_TESOURA_LAST_SHORT,IV: corta quem está fraco,IV: cuts off the weak
+WEAPON_ALFINETEIRO_LAST,"Com {burst_pins.3} alfinetes espetados, o inimigo estoura e espalha os dele.","With {burst_pins.3} pins stuck in it, an enemy bursts and spreads its own."
+WEAPON_ALFINETEIRO_LAST_SHORT,IV: estoura e espalha,IV: bursts and spreads
+WEAPON_FITA_METRICA_LAST,Puxa para perto o inimigo mais distante que acertar.,Pulls in the farthest enemy that it hits.
+WEAPON_FITA_METRICA_LAST_SHORT,IV: puxa o mais longe,IV: pulls the farthest
+WEAPON_ZARABATANA_LAST,"O botão quica em mais {ricochets.3} inimigos, com {ricochet_damage%} do dano.","The button bounces to {ricochets.3} more enemies, with {ricochet_damage%} of the damage."
+WEAPON_ZARABATANA_LAST_SHORT,IV: o botão quica,IV: the button bounces
+WEAPON_BOLEADEIRA_LAST,Volta trazendo um inimigo preso.,Comes back bringing a tied enemy.
+WEAPON_BOLEADEIRA_LAST_SHORT,IV: traz um inimigo,IV: brings an enemy
+WEAPON_CABIDE_LAST,Dá {loops.3} voltas antes de voltar.,Flies {loops.3} loops before it comes back.
+WEAPON_CABIDE_LAST_SHORT,IV: dá mais uma volta,IV: flies one more loop
+WEAPON_BOLINHAS_DE_GUDE_LAST,"Cada batida deixa a bolinha maior e {growth+%} mais forte, até {growths.3} vezes.","Each bounce makes the marble larger and {growth+%} stronger, up to {growths.3} times."
+WEAPON_BOLINHAS_DE_GUDE_LAST_SHORT,IV: cresce ao quicar,IV: grows as it bounces
+WEAPON_MARACA_LAST,Um toque a cada {strong_every.3} atordoa pelo dobro do tempo.,One beat in {strong_every.3} stuns for twice as long.
+WEAPON_MARACA_LAST_SHORT,IV: atordoa em dobro,IV: stuns for double
+WEAPON_TAMBOR_DE_GUERRA_LAST,"A turma pula junto e fere onde cai, com {crew_jump.3%} do dano.","The crew jumps along and hurts where it lands, with {crew_jump.3%} of the damage."
+WEAPON_TAMBOR_DE_GUERRA_LAST_SHORT,IV: a turma pula e fere,IV: the crew jumps
+WEAPON_CORNETA_LAST,O sopro devolve os tiros inimigos.,The blast sends enemy shots back.
+WEAPON_CORNETA_LAST_SHORT,IV: devolve os tiros,IV: sends shots back
+WEAPON_CAIXINHA_DE_MUSICA_LAST,Quem está perto dela dança: vira de costas e fica lento.,Whoever is near it dances: turns its back and slows down.
+WEAPON_CAIXINHA_DE_MUSICA_LAST_SHORT,IV: faz todos dançarem,IV: makes them dance
+WEAPON_BORDUNA_LAST,"Quem bate em outro inimigo fere os dois, com {bump_damage.3%} do dano.","Whoever bumps into another enemy hurts both, with {bump_damage.3%} of the damage."
+WEAPON_BORDUNA_LAST_SHORT,IV: um bate no outro,IV: they bump and hurt
+WEAPON_FOGO_DE_TOCHA_LAST,Pingos perto uns dos outros se juntam numa chama grande.,Drips close to each other join in one large flame.
+WEAPON_FOGO_DE_TOCHA_LAST_SHORT,IV: os pingos se juntam,IV: the drips join
+WEAPON_GELECA_LAST,Quem sai da poça leva a geleca por {carry_seconds.3} s e gruda outros.,Whoever leaves the puddle carries the slime for {carry_seconds.3} s and sticks others.
+WEAPON_GELECA_LAST_SHORT,IV: gruda nos vizinhos,IV: sticks neighbours
+WEAPON_PISTOLA_DE_AGUA_LAST,Inimigo molhado escorrega e derruba quem estiver atrás.,A wet enemy slips and knocks down whoever is behind it.
+WEAPON_PISTOLA_DE_AGUA_LAST_SHORT,IV: molhado escorrega,IV: the wet ones slip
+WEAPON_TAMBOR_DE_GUERRA_LAST_ALONE,"O chão devolve a batida e fere de novo, com {crew_jump.3%} do dano.","The floor beats back and hurts again, with {crew_jump.3%} of the damage."
+WEAPON_TAMBOR_DE_GUERRA_LAST_ALONE_SHORT,IV: o chão bate de novo,IV: the floor beats back
+WEAPON_LAST_LINE,Nível IV: %s,Level IV: %s
+GROWS_CRIT,Crítico +%d%%,Critical +%d%%
+GROWS_RANGE,Alcance +%d%%,Reach +%d%%
+GROWS_CREW,Turma: %d,Crew: %d
+GROWS_FREED,Libertados: %d,Freed: %d
+GROWS_EFFECTS,Efeitos +%d%%,Effects +%d%%
+GROWS_WITH_CRIT,Crítico,Critical
+GROWS_WITH_RANGE,Alcance,Reach
+GROWS_WITH_CREW,o tamanho da turma,the size of the crew
+GROWS_WITH_FREED,os brinquedos libertados na onda,the toys freed in the wave
+GROWS_WITH_EFFECTS,Efeitos,Effects
+GROWS_LINE,%s cresce com %s. Agora: %s de dano.,%s grows with %s. Now: %s damage.
+DAMAGE_TITLE,Quem causou o dano,Who dealt the damage
+DAMAGE_CREW,Turma,Crew
+DAMAGE_REST,Outros,Others
+END_RECORD,recorde!,record!

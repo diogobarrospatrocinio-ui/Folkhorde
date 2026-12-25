@@ -58,6 +58,8 @@ var stick: Vector2 = Vector2.ZERO
 var ability_held: bool = false
 var formation_held: bool = false
 var offering_held: bool = false
+## The pause menu shows the damage where the joystick rests.
+var stick_hidden: bool = false
 ## What the buttons show (icons and cooldowns); null in tests of the controls alone.
 var ability: GuardianAbility
 var chime: ChimeSystem
@@ -324,9 +326,10 @@ func _on_canvas_draw() -> void:
 	if not enabled:
 		return
 	var center: Vector2 = _stick_center if _stick_finger >= 0 else joystick_rest_center()
-	Fabric.stamp(_canvas, Fabric.STICK_RING, center, joystick_radius / RING_PIXELS)
-	var knob: float = joystick_radius * 0.42 / 104.0
-	_canvas.draw_texture_rect(Fabric.STICK_BUTTON, Rect2(center + stick * joystick_radius - STICK_CENTER * knob, Fabric.STICK_BUTTON.get_size() * knob), false)
+	if not stick_hidden:
+		Fabric.stamp(_canvas, Fabric.STICK_RING, center, joystick_radius / RING_PIXELS)
+		var knob: float = joystick_radius * 0.42 / 104.0
+		_canvas.draw_texture_rect(Fabric.STICK_BUTTON, Rect2(center + stick * joystick_radius - STICK_CENTER * knob, Fabric.STICK_BUTTON.get_size() * knob), false)
 	var named: bool = hud != null and hud.names_shown()
 	var data: TrickData = ability.data() if ability != null else null
 	_draw_button(button_center(), button_radius, SkillSlot.Kind.TRICK, ability_held, ability.part_left() if data != null else 0.0, ability.seconds_left() if data != null else 0,

@@ -25,3 +25,5 @@ reach = PackedFloat32Array(3.0, 3.2, 3.5, 3.8)
 angle = 90.0
 look = ExtResource("look")
 cut_below = PackedFloat32Array(0, 0, 0, 0.15)
+last_key = &"WEAPON_TESOURA_LAST"
+last_short_key = &"WEAPON_TESOURA_LAST_SHORT"

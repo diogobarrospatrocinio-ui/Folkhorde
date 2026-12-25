@@ -76,6 +76,7 @@ func _physics_process(delta: float) -> void:
 	var source_before: CrowdManager.Source = crowd.damage_source
 	crowd.damage_source = CrowdManager.Source.WEAPON
 	_bursts = 0
+	GameState.crew_size = crowd.toys_freed if crowd.no_allies else crowd.ally_count
 	for runtime: WeaponRuntime in runtimes:
 		hold(runtime)
 		runtime.since_blow += delta
@@ -234,7 +235,7 @@ func damage_multiplier() -> float:
 func show_blow(weapon: WeaponData) -> void:
 	_guardian.play_motion(weapon.motion)
 	if weapon.sfx != &"":
-		AudioManager.play_sfx(weapon.sfx)
+		AudioManager.play_weapon(weapon.sfx, runtimes.size())
 	if camera != null and weapon.trauma > 0.0:
 		camera.add_trauma(weapon.trauma)
 
@@ -249,7 +250,11 @@ func hit_enemy(target: int, amount: float, steady: bool = false) -> void:
 		amount *= CRIT_MULTIPLIER
 	var p: Vector3 = crowd.get_unit_position(target)
 	if damage_numbers != null:
-		damage_numbers.show_number(Vector3(p.x, crowd.get_unit_top(target) + 0.3, p.z), amount, CRIT_COLOR if critical else Color(0, 0, 0, 0))
+		var from: Vector3 = Vector3(p.x, crowd.get_unit_top(target), p.z)
+		if steady and not critical:
+			damage_numbers.add_steady(target, from, amount)
+		else:
+			damage_numbers.show_number(from, amount, DamageNumbers.Kind.CRITICAL if critical else DamageNumbers.Kind.NORMAL)
 	if critical:
 		_show_critical(p)
 	var unit_type: StringName = crowd.unit_types[crowd.get_type_index(target)].id
@@ -301,10 +306,12 @@ func boss_in_reach(from: Vector3, reach: float) -> Boss:
 func hit_boss(boss: Boss, amount: float) -> Vector3:
 	var part: int = boss.nearest_part(guardian_position())
 	var at: Vector3 = boss.parts[part]
-	if _rolls_critical():
+	boss.critical_hit = _rolls_critical()
+	if boss.critical_hit:
 		amount *= CRIT_MULTIPLIER
 		_show_critical(at)
 	boss.hit_part(part, amount)
+	boss.critical_hit = false
 	return at
 
 

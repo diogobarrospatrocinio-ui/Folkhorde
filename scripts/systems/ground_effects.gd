@@ -276,6 +276,8 @@ func _affect_units(z: int, effect: GroundEffectData, team: int, damage: float) -
 		if slow > 0.0:
 			crowd.apply_status(j, CrowdManager.Status.SLOW, slow)
 		if damage > 0.0:
+			if crowd.damage_source == CrowdManager.Source.WEAPON and team == CrowdManager.TEAM_ALLY:
+				crowd.show_steady(j, damage)
 			crowd.damage_unit(j, damage, team)
 		if _hits_left[z] > 0:
 			_hits_left[z] -= 1

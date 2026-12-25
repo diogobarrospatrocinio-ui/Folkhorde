@@ -19,7 +19,8 @@ extends Node
 ## --life=0.2 leaves that part of the life, --luz=N gives scraps, --scraps drops scraps of every
 ## shape around the Guardian, --socks takes the choice of each sock, what touching it tells and the
 ## options (with --touch, at the size of a phone), --names shows the names of the pieces of the panel.
-## --touch turns the phone layout on, --toast shows a message, --pause opens the pause menu.
+## --touch turns the phone layout on, --toast shows a message, --pause opens the pause menu,
+## --fight=S lets S seconds of battle go by first (with --weapons).
 ## --options opens the options and --upgrade the change of the Truque.
 
 const MAIN: PackedScene = preload("res://scenes/main/main.tscn")
@@ -37,6 +38,8 @@ var _clean: bool = false
 var _threats: bool = false
 var _touch: bool = false
 var _pause: bool = false
+## Seconds of real fight, with the weapons, before anything is opened.
+var _fight: float = 0.0
 var _altars: bool = false
 var _golden: bool = false
 var _marked: bool = false
@@ -153,6 +156,8 @@ func _ready() -> void:
 				Settings.set_quality(Settings.Quality.LOW if value == "low" else Settings.Quality.HIGH, false)
 			"--touch":
 				_touch = true
+			"--fight":
+				_fight = value.to_float()
 			"--pause":
 				_pause = true
 			"--options":
@@ -310,6 +315,14 @@ func _take_pictures() -> void:
 		await get_tree().physics_frame
 		await get_tree().physics_frame
 		print("[shots] prank: %s" % _main.saci_prank.try_prank())
+	if _fight > 0.0:
+		if _weapons != "":
+			_give_weapons()
+		# Frames that nobody sees are not drawn (needs --fixed-fps; remove it if the game gets GPU
+		# particles).
+		RenderingServer.render_loop_enabled = false
+		await get_tree().create_timer(_fight).timeout
+		RenderingServer.render_loop_enabled = true
 	if _cards:
 		_main.level_up.add_xp(_main.level_up.xp_to_next())
 		if _long_cards:
@@ -357,7 +370,7 @@ func _take_pictures() -> void:
 	if _upgrade:
 		_main.trick_screen.open_for(_main.ability, GameState.TRICKS.first_upgrade_wave)
 		get_tree().paused = true
-	if _weapons != "":
+	if _weapons != "" and _fight <= 0.0:
 		_give_weapons()
 	if _purify:
 		# The grid of the crowd has to know the enemies first.

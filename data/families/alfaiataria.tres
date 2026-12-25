@@ -30,3 +30,6 @@ name_key = &"FAMILY_ALFAIATARIA"
 color = Color(1.0, 0.5, 0.42, 1)
 with_two = Array[ExtResource("m")]([SubResource("two0"), SubResource("two1")])
 with_three = Array[ExtResource("m")]([SubResource("three0"), SubResource("three1")])
+grows_with = 0
+growth = 0.5
+growth_most = 0.4

@@ -180,3 +180,7 @@ layer_out_seconds = 6.0
 paused_volume = 0.55
 pause_fade_seconds = 0.35
 headroom_db = -5.0
+weapon_window = 0.35
+weapon_sounds = 3
+weapon_step_db = 3.0
+weapon_in_hand_db = 0.8

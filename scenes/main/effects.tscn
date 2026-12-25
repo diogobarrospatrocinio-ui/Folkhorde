@@ -9,8 +9,15 @@
 [ext_resource type="Script" path="res://scripts/juice/elite_bars.gd" id="7_bars"]
 [ext_resource type="Script" path="res://scripts/ui/juice_overlay.gd" id="8_overlay"]
 [ext_resource type="Resource" path="res://data/juice_config.tres" id="9_config"]
+[ext_resource type="Shader" path="res://assets/shaders/damage_number.gdshader" id="12_number"]
+[ext_resource type="Texture2D" path="res://assets/ui/number_atlas.png" id="13_atlas"]
 [ext_resource type="Script" path="res://scripts/juice/light_burst.gd" id="10_light"]
 [ext_resource type="Script" path="res://scripts/juice/strikes.gd" id="11_strikes"]
+
+[sub_resource type="ShaderMaterial" id="numbers"]
+render_priority = 10
+shader = ExtResource("12_number")
+shader_parameter/atlas = ExtResource("13_atlas")
 
 [node name="Effects" type="Node3D"]
 script = ExtResource("1_effects")
@@ -33,7 +40,8 @@ config = ExtResource("9_config")
 script = ExtResource("11_strikes")
 config = ExtResource("9_config")
 
-[node name="DamageNumbers" type="Node3D" parent="."]
+[node name="DamageNumbers" type="MultiMeshInstance3D" parent="."]
+material_override = SubResource("numbers")
 script = ExtResource("6_numbers")
 config = ExtResource("9_config")
 

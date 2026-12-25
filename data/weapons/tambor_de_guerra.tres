@@ -28,3 +28,7 @@ radius = PackedFloat32Array(5, 6, 7, 8.5)
 buff_seconds = PackedFloat32Array(3, 3.3, 3.6, 4)
 look = ExtResource("look")
 crew_jump = PackedFloat32Array(0, 0, 0, 0.3)
+last_key = &"WEAPON_TAMBOR_DE_GUERRA_LAST"
+last_short_key = &"WEAPON_TAMBOR_DE_GUERRA_LAST_SHORT"
+last_alone_key = &"WEAPON_TAMBOR_DE_GUERRA_LAST_ALONE"
+last_alone_short_key = &"WEAPON_TAMBOR_DE_GUERRA_LAST_ALONE_SHORT"

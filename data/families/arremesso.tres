@@ -30,3 +30,6 @@ name_key = &"FAMILY_ARREMESSO"
 color = Color(0.45, 0.78, 1.0, 1)
 with_two = Array[ExtResource("m")]([SubResource("two0"), SubResource("two1")])
 with_three = Array[ExtResource("m")]([SubResource("three0"), SubResource("three1")])
+grows_with = 1
+growth = 0.5
+growth_most = 0.4

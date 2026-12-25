@@ -104,6 +104,8 @@ enum FusionMode { WHEN_FULL, ALWAYS }
 @export_range(1, 10, 1) var max_level: int = 3
 ## Below this many allies, StatModifierData.Stat.LONE_HUNTER makes the weapons stronger.
 @export_range(0, 200, 1) var lone_allies: int = 40
+## StatModifierData.Stat.CROWD_BOND counts once for every group of this many living allies.
+@export_range(1, 100, 1) var bond_allies: int = 10
 ## Hp and damage multipliers per level (level 1, 2, 3 and the 4th of the Sangue Antigo):
 ## about 2.5x per level.
 @export var level_hp_multiplier: PackedFloat32Array = PackedFloat32Array([1.0, 2.5, 6.25, 15.6])

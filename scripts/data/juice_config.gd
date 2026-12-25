@@ -131,13 +131,27 @@ extends Resource
 
 @export_group("Floating numbers")
 @export_range(4, 256, 1) var damage_number_pool: int = 40
-## A Truque or a Badalada shows its damage only while fewer numbers than this are on the screen.
-@export_range(1, 60, 1) var power_numbers: int = 10
+## Damage that goes on, the powers and the Remendados only open a new number while fewer than
+## this are on the screen.
+@export_range(1, 60, 1) var steady_numbers: int = 24
 @export_range(0.1, 3.0, 0.05, "suffix:s") var damage_number_seconds: float = 0.7
-@export_range(0.0, 5.0, 0.05, "suffix:m") var damage_number_rise: float = 1.4
-## Bosses and cauldrons: a hit this soon after another one on the same spot adds to its
-## number instead of piling a second one on top (they are hit many times per second).
-@export_range(0.0, 1.0, 0.01, "suffix:s") var damage_number_merge_seconds: float = 0.35
-@export_range(0.0, 6.0, 0.1, "suffix:m") var damage_number_merge_distance: float = 2.5
-@export_range(6, 96, 1) var damage_number_font_size: int = 26
-@export var damage_number_color: Color = Color(1.0, 1.0, 0.9)
+@export_range(0.0, 5.0, 0.05, "suffix:m") var damage_number_rise: float = 1.7
+## Jump of a critical number.
+@export_range(0.0, 5.0, 0.05, "suffix:m") var damage_number_hop: float = 0.6
+## Damage that goes on adds to the same number of an enemy for this long.
+@export_range(0.05, 2.0, 0.05, "suffix:s") var damage_number_steady_seconds: float = 0.5
+## Two blows this near in time and place share one number.
+@export_range(0.0, 1.0, 0.01, "suffix:s") var damage_number_merge_seconds: float = 0.12
+@export_range(0.0, 6.0, 0.1, "suffix:m") var damage_number_merge_distance: float = 1.0
+## Height of the letters as a part of the distance to the camera.
+@export_range(0.005, 0.2, 0.001) var damage_number_size: float = 0.034
+## How much larger for ten times the usual damage, and never larger than this.
+@export_range(0.0, 2.0, 0.01) var damage_number_growth: float = 0.25
+@export_range(1.0, 1000.0, 1.0) var damage_number_usual: float = 25.0
+@export_range(1.0, 3.0, 0.01) var damage_number_most: float = 1.4
+## A critical one is this many times larger.
+@export_range(1.0, 3.0, 0.05) var damage_number_critical: float = 1.5
+@export_range(1.0, 3.0, 0.05) var damage_number_hurt: float = 1.3
+@export var damage_number_color: Color = Color(1.0, 1.0, 1.0)
+@export var damage_number_critical_color: Color = Color(1.0, 0.86, 0.16)
+@export var damage_number_hurt_color: Color = Color(1.0, 0.25, 0.2)

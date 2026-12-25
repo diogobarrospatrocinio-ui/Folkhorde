@@ -7,6 +7,8 @@ const ID_PREFIX: String = "weapon:"
 
 var weapon: WeaponData
 var level: int = 1
+## For a sock without crew (known when the card is written).
+var _alone: bool = false
 
 
 func _init(weapon_data: WeaponData, weapon_level: int) -> void:
@@ -36,13 +38,15 @@ func title() -> String:
 	return tr(weapon.name_key) if level <= 1 else "%s %s" % [tr(weapon.name_key), ShopScreen.roman(level)]
 
 
+## The family and the attribute that makes it grow, with its value now.
 func kind_words() -> PackedStringArray:
 	var family: WeaponFamilyData = WeaponFamilies.SET.find(weapon.family)
-	return [tr(&"SHOP_KIND_WEAPON"), tr(family.name_key)] if family != null else [tr(&"SHOP_KIND_WEAPON")]
+	return [tr(family.name_key), WeaponPower.growth_words(weapon, _alone)] if family != null else [tr(&"SHOP_KIND_WEAPON")]
 
 
 func card_lines(build: RunBuild = null) -> Array[EffectLine]:
-	return WeaponPower.card_lines(weapon, level, build != null and build.no_allies)
+	_alone = build != null and build.no_allies
+	return WeaponPower.card_lines(weapon, level, _alone)
 
 
 ## "Alfaiataria · Nível 2".
@@ -52,13 +56,13 @@ static func kind_of(item: WeaponData, item_level: int) -> String:
 
 
 func description(build: RunBuild = null) -> String:
-	var text: String = describe(weapon, level)
+	var text: String = describe(weapon, level, build != null and build.no_allies)
 	if build != null and build.twin_of(weapon, level) != null:
 		text += "\n" + StatText.paint(tr(&"SHOP_COMBINES") % (level + 1), UiStyle.GOLD)
 	return text
 
 
-static func describe(item: WeaponData, item_level: int) -> String:
+static func describe(item: WeaponData, item_level: int, alone: bool = false) -> String:
 	var parts: PackedStringArray = PackedStringArray()
 	for line: Array in item.stat_lines(item_level):
 		var value: float = line[1] as float
@@ -67,7 +71,13 @@ static func describe(item: WeaponData, item_level: int) -> String:
 		parts.append("%s %s" % [TranslationServer.translate(line[0] as StringName), StatText.paint(number, UiStyle.GOLD)])
 	if item.crit_bonus > 0.0:
 		parts.append("%s %s" % [TranslationServer.translate(&"WSTAT_CRIT"), StatText.paint("+%d%%" % roundi(item.crit_bonus * 100.0), UiStyle.GOLD)])
-	return "%s\n%s" % [TranslationServer.translate(item.description_key), "  ·  ".join(parts)]
+	var out: String = "%s\n%s" % [TranslationServer.translate(item.description_key), "  ·  ".join(parts)]
+	out += "\n" + WeaponPower.growth_line(item, alone)
+	var last: String = item.last_rule(alone)
+	if last != "":
+		last = TranslationServer.translate(&"WEAPON_LAST_LINE") % last
+		out += "\n" + (last if item_level >= item.max_level else StatText.paint(last, Fabric.THREAD.darkened(0.25)))
+	return out
 
 
 ## The bonus of the family with this weapon in hand too (StatsPanel shows before and after).

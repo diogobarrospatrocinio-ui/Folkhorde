@@ -11,9 +11,15 @@ signal menu_requested()
 
 const BUTTON_SIZE: Vector2 = Vector2(620.0, 84.0)
 
+## Part of the width of the screen that the bars may take.
+const DAMAGE_SHARE: float = 0.31
 ## Height of the tag of the wave, over the menu.
 const TAG_ROOM: float = 116.0
 
+## Who dealt the damage so far, at the left, under the pieces of the panel of the game.
+var damage: DamagePanel = DamagePanel.new()
+
+var _damage_room: FitBox
 var _continue: Button
 var _box: VBoxContainer
 var _last: Button
@@ -23,6 +29,14 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_build()
 	visible = false
+
+
+## The bars of the damage, below [param top] (the panel of the game stays in sight over them).
+func show_damage(lines: Array[DamagePanel.Line], top: float, left: float = 0.0) -> void:
+	damage.show_lines(lines)
+	_damage_room.offset_top = top
+	_damage_room.offset_left = left
+	_damage_room.queue_sort()
 
 
 func open_screen() -> void:
@@ -78,6 +92,13 @@ func _build() -> void:
 	_add_button("Restart", &"PAUSE_RESTART", press_restart)
 	_add_button("Menu", &"PAUSE_GIVE_UP", press_menu, &"ui_back")
 	_last = _continue
+	_damage_room = UiStyle.fit(damage, 14.0)
+	_damage_room.name = "DamageRoom"
+	_damage_room.side = 0.0
+	_damage_room.top = true
+	_damage_room.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_damage_room.anchor_right = DAMAGE_SHARE
+	add_child(_damage_room)
 
 
 func _add_button(node_name: String, key: StringName, action: Callable, sound: StringName = &"ui_click") -> Button:

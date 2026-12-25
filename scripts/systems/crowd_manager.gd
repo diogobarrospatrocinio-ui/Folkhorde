@@ -192,6 +192,8 @@ var fusion_top: int = 3
 ## TRICK and CHIME: the Truque and the Badalada of the player. PATCHWORK: the Remendados.
 enum Source { HORDE, WEAPON, EFFECT, TRICK, CHIME, PATCHWORK }
 var damage_source: Source = Source.HORDE
+## Floating numbers of what is not a blow of a weapon (Main sets it; null = none).
+var numbers: DamageNumbers
 var dealt: PackedFloat64Array = PackedFloat64Array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
 ## Which weapon is hitting (row of WeaponLedger; -1 = none) and what each one has dealt, counted
 ## like dealt: it adds up to dealt[Source.WEAPON].
@@ -238,6 +240,8 @@ var ally_cap: int = 0
 var ally_cap_hard: int = 0
 ## The holey sock: nobody joins, whoever is set free goes home (FreedPower counts them).
 var no_allies: bool = false
+## Toys set free since the wave began (FreedPower counts them, for the socks without crew).
+var toys_freed: int = 0
 var freed_by_type: PackedInt32Array = PackedInt32Array()
 ## StatModifierData.Stat.TEAMWORK and the weapons in hand it looks at.
 var teamwork: float = 0.0
@@ -1364,12 +1368,21 @@ func damage_unit(index: int, amount: float, attacker_team: int) -> bool:
 		if controlled_damage > 0.0 and _status_until[index] > sim_time:
 			amount *= 1.0 + controlled_damage
 		count_dealt(minf(amount, _hp[index]))
+		if damage_source >= Source.TRICK:
+			show_steady(index, amount)
 	_hp[index] -= amount
 	if _hp[index] > 0.0:
 		return false
 	_hp[index] = 0.0
 	kill_unit(index, attacker_team)
 	return true
+
+
+## Damage that goes on, of a power or of a Remendado: one number per enemy (DamageNumbers).
+func show_steady(index: int, amount: float) -> void:
+	if numbers != null:
+		var p: Vector3 = _position[index]
+		numbers.add_steady(index, Vector3(p.x, get_unit_top(index), p.z), amount)
 
 
 ## Adds damage really taken off an enemy to who dealt it (bosses call it too).
@@ -2995,7 +3008,7 @@ func bond_bonus() -> float:
 
 func crowd_factor() -> float:
 	var pairs: int = mini(weapons_in_hand, floori(float(ally_count) / float(maxi(config.teamwork_allies, 1)))) if teamwork > 0.0 else 0
-	return 1.0 + crowd_bond * float(ally_count) * 0.1 + teamwork * float(pairs)
+	return 1.0 + crowd_bond * float(ally_count) / float(maxi(config.bond_allies, 1)) + teamwork * float(pairs)
 
 
 func _ally_hp_factor(type_index: int, level: int = 1) -> float:

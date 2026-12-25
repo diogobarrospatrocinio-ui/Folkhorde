@@ -86,6 +86,12 @@ static func _inside(here: Variant, part: String) -> Variant:
 	if here is Array:
 		var list: Array = here
 		return list[part.to_int()] if part.is_valid_int() and part.to_int() < list.size() else null
+	if here is PackedFloat32Array:
+		# The values of a weapon by level: "damage.3" is the one of level IV.
+		var table: PackedFloat32Array = here
+		if part.is_valid_int() and not table.is_empty():
+			return table[mini(part.to_int(), table.size() - 1)]
+		return null
 	if not here is Object:
 		return null
 	var object: Object = here

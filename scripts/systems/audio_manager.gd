@@ -16,6 +16,7 @@ const QUIT_SILENCE_SECONDS: float = 0.3
 const EXIT_SILENCE_MSEC: int = 80
 
 var library: SfxLibrary
+var config: AudioConfig = AudioConfig.new()
 var music: MusicPlayer
 ## Plays started and skipped by the limits (tests, debugging).
 var played_total: int = 0
@@ -28,6 +29,9 @@ var _last_play_usec: Dictionary[StringName, int] = {}
 var _next_player: int = 0
 ## Set by quit_after_silence(): no new sound starts while the game is closing.
 var _closing: bool = false
+## Sounds of weapons already heard in the window of now.
+var _weapons_heard: int = 0
+var _weapon_window_usec: int = 0
 ## Another tab or app is in front (browser and phone): silence.
 var _away: bool = false
 ## Volume of the Master bus chosen in the options, before the headroom of AudioConfig.
@@ -55,6 +59,7 @@ func _ready() -> void:
 	add_child(music)
 	var audio_config: AudioConfig = load(CONFIG_PATH) as AudioConfig if ResourceLoader.exists(CONFIG_PATH) else AudioConfig.new()
 	music.setup(audio_config)
+	config = audio_config
 	_headroom = db_to_linear(audio_config.headroom_db)
 	set_bus_volume(BUS_MASTER, _master_level)
 	Settings.away_changed.connect(_on_away_changed)
@@ -119,7 +124,7 @@ func has_sfx(sfx_id: StringName) -> bool:
 
 
 ## Plays a sound effect by id. Returns false if it is unknown or a limit skipped it.
-func play_sfx(sfx_id: StringName, pitch_scale: float = 1.0) -> bool:
+func play_sfx(sfx_id: StringName, pitch_scale: float = 1.0, louder_db: float = 0.0) -> bool:
 	var sound: SfxData = _by_id.get(sfx_id, null) as SfxData
 	if _closing or sound == null or sound.stream == null or _players.is_empty():
 		return false
@@ -137,7 +142,7 @@ func play_sfx(sfx_id: StringName, pitch_scale: float = 1.0) -> bool:
 	_player_sound[index] = sfx_id
 	player.stream = sound.stream
 	player.bus = sound.bus
-	player.volume_db = sound.volume_db
+	player.volume_db = sound.volume_db + louder_db
 	var spread: float = sound.pitch_variation
 	player.pitch_scale = maxf(pitch_scale * (1.0 + GameState.rng_cosmetic.randf_range(-spread, spread)), 0.05)
 	player.process_mode = Node.PROCESS_MODE_ALWAYS if sound.plays_when_paused else Node.PROCESS_MODE_PAUSABLE
@@ -146,13 +151,30 @@ func play_sfx(sfx_id: StringName, pitch_scale: float = 1.0) -> bool:
 	return true
 
 
-## Instances of [param sfx_id] playing right now.
+## The sound of a weapon. [param hands] = weapons in hand: the more there are, the quieter each one,
+## and of those that go off together only the first few are heard.
+func play_weapon(sfx_id: StringName, hands: int) -> bool:
+	var now: int = Time.get_ticks_usec()
+	if float(now - _weapon_window_usec) > config.weapon_window * 1000000.0:
+		_weapon_window_usec = now
+		_weapons_heard = 0
+	if _weapons_heard >= config.weapon_sounds:
+		skipped_total += 1
+		return false
+	var quieter: float = config.weapon_step_db * float(_weapons_heard) + config.weapon_in_hand_db * float(maxi(hands - 2, 0))
+	if not play_sfx(sfx_id, 1.0, -quieter):
+		return false
+	_weapons_heard += 1
+	return true
+
+
 ## Until the next beat of the music that plays now ([param beat] seconds long); 0 without music.
 func seconds_to_the_beat(beat: float) -> float:
 	var at: float = music.position() if music != null else -1.0
 	return beat - fposmod(at, beat) if at >= 0.0 else 0.0
 
 
+## Instances of [param sfx_id] playing right now.
 func playing_count(sfx_id: StringName) -> int:
 	var count: int = 0
 	for k: int in _players.size():

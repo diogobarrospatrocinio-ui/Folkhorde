@@ -43,6 +43,8 @@ const THREAD_CUT_SECONDS: float = 0.9
 var crowd: CrowdManager
 var guardian: Guardian
 var damage_numbers: DamageNumbers
+## The blow that is hitting now is a critical one (WeaponSystem says so).
+var critical_hit: bool = false
 var arena_half_size: float = 30.0
 var state: State = State.ENTERING
 var hp: float = 1.0
@@ -225,12 +227,18 @@ func take_damage(amount: float) -> void:
 			_hurt_rest = HURT_REST_SECONDS
 			_look.play(&"hurt")
 	if damage_numbers != null:
-		damage_numbers.show_number(global_position + Vector3(0.0, _top_height(), 0.0), amount, Color(0, 0, 0, 0), true)
+		_show_hit(0, global_position + Vector3(0.0, _top_height() * 0.8, 0.0), amount)
 	if not fury and hp_fraction() <= data.fury_threshold:
 		enter_fury()
 	if hp <= 0.0:
 		hp = 0.0
 		_defeat()
+
+
+## The number of a hit on [param part]; the crew shows none.
+func _show_hit(part: int, at: Vector3, amount: float) -> void:
+	if crowd == null or not (crowd.damage_source == CrowdManager.Source.HORDE or crowd.damage_source == CrowdManager.Source.EFFECT):
+		damage_numbers.hit_boss(part, at, amount, critical_hit)
 
 
 ## The wave timed out: run to the nearest border and leave (no recruitment).

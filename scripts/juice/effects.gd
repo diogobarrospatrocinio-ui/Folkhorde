@@ -18,4 +18,5 @@ extends Node3D
 func setup(crowd: CrowdManager, camera: FollowCamera) -> void:
 	conversion.setup(crowd)
 	elite_bars.setup(crowd)
+	juice.numbers = damage_numbers
 	juice.setup(crowd, camera, time_scale, overlay, particles, light, strikes)

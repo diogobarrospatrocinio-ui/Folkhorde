@@ -37,6 +37,9 @@ var stats: StatModifiers = StatModifiers.new()
 var run_time: float = 0.0
 ## Part of a Luz left over by LUZ_GAIN.
 var _luz_rest: float = 0.0
+## Living allies now or, for a sock without crew, the toys set free in this wave (WeaponSystem
+## keeps it; the family Barulho grows with it).
+var crew_size: int = 0
 var guardian_invincible: bool = false
 ## Chosen in the title screen and kept for "Jogar de novo" (null = the default ones).
 var chosen_guardian: GuardianData
@@ -81,6 +84,7 @@ func start_run(seed_value: int) -> void:
 	run_time = 0.0
 	# A slow motion or hit-stop never survives into a new run (TimeScaleController).
 	Engine.time_scale = 1.0
+	crew_size = 0
 	stats.clear()
 	for stream_name: StringName in STREAM_NAMES:
 		var rng: RandomNumberGenerator = get_stream(stream_name)

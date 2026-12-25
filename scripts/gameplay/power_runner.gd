@@ -135,10 +135,6 @@ func hit(index: int, amount: float) -> void:
 	if amount <= 0.0 or not crowd.is_alive(index):
 		return
 	var damage: float = power(amount)
-	# A blow on thirty enemies does not need thirty equal numbers (two draw calls each).
-	if effects != null and effects.damage_numbers.active_count() < effects.juice.config.power_numbers:
-		var p: Vector3 = crowd.get_unit_position(index)
-		effects.damage_numbers.show_number(Vector3(p.x, crowd.get_unit_top(index) + 0.3, p.z), damage, power_data().color)
 	crowd.damage_unit(index, damage, CrowdManager.TEAM_ALLY)
 
 

@@ -26,3 +26,5 @@ interval = PackedFloat32Array(1.4, 1.36, 1.32, 1.28)
 knockback = PackedFloat32Array(0, 4, 7, 10)
 look = ExtResource("look")
 bump_damage = PackedFloat32Array(0, 0, 0, 0.3)
+last_key = &"WEAPON_BORDUNA_LAST"
+last_short_key = &"WEAPON_BORDUNA_LAST_SHORT"

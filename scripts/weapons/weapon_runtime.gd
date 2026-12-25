@@ -122,9 +122,10 @@ func rest(seconds: float, _weapons: WeaponSystem) -> void:
 		cooldown = REPEAT_SECONDS
 
 
-## Damage of a blow: the table at this level with the bonuses of the Guardian and of the run.
+## Damage of a blow: the table at this level with the bonuses of the Guardian, of the run and of
+## the attribute of its family.
 func damage_of(table: PackedFloat32Array, weapons: WeaponSystem) -> float:
-	return WeaponData.at_level(table, level) * weapons.damage_multiplier()
+	return WeaponData.at_level(table, level) * weapons.damage_multiplier() * WeaponFamilies.growth_of(data)
 
 
 ## How much farther this weapon reaches: the run and the piece sewn onto it.
