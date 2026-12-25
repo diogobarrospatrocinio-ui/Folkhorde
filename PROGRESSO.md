@@ -64,7 +64,7 @@ A Parte 2 traz a Mesa de Costura: 7 Remendados, as peças da Furada, os Grandõe
 ### Conferido na nuvem
 
 - `tools/validate.sh`: OK, zero erros e zero avisos. `tools/test.sh`: 519 de 519 testes.
-- Uma partida inteira de cada meia na tela (`tools/playthrough.sh`): em andamento.
+- Uma partida inteira de cada meia na tela (`tools/playthrough.sh`, robô invencível): as quatro chegaram ao fim da onda 15 sem erro nem aviso. **A primeira partida da General (semente 7001) não terminou:** sem turma, ela não conseguia derrubar a Marionetista, e o teste foi parado depois de uns 40 minutos de jogo, também sem erros. É o problema já anotado na Parte 1. A segunda (semente 7003) terminou.
 - Testes novos em `tests/test_new_shop.gd`. O teste das cartas agora monta também as ofertas da loja nova e a tela das quatro meias, nas duas línguas, e falha se um texto sair da borda, passar de 2 linhas na oferta ou ficar menor que 12 px.
 
 ### Avisos
