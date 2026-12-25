@@ -22,7 +22,7 @@ script = ExtResource("lv")
 rule_key = &"PATCH_HELICOPTERO_3"
 changes = Dictionary[StringName, Variant]({
 &"to_the_light": 1,
-&"power_damage": 34.0
+&"power_damage": 75.0
 })
 
 [resource]
@@ -45,9 +45,9 @@ color = Color(1, 0.86, 0.45, 1)
 body_size = 1.6
 hover = 1.7
 shadow_size = Vector2(2.2, 2.2)
-max_hp = 170.0
-blow = 9.0
-power_damage = 26.0
+max_hp = 255.0
+blow = 14.0
+power_damage = 57.0
 rest = 5.5
 sight = 7.0
 impact_stun = 0.6

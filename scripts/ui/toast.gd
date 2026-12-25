@@ -1,6 +1,6 @@
 class_name Toast
 extends CanvasLayer
-## Short pop-up messages above the bottom of the HUD ("3 iguais = 1 veterano!", "Formações
+## Short pop-up messages above the bottom of the HUD ("3 Sapos viraram 1 Sapo Grandão", "Formações
 ## liberadas!"). They never overlap anything (Etapa 8): one at a time, the next ones wait in a
 ## queue, and all of them wait while a menu, the giant text or a boss entrance is on screen.
 ## Warnings of the wave (urgent) pass in front and are dropped when they arrive too late.

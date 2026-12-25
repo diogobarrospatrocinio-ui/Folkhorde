@@ -45,6 +45,9 @@ var _shop: bool = false
 var _stats: bool = false
 ## --shop=armas: a build of that path half way through the run, with Luz to spend.
 var _shop_path: String = ""
+## --sewing=guide|table|new|show: the Mesa de Costura (with --shop): its tab with the first step
+## of the guide, the page, a recipe never made, the sewing itself.
+var _sewing: String = ""
 var _legends: int = -1
 var _title: bool = false
 var _socks: bool = false
@@ -99,6 +102,8 @@ func _ready() -> void:
 				_golden = true
 			"--curse":
 				_curse = true
+			"--sewing":
+				_sewing = value
 			"--shop":
 				_shop = true
 				_shop_path = value
@@ -297,12 +302,16 @@ func _take_pictures() -> void:
 		else:
 			_fill_build(StringName(_shop_path))
 		_main.shop.open_shop(_wave, _main.level_up.build)
-		if _stats:
-			var panel: StatsPanel = _main.find_children("*", "StatsPanel", true, false)[0] as StatsPanel
-			panel.press_more()
-			panel.press_stat(StatModifierData.Stat.WEAPON_SPEED)
+		if _sewing != "":
+			_ready_to_sew()
 		_main.shop_screen.open_screen()
+		if _stats:
+			_main.shop_screen.stats_panel.press_stat(StatModifierData.Stat.WEAPON_SPEED)
 		get_tree().paused = true
+		if _sewing != "" and _sewing != "guide":
+			_main.shop_screen.press_tab(true)
+		if _sewing == "show":
+			_main.shop_screen.table.press_sew()
 	if _pause or _options:
 		_main.open_pause()
 	if _options:
@@ -362,6 +371,33 @@ func _pictures_of_the_socks() -> void:
 		await _wait(0.4)
 		await _picture("meia_%s_mais" % sock.id)
 		title.select.close_details()
+
+
+## A crew that can sew, with two Remendados already in it.
+func _ready_to_sew() -> void:
+	var table: PatchworkSystem = _main.patchworks
+	var crowd: CrowdManager = _main.arena.crowd
+	SaveSystem.set_setting(SewingShow.SEEN, _sewing != "guide")
+	if table.sews_parts():
+		for type_index: int in crowd.unit_types.size():
+			crowd.freed_by_type[type_index] = [9, 14, 4, 7, 0, 2][type_index] as int
+		table.threads = 2
+		if _sewing != "guide":
+			table.sew_part(table.build.weapons[0], table.config.part_of(&"onca"))
+		return
+	var recipes: Array[PatchworkData] = table.recipes_now(_wave)
+	var made: int = 0 if _sewing == "guide" else mini(recipes.size() - 1, 2)
+	for k: int in made + 1:
+		var recipe: PatchworkData = recipes[k]
+		for unit: UnitData in recipe.toys():
+			for n: int in table.cost() + 1:
+				crowd.spawn_over_cap(crowd.type_index_of(unit.id), Vector3(-3.0 - 0.5 * float(n), 0.0, 4.0 + float(k)))
+		table.threads = 1
+		if k < made:
+			table.sew(recipe)
+			SaveSystem.find_recipe(recipe.id)
+	if _sewing == "table" or _sewing == "show":
+		SaveSystem.find_recipe(recipes[made].id)
 
 
 ## Weapons, relics and Dons of a path, as in the middle of a run.

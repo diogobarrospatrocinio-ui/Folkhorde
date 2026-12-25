@@ -5,6 +5,8 @@ extends Container
 
 ## Space kept free around the child, in canvas pixels.
 @export_range(0.0, 200.0, 1.0) var room: float = 24.0
+## How much it may grow on a computer too, for the screens drawn for the size of a phone.
+@export_range(1.0, 4.0, 0.05) var grow: float = 1.0
 ## Where the child goes when there is room left: 0 = left, 0.5 = middle, 1 = right.
 @export_range(0.0, 1.0, 0.05) var side: float = 0.5
 
@@ -30,7 +32,7 @@ func _place() -> void:
 		var wanted: Vector2 = content.get_combined_minimum_size()
 		content.size = wanted
 		wanted = wanted.max(content.size)
-		var s: float = minf(minf(free.x / maxf(wanted.x, 1.0), free.y / maxf(wanted.y, 1.0)), largest_scale(get_window()))
+		var s: float = minf(minf(free.x / maxf(wanted.x, 1.0), free.y / maxf(wanted.y, 1.0)), maxf(largest_scale(get_window()), grow))
 		content.pivot_offset = Vector2.ZERO
 		content.scale = Vector2(s, s)
 		content.position = Vector2(lerpf(room, size.x - room - wanted.x * s, side), (size.y - wanted.y * s) * 0.5)

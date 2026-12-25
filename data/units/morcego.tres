@@ -14,6 +14,7 @@ script = ExtResource("1_unit_data")
 hud_icon = ExtResource("hud_icon")
 id = &"morcego"
 display_name_key = &"UNIT_MORCEGO_NAME"
+short_name_key = &"UNIT_MORCEGO_SHORT"
 tag_key = &"UNIT_MORCEGO_TAG"
 role = 0
 first_wave = 1

@@ -9,6 +9,8 @@ enum Role { MELEE, RANGED, TANK, SUPPORT }
 @export var id: StringName = &""
 ## Translation key for the name shown to the player.
 @export var display_name_key: StringName = &""
+## One word, for small places ("Sapo").
+@export var short_name_key: StringName = &""
 ## Who it is, in a few words ("the one-legged trickster"): the message of the first one that
 ## joins the horde and the Card da Partida.
 @export var tag_key: StringName = &""

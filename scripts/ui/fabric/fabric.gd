@@ -32,6 +32,9 @@ const WAVE: Texture2D = preload("res://assets/ui/fabric/onda_etiqueta.png")
 const WAVE_URGENT: Texture2D = preload("res://assets/ui/fabric/onda_etiqueta_urgente.png")
 const SCRAPS: Texture2D = preload("res://assets/ui/fabric/retalhos_remendo.png")
 const SCRAPS_ICON: Texture2D = preload("res://assets/ui/fabric/icone_retalhos.png")
+const WRAP_SLACK: float = 6.0
+const GOLDEN_THREAD: Texture2D = preload("res://assets/ui/hud_icons/linha_dourada.svg")
+const NEEDLE: Texture2D = preload("res://assets/ui/hud_icons/agulha.svg")
 const PAUSE: Texture2D = preload("res://assets/ui/fabric/pausa.png")
 const LEVEL: Texture2D = preload("res://assets/ui/fabric/nivel_etiqueta.png")
 const TAPE: Texture2D = preload("res://assets/ui/fabric/nivel_fita_azulejo.png")
@@ -50,6 +53,9 @@ const KNOB_LIT: Texture2D = preload("res://assets/ui/hud_icons/botao_aceso.svg")
 const SCISSORS: Texture2D = preload("res://assets/ui/hud_icons/tesoura.svg")
 
 
+static var _tags: RegEx
+
+
 ## Draws [param piece] centred on [param at]; [param size] = canvas pixels per pixel of the piece.
 static func stamp(on: CanvasItem, piece: Texture2D, at: Vector2, size: float = SCALE, tint: Color = Color.WHITE) -> void:
 	var box: Vector2 = piece.get_size() * size
@@ -64,6 +70,57 @@ static func font_size_for(text: String, wanted: int, room: float) -> int:
 
 static func width_of(text: String, size: int) -> float:
 	return UiStyle.TEXT_FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, size).x
+
+
+## Largest size from [param wanted] down to [param smallest] at which [param text] (BBCode is
+## ignored), broken in lines, fits in [param room].
+static func size_that_fits(text: String, wanted: int, smallest: int, room: Vector2) -> int:
+	var plain: String = plain_text(text)
+	var size: int = wanted
+	while size > smallest and height_of(plain, size, room.x) > room.y:
+		size -= 1
+	return size
+
+
+## Height of [param plain] written with [param size] in lines of [param width].
+static func height_of(plain: String, size: int, width: float) -> float:
+	# Labels give each line a whole number of pixels and break a little earlier than the font says.
+	var font: Font = UiStyle.TEXT_FONT
+	var lines: int = roundi(font.get_multiline_string_size(plain, HORIZONTAL_ALIGNMENT_LEFT, width - WRAP_SLACK, size).y / font.get_height(size))
+	return float(lines) * ceilf(font.get_height(size) + 0.5)
+
+
+static func plain_text(bbcode: String) -> String:
+	if _tags == null:
+		_tags = RegEx.create_from_string("\\[/?[a-z]+[^\\]]*\\]")
+	return _tags.sub(bbcode, "", true)
+
+
+## Writes [param text] as large as it fits.
+static func fill_rich(label: RichTextLabel, text: String, wanted: int, smallest: int, room: Vector2) -> void:
+	var size: int = size_that_fits(text, wanted, smallest, room)
+	for kind: StringName in [&"normal_font_size", &"bold_font_size"] as Array[StringName]:
+		label.add_theme_font_size_override(kind, size)
+	label.text = text
+
+
+static func fill_label(label: Label, text: String, wanted: int, smallest: int, room: Vector2) -> void:
+	label.add_theme_font_size_override(&"font_size", size_that_fits(text, wanted, smallest, room))
+	label.text = text
+
+
+## A picture that keeps its shape inside a square.
+static func image(what: Texture2D, side: float) -> TextureRect:
+	var out: TextureRect = TextureRect.new()
+	out.texture = what
+	out.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	out.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	out.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	out.custom_minimum_size = Vector2(side, side)
+	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	out.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	out.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	return out
 
 
 ## Text with its left end and its middle line at [param at]. [param border] = width of the dark line.

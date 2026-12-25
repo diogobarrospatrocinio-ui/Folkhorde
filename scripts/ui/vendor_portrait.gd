@@ -9,7 +9,7 @@ var config: VendorConfig
 var _speaking: float = 0.0
 
 
-func _ready() -> void:
+func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	custom_minimum_size = Vector2(130.0, 130.0)
 

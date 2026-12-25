@@ -41,7 +41,7 @@ func show_cards(cards: Array[LevelUpCard]) -> void:
 	_title.text = tr(&"LEVELUP_TITLE") % (system.level - system.pending + 1)
 	for k: int in cards.size():
 		var card: LevelUpCard = cards[k]
-		var b: Button = _make_card(card, k)
+		var b: Button = make_card(card, k)
 		b.pressed.connect(choose.bind(k))
 		_cards_box.add_child(b)
 		_card_buttons.append(b)
@@ -56,7 +56,7 @@ func show_cards(cards: Array[LevelUpCard]) -> void:
 
 ## A card: its picture, name, what it is (new, level, evolution) and what it does, in the
 ## colour of its level. The golden card of an evolution is filled with gold.
-func _make_card(card: LevelUpCard, index: int) -> Button:
+func make_card(card: LevelUpCard, index: int) -> Button:
 	var golden: bool = card.kind == LevelUpCard.Kind.EVOLUTION
 	var look: int = system.config.card_look(card)
 	var kind_line: String = tr(&"LEVELUP_ATTRIBUTE") if card.kind == LevelUpCard.Kind.ATTRIBUTE else "%s · %s" % [tr(&"LEVELUP_BOON"),
@@ -158,10 +158,19 @@ func _build() -> void:
 func describe(card: LevelUpCard) -> String:
 	if card.kind == LevelUpCard.Kind.EVOLUTION:
 		return WeaponOffer.describe(card.weapon, card.weapon.max_level)
-	var lines: PackedStringArray = StatText.rich_lines(card.modifiers())
+	var lines: PackedStringArray = PackedStringArray()
+	# The sum of the levels goes in one line. A rule that needs a sentence says only its sum, not
+	# the same sentence twice; one that is simply on has no sum.
+	var sums: PackedStringArray = PackedStringArray()
+	for modifier: StatModifierData in card.modifiers():
+		var sum: String = StatText.line(modifier, float(card.new_level))
+		var summed: bool = sum != StatText.line(modifier)
+		if summed:
+			sums.append(sum)
+		if not summed or StatText.ATTRIBUTES.has(modifier.stat):
+			lines.append_array(StatText.rich_lines([modifier] as Array[StatModifierData]))
 	if card.description_key() != &"":
 		lines.append(RuleText.fill(card.description_key(), card.boon.at_level(card.new_level)))
-	if card.new_level > 1 and not card.modifiers().is_empty():
-		for modifier: StatModifierData in card.modifiers():
-			lines.append(StatText.paint(tr(&"LEVELUP_TOTAL") % StatText.line(modifier, float(card.new_level)), UiStyle.MUTED))
+	if not sums.is_empty():
+		lines.append(StatText.paint(tr(&"LEVELUP_TOTAL") % " · ".join(sums), UiStyle.MUTED if not lines.is_empty() else UiStyle.MOSS))
 	return "\n".join(lines)

@@ -51,6 +51,11 @@ uniform float golden_rim_strength = 0.8;
 // Look of the horde (Etapa 8, challenge 10): glitter that flows over the allies.
 uniform float ally_look = 0.0;
 uniform vec4 look_color : source_color = vec4(0.1, 0.85, 0.75, 1.0);
+// The patch sewn on a Grandão (denim) and on a Chefão (red), and the thread of both.
+uniform vec4 big_patch : source_color = vec4(0.24, 0.42, 0.78, 1.0);
+uniform vec4 giant_patch : source_color = vec4(0.86, 0.2, 0.22, 1.0);
+uniform vec4 patch_thread : source_color = vec4(1.0, 0.95, 0.8, 1.0);
+uniform vec4 golden_thread : source_color = vec4(1.0, 0.78, 0.2, 1.0);
 // Etapa 6: colour of the status a unit is under (held, confused, slowed).
 uniform vec4 held_color : source_color = vec4(0.5, 1.0, 0.45, 1.0);
 uniform vec4 confused_color : source_color = vec4(1.0, 0.45, 0.85, 1.0);
@@ -60,6 +65,7 @@ varying vec4 v_color;
 varying vec4 v_paint;
 varying vec3 v_world;
 varying vec3 v_model;
+varying vec3 v_side;
 varying float v_height;
 varying flat float v_kind;
 varying flat float v_state;
@@ -75,6 +81,7 @@ void vertex() {
 	v_paint = CUSTOM0;
 	v_height = VERTEX.y / max(body_half_height, 0.001);
 	v_model = VERTEX;
+	v_side = NORMAL;
 	v_level = unit_level(INSTANCE_CUSTOM);
 	v_drain = unit_drain(INSTANCE_CUSTOM);
 	v_elite = unit_is_elite(INSTANCE_CUSTOM);
@@ -95,6 +102,35 @@ void vertex() {
 	}
 	NORMAL = unit_turn(NORMAL, INSTANCE_CUSTOM);
 	v_world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+// A place on the skin of the toy, seen from the side it faces most, in half heights.
+vec2 cloth_place(vec3 m, vec3 n) {
+	vec3 a = abs(n);
+	if (a.y > a.x && a.y > a.z) {
+		return m.xz;
+	}
+	return a.x > a.z ? m.zy : m.xy;
+}
+
+// A square patch with its dashed seam. x = patch, y = thread.
+vec2 cloth_patch(vec2 q, float half_side) {
+	float edge = max(abs(q.x), abs(q.y)) / half_side;
+	float along = abs(q.x) > abs(q.y) ? q.y : q.x;
+	float seam = step(0.62, edge) * step(edge, 0.82) * step(0.35, fract(along / half_side * 2.2));
+	return vec2(step(edge, 1.0), seam);
+}
+
+// Everything in pieces of cloth of four colours, sewn with golden thread (look of the crew).
+vec3 cloth_pieces(vec3 paint, vec2 q) {
+	vec2 cell = floor(q * 1.25 + 0.5);
+	vec2 inside = fract(q * 1.25 + 0.5) - 0.5;
+	float pick = mod(cell.x * 2.0 + cell.y * 3.0, 4.0);
+	vec3 cloth = pick < 0.5 ? paint : (pick < 1.5 ? vec3(0.95, 0.36, 0.3) : (pick < 2.5 ? vec3(0.2, 0.62, 0.72) : vec3(0.98, 0.74, 0.3)));
+	float edge = max(abs(inside.x), abs(inside.y));
+	float along = abs(inside.x) > abs(inside.y) ? inside.y : inside.x;
+	vec3 color = mix(paint, cloth, 0.75);
+	return mix(color, golden_thread.rgb, step(0.4, edge) * step(0.4, fract(along * 5.0)));
 }
 
 void fragment() {
@@ -118,10 +154,20 @@ void fragment() {
 		}
 		float drain_line = 0.0;
 		if (!enemy) {
-			if (ally_look > 0.5) {
+			vec2 place = cloth_place(v_model / max(body_half_height, 0.001), v_side);
+			if (ally_look > 1.5) {
+				if (v_kind < 0.5) {
+					paint = cloth_pieces(paint, place);
+				}
+			} else if (ally_look > 0.5) {
 				vec3 at = v_model * 5.0;
 				float wave = sin(at.y * 2.2 + sin(at.x * 1.7 + TIME * 1.3) * 1.4 + sin(at.z * 1.9 - TIME) * 1.2 - TIME * 2.0);
 				paint = mix(paint, look_color.rgb, smoothstep(0.62, 0.82, wave) * 0.9);
+			}
+			if (v_level > 1.5 && v_kind < 0.5) {
+				vec2 sewn = cloth_patch(place - vec2(0.12, 0.12), 0.46);
+				paint = mix(paint, v_level > 2.5 ? giant_patch.rgb : big_patch.rgb, sewn.x);
+				paint = mix(paint, patch_thread.rgb, sewn.x * sewn.y);
 			}
 			if (v_drain > 0.0) {
 				// The light runs down the toy: its colours are back above the line.

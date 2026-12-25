@@ -14,7 +14,8 @@ UNIT_SACI_NAME,Pião,Spinning Top
 FORMATION_ESCUDO,Escudo,Shield
 FORMATION_INVESTIDA,Investida,Charge
 FORMATION_CACADA,Caçada,Hunt
-TOAST_FUSION,3 iguais = 1 Grandão!,3 alike = 1 Big One!
+TOAST_BIG,"%d %s viraram 1 %s Grandão, com a força de %d!","%d %s became 1 Big %s, as strong as %d!"
+TOAST_GIANT,"%d %s Grandões viraram 1 %s Chefão, com a força de %d!","%d Big %s became 1 Giant %s, as strong as %d!"
 TOAST_FORMATIONS,Formações liberadas! Q / E (LB / RB) troca a formação,Formations unlocked! Q / E (LB / RB) changes formation
 LEVELUP_TITLE,Nível %d!,Level %d!
 LEVELUP_HINT,"Escolha uma carta: 1, 2, 3, o mouse ou o controle","Pick a card: 1, 2, 3, the mouse or the controller"
@@ -188,7 +189,6 @@ GOLDEN_ELITE_TITLE,ELITE DOURADA!,GOLDEN ELITE!
 GOLDEN_ELITE_SHORT,Elite Dourada,Golden Elite
 CURSE_TITLE,O NÓ DA MARIONETISTA!,THE PUPPETEER'S KNOT!
 VENDOR_NAME,Cofrinho Rabugento,Grumpy Piggy Bank
-SHOP_TITLE_OF,Loja do %s,The %s's shop
 SHOP_FREE,De graça!,Free!
 VENDOR_HELLO_1,O que foi agora? Eu estava contando moedas!,What now? I was counting coins!
 VENDOR_HELLO_2,Entra logo e não encosta em nada.,Come in quick and do not touch anything.
@@ -208,7 +208,7 @@ CHALLENGE_ONDA_5,Chegar à onda 5,Reach wave 5
 CHALLENGE_FORCA_50,Ter 50 de Força da Turma,Reach 50 Crew Force
 CHALLENGE_LOBISOMEM,Derrotar o Urso Rasgado,Defeat the Torn Teddy
 CHALLENGE_PURIFICAR_25,Cortar 25 fios de uma vez numa Tesourada,Cut 25 threads at once in one Snip
-CHALLENGE_VETERANO,Ter um Grandão nível 3,Own a level 3 Big One
+CHALLENGE_VETERANO,Ter um Chefão: três Grandões iguais,Own a Giant: three equal Big Ones
 CHALLENGE_OFERENDAS_5,Tocar 5 Badaladas numa partida,Ring 5 Midnight Strikes in one run
 CHALLENGE_BOITATA,Derrotar o Trem Elétrico,Defeat the Electric Train
 CHALLENGE_ALTARES_3,Usar 3 objetos mágicos numa partida,Use 3 magical objects in one run
@@ -459,7 +459,6 @@ STAT_LUZ_GAIN,Retalhos,Scraps
 STAT_GUARDIAN_SPEED,Velocidade,Speed
 TOAST_STORY,"É meia-noite. Quem cai dentro da sua luz perde o fio roxo e vira seu amigo!","It is midnight. Whoever falls inside your light loses the purple thread and becomes your friend!"
 TOAST_STORY_ALONE,"É meia-noite. Quem cai dentro da sua luz perde o fio roxo, vai para casa e fortalece suas armas!","It is midnight. Whoever falls inside your light loses the purple thread, goes home and strengthens your weapons!"
-SHOP_DOTS,Bolinhas = estilo de jogo. Junte itens da mesma cor:,Dots = play style. Collect items of one color:
 MENU_SOON,em breve,coming soon
 GUARDIAN_GENERAL_NAME,Meia General,General Sock
 GUARDIAN_BEBE_NAME,Meia de Bebê,Baby Sock
@@ -513,8 +512,7 @@ EXPLAIN_CLOCK_SPEED_LESS,o relógio da Badalada enche {v%} mais devagar.,the clo
 STAT_EFFECTS,Efeitos,Effects
 EXPLAIN_EFFECTS,o fogo queima {v%} mais; cola e atordoamento duram {v%} mais.,fire burns {v%} more; glue and stuns last {v%} longer.
 EXPLAIN_EFFECTS_LESS,o fogo queima {v%} menos; cola e atordoamento duram {v%} menos.,fire burns {v%} less; glue and stuns last {v%} shorter.
-STATS_MORE,Ver todos os atributos,See all the attributes
-STATS_LESS,Ver só os principais,See only the main ones
+STATS_MORE,Ver os 14 atributos,See all 14 attributes
 STATS_TAP,Toque num atributo para saber o que ele faz.,Tap an attribute to see what it does.
 RULE_ALLY_ATTACK_SPEED,A turma ataca {v%} mais rápido,The crew attacks {v%} faster
 RULE_ALLY_SPEED,A turma anda {v%} mais rápido,The crew walks {v%} faster
@@ -569,14 +567,14 @@ SOCK_GENERAL_CREW,"Turma de até {ally_cap_hard}, e já começa com {starting_co
 SOCK_GENERAL_BOND,"A cada dez aliados, a turma causa mais {mod.ALLY_BOND%} de dano","For every ten allies, the crew deals {mod.ALLY_BOND%} more damage"
 SOCK_GENERAL_PATCH,Até {patchwork_cap} Remendados,Up to {patchwork_cap} Patchworks
 SOCK_GENERAL_WEAPON,"Só {weapon_slots} arma, com {mod.WEAPON_DAMAGE%} menos dano","Only {weapon_slots} weapon, with {mod.WEAPON_DAMAGE%} less damage"
-SOCK_JACI_WEAPONS,"Leva {weapon_slots} armas, com {mod.WEAPON_DAMAGE%} mais dano e {mod.WEAPON_SPEED%} mais ritmo","Carries {weapon_slots} weapons, with {mod.WEAPON_DAMAGE%} more damage and {mod.WEAPON_SPEED%} more rhythm"
+SOCK_JACI_WEAPONS,"Leva {weapon_slots} armas, com {mod.WEAPON_DAMAGE%} mais dano e {mod.WEAPON_SPEED%} mais ritmo","{weapon_slots} weapons, {mod.WEAPON_DAMAGE%} more damage and {mod.WEAPON_SPEED%} more rhythm"
 SOCK_JACI_ARMOUR,"Tem {mod.GUARDIAN_DAMAGE_TAKEN%} de armadura: os golpes doem menos","Has {mod.GUARDIAN_DAMAGE_TAKEN%} armour: hits hurt less"
-SOCK_JACI_FREED,"Cada brinquedo libertado na onda dá mais {freed_power.per_toy%} de dano às armas, até {freed_power.most%}","Each toy freed in the wave gives weapons {freed_power.per_toy%} more damage, up to {freed_power.most%}"
-SOCK_JACI_KEEP,Guarda {freed_power.keep%} desse bônus para a onda seguinte,Keeps {freed_power.keep%} of that bonus for the next wave
-SOCK_JACI_MEND,Recupera {freed_power.heal} de vida a cada {freed_power.toys_per_heal} brinquedos libertados,Gets {freed_power.heal} life back for every {freed_power.toys_per_heal} freed toys
+SOCK_JACI_FREED,"Cada brinquedo libertado: {freed_power.per_toy%} mais dano, até {freed_power.most%}","Each freed toy: weapons deal {freed_power.per_toy%} more, up to {freed_power.most%}"
+SOCK_JACI_KEEP,Guarda {freed_power.keep%} desse bônus para a próxima onda,Keeps {freed_power.keep%} of that bonus for the next wave
+SOCK_JACI_MEND,Recupera {freed_power.heal} de vida a cada {freed_power.toys_per_heal} brinquedos libertados,Gets {freed_power.heal} life back for every {freed_power.toys_per_heal} toys freed
 SOCK_JACI_PARTS,Costura peças de brinquedo nas armas,Sews toy parts into the weapons
 SOCK_JACI_ALONE,Nunca tem aliados,Never has allies
-SOCK_JACI_HEAL,A cura entre as ondas é {wave_heal_factor-%} menor,Healing between waves is {wave_heal_factor-%} smaller
+SOCK_JACI_HEAL,Cura {wave_heal_factor-%} menor entre as ondas,Heals {wave_heal_factor-%} less between waves
 SOCK_BEBE_SPEED,{mod.GUARDIAN_SPEED%} mais velocidade e {body_scale%} do tamanho,{mod.GUARDIAN_SPEED%} more speed and {body_scale%} of the size
 SOCK_BEBE_DODGE,"Desviar no último instante explode ({dodge_blast.damage} de dano em {dodge_blast.radius} m) e dá {dodge_blast.crit_per_dodge%} de crítico até o fim da onda, no máximo {dodge_blast.crit_most%}","A last-instant dodge explodes ({dodge_blast.damage} damage within {dodge_blast.radius} m) and gives {dodge_blast.crit_per_dodge%} critical until the wave ends, {dodge_blast.crit_most%} at most"
 SOCK_BEBE_LIFE,A vida nunca passa de {max_hp_limit},Life never goes above {max_hp_limit}
@@ -739,3 +737,41 @@ PART_CURUPIRA,Prato de Macaco,Monkey Cymbal
 PART_CURUPIRA_RULE,{stun_chance%} de chance de atordoar por {stun_seconds} s.,{stun_chance%} chance to stun for {stun_seconds} s.
 PART_MULA,Roda de Carrinho,Car Wheel
 PART_MULA_RULE,O golpe deixa fogo no chão por {fire.lifetime} s.,The blow leaves fire on the ground for {fire.lifetime} s.
+STATS_TITLE,Atributos,Attributes
+STATS_MORE_CHANGE,Ver todos: mais %d mudam,See them all: %d more change
+SEW_TAB,Mesa de Costura,Sewing Table
+SEW_THREADS,Linhas Douradas,Golden Threads
+SEW_PICK,Escolha dois brinquedos,Pick two toys
+SEW_PICK_WHY,"Costurados com Linha Dourada, eles viram um Remendado: maior, com um poder novo.","Sewn with Golden Thread, they become a Patchwork: bigger, with a new power."
+SEW_PICK_PART,Escolha uma peça,Pick a piece
+SEW_PICK_PART_WHY,Cada brinquedo que você liberta deixa uma peça. Costure peças iguais numa arma para ela ganhar um efeito.,Each toy you free leaves a piece. Sew equal pieces onto a weapon to give it an effect.
+SEW_MYSTERY,Quem será?,Who can it be?
+SEW_HINT,Dizem que ele %s. Costure para descobrir!,They say it %s. Sew it to find out!
+SEW_BUTTON,Costurar,Sew
+SEW_LEVEL,Nível %d,Level %d
+SEW_FORCE,de Força,Force
+SEW_PIECES,peças,pieces
+SEW_FROM_WAVE,Onda %d,Wave %d
+SEW_LIVING,Na turma: %d/%d,In the crew: %d/%d
+SEW_WEAPONS,Suas armas:,Your weapons:
+SEW_NEED_THREAD,Falta uma Linha Dourada: derrote um brinquedo de elite ou um chefe.,You need a Golden Thread: defeat an elite toy or a boss.
+SEW_NEED_FORCE,Faltam %d de Força de %s.,You need %d more Force of %s.
+SEW_NEED_PIECES,Faltam %d peças de %s.,You need %d more pieces of %s.
+SEW_NEED_PLACE,Já são %d Remendados. Só cabe outro quando um se descosturar.,You already have %d Patchworks. Another one fits when one comes apart.
+SEW_TOP,Já está no nível máximo.,Already at the top level.
+SEW_TAKEN,Esta arma já tem uma peça.,This weapon already has a piece.
+SEW_GO_ON,Continuar,Continue
+SEW_GUIDE_OPEN,Você tem uma Linha Dourada! Abra a Mesa de Costura.,You have a Golden Thread! Open the Sewing Table.
+SEW_GUIDE_CHOOSE,Escolha dois brinquedos da sua turma.,Pick two toys from your crew.
+SEW_GUIDE_SEW,Costure! Os dois viram um só.,Sew! The two become one.
+SEW_GUIDE_PIECE,Escolha uma peça dos brinquedos que você libertou.,Pick a piece of the toys you freed.
+SEW_GUIDE_SEW_PIECE,Costure a peça na sua arma!,Sew the piece onto your weapon!
+UNIT_SAPO_SHORT,Sapo,Frog
+UNIT_MORCEGO_SHORT,Aviãozinho,Plane
+UNIT_ONCA_SHORT,Dinossauro,Dinosaur
+UNIT_SACI_SHORT,Pião,Top
+UNIT_CURUPIRA_SHORT,Macaco,Monkey
+UNIT_MULA_SHORT,Carrinho,Car
+TOAST_THREAD,Linha Dourada! Leve-a à Mesa de Costura na loja,Golden Thread! Take it to the Sewing Table in the shop
+TOAST_PATCH_FELL,%s se descosturou! Costure de novo: ele volta com o mesmo nível,%s came apart! Sew it again: it comes back at the same level
+TOAST_ALBUM_FULL,"Álbum dos Remendados completo! Sua turma ganhou roupa de retalhos","Patchwork album complete! Your crew now wears patches"

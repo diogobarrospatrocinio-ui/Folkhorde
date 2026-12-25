@@ -13,6 +13,7 @@ script = ExtResource("1_unit_data")
 hud_icon = ExtResource("hud_icon")
 id = &"saci"
 display_name_key = &"UNIT_SACI_NAME"
+short_name_key = &"UNIT_SACI_SHORT"
 tag_key = &"UNIT_SACI_TAG"
 role = 0
 first_wave = 6

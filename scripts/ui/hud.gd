@@ -37,6 +37,8 @@ var dodge_blast: DodgeBlast
 var ability: GuardianAbility
 ## The holey sock: toys set free in the wave take the place of the crew.
 var freed: FreedPower
+## The Mesa de Costura (null in tests that only need the basics).
+var patchworks: PatchworkSystem
 ## Formation in use (null = hidden, before the unlock).
 var formation: FormationData:
 	set(value):
@@ -57,6 +59,7 @@ var _crew: CrewPatch
 var _wave: WaveTag
 var _scraps: ScrapsPatch
 var _pause: PauseButton
+var _patches: PatchworkRow
 var _sparks: ScrapSparks
 var _names: Dictionary[Control, Label] = {}
 var _names_left: float = 0.0
@@ -176,6 +179,9 @@ func refresh() -> void:
 		_fury_label.visible = guardian.fury != null and guardian.fury.blend > 0.01 and not names_shown()
 	_refresh_wave()
 	_scraps.show_amount(GameState.luz)
+	if patchworks != null:
+		_patches.show_state(patchworks)
+		_patches.position.x = _root.size.x - SafeArea.margins(_root.size).z - _patches.size.x - 22.0
 	if level_up != null:
 		_tape.show_progress(level_up.progress())
 		_level.show_text(tr(&"HUD_LEVEL_SHORT") % level_up.level)
@@ -208,7 +214,7 @@ func _refresh_crew() -> void:
 			_toy = crowd.unit_types[common].hud_icon
 		elif _toy == null:
 			_toy = crowd.unit_types[0].hud_icon
-	_crew.show_crew(crowd.ally_count, crowd.ally_cap, _toy)
+	_crew.show_crew(crowd.ally_count - crowd.sewn_count, crowd.ally_cap, _toy)
 
 
 func _refresh_wave() -> void:
@@ -274,6 +280,8 @@ func used_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = []
 	for piece: Control in [_level, _life, _crew, _wave, _scraps] as Array[Control]:
 		rects.append(Rect2(piece.position, piece.size))
+	if _patches.visible:
+		rects.append(Rect2(_patches.position, _patches.size))
 	return rects
 
 
@@ -297,9 +305,11 @@ func _build() -> void:
 	_wave = WaveTag.new()
 	_scraps = ScrapsPatch.new()
 	_pause = PauseButton.new()
+	_patches = PatchworkRow.new()
+	_patches.visible = false
 	_pause.pressed.connect(pause_pressed.emit)
 	for entry: Array in [[_tape, "Tape", &""], [_level, "Level", &"HUD_NAME_LEVEL"], [_crew, "Crew", &"HUD_NAME_CREW"], [_life, "Life", &"HUD_NAME_LIFE"],
-			[_wave, "Wave", &"HUD_NAME_TIME"], [_scraps, "Scraps", &"HUD_NAME_SCRAPS"], [_pause, "Pause", &"HUD_NAME_PAUSE"]]:
+			[_wave, "Wave", &"HUD_NAME_TIME"], [_scraps, "Scraps", &"HUD_NAME_SCRAPS"], [_pause, "Pause", &"HUD_NAME_PAUSE"], [_patches, "Patches", &""]]:
 		var piece: Control = entry[0] as Control
 		piece.name = entry[1] as String
 		_root.add_child(piece)
@@ -378,6 +388,7 @@ func _place() -> void:
 	_wave.position = Vector2((view.x - _wave.size.x) * 0.5, safe.y + 2.0)
 	_pause.position = Vector2(right - _pause.size.x - 22.0, safe.y + 28.0)
 	_scraps.position = Vector2(right - 310.0, safe.y + 34.0)
+	_patches.position.y = safe.y + 124.0
 	_skills.position = Vector2(right - _skills.size.x - MARGIN, view.y - safe.w - _skills.size.y - 14.0)
 	_fps_label.position = Vector2(left + MARGIN, view.y - safe.w - 44.0)
 	_fury_label.position = Vector2(_crew.position.x + _crew.size.x + 12.0, _crew.position.y + 26.0)

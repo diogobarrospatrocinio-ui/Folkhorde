@@ -13,6 +13,7 @@ script = ExtResource("1_unit_data")
 hud_icon = ExtResource("hud_icon")
 id = &"mula"
 display_name_key = &"UNIT_MULA_NAME"
+short_name_key = &"UNIT_MULA_SHORT"
 tag_key = &"UNIT_MULA_TAG"
 role = 2
 first_wave = 11

@@ -22,6 +22,9 @@ const WAVE_OF_A_VICTORY: int = 15
 const ALL_SOCKS: Array[StringName] = [&"ibere", &"general", &"jaci", &"bebe"]
 const NIGHTS: NightSet = preload("res://data/modes/night_set.tres")
 const CHALLENGES: ChallengeSet = preload("res://data/challenges/challenge_set.tres")
+## Look of the crew earned with the page of the Remendados.
+const LOOK_PATCHES: StringName = &"turma_costurada"
+const PATCHWORKS: PatchworkConfig = preload("res://data/patchwork_config.tres")
 
 ## The file in use; empty = memory only.
 var path: String = ""
@@ -31,6 +34,8 @@ var load_result: String = "missing"
 var _done: Dictionary[StringName, bool] = {}
 var _progress: Dictionary[StringName, int] = {}
 var _evolutions: Dictionary[StringName, bool] = {}
+## Recipes of the Mesa de Costura made at least once.
+var _recipes: Dictionary[StringName, bool] = {}
 var _records: Dictionary[String, int] = {}
 ## The last night open (winning one opens the next).
 var _night: int = 1
@@ -129,6 +134,9 @@ func to_dictionary() -> Dictionary:
 	var found: Array[String] = []
 	for evolution: StringName in _evolutions:
 		found.append(String(evolution))
+	var recipes: Array[String] = []
+	for recipe: StringName in _recipes:
+		recipes.append(String(recipe))
 	var sock_nights: Dictionary = {}
 	for sock: StringName in _sock_nights:
 		sock_nights[String(sock)] = _sock_nights[sock]
@@ -137,7 +145,7 @@ func to_dictionary() -> Dictionary:
 		sock_waves[String(sock)] = _sock_waves[sock]
 	return {
 		"sock_nights": sock_nights, "sock_waves": sock_waves,
-		"version": VERSION, "unlocked": unlocked, "challenges": challenges, "evolutions": found,
+		"version": VERSION, "unlocked": unlocked, "challenges": challenges, "evolutions": found, "recipes": recipes,
 		"night": _night, "records": records, "looks": looks, "settings": _settings.duplicate(),
 	}
 
@@ -157,6 +165,9 @@ func from_dictionary(data: Dictionary) -> void:
 	for evolution: Variant in _array_of(data, "evolutions"):
 		if evolution is String:
 			_evolutions[StringName(evolution as String)] = true
+	for recipe: Variant in _array_of(data, "recipes"):
+		if recipe is String and PATCHWORKS.recipe(StringName(recipe as String)) != null:
+			_recipes[StringName(recipe as String)] = true
 	var records: Dictionary = _dictionary_of(data, "records")
 	for key: String in RECORD_KEYS:
 		_records[key] = maxi(_int_of(records, key), 0)
@@ -245,6 +256,31 @@ func find_evolution(evolution_id: StringName) -> void:
 	if not _evolutions.has(evolution_id):
 		_evolutions[evolution_id] = true
 		_dirty = true
+
+
+## A recipe was sewn: the Mesa and the album show everything about it from now on.
+## True = it was the last one missing: the look of the crew made of patches is unlocked (and on).
+func find_recipe(recipe_id: StringName) -> bool:
+	if _recipes.has(recipe_id):
+		return false
+	_recipes[recipe_id] = true
+	_dirty = true
+	if not all_recipes():
+		return false
+	_looks[LOOK_PATCHES] = true
+	return true
+
+
+func all_recipes() -> bool:
+	return _recipes.size() >= PATCHWORKS.recipes.size()
+
+
+func knows_recipe(recipe_id: StringName) -> bool:
+	return _recipes.get(recipe_id, false)
+
+
+func recipes_known() -> int:
+	return _recipes.size()
 
 
 func has_found(evolution_id: StringName) -> bool:
@@ -392,6 +428,9 @@ func unlock_everything() -> void:
 				_looks[look] = true
 	for evolution: EvolutionData in CHALLENGES.evolutions:
 		_evolutions[evolution.id] = true
+	for recipe: PatchworkData in PATCHWORKS.recipes:
+		_recipes[recipe.id] = true
+	_looks[LOOK_PATCHES] = true
 	for sock: StringName in ALL_SOCKS:
 		_sock_nights[sock] = maxi(sock_night(sock), 1)
 	_night = NIGHTS.count()
@@ -408,6 +447,7 @@ func _clear() -> void:
 	_done.clear()
 	_progress.clear()
 	_evolutions.clear()
+	_recipes.clear()
 	_records.clear()
 	_daily.clear()
 	_looks.clear()

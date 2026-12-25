@@ -18,6 +18,9 @@ const MODIFIER_LISTS: Array[StringName] = [&"passive_modifiers", &"modifiers"]
 ## (the changes of an upgrade).
 static func fill(key: StringName, data: Resource, over: Dictionary = {}) -> String:
 	var text: String = TranslationServer.translate(key)
+	# A number never leaves its unit in the line above.
+	for unit: String in ["s", "m"]:
+		text = text.replace("} " + unit, "}\u00a0" + unit)
 	for place: String in places(text):
 		text = text.replace("{%s}" % place, value_text(place, data, over))
 	return text

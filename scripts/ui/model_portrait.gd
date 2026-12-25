@@ -73,6 +73,16 @@ func wake() -> void:
 	_look.play(&"call")
 
 
+## Moves a joint of the model by hand, or plays one of its movements (ModelLook).
+func hold(clip: StringName, share: float) -> void:
+	_look.hold(clip, share)
+	_look.step(0.001)
+
+
+func play(clip: StringName) -> void:
+	_look.play(clip)
+
+
 ## Hangs limp from the clothesline, drawn once.
 func sleep() -> void:
 	_look.play(&"hang")

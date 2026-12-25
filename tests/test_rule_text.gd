@@ -98,15 +98,15 @@ func test_the_ficha_tells_everything() -> void:
 				assert_true(told.contains(rule[1] as String), "%s: the ficha tells %s" % [sock.id, rule[1]])
 
 
-func test_what_arrives_later_stays_out_of_the_ficha() -> void:
-	var waiting: int = 0
+## Parte 2 turned on the lines that spoke of the Remendados and of the pieces on the weapons.
+func test_every_line_of_the_ficha_is_shown() -> void:
+	var shown: String = ""
 	for sock: GuardianData in SOCKS.socks:
-		var shown: PackedStringArray = sock.card_texts(true) + sock.card_texts(false)
 		for line: SockLineData in sock.card_lines:
-			if not line.ready:
-				waiting += 1
-				assert_false(shown.has(RuleText.fill(line.key, sock)), "%s is not shown yet" % line.key)
-	assert_true(waiting >= 4, "the lines of Parte 2 are written and wait (%d)" % waiting)
+			assert_true(line.ready, "%s is shown" % line.key)
+		shown += "\n".join(sock.card_texts(true)) + "\n"
+	for text: String in ["Remendados custam 4 de Força", "Começa com 1 Linha Dourada", "Até 6 Remendados", "Costura peças de brinquedo nas armas"]:
+		assert_true(shown.contains(text), text)
 
 
 func test_changing_the_data_changes_the_text() -> void:

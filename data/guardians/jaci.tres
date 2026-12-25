@@ -64,7 +64,7 @@ ready = true
 script = ExtResource("line")
 good = true
 key = &"SOCK_JACI_PARTS"
-ready = false
+ready = true
 
 [sub_resource type="Resource" id="L3"]
 script = ExtResource("line")

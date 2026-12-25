@@ -41,7 +41,7 @@ ready = true
 script = ExtResource("line")
 good = true
 key = &"SOCK_GENERAL_PATCH"
-ready = false
+ready = true
 
 [sub_resource type="Resource" id="L3"]
 script = ExtResource("line")

@@ -24,13 +24,13 @@ value = -0.15
 script = ExtResource("line")
 good = true
 key = &"SOCK_IBERE_STITCH"
-ready = false
+ready = true
 
 [sub_resource type="Resource" id="L1"]
 script = ExtResource("line")
 good = true
 key = &"SOCK_IBERE_THREAD"
-ready = false
+ready = true
 
 [sub_resource type="Resource" id="L2"]
 script = ExtResource("line")

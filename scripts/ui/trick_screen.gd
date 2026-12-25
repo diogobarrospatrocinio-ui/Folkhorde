@@ -43,9 +43,7 @@ func open_for(runner: GuardianAbility, wave: int) -> bool:
 	_cards.clear()
 	_title.text = tr(&"TRICK_UPGRADE_TITLE") % tr(trick.name_key)
 	for k: int in _upgrades.size():
-		var upgrade: TrickUpgradeData = _upgrades[k]
-		var card: Button = ChoiceCard.make(trick.icon, trick.color, ability.learned.size() + 1, tr(upgrade.name_key),
-			tr(trick.name_key), upgrade.rule_text(trick), k, CARD_SIZE)
+		var card: Button = card_for(trick, _upgrades[k], ability.learned.size() + 1, k)
 		card.pressed.connect(choose.bind(k))
 		_box.add_child(card)
 		_cards.append(card)
@@ -53,6 +51,11 @@ func open_for(runner: GuardianAbility, wave: int) -> bool:
 	AudioManager.play_sfx(&"level_up")
 	UiStyle.focus(_cards[0])
 	return true
+
+
+static func card_for(trick: TrickData, upgrade: TrickUpgradeData, rank: int, index: int) -> Button:
+	return ChoiceCard.make(trick.icon, trick.color, rank, TranslationServer.translate(upgrade.name_key),
+		TranslationServer.translate(trick.name_key), upgrade.rule_text(trick), index, CARD_SIZE)
 
 
 func choose(index: int) -> void:

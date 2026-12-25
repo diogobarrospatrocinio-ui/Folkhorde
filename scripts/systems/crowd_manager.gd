@@ -311,6 +311,8 @@ var _phase: PackedFloat32Array
 var _damage: PackedFloat32Array
 ## Seconds left of the absorption flash ("threw itself in front of the Guardian").
 var _flash: PackedFloat32Array
+## A new Grandão is in the air until this instant (only drawn).
+var _jump_until: PackedFloat32Array
 # Lunge (leap / dash): seconds left, total seconds, arc height, fixed velocity.
 var _lunge_time: PackedFloat32Array
 var _lunge_total: PackedFloat32Array
@@ -558,9 +560,10 @@ func has_outline() -> bool:
 
 
 ## Look "Horda Encantada" (challenge 10): lines of light run over the golden allies.
-func set_ally_look(on: bool) -> void:
+## 0 = none, 1 = glitter, 2 = made of patches (the album of the Remendados).
+func set_ally_look(look: int) -> void:
 	for material: ShaderMaterial in _materials:
-		material.set_shader_parameter(PARAM_ALLY_LOOK, 1.0 if on else 0.0)
+		material.set_shader_parameter(PARAM_ALLY_LOOK, float(look))
 
 
 ## High: full models with their outline. Low: light models without it. Nothing else changes.
@@ -663,6 +666,7 @@ func spawn_unit(type_index: int, team: int, at: Vector3, level: int = 1) -> int:
 	_flash[i] = 0.0
 	_size_mult[i] = 1.0
 	_drain_time[i] = 0.0
+	_jump_until[i] = 0.0
 	_drain_total[i] = 0.0
 	_leader[i] = -1
 	_guard_seat[i] = -1
@@ -1493,6 +1497,7 @@ func fuse(type_index: int, level: int) -> int:
 	if veteran >= 0:
 		fusions_total += 1
 		_flash[veteran] = config.absorb_flash_seconds
+		_jump_until[veteran] = sim_time + config.big_jump_seconds
 		last_fusion_position = _position[veteran]
 		EventBus.units_merged.emit(unit_types[type_index].id, level + 1)
 	return veteran
@@ -3369,6 +3374,9 @@ func _write_render_buffers() -> void:
 			buf[o + 3] = p.x
 			buf[o + 7] = p.y
 			buf[o + 11] = p.z
+			if _jump_until[unit_owner] > sim_time:
+				var u: float = 1.0 - (_jump_until[unit_owner] - sim_time) / config.big_jump_seconds
+				buf[o + 7] += config.big_jump_height * absf(sin(u * PI * 1.5)) * (1.0 - u * 0.5)
 			var f: Vector2 = _facing[unit_owner]
 			buf[o + 18] = f.x
 			buf[o + 19] = f.y
@@ -3520,6 +3528,7 @@ func _allocate_units() -> void:
 	_phase = _floats(n)
 	_damage = _floats(n)
 	_flash = _floats(n)
+	_jump_until = _floats(n)
 	_lunge_time = _floats(n)
 	_lunge_total = _floats(n)
 	_lunge_arc = _floats(n)

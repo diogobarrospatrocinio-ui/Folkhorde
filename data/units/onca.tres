@@ -13,6 +13,7 @@ script = ExtResource("1_unit_data")
 hud_icon = ExtResource("hud_icon")
 id = &"onca"
 display_name_key = &"UNIT_ONCA_NAME"
+short_name_key = &"UNIT_ONCA_SHORT"
 tag_key = &"UNIT_ONCA_TAG"
 role = 0
 first_wave = 4

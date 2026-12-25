@@ -95,6 +95,9 @@ extends Resource
 ## WHEN_FULL: 3 allies of the same type and level merge when a conversion finds the horde
 ## full (the design's "limite e fusão"). ALWAYS: they merge as soon as 3 exist.
 enum FusionMode { WHEN_FULL, ALWAYS }
+## A new Grandão jumps for joy (only looks).
+@export_range(0.05, 3.0, 0.05, "suffix:s") var big_jump_seconds: float = 0.7
+@export_range(0.0, 5.0, 0.05, "suffix:m") var big_jump_height: float = 1.1
 @export var fusion_mode: FusionMode = FusionMode.WHEN_FULL
 ## How many identical allies merge into one veteran.
 @export_range(2, 10, 1) var fusion_count: int = 3

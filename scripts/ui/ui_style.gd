@@ -125,7 +125,7 @@ static func focus(control: Control) -> void:
 	var id: int = control.get_instance_id()
 	(func() -> void:
 		var target: Control = instance_from_id(id) as Control if is_instance_id_valid(id) else null
-		if target != null and target.is_inside_tree() and target.is_visible_in_tree():
+		if target != null and target.is_inside_tree() and target.is_visible_in_tree() and target.focus_mode != Control.FOCUS_NONE:
 			target.grab_focus()).call_deferred()
 
 

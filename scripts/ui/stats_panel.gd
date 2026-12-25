@@ -1,30 +1,22 @@
 class_name StatsPanel
 extends PanelContainer
-## The attributes of the run: the four most useful for the sock of the run and, with one tap, the
-## 14 of them. A tap on one explains it in a sentence. With an offer selected, the ones it changes
-## are shown too, before and after: green when it gets better, red when it gets worse.
+## The attributes in sight in the shop: only the four most useful for the sock of the run, large.
+## A tap on one of them, or on the button, opens the sheet with the 14 (StatsSheet). For a weapon,
+## a line tells what its family gives.
 
-const COLUMNS: int = 3
-const ROWS: int = 5
-const FONT_SIZE: int = 23
-const CELL: Vector2 = Vector2(346.0, 40.0)
+const CELL: Vector2 = Vector2(255.0, 54.0)
+const FONT_SIZE: int = 27
+const WIDTH: float = 578.0
+const FAMILY_ROOM: Vector2 = Vector2(520.0, 66.0)
 
-## What the flat stats start from (hp of the guardian, limit of the horde...): Main fills it.
+## Main fills these three.
 var bases: Dictionary = {}
-## Where a flat stat stops for this sock (the life of the baby one): Main fills it.
 var limits: Dictionary = {}
-## The four of the sock of the run (GuardianData.main_stats).
 var main_stats: Array[StatModifierData.Stat] = []
-var open: bool = false
-## The one that is explained, or -1.
-var explained: int = -1
+## The sheet over the shop (null outside of it).
+var sheet: StatsSheet
 
-var _grid: GridContainer
-var _cells: Dictionary[StatModifierData.Stat, Button] = {}
-var _values: Dictionary[StatModifierData.Stat, RichTextLabel] = {}
-var _names: Dictionary[StatModifierData.Stat, Label] = {}
-var _gap: Control
-var _about: Label
+var _grid: StatsGrid
 var _more: Button
 var _families: RichTextLabel
 var _offer: ShopOffer
@@ -32,176 +24,102 @@ var _build: RunBuild
 
 
 func _ready() -> void:
-	add_theme_stylebox_override(&"panel", Fabric.panel(Fabric.THREAD, Fabric.FELT, 0.0, 22.0))
-	var page: VBoxContainer = UiStyle.column(6, BoxContainer.ALIGNMENT_BEGIN)
+	add_theme_stylebox_override(&"panel", Fabric.panel(Fabric.THREAD, Fabric.FELT, 0.0, 28.0))
+	custom_minimum_size = Vector2(WIDTH, 0.0)
+	var page: VBoxContainer = UiStyle.column(8, BoxContainer.ALIGNMENT_BEGIN)
 	add_child(page)
-	_grid = GridContainer.new()
-	_grid.columns = COLUMNS
-	_grid.add_theme_constant_override(&"h_separation", 14)
-	_grid.add_theme_constant_override(&"v_separation", 3)
+	_grid = StatsGrid.make(CELL, FONT_SIZE, 2)
+	_grid.name = "Near"
+	_grid.stat_pressed.connect(press_stat)
 	page.add_child(_grid)
-	# Row by row: the Sock, the weapons, the crew and the powers in three columns.
-	var last: Array[StatModifierData.Stat] = StatText.CREW + StatText.POWERS
-	for row: int in ROWS:
-		for column: Array[StatModifierData.Stat] in [StatText.SOCK, StatText.WEAPONS, last] as Array[Array]:
-			if row < column.size():
-				_grid.add_child(_cell(column[row]))
-			else:
-				_gap = Control.new()
-				_gap.custom_minimum_size = CELL
-				_grid.add_child(_gap)
-	var foot: HBoxContainer = UiStyle.row(14, BoxContainer.ALIGNMENT_BEGIN)
-	page.add_child(foot)
-	_more = Fabric.sewing_button(UiStyle.button("", FONT_SIZE, Vector2(320.0, 50.0)), 26.0)
+	_more = Fabric.sewing_button(UiStyle.button("", 25, Vector2(WIDTH - 58.0, 54.0)), 20.0)
 	_more.name = "MoreStats"
 	_more.pressed.connect(press_more)
-	foot.add_child(_more)
-	_about = UiStyle.label("", FONT_SIZE, UiStyle.BONE)
-	_about.name = "About"
-	_about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_about.custom_minimum_size = Vector2(740.0, 62.0)
-	_about.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	foot.add_child(_about)
-	_families = UiStyle.rich(FONT_SIZE)
+	page.add_child(_more)
+	_families = UiStyle.rich(24)
 	_families.name = "Families"
+	_families.custom_minimum_size = FAMILY_ROOM
 	page.add_child(_families)
 
 
-func _cell(stat: StatModifierData.Stat) -> Button:
-	var cell: Button = UiStyle.button("", FONT_SIZE, CELL)
-	cell.name = "Stat_%s" % (StatModifierData.Stat.find_key(stat) as String)
-	Fabric.plate_button(cell)
-	cell.pressed.connect(press_stat.bind(stat))
-	var line: HBoxContainer = UiStyle.row(6, BoxContainer.ALIGNMENT_BEGIN)
-	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	line.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 12)
-	cell.add_child(line)
-	var words: Label = UiStyle.label("", FONT_SIZE, UiStyle.MUTED)
-	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	words.clip_text = true
-	line.add_child(words)
-	var value: RichTextLabel = UiStyle.rich(FONT_SIZE)
-	value.autowrap_mode = TextServer.AUTOWRAP_OFF
-	value.custom_minimum_size = Vector2(64.0, 0.0)
-	value.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	line.add_child(value)
-	_names[stat] = words
-	_values[stat] = value
-	_cells[stat] = cell
-	return cell
-
-
+## Opens the 14 attributes.
 func press_more() -> void:
-	open = not open
-	show_stats(_offer, _build)
+	if sheet != null:
+		sheet.open_sheet(_offer, _build)
 
 
-## The sentence of an attribute, with its value now.
 func press_stat(stat: StatModifierData.Stat) -> void:
-	for other: StatModifierData.Stat in _cells:
-		if other == stat or other == explained:
-			Fabric.plate_button(_cells[other], other == stat)
-	explained = stat
-	_explain()
+	press_more()
+	if sheet != null:
+		sheet.press_stat(stat)
 
 
-func _explain() -> void:
-	_about.text = explanation() if explained >= 0 else tr(&"STATS_TAP")
-	_about.add_theme_color_override(&"font_color", UiStyle.BONE if explained >= 0 else UiStyle.MUTED)
-
-
-func explanation() -> String:
-	var stat: StatModifierData.Stat = explained as StatModifierData.Stat
-	return StatText.explain(stat, _within(stat, GameState.stats.lasting(stat)), bases.get(stat, 0.0) as float)
-
-
-## Shows the stats now, or before and after taking [param offer].
+## Shows the attributes now, or before and after taking [param offer].
 func show_stats(offer: ShopOffer = null, build: RunBuild = null) -> void:
 	_offer = offer
 	_build = build
-	var stats: StatModifiers = GameState.stats
-	var alone: bool = build != null and build.no_allies
-	for stat: StatModifierData.Stat in _values:
-		var now: float = stats.lasting(stat)
-		var then: float = now
-		if offer != null and offer.stat_source() != &"":
-			then = stats.value_with(stat, offer.stat_source(), offer.stat_modifiers(build), offer.stat_scale(build))
-		now = _within(stat, now)
-		then = _within(stat, then)
-		_write(stat, now, then)
-		var wanted: bool = open or main_stats.is_empty() or main_stats.has(stat) or not is_equal_approx(now, then)
-		_cells[stat].visible = wanted and not (alone and StatModifierData.HORDE_STATS.has(stat))
-	_gap.visible = open
-	# Two by two while only a few are shown.
-	_grid.columns = COLUMNS if open or _shown_count() > 4 else 2
-	_more.text = tr(&"STATS_LESS") if open else tr(&"STATS_MORE")
-	_explain()
+	for grid: StatsGrid in [_grid, sheet.grid if sheet != null else null] as Array[StatsGrid]:
+		if grid != null:
+			grid.bases = bases
+			grid.limits = limits
+			grid.main_stats = main_stats
+	_grid.show_stats(offer, build, true)
+	var more: int = 0
+	for stat: StatModifierData.Stat in _grid.changed:
+		more += 0 if main_stats.is_empty() or main_stats.has(stat) else 1
+	_more.text = tr(&"STATS_MORE") if more == 0 else tr(&"STATS_MORE_CHANGE") % more
+	if sheet != null and sheet.visible:
+		sheet.show_stats(offer, build)
 
 
-## A bonus above the limit of the sock is not worth anything: the panel shows what the run has.
-func _within(stat: StatModifierData.Stat, value: float) -> float:
-	return minf(value, (limits[stat] as float) - (bases.get(stat, 0.0) as float)) if limits.has(stat) else value
-
-
-func _shown_count() -> int:
-	var count: int = 0
-	for stat: StatModifierData.Stat in _cells:
-		count += 1 if _cells[stat].visible else 0
-	return count
-
-
-## The families of weapons: how many different ones of each are in hand and, for the weapon
-## selected, what two and three of them give.
+## The family of the weapon selected: how many of it are in hand and what two and three give.
 func show_families(build: RunBuild, chosen: WeaponOffer = null) -> void:
-	var counts: PackedStringArray = PackedStringArray()
-	var gains: PackedStringArray = PackedStringArray()
-	for family: WeaponFamilyData in WeaponFamilies.SET.families:
-		var now: int = WeaponFamilies.kinds(build, family.id)
-		var mine: bool = chosen != null and chosen.weapon.family == family.id
-		var then: int = WeaponFamilies.kinds(build, family.id, chosen.weapon) if mine and (build == null or build.has_weapon_room()) else now
-		var text: String = "%s %s/%d" % [tr(family.name_key), str(now) if then == now else "%d → %d" % [now, then], WeaponFamilyData.TOP]
-		counts.append(StatText.paint(text, family.color if now > 0 or mine else UiStyle.MUTED))
-		if not mine:
-			continue
-		for count: int in [2, 3]:
-			var parts: PackedStringArray = PackedStringArray()
-			for modifier: StatModifierData in family.modifiers_for(count):
-				if not (build != null and build.no_allies and StatModifierData.HORDE_STATS.has(modifier.stat)):
-					parts.append(StatText.line(modifier))
-			gains.append(StatText.paint("%s %s" % [tr(&"FAMILY_WITH") % count, ", ".join(parts)], UiStyle.GOLD if mini(then, WeaponFamilyData.TOP) == count else UiStyle.MUTED))
-	if gains.is_empty():
-		gains.append(StatText.paint(tr(&"FAMILY_RULE"), UiStyle.MUTED))
-	_families.text = "%s\n%s" % ["   ".join(counts), "\n".join(gains)]
+	Fabric.fill_rich(_families, family_text(build, chosen), 25, 18, FAMILY_ROOM)
+	if sheet != null:
+		sheet.show_families(build, chosen)
 
 
-func _write(stat: StatModifierData.Stat, now: float, then: float) -> void:
-	_names[stat].text = StatText.name_of(stat)
-	var text: String = StatText.paint(text_of(stat, now), UiStyle.BONE if is_zero_approx(now) else _tint(stat, now))
-	var changes: bool = not is_equal_approx(now, then)
-	if changes:
-		text = "%s → %s" % [text, StatText.paint(text_of(stat, then), UiStyle.MOSS if StatText.is_good(stat, then - now) else UiStyle.RED)]
-	_names[stat].add_theme_color_override(&"font_color", Fabric.CREAM if changes or main_stats.has(stat) else Fabric.THREAD)
-	_values[stat].text = text
+static func family_text(build: RunBuild, chosen: WeaponOffer) -> String:
+	if chosen == null:
+		return StatText.paint(TranslationServer.translate(&"FAMILY_RULE"), UiStyle.MUTED)
+	var family: WeaponFamilyData = WeaponFamilies.SET.find(chosen.weapon.family)
+	if family == null:
+		return ""
+	# Only the next prize: the sheet has both.
+	return "%s\n%s" % [count_text(build, family, chosen), gains(build, family, chosen)[1 if _then(build, family, chosen) > 2 else 0]]
 
 
-func _tint(stat: StatModifierData.Stat, value: float) -> Color:
-	return UiStyle.MOSS if StatText.is_good(stat, value) else UiStyle.RED
+## "Alfaiataria 1 → 2/3".
+static func count_text(build: RunBuild, family: WeaponFamilyData, chosen: WeaponOffer) -> String:
+	var now: int = WeaponFamilies.kinds(build, family.id)
+	var mine: bool = chosen != null and chosen.weapon.family == family.id
+	var then: int = _then(build, family, chosen) if mine else now
+	var text: String = "%s %s/%d" % [TranslationServer.translate(family.name_key), str(now) if then == now else "%d → %d" % [now, then], WeaponFamilyData.TOP]
+	return StatText.paint(text, family.color if now > 0 or mine else UiStyle.MUTED)
 
 
-func text_of(stat: StatModifierData.Stat, value: float) -> String:
-	return StatText.text_of(stat, value, bases.get(stat, 0.0) as float)
-
-
-## The text of a line, without colours (tests).
-func line_text(stat: StatModifierData.Stat) -> String:
-	return _values[stat].get_parsed_text()
-
-
-## What is on the screen now (tests).
-func shown() -> Array[StatModifierData.Stat]:
-	var out: Array[StatModifierData.Stat] = []
-	for stat: StatModifierData.Stat in _cells:
-		if _cells[stat].visible:
-			out.append(stat)
+## What two and three weapons of the family give, the one reached now in gold.
+static func gains(build: RunBuild, family: WeaponFamilyData, chosen: WeaponOffer) -> PackedStringArray:
+	var out: PackedStringArray = PackedStringArray()
+	for count: int in [2, 3]:
+		var parts: PackedStringArray = PackedStringArray()
+		for modifier: StatModifierData in family.modifiers_for(count):
+			if not (build != null and build.no_allies and StatModifierData.HORDE_STATS.has(modifier.stat)):
+				parts.append(StatText.line(modifier))
+		out.append(StatText.paint("%s %s" % [TranslationServer.translate(&"FAMILY_WITH") % count, ", ".join(parts)],
+			UiStyle.GOLD if mini(_then(build, family, chosen), WeaponFamilyData.TOP) == count else UiStyle.MUTED))
 	return out
+
+
+static func _then(build: RunBuild, family: WeaponFamilyData, chosen: WeaponOffer) -> int:
+	return WeaponFamilies.kinds(build, family.id, chosen.weapon if chosen != null and (build == null or build.has_weapon_room()) else null)
+
+
+## The value of a line, without colours (tests).
+func line_text(stat: StatModifierData.Stat) -> String:
+	return _grid.line_text(stat)
+
+
+## What is in sight now (tests).
+func shown() -> Array[StatModifierData.Stat]:
+	return _grid.shown()

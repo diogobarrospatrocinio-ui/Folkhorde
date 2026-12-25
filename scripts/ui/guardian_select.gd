@@ -10,15 +10,26 @@ signal chosen(guardian: GuardianData)
 
 const NIGHTS: NightSet = preload("res://data/modes/night_set.tres")
 const CHIMES: ChimeConfig = preload("res://data/chime_config.tres")
-const TEXT_WIDTH: float = 1270.0
-## The words that decide: they have to be read on a phone.
-const BIG_TEXT: int = 44
-const RULE_TEXT: int = 38
+## The screen is drawn for the whole window of a phone (about 2300 x 1056).
+const TEXT_WIDTH: float = 1240.0
+const PANEL_HEIGHT: float = 592.0
+## The words that decide take all the room there is: they have to be read on a phone.
+## The lines keep a little away from the seam.
+const LINE_WIDTH: float = 1196.0
+const LINES_ROOM: float = 428.0
+const BIG_TEXT: int = 62
+const SMALLEST_TEXT: int = 40
+const LINE_GAP: int = 2
+const BAD_GAP: int = 40
+const RULE_TEXT: int = 46
+const RULE_SMALLEST: int = 32
+const RULE_ROOM: Vector2 = Vector2(952.0, 188.0)
 const BUTTON_HEIGHT: float = 88.0
-const PICK_SIZE: Vector2 = Vector2(94.0, 94.0)
+const TOP_WIDTH: float = 600.0
+const PICK_SIZE: Vector2 = Vector2(92.0, 92.0)
 const PICK_ICON: float = 72.0
 const ROW_NAME_WIDTH: float = 190.0
-const DETAIL_SIZE: Vector2 = Vector2(1000.0, 330.0)
+const DETAIL_SIZE: Vector2 = Vector2(1000.0, 292.0)
 
 var socks: SockSet
 var line: Clothesline
@@ -32,7 +43,7 @@ var chime: ChimeData
 var _title: Label
 var _name: Label
 var _good: VBoxContainer
-var _bad: VBoxContainer
+var _bad: HFlowContainer
 var _more: Button
 var _rows: Dictionary[StringName, HBoxContainer] = {}
 var _weapon_buttons: Array[Button] = []
@@ -54,33 +65,52 @@ func _ready() -> void:
 	add_child(back)
 	var box: VBoxContainer = UiStyle.column(8)
 	add_child(UiStyle.fit(box, 12.0))
-	_title = UiStyle.heading("", 54)
-	box.add_child(_title)
+	var top: HBoxContainer = UiStyle.row(18)
+	box.add_child(top)
 	line = Clothesline.new()
 	line.name = "Clothesline"
 	line.picked.connect(choose)
 	line.looked_at.connect(look_at_sock)
-	box.add_child(line)
-	var middle: HBoxContainer = UiStyle.row(30)
+	top.add_child(line)
+	# What to play today stays in the corner the rope leaves free.
+	var corner: VBoxContainer = UiStyle.column(14)
+	corner.custom_minimum_size = Vector2(TOP_WIDTH, 0.0)
+	top.add_child(corner)
+	_title = UiStyle.heading("", 72)
+	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	corner.add_child(_title)
+	_mode = Fabric.sewing_button(UiStyle.button("", 38, Vector2(TOP_WIDTH, BUTTON_HEIGHT)), 24.0)
+	_mode.name = "Mode"
+	_mode.pressed.connect(press_mode)
+	corner.add_child(_mode)
+	_mode_hint = UiStyle.label("", 34, Fabric.THREAD)
+	_mode_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_mode_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	corner.add_child(_mode_hint)
+	var middle: HBoxContainer = UiStyle.row(24)
 	box.add_child(middle)
 	var about: PanelContainer = PanelContainer.new()
 	about.name = "About"
 	about.add_theme_stylebox_override(&"panel", Fabric.panel(UiStyle.GOLD, Fabric.FELT, 0.0, 28.0))
+	about.custom_minimum_size = Vector2(0.0, PANEL_HEIGHT)
 	middle.add_child(about)
 	var words: VBoxContainer = UiStyle.column(6)
 	words.custom_minimum_size = Vector2(TEXT_WIDTH, 0.0)
 	about.add_child(words)
 	var head: HBoxContainer = UiStyle.row(40)
 	words.add_child(head)
-	_name = UiStyle.heading("", 60)
+	_name = UiStyle.heading("", 68)
 	head.add_child(_name)
 	_more = Fabric.sewing_button(UiStyle.button_key(&"SOCK_MORE", 36, Vector2(290.0, 76.0)))
 	_more.name = "More"
 	_more.pressed.connect(open_details)
 	head.add_child(_more)
-	_good = UiStyle.column(3)
+	_good = UiStyle.column(LINE_GAP)
 	words.add_child(_good)
-	_bad = UiStyle.column(3)
+	_bad = HFlowContainer.new()
+	_bad.alignment = FlowContainer.ALIGNMENT_CENTER
+	_bad.add_theme_constant_override(&"h_separation", BAD_GAP)
+	_bad.add_theme_constant_override(&"v_separation", LINE_GAP)
 	words.add_child(_bad)
 	var side: VBoxContainer = UiStyle.column(8)
 	middle.add_child(side)
@@ -97,11 +127,11 @@ func _ready() -> void:
 	var detail: PanelContainer = PanelContainer.new()
 	detail.name = "Detail"
 	detail.custom_minimum_size = DETAIL_SIZE
-	detail.add_theme_stylebox_override(&"panel", Fabric.panel(Fabric.THREAD, Fabric.FELT, 0.0, 24.0))
+	detail.add_theme_stylebox_override(&"panel", Fabric.panel(Fabric.THREAD, Fabric.FELT, 0.0, 22.0))
 	side.add_child(detail)
 	var told: VBoxContainer = UiStyle.column(4, BoxContainer.ALIGNMENT_BEGIN)
 	detail.add_child(told)
-	_detail_name = UiStyle.label("", 42, UiStyle.GOLD)
+	_detail_name = UiStyle.label("", 46, UiStyle.GOLD)
 	told.add_child(_detail_name)
 	_detail = UiStyle.rich(RULE_TEXT)
 	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -112,17 +142,10 @@ func _ready() -> void:
 	back_button.name = "Back"
 	back_button.pressed.connect(close_screen)
 	row.add_child(back_button)
-	_mode = Fabric.sewing_button(UiStyle.button("", 38, Vector2(780.0, BUTTON_HEIGHT)))
-	_mode.name = "Mode"
-	_mode.pressed.connect(press_mode)
-	row.add_child(_mode)
-	_start = Fabric.sewing_button(UiStyle.button_key(&"MENU_START", 46, Vector2(460.0, BUTTON_HEIGHT)))
+	_start = Fabric.sewing_button(UiStyle.button_key(&"MENU_START", 46, Vector2(700.0, BUTTON_HEIGHT)))
 	_start.name = "Start"
 	_start.pressed.connect(press_start)
 	row.add_child(_start)
-	_mode_hint = UiStyle.label("", 32, Fabric.THREAD)
-	_mode_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(_mode_hint)
 	details = SockDetails.new()
 	details.name = "Details"
 	details.closed.connect(_on_details_closed)
@@ -286,27 +309,53 @@ func _show_sock() -> void:
 	_name.text = tr(guardian.display_name_key) if open else "???"
 	_name.add_theme_color_override(&"font_color", guardian.color if open else UiStyle.MUTED)
 	var locked: PackedStringArray = PackedStringArray() if open else PackedStringArray([tr(&"MENU_UNLOCK_BY") % tr(SaveSystem.CHALLENGES.challenge_for(guardian.id).goal_key)])
-	_fill_lines(_good, guardian.card_texts(true) if open else locked, "+", UiStyle.MOSS)
-	_fill_lines(_bad, guardian.card_texts(false) if open else PackedStringArray(), "–", UiStyle.RED)
+	var good: PackedStringArray = guardian.card_texts(true) if open else locked
+	var bad: PackedStringArray = guardian.card_texts(false) if open else PackedStringArray()
+	var letters: int = letters_for(good, bad)
+	_fill_lines(_good, good, "+", UiStyle.MOSS, letters)
+	_fill_lines(_bad, bad, "–", UiStyle.RED, letters)
 	_more.visible = open
 	_start.disabled = not open
 	_fill_picks()
 
 
-func _line_of(box: VBoxContainer, font_size: int, color: Color) -> Label:
-	var out: Label = UiStyle.label("", font_size, color)
-	out.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	out.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(out)
-	return out
+## The largest letters with which everything good and bad about a sock fits its panel.
+static func letters_for(good: PackedStringArray, bad: PackedStringArray) -> int:
+	var letters: int = BIG_TEXT
+	while letters > SMALLEST_TEXT and _height_with(good, bad, letters) > LINES_ROOM:
+		letters -= 1
+	return letters
 
 
-func _fill_lines(box: VBoxContainer, lines: PackedStringArray, sign_text: String, color: Color) -> void:
+static func _height_with(good: PackedStringArray, bad: PackedStringArray, letters: int) -> float:
+	var tall: float = 0.0
+	for text: String in good:
+		tall += Fabric.height_of(_signed("+", text), letters, LINE_WIDTH) + float(LINE_GAP)
+	var row: float = INF
+	for text: String in bad:
+		var wide: float = Fabric.width_of(_signed("–", text), letters)
+		row += float(BAD_GAP) + wide
+		if row > LINE_WIDTH:
+			row = wide
+			tall += Fabric.height_of(_signed("–", text), letters, LINE_WIDTH) + float(LINE_GAP)
+	return tall
+
+
+static func _signed(sign_text: String, text: String) -> String:
+	return "%s  %s" % [sign_text, text]
+
+
+func _fill_lines(box: Container, lines: PackedStringArray, sign_text: String, color: Color, letters: int) -> void:
 	for old: Node in box.get_children():
 		box.remove_child(old)
 		old.queue_free()
 	for text: String in lines:
-		_line_of(box, BIG_TEXT, color).text = "%s  %s" % [sign_text, text]
+		var words: Label = UiStyle.label(_signed(sign_text, text), letters, color)
+		words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		if Fabric.width_of(words.text, letters) > LINE_WIDTH:
+			words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			words.custom_minimum_size.x = LINE_WIDTH
+		box.add_child(words)
 
 
 ## The three rows of pictures of the sock selected.
@@ -387,7 +436,7 @@ func tell(item: Resource) -> void:
 		lines.append(c.rule_for(guardian.freed_power != null))
 		lines.append(StatText.paint(tr(&"MENU_MARKS") % CHIMES.marks + _growth(c), UiStyle.MUTED))
 	_detail_name.text = name_text
-	_detail.text = "\n".join(lines)
+	Fabric.fill_rich(_detail, "\n".join(lines), RULE_TEXT, RULE_SMALLEST, RULE_ROOM)
 
 
 ## Only for the powers that hurt.

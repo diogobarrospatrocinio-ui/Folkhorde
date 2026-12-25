@@ -13,6 +13,7 @@ script = ExtResource("1_unit_data")
 hud_icon = ExtResource("hud_icon")
 id = &"curupira"
 display_name_key = &"UNIT_CURUPIRA_NAME"
+short_name_key = &"UNIT_CURUPIRA_SHORT"
 tag_key = &"UNIT_CURUPIRA_TAG"
 role = 3
 first_wave = 8

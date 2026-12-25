@@ -10,7 +10,8 @@ extends Node3D
 ## boss flees. The boss flow is the same for every BossData.
 
 const RECRUIT_TOAST_SECONDS: float = 3.0
-const FUSION_TOAST_SECONDS: float = 2.0
+const BIG_TOAST_SECONDS: float = 3.0
+const PATCH_TOAST_SECONDS: float = 3.4
 const FORMATION_TOAST_SECONDS: float = 3.0
 const THREAT_TOAST_SECONDS: float = 2.6
 const RECRUIT_TEXT_COLOR: Color = Color(1.0, 0.85, 0.35)
@@ -30,6 +31,7 @@ const TITLE_SCENE: String = "res://scenes/main/title.tscn"
 const PASSIVE_SOURCE: StringName = &"guardian_passive"
 const NIGHTS: NightSet = preload("res://data/modes/night_set.tres")
 const LOOK_HORDE: StringName = &"horda_encantada"
+const LOOK_PATCHES: StringName = SaveSystem.LOOK_PATCHES
 const LOOK_GUARDIAN: StringName = &"guardiao_dourado"
 
 @export var formation_config: FormationConfig
@@ -84,7 +86,9 @@ var formations_unlocked: bool = false
 var formation_index: int = 0
 var _run_over: bool = false
 var _shop_pending: bool = false
-var _fusion_hint_shown: bool = false
+## Sizes of Grandão already explained in this run ("sapo2").
+var _thread_told: bool = false
+var _big_seen: Dictionary[StringName, bool] = {}
 ## Kinds of creature already presented in this run (the first of each one that joins).
 var _met: Dictionary[StringName, bool] = {}
 ## The boss of the current boss wave (fighting, recruiting or fleeing), or null.
@@ -227,6 +231,7 @@ func _ready() -> void:
 	defeat_screen.menu_requested.connect(back_to_title)
 	apply_looks()
 	shop_screen.setup(shop)
+	shop_screen.setup_table(patchworks)
 	shop_screen.stats_panel.main_stats = guardian.data.main_stats
 	shop_screen.stats_panel.bases = {
 		StatModifierData.Stat.GUARDIAN_MAX_HP: guardian.data.max_hp,
@@ -240,6 +245,9 @@ func _ready() -> void:
 	apply_stats()
 	EventBus.units_merged.connect(_on_units_merged)
 	EventBus.unit_converted.connect(_on_unit_converted)
+	EventBus.golden_thread_found.connect(_on_golden_thread)
+	EventBus.patchwork_sewn.connect(_on_patchwork_sewn)
+	EventBus.patchwork_fell.connect(_on_patchwork_fell)
 	if guardian.data.starting_unit != null:
 		_met[guardian.data.starting_unit.id] = true
 	EventBus.boss_phase_changed.connect(_on_boss_phase_changed)
@@ -247,6 +255,7 @@ func _ready() -> void:
 	crowd.set_formation(current_formation())
 	camera.target = guardian
 	camera.snap_to_target()
+	hud.patchworks = patchworks
 	hud.setup(guardian, crowd, waves, level_up)
 	hud.setup_powers(tribes, chime, ability)
 	guardian.died.connect(_on_guardian_died)
@@ -635,7 +644,7 @@ func _on_cursed(text_key: StringName, seconds: float, color: Color) -> void:
 
 ## Looks unlocked in the Caderno and switched on.
 func apply_looks() -> void:
-	arena.crowd.set_ally_look(SaveSystem.is_look_on(LOOK_HORDE))
+	arena.crowd.set_ally_look(2 if SaveSystem.is_look_on(LOOK_PATCHES) else (1 if SaveSystem.is_look_on(LOOK_HORDE) else 0))
 	guardian.set_golden(SaveSystem.is_look_on(LOOK_GUARDIAN))
 
 
@@ -759,10 +768,39 @@ func _on_unit_converted(unit_type: StringName, _position: Vector3, _source: Stri
 		toast.show_message(tr(&"TOAST_FREED" if freed.data != null else &"TOAST_RECRUIT") % [tr(unit.display_name_key), tr(unit.tag_key)], RECRUIT_TOAST_SECONDS)
 
 
-func _on_units_merged(_unit_type: StringName, _new_level: int) -> void:
-	if not _fusion_hint_shown:
-		_fusion_hint_shown = true
-		toast.show_message(tr(&"TOAST_FUSION"), FUSION_TOAST_SECONDS)
+## "3 Sapos viraram 1 Sapo Grandão, com a força de 3": once per toy and size.
+func _on_units_merged(unit_type: StringName, new_level: int) -> void:
+	var seen: StringName = StringName("%s%d" % [unit_type, new_level])
+	if _big_seen.has(seen) or _run_over:
+		return
+	_big_seen[seen] = true
+	toast.show_message(big_text(unit_type, new_level), BIG_TOAST_SECONDS)
+
+
+func big_text(unit_type: StringName, new_level: int) -> String:
+	var crowd: CrowdManager = arena.crowd
+	var unit: UnitData = crowd.unit_types[crowd.type_index_of(unit_type)]
+	var many: String = tr(StringName("TRIBE_%s" % String(unit_type).to_upper()))
+	return tr(&"TOAST_BIG" if new_level <= 2 else &"TOAST_GIANT") % [crowd.fusion_need, many, tr(unit.short_name_key), crowd.force_for_level(new_level)]
+
+
+## The first Linha Dourada of the run is announced; the others only shine on the panel.
+func _on_golden_thread(_total: int, _position: Vector3) -> void:
+	if not _thread_told and not _run_over:
+		_thread_told = true
+		toast.show_message(tr(&"TOAST_THREAD"), PATCH_TOAST_SECONDS)
+
+
+## The album learns the recipe; the last one gives the look of the crew.
+func _on_patchwork_sewn(patchwork_id: StringName, _level: int) -> void:
+	if SaveSystem.find_recipe(patchwork_id):
+		apply_looks()
+		toast.show_message(tr(&"TOAST_ALBUM_FULL"), PATCH_TOAST_SECONDS)
+
+
+func _on_patchwork_fell(patchwork_id: StringName, _position: Vector3) -> void:
+	if not _run_over:
+		toast.show_message(tr(&"TOAST_PATCH_FELL") % tr(patchworks.config.recipe(patchwork_id).name_key), PATCH_TOAST_SECONDS)
 
 
 func _end_run(victory: bool) -> void:

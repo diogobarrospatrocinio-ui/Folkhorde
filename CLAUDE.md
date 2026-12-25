@@ -299,6 +299,10 @@ Added when Part 1 and the cloth panel were joined (2026-12-25; behaviour, number
 | `horde_cursed` | `count: int` (the Maldição da Cuca falls on this many allies) |
 | `challenge_completed` | `challenge_id: StringName` (Caderno de Lendas) |
 | `dodge_blast` | `position: Vector3, hits: int` (the baby sock left an attack at the last instant) |
+| `golden_thread_found` | `total: int, position: Vector3` (an elite or a boss left a Linha Dourada) |
+| `patchwork_sewn` | `patchwork_id: StringName, level: int` (Mesa de Costura) |
+| `patchwork_fell` | `patchwork_id: StringName, position: Vector3` (a Remendado came apart) |
+| `weapon_part_sewn` | `weapon_id: StringName, unit_type: StringName` (the holey sock sewed a piece on a weapon) |
 
 New signals are allowed; add them to this table in the same commit. Never emit signals per unit per frame; emit on events (kill, conversion, merge…).
 

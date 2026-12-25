@@ -13,6 +13,7 @@ script = ExtResource("1_unit_data")
 hud_icon = ExtResource("hud_icon")
 id = &"sapo"
 display_name_key = &"UNIT_SAPO_NAME"
+short_name_key = &"UNIT_SAPO_SHORT"
 tag_key = &"UNIT_SAPO_TAG"
 role = 0
 first_wave = 1

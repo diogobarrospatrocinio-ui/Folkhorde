@@ -192,7 +192,7 @@ func _on_units_merged(_unit_type: StringName, new_level: int) -> void:
 		particles.ring(Vector3(at.x, 0.25, at.z), config.conversion_particle_color, config.fusion_particles, config.fusion_ring_speed, 2.0, 1.0 + 0.25 * float(new_level - 1))
 		if strikes != null:
 			strikes.flower(at, config.flower_radius * (1.2 + 0.4 * float(new_level - 1)), config.flower_color, config.flower_seconds * 1.4)
-	AudioManager.play_sfx(&"fusion", 1.0 - 0.08 * float(new_level - 2))
+	AudioManager.play_sfx(&"big_toy", 1.0 - 0.12 * float(new_level - 2))
 
 
 func _on_level_up(_new_level: int, _choices: Array) -> void:
