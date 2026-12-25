@@ -4,9 +4,9 @@ extends HudPiece
 ## life as a thread below. Before them, the Linhas Douradas in hand. The holey sock has only the
 ## thread (her pieces are on her weapons).
 
-const SIDE: float = 60.0
+const SIDE: float = 78.0
 const GAP: float = 6.0
-const THREAD_ROOM: float = 92.0
+const THREAD_ROOM: float = 104.0
 const STITCHES: int = 12
 ## The life is shown in steps, so that it is not drawn again at every blow.
 const LIFE_STEPS: float = 12.0
@@ -50,8 +50,8 @@ func count() -> int:
 func _draw() -> void:
 	var x: float = 0.0
 	if threads > 0:
-		Fabric.stamp(self, Fabric.GOLDEN_THREAD, Vector2(26.0, SIDE * 0.5), 48.0 / Fabric.GOLDEN_THREAD.get_size().y)
-		Fabric.write(self, str(threads), Vector2(50.0, SIDE * 0.5), 38, SewingTable.GOLD)
+		Fabric.stamp(self, Fabric.GOLDEN_THREAD, Vector2(30.0, SIDE * 0.5), 58.0 / Fabric.GOLDEN_THREAD.get_size().y)
+		Fabric.write(self, str(threads), Vector2(58.0, SIDE * 0.5), 44, SewingTable.GOLD)
 		x += THREAD_ROOM
 	for k: int in _icons.size():
 		var c: Vector2 = Vector2(x + SIDE * 0.5, SIDE * 0.5)

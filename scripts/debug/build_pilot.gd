@@ -248,7 +248,7 @@ func shop_on_screen(pause: float) -> void:
 	var shop: ShopSystem = main.shop
 	var screen: ShopScreen = main.shop_screen
 	await _wait(pause)
-	await _sew_on_screen(pause)
+	await sew_on_screen(pause)
 	_tidy_hands(shop)
 	_sell_useless_relics(shop)
 	# The first purchases are read with calm, the next ones go faster.
@@ -274,7 +274,7 @@ func shop_on_screen(pause: float) -> void:
 
 
 ## Opens the Mesa de Costura, touches the toys, sews and reads the name of who woke up.
-func _sew_on_screen(pause: float) -> void:
+func sew_on_screen(pause: float) -> void:
 	var screen: ShopScreen = main.shop_screen
 	var table: SewingTable = screen.table
 	if DebugArgs.no_sewing():

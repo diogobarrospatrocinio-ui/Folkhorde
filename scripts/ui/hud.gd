@@ -388,7 +388,7 @@ func _place() -> void:
 	_wave.position = Vector2((view.x - _wave.size.x) * 0.5, safe.y + 2.0)
 	_pause.position = Vector2(right - _pause.size.x - 22.0, safe.y + 28.0)
 	_scraps.position = Vector2(right - 310.0, safe.y + 34.0)
-	_patches.position.y = safe.y + 124.0
+	_patches.position.y = safe.y + 152.0
 	_skills.position = Vector2(right - _skills.size.x - MARGIN, view.y - safe.w - _skills.size.y - 14.0)
 	_fps_label.position = Vector2(left + MARGIN, view.y - safe.w - 44.0)
 	_fury_label.position = Vector2(_crew.position.x + _crew.size.x + 12.0, _crew.position.y + 26.0)
