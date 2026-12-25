@@ -1,6 +1,6 @@
 # PROGRESSO — Meia-Noite (antes: Folkhorde)
 
-> **Branch atual do trabalho: `claude/laughing-hypatia-74qnlq`** (desde 2026-12-25). Ela parte do commit `5588a9d` (Parte 1 com o Painel de Tecido) e traz a Parte 2 da Grande Atualização. No GitHub Desktop, clique em **Fetch origin**, escolha esta em **Current branch** e clique em **Pull origin**.
+> **Branch atual do trabalho: `claude/zealous-noether-i1vp21`** (desde 2026-12-25). Ela parte do commit `72e116a` (loja nova e "Escolha a meia") e traz a Etapa Arsenal. No GitHub Desktop, clique em **Fetch origin**, escolha esta em **Current branch** e clique em **Pull origin**.
 
 > **Como voltar ao tema antigo:** no GitHub Desktop, escolha `claude/admiring-maxwell-g4uf8i` em **Current branch**. É o jogo do folclore, com as mesmas regras de hoje. Nada foi apagado.
 
@@ -15,7 +15,7 @@
 >
 > Se decidir ficar de vez com a versão antiga, peça ao Claude: "crie uma branch nova a partir do commit 86cd49e e continue nela". Nada é apagado.
 
-## Etapa atual: Grande Atualização, Parte 2 de 3 (status: pronta na nuvem; faltam o teste do Diogo e a Parte 3)
+## Etapa atual: Etapa Arsenal, entre as Partes 2 e 3 da Grande Atualização (status: pronta na nuvem; faltam o teste do Diogo e a Parte 3)
 
 > **Funcionalidades congeladas desde a Etapa 9**, com três exceções autorizadas: a Etapa de Escolhas, a Etapa Personagens e Arsenal e a Grande Atualização (`docs/GRANDE_ATUALIZACAO.md`).
 
@@ -45,6 +45,99 @@ A Parte 2 traz a Mesa de Costura: 7 Remendados, as peças da Furada, os Grandõe
 - 2026-12-25, sem tag (como pedido): Parte 1 e Painel de Tecido juntos na mesma branch.
 - 2026-12-25, sem tag (como pedido): loja nova, "Escolha a meia" e cartas com número grande concluídas na nuvem (só a disposição das telas).
 - 2026-12-25, sem tag (como na Parte 1): Parte 2 da Grande Atualização concluída na nuvem (Mesa de Costura, 7 Remendados, peças da Furada, Grandões, página do Álbum, loja e cartas com letra maior).
+- 2026-12-25, sem tag (como pedido): Etapa Arsenal concluída na nuvem (16 armas que existem no mundo e atacam do lugar delas, 4 novas, efeito próprio no nível IV, famílias que crescem com um atributo, números de dano novos, dano por arma na pausa e no fim).
+
+## Etapa Arsenal (2026-12-25, `docs/ARSENAL.md`)
+
+**Pronta na nuvem, na branch `claude/zealous-noether-i1vp21`.** Fotos em `docs/screenshots/arsenal/`, vídeo de 42 s com som em `docs/videos/arsenal.mp4`. Sem tag e sem PR, como pedido. **Parei antes da Parte 3.**
+
+### O que foi feito
+
+- **As armas existem no mundo:** cada uma tem modelo próprio, flutua em volta da meia, mira, se prepara, ataca e volta. Se foi arremessada, o lugar dela fica vazio até voltar.
+- **O tiro é um objeto que voa** (agulha, botão, alfinete, bolha, bolinha de gude, ioiô) e **o dano acontece quando ele chega**. Cada golpe deixa a sua marca no chão por até 1 segundo.
+- **4 armas novas:** Fita Métrica, Bolinhas de Gude, Caixinha de Música e Pistola de Água, cada uma com ícone e som próprios. Agora são 16, 4 por família.
+- **Nível visível:** no II a arma cresce, no III ganha um remendo dourado, no IV brilha e ganha o efeito único. As peças que a Furada costura aparecem na própria arma.
+- **Efeito do nível IV na carta desde o nível I**, apagado. **Cada família cresce com um atributo** e a carta mostra o valor de agora.
+- **Números de dano:** branco no normal; amarelo, maior e com "!" no crítico; vermelho no que a meia leva. Dano contínuo soma num número só. A turma não mostra números. No máximo 40 na tela.
+- **Dano por arma:** barras com ícone, total e porcentagem na pausa e na tela final, mais "Turma" e "Outros" (Truque, Badalada e Achados). A soma dá 100%.
+- **Som:** com muitas armas, só os 3 primeiros sons de cada instante tocam, cada um mais baixo que o anterior.
+- **Os dois detalhes de tela:** a etiqueta "Combina: vira nível II" aparece inteira. "Um por Todos" agora diz "de dano seu e da turma a cada 10 aliados", porque o bônus também vale para as suas armas. Reescrevi as outras abreviações ("dano em presos", "ímã de Retalhos" e, em inglês, "dmg").
+
+### Teste da foto, arma por arma (844×390, sem painel)
+
+| Arma | Dá para ver que está equipada? | Dá para ver que atacou? |
+|---|---|---|
+| Agulha e Linha | Sim | Sim: linha vermelha esticada |
+| Tesoura de Picotar | Sim, a mais clara de todas | Sim: salta no inimigo; corte em zigue-zague |
+| Alfineteiro | Sim | Sim: cabeças coloridas espetadas e estouro (aumentei os alfinetes, que sumiam na foto) |
+| Fita Métrica (nova) | Sim | Sim: tira amarela reta |
+| Estilingue de Botões | Sim | Sim: botões coloridos e aros amarelos |
+| Ioiô | Sim | Sim: sai do lugar com a corda |
+| Cabide Bumerangue | Sim | Sim: gira longe da meia |
+| Bolinhas de Gude (nova) | Sim | Sim: bolinhas coloridas rolando |
+| Chocalho | Sim | Sim: anel no chão e notas amarelas |
+| Tambor de Lata | Sim | **Mais ou menos:** as baquetas são pequenas; quem mostra o golpe é o chão que pulsa |
+| Corneta de Festa | Sim | Sim: desenrola e abre um leque |
+| Caixinha de Música (nova) | Sim | Sim: fica no chão com a bailarina |
+| Régua de Madeira | Sim | Sim: gira em volta da meia |
+| Vela de Aniversário | Sim | Sim, andando: o rastro de fogo. Parada, ela não ataca (é a regra dela, desde antes) |
+| Pote de Geleca | Sim | Sim: bolha verde e poça |
+| Pistola de Água (nova) | Sim | Sim: jato azul |
+
+- **Com 1 e com 4 armas, passa. Com 6, passa com ressalva:** dá para dizer quais são as seis, mas com 100 ou mais bonecos em volta os números e as marcas cobrem parte do golpe. Aumentei a distância em que números vizinhos viram um só; o próximo passo seria mostrar menos números.
+- Na Qualidade Baixa há menos marcas, mas armas e tiros continuam visíveis.
+
+### Dano por segundo: antes e agora
+
+Medido na nuvem, com as mesmas posições de inimigos, a meia andando em círculo, 40 inimigos em volta (número médio de dano por segundo somado em todos).
+
+| Arma | Nível I, antes → agora | Nível IV, antes → agora |
+|---|---|---|
+| Agulha e Linha | 66 → 66 | 495 → 500 |
+| Tesoura de Picotar | 190 → 205 | 804 → 895 |
+| Alfineteiro | 27 → 27 | 213 → 198 |
+| Estilingue de Botões | 20 → 20 | 226 → 289 |
+| Ioiô | 35 → 35 | 192 → 173 |
+| Cabide Bumerangue | 170 → 204 | 568 → 704 |
+| Chocalho | 63 → 63 | 504 → 506 |
+| Tambor de Lata | 43 → 43 | 403 → 368 |
+| Corneta de Festa | 117 → 134 | 634 → 662 |
+| Régua de Madeira | 182 → 184 | 773 → 834 |
+| Vela de Aniversário | 895 → 895 | 6104 → 6104 |
+| Pote de Geleca | 153 → 155 | 1515 → 1348 |
+
+- Diferenças que ficaram: Estilingue IV e Cabide acima do antigo (cerca de 25%), Geleca IV e Ioiô IV um pouco abaixo (cerca de 10%). Não fiz ajuste fino, como pedido.
+- **A medida achou dois erros meus, já corrigidos:** o Pote de Geleca errava quem se movia, e o Cabide passava ao lado do alvo.
+- **4 seeds por meia (4001 a 4004), só para procurar arma quebrada:** antes 7 vitórias em 16, agora 6 em 16. Comum 3 → 2, General 1 → 2, De Bebê 2 → 2, **Furada 1 → 0**. A Furada caiu nas ondas 5, 5, 5 e 6; antes caía nas ondas 4, 5 e 6 e vencia uma. Com 4 partidas não dá para dizer se ela ficou mais fraca ou se foi azar. A Agulha dela não está quebrada: o dano medido é igual ou maior que o de antes. O ajuste fica para a Parte 3.
+
+### Conferido na nuvem
+
+- `tools/validate.sh`: OK, zero erros e zero avisos. `tools/test.sh`: 542 de 542 testes, com testes novos das 16 armas, dos efeitos do nível IV, dos números e da soma do dano (`tests/test_weapons_arsenal.gd`).
+- **Triângulos no pior momento (luta final, 6 armas no nível IV):** com os 150 da General, pico de 357 mil na Alta (limite 370 mil) e 180 mil na Baixa (limite 200 mil). Draw calls: pico de 99 (limite 100), **sem folga**. Multidão: 3,2 a 3,6 ms.
+- Nenhuma arma passa de 250 triângulos e nenhum tiro passa de 40.
+- **Uma partida inteira na tela por meia** (`tools/playthrough.sh`, robô invencível, seed 7003): Comum, General e Furada chegaram ao fim sem erro nem aviso. A De Bebê também, na seed 4001. Na 7003 ela ficou mais de 27 minutos de jogo na luta final e eu interrompi: o robô é invencível, fugia demais e tinha armas fracas, e o chefe perdia vida bem devagar.
+- **Aviso de um teste meu:** com as quatro partidas abrindo no mesmo segundo, uma leu pela metade um arquivo que a outra ainda gravava (cache de desenho). O roteiro agora abre uma de cada vez. No jogo normal isso não acontece, porque só há uma janela aberta.
+
+### Avisos
+
+- **FPS no celular e no PC não foi medido:** só vale nos aparelhos do Diogo.
+- **Os sons foram feitos por código e conferidos por medição.** Na nuvem não dá para ouvir: confira se cada arma se reconhece de olhos fechados.
+- **O replay do melhor momento ainda não mostra as armas**, só a meia e os bonecos.
+- **O número vermelho aparece mesmo com os números desligados** nas opções, como o documento pede ("sempre aparece").
+
+### Checklist manual (para o Diogo testar)
+
+- [ ] Comece com cada arma inicial: ela flutua ao lado da meia, sai dali para atacar e volta.
+- [ ] Encha as mãos com 4 armas diferentes e tire uma foto da tela: você consegue dizer quais são e qual acabou de atacar?
+- [ ] Compre cada arma nova: Fita Métrica, Bolinhas de Gude, Caixinha de Música e Pistola de Água.
+- [ ] Combine uma arma até o nível IV e veja o efeito que a carta mostrava apagado.
+- [ ] Feche os olhos e ouça: dá para saber qual arma atacou?
+- [ ] Faça um crítico (número amarelo com "!") e leve um golpe (número vermelho).
+- [ ] Pause no meio da luta: as barras de dano por arma aparecem à esquerda, inteiras, no celular também.
+- [ ] Termine uma partida e confira as mesmas barras na tela final.
+- [ ] Na loja, no celular, veja a etiqueta "Combina: vira nível II" inteira.
+- [ ] Com a Furada, costure uma peça numa arma e veja a peça na arma, no jogo.
+- [ ] Olhe o FPS no celular com 6 armas na onda 14.
 
 ## Loja nova e "Escolha a meia" (2026-12-25, pedido do Diogo)
 
@@ -1024,6 +1117,16 @@ O site do itch.io é em inglês. Os nomes dos botões abaixo estão do jeito que
 
 **Web de verdade: ainda não medido** (passo a passo em "Versão Web"; meta ≥ 45 FPS).
 
+### Etapa Arsenal na nuvem (só os casos que as armas mudam)
+
+| Cenário | Multidão, média (≤ 6 ms) | CPU de 1 quadro (≤ 8 ms) | Draw calls, pico (≤ 100) | Triângulos, Alta (≤ 370 mil) | Triângulos, Baixa (≤ 200 mil) |
+|---|---|---|---|---|---|
+| Luta normal, 1 arma | **3,6 ms** | 4,2 ms | não medido | não medido | não medido |
+| Onda 14, 1 arma | não medido | não medido | 72 | 276 mil | não medido |
+| Badaladas, 1 arma | não medido | não medido | 73 | 290 mil | não medido |
+| Luta final, 6 armas no nível IV | **3,2 ms** | 4,7 ms | 98 | 331 mil | 169 mil |
+| Luta final da General (150 aliados), 6 armas no nível IV | **3,6 ms** | 5,5 ms | **99** | **357 mil** | **180 mil** |
+
 ### Etapa Tema na nuvem: a luta normal e os 6 piores momentos
 
 | Cenário | Multidão, média (≤ 6 ms) | Pior tick | CPU de 1 quadro (≤ 8 ms) | Draw calls (≤ 100) | Triângulos, Alta (≤ 400 mil) | Triângulos, Baixa (≤ 200 mil) |
@@ -1253,11 +1356,23 @@ Continuam cortados só os **Dons Tribais** e as **evoluções de tribo** (decis�
 
 ## Próximos passos
 
+0. Diogo: seguir o checklist da Etapa Arsenal e, se aprovar, pedir a Parte 3.
 1. Diogo: jogar uma partida com cada meia e seguir o checklist da Parte 1.
 2. Diogo: playtest com pessoas novas (`PLAYTEST.md`) e FPS no computador e no celular.
 3. Diogo: pedir a Parte 2 quando aprovar a Parte 1.
 
 ## Decisões e desvios do documento de design (com motivo)
+
+Etapa Arsenal (2026-12-25; o motivo geral é manter o dano por segundo antigo contando o efeito novo):
+
+- **Dano no nível IV:** Agulha 30 → 25, mais 35% quando a linha aperta. Estilingue 35 → 28, com 3 quiques de 20%. Alfineteiro 13 → 11,5, com o estouro. Régua, do I ao IV: 24, 32, 43 e 56 → 22, 30, 40 e 44, com 15% no choque entre inimigos. Tambor 58 → 53, com 30% no pulo da turma.
+- **Cabide no nível IV:** dano 50 → 40 e intervalo 2 s → 2,9 s, porque agora dá duas voltas. Em todos os níveis ficou mais largo e mais rápido, e a volta é estreita perto da meia, para acertar na ida e na volta.
+- **Tesoura e Agulha** alcançam um pouco mais (0,25 m e 0,1 m), para compensar o tempo do golpe.
+- **Corneta no nível IV** devolve os tiros com 130% do dano. **Tesoura no nível IV** corta quem tem menos de 15% da vida, menos chefes.
+- **Crescimento das famílias, por conta minha:** Alfaiataria ganha metade do Crítico (até +40%), Arremesso metade do Alcance (até +40%), Barulho 2% a cada 10 aliados (até +30%), Bagunça 40% dos Efeitos (até +40%). A Vela fica fora, porque o fogo já cresce com Efeitos.
+- **Tambor sem turma (Furada):** o chão bate de novo no lugar do pulo.
+- **"Um por Todos":** usei "de dano seu e da turma", e não só "da turma", porque o bônus também vale para as armas.
+- **Barra "Outros"** no dano por arma: sem ela, as porcentagens não somariam 100%.
 
 Etapa 1:
 
@@ -1502,6 +1617,8 @@ Etapa de Escolhas (exceção ao congelamento, autorizada pelo coordenador):
 206. **Tag da reserva só na nuvem:** o GitHub recusou o envio (erro 403). A reserva é a branch `claude/eager-ptolemy-c5osbw`, mais o código do commit no topo deste arquivo.
 
 ## Resumo para o coordenador (3 a 5 linhas, PT-BR: o que ficou pronto, benchmark, problemas, decisões pendentes)
+
+**Etapa Arsenal (2026-12-25):** pronta na `claude/zealous-noether-i1vp21`, sem cortes: 16 armas visíveis no mundo, 4 novas, efeito próprio no nível IV, famílias ligadas a atributos, números e barras de dano. Pior caso: 357 mil triângulos (limite 370 mil), 99 draw calls (limite 100, sem folga), multidão a 3,6 ms. 4 seeds por meia: 6 vitórias em 16 (antes 7), nenhuma arma quebrada; a Furada segue sem vencer. Teste da foto: passa com 1 e 4 armas; com 6 e a arena cheia, os números cobrem parte dos golpes. Decidir na Parte 3: menos números com 6 armas, a Furada e a prova de equilíbrio.
 
 **Loja nova e "Escolha a meia" (2026-12-25):** prontas na `claude/laughing-hypatia-74qnlq`, seguindo as imagens do Diogo. Só a disposição mudou, sem mexer em números nem regras e sem teste de equilíbrio. Um desvio da imagem: a oferta selecionada é laranja, porque verde e amarelo ficaram só para combinar armas. Falta testar o toque num celular de verdade.
 
