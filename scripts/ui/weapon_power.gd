@@ -42,7 +42,7 @@ static func _shots(weapon: WeaponData, level: int) -> float:
 
 ## Fire burns with the Efeitos of the run.
 static func _ground_factor(effect: GroundEffectData) -> float:
-	if effect == null or effect.look != GroundEffectData.Look.FIRE:
+	if effect == null or not effect.burns():
 		return 1.0
 	return GameState.stats.sum_multiplier(StatModifierData.Stat.FIRE_DAMAGE, StatModifierData.Stat.EFFECTS)
 

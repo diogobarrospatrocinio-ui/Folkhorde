@@ -582,6 +582,54 @@ def slime(r):
     return m.x
 
 
+@sound(0.55)
+def tape(r):
+    """The tape measure: it runs out with a buzz and snaps back."""
+    m = Mix(0.42, r)
+    for k in range(9):
+        m.add(kit.tick(r, 1500.0 + 190.0 * k, 0.7), 0.011 * k, 0.5)
+    t = kit.axis(0.1)
+    m.add(band(r.standard_normal(len(t)), 900.0, 5200.0) * (0.4 + t / 0.1), 0.0, 0.35)
+    m.add(kit.woodblock(1500.0, 1.0), 0.17, 0.8)
+    m.add(kit.snip(r, 0.7), 0.175, 0.5)
+    return m.x
+
+
+@sound(0.5)
+def marbles(r):
+    """Glass marbles knock on each other and roll away."""
+    m = Mix(0.5, r)
+    for at, pitch, level in ((0.0, 2350.0, 1.0), (0.05, 2790.0, 0.8), (0.12, 2540.0, 0.6), (0.2, 3010.0, 0.35)):
+        t = kit.axis(0.09)
+        m.add((tone(pitch + 0.0 * t, t) + 0.4 * tone(pitch * 2.73 + 0.0 * t, t)) * envelope(t, 0.001, 0.018), at, level)
+    t = kit.axis(0.4)
+    m.add(band(r.standard_normal(len(t)), 160.0, 620.0) * (0.55 + 0.45 * np.sin(TAU * 19.0 * t)) * gate(t, 0.02, 0.22, 0.15), 0.05, 0.6)
+    return m.x
+
+
+@sound(0.6)
+def music_box(r):
+    """The lid opens: five notes of a small waltz."""
+    m = Mix(1.0, r)
+    m.add(kit.woodblock(620.0, 0.5), 0.0, 0.4)
+    for k, name in enumerate(("D6", "A5", "F#5", "A5", "D6")):
+        m.add(kit.music_box(note(name), 0.9, 0.7), 0.05 + 0.13 * k, 0.8)
+    return m.room(0.4, 0.12).x
+
+
+@sound(0.5)
+def water(r):
+    """A squirt of the water gun: the trigger and a long hiss with bubbles."""
+    m = Mix(0.9, r)
+    m.add(kit.tick(r, 1300.0, 0.8), 0.0, 0.5)
+    t = kit.axis(0.8)
+    m.add(band(r.standard_normal(len(t)), 1100.0, 5200.0) * (0.75 + 0.25 * np.sin(TAU * 13.0 * t)) * gate(t, 0.02, 0.45, 0.3), 0.02, 0.6)
+    for k in range(8):
+        s = kit.axis(0.05)
+        m.add(tone(420.0 + 900.0 * s / 0.05 + r.uniform(-90.0, 160.0), s) * envelope(s, 0.004, 0.014), 0.05 + 0.085 * k, 0.45)
+    return m.x
+
+
 @sound(0.4)
 def fire(r):
     m = Mix(0.5, r)

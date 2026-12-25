@@ -19,6 +19,10 @@
 [ext_resource type="Resource" path="res://data/weapons/cabide.tres" id="w_cabide"]
 [ext_resource type="Resource" path="res://data/weapons/corneta.tres" id="w_corneta"]
 [ext_resource type="Resource" path="res://data/weapons/geleca.tres" id="w_geleca"]
+[ext_resource type="Resource" path="res://data/weapons/fita_metrica.tres" id="w_fita_metrica"]
+[ext_resource type="Resource" path="res://data/weapons/bolinhas_de_gude.tres" id="w_bolinhas_de_gude"]
+[ext_resource type="Resource" path="res://data/weapons/caixinha_de_musica.tres" id="w_caixinha_de_musica"]
+[ext_resource type="Resource" path="res://data/weapons/pistola_de_agua.tres" id="w_pistola_de_agua"]
 [ext_resource type="Resource" path="res://data/relics/cabo_de_guerra.tres" id="r_cabo_de_guerra"]
 [ext_resource type="Resource" path="res://data/relics/corda_de_pular.tres" id="r_corda_de_pular"]
 [ext_resource type="Resource" path="res://data/relics/bandeirinha.tres" id="r_bandeirinha"]
@@ -80,7 +84,7 @@ relics = Array[ExtResource("2_relic")]([ExtResource("r_dente_do_lobisomem"), Ext
 totems = Array[ExtResource("3_totem")]([ExtResource("t_sapo"), ExtResource("t_morcego"), ExtResource("t_onca"), ExtResource("t_saci"), ExtResource("t_curupira"), ExtResource("t_mula")])
 tribes = ExtResource("tribes")
 vendor = ExtResource("vendor")
-weapons = Array[ExtResource("4_weapon")]([ExtResource("w_zarabatana"), ExtResource("w_borduna"), ExtResource("w_boleadeira"), ExtResource("w_maraca"), ExtResource("w_tambor_de_guerra"), ExtResource("w_fogo_de_tocha"), ExtResource("w_arco_da_lua"), ExtResource("w_tesoura"), ExtResource("w_alfineteiro"), ExtResource("w_cabide"), ExtResource("w_corneta"), ExtResource("w_geleca")])
+weapons = Array[ExtResource("4_weapon")]([ExtResource("w_zarabatana"), ExtResource("w_borduna"), ExtResource("w_boleadeira"), ExtResource("w_maraca"), ExtResource("w_tambor_de_guerra"), ExtResource("w_fogo_de_tocha"), ExtResource("w_arco_da_lua"), ExtResource("w_tesoura"), ExtResource("w_alfineteiro"), ExtResource("w_cabide"), ExtResource("w_corneta"), ExtResource("w_geleca"), ExtResource("w_fita_metrica"), ExtResource("w_bolinhas_de_gude"), ExtResource("w_caixinha_de_musica"), ExtResource("w_pistola_de_agua")])
 paths = ExtResource("paths")
 rarity_colors = PackedColorArray(0.92, 0.92, 0.92, 1, 0.4, 0.65, 1, 1, 0.75, 0.45, 1, 1, 1, 0.8, 0.3, 1)
 offer_count = 5

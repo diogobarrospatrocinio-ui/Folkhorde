@@ -28,3 +28,4 @@ seconds = PackedFloat32Array(4, 4, 4, 4.5)
 reach = 9.0
 effect = ExtResource("2")
 look = ExtResource("look")
+carry_seconds = PackedFloat32Array(0, 0, 0, 2.5)

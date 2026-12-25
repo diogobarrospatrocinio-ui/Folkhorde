@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="MarbleWeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/marble_weapon_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/bolinhas_de_gude.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/weapon_looks/gude.tres" id="look"]
+
+[resource]
+script = ExtResource("1")
+id = &"bolinhas_de_gude"
+name_key = &"WEAPON_BOLINHAS_DE_GUDE_NAME"
+icon = ExtResource("icon")
+description_key = &"WEAPON_BOLINHAS_DE_GUDE_DESC"
+short_key = &"WEAPON_BOLINHAS_DE_GUDE_SHORT"
+max_level = 4
+paths = Array[StringName]([&"armas"])
+family = &"arremesso"
+base_price = 14
+look = ExtResource("look")
+sfx = &"marbles"
+motion = &"throw"
+strike_color = Color(0.22, 0.62, 1, 1)
+strike_width = 0.3
+interval = PackedFloat32Array(2.4, 2.3, 2.2, 2.0)
+marbles = PackedFloat32Array(2, 3, 3, 4)
+damage = PackedFloat32Array(11, 13, 20, 24)
+roll = PackedFloat32Array(16, 18, 20, 22)
+growths = PackedFloat32Array(0, 0, 0, 3)

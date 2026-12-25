@@ -13,6 +13,6 @@ extends EffectActionData
 
 func run(actions: ActionSystem, at: Vector3, _unit_type: StringName) -> bool:
 	actions.area_damage(at, radius, actions.scaled(damage, follows_enemy_hp), stun_seconds,
-		visual != null and visual.look == GroundEffectData.Look.FIRE)
+		visual != null and visual.burns())
 	actions.show_zone(visual, at)
 	return true

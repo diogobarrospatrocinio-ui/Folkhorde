@@ -11,6 +11,17 @@ extends WeaponData
 @export var radius: PackedFloat32Array = PackedFloat32Array([0.9, 1.0, 1.15, 1.3, 1.5])
 @export var seconds: PackedFloat32Array = PackedFloat32Array([3.0, 3.4, 3.8, 4.3, 5.0])
 
+@export_group("Last level")
+## Drips already on the ground near a new one that make them all join in a big flame.
+@export var joins: PackedFloat32Array = PackedFloat32Array()
+## The zone of the big flame.
+@export var flame: GroundEffectData
+@export_range(0.1, 5.0, 0.05, "suffix:m") var join_distance: float = 1.6
+## The big flame: how many times wider and stronger than a drip, and for how long.
+@export_range(1.0, 5.0, 0.05) var flame_size: float = 1.5
+@export_range(1.0, 10.0, 0.05) var flame_power: float = 1.6
+@export_range(0.1, 20.0, 0.1, "suffix:s") var flame_seconds: float = 2.4
+
 
 func create_runtime() -> WeaponRuntime:
 	return TrailWeaponRuntime.new(self)

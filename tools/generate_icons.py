@@ -324,6 +324,46 @@ def _(i):
     i.disc(46, 32, 8, GREEN_L, False).disc(66, 26, 5, GREEN_L, False).disc(88, 40, 6, GREEN_D, False)
 
 
+@icon("fita_metrica")
+def _(i):
+    i.poly([(58, 74), (122, 52), (126, 70), (62, 96)], GOLD)
+    for k in range(5):
+        i.line([(72 + 11 * k, 71 - 3.8 * k), (74 + 11 * k, (78 if k % 2 else 82) - 3.8 * k)], INK, 3, False)
+    i.poly([(118, 48), (126, 46), (130, 74), (122, 76)], STONE)
+    i.disc(46, 72, 38, TEAL).path("M46 34 A38 38 0 0 1 46 110 Q66 72 46 34 Z", TEAL_D, False)
+    i.disc(46, 72, 20, CREAM, False).disc(46, 72, 8, TEAL_D, False)
+    i.line([(30, 46), (22, 58)], TEAL_L, 5, False)
+
+
+@icon("bolinhas_de_gude")
+def _(i):
+    for x, y, r, c, d, l in ((44, 48, 31, BLUE, BLUE_D, BLUE_L), (92, 62, 27, FIRE, FIRE_D, FIRE_L), (56, 98, 24, GREEN, GREEN_D, GREEN_L)):
+        i.disc(x, y, r, c)
+        i.path("M%d %d Q%d %d %d %d Q%d %d %d %d Z" % (x - r * 0.7, y + r * 0.5, x, y - r * 0.5, x + r * 0.7, y + r * 0.1, x + r * 0.1, y + r * 0.9, x - r * 0.7, y + r * 0.5), d, False)
+        i.disc(x - r * 0.35, y - r * 0.42, r * 0.22, l, False)
+    i.line("M100 104 Q112 104 120 96", CREAM, 5).line("M92 116 Q110 118 122 110", CREAM, 5)
+
+
+@icon("caixinha_de_musica")
+def _(i):
+    i.poly([(18, 66), (30, 20), (104, 20), (112, 66)], TEAL_D).poly([(32, 60), (40, 28), (94, 28), (100, 60)], TEAL_L, False)
+    i.line([(66, 74), (66, 50)], CREAM, 7).poly([(42, 68), (66, 46), (90, 68)], GOLD_L).disc(66, 36, 9, CREAM).disc(66, 26, 5, WOOD_D)
+    i.line([(58, 48), (46, 34)], CREAM, 5).line([(74, 48), (88, 36)], CREAM, 5)
+    i.poly([(14, 72), (118, 72), (112, 114), (20, 114)], RED).poly([(66, 72), (118, 72), (112, 114), (66, 114)], RED_D, False)
+    i.line([(18, 74), (114, 74)], GOLD, 7).disc(66, 94, 9, GOLD)
+    i.line("M110 98 H124 V86", STONE_L, 6)
+
+
+@icon("pistola_de_agua")
+def _(i):
+    i.line("M108 40 Q120 36 126 26", BLUE_L, 7).disc(120, 48, 6, BLUE).disc(112, 18, 5, BLUE_L)
+    i.poly([(36, 62), (62, 62), (54, 112), (28, 112)], FIRE_D)
+    i.poly([(12, 34), (86, 34), (92, 50), (84, 68), (22, 70), (10, 56)], FIRE).poly([(14, 56), (90, 54), (84, 68), (22, 70)], FIRE_D, False)
+    i.poly([(84, 38), (106, 40), (106, 54), (84, 58)], GREEN)
+    i.oval(44, 26, 26, 17, BLUE).oval(38, 21, 12, 6, BLUE_L, False)
+    i.line("M62 74 Q74 76 70 88 L58 90", GOLD, 6)
+
+
 @icon("dardo_da_coruja")
 def _(i):
     i.line([(10, 104), (38, 58), (62, 100), (88, 46)], GOLD_L, 6)

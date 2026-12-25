@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="TapeWeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/tape_weapon_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/fita_metrica.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/weapon_looks/fita.tres" id="look"]
+
+[resource]
+script = ExtResource("1")
+id = &"fita_metrica"
+name_key = &"WEAPON_FITA_METRICA_NAME"
+icon = ExtResource("icon")
+description_key = &"WEAPON_FITA_METRICA_DESC"
+short_key = &"WEAPON_FITA_METRICA_SHORT"
+max_level = 4
+paths = Array[StringName]([&"armas", &"controle"])
+family = &"alfaiataria"
+base_price = 14
+look = ExtResource("look")
+sfx = &"tape"
+motion = &"thrust"
+strike_color = Color(1, 0.84, 0.18, 1)
+strike_width = 0.62
+interval = PackedFloat32Array(1.5, 1.42, 1.34, 1.25)
+damage = PackedFloat32Array(24, 33, 46, 60)
+reach = PackedFloat32Array(6, 6.5, 7, 7.5)
+pulls_to = PackedFloat32Array(0, 0, 0, 2)

@@ -906,3 +906,16 @@ PATH_OFERENDA_ABOUT,Badalada mais vezes,Strike more often
 MENU_CHOOSE_NIGHT,Noite,Night
 MENU_NIGHT_LOCKED,Para liberar: vença a Noite %d,To unlock: win Night %d
 SEW_TAB,Mesa de Costura,Sewing Table
+WEAPON_FITA_METRICA_NAME,Fita Métrica,Tape Measure
+WEAPON_FITA_METRICA_DESC,Chicote que se desenrola reto e fere todos no caminho.,A whip that unrolls straight and hurts everyone on its way.
+WEAPON_FITA_METRICA_SHORT,Chicote em linha reta,Whip in a straight line
+WEAPON_BOLINHAS_DE_GUDE_NAME,Bolinhas de Gude,Glass Marbles
+WEAPON_BOLINHAS_DE_GUDE_DESC,Rolam pelo chão atravessando os inimigos e batem nos blocos e nas bordas.,They roll through the enemies and bounce on the blocks and the edges.
+WEAPON_BOLINHAS_DE_GUDE_SHORT,Rolam e quicam,They roll and bounce
+WEAPON_CAIXINHA_DE_MUSICA_NAME,Caixinha de Música,Music Box
+WEAPON_CAIXINHA_DE_MUSICA_DESC,"Fica no chão e abre: a bailarina gira e fere quem está em volta.","It stays on the floor and opens: the ballerina spins and hurts everyone around."
+WEAPON_CAIXINHA_DE_MUSICA_SHORT,Bailarina que fere em volta,Ballerina hurts all around
+WEAPON_PISTOLA_DE_AGUA_NAME,Pistola de Água,Water Squirter
+WEAPON_PISTOLA_DE_AGUA_DESC,Jato contínuo que empurra e varre de um lado ao outro.,A steady jet that pushes and sweeps from side to side.
+WEAPON_PISTOLA_DE_AGUA_SHORT,Jato que empurra,A jet that pushes
+WSTAT_MARBLES,Bolinhas,Marbles

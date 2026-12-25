@@ -41,6 +41,9 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 	var limit: float = weapons.crowd.arena_half_size()
 	_at = Vector3(clampf(_at.x + _dir.x * step, -limit, limit), 0.0, clampf(_at.z + _dir.y * step, -limit, limit))
 	_walked += step
+	away = true
+	place = _at
+	heading = _dir
 	if _walked < _serpent.spacing:
 		return
 	_walked = 0.0

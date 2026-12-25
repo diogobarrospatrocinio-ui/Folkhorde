@@ -141,7 +141,8 @@ func spawn(effect: GroundEffectData, at: Vector3, team: int, power: float = 1.0,
 	spawned_total += 1
 	var o: int = z * FLOATS_PER_INSTANCE
 	var r: float = _radius[z]
-	var yaw: float = float(z) * 2.399963
+	# The flame of a drip of wax always points up on the screen.
+	var yaw: float = float(z) * 2.399963 if effect.look != GroundEffectData.Look.WAX else 0.0
 	var color: Color = effect.ally_color if team == CrowdManager.TEAM_ALLY else effect.enemy_color
 	_buffer[o + 0] = cos(yaw) * r
 	_buffer[o + 1] = 0.0
@@ -243,7 +244,7 @@ func _affect(z: int) -> void:
 	if team == CrowdManager.TEAM_ALLY:
 		crowd.damage_source = _source[z] as CrowdManager.Source
 		crowd.dealt_to = _ledger[z]
-		if effect.look == GroundEffectData.Look.FIRE:
+		if effect.burns():
 			damage *= crowd.fire_damage
 			crowd.damage_is_fire = true
 	_affect_units(z, effect, team, damage)

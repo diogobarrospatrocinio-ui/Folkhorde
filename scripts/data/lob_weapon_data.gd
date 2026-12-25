@@ -13,6 +13,10 @@ extends WeaponData
 ## The puddle; its numbers are replaced by the tables above.
 @export var effect: GroundEffectData
 
+@export_group("Last level")
+## Whoever leaves the puddle takes the slime along for this long and slows down whoever is near.
+@export var carry_seconds: PackedFloat32Array = PackedFloat32Array()
+
 
 func create_runtime() -> WeaponRuntime:
 	return LobWeaponRuntime.new(self)

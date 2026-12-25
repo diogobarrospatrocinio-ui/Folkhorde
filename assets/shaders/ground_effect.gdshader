@@ -128,6 +128,23 @@ void fragment() {
 		vec3 paint = mix(mix(vec3(0.86, 0.24, 0.2), vec3(1.0, 0.72, 0.6), rim), vec3(0.2, 0.05, 0.05), holes);
 		color = mix(color * braid, paint, button);
 		alpha = max(rope, button) * 0.95;
+	} else if (v_data.z > 6.5) {
+		// A drip of hot wax: a thick cream drop with a bright rim, its wick and a flame that dances.
+		float edge = 0.6 + 0.09 * sin(angle * 3.0 + seed) + 0.06 * sin(angle * 5.0 - seed * 2.0);
+		float drop = 1.0 - smoothstep(edge - 0.03, edge, r);
+		float shine = drop * (1.0 - smoothstep(0.05, 0.09, abs(r - edge + 0.13))) * step(p.y, 0.1);
+		// The whole circle hurts: a warm light goes to its edge.
+		float warm = (1.0 - smoothstep(0.55, 1.0, r)) * 0.32 + line(r - 0.95, 0.045) * 0.55;
+		vec2 f = p - vec2(0.05 * sin(now * 9.0 + seed) * (0.2 - p.y), 0.12);
+		float up = clamp((0.34 - f.y) / 1.12, 0.0, 1.0);
+		float half_width = 0.34 * sqrt(clamp(up * 3.2, 0.0, 1.0)) * (1.0 - up) * (1.0 + 0.1 * sin(now * 13.0 + seed));
+		float flame = step(0.001, up) * step(up, 0.98) * (1.0 - smoothstep(half_width - 0.03, half_width, abs(f.x)));
+		float core = step(0.02, up) * step(up, 0.6) * (1.0 - smoothstep(half_width * 0.4, half_width * 0.4 + 0.04, abs(f.x)));
+		vec3 wax = mix(vec3(0.98, 0.9, 0.72) * 0.86, vec3(1.0, 0.98, 0.9), shine);
+		color = mix(v_color.rgb, wax, drop);
+		color = mix(color, mix(vec3(1.0, 0.42, 0.06), vec3(1.0, 0.74, 0.16), up), flame);
+		color = mix(color, vec3(1.0, 0.97, 0.66), core * flame);
+		alpha = max(max(warm, drop * 0.92), flame);
 	} else if (v_data.z > 5.5) {
 		// Yarn that runs from the centre, tangles around the feet and is pulled back.
 		float reach = clamp(age * 2.6, 0.0, 1.0);

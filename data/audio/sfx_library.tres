@@ -43,6 +43,10 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/hanger.wav" id="n2"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/horn.wav" id="n3"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/slime.wav" id="n4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/tape.wav" id="n5w"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/marbles.wav" id="n6w"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/music_box.wav" id="n7w"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/water.wav" id="n8w"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/baby_pop.wav" id="n5"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/trick_stink.wav" id="g_trick_stink"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/trick_stretch.wav" id="g_trick_stretch"]
@@ -522,6 +526,50 @@ min_interval = 0.12
 pitch_variation = 0.08
 plays_when_paused = false
 
+[sub_resource type="Resource" id="sfx_tape"]
+script = ExtResource("2_sfx")
+id = &"tape"
+stream = ExtResource("n5w")
+bus = &"SFX"
+volume_db = -10.0
+max_instances = 2
+min_interval = 0.12
+pitch_variation = 0.06
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_marbles"]
+script = ExtResource("2_sfx")
+id = &"marbles"
+stream = ExtResource("n6w")
+bus = &"SFX"
+volume_db = -9.0
+max_instances = 2
+min_interval = 0.2
+pitch_variation = 0.06
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_music_box"]
+script = ExtResource("2_sfx")
+id = &"music_box"
+stream = ExtResource("n7w")
+bus = &"SFX"
+volume_db = -8.0
+max_instances = 2
+min_interval = 0.5
+pitch_variation = 0.06
+plays_when_paused = false
+
+[sub_resource type="Resource" id="sfx_water"]
+script = ExtResource("2_sfx")
+id = &"water"
+stream = ExtResource("n8w")
+bus = &"SFX"
+volume_db = -10.0
+max_instances = 2
+min_interval = 0.5
+pitch_variation = 0.06
+plays_when_paused = false
+
 [sub_resource type="Resource" id="sfx_slime"]
 script = ExtResource("2_sfx")
 id = &"slime"
@@ -953,5 +1001,5 @@ plays_when_paused = false
 
 [resource]
 script = ExtResource("1_lib")
-sounds = Array[ExtResource("2_sfx")]([SubResource("sfx_conversion"), SubResource("sfx_purification"), SubResource("sfx_hit"), SubResource("sfx_death"), SubResource("sfx_luz_pickup"), SubResource("sfx_fusion"), SubResource("sfx_elite_fall"), SubResource("sfx_boss_growl"), SubResource("sfx_boss_howl"), SubResource("sfx_boss_joins"), SubResource("sfx_shop"), SubResource("sfx_warning"), SubResource("sfx_level_up"), SubResource("sfx_guardian_hurt"), SubResource("sfx_corrupt"), SubResource("sfx_cauldron_break"), SubResource("sfx_mirror_rise"), SubResource("sfx_cuca_voice"), SubResource("sfx_saci_laugh"), SubResource("sfx_malasartes"), SubResource("sfx_wave_start"), SubResource("sfx_ui_move"), SubResource("sfx_ui_click"), SubResource("sfx_ui_back"), SubResource("sfx_blowgun"), SubResource("sfx_club"), SubResource("sfx_bow"), SubResource("sfx_bolas"), SubResource("sfx_rattle"), SubResource("sfx_drum"), SubResource("sfx_fire"), SubResource("sfx_weapon_crit"), SubResource("sfx_stink_wave"), SubResource("sfx_whistle"), SubResource("sfx_train_whistle"), SubResource("sfx_puppet_laugh"), SubResource("sfx_scissors"), SubResource("sfx_pins"), SubResource("sfx_hanger"), SubResource("sfx_horn"), SubResource("sfx_slime"), SubResource("sfx_baby_pop"), SubResource("sfx_trick_stink"), SubResource("sfx_trick_stretch"), SubResource("sfx_trick_order"), SubResource("sfx_trick_dig"), SubResource("sfx_trick_yank"), SubResource("sfx_trick_unravel"), SubResource("sfx_trick_tumble"), SubResource("sfx_trick_lob"), SubResource("sfx_trick_ready"), SubResource("sfx_clock_tick"), SubResource("sfx_clock_ready"), SubResource("sfx_midnight_bell"), SubResource("sfx_chime_giant"), SubResource("sfx_chime_parade"), SubResource("sfx_march"), SubResource("sfx_chime_freeze"), SubResource("sfx_chime_tantrum"), SubResource("sfx_stomp"), SubResource("sfx_chime_washer"), SubResource("sfx_chime_chest"), SubResource("sfx_toy_drop"), SubResource("sfx_chime_lights"), SubResource("sfx_chime_cat"), SubResource("sfx_cat_swipe"), SubResource("sfx_golden_thread"), SubResource("sfx_sew_stitch"), SubResource("sfx_sew_fright"), SubResource("sfx_sew_awake"), SubResource("sfx_patchwork_fall"), SubResource("sfx_big_toy"), SubResource("sfx_cry_frog_bomb"), SubResource("sfx_cry_pterodactyl"), SubResource("sfx_cry_helicopter"), SubResource("sfx_cry_disco"), SubResource("sfx_cry_king"), SubResource("sfx_cry_frogmobile"), SubResource("sfx_cry_dino_turbo")])
+sounds = Array[ExtResource("2_sfx")]([SubResource("sfx_conversion"), SubResource("sfx_purification"), SubResource("sfx_hit"), SubResource("sfx_death"), SubResource("sfx_luz_pickup"), SubResource("sfx_fusion"), SubResource("sfx_elite_fall"), SubResource("sfx_boss_growl"), SubResource("sfx_boss_howl"), SubResource("sfx_boss_joins"), SubResource("sfx_shop"), SubResource("sfx_warning"), SubResource("sfx_level_up"), SubResource("sfx_guardian_hurt"), SubResource("sfx_corrupt"), SubResource("sfx_cauldron_break"), SubResource("sfx_mirror_rise"), SubResource("sfx_cuca_voice"), SubResource("sfx_saci_laugh"), SubResource("sfx_malasartes"), SubResource("sfx_wave_start"), SubResource("sfx_ui_move"), SubResource("sfx_ui_click"), SubResource("sfx_ui_back"), SubResource("sfx_blowgun"), SubResource("sfx_club"), SubResource("sfx_bow"), SubResource("sfx_bolas"), SubResource("sfx_rattle"), SubResource("sfx_drum"), SubResource("sfx_fire"), SubResource("sfx_weapon_crit"), SubResource("sfx_stink_wave"), SubResource("sfx_whistle"), SubResource("sfx_train_whistle"), SubResource("sfx_puppet_laugh"), SubResource("sfx_scissors"), SubResource("sfx_pins"), SubResource("sfx_hanger"), SubResource("sfx_horn"), SubResource("sfx_slime"), SubResource("sfx_tape"), SubResource("sfx_marbles"), SubResource("sfx_music_box"), SubResource("sfx_water"), SubResource("sfx_baby_pop"), SubResource("sfx_trick_stink"), SubResource("sfx_trick_stretch"), SubResource("sfx_trick_order"), SubResource("sfx_trick_dig"), SubResource("sfx_trick_yank"), SubResource("sfx_trick_unravel"), SubResource("sfx_trick_tumble"), SubResource("sfx_trick_lob"), SubResource("sfx_trick_ready"), SubResource("sfx_clock_tick"), SubResource("sfx_clock_ready"), SubResource("sfx_midnight_bell"), SubResource("sfx_chime_giant"), SubResource("sfx_chime_parade"), SubResource("sfx_march"), SubResource("sfx_chime_freeze"), SubResource("sfx_chime_tantrum"), SubResource("sfx_stomp"), SubResource("sfx_chime_washer"), SubResource("sfx_chime_chest"), SubResource("sfx_toy_drop"), SubResource("sfx_chime_lights"), SubResource("sfx_chime_cat"), SubResource("sfx_cat_swipe"), SubResource("sfx_golden_thread"), SubResource("sfx_sew_stitch"), SubResource("sfx_sew_fright"), SubResource("sfx_sew_awake"), SubResource("sfx_patchwork_fall"), SubResource("sfx_big_toy"), SubResource("sfx_cry_frog_bomb"), SubResource("sfx_cry_pterodactyl"), SubResource("sfx_cry_helicopter"), SubResource("sfx_cry_disco"), SubResource("sfx_cry_king"), SubResource("sfx_cry_frogmobile"), SubResource("sfx_cry_dino_turbo")])
 pool_size = 16

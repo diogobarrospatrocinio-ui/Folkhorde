@@ -41,6 +41,8 @@ var color: PackedColorArray = PackedColorArray()
 var left: PackedInt32Array = PackedInt32Array()
 ## A number of its own, for whoever has to remember who it hit.
 var serial: PackedInt32Array = PackedInt32Array()
+## Free for the weapon too: which chain of jumps it belongs to.
+var chain: PackedInt32Array = PackedInt32Array()
 
 ## The shot that has just ended (the rows move, so shot_arrived reads it here).
 var end_at: Vector3 = Vector3.ZERO
@@ -50,6 +52,7 @@ var end_power: float = 0.0
 var end_left: int = 0
 var end_color: Color = Color.WHITE
 var end_serial: int = 0
+var end_chain: int = -1
 
 
 func _init() -> void:
@@ -58,6 +61,7 @@ func _init() -> void:
 	shape.resize(MOST)
 	left.resize(MOST)
 	serial.resize(MOST)
+	chain.resize(MOST)
 	target.resize(MOST)
 	color.resize(MOST)
 	at.resize(MOST)
@@ -122,6 +126,7 @@ func _row(runtime: WeaponRuntime, start: Vector3, place: Vector3, damage: float)
 	color[k] = look.shot_colors[thrown_total % look.shot_colors.size()] if look != null and not look.shot_colors.is_empty() else Color.WHITE
 	left[k] = 0
 	serial[k] = thrown_total
+	chain[k] = -1
 	return k
 
 
@@ -183,6 +188,7 @@ func _end(k: int) -> void:
 	end_left = left[k]
 	end_color = color[k]
 	end_serial = serial[k]
+	end_chain = chain[k]
 	_remove(k)
 
 
@@ -209,6 +215,7 @@ func _remove(k: int) -> void:
 	color[k] = color[last]
 	left[k] = left[last]
 	serial[k] = serial[last]
+	chain[k] = chain[last]
 
 
 ## Everything a weapon threw disappears with it (null = everything).

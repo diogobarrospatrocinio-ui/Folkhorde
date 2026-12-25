@@ -240,7 +240,8 @@ func show_blow(weapon: WeaponData) -> void:
 
 
 ## A weapon hit on a common enemy: damage (sometimes critical) plus a floating number.
-func hit_enemy(target: int, amount: float) -> void:
+## [param steady] = a bit of a damage that goes on (jet, ballerina): no triggers nor pieces of its own.
+func hit_enemy(target: int, amount: float, steady: bool = false) -> void:
 	if not crowd.is_alive(target):
 		return
 	var critical: bool = _rolls_critical()
@@ -257,6 +258,8 @@ func hit_enemy(target: int, amount: float) -> void:
 		# It fell to this blow: splinters in the colour of the light.
 		_bursts += 1
 		particles.burst(p + Vector3(0.0, 0.6, 0.0), KILL_COLOR, KILL_SPLINTERS, 5.0, 1.3)
+	if steady:
+		return
 	if _part != null:
 		parts.apply(_part, self, target, p, amount, critical)
 	if triggers != null:
@@ -322,7 +325,8 @@ func leave_mark(at: Vector3, facing: Vector2 = Vector2.ZERO, bigger: float = 1.0
 ## The wave of a drum or a rattle: a ring of light as wide as its reach.
 func show_pulse(weapon: WeaponData, at: Vector3, radius: float) -> void:
 	if strikes != null:
-		strikes.draw(Strikes.Kind.WAVE, Vector3(at.x, Strikes.GROUND_HEIGHT, at.z), radius, Color(blow_color(weapon), 0.7), 0.35)
+		var drum: bool = weapon.look != null and weapon.look.act == WeaponLookData.Act.BEAT
+		strikes.draw(Strikes.Kind.QUAKE if drum else Strikes.Kind.WAVE, Vector3(at.x, Strikes.GROUND_HEIGHT, at.z), radius, Color(blow_color(weapon), 0.8), 0.6 if drum else 0.35)
 
 
 ## The fan of sound of the horn.
@@ -349,17 +353,3 @@ func end_line(ticket: Vector2i) -> void:
 	if ticket.x >= 0 and strikes != null and strikes.still_there(ticket.y):
 		strikes.erase(ticket.x)
 
-
-## TEMPORARY (until every weapon has its own attack).
-func show_streak(weapon: WeaponData, from: Vector3, to: Vector3, _star: bool = true) -> void:
-	if strikes != null:
-		strikes.streak(from, to, blow_color(weapon), weapon.strike_width * strike_scale, strikes.config.streak_seconds)
-
-
-func show_spin(weapon: WeaponData, radius: float) -> void:
-	if strikes != null:
-		strikes.draw(Strikes.Kind.SPIN, guardian_position() + Vector3(0.0, 0.6, 0.0), radius, blow_color(weapon), strikes.config.spin_seconds)
-
-
-func is_spin_visible() -> bool:
-	return true

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="MusicBoxWeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/music_box_weapon_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/caixinha_de_musica.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/weapon_looks/caixinha.tres" id="look"]
+
+[resource]
+script = ExtResource("1")
+id = &"caixinha_de_musica"
+name_key = &"WEAPON_CAIXINHA_DE_MUSICA_NAME"
+icon = ExtResource("icon")
+description_key = &"WEAPON_CAIXINHA_DE_MUSICA_DESC"
+short_key = &"WEAPON_CAIXINHA_DE_MUSICA_SHORT"
+max_level = 4
+paths = Array[StringName]([&"controle"])
+family = &"barulho"
+base_price = 16
+look = ExtResource("look")
+sfx = &"music_box"
+motion = &"call"
+strike_color = Color(1, 0.84, 0.35, 1)
+strike_width = 0.3
+interval = PackedFloat32Array(5.4, 5.2, 5.0, 4.8)
+seconds = PackedFloat32Array(3, 3.1, 3.2, 3.4)
+damage_per_second = PackedFloat32Array(26, 36, 52, 74)
+radius = PackedFloat32Array(2.3, 2.6, 2.9, 3.3)
+dance_seconds = PackedFloat32Array(0, 0, 0, 0.6)

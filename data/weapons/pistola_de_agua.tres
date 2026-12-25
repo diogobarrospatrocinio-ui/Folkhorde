@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="JetWeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/jet_weapon_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/icons/pistola_de_agua.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/weapon_looks/pistola.tres" id="look"]
+
+[resource]
+script = ExtResource("1")
+id = &"pistola_de_agua"
+name_key = &"WEAPON_PISTOLA_DE_AGUA_NAME"
+icon = ExtResource("icon")
+description_key = &"WEAPON_PISTOLA_DE_AGUA_DESC"
+short_key = &"WEAPON_PISTOLA_DE_AGUA_SHORT"
+max_level = 4
+paths = Array[StringName]([&"controle", &"armas"])
+family = &"bagunca"
+base_price = 14
+look = ExtResource("look")
+sfx = &"water"
+motion = &"thrust"
+strike_color = Color(0.42, 0.8, 1, 1)
+strike_width = 0.95
+interval = PackedFloat32Array(3.0, 2.9, 2.8, 2.6)
+seconds = PackedFloat32Array(1.5, 1.6, 1.7, 1.8)
+damage_per_second = PackedFloat32Array(44, 60, 86, 120)
+reach = PackedFloat32Array(6, 6.5, 7, 7.5)
+push = PackedFloat32Array(1.4, 1.6, 1.8, 2.0)
+slip_seconds = PackedFloat32Array(0, 0, 0, 0.7)

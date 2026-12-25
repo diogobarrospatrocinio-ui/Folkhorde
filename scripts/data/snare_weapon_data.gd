@@ -11,6 +11,10 @@ extends WeaponData
 @export var damage: PackedFloat32Array = PackedFloat32Array()
 @export var root_seconds: PackedFloat32Array = PackedFloat32Array([2.0, 2.2, 2.5, 2.8, 3.2])
 
+@export_group("Last level")
+## Above 0: it comes back with the last one it tied.
+@export var brings_back: PackedFloat32Array = PackedFloat32Array()
+
 @export_group("Evolved")
 ## Ties every enemy in reach, without a limit of targets (Rede da Iara).
 @export var everyone: bool = false

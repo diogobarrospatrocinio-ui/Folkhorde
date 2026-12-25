@@ -27,3 +27,4 @@ convert_below_hp = 0.3
 visual = ExtResource("v")
 damage = PackedFloat32Array(54)
 look = ExtResource("look")
+strong_every = PackedFloat32Array(4)

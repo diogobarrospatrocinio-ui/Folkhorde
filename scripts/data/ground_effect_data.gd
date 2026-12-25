@@ -7,7 +7,8 @@ extends Resource
 ## RING is a wave that opens from the centre to the edge during the lifetime; ROOTS is the
 ## rope of the Boleadeira; FOREST, the roots of the Oferenda of the Curupiras, that run from
 ## the centre to the edge.
-enum Look { FIRE, FOOTPRINT, ACID, MAGIC, RING, ROOTS, FOREST }
+## WAX is a drip of hot wax with its flame.
+enum Look { FIRE, FOOTPRINT, ACID, MAGIC, RING, ROOTS, FOREST, WAX }
 
 @export var id: StringName = &""
 @export_range(0.1, 40.0, 0.05, "suffix:m") var radius: float = 0.8
@@ -31,6 +32,11 @@ enum Look { FIRE, FOOTPRINT, ACID, MAGIC, RING, ROOTS, FOREST }
 @export var look: Look = Look.FIRE
 @export var ally_color: Color = Color(1.0, 0.65, 0.2)
 @export var enemy_color: Color = Color(0.8, 0.2, 0.9)
+
+
+## Fire of the player burns with the Efeitos of the run.
+func burns() -> bool:
+	return look == Look.FIRE or look == Look.WAX
 
 
 ## False for zones that are only a picture (rings).

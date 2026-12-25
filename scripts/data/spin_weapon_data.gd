@@ -9,6 +9,10 @@ extends WeaponData
 ## Speed (m/s) given to enemies hit, away from the Guardian.
 @export var knockback: PackedFloat32Array = PackedFloat32Array([0, 0, 6, 8, 10])
 
+@export_group("Last level")
+## Whoever is thrown against another enemy: both take this share of the blow.
+@export var bump_damage: PackedFloat32Array = PackedFloat32Array()
+
 
 func create_runtime() -> WeaponRuntime:
 	return SpinWeaponRuntime.new(self)

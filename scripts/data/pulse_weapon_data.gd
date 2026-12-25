@@ -19,6 +19,12 @@ extends WeaponData
 ## Fraction of the damage every ally heals for buff_seconds (Tambor do Lobisomem).
 @export var ally_lifesteal: PackedFloat32Array = PackedFloat32Array()
 
+@export_group("Last level")
+## Every so many beats the stun lasts twice as long.
+@export var strong_every: PackedFloat32Array = PackedFloat32Array()
+## The allies in the wave jump together and each one hurts where it lands: share of the blow.
+@export var crew_jump: PackedFloat32Array = PackedFloat32Array()
+
 @export_group("Evolved")
 ## The bonuses reach the whole horde, not only the allies within the radius.
 @export var whole_horde: bool = false
