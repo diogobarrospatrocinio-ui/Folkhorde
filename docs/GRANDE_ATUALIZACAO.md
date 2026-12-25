@@ -6,7 +6,7 @@
 
 São **três partes, uma por sessão**: Parte 1 (seções 2 a 5), Parte 2 (seção 6) e Parte 3 (seções 7 e 8). **Faça só a parte pedida na mensagem e pare.** Salve este arquivo em `docs/GRANDE_ATUALIZACAO.md`. Se já houver um lá, substitua.
 
-**Versão 2.** Em relação à primeira, só a Parte 3 mudou: entraram as Portas (7.5), os Achados visíveis (7.6) e a Contagem da onda (7.7), com ajustes no ritmo, na prova final e nos cortes. As Partes 1 e 2 são as mesmas.
+**Versão 3.** Em relação à primeira, só a Parte 3 mudou: entraram as Portas (7.5), os Achados visíveis (7.6), a Contagem da onda (7.7) e as regras dos Retalhos (7.8), com ajustes no ritmo, na prova final e nos cortes. As Partes 1 e 2 são as mesmas.
 
 Regras que valem para as três:
 
@@ -288,11 +288,24 @@ A meia vai mudando durante a partida, e olhar para ela conta a história das esc
 - Aparecem na partida, na loja e na tela final. São só aparência: não mudam o tamanho de quem leva golpe.
 
 ## 7.7 Contagem da onda
-No fim da onda, os números sobem um por um, cada vez mais rápido e com som mais agudo: brinquedos libertados, desvios perfeitos, prêmio da porta, dívida do Fiado e o total de Retalhos.
+No fim da onda, os números sobem um por um, cada vez mais rápido e com som mais agudo: brinquedos libertados, desvios perfeitos, prêmio da porta, Retalhos varridos pelo Cofrinho, dívida do Fiado e o total de Retalhos.
 
 - Destaca **a estrela da onda**: a arma, o aliado ou o Remendado que mais ajudou, com o número.
 - Até 3 segundos, e um toque pula. É só exibição, não muda quanto se ganha.
 - Quem reduz efeitos nas opções vê o resultado direto.
+
+## 7.8 Retalhos: dentro da luz, amigo; fora dela, tecido
+Hoje o dinheiro não pede nenhuma decisão. Esta regra cria uma a cada inimigo.
+
+- **Derrotado dentro da luz:** o fio é cortado, ele vira aliado e deixa 1 parte de Retalhos.
+- **Derrotado fora da luz:** ele se desfaz e deixa **o dobro**. A escolha é entre crescer a turma e encher o bolso.
+- **É preciso buscar.** Os Retalhos ficam onde caíram e só são puxados a 2 m da meia, ou mais com Achados.
+- **Sobra:** no fim da onda, o Cofrinho varre o que ficou no chão, entrega **metade** e guarda o resto, reclamando. Nada de coleta automática completa.
+- **Elites** deixam um rolo de tecido, que vale 10. **Chefes** soltam uma chuva de Retalhos.
+- No máximo 60 no chão. Acima disso, o valor soma no mais próximo, que cresce.
+- **Achado novo, *Sapo Catador*:** 3 aliados pequenos param de lutar e trazem os Retalhos até a meia. É a turma ajudando, mas com custo.
+- Ajuste os preços para que a renda média por partida continue parecida com a de hoje.
+- **Confira na prova:** nem ficar só dentro da luz nem só fora pode ser sempre melhor. Para a Furada, que não tem turma, o bônus por libertado precisa valer tanto quanto o dobro de Retalhos.
 
 ## 8. Prova final, uma vez só
 - O robô bom e o ao acaso também escolhem portas.
@@ -317,7 +330,7 @@ Relatório, tabelas, zip da versão Web, imagens da loja, das Portas e de uma me
 6. Achados além dos 12 lendários novos
 7. Receitas do Helicóptero e do Rei do Barulho
 
-**Não corte:** Mesa de Costura, Portas, fichas específicas, atributos simplificados e a prova das escolhas. Recomende os cortes; o Diogo decide.
+**Não corte:** Mesa de Costura, Portas, regras dos Retalhos, fichas específicas, atributos simplificados e a prova das escolhas. Recomende os cortes; o Diogo decide.
 
 ## 10. Guardado para a Steam: não fazer agora
 - **Conversas no varal:** as meias comentam a última derrota, e a Marionetista lembra como venceu.
