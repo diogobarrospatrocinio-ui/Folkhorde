@@ -43,7 +43,11 @@ play() {
 	[[ "$SECONDS_LIMIT" != 0 ]] || grep -q "^\[run\] victory=.* wave=15 " "$log" || echo "ERROR: the run did not reach the end of wave 15" >> "$log"
 }
 
-for sock in "${SOCKS[@]}"; do play "$sock" & done
+for sock in "${SOCKS[@]}"; do
+	play "$sock" &
+	# The first one leaves the shaders ready: two that write them at once read half a file.
+	sleep 6
+done
 wait
 bad=0
 for sock in "${SOCKS[@]}"; do

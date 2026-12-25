@@ -191,9 +191,12 @@ func test_the_damage_of_each_weapon_adds_up() -> void:
 	var weapons: float = _crowd.dealt[CrowdManager.Source.WEAPON]
 	assert_almost(sum, weapons, weapons * 0.0001, "together they are the damage of the weapons")
 	var shares: float = 0.0
+	var written: int = 0
 	for line: DamagePanel.Line in DamagePanel.lines_of(_crowd, ledger):
 		shares += line.share
+		written += line.percent
 	assert_almost(shares, 1.0, 0.001, "the bars make 100%")
+	assert_eq(written, 100, "and what is written too")
 	_end()
 
 

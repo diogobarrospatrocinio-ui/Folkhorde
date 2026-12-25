@@ -21,6 +21,8 @@ class Line:
 	var name_key: StringName = &""
 	var amount: float = 0.0
 	var share: float = 0.0
+	## What is written: all of them add up to 100 (0 when nothing was dealt yet).
+	var percent: int = 0
 	var color: Color = Color.WHITE
 
 
@@ -64,7 +66,25 @@ static func lines_of(crowd: CrowdManager, ledger: WeaponLedger) -> Array[Line]:
 	out.append(_line(REST_ICON, &"DAMAGE_REST", maxf(left, 0.0), REST_COLOR))
 	for line: Line in out:
 		line.share = line.amount / total if total > 0.0 else 0.0
+	_round_shares(out)
 	return out
+
+
+## Whole numbers that add up to 100: the points left over go to the largest fractions.
+static func _round_shares(all: Array[Line]) -> void:
+	var sum: float = 0.0
+	var missing: int = 0
+	for line: Line in all:
+		line.percent = floori(line.share * 100.0)
+		sum += line.share * 100.0
+		missing -= line.percent
+	missing += roundi(sum)
+	for n: int in mini(missing, all.size()):
+		var best: Line = all[0]
+		for line: Line in all:
+			if line.share * 100.0 - float(line.percent) > best.share * 100.0 - float(best.percent):
+				best = line
+		best.percent += 1
 
 
 static func _line(icon: Texture2D, key: StringName, amount: float, color: Color) -> Line:
@@ -107,7 +127,7 @@ func _bar(line: Line, filled: float) -> Control:
 	var amount: Label = UiStyle.label(short(line.amount), TEXT, Fabric.CREAM)
 	amount.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	Fabric.put(row, amount, Rect2(track.position + Vector2(12.0, 0.0), track.size - Vector2(12.0, 0.0)))
-	var share: Label = UiStyle.label("%d%%" % roundi(line.share * 100.0), TEXT, UiStyle.GOLD)
+	var share: Label = UiStyle.label("%d%%" % line.percent, TEXT, UiStyle.GOLD)
 	share.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	share.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	Fabric.put(row, share, Rect2(ROW.x - SHARE, 0.0, SHARE, ROW.y))

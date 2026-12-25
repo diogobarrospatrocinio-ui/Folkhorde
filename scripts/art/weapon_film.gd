@@ -15,6 +15,8 @@ const DRAWN_BEFORE: int = 4
 const LONGEST_WAIT: float = 9.0
 
 var _main: Main
+var _walks: bool = false
+var _walked: float = 0.0
 var _out: String = "user://"
 var _sets: PackedStringArray = PackedStringArray()
 var _moments: PackedFloat64Array = PackedFloat64Array([0.08, 0.35])
@@ -87,9 +89,22 @@ func _run() -> void:
 	AudioManager.quit_after_silence(0)
 
 
+## The candle only burns while the sock walks: it goes around in a circle.
+func _physics_process(delta: float) -> void:
+	_walked = _walked + delta if _walks else 0.0
+	var way: Vector2 = Vector2.from_angle(_walked * 1.7) if _walks else Vector2.ZERO
+	for axis: Array in [[&"move_right", way.x], [&"move_left", -way.x], [&"move_down", way.y], [&"move_up", -way.y]]:
+		if float(axis[1]) > 0.05:
+			Input.action_press(axis[0] as StringName, axis[1] as float)
+		else:
+			Input.action_release(axis[0] as StringName)
+
+
 func _one(line: String) -> void:
 	var weapons: WeaponSystem = _main.guardian.weapons
 	weapons.clear_weapons()
+	# Nothing of the weapon before stays on the floor.
+	weapons.ground_effects.clear()
 	_crowd_around()
 	var first: WeaponRuntime = null
 	var number: int = 0
@@ -112,6 +127,7 @@ func _one(line: String) -> void:
 		weapons.runtimes.append(runtime)
 		first = runtime if first == null else first
 		number += 1
+	_walks = first is TrailWeaponRuntime
 	if _film:
 		_write_caption(first.data)
 		await get_tree().create_timer(_seconds).timeout
