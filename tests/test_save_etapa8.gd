@@ -182,7 +182,7 @@ func test_locked_content_stays_out_of_the_pools() -> void:
 		weapons.append((offer as WeaponOffer).weapon.id)
 	assert_false(weapons.has(&"tambor_de_guerra") or weapons.has(&"fogo_de_tocha"), "locked weapons are not offered")
 	assert_eq(weapons.size(), SHOP.weapons.size() - 2, "the others are")
-	assert_eq(shop._relic_pool([]).size(), 34 - 1, "a new player already sees most relics")
+	assert_eq(shop._relic_pool([]).size(), 34 + 16 - 1, "a new player already sees most relics")
 	SaveSystem.unlock_everything()
 	build.locked = SaveSystem.locked_content()
 	assert_eq(shop._relic_pool([]).size(), 56, "56 with everything unlocked")
