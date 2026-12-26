@@ -117,6 +117,8 @@ func _process(delta: float) -> void:
 		return
 	_time += delta
 	look()
+	# The first step is said by the piggy bank (ShopScreen.open_screen).
+	_balloon.visible = step != Step.OPEN
 	queue_redraw()
 	var goals: Array[Control] = targets()
 	if goals.is_empty() or goals[0] == null:

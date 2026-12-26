@@ -337,6 +337,17 @@ func test_the_star_of_the_wave_is_who_did_the_most() -> void:
 	await _bye(main)
 
 
+func test_the_count_of_the_freed_toys_is_true_for_every_sock() -> void:
+	var main: Main = await _main()
+	main.interlude.on_wave_started()
+	var crowd: CrowdManager = main.arena.crowd
+	for k: int in 3:
+		assert_true(crowd.convert_unit(crowd.spawn_unit(0, CrowdManager.TEAM_ENEMY, Vector3(6.0 + float(k), 0.0, 0.0))), "joins")
+	main.interlude.tally.close(main)
+	assert_eq(main.interlude.tally.freed, 3, "three")
+	await _bye(main)
+
+
 # --- 7.6 --------------------------------------------------------------------------------------
 
 func test_the_finds_in_sight() -> void:

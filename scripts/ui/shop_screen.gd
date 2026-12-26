@@ -115,10 +115,13 @@ func open_screen() -> void:
 	var gifts: bool = false
 	for offer: ShopOffer in shop.offers:
 		gifts = gifts or (offer != null and offer.gift)
-	if shop.config.vendor != null:
+	table.guide.begin()
+	if table.guide.running():
+		# He says the first step himself: a balloon beside the tab would cover the offers.
+		_speak(table.guide.text(), &"SEW_GUIDE_OPEN")
+	elif shop.config.vendor != null:
 		say(shop.config.vendor.gift if gifts else shop.config.vendor.greetings)
 	UiStyle.focus(_card_or_next())
-	table.guide.begin()
 
 
 ## The Mesa de Costura (true) or the shop.

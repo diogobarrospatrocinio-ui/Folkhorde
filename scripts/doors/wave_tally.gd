@@ -35,16 +35,9 @@ var _toys_before: PackedFloat32Array = PackedFloat32Array()
 var _sewn_before: Dictionary[StringName, float] = {}
 
 
-static func _sum(what: PackedInt32Array) -> int:
-	var out: int = 0
-	for amount: int in what:
-		out += amount
-	return out
-
-
 func start(main: Main) -> void:
 	var crowd: CrowdManager = main.arena.crowd
-	_freed_before = _sum(crowd.freed_by_type)
+	_freed_before = main.stats.conversions
 	_dodges_before = main.stats.perfect_dodges
 	_elites_before = main.stats.elites_defeated
 	_weapons_before = crowd.dealt_by_weapon.duplicate()
@@ -56,9 +49,8 @@ func start(main: Main) -> void:
 
 ## The wave is over: the prize of the door, the piggy bank with his broom, and the debt.
 func close(main: Main) -> void:
-	var crowd: CrowdManager = main.arena.crowd
 	wave = main.waves.wave_number
-	freed = _sum(crowd.freed_by_type) - _freed_before
+	freed = main.stats.conversions - _freed_before
 	dodges = main.stats.perfect_dodges - _dodges_before
 	elites = main.stats.elites_defeated - _elites_before
 	door = main.waves.door
