@@ -72,6 +72,9 @@ def main():
     options = {"paths": ",".join(PATHS), "seeds": "1001-1010", "night": "1", "guardian": "", "jobs": "4", "out": "", "project": HERE, "waves": "15"}
     for arg in sys.argv[1:]:
         key, _, value = arg.lstrip("-").partition("=")
+        if key in ("help", "h"):
+            print(__doc__)
+            return
         options[key] = value or "1"
     options["out"] = options["out"] or tempfile.mkdtemp()
     os.makedirs(options["out"], exist_ok=True)

@@ -200,6 +200,9 @@ var dealt: PackedFloat64Array = PackedFloat64Array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0
 ## Which weapon is hitting (row of WeaponLedger; -1 = none) and what each one has dealt, counted
 ## like dealt: it adds up to dealt[Source.WEAPON].
 var dealt_to: int = -1
+## Damage of each Remendado by its row, and the row that is hitting now (-1 = nobody).
+var dealt_by_sewn: Dictionary[int, float] = {}
+var sewn_now: int = -1
 var dealt_by_weapon: PackedFloat64Array = PackedFloat64Array()
 ## The horde hits this many times harder (Turma Gigante), and so do the weapons (Puxão; Turma
 ## Gigante without a crew). What they add counts as damage of the power that lent it.
@@ -1419,6 +1422,8 @@ func count_dealt(amount: float) -> void:
 	dealt[damage_source] += amount * (1.0 - lent)
 	if damage_source == Source.WEAPON and dealt_to >= 0 and dealt_to < dealt_by_weapon.size():
 		dealt_by_weapon[dealt_to] += amount * (1.0 - lent)
+	elif damage_source == Source.PATCHWORK and sewn_now >= 0:
+		dealt_by_sewn[sewn_now] = dealt_by_sewn.get(sewn_now, 0.0) + amount * (1.0 - lent)
 
 
 ## Takes off all the life an enemy has left and sets it free where it is. False inside the
@@ -3083,6 +3088,7 @@ func _melee_hit(i: int, target_index: int) -> void:
 				amount *= hunter_config.damage_from_allies
 			if _guest[i] == SEWN:
 				damage_source = Source.PATCHWORK
+				sewn_now = i
 				damage_unit(target_index, amount, TEAM_ALLY)
 			else:
 				if _guest[i] != 0:

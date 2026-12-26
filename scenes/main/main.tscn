@@ -1,5 +1,9 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scripts/ui/tally_screen.gd" id="g_tally"]
+[ext_resource type="Script" path="res://scripts/ui/chest_screen.gd" id="g_chest"]
+[ext_resource type="Script" path="res://scripts/ui/door_screen.gd" id="g_door"]
+[ext_resource type="Script" path="res://scripts/gameplay/interlude.gd" id="g_interlude"]
 [ext_resource type="Script" path="res://scripts/systems/replay_recorder.gd" id="r1_replay"]
 [ext_resource type="Resource" path="res://data/replay_config.tres" id="r2_replay"]
 [ext_resource type="Script" path="res://scripts/gameplay/main.gd" id="1_main"]
@@ -193,6 +197,21 @@ script = ExtResource("22_toast")
 [node name="TrickScreen" type="CanvasLayer" parent="."]
 layer = 40
 script = ExtResource("g_trick")
+
+[node name="TallyScreen" type="CanvasLayer" parent="."]
+layer = 40
+script = ExtResource("g_tally")
+
+[node name="ChestScreen" type="CanvasLayer" parent="."]
+layer = 40
+script = ExtResource("g_chest")
+
+[node name="DoorScreen" type="CanvasLayer" parent="."]
+layer = 40
+script = ExtResource("g_door")
+
+[node name="Interlude" type="Node" parent="."]
+script = ExtResource("g_interlude")
 
 [node name="BedEyes" type="CanvasLayer" parent="."]
 layer = 8

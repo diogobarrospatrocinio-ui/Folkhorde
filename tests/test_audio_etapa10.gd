@@ -181,10 +181,9 @@ func test_opening_and_closing_the_shop_changes_the_music() -> void:
 	runner.add_child(main)
 	await wait_seconds_real(0.1)
 	assert_eq(AudioManager.music.current_id(), RUN, "the run plays")
-	main._open_shop()
+	main.interlude.begin()
 	assert_eq(AudioManager.music.current_id(), SHOP, "the shop has its own music")
-	main.shop_screen.visible = false
-	main._on_shop_closed()
+	main.interlude.finish()
 	assert_eq(AudioManager.music.current_id(), RUN, "and the run comes back")
 	AudioManager.music.play(&"")
 	runner.get_tree().paused = false

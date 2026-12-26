@@ -10,6 +10,17 @@ extends Resource
 @export var broke: Array[StringName] = []
 ## There is a free relic on the counter (Altar do Desafio, baú).
 @export var gift: Array[StringName] = []
+## The player looked at the bargain.
+@export var bargain: Array[StringName] = []
+@export_group("Between the waves")
+## He swept the arena, or there was nothing to sweep.
+@export var swept: Array[StringName] = []
+@export var nothing_swept: Array[StringName] = []
+## Credit: he explains it before the player says yes, he was paid, he takes the item back.
+@export var credit_offer: StringName = &""
+@export var credit_given: Array[StringName] = []
+@export var credit_paid: Array[StringName] = []
+@export var credit_taken: Array[StringName] = []
 @export_group("Look")
 @export var clay: Color = Color(0.93, 0.5, 0.56)
 @export var glaze: Color = Color(1.0, 0.72, 0.74)

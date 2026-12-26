@@ -44,6 +44,9 @@ var _altars: bool = false
 var _golden: bool = false
 var _marked: bool = false
 var _curse: bool = false
+## --between=tally|chest|gift|doors|credit|big: a screen between two waves (after --wave), or the shop with
+## a credit asked for, a bargain and a debt, or with one offer more.
+var _between: String = ""
 var _shop: bool = false
 ## --stats: with --shop, the 14 attributes open and one of them explained.
 var _stats: bool = false
@@ -120,6 +123,8 @@ func _ready() -> void:
 			"--shop":
 				_shop = true
 				_shop_path = value
+			"--between":
+				_between = value
 			"--stats":
 				_stats = true
 			"--hands":
@@ -363,6 +368,8 @@ func _take_pictures() -> void:
 			_main.shop_screen.press_tab(true)
 		if _sewing == "show":
 			_main.shop_screen.table.press_sew()
+	if _between != "":
+		_open_between()
 	if _pause or _options:
 		_main.open_pause()
 	if _options:
@@ -393,6 +400,62 @@ func _take_pictures() -> void:
 		await _picture("%02ds" % roundi(t) if is_equal_approx(t, roundf(t)) else "%.1fs" % t)
 	if _end:
 		await _pictures_of_the_card()
+
+
+func _open_between() -> void:
+	var tally: WaveTally = WaveTally.new()
+	var build: RunBuild = _main.level_up.build
+	var pair: Array[WaveDoor] = _main.interlude.plan.doors_before(_wave)
+	GameState.luz = 96
+	get_tree().paused = true
+	match _between:
+		"tally":
+			tally.wave = _wave
+			tally.freed = 64
+			tally.dodges = 7
+			for door: DoorData in Interlude.DOORS.doors:
+				if door.bonus_scraps > 0.0:
+					tally.door = WaveDoor.new(door, pair[0].toys, Interlude.DOORS)
+			tally.door_scraps = 14
+			tally.swept_found = 22
+			tally.swept_given = 11
+			tally.debt = ShopDebt.new(RelicOffer.new(load("res://data/relics/coroa_de_papel.tres") as RelicData), 48)
+			tally.debt_outcome = ShopDebt.Outcome.PAID
+			tally.charged = 48
+			tally.total = 96
+			tally.star = WaveTally.Star.new()
+			tally.star.icon = build.weapons[0].data.icon
+			tally.star.name = tr(build.weapons[0].data.name_key)
+			tally.star.damage = 1840.0
+			_main.tally_screen.open_for(tally)
+		"chest", "gift":
+			var chests: Array[ChestScreen.Chest] = []
+			var seen: Array[StringName] = []
+			for k: int in 2:
+				var chest: ChestScreen.Chest = ChestScreen.Chest.new()
+				chest.by_door = _between == "gift"
+				for n: int in 2 if chest.by_door else 1:
+					chest.finds.append(_main.shop.draw_find(_wave, build, seen))
+				chests.append(chest)
+			_main.chest_screen.open_for(chests, _main.shop, build)
+		"doors":
+			if _sewing != "":
+				_ready_to_sew()
+			_main.door_screen.open_for(pair, _wave, _main.patchworks)
+		"credit", "big":
+			_fill_build(&"armas")
+			GameState.luz = 18
+			_main.shop.extra_offers = 1 if _between == "big" else 0
+			_main.shop.free_rerolls = _main.shop.extra_offers
+			_main.shop.last_wave = 15
+			_main.shop.open_shop(_wave, build)
+			_main.shop_screen.open_screen()
+			for k: int in _main.shop.offers.size():
+				if _between == "credit" and _main.shop.can_credit(k) and _main.shop.offers[k].defect == null:
+					_main.shop_screen.press_buy(k)
+					if _pick == 1:
+						_main.shop_screen.press_buy(k)
+					break
 
 
 ## Squares as in the game, and a few bows and rolls .

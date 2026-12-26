@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="DoorConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/doors/door_config.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/doors/door_data.gd" id="2"]
+[ext_resource type="Resource" path="res://data/doors/calma.tres" id="calma"]
+[ext_resource type="Resource" path="res://data/doors/enxame.tres" id="enxame"]
+[ext_resource type="Resource" path="res://data/doors/baguncada.tres" id="baguncada"]
+[ext_resource type="Resource" path="res://data/doors/elite.tres" id="elite"]
+
+[resource]
+script = ExtResource("1")
+doors = Array[ExtResource("2")]([ExtResource("calma"), ExtResource("enxame"), ExtResource("baguncada"), ExtResource("elite")])
+waves = PackedInt32Array(4, 6, 7, 8, 9, 11, 12, 13, 14)
+elite_least = 3
+elite_most = 4
+elite_from_wave = 6
+toys_share = 0.64
+first_share = 0.55
+elite_seconds = 14.0

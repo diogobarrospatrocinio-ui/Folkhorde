@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DoorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/doors/door_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"baguncada"
+name_key = &"DOOR_BAGUNCADA"
+color = Color(0.878, 0.541, 0.173, 1)
+moons = 2
+rule_key = &"DOOR_BAGUNCADA_RULE"
+prize_key = &"DOOR_BAGUNCADA_PRIZE"
+short_key = &"DOOR_BAGUNCADA_SHORT"
+marks = 2.0
+finds = 2

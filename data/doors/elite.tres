@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="DoorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/doors/door_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"elite"
+name_key = &"DOOR_ELITE"
+color = Color(0.788, 0.251, 0.227, 1)
+moons = 3
+rule_key = &"DOOR_ELITE_RULE"
+prize_key = &"DOOR_ELITE_PRIZE"
+short_key = &"DOOR_ELITE_SHORT"
+extra_elites = 1
+threads = 1

@@ -76,7 +76,8 @@ func show_stats(offer: ShopOffer, build: RunBuild, only_main: bool) -> void:
 static func value_after(stat: StatModifierData.Stat, offer: ShopOffer, build: RunBuild) -> float:
 	if offer == null or offer.stat_source() == &"":
 		return GameState.stats.lasting(stat)
-	return GameState.stats.value_with(stat, offer.stat_source(), offer.stat_modifiers(build), offer.stat_scale(build))
+	return GameState.stats.value_with(stat, offer.stat_source(), offer.stat_modifiers(build), offer.stat_scale(build)) \
+		+ (offer.defect.value_of(stat) if offer.defect != null else 0.0)
 
 
 ## A bonus above the limit of the sock is not worth anything: what is shown is what the run has.

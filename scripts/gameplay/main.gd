@@ -61,6 +61,10 @@ const LOOK_GUARDIAN: StringName = &"guardiao_dourado"
 @onready var level_up_screen: LevelUpScreen = $LevelUpScreen
 @onready var shop_screen: ShopScreen = $ShopScreen
 @onready var trick_screen: TrickScreen = $TrickScreen
+@onready var tally_screen: TallyScreen = $TallyScreen
+@onready var chest_screen: ChestScreen = $ChestScreen
+@onready var door_screen: DoorScreen = $DoorScreen
+@onready var interlude: Interlude = $Interlude
 @onready var pause_screen: PauseScreen = $PauseScreen
 @onready var defeat_screen: DefeatScreen = $DefeatScreen
 @onready var stats: RunStats = $RunStats
@@ -200,7 +204,10 @@ func _ready() -> void:
 	hazards.dodge_window = maxf(hazards.dodge_window, chime.config.dodge_window)
 	hud.freed = freed if crowd.no_allies else null
 	hud.dodge_blast = dodge_blast if guardian.data.dodge_blast != null else null
-	trick_screen.closed.connect(_on_trick_chosen)
+	hazards.perfect_dodge.connect(stats.count_dodge)
+	tally_screen.vendor = shop.config.vendor
+	patchworks.waves = waves
+	interlude.setup(self)
 	if not guardian.data.passive_modifiers.is_empty():
 		GameState.stats.set_source(PASSIVE_SOURCE, guardian.data.passive_modifiers)
 	guardian.weapons.ground_effects = ground_effects
@@ -241,7 +248,6 @@ func _ready() -> void:
 	}
 	if guardian.data.max_hp_limit > 0.0:
 		shop_screen.stats_panel.limits[StatModifierData.Stat.GUARDIAN_MAX_HP] = guardian.data.max_hp_limit
-	shop_screen.closed.connect(_on_shop_closed)
 	GameState.stats.changed.connect(apply_stats)
 	apply_stats()
 	EventBus.units_merged.connect(_on_units_merged)
@@ -385,6 +391,7 @@ func start_next_wave() -> void:
 	if not waves.start_wave(number):
 		return
 	luz_pickups.start_wave()
+	interlude.on_wave_started()
 	if waves.current.is_boss_wave and waves.current.boss != null and waves.current.boss.scene != null:
 		start_boss(waves.current.boss)
 	else:
@@ -439,7 +446,7 @@ func is_run_over() -> bool:
 
 
 func is_paused_for_menu() -> bool:
-	return level_up.choosing or shop.is_open or trick_screen.visible or pause_screen.visible
+	return level_up.choosing or interlude.is_open() or shop.is_open or trick_screen.visible or pause_screen.visible
 
 
 func is_cinematic() -> bool:
@@ -563,7 +570,7 @@ func _on_boss_defeated(node: Boss) -> void:
 	if not _run_over:
 		level_up.release()
 		if _shop_pending and not level_up.choosing:
-			_open_shop()
+			_begin_interlude()
 
 
 ## The Cuca fell: freeze frame, she melts away in a golden flash, the sun rises and its first
@@ -700,6 +707,11 @@ func restart_run() -> void:
 	queue_free()
 
 
+## The screens between two waves changed.
+func refresh_pause() -> void:
+	_update_pause()
+
+
 func _update_pause() -> void:
 	var stop: bool = _run_over or is_paused_for_menu() or _cinematic
 	if get_tree().paused and not stop:
@@ -715,11 +727,11 @@ func _on_choice_needed(_cards: Array[LevelUpCard]) -> void:
 func _on_choices_done() -> void:
 	_update_pause()
 	if _shop_pending:
-		_open_shop()
+		_begin_interlude()
 
 
-## The wave's time is up (or F2): the enemies left leave, the Luz on the ground is
-## collected, then the shop opens (after any pending level-up choice).
+## The wave's time is up (or F2): the enemies left leave, then what happens between two waves
+## (Interlude) begins, after any pending level-up choice.
 func _on_wave_finished(wave_number: int) -> void:
 	if _run_over or _victory_scene:
 		return
@@ -739,30 +751,12 @@ func _on_wave_finished(wave_number: int) -> void:
 		return
 	_shop_pending = true
 	if not level_up.choosing and not level_up.is_held():
-		_open_shop()
+		_begin_interlude()
 
 
-func _open_shop() -> void:
+func _begin_interlude() -> void:
 	_shop_pending = false
-	luz_pickups.sweep()
-	shop.open_shop(waves.wave_number + 1, level_up.build)
-	shop_screen.open_screen()
-	AudioManager.music.play(&"shop", &"", true)
-	_update_pause()
-
-
-func _on_shop_closed() -> void:
-	shop.close_shop()
-	AudioManager.music.play(&"run", &"", true)
-	if trick_screen.open_for(ability, waves.wave_number + 1):
-		_update_pause()
-		return
-	_on_trick_chosen()
-
-
-func _on_trick_chosen() -> void:
-	_update_pause()
-	start_next_wave()
+	interlude.begin()
 
 
 ## The first creature of each kind that joins is presented by name.
@@ -829,6 +823,9 @@ func _end_run(victory: bool) -> void:
 	summary["damage_trick"] = roundi(arena.crowd.dealt[CrowdManager.Source.TRICK])
 	summary["damage_chime"] = roundi(arena.crowd.dealt[CrowdManager.Source.CHIME])
 	summary["damage_patchwork"] = roundi(arena.crowd.dealt[CrowdManager.Source.PATCHWORK])
+	summary["doors"] = "+".join(PackedStringArray(interlude.chosen)) if not interlude.chosen.is_empty() else "-"
+	summary["credits"] = shop.credits
+	summary["taken_back"] = shop.taken_back
 	summary["patchworks"] = patchworks.summary()
 	summary["trick"] = ability.original().id
 	summary["chime"] = chime.chime.id
@@ -863,10 +860,8 @@ func _end_run(victory: bool) -> void:
 func _close_choices() -> void:
 	level_up.stop()
 	level_up_screen.hide_screen()
-	trick_screen.hide_screen()
 	_shop_pending = false
-	shop.close_shop()
-	shop_screen.visible = false
+	interlude.stop()
 	_update_pause()
 
 

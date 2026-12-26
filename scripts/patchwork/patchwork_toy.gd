@@ -90,6 +90,7 @@ func _physics_process(delta: float) -> void:
 ## Public so tests can drive it.
 func step(delta: float) -> void:
 	var before: CrowdManager.Source = _take_credit()
+	crowd.sewn_now = row
 	if _busy:
 		stage_time += delta
 		_keep_held()
@@ -98,7 +99,13 @@ func step(delta: float) -> void:
 		rest_left -= delta
 		if rest_left <= 0.0 and crowd.status_left(row, CrowdManager.Status.STUN) <= 0.0 and _data.wants(self):
 			_start_power()
+	crowd.sewn_now = -1
 	_give_credit(before)
+
+
+## Damage since it was sewn.
+func dealt() -> float:
+	return crowd.dealt_by_sewn.get(row, 0.0)
 
 
 func _start_power() -> void:

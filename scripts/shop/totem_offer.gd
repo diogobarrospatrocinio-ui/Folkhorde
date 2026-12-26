@@ -46,6 +46,10 @@ func apply(build: RunBuild) -> void:
 	build.add_totem(totem)
 
 
+func take_back(build: RunBuild) -> void:
+	build.remove_totem(totem)
+
+
 func update_price(config: ShopConfig, wave: int, build: RunBuild) -> void:
 	var copies: int = build.totem_count(totem.id) if build != null else 0
 	price = config.price_at_wave(totem.base_price + totem.copy_price_step * copies, wave)

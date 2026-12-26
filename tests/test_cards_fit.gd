@@ -179,3 +179,21 @@ func test_every_text_of_each_sock_fits() -> void:
 	select.queue_free()
 	await tree().process_frame
 	TranslationServer.set_locale("pt_BR")
+
+
+func test_the_defect_of_a_bargain_is_always_in_sight() -> void:
+	var most: float = float(ShopCard.MOST_LINES)
+	for locale: String in LOCALES:
+		TranslationServer.set_locale(locale)
+		for defect: DefectData in SHOP.defects:
+			for weapon: WeaponData in SHOP.weapons:
+				var offer: WeaponOffer = WeaponOffer.new(weapon, 1)
+				offer.defect = defect
+				assert_true(EffectLine.measure(offer.card_lines(), ShopCard.SMALLEST, ShopCard.WIDTH, 1.12).x <= most, "%s: %s with %s" % [locale, weapon.id, defect.id])
+			for relic: RelicData in SHOP.relics:
+				if relic.rarity != RelicData.Rarity.COMMON or relic.modifiers.size() != 1 or relic.short_key != &"":
+					continue
+				var find: RelicOffer = RelicOffer.new(relic)
+				find.defect = defect
+				assert_true(EffectLine.measure(find.card_lines(), ShopCard.SMALLEST, ShopCard.WIDTH, 1.12).x <= most, "%s: %s with %s" % [locale, relic.id, defect.id])
+	TranslationServer.set_locale("pt_BR")

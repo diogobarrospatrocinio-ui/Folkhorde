@@ -23,6 +23,14 @@
 [ext_resource type="Resource" path="res://data/weapons/bolinhas_de_gude.tres" id="w_bolinhas_de_gude"]
 [ext_resource type="Resource" path="res://data/weapons/caixinha_de_musica.tres" id="w_caixinha_de_musica"]
 [ext_resource type="Resource" path="res://data/weapons/pistola_de_agua.tres" id="w_pistola_de_agua"]
+[ext_resource type="Script" path="res://scripts/data/defect_data.gd" id="2_defect"]
+[ext_resource type="Resource" path="res://data/defects/pe_torto.tres" id="d_pe_torto"]
+[ext_resource type="Resource" path="res://data/defects/pilha_fraca.tres" id="d_pilha_fraca"]
+[ext_resource type="Resource" path="res://data/defects/cabo_curto.tres" id="d_cabo_curto"]
+[ext_resource type="Resource" path="res://data/defects/rasgo.tres" id="d_rasgo"]
+[ext_resource type="Resource" path="res://data/defects/bolso_furado.tres" id="d_bolso_furado"]
+[ext_resource type="Resource" path="res://data/defects/lampada_queimada.tres" id="d_lampada_queimada"]
+[ext_resource type="Resource" path="res://data/defects/ponteiro_solto.tres" id="d_ponteiro_solto"]
 [ext_resource type="Resource" path="res://data/relics/meia_trocada.tres" id="r_meia_trocada"]
 [ext_resource type="Resource" path="res://data/relics/linha_infinita.tres" id="r_linha_infinita"]
 [ext_resource type="Resource" path="res://data/relics/relogio_adiantado.tres" id="r_relogio_adiantado"]
@@ -123,3 +131,7 @@ owned_weapon_weight = 1.8
 level_weights = PackedFloat32Array(100, 0, 0, 0)
 level_weights_late = PackedFloat32Array(10, 45, 35, 10)
 sell_fraction = 0.5
+credit_interest = 0.5
+bargain_discount = 0.6
+defects = Array[ExtResource("2_defect")]([ExtResource("d_pe_torto"), ExtResource("d_pilha_fraca"), ExtResource("d_cabo_curto"), ExtResource("d_rasgo"), ExtResource("d_bolso_furado"), ExtResource("d_lampada_queimada"), ExtResource("d_ponteiro_solto")])
+chest_trade_share = 0.6

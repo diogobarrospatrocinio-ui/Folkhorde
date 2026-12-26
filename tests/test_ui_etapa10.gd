@@ -282,7 +282,7 @@ func test_every_menu_fits_every_window() -> void:
 				[title.select, "guardians", title.press_play, title.select.close_screen], [title.code_screen, "code", title.press_code, title.code_screen.close_screen],
 				[title.legends, "Caderno", title.press_legends, title.legends.close_screen], [title.options, "options", title.press_options, title.options.close_screen],
 				[main.pause_screen, "pause", main.pause_screen.open_screen, main.pause_screen.close_screen],
-				[main.shop_screen, "shop", main._open_shop, main.shop_screen.close_screen],
+				[main.shop_screen, "shop", _open_shop.bind(main), main.shop_screen.close_screen],
 				[main.defeat_screen, "result", main.defeat_screen.show_stats.bind(stats), main.defeat_screen.hide]]:
 			(entry[2] as Callable).call()
 			await tree().process_frame
@@ -292,6 +292,11 @@ func test_every_menu_fits_every_window() -> void:
 	tree().root.size = before
 	title.queue_free()
 	await _close(main)
+
+
+func _open_shop(main: Main) -> void:
+	main.shop.open_shop(3, main.level_up.build)
+	main.shop_screen.open_screen()
 
 
 func test_the_numbers_of_the_result_are_on_the_dark_board() -> void:

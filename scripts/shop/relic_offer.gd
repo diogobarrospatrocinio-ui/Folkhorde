@@ -34,18 +34,21 @@ func kind_words() -> PackedStringArray:
 
 
 func card_lines(_build: RunBuild = null) -> Array[EffectLine]:
+	var lines: Array[EffectLine] = EffectLine.of_all(relic.modifiers)
 	if relic.short_key != &"":
 		# A rule of its own, and what it costs.
-		var lines: Array[EffectLine] = RuleText.lines(relic.short_key, relic)
-		for line: EffectLine in EffectLine.of_all(relic.modifiers):
-			if line.mood == EffectLine.Mood.LOSS:
-				lines.append(line)
+		var costs: Array[EffectLine] = lines.filter(func(line: EffectLine) -> bool: return line.mood == EffectLine.Mood.LOSS)
+		lines = RuleText.lines(relic.short_key, relic)
+		lines.append_array(costs)
 		return lines
-	return EffectLine.pick_two(EffectLine.of_all(relic.modifiers))
+	lines = EffectLine.pick_two(lines)
+	if defect != null:
+		lines.append(defect.card_line())
+	return lines
 
 
 func description(build: RunBuild = null) -> String:
-	return describe(relic, build.relic_count(relic.id) if build != null else 0)
+	return describe(relic, build.relic_count(relic.id) if build != null else 0) + defect_text()
 
 
 ## The lines of a relic; [param owned] copies are mentioned when it adds up.
@@ -81,7 +84,13 @@ func stat_scale(build: RunBuild) -> float:
 
 
 func apply(build: RunBuild) -> void:
-	build.add_relic(relic, _worth)
+	build.add_relic(relic, _worth if gift else price)
+	if defect != null:
+		build.add_relic_defect(relic, defect)
+
+
+func take_back(build: RunBuild) -> void:
+	build.remove_relic(relic)
 
 
 ## A present is worth its price when it is sold.

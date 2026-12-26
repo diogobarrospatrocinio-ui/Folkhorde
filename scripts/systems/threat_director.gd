@@ -27,6 +27,9 @@ var slams: int = 0
 var hunters_total: int = 0
 var events_started: int = 0
 
+## How many times as often the marked attacks come (door Bagunçada).
+var marks: float = 1.0
+
 var _wave: WaveData
 var _time: float = 0.0
 var _line_timer: float = 0.0
@@ -76,6 +79,7 @@ func begin(wave: WaveData) -> void:
 	_wave = wave
 	if hazards != null:
 		hazards.wave_power = wave.mark_power
+	marks = waves.door.data.marks if waves != null and waves.door != null else 1.0
 	_time = 0.0
 	_line_timer = wave.line_interval
 	_slam_timer = wave.elite_slam_interval * 0.5
@@ -135,11 +139,11 @@ func step(delta: float) -> void:
 		return
 	_time += delta
 	if _wave.line_interval > 0.0:
-		_line_timer -= delta
+		_line_timer -= delta * marks
 		if _line_timer <= 0.0:
 			_line_timer = _wave.line_interval if _line_volley(_wave.line_volley) > 0 else RETRY_SECONDS
 	if _wave.elite_slam_interval > 0.0 and crowd.enemy_elite_count > 0:
-		_slam_timer -= delta
+		_slam_timer -= delta * marks
 		if _slam_timer <= 0.0:
 			_slam_timer = _wave.elite_slam_interval if _elite_slams() > 0 else RETRY_SECONDS
 	if _hunter_interval > 0.0 and _hunter_unit != null:

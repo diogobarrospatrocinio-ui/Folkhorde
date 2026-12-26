@@ -367,6 +367,22 @@ def felt():
     Image.fromarray(out).save(os.path.join(FABRIC, "feltro_azulejo.png"))
 
 
+# The doors and the chest between two waves.
+BETWEEN = {
+    "lua": [shape("path d='M78 10 C40 14 18 40 22 70 C26 100 56 116 84 108 C98 104 108 96 114 84 C84 92 58 76 56 50 C55 34 64 18 78 10 Z'", YELLOW),
+            line("M34 62 C36 80 48 94 66 98", "#fff0b0", 6)],
+    "etiqueta": [shape("path d='M12 26 L60 14 L116 70 L70 112 L14 58 Z'", TEAL),
+                 flat("circle cx='36' cy='38' r='9'", INK), flat("circle cx='36' cy='38' r='5'", CREAM),
+                 line("M52 62 L80 88 M66 50 L92 74", CREAM, 8)],
+    "presente": [shape("rect x='18' y='52' width='92' height='60' rx='6'", RED), shape("rect x='10' y='34' width='108' height='26' rx='6'", "#ff7480"),
+                 flat("rect x='56' y='38' width='16' height='70'", YELLOW),
+                 shape("path d='M64 34 C40 34 28 8 46 8 C58 8 62 22 64 34 C66 22 70 8 82 8 C100 8 88 34 64 34 Z'", YELLOW, 7)],
+    "bau": [shape("path d='M14 52 C14 18 114 18 114 52 Z'", "#c98a4b"), shape("rect x='12' y='52' width='104' height='58' rx='5'", "#a86a35"),
+            flat("path d='M30 27 L42 23 L42 106 L30 106 Z M86 23 L98 27 L98 106 L86 106 Z'", TEAL),
+            line("M14 53 L114 53", INK, 8), shape("rect x='50' y='44' width='28' height='30' rx='6'", YELLOW, 7), flat("circle cx='64' cy='60' r='5'", INK)],
+}
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for key, parts in TOYS.items():
@@ -383,6 +399,8 @@ if __name__ == "__main__":
         save("peca_" + key, (128, 120), parts)
     for key, parts in EXTRA.items():
         save(key, (128, 120), parts)
+    for key, parts in BETWEEN.items():
+        save(key, (128, 120), parts)
     purple_knit()
     felt()
-    print("%d icons, 2 tiles" % (len(TOYS) + len(TRICKS) + len(CHIMES) + len(EXTRA) + 2))
+    print("%d icons, 2 tiles" % (len(TOYS) + len(TRICKS) + len(CHIMES) + len(EXTRA) + len(BETWEEN) + 2))

@@ -49,11 +49,14 @@ var table: SewingTable
 var selected_slot: int = -1
 var selected_weapon: OwnedWeapon
 var selected_relic: RelicData
+## The offer whose credit was asked for once: the next touch takes it.
+var credit_slot: int = -1
 
 var _portrait: VendorPortrait
 var _line: Label
 var _last_line: StringName = &""
 var _luz: ScrapsPatch
+var _debt: DebtNote
 var _shop_tab: Button
 var _table_tab: Button
 var _table_words: Label
@@ -170,6 +173,8 @@ func close_screen() -> void:
 # ---------------------------------------------------------------------------
 
 func _select(slot: int, weapon: OwnedWeapon = null, relic: RelicData = null) -> void:
+	if slot != credit_slot:
+		credit_slot = -1
 	selected_slot = slot
 	selected_weapon = weapon
 	selected_relic = relic
@@ -185,6 +190,8 @@ func press_card(slot: int) -> void:
 	if shop.offers[slot] == null or (slot < _cards.size() and _cards[slot].was_long()):
 		return
 	_select(slot)
+	if shop.offers[slot].defect != null and shop.config.vendor != null:
+		say(shop.config.vendor.bargain)
 	if not _cards[slot].price.disabled:
 		UiStyle.focus(_cards[slot].price)
 
@@ -255,8 +262,9 @@ func refresh() -> void:
 	if shop.build != null:
 		weapons_panel.show_hands(shop, selected_weapon)
 	stats_panel.show_stats(selected_offer(), shop.build)
+	_debt.show_debt(shop.debt)
 	_clear(_reroll)
-	Fabric.price_on(_reroll, tr(&"SHOP_REROLL"), str(shop.reroll_cost()), 32, Fabric.INK if GameState.luz >= shop.reroll_cost() else EffectLine.LOSS_DARK, Vector2(RIGHT_WIDTH, REROLL_HEIGHT))
+	Fabric.price_on(_reroll, tr(&"SHOP_REROLL"), str(shop.reroll_cost()) if shop.reroll_cost() > 0 else tr(&"SHOP_FREE"), 32, Fabric.INK if GameState.luz >= shop.reroll_cost() else EffectLine.LOSS_DARK, Vector2(RIGHT_WIDTH, REROLL_HEIGHT))
 	_refresh_tabs()
 	if visible and not table.visible and not stats_sheet.visible and focus_name != "":
 		_focus_again(focus_name)
@@ -293,7 +301,9 @@ func _fill_offers() -> void:
 	_clear(_offers_box)
 	_cards.clear()
 	var many: int = shop.offers.size()
-	var step: float = (PAGE_WIDTH - ShopCard.SIZE.x) / float(maxi(many - 1, 1))
+	var step: float = maxf((PAGE_WIDTH - ShopCard.SIZE.x) / float(maxi(many - 1, 1)), ShopCard.SIZE.x + 4.0)
+	# With one offer more than fits (prize of a door) the last one peeps in and slides when touched.
+	_offers_box.position.x = EDGE - maxf(float(selected_slot) * step + ShopCard.SIZE.x - PAGE_WIDTH, 0.0)
 	for k: int in many:
 		var card: ShopCard = _offer_card(shop.offers[k], k)
 		_offers_box.add_child(card)
@@ -312,11 +322,17 @@ func _offer_card(offer: ShopOffer, slot: int) -> ShopCard:
 	var twin: bool = sold != null and shop.build != null and shop.build.twin_of(sold.weapon, sold.level) != null
 	card.paint(ShopCard.GROUNDS[clampi(offer.rarity, 0, ShopCard.GROUNDS.size() - 1)], ShopCard.GREEN if twin else (Fabric.ORANGE if picked else Color.TRANSPARENT))
 	card.set_price(offer.price, GameState.luz >= offer.price, picked, tr(&"SHOP_NO_HAND") if refused else "")
+	if not refused and shop.can_credit(slot):
+		card.set_credit(shop.credit_price(slot), slot == credit_slot)
+	if offer.defect != null:
+		card.set_discount(roundi(shop.config.bargain_discount * 100.0))
 	var relic: RelicOffer = offer as RelicOffer
 	if refused:
 		card.set_tag(tr(&"SHOP_TAG_FULL"), ShopCard.SALMON)
 	elif twin:
 		card.set_tag(tr(&"SHOP_TAG_COMBINE") % roman(sold.level + 1), ShopCard.GREEN)
+	elif offer.defect != null:
+		card.set_tag(tr(&"SHOP_BARGAIN") % roundi(shop.config.bargain_discount * 100.0), ShopCard.BARGAIN)
 	elif offer.locked:
 		card.set_tag(tr(&"SHOP_LOCKED"), Fabric.THREAD)
 	elif relic != null and not relic.relic.guardians.is_empty() and GameState.chosen_guardian != null:
@@ -406,7 +422,9 @@ func press_buy(slot: int) -> void:
 	var offer: ShopOffer = shop.offers[slot] if slot < shop.offers.size() else null
 	if offer == null:
 		return
-	if shop.buy(slot):
+	if shop.can_credit(slot):
+		_press_credit(slot)
+	elif shop.buy(slot):
 		AudioManager.play_sfx(&"shop")
 		_sparks.burst_on(_cards[slot], shop.rarity_color(offer))
 		_bounce(_luz)
@@ -416,6 +434,28 @@ func press_buy(slot: int) -> void:
 		UiStyle.focus(_card_or_next())
 	elif shop.config.vendor != null:
 		say(shop.config.vendor.broke)
+
+
+## Fiado: the first touch says what it costs, the second one takes it.
+func _press_credit(slot: int) -> void:
+	var vendor: VendorConfig = shop.config.vendor
+	if credit_slot != slot:
+		_select(slot)
+		credit_slot = slot
+		refresh()
+		UiStyle.focus(_cards[slot].price)
+		if vendor != null:
+			_speak(tr(vendor.credit_offer) % shop.credit_price(slot), vendor.credit_offer)
+		return
+	credit_slot = -1
+	var color: Color = shop.rarity_color(shop.offers[slot])
+	if shop.buy_on_credit(slot):
+		AudioManager.play_sfx(&"shop")
+		_sparks.burst_on(_cards[slot], color)
+		if vendor != null:
+			say(vendor.credit_given)
+		refresh()
+		UiStyle.focus(_card_or_next())
 
 
 func press_lock(slot: int) -> void:
@@ -491,8 +531,12 @@ func say(lines: Array[StringName]) -> void:
 	var key: StringName = shop.config.vendor.pick(lines, _last_line)
 	if key == &"":
 		return
+	_speak(tr(key), key)
+
+
+func _speak(text: String, key: StringName) -> void:
 	_last_line = key
-	Fabric.fill_label(_line, tr(key), 26, ShopCard.SMALLEST, LINE_ROOM)
+	Fabric.fill_label(_line, text, 26, ShopCard.SMALLEST, LINE_ROOM)
 	_portrait.speak()
 	AudioManager.play_sfx(&"malasartes")
 
@@ -613,6 +657,8 @@ func _build_head(page: Control) -> void:
 	line.add_child(_badge)
 	_tab_glow = TabGlow.new()
 	_table_tab.add_child(_tab_glow)
+	_debt = DebtNote.new()
+	Fabric.put(page, _debt, Rect2(1262.0, HEAD_TOP, 200.0, TAB_HEIGHT))
 	_luz = ScrapsPatch.new()
 	_luz.name = "Scraps"
 	page.add_child(_luz)

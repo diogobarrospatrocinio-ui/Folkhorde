@@ -16,6 +16,18 @@ func find(path_id: StringName) -> PathData:
 	return null
 
 
+## The path that holds most of what the player has, or null at the very beginning.
+func leading(build: RunBuild) -> PathData:
+	var best: PathData = null
+	var most: float = 0.0
+	for path: PathData in paths:
+		var points: float = build.path_points(path.id) if build != null else 0.0
+		if points > most:
+			most = points
+			best = path
+	return best
+
+
 ## Weight multiplier of an item with these paths: 1 for a new build, up to 1 + lean.
 func lean_for(item_paths: Array[StringName], build: RunBuild) -> float:
 	if build == null or item_paths.is_empty():

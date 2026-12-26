@@ -11,6 +11,8 @@ extends Node
 
 signal offers_changed()
 
+const DEFECTS_SOURCE: StringName = &"defects"
+
 @export var config: ShopConfig
 
 var build: RunBuild
@@ -26,6 +28,16 @@ var rerolls_total: int = 0
 var gifts: int = 0
 ## Weapons of the guardian, on sale even when they are in no general list.
 var guardian_weapons: Array[WeaponData] = []
+## What was taken on credit, or null (one at a time).
+var debt: ShopDebt
+## The last wave of the run: before it nothing is sold on credit, nobody would be there to pay.
+var last_wave: int = 0
+## Prizes of a door: rerolls for free and offers more, in the next shop only.
+var free_rerolls: int = 0
+var extra_offers: int = 0
+## Things taken on credit and taken back in this run (stats, tests).
+var credits: int = 0
+var taken_back: int = 0
 ## Luz spent and got back in this run (stats, tests).
 var spent: int = 0
 var sales: int = 0
@@ -41,10 +53,12 @@ func open_shop(next_wave: int, run_build: RunBuild) -> void:
 
 func close_shop() -> void:
 	is_open = false
+	free_rerolls = 0
+	extra_offers = 0
 
 
 func reroll_cost() -> int:
-	return config.reroll_cost(rerolls_done)
+	return 0 if rerolls_done < free_rerolls else config.reroll_cost(rerolls_done - free_rerolls)
 
 
 ## Replaces every unlocked offer. Returns false if the player cannot pay.
@@ -79,14 +93,86 @@ func buy(slot: int) -> bool:
 	var offer: ShopOffer = offers[slot]
 	GameState.luz -= offer.price
 	spent += offer.price
-	offer.apply(build)
+	_give(slot)
+	return true
+
+
+func _give(slot: int) -> void:
+	offers[slot].apply(build)
 	offers[slot] = null
 	purchases += 1
+	_refresh_defects()
 	if is_sold_out():
 		_roll(false)
 	else:
 		offers_changed.emit()
+
+
+# --- Fiado ------------------------------------------------------------------------------------
+
+## What the piggy bank will want for the offer at the end of the next wave.
+func credit_price(slot: int) -> int:
+	return ceili(float(offers[slot].price) * (1.0 + config.credit_interest))
+
+
+func can_credit(slot: int) -> bool:
+	return is_open and debt == null and wave < last_wave and slot >= 0 and slot < offers.size() and offers[slot] != null \
+		and GameState.luz < offers[slot].price and offers[slot].refusal(build) == &""
+
+
+func buy_on_credit(slot: int) -> bool:
+	if not can_credit(slot):
+		return false
+	debt = ShopDebt.new(offers[slot], credit_price(slot))
+	credits += 1
+	print("[shop] credit: %s, owes %d" % [offers[slot].offer_id(), debt.amount])
+	_give(slot)
 	return true
+
+
+## The end of a wave: the piggy bank gets all he is owed, or takes the item and what there is.
+func settle_debt() -> ShopDebt.Outcome:
+	if debt == null:
+		return ShopDebt.Outcome.NONE
+	var owed: ShopDebt = debt
+	debt = null
+	if GameState.luz >= owed.amount:
+		GameState.luz -= owed.amount
+		spent += owed.amount
+		print("[shop] credit paid: %d" % owed.amount)
+		return ShopDebt.Outcome.PAID
+	print("[shop] credit not paid (%d of %d): %s goes back" % [GameState.luz, owed.amount, owed.offer.offer_id()])
+	spent += GameState.luz
+	GameState.luz = 0
+	taken_back += 1
+	owed.offer.take_back(build)
+	_refresh_defects()
+	return ShopDebt.Outcome.TAKEN
+
+
+# --- Finds of the chests ----------------------------------------------------------------------
+
+## A find for a chest opened before the shop of [param next_wave], or null when there is none left.
+func draw_find(next_wave: int, run_build: RunBuild, already: Array[StringName]) -> RelicOffer:
+	build = run_build
+	wave = next_wave
+	var roll: int = GameState.rng_chest.randi()
+	var pool: Array[ShopOffer] = _relic_pool(already)
+	if pool.is_empty():
+		return null
+	var found: RelicOffer = _pick_weighted(pool, roll) as RelicOffer
+	found.gift = true
+	found.update_price(config, wave, build)
+	already.append(found.offer_id())
+	return found
+
+
+func trade_value(found: RelicOffer) -> int:
+	return maxi(roundi(float(found.price) * config.chest_trade_share), 1)
+
+
+func _refresh_defects() -> void:
+	GameState.stats.set_source(DEFECTS_SOURCE, build.defect_modifiers())
 
 
 func sell_price_of(weapon: OwnedWeapon) -> int:
@@ -99,7 +185,14 @@ func relic_sell_price(relic: RelicData) -> int:
 
 ## The last weapon stays: the Guardian is never unarmed.
 func can_sell_weapon(weapon: OwnedWeapon) -> bool:
-	return is_open and build.weapons.size() > 1 and build.weapons.has(weapon)
+	if debt != null and debt.is_weapon(weapon):
+		return false
+	var mine: int = build.weapons.size() - (1 if debt != null and debt.offer is WeaponOffer else 0)
+	return is_open and mine > 1 and build.weapons.has(weapon)
+
+
+func can_sell_relic(relic: RelicData) -> bool:
+	return is_open and build.has_relic(relic.id) and (debt == null or not debt.is_relic(relic))
 
 
 func sell_weapon(weapon: OwnedWeapon) -> bool:
@@ -108,16 +201,18 @@ func sell_weapon(weapon: OwnedWeapon) -> bool:
 	GameState.luz += sell_price_of(weapon)
 	sales += 1
 	build.remove_weapon(weapon)
+	_refresh_defects()
 	offers_changed.emit()
 	return true
 
 
 func sell_relic(relic: RelicData) -> bool:
-	if not is_open or not build.has_relic(relic.id):
+	if not can_sell_relic(relic):
 		return false
 	GameState.luz += relic_sell_price(relic)
 	sales += 1
 	build.remove_relic(relic)
+	_refresh_defects()
 	offers_changed.emit()
 	return true
 
@@ -125,6 +220,9 @@ func sell_relic(relic: RelicData) -> bool:
 func combine(weapon: OwnedWeapon) -> bool:
 	if not is_open or not build.combine(weapon):
 		return false
+	var owed: WeaponOffer = debt.offer as WeaponOffer if debt != null else null
+	if owed != null and not build.weapons.has(owed.taken):
+		owed.taken = weapon
 	offers_changed.emit()
 	return true
 
@@ -156,7 +254,7 @@ func _roll(new_shop: bool) -> void:
 	var weights: PackedFloat32Array = PackedFloat32Array([config.weapon_weight, config.relic_weight, config.totem_weight, config.training_weight])
 	var rng: RandomNumberGenerator = GameState.rng_shop
 	offers = []
-	for k: int in config.offer_count:
+	for k: int in maxi(config.offer_count + extra_offers, kept.size()):
 		# Three rolls per slot, whatever happens in it (StableDraw).
 		var kind_roll: float = rng.randf()
 		var item_roll: int = rng.randi()
@@ -177,13 +275,93 @@ func _roll(new_shop: bool) -> void:
 		if offer is WeaponOffer:
 			offer = WeaponOffer.new((offer as WeaponOffer).weapon, config.weapon_level(wave, level_roll))
 		offers.append(offer)
+	# Always four rolls, whatever they change.
+	_balance_offers(pools, rng.randi(), rng.randi())
+	_make_bargain(rng.randi(), rng.randi(), new_shop)
 	for offer: ShopOffer in offers:
 		if offer != null and (new_shop or not offer.locked):
 			offer.update_price(config, wave, build)
-			offer.price = maxi(roundi(float(offer.price) * GameState.stats.multiplier(StatModifierData.Stat.SHOP_PRICE)), 1)
+			var part: float = GameState.stats.multiplier(StatModifierData.Stat.SHOP_PRICE)
+			if offer.defect != null:
+				part *= 1.0 - config.bargain_discount
+			offer.price = maxi(roundi(float(offer.price) * part), 1)
 			if offer.gift:
 				offer.price = 0
 	offers_changed.emit()
+
+
+## Good for what the player is doing: the sock, a weapon in hand or the path that leads.
+func suits(offer: ShopOffer) -> bool:
+	var find: RelicOffer = offer as RelicOffer
+	if find != null and not find.relic.guardians.is_empty():
+		return true
+	var arm: WeaponOffer = offer as WeaponOffer
+	if arm != null and build != null and build.weapon_level(arm.weapon.id) > 0:
+		return true
+	var path: PathData = config.paths.leading(build) if config.paths != null else null
+	return path != null and offer.paths().has(path.id)
+
+
+## Belongs to another way of playing.
+func tempts(offer: ShopOffer) -> bool:
+	return not suits(offer) and not offer.paths().is_empty()
+
+
+## Every shop has something good for the way the player follows, and something from another one.
+func _balance_offers(pools: Array[Array], good_roll: int, other_roll: int) -> void:
+	if config.paths == null or config.paths.leading(build) == null:
+		return
+	_make_sure(suits, tempts, pools, good_roll)
+	_make_sure(tempts, suits, pools, other_roll)
+
+
+## If no offer is [param wanted], the last one that may leave (the only one that is
+## [param kept_kind] stays) gives its place to one that is.
+func _make_sure(wanted: Callable, kept_kind: Callable, pools: Array[Array], roll: int) -> void:
+	var others: int = 0
+	for offer: ShopOffer in offers:
+		if offer != null and wanted.call(offer):
+			return
+		if offer != null and kept_kind.call(offer):
+			others += 1
+	var pool: Array[ShopOffer] = []
+	for kind: Array in pools:
+		for offer: ShopOffer in kind:
+			if wanted.call(offer):
+				pool.append(offer)
+	if pool.is_empty():
+		return
+	for k: int in range(offers.size() - 1, -1, -1):
+		if offers[k] != null and (offers[k].locked or (others <= 1 and kept_kind.call(offers[k]))):
+			continue
+		offers[k] = _pick_weighted(pool, roll)
+		return
+
+
+## One offer of each shop, a weapon or a common find, is cheap and has something wrong with it.
+func _make_bargain(slot_roll: int, defect_roll: int, new_shop: bool) -> void:
+	var can: Array[ShopOffer] = []
+	for offer: ShopOffer in offers:
+		if offer == null:
+			continue
+		if offer.defect != null:
+			return
+		var plain: bool = offer is RelicOffer and offer.rarity == RelicData.Rarity.COMMON and (offer as RelicOffer).relic.short_key == &"" and (offer as RelicOffer).relic.modifiers.size() == 1
+		if not offer.locked and (offer is WeaponOffer or plain):
+			can.append(offer)
+	if not new_shop or can.is_empty():
+		return
+	var pick: ShopOffer = can[slot_roll % can.size()]
+	var find: RelicOffer = pick as RelicOffer
+	var bad: Array[DefectData] = []
+	var given: Array[StatModifierData] = []
+	if find != null:
+		given = find.relic.modifiers
+	for defect: DefectData in config.defects:
+		if defect.fits(build, given):
+			bad.append(defect)
+	if not bad.is_empty():
+		pick.defect = bad[defect_roll % bad.size()]
 
 
 ## Each gift is a relic for free in a locked slot (a reroll does not throw it away).

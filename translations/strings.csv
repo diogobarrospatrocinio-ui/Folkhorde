@@ -195,7 +195,7 @@ VENDOR_REROLL_1,Quer ver mais? Põe na fenda.,Want to see more? Put it in the sl
 VENDOR_REROLL_2,"Pronto, sacudi tudo. Feliz agora?","There, I shook everything. Happy now?"
 VENDOR_REROLL_3,Achei isso embaixo da cama. Não pergunte.,I found this under the bed. Do not ask.
 VENDOR_BROKE_1,Sem retalhos? Então está atrapalhando a vitrine.,No scraps? Then you are blocking the view.
-VENDOR_BROKE_2,Fiado? Só quando porco voar.,Credit? When pigs fly.
+VENDOR_BROKE_2,Fiado? Você já me deve um.,Credit? You already owe me one.
 VENDOR_BROKE_3,Olhar é de graça. Por enquanto.,Looking is free. For now.
 VENDOR_GIFT_1,Leva. De graça. Não conta pra ninguém.,Take it. Free. Tell nobody.
 CHALLENGE_ONDA_5,Chegar à onda 5,Reach wave 5
@@ -916,7 +916,7 @@ WEAPON_BOLINHAS_DE_GUDE_DESC,Rolam pelo chão atravessando os inimigos e batem n
 WEAPON_BOLINHAS_DE_GUDE_SHORT,Rolam e quicam,They roll and bounce
 WEAPON_CAIXINHA_DE_MUSICA_NAME,Caixinha de Música,Music Box
 WEAPON_CAIXINHA_DE_MUSICA_DESC,"Fica no chão e abre: a bailarina gira e fere quem está em volta.","It stays on the floor and opens: the ballerina spins and hurts everyone around."
-WEAPON_CAIXINHA_DE_MUSICA_SHORT,Bailarina gira e fere,Ballerina spins and hurts
+WEAPON_CAIXINHA_DE_MUSICA_SHORT,Bailarina gira e fere,A ballerina hurts
 WEAPON_PISTOLA_DE_AGUA_NAME,Pistola de Água,Water Squirter
 WEAPON_PISTOLA_DE_AGUA_DESC,Jato contínuo que empurra e varre de um lado ao outro.,A steady jet that pushes and sweeps from side to side.
 WEAPON_PISTOLA_DE_AGUA_SHORT,Jato que empurra,A jet that pushes
@@ -1002,8 +1002,63 @@ RULE_MAGNET_RADIUS_LESS,Puxa Retalhos {v%} mais de perto,Pulls Scraps from {v%} 
 SHORT_GATHERERS,aliados buscam Retalhos em vez de lutar,allies fetch Scraps instead of fighting
 SHORT_SWAP_DAMAGE_CREW,Dano das armas e Força da turma trocam de bônus,Weapon Damage and Crew strength trade bonuses
 SHORT_PATCHWORK_ROOM,vaga de Remendado,Patchwork place
-SHORT_CHIME_MARKS,marcas para tocar,marks to ring
+SHORT_CHIME_MARKS,marcas na Badalada,marks to ring
 SHORT_CHIME_LENGTH,de duração,duration
 SHORT_WEALTH,de dano a cada {wealth_step} Retalhos guardados,damage per {wealth_step} Scraps kept
 SHORT_SWEEP_SHARE,do que o Cofrinho varre,of what the Piggy Bank sweeps
 SHORT_WEAPON_REPEAT,de chance de golpe duplo,chance to strike twice
+DOOR_CALMA,Calma,Quiet
+DOOR_CALMA_RULE,Nada a mais,Nothing more
+DOOR_CALMA_PRIZE,{bonus_scraps%} a mais de Retalhos,{bonus_scraps%} more Scraps
+DOOR_ENXAME,Enxame,Swarm
+DOOR_ENXAME_RULE,"{enemy_count+%} mais inimigos, com {enemy_hp-%} menos vida","{enemy_count+%} more enemies, with {enemy_hp-%} less life"
+DOOR_ENXAME_PRIZE,Na loja: {extra_offers} oferta a mais e a primeira troca grátis,In the shop: {extra_offers} more offer and the first reroll free
+DOOR_BAGUNCADA,Bagunçada,Messy
+DOOR_BAGUNCADA_RULE,{marks} vezes mais ataques marcados no chão,{marks} times as many attacks marked on the ground
+DOOR_BAGUNCADA_PRIZE,Um Achado: você escolhe entre {finds},One Find: you choose between {finds}
+DOOR_ELITE,Elite,Elite
+DOOR_ELITE_RULE,{extra_elites} elite a mais,{extra_elites} more elite
+DOOR_ELITE_PRIZE,{threads} Linha Dourada,{threads} Golden Thread
+SHOP_DEFECT,Defeito: %s,Defect: %s
+CONTINUE,Continuar,Continue
+TALLY_TITLE,Fim da onda %d,End of wave %d
+TALLY_FREED,Brinquedos libertados,Toys set free
+TALLY_DODGES,Desvios perfeitos,Perfect dodges
+TALLY_DOOR,Prêmio da porta %s,Prize of the %s door
+TALLY_SWEPT,O Cofrinho varreu %d e te deu,The Piggy Bank swept %d and gave you
+TALLY_DEBT,Fiado pago: %s,Credit paid: %s
+TALLY_TAKEN,Fiado sem pagar: ele pegou %s,Credit not paid: he took %s
+TALLY_TOTAL,Retalhos,Scraps
+TALLY_STAR,A estrela da onda,The star of the wave
+TALLY_NOBODY,Ninguém brilhou desta vez,Nobody shone this time
+TALLY_DAMAGE,%s de dano,%s damage
+DOOR_ENXAME_SHORT,loja maior,bigger shop
+DOOR_BAGUNCADA_SHORT,um Achado,one Find
+DOOR_ELITE_SHORT,1 linha,1 thread
+DOOR_CALMA_SHORT,Retalhos,Scraps
+DOOR_TITLE,Qual porta abrir para a onda %d?,Which door opens to wave %d?
+DOOR_HINT,Os dois brinquedos são os que mais aparecem. O prêmio vem no fim da onda.,The two toys are the ones that come the most. The prize comes at the end of the wave.
+CHEST_ELITE,Baú da elite,Chest of the elite
+CHEST_DOOR,Prêmio da porta,Prize of the door
+CHEST_ELITE_HINT,A elite deixou um Achado: fique com ele ou troque por Retalhos.,The elite left a Find: keep it or trade it for Scraps.
+CHEST_DOOR_HINT,Escolha um dos dois Achados.,Choose one of the two Finds.
+CHEST_KEEP,Ficar com ele,Keep it
+CHEST_TRADE,Trocar por,Trade for
+SHOP_CREDIT,Fiado,Credit
+SHOP_CREDIT_SURE,Paga depois,Pay later
+SHOP_DEBT,Fiado,Credit
+SHOP_BARGAIN,"-%d%%, com defeito","-%d%%, with a defect"
+SHOP_FREE,grátis,free
+VENDOR_CREDIT_OFFER,"Fiado: você paga %d no fim da próxima onda. Se faltar, eu pego de volta com tudo.","Credit: you pay %d at the end of the next wave. If it falls short, I take it back, and all you have."
+VENDOR_CREDIT_1,Anotei. Com letra bem grande.,Written down. In very big letters.
+VENDOR_CREDIT_2,Eu sei onde você mora: na gaveta.,I know where you live: in the drawer.
+VENDOR_PAID_1,"Pagou? Que susto. Obrigado, eu acho.","You paid? What a scare. Thanks, I guess."
+VENDOR_PAID_2,Conta certa. Quase fiquei feliz.,The sum is right. I was almost happy.
+VENDOR_TAKEN_1,"Sem dinheiro, sem brinquedo. Devolve!","No money, no toy. Give it back!"
+VENDOR_TAKEN_2,"Eu avisei. Agora é meu de novo, e o troco também.","I warned you. Now it is mine again, and so is the change."
+VENDOR_SWEPT_1,"Varri tudo sozinho. Metade é minha, pela vassoura.","I swept it all alone. Half is mine, for the broom."
+VENDOR_SWEPT_2,Largando pano no chão de novo? Que relaxo.,Leaving cloth on the floor again? How sloppy.
+VENDOR_SWEPT_3,Achei isso no chão. Fiquei com a melhor metade.,I found this on the floor. I kept the better half.
+VENDOR_CLEAN_1,Chão limpo? Não sobrou nada para mim. Hunf.,A clean floor? Nothing left for me. Hmph.
+VENDOR_BARGAIN_1,Pechincha! Tem um defeitinho. Quem nunca?,A bargain! It has a little defect. Who does not?
+VENDOR_BARGAIN_2,"Pechincha! O defeito vai junto, sem cobrar nada.","A bargain! The defect comes along, at no charge."

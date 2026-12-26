@@ -38,8 +38,8 @@ func _play(frames: int) -> void:
 	for n: int in frames:
 		if main.level_up.choosing:
 			main.level_up.choose(0)
-		if main.shop.is_open:
-			main.shop_screen.close_screen()
+		if main.interlude.is_open():
+			main.interlude.finish()
 		await tree().physics_frame
 
 

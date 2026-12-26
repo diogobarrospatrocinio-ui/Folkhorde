@@ -329,7 +329,8 @@ static func price_on(b: Button, before: String, amount: String, wanted: int, col
 	row.name = "Price"
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var icon_side: float = float(wanted) * 1.3
-	var letters: int = font_size_for(before + amount, wanted, room.x - icon_side - 24.0)
+	# The picture, the two gaps and the seam of the button.
+	var letters: int = font_size_for(before + amount, wanted, room.x - icon_side - (56.0 if before != "" else 36.0))
 	if before != "":
 		row.add_child(ink_label(before, letters, color))
 	row.add_child(image(SCRAPS_ICON, icon_side))

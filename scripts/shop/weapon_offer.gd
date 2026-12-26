@@ -7,6 +7,8 @@ const ID_PREFIX: String = "weapon:"
 
 var weapon: WeaponData
 var level: int = 1
+## The copy in hand, once it is bought.
+var taken: OwnedWeapon
 ## For a sock without crew (known when the card is written).
 var _alone: bool = false
 
@@ -46,7 +48,13 @@ func kind_words() -> PackedStringArray:
 
 func card_lines(build: RunBuild = null) -> Array[EffectLine]:
 	_alone = build != null and build.no_allies
-	return WeaponPower.card_lines(weapon, level, _alone)
+	var lines: Array[EffectLine] = WeaponPower.card_lines(weapon, level, _alone)
+	if defect != null:
+		# What is wrong with it matters more than what waits for it at the last level.
+		if lines.size() > 2:
+			lines.resize(2)
+		lines.append(defect.card_line())
+	return lines
 
 
 ## "Alfaiataria · Nível 2".
@@ -104,7 +112,20 @@ func refusal(build: RunBuild) -> StringName:
 
 
 func apply(build: RunBuild) -> void:
-	build.add_weapon(weapon, level, price)
+	taken = build.add_weapon(weapon, level, price)
+	if taken != null and defect != null:
+		taken.defects.append(defect)
+
+
+## A copy that joined another one leaves it a level lower.
+func take_back(build: RunBuild) -> void:
+	if taken == null or not build.weapons.has(taken):
+		return
+	taken.defects.erase(defect)
+	if taken.data != weapon or taken.level > level:
+		build.step_down(taken, weapon)
+	else:
+		build.remove_weapon(taken)
 
 
 func update_price(config: ShopConfig, wave: int, _build: RunBuild) -> void:

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DefectData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/defect_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2"]
+
+[sub_resource type="Resource" id="M0"]
+script = ExtResource("2")
+stat = 0
+value = -0.4
+
+[resource]
+script = ExtResource("1")
+id = &"lampada_queimada"
+modifiers = Array[ExtResource("2")]([SubResource("M0")])

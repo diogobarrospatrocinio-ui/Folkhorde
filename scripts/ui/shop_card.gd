@@ -27,6 +27,9 @@ const TAG_TOP: float = -15.0
 const TAG_LINE: float = 30.0
 const HOLD_SECONDS: float = 0.5
 const GREEN: Color = Color("7ce899")
+const BARGAIN: Color = Color("ffd34f")
+const DISCOUNT: Vector2 = Vector2(82.0, 34.0)
+const CREDIT: Color = Color("ffcfa8")
 const SALMON: Color = Color("ff8a80")
 ## Ground by rarity: common, rare, epic, legendary.
 const GROUNDS: Array[Color] = [Fabric.PAPER_CARD, Color("cfe3ff"), Color("e7d8ff"), Color("ffe2a0")]
@@ -124,6 +127,32 @@ func set_price(amount: int, can_pay: bool, picked: bool, why: String = "") -> vo
 	if not can_pay:
 		Fabric.cloth_button(price, Color("e8d9b8"), 12.0)
 	Fabric.price_on(price, "", str(amount), 36, Fabric.INK if can_pay else EffectLine.LOSS_DARK, PRICE_SIZE)
+
+
+## Nothing left to pay with, but the piggy bank sells on credit. [param asked] = one more touch
+## takes it, and the button says what it will cost at the end of the next wave.
+func set_credit(amount: int, asked: bool) -> void:
+	Fabric.cloth_button(price, Fabric.ORANGE if asked else CREDIT, 12.0)
+	for old: Node in price.get_children():
+		price.remove_child(old)
+		old.queue_free()
+	Fabric.price_on(price, tr(&"SHOP_CREDIT_SURE" if asked else &"SHOP_CREDIT"), str(amount), 32, Fabric.INK, PRICE_SIZE)
+
+
+## How much cheaper a bargain is, on the corner of its picture (the tag on top may say something else).
+func set_discount(percent: int) -> void:
+	var note: Panel = Panel.new()
+	note.name = "Discount"
+	note.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var paper: StyleBoxFlat = UiStyle.flat(BARGAIN, 8)
+	paper.border_color = Fabric.INK
+	paper.set_border_width_all(3)
+	note.add_theme_stylebox_override(&"panel", paper)
+	var words: Label = Fabric.ink_label("-%d%%" % percent, SMALLEST)
+	words.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	Fabric.put(note, words, Rect2(Vector2.ZERO, DISCOUNT))
+	Fabric.put(self, note, Rect2(Vector2(EDGE - 4.0, 82.0), DISCOUNT))
 
 
 func set_tag(what: String, color: Color) -> void:

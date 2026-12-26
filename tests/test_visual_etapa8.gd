@@ -238,9 +238,9 @@ func test_pause_menu_and_quality_switch() -> void:
 	main.options.close_screen()
 	main.pause_screen.close_screen()
 	assert_false(tree().paused, "the game goes on")
-	main._open_shop()
+	main.interlude.begin()
 	main.open_pause()
-	assert_false(main.pause_screen.visible, "no pause menu over the shop")
+	assert_false(main.pause_screen.visible, "no pause menu between two waves")
 	main.queue_free()
 	await tree().process_frame
 	tree().paused = false

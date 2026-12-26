@@ -12,6 +12,9 @@ const STREAM_EVENTS: StringName = &"events"
 const STREAM_COMBAT: StringName = &"combat"
 ## Where the Luz falls. It decides when it is collected, so it is gameplay.
 const STREAM_PICKUPS: StringName = &"pickups"
+## The doors of the whole run, drawn at its start, and what is in the chests of the elites.
+const STREAM_DOORS: StringName = &"doors"
+const STREAM_CHEST: StringName = &"chest"
 const STREAM_COSMETIC: StringName = &"cosmetic"
 
 ## Order matters only for documentation; each stream's seed is derived from its name.
@@ -22,6 +25,8 @@ const STREAM_NAMES: Array[StringName] = [
 	STREAM_EVENTS,
 	STREAM_COMBAT,
 	STREAM_PICKUPS,
+	STREAM_DOORS,
+	STREAM_CHEST,
 	STREAM_COSMETIC,
 ]
 
@@ -65,6 +70,8 @@ var rng_cards: RandomNumberGenerator = RandomNumberGenerator.new()
 var rng_events: RandomNumberGenerator = RandomNumberGenerator.new()
 var rng_combat: RandomNumberGenerator = RandomNumberGenerator.new()
 var rng_pickups: RandomNumberGenerator = RandomNumberGenerator.new()
+var rng_doors: RandomNumberGenerator = RandomNumberGenerator.new()
+var rng_chest: RandomNumberGenerator = RandomNumberGenerator.new()
 ## Cosmetic only (particles, sounds, camera shake). How often it is read depends on the clock
 ## of the machine (sounds that were skipped), so never read it for gameplay decisions.
 var rng_cosmetic: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -107,6 +114,10 @@ func get_stream(stream_name: StringName) -> RandomNumberGenerator:
 			return rng_combat
 		STREAM_PICKUPS:
 			return rng_pickups
+		STREAM_DOORS:
+			return rng_doors
+		STREAM_CHEST:
+			return rng_chest
 		STREAM_COSMETIC:
 			return rng_cosmetic
 	push_error("GameState: unknown RNG stream '%s'" % stream_name)

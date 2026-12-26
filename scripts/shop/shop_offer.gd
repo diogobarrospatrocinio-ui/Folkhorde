@@ -8,6 +8,8 @@ var rarity: int = 0
 var locked: bool = false
 ## A present (Altar do Desafio, baú): it costs nothing.
 var gift: bool = false
+## A bargain (Pechincha): much cheaper, and with this wrong with it. Null = a normal offer.
+var defect: DefectData
 
 
 ## Stable id (the same item is never offered twice at once).
@@ -78,6 +80,16 @@ func refusal(_build: RunBuild) -> StringName:
 
 ## Gives the item to the player. Luz is already paid by ShopSystem.
 func apply(_build: RunBuild) -> void:
+	pass
+
+
+## The piggy bank takes it back (Fiado that was not paid).
+## What is wrong with a bargain, for the whole text of the offer.
+func defect_text() -> String:
+	return "\n" + TranslationServer.translate(&"SHOP_DEFECT") % defect.card_line().plain() if defect != null else ""
+
+
+func take_back(_build: RunBuild) -> void:
 	pass
 
 

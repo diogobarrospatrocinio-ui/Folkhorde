@@ -51,6 +51,10 @@ func apply(build: RunBuild) -> void:
 	build.add_training(bonus.unit.id)
 
 
+func take_back(build: RunBuild) -> void:
+	build.remove_training(bonus.unit.id)
+
+
 func update_price(config: ShopConfig, wave: int, build: RunBuild) -> void:
 	var levels: int = build.training_level(bonus.unit.id) if build != null else 0
 	price = config.price_at_wave(training.base_price + training.level_price_step * levels, wave)

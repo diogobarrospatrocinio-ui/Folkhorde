@@ -11,6 +11,8 @@ extends Resource
 @export_range(0, 1000, 1) var reroll_step: int = 2
 ## Prices grow by this fraction per wave (0.16 = +16% per wave, compounded).
 @export_range(0.0, 1.0, 0.01) var price_growth_per_wave: float = 0.06
+## All the prices at once: how much the Retalhos of a run can buy.
+@export_range(0.1, 5.0, 0.01) var price_factor: float = 1.0
 ## Luz given for a free relic when the player already has them all.
 @export_range(0, 1000, 1) var gift_luz: int = 40
 ## A find made for the sock that plays shows up this many times more often.
@@ -53,12 +55,25 @@ extends Resource
 ## Part of what was paid that comes back.
 @export_range(0.0, 1.0, 0.01) var sell_fraction: float = 0.5
 
+@export_group("Credit (Fiado)")
+## Part of the price that is added when it is paid at the end of the next wave.
+@export_range(0.0, 3.0, 0.05) var credit_interest: float = 0.5
+
+@export_group("Bargain (Pechincha)")
+## Part of the price that is taken off, and what can be wrong with the item.
+@export_range(0.0, 0.95, 0.05) var bargain_discount: float = 0.6
+@export var defects: Array[DefectData] = []
+
+@export_group("Chest of an elite")
+## Part of the price paid for a find that the player would rather trade.
+@export_range(0.0, 1.0, 0.05) var chest_trade_share: float = 0.6
+
 @export_group("Paths")
 @export var paths: PathSet
 
 
 func price_at_wave(base_price: int, wave: int) -> int:
-	return roundi(float(base_price) * pow(1.0 + price_growth_per_wave, float(maxi(wave, 1) - 1)))
+	return roundi(float(base_price) * price_factor * pow(1.0 + price_growth_per_wave, float(maxi(wave, 1) - 1)))
 
 
 func reroll_cost(rerolls_done: int) -> int:

@@ -164,7 +164,7 @@ func _close_eyes() -> void:
 func _physics_process(delta: float) -> void:
 	if main == null or main.is_run_over() or _shopping:
 		return
-	if main.level_up.choosing or main.shop.is_open or main.trick_screen.visible:
+	if main.level_up.choosing or main.interlude.is_open():
 		_menu_wait += delta
 		if _menu_wait < menu_delay:
 			return
@@ -173,7 +173,13 @@ func _physics_process(delta: float) -> void:
 			_choose_card()
 		elif main.trick_screen.visible:
 			main.trick_screen.choose(chooser.choose_upgrade(main.trick_screen.upgrades()) if chooser != null else 0)
-		else:
+		elif main.tally_screen.visible:
+			main.tally_screen.press()
+		elif main.chest_screen.visible:
+			_open_chest()
+		elif main.door_screen.visible:
+			main.door_screen.choose(chooser.best_door(main.door_screen.doors) if chooser != null else 0)
+		elif main.shop.is_open:
 			_use_shop()
 		return
 	if main.is_cinematic():
@@ -404,6 +410,14 @@ func _choose_card() -> void:
 			break
 	print("[bot] level %d: picked %s (level %d)" % [system.level - system.pending + 1, cards[pick].item_id(), cards[pick].new_level])
 	main.level_up_screen.choose(pick)
+
+
+func _open_chest() -> void:
+	var pick: int = chooser.best_find(main.chest_screen.chest()) if chooser != null else 0
+	if pick < 0:
+		main.chest_screen.trade()
+	else:
+		main.chest_screen.choose(pick)
 
 
 ## With --autoplay-menu-delay the purchases of a path are made on the screen, one step at a time.

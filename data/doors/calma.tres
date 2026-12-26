@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DoorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/doors/door_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"calma"
+name_key = &"DOOR_CALMA"
+color = Color(0.247, 0.498, 0.769, 1)
+moons = 1
+rule_key = &"DOOR_CALMA_RULE"
+prize_key = &"DOOR_CALMA_PRIZE"
+short_key = &"DOOR_CALMA_SHORT"
+bonus_scraps = 0.15

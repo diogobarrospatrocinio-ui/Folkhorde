@@ -28,13 +28,22 @@ var boss: Boss
 var build: RunBuild
 ## The night being played (null = Night 1).
 var night: RunModeData
+## The door chosen before this wave, or null (Main sets it before start_wave).
+var door: WaveDoor
+## The elite that came through the door, or -1: it leaves no Linha Dourada of its own.
+var door_elite: int = -1
 ## Noite Eterna (RunModeData): more enemies alive and more per second.
 var enemy_multiplier: float = 1.0
 ## The same, from the relics of the run (StatModifierData.Stat.ENEMY_COUNT).
 var stat_multiplier: float = 1.0
 
+## The wave before came through a door: the enemies may have to be normal again.
+var _through_door: bool = false
 var _type_indices: PackedInt32Array = PackedInt32Array()
 var _spawn_timer: float = 0.0
+## Spawn weights of the wave, with the door.
+var _weights: PackedFloat32Array = PackedFloat32Array()
+var _door_elites_left: int = 0
 var _elites_spawned: int = 0
 ## Extra enemies of an Altar Corrompido: seconds left, per second and what is due.
 var _burst_left: float = 0.0
@@ -72,11 +81,14 @@ func _physics_process(delta: float) -> void:
 			crowd.make_golden(elite)
 		if night != null and night.elite_twins and elite >= 0:
 			_spawn_twin(elite)
+	if _door_elites_left > 0 and time_in_wave >= door.config.elite_seconds and crowd.enemy_count < crowd.enemy_cap:
+		_door_elites_left -= 1
+		_spawn_door_elite()
 	_tick_burst(delta)
 	_spawn_timer -= delta
 	if _spawn_timer > 0.0:
 		return
-	_spawn_timer = current.spawn_interval / (enemy_multiplier * stat_multiplier)
+	_spawn_timer = current.spawn_interval / (enemy_multiplier * stat_multiplier * door_count())
 	var limit: int = max_alive()
 	for n: int in current.spawn_batch:
 		if crowd.enemy_count >= limit:
@@ -96,6 +108,9 @@ func start_wave(number: int) -> bool:
 	_elites_spawned = 0
 	_burst_left = 0.0
 	running = true
+	door_elite = -1
+	_door_elites_left = door.data.extra_elites if door != null else 0
+	_weights = door.weights_for(data) if door != null else PackedFloat32Array()
 	GameState.wave = number
 	_apply_night(number)
 	if crowd != null:
@@ -108,12 +123,26 @@ func start_wave(number: int) -> bool:
 
 ## The enemies of a harder night grow with the waves.
 func _apply_night(number: int) -> void:
-	if night == null:
+	if night != null:
+		enemy_multiplier = night.power_at(number, night.enemy_count_multiplier)
+	if crowd != null and (night != null or door != null or _through_door):
+		crowd.night_hp = (night.power_at(number, night.enemy_hp_multiplier) if night != null else 1.0) * (door.data.enemy_hp if door != null else 1.0)
+		crowd.night_damage = (night.power_at(number, night.enemy_damage_multiplier) if night != null else 1.0) * (door.data.enemy_damage if door != null else 1.0)
+	_through_door = door != null
+
+
+## More enemies because of the door.
+func door_count() -> float:
+	return door.data.enemy_count if door != null else 1.0
+
+
+## The elite of the door: one of its toys, without escort, twin or gold.
+func _spawn_door_elite() -> void:
+	if arena_data == null:
 		return
-	enemy_multiplier = night.power_at(number, night.enemy_count_multiplier)
-	if crowd != null:
-		crowd.night_hp = night.power_at(number, night.enemy_hp_multiplier)
-		crowd.night_damage = night.power_at(number, night.enemy_damage_multiplier)
+	var at: Vector3 = arena_data.random_edge_point(GameState.rng_spawn, current.edge_inset + 3.0)
+	door_elite = crowd.spawn_elite(crowd.type_index_of(door.toys[0].id), at)
+	print("[door] elite %s in wave %d" % [door.toys[0].id, wave_number])
 
 
 ## Ends the current wave (time up, or F2).
@@ -148,7 +177,7 @@ func max_alive() -> int:
 	if current == null:
 		return 0
 	var cap: int = crowd.enemy_cap if crowd != null else 250
-	return mini(roundi(float(current.max_alive_at(time_in_wave)) * enemy_multiplier * stat_multiplier), cap)
+	return mini(roundi(float(current.max_alive_at(time_in_wave)) * enemy_multiplier * stat_multiplier * door_count()), cap)
 
 
 ## The final boss wave has no time limit.
@@ -180,7 +209,7 @@ func spawn_one() -> int:
 
 ## Spawn weight of the wave's unit [param k], with the Totens bought.
 func weight_of(k: int) -> float:
-	var weight: float = current.weight_of(k)
+	var weight: float = _weights[k] if k < _weights.size() else current.weight_of(k)
 	if build != null and current.units[k] != null:
 		weight *= build.spawn_multiplier(current.units[k].id)
 	return weight

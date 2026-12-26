@@ -12,6 +12,7 @@ var max_force: int = 0
 ## Most toys set free in one wave (the holey sock has no Force).
 var max_freed: int = 0
 var fusions: int = 0
+var perfect_dodges: int = 0
 var level: int = 1
 var waves_cleared: int = 0
 var victory: bool = false
@@ -69,6 +70,10 @@ func _ready() -> void:
 	EventBus.weapon_evolved.connect(_on_weapon_evolved)
 
 
+func count_dodge(_at: Vector3) -> void:
+	perfect_dodges += 1
+
+
 func track_force(force: int) -> void:
 	max_force = maxi(max_force, force)
 
@@ -113,6 +118,7 @@ func _numbers() -> Dictionary:
 		"damage_taken": snappedf(damage_taken, 0.1),
 		"luz": GameState.luz,
 		"fusions": fusions,
+		"dodges": perfect_dodges,
 		"level": level,
 		"waves_cleared": waves_cleared,
 		"victory": victory,
@@ -141,7 +147,7 @@ func _numbers() -> Dictionary:
 
 ## One console line per run, for Diogo's playtest notes.
 static func format_line(stats: Dictionary) -> String:
-	return "[run] victory=%s duration=%ss wave=%d max_force=%d conversions=%d kills_inside=%d kills_outside=%d allies_lost=%d damage_taken=%s luz=%d fusions=%d level=%d used_escudo=%s purifications=%d biggest_purification=%d elites=%d bosses_recruited=%d bosses_fled=%d offerings=%d abilities=%d corrupted=%d altars=%d evolutions=%d mvp=%s mvp_kills=%d seed=%d night=%d guardian=%s purchases=%d sales=%d spent=%d damage_horde=%d damage_weapons=%d damage_effects=%d damage_trick=%d damage_chime=%d damage_patchwork=%d sewing=%s freed_trick=%d freed_chime=%d trick=%s chime=%s build=%s" % [
+	return "[run] victory=%s duration=%ss wave=%d max_force=%d conversions=%d kills_inside=%d kills_outside=%d allies_lost=%d damage_taken=%s luz=%d fusions=%d level=%d used_escudo=%s purifications=%d biggest_purification=%d elites=%d bosses_recruited=%d bosses_fled=%d offerings=%d abilities=%d corrupted=%d altars=%d evolutions=%d mvp=%s mvp_kills=%d seed=%d night=%d guardian=%s purchases=%d sales=%d spent=%d damage_horde=%d damage_weapons=%d damage_effects=%d damage_trick=%d damage_chime=%d damage_patchwork=%d sewing=%s freed_trick=%d freed_chime=%d trick=%s chime=%s doors=%s credits=%d taken_back=%d build=%s" % [
 		str(stats.get("victory", false)), str(stats["duration_s"]), stats["wave"], stats["max_force"], stats["conversions"],
 		stats["kills_inside"], stats["kills_outside"], stats["allies_lost"],
 		str(stats["damage_taken"]), stats["luz"], stats.get("fusions", 0), stats.get("level", 1),
@@ -150,7 +156,8 @@ static func format_line(stats: Dictionary) -> String:
 		stats.get("offerings", 0), stats.get("abilities", 0), stats.get("allies_corrupted", 0), stats.get("altars", 0), stats.get("evolutions", 0), stats.get("mvp", "-"), stats.get("mvp_kills", 0), stats["seed"],
 		stats.get("night", 1), stats.get("guardian_id", "-"), stats.get("purchases", 0), stats.get("sales", 0), stats.get("spent", 0),
 		stats.get("damage_horde", 0), stats.get("damage_weapons", 0), stats.get("damage_effects", 0), stats.get("damage_trick", 0), stats.get("damage_chime", 0), stats.get("damage_patchwork", 0), String(stats.get("patchworks", "")).replace(" ", "+") if stats.get("patchworks", "") != "" else "-",
-		stats.get("freed_trick", 0), stats.get("freed_chime", 0), stats.get("trick", "-"), stats.get("chime", "-"), stats.get("build", "-")]
+		stats.get("freed_trick", 0), stats.get("freed_chime", 0), stats.get("trick", "-"), stats.get("chime", "-"),
+		stats.get("doors", "-"), stats.get("credits", 0), stats.get("taken_back", 0), stats.get("build", "-")]
 
 
 static func format_time(seconds: float) -> String:

@@ -16,6 +16,7 @@ const THREAD_COLOR: Color = Color(1.0, 0.8, 0.28)
 
 @export var config: PatchworkConfig
 
+var waves: WaveManager
 var crowd: CrowdManager
 var guardian: Guardian
 var actions: ActionSystem
@@ -59,6 +60,25 @@ func setup(crowd_manager: CrowdManager, guardian_node: Guardian, action_system: 
 
 func cap() -> int:
 	return guardian.data.patchwork_cap + roundi(GameState.stats.value(StatModifierData.Stat.PATCHWORK_ROOM))
+
+
+## One of the two toys is ready and the other one is all that is missing (needle of the doors).
+func would_complete(unit: UnitData, wave: int) -> bool:
+	if sews_parts():
+		if pieces(unit) >= config.parts_per_sewing or pieces(unit) * 2 < config.parts_per_sewing:
+			return false
+		for weapon: OwnedWeapon in build.weapons:
+			if weapon.part == null:
+				return true
+		return false
+	for recipe: PatchworkData in recipes_now(wave):
+		var other: UnitData = recipe.toy_b if recipe.toy_a == unit else (recipe.toy_a if recipe.toy_b == unit else null)
+		if other == null or force_of(unit) >= cost() or force_of(other) < cost():
+			continue
+		var block: Block = block_of(recipe)
+		if block != Block.TOP and block != Block.FULL:
+			return true
+	return false
 
 
 ## Force of each of the two toys.
@@ -200,6 +220,7 @@ func _bring(recipe: PatchworkData, level: int) -> PatchworkToy:
 	toy.effects = effects
 	toy.camera = camera
 	toy.row = crowd.spawn_sewn(crowd.type_index_of(recipe.walks_as.id), at, recipe.max_hp, recipe.blow, recipe.body_size)
+	crowd.dealt_by_sewn.erase(toy.row)
 	toy.learn(level)
 	toy.rest_left = config.first_rest + 0.7 * float(living.size())
 	if crowd.drawing:
@@ -353,6 +374,9 @@ func add_threads(amount: int, at: Vector3) -> void:
 
 
 func _on_elite_defeated(_unit_type: StringName, at: Vector3) -> void:
+	# The elite of a door leaves none: the thread is the prize of the door.
+	if waves != null and waves.door_elite >= 0 and crowd.dying_index == waves.door_elite:
+		return
 	add_threads(config.threads_per_elite, at)
 
 

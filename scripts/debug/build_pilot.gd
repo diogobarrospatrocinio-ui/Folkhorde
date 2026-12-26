@@ -67,8 +67,11 @@ const SOCKS: Array[StringName] = [&"comum", &"general", &"furada", &"bebe"]
 const COMMON: Dictionary[String, float] = {
 	"GUARDIAN_MAX_HP": 0.45, "GUARDIAN_DAMAGE_TAKEN": 0.45, "WAVE_HEAL": 0.3, "LUZ_GAIN": 0.35,
 	"CLOCK_SPEED": 0.3, "ABILITY_COOLDOWN": 0.25, "SHOP_PRICE": 0.3, "GUARDIAN_SPEED": 0.25, "MAGNET_RADIUS": 0.05, "ENEMY_COUNT": 0.15,
+	"WEALTH": 0.5, "GATHERERS": 0.3, "WEAPON_REPEAT": 0.7, "PATCHWORK_ROOM": 1.1, "CHIME_MARKS": 0.7, "CHIME_LENGTH": 0.4, "SWEEP_SHARE": 0.3,
 }
 const GOOD: float = 0.55
+## Good enough to buy it on credit.
+const GREAT: float = 1.8
 ## How much a player likes each Remendado: the latest ones are the strongest.
 const SEWING: Dictionary[StringName, float] = {
 	&"sapo_bomba": 1.0, &"pterodatilo": 1.1, &"helicoptero": 1.2, &"discoteca": 1.3, &"rei_do_barulho": 1.4, &"sapomovel": 2.0, &"dino_turbo": 2.1}
@@ -143,6 +146,54 @@ func choose_card() -> void:
 		system.reroll()
 		return
 	main.level_up_screen.choose(pick)
+
+
+## The find to keep, or -1 to trade it for Retalhos.
+func best_find(chest: ChestScreen.Chest) -> int:
+	if path == RANDOM:
+		return rng.randi() % chest.finds.size() if chest.by_door or rng.randf() < 0.5 else -1
+	var pick: int = 0 if chest.by_door else -1
+	var best: float = GOOD if pick < 0 else -100.0
+	for k: int in chest.finds.size():
+		var worth: float = _offer_worth(chest.finds[k])
+		if worth > best:
+			best = worth
+			pick = k
+	return pick
+
+
+## The door this path would open: what the prize is worth now against how dangerous it is for the
+## life that is left.
+func best_door(doors: Array[WaveDoor]) -> int:
+	if path == RANDOM:
+		return rng.randi() % doors.size()
+	var pick: int = 0
+	var best: float = -100.0
+	for k: int in doors.size():
+		var worth: float = _door_worth(doors[k])
+		if worth > best:
+			best = worth
+			pick = k
+	return pick
+
+
+func _door_worth(door: WaveDoor) -> float:
+	var data: DoorData = door.data
+	var life: float = main.guardian.hp / maxf(main.guardian.max_hp(), 1.0)
+	var worth: float = 0.0
+	if data.bonus_scraps > 0.0:
+		worth += 1.0
+	if data.extra_offers > 0:
+		# A better shop is worth more with money in the pocket.
+		worth += 1.0 + minf(float(GameState.luz) / 120.0, 1.0)
+	if data.finds > 0:
+		worth += 2.1
+	if data.threads > 0:
+		worth += 3.0 if main.patchworks.threads < 2 else 1.6
+	for toy: UnitData in door.toys:
+		if main.patchworks.would_complete(toy, main.waves.wave_number + 1):
+			worth += 0.7
+	return worth - float(data.moons - 1) * (0.35 + 2.2 * (1.0 - life))
 
 
 func choose_upgrade(upgrades: Array[TrickUpgradeData]) -> int:
@@ -240,7 +291,17 @@ func use_shop() -> void:
 		if GameState.luz < shop.reroll_cost() + _cheapest_wish():
 			break
 		shop.reroll()
+	_buy_on_credit(shop)
 	_lock_best(shop)
+
+
+## Fiado: a great item it cannot pay, when what a wave brings is enough for the debt.
+func _buy_on_credit(shop: ShopSystem) -> void:
+	var income: int = floori(float(GameState.luz_earned) / float(maxi(main.waves.wave_number, 1)))
+	for k: int in shop.offers.size():
+		if shop.can_credit(k) and _offer_worth(shop.offers[k]) >= GREAT and shop.credit_price(k) <= GameState.luz + income:
+			shop.buy_on_credit(k)
+			return
 
 
 ## The same choices as use_shop(), slowly and on the screen, for the videos.
@@ -339,6 +400,10 @@ func _buy_anything(shop: ShopSystem) -> void:
 		for k: int in shop.offers.size():
 			if shop.can_buy(k):
 				payable.append(k)
+		if payable.is_empty() and shop.debt == null and rng.randf() < 0.1:
+			for k: int in shop.offers.size():
+				if shop.buy_on_credit(k):
+					break
 		if payable.is_empty():
 			if GameState.luz >= shop.reroll_cost() + 25 and shop.rerolls_done < 2:
 				shop.reroll()
@@ -430,6 +495,10 @@ func _sell_useless_relics(shop: ShopSystem) -> void:
 
 
 func _offer_worth(offer: ShopOffer) -> float:
+	return _item_worth(offer) + (_stats_worth(offer.defect.modifiers) * 0.6 if offer.defect != null else 0.0)
+
+
+func _item_worth(offer: ShopOffer) -> float:
 	if offer is WeaponOffer:
 		var sale: WeaponOffer = offer as WeaponOffer
 		var worth: float = _weapon_worth(sale.weapon, sale.level)

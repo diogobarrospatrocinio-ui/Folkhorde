@@ -27,6 +27,8 @@ var boon_levels: Dictionary[StringName, int] = {}
 var relics: Array[RelicData] = []
 var relic_copies: Dictionary[StringName, int] = {}
 var relic_paid: Dictionary[StringName, int] = {}
+## What is wrong with the finds bought as a bargain, by id.
+var relic_defects: Dictionary[StringName, Array] = {}
 var totems: Array[TotemData] = []
 var totem_counts: Dictionary[StringName, int] = {}
 ## Levels of Treinar per unit id (+3 of Force each for the tribe thresholds).
@@ -95,6 +97,7 @@ func combine(weapon: OwnedWeapon) -> bool:
 	weapons.erase(twin)
 	weapon.level += 1
 	weapon.paid += twin.paid
+	weapon.defects.append_array(twin.defects)
 	var spare: WeaponPartData = twin.part
 	twin.part = null
 	if weapon.part == null:
@@ -115,6 +118,35 @@ func remove_weapon(weapon: OwnedWeapon) -> bool:
 	if weapon.part != null:
 		part_lost.emit(weapon.part)
 	return true
+
+
+## One copy of [param data] goes out of a weapon that has grown since: it drops a level (an evolved
+## one is again what it was before).
+func step_down(weapon: OwnedWeapon, data: WeaponData) -> void:
+	if weapon.data != data:
+		weapon.data = data
+		weapon.level = data.max_level - 1
+	else:
+		weapon.level = maxi(weapon.level - 1, 1)
+	weapon_changed.emit(weapon)
+
+
+## Everything that is wrong with what the player has.
+func defect_modifiers() -> Array[StatModifierData]:
+	var out: Array[StatModifierData] = []
+	for weapon: OwnedWeapon in weapons:
+		for defect: DefectData in weapon.defects:
+			out.append_array(defect.modifiers)
+	for id: StringName in relic_defects:
+		for defect: DefectData in relic_defects[id]:
+			out.append_array(defect.modifiers)
+	return out
+
+
+func add_relic_defect(relic: RelicData, defect: DefectData) -> void:
+	if not relic_defects.has(relic.id):
+		relic_defects[relic.id] = []
+	relic_defects[relic.id].append(defect)
 
 
 ## Sews a piece of toy onto a weapon that has none (PatchworkSystem pays for it).
@@ -183,6 +215,8 @@ func remove_relic(relic: RelicData) -> int:
 		relic_paid.erase(relic.id)
 	else:
 		relic_copies[relic.id] = copies - 1
+	if relic_defects.has(relic.id):
+		relic_defects[relic.id].pop_back()
 	relic_changed.emit(relic, copies - 1)
 	return worth
 
@@ -213,6 +247,10 @@ func add_training(unit_id: StringName) -> int:
 	return training[unit_id]
 
 
+func remove_training(unit_id: StringName) -> void:
+	training[unit_id] = maxi(training_level(unit_id) - 1, 0)
+
+
 func totem_count(totem_id: StringName) -> int:
 	return totem_counts.get(totem_id, 0)
 
@@ -226,6 +264,15 @@ func add_totem(totem: TotemData) -> int:
 		totems.append(totem)
 	totem_counts[totem.id] = copies + 1
 	return copies + 1
+
+
+func remove_totem(totem: TotemData) -> void:
+	var copies: int = totem_count(totem.id) - 1
+	if copies > 0:
+		totem_counts[totem.id] = copies
+	else:
+		totems.erase(totem)
+		totem_counts.erase(totem.id)
 
 
 ## Spawn weight multiplier of a tribe: 1 + (multiplier - 1) for every Totem copy.

@@ -9,6 +9,8 @@ var level: int = 1
 var paid: int = 0
 ## Piece of a toy sewn onto it (the holey sock), or null.
 var part: WeaponPartData
+## What is wrong with it (bargains of the piggy bank).
+var defects: Array[DefectData] = []
 
 
 func _init(weapon: WeaponData, weapon_level: int = 1, price: int = 0) -> void:
