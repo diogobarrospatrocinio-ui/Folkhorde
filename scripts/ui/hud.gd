@@ -263,7 +263,7 @@ func power_text() -> String:
 func _refresh_power() -> void:
 	_power.visible = dodge_blast != null or freed != null or crew_posts != null or body_patches != null
 	if dodge_blast != null:
-		_power.show_lines(PowerMeter.Icon.DODGE, tr(&"METER_DODGES") % dodge_blast.dodges, tr(&"METER_CRIT") % roundi(dodge_blast.bonus() * 100.0), -1.0, Fabric.YELLOW)
+		_power.show_lines(PowerMeter.Icon.DODGE, tr(&"METER_DODGES") % dodge_blast.dodges, tr(&"METER_CRIT") % RuleText.number(dodge_blast.bonus() * 100.0), -1.0, Fabric.YELLOW)
 	elif freed != null:
 		_power.show_lines(PowerMeter.Icon.NEEDLE, tr(&"METER_DAMAGE") % roundi(freed.bonus() * 100.0), "", freed.part(), Fabric.YELLOW)
 	elif crew_posts != null:

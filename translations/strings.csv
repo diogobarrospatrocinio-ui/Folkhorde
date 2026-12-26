@@ -1077,7 +1077,7 @@ POST_1,Pelotão,Platoon
 POST_2,Batalhão,Battalion
 POST_3,Exército,Army
 METER_DODGES,Desvios ×%d,Dodges ×%d
-METER_CRIT,Crítico +%d%%,Critical +%d%%
+METER_CRIT,Crítico +%s%%,Critical +%s%%
 METER_DAMAGE,Dano +%d%%,Damage +%d%%
 METER_NO_POST,Sem posto,No rank
 METER_POST,%s +%d%%,%s +%d%%
