@@ -20,6 +20,7 @@ var _cards_box: HBoxContainer
 var _card_buttons: Array[Button] = []
 var _reroll: Button
 var _skip: Button
+var _hint: Label
 
 
 func _ready() -> void:
@@ -39,6 +40,7 @@ func show_cards(cards: Array[LevelUpCard]) -> void:
 		b.queue_free()
 	_card_buttons.clear()
 	_title.text = tr(&"LEVELUP_TITLE") % (system.level - system.pending + 1)
+	_hint.text = TouchControls.hint(&"LEVELUP_HINT")
 	for k: int in cards.size():
 		var card: LevelUpCard = cards[k]
 		var b: Button = make_card(card, k)
@@ -131,9 +133,9 @@ func _build() -> void:
 	add_child(fit)
 	_title = UiStyle.heading("", 72)
 	box.add_child(_title)
-	var hint: Label = UiStyle.label_key(&"LEVELUP_HINT", 26, UiStyle.MUTED)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(hint)
+	_hint = UiStyle.label_key(&"LEVELUP_HINT", 26, UiStyle.MUTED)
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_hint)
 	_cards_box = HBoxContainer.new()
 	_cards_box.add_theme_constant_override(&"separation", 24)
 	_cards_box.alignment = BoxContainer.ALIGNMENT_CENTER

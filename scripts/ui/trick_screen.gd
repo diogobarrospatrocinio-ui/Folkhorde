@@ -10,6 +10,7 @@ const CARD_SIZE: Vector2 = Vector2(620.0, 480.0)
 var ability: GuardianAbility
 var _upgrades: Array[TrickUpgradeData] = []
 var _title: Label
+var _hint: Label
 var _box: HBoxContainer
 var _cards: Array[Button] = []
 
@@ -25,9 +26,9 @@ func _ready() -> void:
 	add_child(fit)
 	_title = UiStyle.heading("", 76)
 	box.add_child(_title)
-	var hint: Label = UiStyle.label_key(&"TRICK_UPGRADE_HINT", 30, Fabric.CREAM)
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(hint)
+	_hint = UiStyle.label_key(&"TRICK_UPGRADE_HINT", 30, Fabric.CREAM)
+	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(_hint)
 	_box = UiStyle.row(28)
 	box.add_child(_box)
 	visible = false
@@ -45,6 +46,7 @@ func open_for(runner: GuardianAbility, wave: int) -> bool:
 		old.queue_free()
 	_cards.clear()
 	_title.text = tr(&"TRICK_UPGRADE_TITLE") % tr(trick.name_key)
+	_hint.text = TouchControls.hint(&"TRICK_UPGRADE_HINT")
 	for k: int in _upgrades.size():
 		var card: Button = card_for(trick, _upgrades[k], ability.learned.size() + 1, k)
 		card.pressed.connect(choose.bind(k))

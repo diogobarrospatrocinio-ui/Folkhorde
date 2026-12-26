@@ -16,8 +16,10 @@ FORMATION_INVESTIDA,Investida,Charge
 FORMATION_CACADA,Caçada,Hunt
 TOAST_BIG,"%d %s viraram 1 %s Grandão, com a força de %d!","%d %s became 1 Big %s, as strong as %d!"
 TOAST_GIANT,"%d %s Grandões viraram 1 %s Chefão, com a força de %d!","%d Big %s became 1 Giant %s, as strong as %d!"
+TOAST_FORMATIONS_TOUCH,Formações liberadas! O botão redondo pequeno troca a formação,Formations unlocked! The small round button changes formation
 TOAST_FORMATIONS,Formações liberadas! Q / E (LB / RB) troca a formação,Formations unlocked! Q / E (LB / RB) changes formation
 LEVELUP_TITLE,Nível %d!,Level %d!
+LEVELUP_HINT_TOUCH,Toque numa carta para escolher,Tap a card to choose it
 LEVELUP_HINT,"Escolha uma carta: 1, 2, 3, o mouse ou o controle","Pick a card: 1, 2, 3, the mouse or the controller"
 LEVELUP_NEW,Novo!,New!
 LEVELUP_LEVEL,Nível %d,Level %d
@@ -538,10 +540,12 @@ RULE_TEAMWORK,Turma e armas causam {v%} mais dano para cada par de uma arma com 
 ATTRIBUTE_LAMPIAO_NAME,Lampadinha,Little Bulb
 HUD_GROWING_DODGE,Desvios: +%d%% de crítico,Dodges: +%d%% critical
 HUD_GROWING_CREW,Turma: +%d%% de dano,Crew: +%d%% damage
+TOAST_CLOCK_TOUCH,"O relógio enche quando você liberta brinquedos, desvia no último instante e acerta Truques. À meia-noite, toque no relógio!","The clock fills when you free toys, dodge at the last instant and land Tricks. At midnight, tap the clock!"
 TOAST_CLOCK,"O relógio enche quando você liberta brinquedos, desvia no último instante e acerta Truques. À meia-noite: Shift (ou X)!","The clock fills when you free toys, dodge at the last instant and land Tricks. At midnight: Shift (or X)!"
 TOAST_TRICK_UNLOCKED,Truque novo liberado: %s! Escolha-o na próxima partida,New Trick unlocked: %s! Choose it in the next run
 TRICK_UPGRADE_TITLE,%s: escolha uma mudança,%s: choose a change
-TRICK_UPGRADE_HINT,"Ela vale até o fim da partida. Teclas 1 e 2, mouse, toque ou controle","It lasts for the whole run. Keys 1 and 2, mouse, touch or controller"
+TRICK_UPGRADE_HINT,"Ela vale até o fim da partida. Teclas 1 e 2, mouse ou controle","It lasts for the whole run. Keys 1 and 2, mouse or controller"
+TRICK_UPGRADE_HINT_TOUCH,Ela vale até o fim da partida. Toque numa delas para escolher,It lasts for the whole run. Tap one of them to choose it
 MENU_CHOOSE_TRICK,Truque,Trick
 MENU_CHOOSE_CHIME,Badalada,Midnight Strike
 MENU_TRICK_LOCKED,Para liberar: chegue à onda %d com a %s.,To unlock: reach wave %d with the %s.

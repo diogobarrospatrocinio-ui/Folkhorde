@@ -425,6 +425,8 @@ func _open_chest() -> void:
 func _use_shop() -> void:
 	var shop: ShopSystem = main.shop
 	_shops += 1
+	print("[eco] wave=%d earned=%d picked=%d left=%d given=%d inside=%d outside=%d luz=%d" % [main.waves.wave_number, GameState.luz_earned, main.luz_pickups.collected_total,
+		main.luz_pickups.swept_found, main.luz_pickups.swept_given, main.stats.kills_inside, main.stats.kills_outside, GameState.luz])
 	if chooser != null and menu_delay > 0.0:
 		_shopping = true
 		await chooser.shop_on_screen(menu_delay)

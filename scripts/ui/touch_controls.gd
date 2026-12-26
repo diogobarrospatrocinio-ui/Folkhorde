@@ -20,6 +20,18 @@ const FORMATION_RADIUS: float = 54.0
 const RING_PIXELS: float = 222.0
 const STICK_CENTER: Vector2 = Vector2(120.0, 120.0)
 
+## The hints that name a key, the mouse or the controller, and what a player with a touch screen
+## reads instead: never an input that is not there.
+const TOUCH_HINTS: Dictionary[StringName, StringName] = {
+	&"LEVELUP_HINT": &"LEVELUP_HINT_TOUCH",
+	&"TRICK_UPGRADE_HINT": &"TRICK_UPGRADE_HINT_TOUCH",
+	&"TOAST_FORMATIONS": &"TOAST_FORMATIONS_TOUCH",
+	&"TOAST_CLOCK": &"TOAST_CLOCK_TOUCH",
+}
+
+## The run is played with the fingers (the hints of the menus read it).
+static var in_use: bool = false
+
 @export_group("Joystick")
 ## Radius of the joystick base, in canvas pixels (1920×1080 base).
 @export_range(40.0, 400.0, 1.0) var joystick_radius: float = 150.0
@@ -126,6 +138,7 @@ func set_enabled(value: bool) -> void:
 		_release_formation()
 		_release_offering()
 	enabled = value
+	in_use = value
 	visible = value
 	_apply_ui_scale(value)
 	set_process_input(value)
@@ -133,7 +146,13 @@ func set_enabled(value: bool) -> void:
 
 
 func _exit_tree() -> void:
+	in_use = false
 	_apply_ui_scale(false)
+
+
+## The translation key of a hint for the way this player plays.
+static func hint(key: StringName) -> StringName:
+	return TOUCH_HINTS.get(key, key) if in_use else key
 
 
 ## Enlarges the whole UI while touch controls are on; restores it when they turn off.

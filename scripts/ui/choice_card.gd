@@ -66,5 +66,7 @@ static func make(picture: Texture2D, color: Color, rank: int, title: String, kin
 		box.add_child(sum)
 	var number: Label = UiStyle.label(str(index + 1), 26, UiStyle.MUTED)
 	number.position = Vector2(30.0, 22.0)
+	# It is the key to press: with the fingers it means nothing.
+	number.visible = not TouchControls.in_use
 	b.add_child(number)
 	return b

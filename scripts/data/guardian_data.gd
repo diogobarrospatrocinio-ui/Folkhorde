@@ -31,7 +31,7 @@ extends Resource
 
 @export_group("Survival")
 @export_range(1.0, 500.0, 1.0) var max_hp: float = 30.0
-## After a hit the Guardian ignores damage for this long (and blinks).
+## After a hit the Guardian ignores damage for this long (it flashes white, it never blinks).
 @export_range(0.0, 5.0, 0.05, "suffix:s") var hit_invulnerability: float = 0.5
 ## No hit takes more than this part of the max hp (coordinator rule, Etapa 8).
 @export_range(0.05, 1.0, 0.01) var max_hit_fraction: float = 0.3

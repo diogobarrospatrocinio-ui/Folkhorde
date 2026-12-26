@@ -403,9 +403,9 @@ func start_next_wave() -> void:
 	if not formations_unlocked and not arena.crowd.no_allies and formation_config != null and number >= formation_config.unlock_wave:
 		formations_unlocked = true
 		hud.formation = current_formation()
-		toast.show_message(tr(&"TOAST_FORMATIONS"), FORMATION_TOAST_SECONDS)
+		toast.show_message(tr(TouchControls.hint(&"TOAST_FORMATIONS")), FORMATION_TOAST_SECONDS)
 	if number == 2:
-		toast.show_message(tr(&"TOAST_CLOCK"), STORY_TOAST_SECONDS)
+		toast.show_message(tr(TouchControls.hint(&"TOAST_CLOCK")), STORY_TOAST_SECONDS)
 	if SaveSystem.reach_wave(guardian.data.id, number) and guardian.data.tricks.size() > 1:
 		toast.show_message(tr(&"TOAST_TRICK_UNLOCKED") % tr(guardian.data.tricks[1].name_key), STORY_TOAST_SECONDS)
 

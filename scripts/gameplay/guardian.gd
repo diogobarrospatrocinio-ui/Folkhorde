@@ -2,7 +2,7 @@ class_name Guardian
 extends CharacterBody3D
 ## The player's Guardian. All numbers come from GuardianData and
 ## FuryConfig. Takes melee damage through CrowdManager (allies within 3 m take it first),
-## blinks while briefly invulnerable after a hit, and enters the Fúria do Último Guardião
+## turns white for an instant when it is hit (it never disappears), and enters the Fúria do Último Guardião
 ## while the horde is small.
 
 signal died()
@@ -12,7 +12,9 @@ const STEP_LENGTH: float = 1.5
 ## Light around the body during the Fury.
 const FURY_GLOW: float = 0.8
 const MIN_FACING_SPEED: float = 0.15
-const BLINK_PERIOD: float = 0.1
+## A hit paints the sock white and lets go at once. The body and its outline never leave the
+## screen: whoever plays always knows where the sock is.
+const HIT_FLASH_SECONDS: float = 0.22
 ## The fall goes on while the result screen pauses the game.
 const FALL_SECONDS: float = 1.4
 ## Look "Guardião Dourado".
@@ -58,6 +60,7 @@ var last_hit_source: StringName = &""
 var _dash_left: float = 0.0
 var _dash_velocity: Vector3 = Vector3.ZERO
 var _invulnerable_time: float = 0.0
+var _hit_flash: float = 0.0
 var _protected_time: float = 0.0
 var _dead: bool = false
 var _applied_aura_radius: float = -1.0
@@ -132,7 +135,6 @@ func play_motion(id: StringName) -> void:
 
 ## A movement that has to be seen even if the game stops: the fall, the cheer at sunrise.
 func play_scene(id: StringName, seconds: float) -> void:
-	_visual.visible = true
 	_look.play(id)
 	var scene: Tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_ignore_time_scale(true)
 	scene.tween_method(_step_scene, 0.0, seconds, seconds)
@@ -143,6 +145,7 @@ func _step_scene(at: float) -> void:
 	if get_tree().paused:
 		_look.look_aside(PI - _visual.rotation.y)
 		_look.step(maxf(at - _scene_time, 0.0))
+		_fade_flash(maxf(at - _scene_time, 0.0))
 	_scene_time = at
 
 
@@ -195,8 +198,20 @@ func _process(delta: float) -> void:
 	_look.look_aside(PI - _visual.rotation.y)
 	_look.walk(place, delta, STEP_LENGTH, data.move_speed)
 	_look.set_aura(fury_config.aura_color, fury.blend * FURY_GLOW)
-	# Blink while invulnerable after a hit.
-	_visual.visible = _dead or _invulnerable_time <= 0.0 or fmod(_invulnerable_time, BLINK_PERIOD) > BLINK_PERIOD * 0.5
+	_fade_flash(delta)
+
+
+## The white of a hit goes away in HIT_FLASH_SECONDS.
+func _fade_flash(delta: float) -> void:
+	if _hit_flash <= 0.0:
+		return
+	_hit_flash = maxf(_hit_flash - delta / HIT_FLASH_SECONDS, 0.0)
+	_look.set_flash(_hit_flash)
+
+
+## 1 = just hit, 0 = its usual colours.
+func hit_flash() -> float:
+	return _hit_flash
 
 
 ## Applies one hit from [param source] (melee, hunter, a mark's id...). Ignored while
@@ -214,6 +229,8 @@ func take_damage(amount: float, source: StringName = &"") -> void:
 	hp = maxf(hp, 0.0)
 	_invulnerable_time = data.hit_invulnerability
 	_look.play(&"hurt")
+	_hit_flash = 1.0
+	_look.set_flash(1.0)
 	EventBus.guardian_damaged.emit(amount, hp)
 	if hp <= 0.0:
 		_dead = true
@@ -221,7 +238,7 @@ func take_damage(amount: float, source: StringName = &"") -> void:
 		died.emit()
 
 
-## Nothing hurts her for [param seconds] (a Truque or a Badalada), without the blinking of a hit.
+## Nothing hurts her for [param seconds] (a Truque or a Badalada), without the flash of a hit.
 func protect(seconds: float) -> void:
 	_protected_time = maxf(_protected_time, seconds)
 
