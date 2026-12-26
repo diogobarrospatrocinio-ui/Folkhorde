@@ -27,7 +27,7 @@ func begin(boss: Boss) -> void:
 func tick(boss: Boss, _delta: float) -> bool:
 	var t: float = boss.attack_time
 	if t < telegraph_seconds:
-		boss.update_telegraph_line(t / telegraph_seconds)
+		boss.update_telegraph_line(t / telegraph_seconds, telegraph_seconds - t)
 		boss.set_pose_scale(1.0 + 0.15 * t / telegraph_seconds)
 		return false
 	boss.hide_telegraph()

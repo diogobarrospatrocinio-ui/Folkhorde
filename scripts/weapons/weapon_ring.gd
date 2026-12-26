@@ -34,6 +34,9 @@ const STICK_LIFT: float = 1.15
 
 ## How many times bigger things are drawn because the camera is far.
 var zoom: float = 1.0
+## The holey sock: her weapons and what they shoot grow and shine with her bonus. Only looks.
+var grown: float = 1.0
+var shine: float = 0.0
 ## Times the mesh was put together (tests).
 var built_total: int = 0
 
@@ -241,11 +244,11 @@ func _pose_one(slot: int, count: int, here: Vector3, delta: float) -> void:
 	var runtime: WeaponRuntime = weapons.runtimes[slot]
 	var look: WeaponLookData = runtime.data.look
 	var level: int = runtime.shown_level()
-	var spread: float = 1.0 + (zoom - 1.0) * 0.55
+	var spread: float = 1.0 + (zoom * grown - 1.0) * 0.55
 	var place: Vector2 = place_of(slot, count) * spread
 	var beat: float = _clock * 2.1 + float(slot) * 1.9
 	var hold: Vector3 = here + Vector3(place.x, HEIGHT + 0.09 * sin(beat), place.y)
-	var size: float = look.size * LEVEL_SIZE[clampi(level, 1, 4) - 1] * (1.0 - CROWDED * float(count - 1)) * zoom
+	var size: float = look.size * LEVEL_SIZE[clampi(level, 1, 4) - 1] * (1.0 - CROWDED * float(count - 1)) * zoom * grown
 	# It turns to who it is going to hit; with nobody around it points outwards.
 	var wish: Vector2 = place.normalized()
 	if runtime.has_aim:
@@ -393,7 +396,7 @@ func _pose_one(slot: int, count: int, here: Vector3, delta: float) -> void:
 	_bones[slot * BONES] = Projection(body)
 	_bones[slot * BONES + 1] = Projection(body * one)
 	_bones[slot * BONES + 2] = Projection(body * two)
-	_gleam[slot] = 1.0 if level >= 4 else 0.0
+	_gleam[slot] = maxf(1.0 if level >= 4 else 0.0, shine)
 
 
 ## A thing that stands, seen a little from above.

@@ -24,6 +24,10 @@ uniform vec3 guardian_position = vec3(0.0);
 uniform float aura_radius = 4.0;
 // How much of an ally that stands between the camera and the sock disappears (a full crew).
 uniform float front_fade = 0.0;
+// Post of the crew (0 = none): above 0 the allies march in step (CrewPosts).
+uniform float march = 0.0;
+const float MARCH_SPEED = 7.4;
+const float MARCH_HOP = 0.2;
 // Half of the body height: the model is centred on it (set per type by CrowdManager).
 uniform float body_half_height = 0.3;
 group_uniforms movement;
@@ -135,6 +139,11 @@ vec3 unit_animate(vec3 v, float kind, float weight, vec4 custom, float time) {
 	float phase = custom.x * 6.2831853;
 	float moving = smoothstep(0.4, 1.8, length(custom.zw));
 	float t = time * hop_speed + phase;
+	// The crew of the General: everybody on the same foot.
+	bool marching = march > 0.5 && unit_is_enemy(custom) < 0.5;
+	if (marching) {
+		t = time * MARCH_SPEED;
+	}
 	float status = unit_status(custom);
 	if (status > 0.5 && status < 1.5) {
 		// Held: no walk, a small shiver.
@@ -166,7 +175,7 @@ vec3 unit_animate(vec3 v, float kind, float weight, vec4 custom, float time) {
 	float drain = unit_drain(custom);
 	float pop = sin((1.0 - drain) * 6.2831853) * drain * conversion_pop;
 	float tall = 1.0 + squash_amount * (2.0 * hop - 1.0) * moving + breathe_amount * sin(time * 2.4 + phase) * (1.0 - moving) + pop;
-	v.y = feet * tall - body_half_height + hop * hop_height;
+	v.y = feet * tall - body_half_height + hop * (marching ? max(hop_height, MARCH_HOP) : hop_height);
 	v.xz *= 1.0 - 0.5 * (tall - 1.0);
 	return unit_turn(v, custom);
 }

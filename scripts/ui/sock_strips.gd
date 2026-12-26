@@ -78,14 +78,16 @@ static func _words_left(line: EffectLine, aligned: bool) -> float:
 
 ## Height a strip needs with the smallest letters.
 static func height_for(line: EffectLine, wide: float, aligned: bool) -> float:
-	return Fabric.height_of(line.words, SMALLEST, wide - _words_left(line, aligned) - SIDE + 4.0) + 14.0
+	return Fabric.height_of(Fabric.plain_text(line.words), SMALLEST, wide - _words_left(line, aligned) - SIDE + 4.0) + 14.0
 
 
 ## One strip. [param aligned] = the numbers of all strips share one column.
 static func make(line: EffectLine, room: Vector2, ground: Color, ink: Color, aligned: bool) -> Panel:
 	var out: Panel = Panel.new()
 	var box: StyleBoxFlat = UiStyle.flat(ground, 20)
-	box.border_color = Fabric.INK
+	# The line of the power has its word in gold.
+	var power: bool = line.words.contains("[b]")
+	box.border_color = UiStyle.GOLD if power else Fabric.INK
 	box.set_border_width_all(4)
 	out.add_theme_stylebox_override(&"panel", box)
 	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -102,6 +104,9 @@ static func make(line: EffectLine, room: Vector2, ground: Color, ink: Color, ali
 			number.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		Fabric.put(out, number, Rect2(left, 5.0, column, room.y - 10.0))
 		left = _words_left(line, aligned)
+	if power:
+		_write_power(out, line.words, Rect2(left, 4.0, room.x - left - SIDE + 4.0, room.y - 8.0), aligned)
+		return out
 	var words: Label = Fabric.ink_label("", WORDS_BIG, Fabric.CREAM)
 	words.name = "Words"
 	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -111,3 +116,19 @@ static func make(line: EffectLine, room: Vector2, ground: Color, ink: Color, ali
 	Fabric.put(out, words, Rect2(left, 4.0, free.x, free.y))
 	Fabric.fill_label(words, line.words, WORDS_BIG if aligned else WORDS_SMALL, SMALLEST, free)
 	return out
+
+
+static func _write_power(on: Panel, text: String, place: Rect2, aligned: bool) -> void:
+	var words: RichTextLabel = RichTextLabel.new()
+	words.name = "Words"
+	words.bbcode_enabled = true
+	words.scroll_active = false
+	words.fit_content = false
+	words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.add_theme_color_override(&"default_color", Fabric.CREAM)
+	words.add_theme_font_override(&"bold_font", UiStyle.TEXT_FONT)
+	Fabric.put(on, words, place)
+	Fabric.fill_rich(words, text.replace("[b]", "[b][color=#%s]" % UiStyle.GOLD.to_html(false)).replace("[/b]", "[/color][/b]"),
+		WORDS_BIG + 2 if aligned else WORDS_SMALL + 3, SMALLEST, place.size)

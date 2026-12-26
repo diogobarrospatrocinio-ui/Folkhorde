@@ -206,11 +206,11 @@ func test_only_a_last_instant_dodge_explodes() -> void:
 		sock.hp = sock.max_hp()
 		sock.global_position = Vector3.ZERO
 		hazards.mark(JUMP, Vector3.ZERO)
-		var near: int = _enemy(Vector3(9.0, 0.0, 0.0))
+		var near: int = _enemy(Vector3(4.2, 0.0, 0.0))
 		_main.arena.crowd.rebuild_grid()
 		var hp: float = _main.arena.crowd.get_hp(near)
 		var time: float = 0.0
-		while time < JUMP.warning() + 0.2:
+		while time < JUMP.warning() + 0.4:
 			if leaves > 0.0 and time >= JUMP.warning() - leaves:
 				sock.global_position = Vector3(8.0, 0.0, 0.0)
 			_main.dodge_blast._physics_process(DT)
@@ -218,7 +218,7 @@ func test_only_a_last_instant_dodge_explodes() -> void:
 			time += DT
 		assert_eq(_main.dodge_blast.blasts, plan[1] as int, "leaving %.1f s before the blow" % leaves)
 		var hurt: bool = not _main.arena.crowd.is_alive(near) or _main.arena.crowd.get_hp(near) < hp
-		assert_eq(hurt, (plan[1] as int) == 1, "only the blast hurts the enemy near it")
+		assert_eq(hurt, (plan[1] as int) == 1, "only the balloon, where she was, hurts the enemy near it")
 		_main.arena.crowd.kill_unit(near, ALLY)
 	_leave()
 

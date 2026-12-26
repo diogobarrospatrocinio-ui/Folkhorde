@@ -14,6 +14,15 @@
 [ext_resource type="Script" path="res://scripts/data/tricks/trick_data.gd" id="trick"]
 [ext_resource type="Resource" path="res://data/tricks/chule.tres" id="t_chule"]
 [ext_resource type="Resource" path="res://data/tricks/elastico.tres" id="t_elastico"]
+[ext_resource type="Script" path="res://scripts/data/body_patch_data.gd" id="patch"]
+
+[sub_resource type="Resource" id="B0"]
+script = ExtResource("patch")
+per_patch = 25
+most = 2
+start = 1
+push_radius = 4.0
+push = 13.0
 
 [sub_resource type="Resource" id="P0"]
 script = ExtResource("mod")
@@ -50,6 +59,19 @@ good = false
 key = &"SOCK_IBERE_DAMAGE"
 ready = true
 
+[sub_resource type="Resource" id="W0"]
+script = ExtResource("line")
+good = true
+key = &"SOCK_IBERE_POWER"
+ready = true
+
+[sub_resource type="Resource" id="W1"]
+script = ExtResource("line")
+good = true
+key = &"SOCK_IBERE_PATCHES"
+ready = true
+details = true
+
 [resource]
 script = ExtResource("script")
 id = &"ibere"
@@ -80,7 +102,8 @@ starting_weapons = Array[ExtResource("wd")]([ExtResource("w_zarabatana"), ExtRes
 ally_cap_hard = 50
 stitch_force_cost = 4
 golden_threads_start = 1
+body_patches = SubResource("B0")
 tricks = Array[ExtResource("trick")]([ExtResource("t_chule"), ExtResource("t_elastico")])
 passive_modifiers = Array[ExtResource("mod")]([SubResource("P0")])
-card_lines = Array[ExtResource("line")]([SubResource("L0"), SubResource("L1"), SubResource("L2"), SubResource("L3"), SubResource("L4")])
+card_lines = Array[ExtResource("line")]([SubResource("W0"), SubResource("L0"), SubResource("L1"), SubResource("L2"), SubResource("L3"), SubResource("L4"), SubResource("W1")])
 main_stats = Array[int]([12, 13, 1, 41])

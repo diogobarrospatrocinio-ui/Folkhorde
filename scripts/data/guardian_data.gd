@@ -92,6 +92,13 @@ var walk_speed: float:
 ## Set = no allies at all: whoever would join goes home and strengthens the weapons.
 @export var freed_power: FreedPowerData
 
+## The posts her crew rises to, from the smallest to the largest (the General).
+@export var crew_posts: Array[CrewPostData] = []
+
+@export_group("Body patches")
+## Set = freed toys sew patches on her that hold a whole blow.
+@export var body_patches: BodyPatchData
+
 @export_group("Dodge")
 ## Set = leaving a mark at the last instant explodes.
 @export var dodge_blast: DodgeBlastData

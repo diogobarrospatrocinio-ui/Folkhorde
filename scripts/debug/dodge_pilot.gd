@@ -15,10 +15,13 @@ const THINK_EVERY: int = 10
 const REACTION_SECONDS: float = 0.3
 ## Share of the attacks (marks and bosses) that it does not notice in time.
 const MISS_CHANCE: float = 0.2
-## The baby sock leaves a mark this long before the blow, not before: her dodge explodes. The
-## hand is never exact: each time it is early or late by up to LATE_ERROR.
-const LATE_SECONDS: float = 0.2
-const LATE_ERROR: float = 0.2
+## The baby sock waits for the gold, like a player who learned it: she walks to the edge of the
+## mark, sees the gold, and her hand moves this long after it (never exact: up to GOLD_ERROR
+## early or late). When the way out is longer than what is left she does not wait.
+const GOLD_SECONDS: float = 0.3
+const GOLD_ERROR: float = 0.15
+## Seconds of walk to the outside from where she waits.
+const EDGE_SECONDS: float = 0.16
 const LATE_THINK_EVERY: int = 3
 const MARGIN: float = 0.35
 const LOOK_AHEAD: float = 2.2
@@ -80,7 +83,9 @@ var _tick: int = 0
 var _dir: Vector2 = Vector2.ZERO
 ## Its own dice (the hand and the distractions): never the streams of the game.
 var _dice: RandomNumberGenerator = RandomNumberGenerator.new()
-var _late: float = LATE_SECONDS
+var _hand: float = GOLD_SECONDS
+## How long the ground under her has been golden.
+var _golden: float = 0.0
 var _was_safe: bool = true
 ## Since when the attack of the boss is in sight, and whether it was noticed.
 var _boss_seen: float = 0.0
@@ -139,15 +144,17 @@ func steer(goal: Vector2) -> Vector2:
 	_look_around()
 	_watch_boss(float(LATE_THINK_EVERY if baby else THINK_EVERY) / float(Engine.physics_ticks_per_second))
 	var left: float = _danger(g)
+	_golden = _golden + float(LATE_THINK_EVERY) / float(Engine.physics_ticks_per_second) if baby and main.hazards.open_for() < INF else 0.0
 	if left < INF:
 		if _was_safe:
-			_late = LATE_SECONDS + _dice.randf_range(-LATE_ERROR, LATE_ERROR)
+			_hand = GOLD_SECONDS + _dice.randf_range(-GOLD_ERROR, GOLD_ERROR)
 		_was_safe = false
 		var way: Vector2 = _way_out(g)
 		var needed: float = _out_after / maxf(main.guardian.data.move_speed, 0.1)
-		if baby and left > needed + _late and _fear(g) < 1.5:
-			# Not yet: the later, the better.
+		if baby and needed <= EDGE_SECONDS and _golden < _hand and _fear(g) < 1.5:
+			# At the edge already: not before the gold.
 			_dir = way * 0.05
+			doing = &"mark"
 			return _dir
 		_dir = way
 		wants_dash = left < needed + 0.05

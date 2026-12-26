@@ -14,11 +14,31 @@
 [ext_resource type="Script" path="res://scripts/data/tricks/trick_data.gd" id="trick"]
 [ext_resource type="Resource" path="res://data/tricks/atacar.tres" id="t_atacar"]
 [ext_resource type="Resource" path="res://data/tricks/trincheira.tres" id="t_trincheira"]
+[ext_resource type="Script" path="res://scripts/data/crew_post_data.gd" id="post"]
 
-[sub_resource type="Resource" id="P0"]
-script = ExtResource("mod")
-stat = 44
-value = 0.01
+[sub_resource type="Resource" id="G0"]
+script = ExtResource("post")
+name_key = &"POST_1"
+allies = 30
+damage = 0.04
+grace = 3.0
+color = Color(0.36, 0.72, 0.4, 1)
+
+[sub_resource type="Resource" id="G1"]
+script = ExtResource("post")
+name_key = &"POST_2"
+allies = 70
+damage = 0.09
+grace = 3.0
+color = Color(0.22, 0.6, 0.86, 1)
+
+[sub_resource type="Resource" id="G2"]
+script = ExtResource("post")
+name_key = &"POST_3"
+allies = 120
+damage = 0.15
+grace = 3.0
+color = Color(0.95, 0.35, 0.2, 1)
 
 [sub_resource type="Resource" id="P1"]
 script = ExtResource("mod")
@@ -34,8 +54,9 @@ ready = true
 [sub_resource type="Resource" id="L1"]
 script = ExtResource("line")
 good = true
-key = &"SOCK_GENERAL_BOND"
+key = &"SOCK_GENERAL_POSTS"
 ready = true
+details = true
 
 [sub_resource type="Resource" id="L2"]
 script = ExtResource("line")
@@ -47,6 +68,12 @@ ready = true
 script = ExtResource("line")
 good = false
 key = &"SOCK_GENERAL_WEAPON"
+ready = true
+
+[sub_resource type="Resource" id="W0"]
+script = ExtResource("line")
+good = true
+key = &"SOCK_GENERAL_POWER"
 ready = true
 
 [resource]
@@ -79,7 +106,8 @@ turn_speed = 14.0
 starting_weapon = ExtResource("w_tambor_de_guerra")
 starting_weapons = Array[ExtResource("wd")]([ExtResource("w_tambor_de_guerra"), ExtResource("w_corneta"), ExtResource("w_borduna")])
 patchwork_cap = 6
+crew_posts = Array[ExtResource("post")]([SubResource("G0"), SubResource("G1"), SubResource("G2")])
 tricks = Array[ExtResource("trick")]([ExtResource("t_atacar"), ExtResource("t_trincheira")])
-passive_modifiers = Array[ExtResource("mod")]([SubResource("P0"), SubResource("P1")])
-card_lines = Array[ExtResource("line")]([SubResource("L0"), SubResource("L1"), SubResource("L2"), SubResource("L3")])
+passive_modifiers = Array[ExtResource("mod")]([SubResource("P1")])
+card_lines = Array[ExtResource("line")]([SubResource("W0"), SubResource("L0"), SubResource("L1"), SubResource("L2"), SubResource("L3")])
 main_stats = Array[int]([41, 1, 9, 7])

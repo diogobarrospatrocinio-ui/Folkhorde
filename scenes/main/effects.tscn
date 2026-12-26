@@ -13,6 +13,8 @@
 [ext_resource type="Texture2D" path="res://assets/ui/number_atlas.png" id="13_atlas"]
 [ext_resource type="Script" path="res://scripts/juice/light_burst.gd" id="10_light"]
 [ext_resource type="Script" path="res://scripts/juice/strikes.gd" id="11_strikes"]
+[ext_resource type="Script" path="res://scripts/juice/sock_bits.gd" id="14_bits"]
+[ext_resource type="Script" path="res://scripts/ui/power_words.gd" id="15_words"]
 
 [sub_resource type="ShaderMaterial" id="numbers"]
 render_priority = 10
@@ -54,3 +56,9 @@ script = ExtResource("10_light")
 [node name="Overlay" type="CanvasLayer" parent="."]
 layer = 25
 script = ExtResource("8_overlay")
+
+[node name="SockBits" type="Node3D" parent="."]
+script = ExtResource("14_bits")
+
+[node name="PowerWords" type="CanvasLayer" parent="."]
+script = ExtResource("15_words")

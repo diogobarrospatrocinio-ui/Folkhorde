@@ -7,6 +7,8 @@ const MOST_ROLLING: int = 20
 const MOST_HIT: int = 24
 const WIDEST_BODY: float = 1.2
 const EDGE: float = 0.4
+## Ways looked at before a throw: the bag rolls them where most toys stand in a row.
+const WAYS: int = 16
 
 var _marble: MarbleWeaponData
 var _found: PackedInt32Array = PackedInt32Array()
@@ -48,22 +50,41 @@ func tick(delta: float, weapons: WeaponSystem) -> void:
 		_found.resize(crowd.unit_capacity())
 	rest(WeaponData.at_level(_marble.interval, level), weapons)
 	weapons.show_blow(data)
-	goes_off(boss.parts[boss.nearest_part(from)] if boss != null else crowd.get_unit_position(near))
-	var hold: Vector3 = weapons.hold_point(self)
-	var way: Vector3 = Vector3(aim.x - hold.x, 0.0, aim.z - hold.z).normalized()
+	goes_off(boss.parts[boss.nearest_part(from)] if boss != null else from + _fullest_way(crowd, from, crowd.get_unit_position(near), length) * length * 0.5)
+	# They roll from the feet of the sock: whoever is on top of her is on their way too.
+	var way: Vector3 = Vector3(aim.x - from.x, 0.0, aim.z - from.z).normalized()
 	if way == Vector3.ZERO:
 		way = Vector3(crowd.guardian_forward.x, 0.0, crowd.guardian_forward.y)
 	var damage: float = damage_of(_marble.damage, weapons)
 	var many: int = maxi(roundi(WeaponData.at_level(_marble.marbles, level)), 1)
 	for n: int in many:
 		var side: float = float(n) - float(many - 1) * 0.5
-		var row: int = weapons.shots.throw_straight(self, hold, way.rotated(Vector3.UP, deg_to_rad(_marble.spread_degrees) * side), length, damage)
+		var row: int = weapons.shots.throw_straight(self, from, way.rotated(Vector3.UP, deg_to_rad(_marble.spread_degrees) * side), length, damage)
 		if row < 0:
 			return
 		_serials[_next] = weapons.shots.serial[row]
 		_hit_count[_next] = 0
 		_boss_hit[_next] = 0
 		_next = (_next + 1) % MOST_ROLLING
+
+
+## The way with most enemies on it; the one of the nearest when no other has more.
+func _fullest_way(crowd: CrowdManager, from: Vector3, nearest: Vector3, length: float) -> Vector3:
+	var best: Vector3 = Vector3(nearest.x - from.x, 0.0, nearest.z - from.z).normalized()
+	if best == Vector3.ZERO:
+		best = Vector3(crowd.guardian_forward.x, 0.0, crowd.guardian_forward.y)
+	var most: int = _on_the_way(crowd, from, best, length)
+	for k: int in WAYS:
+		var way: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, TAU * float(k) / float(WAYS))
+		var here: int = _on_the_way(crowd, from, way, length)
+		if here > most:
+			most = here
+			best = way
+	return best
+
+
+func _on_the_way(crowd: CrowdManager, from: Vector3, way: Vector3, length: float) -> int:
+	return crowd.get_units_in_band(from + way * length * 0.5, Vector2(way.x, way.z), _marble.half_width + WIDEST_BODY, length * 0.5, CrowdManager.TEAM_ENEMY, _found)
 
 
 func shot_moved(row: int, from: Vector3, to: Vector3, weapons: WeaponSystem) -> bool:

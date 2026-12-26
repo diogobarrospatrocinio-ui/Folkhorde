@@ -188,6 +188,12 @@ func set_weapon_level(weapon: WeaponData, level: int) -> void:
 	runtime.set_level(level)
 
 
+## The holey sock: how much bigger her weapons are, and how much they shine (0..1).
+func show_growth(size: float, shine: float) -> void:
+	ring.grown = size
+	ring.shine = shine
+
+
 func find_runtime(weapon_id: StringName) -> WeaponRuntime:
 	for runtime: WeaponRuntime in runtimes:
 		if runtime.data.id == weapon_id:

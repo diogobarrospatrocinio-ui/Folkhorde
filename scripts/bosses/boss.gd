@@ -457,9 +457,11 @@ func area_hit(center: Vector3, radius: float, damage: float, to_guardian: float,
 			crowd.damage_unit(j, damage, CrowdManager.TEAM_ENEMY)
 			hit += 1
 	var g: Vector3 = guardian.global_position
-	var struck: bool = Vector2(g.x - center.x, g.z - center.z).length() <= radius + guardian.data.body_radius
+	# A graze at the border does not count: the mark is never bigger than it looks.
+	var reach: float = crowd.hazards.boss_reach(radius) if crowd.hazards != null else radius + guardian.data.body_radius
+	var struck: bool = Vector2(g.x - center.x, g.z - center.z).length() <= reach
 	if crowd.hazards != null:
-		crowd.hazards.judge_boss_blow(struck)
+		crowd.hazards.boss_blow_landed()
 	if struck:
 		guardian.take_damage(to_guardian, _attack.id if _attack != null else data.id)
 	EventBus.strong_hit.emit(center, 1.0)
@@ -480,12 +482,12 @@ func show_telegraph(at: Vector3, radius: float) -> void:
 
 
 ## [param progress] 0..1 over the telegraph time: the circle grows to its full size and
-## pulses faster.
-func update_telegraph(progress: float) -> void:
+## pulses faster. [param left] = seconds until the blow.
+func update_telegraph(progress: float, left: float = INF) -> void:
 	var r: float = _telegraph_radius * lerpf(0.2, 1.0, minf(progress * 1.6, 1.0))
 	_telegraph.scale = Vector3(r, 1.0, r)
 	if crowd != null and crowd.hazards != null:
-		crowd.hazards.watch_boss_circle(_telegraph.global_position, _telegraph_radius)
+		crowd.hazards.watch_boss_circle(_telegraph.global_position, _telegraph_radius, left)
 	var pulse: float = 0.5 + 0.5 * sin(progress * (8.0 + 20.0 * progress))
 	_telegraph_material.albedo_color.a = lerpf(0.25, 0.6, pulse)
 
@@ -504,7 +506,11 @@ func show_telegraph_line(from: Vector3, direction: Vector3, length: float, width
 	_telegraph_line.visible = true
 
 
-func update_telegraph_line(progress: float) -> void:
+func update_telegraph_line(progress: float, left: float = INF) -> void:
+	if crowd != null and crowd.hazards != null:
+		var along: Vector3 = _telegraph_line.global_basis.z
+		var width: float = _telegraph_line.global_basis.x.length()
+		crowd.hazards.watch_boss_line(_telegraph_line.global_position - along * 0.5, Vector2(along.x, along.z), width * 0.5, left)
 	_telegraph_material.albedo_color.a = lerpf(0.15, 0.6, clampf(progress, 0.0, 1.0))
 
 

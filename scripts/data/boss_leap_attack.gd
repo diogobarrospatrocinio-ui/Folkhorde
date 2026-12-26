@@ -36,7 +36,7 @@ func begin(boss: Boss) -> void:
 func tick(boss: Boss, _delta: float) -> bool:
 	var t: float = boss.attack_time
 	if boss.attack_stage == 0:
-		boss.update_telegraph(clampf(t / telegraph_seconds, 0.0, 1.0))
+		boss.update_telegraph(clampf(t / telegraph_seconds, 0.0, 1.0), telegraph_seconds + leap_seconds - t)
 		boss.set_pose_scale(1.0 - 0.15 * clampf(t / telegraph_seconds, 0.0, 1.0))
 		if t >= telegraph_seconds:
 			boss.attack_stage = 1
@@ -46,6 +46,7 @@ func tick(boss: Boss, _delta: float) -> bool:
 		var u: float = clampf((t - telegraph_seconds) / leap_seconds, 0.0, 1.0)
 		var p: Vector3 = boss.attack_origin.lerp(boss.attack_point, u)
 		p.y = arc_height * 4.0 * u * (1.0 - u)
+		boss.update_telegraph(1.0, telegraph_seconds + leap_seconds - t)
 		boss.global_position = p
 		if u >= 1.0:
 			boss.attack_stage = 2

@@ -1126,6 +1126,117 @@ def cry_dino_turbo(r):
     return m.room(0.5, 0.14).x
 
 
+# --- The powers of the socks ---
+
+@sound(0.55)
+def baby_rattle(r):
+    """The mark turned golden: a short baby rattle."""
+    m = Mix(0.34, r)
+    for k in range(5):
+        m.add(kit.shaker(r, 1.0, 5200.0, 0.06), 0.045 * k, 0.8 if k % 2 == 0 else 0.5)
+        m.add(kit.woodblock(1700.0 + 260.0 * (k % 2), 0.7, 0.05), 0.045 * k, 0.45)
+    return m.x
+
+
+@sound(0.7)
+def balloon_burst(r):
+    """Bubblegum: it swells and goes POP."""
+    m = Mix(0.7, r)
+    t = kit.axis(0.14)
+    m.add(tone(240.0 + 620.0 * (t / 0.14) ** 2, t) * gate(t, 0.02, 0.1, 0.02), 0.0, 0.35)
+    m.add(band(r.standard_normal(len(t)), 500.0, 7000.0) * envelope(t, 0.001, 0.018), 0.13, 1.2)
+    m.add(kit.toy_tom(r, 120.0, 0.9, 0.3), 0.13, 0.9)
+    for k in range(5):
+        m.add(kit.xylophone(note(("G5", "B5", "D6", "G6", "B6")[k]), 0.5, 0.3), 0.17 + 0.03 * k, 0.32)
+    return m.room(0.3, 0.12).x
+
+
+@sound(0.4)
+def dodge_tic(r):
+    """The other socks: a small tic, like the clock that winds."""
+    m = Mix(0.12, r)
+    m.add(kit.tick(r, 2700.0, 1.0), 0.0, 0.9)
+    m.add(kit.xylophone(note("E6"), 0.4, 0.1), 0.0, 0.3)
+    return m.x
+
+
+@sound(0.4)
+def thread_sews(r):
+    """A thread arrives and pulls a hole together."""
+    m = Mix(0.26, r)
+    m.add(kit.pluck(r, note("E5"), 0.22, 0.8, 0.98), 0.0, 0.8)
+    m.add(kit.pluck(r, note("B5"), 0.18, 0.8, 0.98), 0.05, 0.6)
+    return m.x
+
+
+@sound(0.55)
+def heart_back(r):
+    """A heart comes home."""
+    m = Mix(0.5, r)
+    m.add(kit.music_box(note("A5"), 0.9, 0.4), 0.0, 0.8)
+    m.add(kit.music_box(note("E6"), 0.9, 0.4), 0.08, 0.8)
+    return m.x
+
+
+@sound(0.75)
+def all_sewn(r):
+    """All sewn up: the zip of the thread and a small fanfare."""
+    m = Mix(1.2, r)
+    t = kit.axis(0.25)
+    m.add(band(kit.noise(r, 0.25), 1500.0, 7000.0) * gate(t, 0.02, 0.2, 0.03) * (0.4 + 0.6 * (np.sin(TAU * 46.0 * t) > 0.0)), 0.0, 0.5)
+    for k, name in enumerate(("G5", "B5", "D6", "G6")):
+        m.add(kit.music_box(note(name), 0.9, 0.8), 0.22 + 0.07 * k, 0.6)
+        m.add(kit.xylophone(note(name), 0.8, 0.5), 0.22 + 0.07 * k, 0.4)
+    m.add(kit.triangle(r, 0.8), 0.43, 0.4)
+    return m.room(0.6, 0.2).x
+
+
+@sound(0.75)
+def bugle(r):
+    """The toy bugle of a new rank: ta-ta-taa, with the tin drum."""
+    m = Mix(1.2, r)
+    for at, name, length in ((0.0, "G4", 0.1), (0.12, "C5", 0.1), (0.24, "E5", 0.12), (0.38, "G5", 0.45)):
+        m.add(kit.brass(r, note(name), length, 0.9, 0.012), at, 0.7)
+        m.add(kit.kazoo(r, note(name), length, 0.5), at, 0.22)
+    for k in range(4):
+        m.add(kit.tin_drum(r, 0.8), (0.0, 0.12, 0.24, 0.38)[k], 0.5)
+    return m.room(0.4, 0.16).x
+
+
+@sound(0.65)
+def flag_fall(r):
+    """The flag comes down: the bugle gives up."""
+    m = Mix(0.8, r)
+    m.add(kit.kazoo(r, note("D4"), 0.45, 0.9, note("G4")), 0.0, 0.8)
+    m.add(whoosh(r, 0.4, 300.0, 2200.0, 0.3), 0.1, 0.5)
+    m.add(kit.woodblock(520.0, 0.9), 0.5, 0.6)
+    return m.x
+
+
+@sound(0.65)
+def patch_sewn(r):
+    """A new patch: stitch, stitch, stitch, done."""
+    m = Mix(0.75, r)
+    for k in range(3):
+        m.add(kit.woodblock(1200.0 + 160.0 * k, 0.7, 0.06), 0.09 * k, 0.6)
+        m.add(kit.pluck(r, note(("C5", "E5", "G5")[k]), 0.3, 0.8, 0.985), 0.09 * k, 0.6)
+    m.add(kit.music_box(note("C6"), 1.0, 0.45), 0.29, 0.8)
+    return m.x
+
+
+@sound(0.75)
+def patch_holds(r):
+    """The patch takes the blow: a soft thud, the cloth tears off and flaps away."""
+    m = Mix(0.8, r)
+    m.add(kit.toy_tom(r, 82.0, 1.0, 0.4), 0.0, 1.0)
+    m.add(kit.spring(210.0, 0.4, 0.9), 0.02, 0.5)
+    t = kit.axis(0.22)
+    m.add(band(kit.noise(r, 0.22), 900.0, 6000.0) * gate(t, 0.01, 0.16, 0.05) * (0.3 + 0.7 * (np.sin(TAU * 70.0 * t) > 0.0)), 0.04, 0.9)
+    m.add(whoosh(r, 0.4, 500.0, 3000.0, 0.3), 0.18, 0.6)
+    m.add(kit.xylophone(note("E6"), 0.7, 0.3), 0.1, 0.4)
+    return m.x
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     wanted = sys.argv[1:]

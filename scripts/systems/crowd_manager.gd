@@ -103,6 +103,7 @@ const PARAM_ALLY_LOOK: StringName = &"ally_look"
 const PARAM_GUARDIAN_POSITION: StringName = &"guardian_position"
 const PARAM_AURA_RADIUS: StringName = &"aura_radius"
 const PARAM_FRONT_FADE: StringName = &"front_fade"
+const PARAM_MARCH: StringName = &"march"
 const PARAM_BODY_HALF_HEIGHT: StringName = &"body_half_height"
 const PARAM_ENEMY_COLOR: StringName = &"enemy_color"
 const PARAM_ELITE_COLOR: StringName = &"elite_color"
@@ -181,8 +182,10 @@ var fusions_total: int = 0
 ## by who is under one, and every fire of the player.
 var veteran_power: float = 1.0
 var crowd_bond: float = 0.0
-## Crew damage for every 10 allies (the General).
-var ally_bond: float = 0.0
+## Crew damage of the post it has reached (CrewPosts, the General).
+var post_bonus: float = 0.0
+## Post of the crew of the General (CrewPosts): above 0 everybody marches in step.
+var march_post: int = 0
 ## Damage of everyone for every CrowdConfig.wealth_step Retalhos kept.
 var wealth: float = 0.0
 var control_duration: float = 1.0
@@ -560,11 +563,13 @@ func _process(_delta: float) -> void:
 		material.set_shader_parameter(PARAM_GUARDIAN_POSITION, center)
 		material.set_shader_parameter(PARAM_AURA_RADIUS, aura_radius)
 		material.set_shader_parameter(PARAM_FRONT_FADE, fade)
+		material.set_shader_parameter(PARAM_MARCH, float(march_post))
 	if _outline_on:
 		for outline: ShaderMaterial in _outlines:
 			outline.set_shader_parameter(PARAM_GUARDIAN_POSITION, center)
 			outline.set_shader_parameter(PARAM_AURA_RADIUS, aura_radius)
 			outline.set_shader_parameter(PARAM_FRONT_FADE, fade)
+			outline.set_shader_parameter(PARAM_MARCH, float(march_post))
 	PerfProbe.finish(PerfProbe.Slot.CROWD_SHADER_PARAMS, tp)
 
 
@@ -3076,7 +3081,7 @@ func _charge_hit(i: int, p: Vector3) -> float:
 
 ## Damage multiplier of one ally: Dons and relics, formation, tribe and timed buffs.
 func _ally_damage_factor(i: int) -> float:
-	var factor: float = crew_factor * ally_damage_multiplier * active_formation().ally_damage_multiplier * crowd_factor() * (1.0 + bond_bonus())
+	var factor: float = crew_factor * ally_damage_multiplier * active_formation().ally_damage_multiplier * crowd_factor() * (1.0 + post_bonus)
 	if _level[i] > 1:
 		factor *= veteran_power
 	factor *= 1.0 + _type_stat[_type[i] * UNIT_STATS + UnitStatModifierData.Stat.DAMAGE]
@@ -3086,11 +3091,6 @@ func _ally_damage_factor(i: int) -> float:
 
 
 ## Bond of the crowd: the horde and the weapons hit harder for every 10 allies alive.
-## Crew damage that the size of the crew gives now (0.08 = 8% with 80 allies at 1% each ten).
-func bond_bonus() -> float:
-	return ally_bond * floorf(float(ally_count - guest_count) / 10.0)
-
-
 ## The find Medalha do Cofrinho: the richer the player, the harder the blows.
 func wealth_bonus() -> float:
 	if wealth <= 0.0:

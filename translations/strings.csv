@@ -539,8 +539,6 @@ RULE_DODGE_WINDOW,Você tem {v} s a mais para desviar no último instante,You ha
 RULE_DODGE_HEAL,Cada desvio no último instante cura {v} de vida,Each last-instant dodge heals {v} life
 RULE_TEAMWORK,Turma e armas causam {v%} mais dano para cada par de uma arma com {teamwork_allies} aliados,Crew and weapons deal {v%} more damage for each pair of one weapon and {teamwork_allies} allies
 ATTRIBUTE_LAMPIAO_NAME,Lampadinha,Little Bulb
-HUD_GROWING_DODGE,Desvios: +%d%% de crítico,Dodges: +%d%% critical
-HUD_GROWING_CREW,Turma: +%d%% de dano,Crew: +%d%% damage
 TOAST_CLOCK_TOUCH,"O relógio enche quando você liberta brinquedos, desvia no último instante e acerta Truques. À meia-noite, toque no relógio!","The clock fills when you free toys, dodge at the last instant and land Tricks. At midnight, tap the clock!"
 TOAST_CLOCK,"O relógio enche quando você liberta brinquedos, desvia no último instante e acerta Truques. À meia-noite: Shift (ou X)!","The clock fills when you free toys, dodge at the last instant and land Tricks. At midnight: Shift (or X)!"
 TOAST_TRICK_UNLOCKED,Truque novo liberado: %s! Escolha-o na próxima partida,New Trick unlocked: %s! Choose it in the next run
@@ -560,7 +558,7 @@ SOCK_IBERE_WEAPONS,{weapon_slots}|armas ao mesmo tempo,{weapon_slots}|weapons at
 SOCK_IBERE_CREW,"{ally_cap_hard}|aliados, no máximo",{ally_cap_hard}|allies at most
 SOCK_IBERE_DAMAGE,-{mod.WEAPON_DAMAGE%}|de dano das armas,-{mod.WEAPON_DAMAGE%}|weapon damage
 SOCK_GENERAL_CREW,{ally_cap_hard}|aliados no máximo. Começa com {starting_count} sapos,{ally_cap_hard}|allies at most. Starts with {starting_count} frogs
-SOCK_GENERAL_BOND,+{mod.ALLY_BOND%}|de dano da turma a cada dez aliados,+{mod.ALLY_BOND%}|crew damage for every ten allies
+SOCK_GENERAL_POSTS,"+{crew_posts.0.damage%}, +{crew_posts.1.damage%} e +{crew_posts.2.damage%}|de dano da turma nos postos de {crew_posts.0.allies}, {crew_posts.1.allies} e {crew_posts.2.allies} aliados","+{crew_posts.0.damage%}, +{crew_posts.1.damage%} and +{crew_posts.2.damage%}|crew damage at the ranks of {crew_posts.0.allies}, {crew_posts.1.allies} and {crew_posts.2.allies} allies"
 SOCK_GENERAL_PATCH,{patchwork_cap}|Remendados ao mesmo tempo,{patchwork_cap}|Patchworks at once
 SOCK_GENERAL_WEAPON,"{weapon_slots}|arma só, com -{mod.WEAPON_DAMAGE%} de dano","{weapon_slots}|weapon only, with -{mod.WEAPON_DAMAGE%} damage"
 SOCK_JACI_WEAPONS,{weapon_slots}|armas ao mesmo tempo,{weapon_slots}|weapons at once
@@ -1067,3 +1065,30 @@ VENDOR_SWEPT_3,Achei isso no chão. Fiquei com a melhor metade.,I found this on 
 VENDOR_CLEAN_1,Chão limpo? Não sobrou nada para mim. Hunf.,A clean floor? Nothing left for me. Hmph.
 VENDOR_BARGAIN_1,Pechincha! Tem um defeitinho. Quem nunca?,A bargain! It has a little defect. Who does not?
 VENDOR_BARGAIN_2,"Pechincha! O defeito vai junto, sem cobrar nada.","A bargain! The defect comes along, at no charge."
+POWER_PHEW,UFA!,PHEW!
+POWER_PHEW_AGAIN,UFA! ×%d,PHEW! ×%d
+POWER_MENDED,COSTURADA!,ALL SEWN UP!
+POWER_HEART,+%d,+%d
+POWER_POST,%s!,%s!
+POWER_POST_FALLING,A bandeira caiu!,The flag fell!
+POWER_PATCH_NEW,Remendo novo!,New patch!
+POWER_PATCH_HELD,O remendo segurou!,The patch held!
+POST_1,Pelotão,Platoon
+POST_2,Batalhão,Battalion
+POST_3,Exército,Army
+METER_DODGES,Desvios ×%d,Dodges ×%d
+METER_CRIT,Crítico +%d%%,Critical +%d%%
+METER_DAMAGE,Dano +%d%%,Damage +%d%%
+METER_NO_POST,Sem posto,No rank
+METER_POST,%s +%d%%,%s +%d%%
+METER_POST_NEXT,faltam %d para %s,%d more to %s
+METER_POST_TOP,posto mais alto!,highest rank!
+METER_POST_FALLING,"perde o posto em %d s",rank lost in %d s
+METER_PATCHES,Remendos,Patches
+METER_FULL,prontos!,ready!
+TOAST_GOLD,Espere ficar dourado e saia!,Wait until it turns gold and get out!
+SOCK_BEBE_POWER,Saia da marca [b]dourada[/b] e deixe um balão que explode,Leave the [b]golden[/b] mark and a balloon bursts behind you
+SOCK_JACI_POWER_LINE,Libertar brinquedos [b]costura[/b] você e faz as armas crescerem,Freeing toys [b]sews[/b] you up and makes your weapons grow
+SOCK_GENERAL_POWER,"Com {crew_posts.0.allies}, {crew_posts.1.allies} e {crew_posts.2.allies} aliados, a turma sobe de [b]posto[/b]","With {crew_posts.0.allies}, {crew_posts.1.allies} and {crew_posts.2.allies} allies, the crew rises in [b]rank[/b]"
+SOCK_IBERE_POWER,"A cada {body_patches.per_patch} libertados, ganha um [b]remendo[/b] que segura um golpe","Every {body_patches.per_patch} freed toys give a [b]patch[/b] that holds one blow"
+SOCK_IBERE_PATCHES,"{body_patches.start}|remendo no começo e {body_patches.most} no máximo; eles passam de onda","{body_patches.start}|patch at the start, {body_patches.most} at most; they stay between waves"

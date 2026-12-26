@@ -37,6 +37,7 @@ script = ExtResource("line")
 good = true
 key = &"SOCK_BEBE_DODGE"
 ready = true
+details = true
 
 [sub_resource type="Resource" id="L2"]
 script = ExtResource("line")
@@ -54,6 +55,12 @@ ready = true
 script = ExtResource("line")
 good = true
 key = &"SOCK_IBERE_STITCH"
+ready = true
+
+[sub_resource type="Resource" id="W0"]
+script = ExtResource("line")
+good = true
+key = &"SOCK_BEBE_POWER"
 ready = true
 
 [resource]
@@ -90,5 +97,5 @@ max_hp_limit = 15.0
 stitch_force_cost = 3
 tricks = Array[ExtResource("trick")]([ExtResource("t_cambalhota"), ExtResource("t_chupeta_bomba")])
 passive_modifiers = Array[ExtResource("mod")]([SubResource("P0"), SubResource("P1")])
-card_lines = Array[ExtResource("line")]([SubResource("L0"), SubResource("L1"), SubResource("L4"), SubResource("L2"), SubResource("L3")])
+card_lines = Array[ExtResource("line")]([SubResource("W0"), SubResource("L0"), SubResource("L1"), SubResource("L4"), SubResource("L2"), SubResource("L3")])
 main_stats = Array[int]([15, 12, 9, 6])

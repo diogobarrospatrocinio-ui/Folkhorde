@@ -42,7 +42,7 @@ func tick(boss: Boss, delta: float) -> bool:
 		return false
 	if boss.attack_stage == 1:
 		var u: float = clampf(t / telegraph_seconds, 0.0, 1.0)
-		boss.update_telegraph(u)
+		boss.update_telegraph(u, telegraph_seconds - t)
 		var p: Vector3 = boss.attack_origin.lerp(boss.attack_point, u)
 		p.y = -depth
 		boss.global_position = p

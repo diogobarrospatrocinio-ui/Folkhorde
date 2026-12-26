@@ -26,6 +26,8 @@ const CHALLENGE_NOTE_SECONDS: float = 4.0
 const STORY_TOAST_SECONDS: float = 5.0
 ## Layers of the panel and of the touch buttons (main.tscn).
 const HUD_LAYER: int = 10
+## Option of the save: the hint of the golden marks was already shown.
+const GOLD_SEEN: String = "gold_seen"
 const TOUCH_LAYER: int = 20
 const TITLE_SCENE: String = "res://scenes/main/title.tscn"
 const PASSIVE_SOURCE: StringName = &"guardian_passive"
@@ -84,6 +86,8 @@ const LOOK_GUARDIAN: StringName = &"guardiao_dourado"
 @onready var sun_sweep: SunSweep = $SunSweep
 @onready var freed: FreedPower = $FreedPower
 @onready var dodge_blast: DodgeBlast = $DodgeBlast
+@onready var crew_posts: CrewPosts = $CrewPosts
+@onready var body_patches: BodyPatches = $BodyPatches
 @onready var replay: ReplayRecorder = $Replay
 
 var formations_unlocked: bool = false
@@ -141,7 +145,7 @@ func _ready() -> void:
 	luz_pickups.crowd = crowd
 	luz_pickups.guardian = guardian
 	guardian.weapons.crowd = crowd
-	effects.setup(crowd, camera)
+	effects.setup(crowd, camera, guardian)
 	guardian.weapons.damage_numbers = effects.damage_numbers
 	arena.crowd.numbers = effects.damage_numbers
 	guardian.weapons.strikes = effects.strikes
@@ -167,7 +171,7 @@ func _ready() -> void:
 	level_up.triggers = triggers
 	crowd.no_allies = guardian.data.freed_power != null
 	crowd.ally_cap_hard = guardian.data.ally_cap_hard
-	freed.setup(guardian)
+	freed.setup(guardian, effects)
 	guardian.weapons.triggers = triggers
 	guardian.weapons.camera = camera
 	shop.guardian_weapons = guardian.data.starting_weapons
@@ -185,6 +189,8 @@ func _ready() -> void:
 	relics.setup(crowd, triggers, level_up.build)
 	dodge_blast.setup(guardian, hazards, actions, effects)
 	dodge_blast.ability = ability
+	crew_posts.setup(guardian, crowd, effects)
+	body_patches.setup(guardian, crowd, effects)
 	ability.setup(guardian, crowd, actions)
 	chime.setup(guardian, crowd, actions)
 	for runner: PowerRunner in [ability, chime] as Array[PowerRunner]:
@@ -202,8 +208,11 @@ func _ready() -> void:
 	replay.patchworks = patchworks
 	hazards.perfect_dodge.connect(chime.count_dodge)
 	hazards.dodge_window = maxf(hazards.dodge_window, chime.config.dodge_window)
+	_teach_the_gold()
 	hud.freed = freed if crowd.no_allies else null
 	hud.dodge_blast = dodge_blast if guardian.data.dodge_blast != null else null
+	hud.crew_posts = crew_posts if not guardian.data.crew_posts.is_empty() else null
+	hud.body_patches = body_patches if guardian.data.body_patches != null else null
 	hazards.perfect_dodge.connect(stats.count_dodge)
 	tally_screen.vendor = shop.config.vendor
 	patchworks.waves = waves
@@ -338,6 +347,16 @@ func _apply_night(night: RunModeData) -> void:
 	effects.conversion.share = night.purification_share
 
 
+## The first run with the baby sock: her first mark is slower, with a hint.
+func _teach_the_gold() -> void:
+	if guardian.data.dodge_blast == null or SaveSystem.setting(GOLD_SEEN, false) as bool:
+		return
+	hazards.first_mark_extra = guardian.data.dodge_blast.first_mark_extra
+	hazards.first_mark.connect(func() -> void:
+		SaveSystem.set_setting(GOLD_SEEN, true)
+		toast.show_message(tr(&"TOAST_GOLD"), STORY_TOAST_SECONDS), CONNECT_ONE_SHOT)
+
+
 ## Limit of the horde of this guardian before Dons and relics.
 func ally_cap_base() -> int:
 	return guardian.data.ally_cap_base if guardian.data.ally_cap_base > 0 else arena.crowd.config.ally_cap_base
@@ -358,7 +377,6 @@ func apply_stats() -> void:
 	crowd.weapons_in_hand = level_up.build.weapons.size()
 	crowd.crowd_bond = st.value(StatModifierData.Stat.CROWD_BOND)
 	crowd.wealth = st.value(StatModifierData.Stat.WEALTH)
-	crowd.ally_bond = st.value(StatModifierData.Stat.ALLY_BOND)
 	crowd.control_duration = st.sum_multiplier(StatModifierData.Stat.CONTROL_DURATION, StatModifierData.Stat.EFFECTS)
 	crowd.controlled_damage = maxf(st.value(StatModifierData.Stat.CONTROLLED_DAMAGE), 0.0)
 	crowd.fire_damage = st.sum_multiplier(StatModifierData.Stat.FIRE_DAMAGE, StatModifierData.Stat.EFFECTS)

@@ -36,7 +36,7 @@ static var in_use: bool = false
 ## Radius of the joystick base, in canvas pixels (1920×1080 base).
 @export_range(40.0, 400.0, 1.0) var joystick_radius: float = 150.0
 ## Where the joystick rests, measured from the bottom-left corner.
-@export var joystick_rest_offset: Vector2 = Vector2(260.0, 330.0)
+@export var joystick_rest_offset: Vector2 = Vector2(260.0, 282.0)
 ## Fraction of the screen width (from the left) that starts the joystick.
 @export_range(0.1, 0.9, 0.01) var joystick_zone_width: float = 0.5
 @export_group("Ability button")

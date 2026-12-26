@@ -26,6 +26,16 @@ uniform float eye_glow = 0.0;
 uniform vec4 aura_color : source_color = vec4(1.0);
 uniform float aura_amount = 0.0;
 group_uniforms;
+// Powers of the socks: patches sewn on the Common one (how many, their colours) and the part of
+// the holes of the holey one that is closed. A pixel of a hole keeps in its red the turn in which
+// it closes.
+group_uniforms powers;
+uniform float patches = 0.0;
+uniform vec4 patch_low : source_color = vec4(1.0, 0.76, 0.18, 1.0);
+uniform vec4 patch_high : source_color = vec4(0.2, 0.72, 0.4, 1.0);
+uniform float mended = 0.0;
+uniform vec4 mend_color : source_color = vec4(1.0, 0.76, 0.16, 1.0);
+group_uniforms;
 
 varying vec3 v_paint;
 varying vec3 v_rest;
@@ -70,6 +80,22 @@ vec4 knit(vec2 at) {
 	return vec4(cell, bead, 1.0 - smoothstep(0.45, 1.1, wide));
 }
 
+// A square of cloth over the stitches around [middle], with dots, a dark border and a seam. The
+// same patch on both sides of the leg, so that one is always in sight. a = how much of it.
+vec4 sewn_patch(vec2 at, vec2 middle, vec3 cloth) {
+	vec2 d = vec2(mod(at.x - middle.x + 7.5, 15.0) - 7.5, at.y - middle.y) / vec2(4.6, 5.0);
+	d = mat2(vec2(0.98, 0.17), vec2(-0.17, 0.98)) * d;
+	float edge = max(abs(d.x), abs(d.y));
+	if (edge > 1.0) {
+		return vec4(0.0);
+	}
+	vec2 dots = fract(d * 1.7 + 0.5) - 0.5;
+	vec3 color = mix(cloth, vec3(1.0, 0.97, 0.88), step(length(dots), 0.2));
+	float along = abs(d.x) > abs(d.y) ? d.y : d.x;
+	color = mix(color, vec3(1.0, 0.97, 0.88), step(0.68, edge) * step(edge, 0.82) * step(0.42, fract(along * 3.0)));
+	return vec4(edge > 0.88 ? vec3(0.16, 0.1, 0.2) : color, 1.0);
+}
+
 vec3 bumped(vec3 n, vec3 p, float height, float amount) {
 	vec3 px = dFdx(p);
 	vec3 py = dFdy(p);
@@ -96,7 +122,13 @@ void fragment() {
 		vec4 k = knit(v_fabric);
 		vec4 wool = texture(chart, (k.xy + 0.5) / chart_size);
 		if (wool.a < 0.5) {
-			discard;
+			// Golden thread darns the holes one after the other.
+			if (mended * 1.05 < wool.r + 0.02) {
+				discard;
+			}
+			vec2 weave = fract(v_fabric * 1.5) - 0.5;
+			wool.rgb = mend_color.rgb * (abs(weave.x) > abs(weave.y) ? 1.0 : 0.72);
+			emission = mend_color.rgb * 0.22;
 		}
 		paint = wool.rgb;
 		// Fuzz of each stitch, and the dark between the strands.
@@ -105,6 +137,15 @@ void fragment() {
 		bump = k.z;
 		bump_size = 0.016 * k.w;
 		inside = !FRONT_FACING;
+		if (patches > 0.5 && !inside) {
+			vec4 cloth = sewn_patch(v_fabric, vec2(3.4, 13.5), patch_low.rgb);
+			if (patches > 1.5 && cloth.a < 0.5) {
+				cloth = sewn_patch(v_fabric, vec2(9.6, 24.0), patch_high.rgb);
+			}
+			paint = mix(paint, cloth.rgb, cloth.a);
+			bump_size *= 1.0 - cloth.a;
+			emission += cloth.rgb * cloth.a * 0.2;
+		}
 	} else if (is_stuff(v_stuff, PLASTIC)) {
 		shine = 0.9;
 	} else if (is_stuff(v_stuff, METAL)) {

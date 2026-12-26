@@ -6,7 +6,7 @@ extends CanvasLayer
 ## or the touch buttons either.
 
 ## Left edge and top of the balloon when she is not in the arena (under the crew).
-const HOME: Vector2 = Vector2(24.0, 238.0)
+const HOME: Vector2 = Vector2(24.0, 372.0)
 const PORTRAIT: float = 128.0
 const EDGE: float = 24.0
 const TOP: float = 170.0

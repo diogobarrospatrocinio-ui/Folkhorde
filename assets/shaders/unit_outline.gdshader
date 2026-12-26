@@ -46,7 +46,7 @@ void vertex() {
 	if (is_kind(kind, KIND_SHADOW) || is_kind(kind, KIND_EYE) || is_kind(kind, KIND_PUPIL) || is_kind(kind, KIND_CROWN) || is_kind(kind, KIND_BLOOM)) {
 		VERTEX = vec3(0.0);
 	} else {
-		float width = ally_width;
+		float width = ally_width * (1.0 + 0.16 * march);
 		if (v_elite > 0.5 && v_state > 1.5) {
 			width = elite_width * (1.0 + outline_pulse * sin(TIME * 4.0));
 		} else if (v_hunter > 0.5 && v_state > 1.5) {
@@ -72,5 +72,7 @@ void fragment() {
 	// From far away a full horde is a wall of outlines: the gold gets darker, so that the lines
 	// separate the creatures instead of joining them.
 	vec3 ally = ally_outline_color.rgb * mix(1.0, ally_far_shade, v_far);
+	// A livelier line for each post.
+	ally = mix(ally, vec3(1.0, 0.93, 0.42), 0.27 * march);
 	ALBEDO = v_state < 0.5 ? ally : (v_state < 1.5 ? convertible_outline_color.rgb : outside);
 }

@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/art/sock_film.gd" id="1_film"]
+
+[node name="SockFilm" type="Node"]
+script = ExtResource("1_film")

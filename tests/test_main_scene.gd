@@ -205,6 +205,7 @@ func test_guardian_death_shows_defeat_and_retry_restarts() -> void:
 		ended.append(stats)
 	EventBus.run_ended.connect(on_end)
 	# No hit takes more than 30% of the hp: this one is the last.
+	_guardian.body_patches.patches = 0
 	_guardian.hp = 1.0
 	_guardian.take_damage(1000.0)
 	EventBus.run_ended.disconnect(on_end)

@@ -43,6 +43,8 @@ var safe: bool = false
 var hp: float = 0.0
 ## Set by Main; Fury reads its ally count.
 var crowd: CrowdManager
+## The Common sock: a patch may take a blow in her place (null for the others).
+var body_patches: BodyPatches
 var fury: FuryState
 ## From Dons and relics (apply_stats): extra max hp, damage taken multiplier, aura bonus.
 var bonus_max_hp: float = 0.0
@@ -249,6 +251,10 @@ func hit_flash() -> float:
 func take_damage(amount: float, source: StringName = &"") -> void:
 	if _dead or safe or amount <= 0.0 or _invulnerable_time > 0.0 or _protected_time > 0.0:
 		return
+	if body_patches != null and body_patches.hold():
+		_invulnerable_time = data.hit_invulnerability
+		_look.play(&"hurt")
+		return
 	amount = minf(amount * damage_taken_multiplier, max_hp() * data.max_hit_fraction)
 	last_hit_source = source
 	hp -= amount
@@ -264,6 +270,16 @@ func take_damage(amount: float, source: StringName = &"") -> void:
 		_dead = true
 		play_scene(&"fall", FALL_SECONDS)
 		died.emit()
+
+
+## The patches sewn on her body (BodyPatches), and how many of her holes are closed (0..1, the
+## holey sock).
+func show_patches(count: int, colors: PackedColorArray) -> void:
+	_look.set_patches(count, colors)
+
+
+func show_mended(part: float) -> void:
+	_look.set_mended(part)
 
 
 ## Nothing hurts her for [param seconds] (a Truque or a Badalada), without the flash of a hit.

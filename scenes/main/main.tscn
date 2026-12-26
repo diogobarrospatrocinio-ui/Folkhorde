@@ -62,6 +62,8 @@
 
 [ext_resource type="Script" path="res://scripts/systems/freed_power.gd" id="p_freed"]
 [ext_resource type="Script" path="res://scripts/systems/dodge_blast.gd" id="p_dodge"]
+[ext_resource type="Script" path="res://scripts/systems/crew_posts.gd" id="p_posts"]
+[ext_resource type="Script" path="res://scripts/systems/body_patches.gd" id="p_patches"]
 [ext_resource type="Script" path="res://scripts/ui/trick_screen.gd" id="g_trick"]
 [ext_resource type="Script" path="res://scripts/juice/bed_eyes.gd" id="g_eyes"]
 
@@ -249,3 +251,9 @@ script = ExtResource("p_freed")
 
 [node name="DodgeBlast" type="Node" parent="."]
 script = ExtResource("p_dodge")
+
+[node name="CrewPosts" type="Node" parent="."]
+script = ExtResource("p_posts")
+
+[node name="BodyPatches" type="Node" parent="."]
+script = ExtResource("p_patches")

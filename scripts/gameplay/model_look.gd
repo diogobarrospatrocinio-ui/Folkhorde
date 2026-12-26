@@ -140,3 +140,16 @@ func set_outline_color(color: Color) -> void:
 func set_outline_width(width: float) -> void:
 	if outline != null:
 		outline.set_shader_parameter(PARAM_OUTLINE_WIDTH, width)
+
+
+## Patches on the body of the Common sock, from the leg up.
+func set_patches(count: int, colors: PackedColorArray) -> void:
+	material.set_shader_parameter(&"patches", float(count))
+	if colors.size() > 1:
+		material.set_shader_parameter(&"patch_low", colors[0])
+		material.set_shader_parameter(&"patch_high", colors[1])
+
+
+## Holes of the knitting closed with golden thread (0 = all open, 1 = none left).
+func set_mended(part: float) -> void:
+	material.set_shader_parameter(&"mended", part)

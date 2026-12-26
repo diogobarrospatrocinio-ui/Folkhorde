@@ -164,7 +164,7 @@ func _process(delta: float) -> void:
 		return
 	var tp: int = PerfProbe.begin()
 	_clock += delta
-	_zoom = weapons.ring.zoom if weapons.ring != null else 1.0
+	_zoom = weapons.ring.zoom * weapons.ring.grown if weapons.ring != null else 1.0
 	var camera: Camera3D = get_viewport().get_camera_3d() if is_inside_tree() else null
 	if camera != null:
 		_face = camera.global_basis.z

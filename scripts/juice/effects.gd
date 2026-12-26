@@ -13,9 +13,13 @@ extends Node3D
 @onready var overlay: JuiceOverlay = $Overlay
 @onready var light: LightBurst = $LightBurst
 @onready var strikes: Strikes = $Strikes
+@onready var bits: SockBits = $SockBits
+@onready var words: PowerWords = $PowerWords
 
 
-func setup(crowd: CrowdManager, camera: FollowCamera) -> void:
+func setup(crowd: CrowdManager, camera: FollowCamera, guardian: Guardian = null) -> void:
+	bits.guardian = guardian
+	words.guardian = guardian
 	conversion.setup(crowd)
 	elite_bars.setup(crowd)
 	juice.numbers = damage_numbers

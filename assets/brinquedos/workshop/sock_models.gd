@@ -316,13 +316,14 @@ func _heel_and_toe(heel: Color, toe: Color, toe_rows: float) -> void:
 	_row_fill(toe_row - toe_rows, 64.0, toe)
 
 
-func _hole(column: float, row: float, radius: Vector2) -> void:
+## [param turn] = when this hole closes (0..1): the red of its pixels, read by the shader.
+func _hole(column: float, row: float, radius: Vector2, turn: float) -> void:
 	for y: int in 64:
 		for x: int in COLUMNS:
 			var dx: float = fposmod(float(x) + 0.5 - column + float(COLUMNS) * 0.5, float(COLUMNS)) - float(COLUMNS) * 0.5
 			var d: float = Vector2(dx / radius.x, (float(y) + 0.5 - row) / radius.y).length()
 			if d < 1.0:
-				chart.set_pixel(x, y, Color(0.0, 0.0, 0.0, 0.0))
+				chart.set_pixel(x, y, Color(turn, 0.0, 0.0, 0.0))
 			elif d < 1.45 and chart.get_pixel(x, y).a > 0.5:
 				chart.set_pixel(x, y, chart.get_pixel(x, y).darkened(0.35))
 
@@ -460,12 +461,12 @@ func _holed() -> void:
 		_row_fill(10.0 + 6.0 * float(n), 11.0 + 6.0 * float(n), band.darkened(0.15))
 	_heel_and_toe(band, wool, 1.0)
 	# The big toe came out of this one.
-	_hole(9.6, toe_row - 6.5, Vector2(2.9, 3.0))
-	_hole(1.6, hinge_row + 6.5, Vector2(1.7, 1.9))
-	_hole(25.0, 15.0, Vector2(2.3, 2.6))
-	_hole(18.0, 10.5, Vector2(1.5, 1.7))
-	_hole(3.2, 12.5, Vector2(2.0, 2.2))
-	_hole(9.0, 17.0, Vector2(1.7, 1.8))
+	_hole(9.6, toe_row - 6.5, Vector2(2.9, 3.0), 0.9)
+	_hole(1.6, hinge_row + 6.5, Vector2(1.7, 1.9), 0.45)
+	_hole(25.0, 15.0, Vector2(2.3, 2.6), 0.6)
+	_hole(18.0, 10.5, Vector2(1.5, 1.7), 0.15)
+	_hole(3.2, 12.5, Vector2(2.0, 2.2), 0.3)
+	_hole(9.0, 17.0, Vector2(1.7, 1.8), 0.75)
 	_eye(0.19, 50.0, 0.19, Color(0.86, 0.82, 0.7), Color(0.42, 0.24, 0.12), Color(0.95, 0.9, 0.75), 4, EYE_BIG, INK, BROW_BIG, 0.3)
 	# Where the other eye was: a cross of thread. The button hangs beside the mouth.
 	var spot: Array[Vector3] = _on_jaw(0.22, deg_to_rad(133.0))

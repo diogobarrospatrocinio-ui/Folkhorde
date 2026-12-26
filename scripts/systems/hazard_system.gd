@@ -21,8 +21,8 @@ const BOSS_CIRCLE_MEMORY: float = 0.05
 
 @export_range(8, 512, 1) var pool_size: int = 96
 
-## The Guardian left an attack at the last instant (only while dodge_window > 0). Emitted when
-## the blow lands, with the place of the Guardian.
+## The Guardian left an attack at the last instant (only while dodge_window > 0), with the place
+## that it left.
 signal perfect_dodge(at: Vector3)
 
 var crowd: CrowdManager
@@ -37,12 +37,26 @@ var guardian_hits_total: int = 0
 ## Marks that covered the Guardian at some point and did not hit it.
 var dodged_total: int = 0
 
-## How long before the blow the Guardian may still be inside the mark (DodgeBlast; 0 = off).
+## Leaving a mark in its last moments is a dodge: this long before the blow (0 = off).
 var dodge_window: float = 0.0
+## The baby sock sees that moment: the mark turns golden and a ring closes on its border.
+var shows_gold: bool = false
+## The first mark that falls on the Guardian gives this much more time (the first run of the baby
+## sock); then it goes back to 0.
+var first_mark_extra: float = 0.0
+signal first_mark()
 
 var _clock: float = 0.0
-## Last time the Guardian was inside each mark, ahead of the blow, and in the mark of a boss.
-var _inside_at: PackedFloat32Array
+## Seconds left to leave each open mark (0 = not open), and the last place inside it.
+var _open_left: PackedFloat32Array
+var _left_from: PackedVector3Array
+var _open_now: float = INF
+## The mark of a boss: x, z, radius or half width, length; its direction (zero = a circle).
+var _boss_mark: Vector4 = Vector4.ZERO
+var _boss_line: Vector2 = Vector2.ZERO
+var _boss_left: float = 0.0
+var _boss_seen_at: float = -INF
+var _boss_from: Vector3 = Vector3.ZERO
 var _judged: PackedByteArray
 var _boss_inside_at: float = -INF
 # --- Pool arrays (index = mark) ---
@@ -87,7 +101,8 @@ func _ready() -> void:
 	_serial.resize(n)
 	_struck.resize(n)
 	_covered.resize(n)
-	_inside_at.resize(n)
+	_open_left.resize(n)
+	_left_from.resize(n)
 	_judged.resize(n)
 	_jumped.resize(n)
 	_active.resize(n)
@@ -95,7 +110,7 @@ func _ready() -> void:
 	for k: int in n:
 		_free[k] = n - 1 - k
 	_free_count = n
-	_buffer.resize(n * FLOATS_PER_INSTANCE)
+	_buffer.resize((n + 1) * FLOATS_PER_INSTANCE)
 	_buffer.fill(0.0)
 	_material = ShaderMaterial.new()
 	_material.shader = SHADER
@@ -109,7 +124,8 @@ func _ready() -> void:
 	_multimesh.use_colors = true
 	_multimesh.use_custom_data = true
 	_multimesh.mesh = mesh
-	_multimesh.instance_count = n
+	# One more place: the golden border of the mark of a boss.
+	_multimesh.instance_count = n + 1
 	_multimesh.custom_aabb = AABB(Vector3(-60.0, -2.0, -60.0), Vector3(120.0, 8.0, 120.0))
 	_multimesh.buffer = _buffer
 	var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
@@ -167,11 +183,15 @@ func mark(data: HazardData, at: Vector3, direction: Vector2 = Vector2.ZERO, owne
 	_length[z] = length if length > 0.0 else data.length
 	_born[z] = _clock
 	_lands[z] = _clock + data.warning() + maxf(delay, 0.0)
+	if first_mark_extra > 0.0 and guardian != null and data.guardian_damage > 0.0 and _covers(z, guardian.global_position, 0.0):
+		_lands[z] += first_mark_extra
+		first_mark_extra = 0.0
+		first_mark.emit()
 	_power[z] = power
 	_owner[z] = owner_unit
 	_struck[z] = 0
 	_covered[z] = 0
-	_inside_at[z] = -INF
+	_open_left[z] = 0.0
 	_judged[z] = 0
 	_jumped[z] = 0
 	marked_total += 1
@@ -239,6 +259,11 @@ func _physics_process(delta: float) -> void:
 ## One tick. Public so tests can drive it.
 func step(delta: float) -> void:
 	_clock += delta
+	_open_now = INF
+	if _boss_left > 0.0:
+		if _clock - _boss_seen_at > BOSS_CIRCLE_MEMORY:
+			_boss_left = 0.0
+		_notice(_boss_left)
 	var k: int = _active_count - 1
 	while k >= 0:
 		var z: int = _active[k]
@@ -254,34 +279,82 @@ func step(delta: float) -> void:
 		k = mini(k, _active_count) - 1
 
 
-## The last-instant dodge: remembers when the Guardian was still in the way of the blow and
-## judges it at the moment the blow passes.
+## The last-instant dodge. The dodge window and the gold are one thing: while the blow is at most
+## dodge_window away from the Guardian the mark is open, and whoever walks out of an open mark has
+## dodged, always.
 func _watch(z: int, data: HazardData) -> void:
-	if _judged[z] != 0:
+	if _judged[z] != 0 or data.guardian_damage <= 0.0:
 		return
 	var here: Vector3 = guardian.global_position
-	var ahead: bool = _clock < _lands[z]
-	if not ahead and data.shape == HazardData.Shape.LINE and data.sweep_speed > 0.0 and _clock < _ends(z, data):
-		ahead = _along(z, here) > (_clock - _lands[z]) * data.sweep_speed + SWEEP_REACH
-	if ahead:
-		if _covers(z, here, 0.0):
-			_inside_at[z] = _clock
+	if _covers(z, here, 0.0):
+		var left: float = _blow_in(z, here)
+		_open_left[z] = left if left > 0.0 and left <= dodge_window else 0.0
+		_left_from[z] = here
+		_notice(_open_left[z])
+	elif _open_left[z] > 0.0:
+		_open_left[z] = 0.0
+		_judged[z] = 1
+		perfect_dodge.emit(_left_from[z])
+
+
+## Seconds until the blow of a mark reaches a place inside it.
+func _blow_in(z: int, at: Vector3) -> float:
+	var left: float = _lands[z] - _clock
+	var speed: float = _data[z].sweep_speed
+	if _data[z].shape == HazardData.Shape.LINE and speed > 0.0:
+		left += maxf(_along(z, at) - SWEEP_REACH, 0.0) / speed
+	return left
+
+
+func _notice(left: float) -> void:
+	if left > 0.0:
+		_open_now = minf(_open_now, left)
+
+
+## Seconds left to leave the open mark that hits first; INF = none is open.
+func open_for() -> float:
+	return _open_now
+
+
+## The circle a boss shows before its own blow, on every tick (Boss.update_telegraph), with
+## [param left] seconds until the blow.
+func watch_boss_circle(at: Vector3, radius: float, left: float) -> void:
+	_boss_mark = Vector4(at.x, at.z, radius, 0.0)
+	_boss_line = Vector2.ZERO
+	_watch_boss(Vector2(guardian.global_position.x - at.x, guardian.global_position.z - at.z).length() <= boss_reach(radius) if guardian != null else false, left)
+
+
+## The strip of a boss, from [param from] along [param along] (as long as the strip).
+func watch_boss_line(from: Vector3, along: Vector2, half_width: float, left: float) -> void:
+	_boss_mark = Vector4(from.x, from.z, half_width, along.length())
+	_boss_line = along.normalized()
+	if guardian == null:
 		return
-	_judged[z] = 1
-	if _struck[z] == 0 and not _covers(z, here, 0.0) and _clock - _inside_at[z] <= dodge_window and data.guardian_damage > 0.0:
-		perfect_dodge.emit(here)
+	var d: Vector2 = Vector2(guardian.global_position.x - from.x, guardian.global_position.z - from.z)
+	var ahead: float = d.dot(_boss_line)
+	_watch_boss(ahead >= 0.0 and ahead <= _boss_mark.w and absf(d.cross(_boss_line)) <= boss_reach(half_width), left)
 
 
-## The circle a boss shows before its own blow, on every tick (Boss.update_telegraph).
-func watch_boss_circle(at: Vector3, radius: float) -> void:
-	if dodge_window > 0.0 and guardian != null and Vector2(guardian.global_position.x - at.x, guardian.global_position.z - at.z).length() <= radius:
+## How far from the middle of the circle of a boss the Guardian is caught: like in any other
+## mark, a graze at the border does not count.
+func boss_reach(radius: float) -> float:
+	return radius + (guardian.data.body_radius * BODY_INSIDE if guardian != null else 0.0)
+
+
+func _watch_boss(inside: bool, left: float) -> void:
+	if inside:
 		_boss_inside_at = _clock
+		_boss_from = guardian.global_position
+		_boss_left = left if left > 0.0 and left <= dodge_window else 0.0
+		_boss_seen_at = _clock
+	elif _boss_left > 0.0 and dodge_window > 0.0:
+		_boss_left = 0.0
+		perfect_dodge.emit(_boss_from)
 
 
 ## The blow of the boss landed (Boss.area_hit).
-func judge_boss_blow(struck: bool) -> void:
-	if not struck and dodge_window > 0.0 and guardian != null and _clock - _boss_inside_at <= dodge_window:
-		perfect_dodge.emit(guardian.global_position)
+func boss_blow_landed() -> void:
+	_boss_left = 0.0
 	_boss_inside_at = -INF
 
 
@@ -292,10 +365,30 @@ func _process(_delta: float) -> void:
 		var z: int = _active[k]
 		var o: int = z * FLOATS_PER_INSTANCE
 		_buffer[o + 16] = clampf((_clock - _born[z]) / maxf(_lands[z] - _born[z], 0.001), 0.0, 1.0)
-		_buffer[o + 17] = maxf(_clock - _lands[z], 0.0)
+		# Below zero = golden: the part of the last moment that is still left.
+		_buffer[o + 17] = maxf(_clock - _lands[z], 0.0) if _open_left[z] <= 0.0 or not shows_gold else -clampf(_open_left[z] / maxf(dodge_window, 0.01), 0.02, 1.0)
+	_write_boss_gold()
 	if _dirty or _active_count > 0:
 		_dirty = false
 		_multimesh.buffer = _buffer
+
+
+## The mark of a boss turns golden in the same way, drawn over its own circle.
+func _write_boss_gold() -> void:
+	var o: int = pool_size * FLOATS_PER_INSTANCE
+	if _boss_left <= 0.0 or not shows_gold:
+		if _buffer[o + 5] != 0.0:
+			for n: int in 12:
+				_buffer[o + n] = 0.0
+			_dirty = true
+		return
+	var circle: bool = _boss_line == Vector2.ZERO
+	var at: Vector3 = Vector3(_boss_mark.x, 0.0, _boss_mark.y)
+	_place(o, 15, circle, at, _boss_line, _boss_mark.z, _boss_mark.z if circle else _boss_mark.w * 0.5)
+	_buffer[o + 15] = 0.0
+	_buffer[o + 16] = 1.0
+	_buffer[o + 17] = -clampf(_boss_left / maxf(dodge_window, 0.01), 0.02, 1.0)
+	_dirty = true
 
 
 ## Time when the blow is over (a sweep takes a while).
@@ -409,9 +502,20 @@ func _write(z: int) -> void:
 	var circle: bool = data.shape == HazardData.Shape.CIRCLE
 	var d: Vector2 = _dir[z]
 	# The quad goes from -1 to 1: half sizes across (x) and along (z).
-	var across: float = _radius[z]
-	var along: float = _radius[z] if circle else _length[z] * 0.5
-	var c: Vector3 = _at[z] if circle else _at[z] + Vector3(d.x, 0.0, d.y) * along
+	_place(o, z, circle, _at[z], d, _radius[z], _radius[z] if circle else _length[z] * 0.5)
+	_buffer[o + 12] = data.color.r
+	_buffer[o + 13] = data.color.g
+	_buffer[o + 14] = data.color.b
+	_buffer[o + 15] = _ends(z, data) - _lands[z]
+	_buffer[o + 16] = 0.0
+	_buffer[o + 17] = 0.0
+	_dirty = true
+
+
+func _place(o: int, layer: int, circle: bool, at: Vector3, d: Vector2, across: float, along: float) -> void:
+	if circle:
+		d = Vector2(0.0, 1.0)
+	var c: Vector3 = at if circle else at + Vector3(d.x, 0.0, d.y) * along
 	_buffer[o + 0] = d.y * across
 	_buffer[o + 1] = 0.0
 	_buffer[o + 2] = d.x * along
@@ -419,20 +523,13 @@ func _write(z: int) -> void:
 	_buffer[o + 4] = 0.0
 	_buffer[o + 5] = 1.0
 	_buffer[o + 6] = 0.0
-	_buffer[o + 7] = HEIGHT + float(z % 16) * 0.001
+	_buffer[o + 7] = HEIGHT + float(layer % 16) * 0.001
 	_buffer[o + 8] = -d.x * across
 	_buffer[o + 9] = 0.0
 	_buffer[o + 10] = d.y * along
 	_buffer[o + 11] = c.z
-	_buffer[o + 12] = data.color.r
-	_buffer[o + 13] = data.color.g
-	_buffer[o + 14] = data.color.b
-	_buffer[o + 15] = _ends(z, data) - _lands[z]
-	_buffer[o + 16] = 0.0
-	_buffer[o + 17] = 0.0
 	_buffer[o + 18] = 0.0 if circle else 1.0
 	_buffer[o + 19] = across if circle else along / maxf(across, 0.01)
-	_dirty = true
 
 
 func _remove(k: int) -> void:

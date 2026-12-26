@@ -12,6 +12,7 @@ extends CanvasLayer
 ## The player asked for the pause with the mouse.
 signal pause_pressed()
 
+const FALLING_COLOR: Color = Color(1.0, 0.55, 0.4)
 const FURY_COLOR: Color = Color(1.0, 0.36, 0.26)
 const FPS_REFRESH_SECONDS: float = 0.5
 ## The tag of the wave turns this clear while a boss passes behind it.
@@ -37,6 +38,9 @@ var dodge_blast: DodgeBlast
 var ability: GuardianAbility
 ## The holey sock: toys set free in the wave take the place of the crew.
 var freed: FreedPower
+## The posts of the General and the patches of the Common sock (null for the others).
+var crew_posts: CrewPosts
+var body_patches: BodyPatches
 ## The Mesa de Costura (null in tests that only need the basics).
 var patchworks: PatchworkSystem
 ## Formation in use (null = hidden, before the unlock).
@@ -66,7 +70,7 @@ var _names_left: float = 0.0
 var _formation_name_left: float = 0.0
 var _fury_label: Label
 ## "Turma: +20% de dano": what this sock is piling up right now.
-var _growing: Label
+var _power: PowerMeter
 var _fps_label: Label
 var _tribe_box: PanelContainer
 var _tribe_label: Label
@@ -173,7 +177,7 @@ func fps_text() -> String:
 
 func refresh() -> void:
 	_refresh_crew()
-	_growing.text = growing_text() if not names_shown() else ""
+	_refresh_power()
 	if guardian != null and guardian.data != null:
 		_life.show_life(guardian.hp, guardian.max_hp())
 		_fury_label.visible = guardian.fury != null and guardian.fury.blend > 0.01 and not names_shown()
@@ -205,7 +209,7 @@ func _refresh_crew() -> void:
 	if crowd == null:
 		return
 	if freed != null:
-		_crew.show_freed(tr(&"HUD_FREED"), "+%d%%" % roundi(freed.bonus() * 100.0))
+		_crew.show_freed(tr(&"HUD_FREED"), str(freed.count))
 		return
 	if _toy == null or _toy_timer <= 0.0:
 		_toy_timer = TOY_REFRESH_SECONDS
@@ -251,13 +255,31 @@ func _on_scraps_collected(_amount: int, at: Vector3) -> void:
 
 
 ## The bonus this sock is piling up, or "". The one of the holey sock is on her patch.
-func growing_text() -> String:
-	if freed != null or crowd == null:
-		return ""
+## The meter of the power of the sock.
+func power_text() -> String:
+	return _power.text() if _power.visible else ""
+
+
+func _refresh_power() -> void:
+	_power.visible = dodge_blast != null or freed != null or crew_posts != null or body_patches != null
 	if dodge_blast != null:
-		return tr(&"HUD_GROWING_DODGE") % roundi(dodge_blast.bonus() * 100.0) if dodge_blast.bonus() > 0.0 else ""
-	var bond: float = crowd.bond_bonus()
-	return tr(&"HUD_GROWING_CREW") % roundi(bond * 100.0) if bond > 0.0 else ""
+		_power.show_lines(PowerMeter.Icon.DODGE, tr(&"METER_DODGES") % dodge_blast.dodges, tr(&"METER_CRIT") % roundi(dodge_blast.bonus() * 100.0), -1.0, Fabric.YELLOW)
+	elif freed != null:
+		_power.show_lines(PowerMeter.Icon.NEEDLE, tr(&"METER_DAMAGE") % roundi(freed.bonus() * 100.0), "", freed.part(), Fabric.YELLOW)
+	elif crew_posts != null:
+		var now: CrewPostData = crew_posts.current()
+		var next: CrewPostData = crew_posts.next()
+		var small: String = tr(&"METER_POST_TOP")
+		if crew_posts.falling > 0.0:
+			small = tr(&"METER_POST_FALLING") % ceili(crew_posts.falling)
+		elif next != null:
+			small = tr(&"METER_POST_NEXT") % [maxi(next.allies - crew_posts.count(), 0), tr(next.name_key)]
+		_power.show_lines(PowerMeter.Icon.FLAG, tr(&"METER_POST") % [tr(now.name_key), roundi(now.damage * 100.0)] if now != null else tr(&"METER_NO_POST"),
+			small, -1.0, FALLING_COLOR if crew_posts.falling > 0.0 else (now.color.lightened(0.25) if now != null else Fabric.CREAM))
+	elif body_patches != null:
+		var full: bool = body_patches.patches >= body_patches.data.most
+		_power.show_patches(body_patches.patches, body_patches.part(), tr(&"METER_PATCHES"),
+			tr(&"METER_FULL") if full else "%d/%d" % [body_patches.progress, body_patches.data.per_patch], body_patches.data.colors)
 
 
 ## "36 / 36": what the life bar shows.
@@ -280,6 +302,8 @@ func used_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = []
 	for piece: Control in [_level, _life, _crew, _wave, _scraps] as Array[Control]:
 		rects.append(Rect2(piece.position, piece.size))
+	if _power.visible:
+		rects.append(Rect2(_power.position, _power.size))
 	if _patches.visible:
 		rects.append(Rect2(_patches.position, _patches.size))
 	return rects
@@ -323,9 +347,10 @@ func _build() -> void:
 	_fury_label = UiStyle.label_key(&"HUD_FURY", 32, FURY_COLOR)
 	_fury_label.visible = false
 	_root.add_child(_fury_label)
-	_growing = UiStyle.label("", 23, UiStyle.MOSS)
-	_growing.name = "Growing"
-	_root.add_child(_growing)
+	_power = PowerMeter.new()
+	_power.name = "Power"
+	_power.visible = false
+	_root.add_child(_power)
 	_build_skills()
 	_sparks = ScrapSparks.new()
 	_sparks.name = "Sparks"
@@ -378,7 +403,8 @@ func _build_skills() -> void:
 ## Where the pieces at the left end, and the margin of the safe area there (the pause menu puts the
 ## bars of the damage below them).
 func left_end() -> float:
-	return _tribe_box.position.y + _tribe_box.size.y if _tribe_box.visible and _tribe_box.size.x > 0.0 else _tribe_box.position.y
+	var power_end: float = _power.position.y + _power.size.y + 8.0
+	return maxf(_tribe_box.position.y + _tribe_box.size.y, power_end) if _tribe_box.visible and _tribe_box.size.x > 0.0 else power_end
 
 
 func left_margin() -> float:
@@ -402,8 +428,9 @@ func _place() -> void:
 	_skills.position = Vector2(right - _skills.size.x - MARGIN, view.y - safe.w - _skills.size.y - 14.0)
 	_fps_label.position = Vector2(left + MARGIN, view.y - safe.w - 44.0)
 	_fury_label.position = Vector2(_crew.position.x + _crew.size.x + 12.0, _crew.position.y + 26.0)
-	_growing.position = Vector2(_crew.position.x + _crew.size.x + 10.0, _crew.position.y - 2.0)
-	_tribe_box.position = Vector2(left + MARGIN, _crew.position.y + _crew.size.y + 6.0)
+	_power.position = Vector2(left + 26.0, _crew.position.y + _crew.size.y + 2.0)
+	# On touch the joystick is right below: the line of the collections goes beside the patch.
+	_tribe_box.position = Vector2(_crew.position.x + _crew.size.x + 14.0, _crew.position.y + 14.0) if _touch else Vector2(left + MARGIN, _power.position.y + _power.size.y + 8.0)
 	_tribe_box.size = Vector2(0.0 if _touch else clampf(_wave.position.x - left - MARGIN * 2.0, 200.0, 460.0), 0.0)
 	for piece: Control in _names:
 		var label: Label = _names[piece]

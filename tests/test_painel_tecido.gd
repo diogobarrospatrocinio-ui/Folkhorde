@@ -140,11 +140,12 @@ func test_the_patch_of_the_holey_sock_shows_the_bonus_of_the_run() -> void:
 		EventBus.unit_converted.emit(&"sapo", Vector3.ZERO, &"aura")
 	main.hud.refresh()
 	assert_true(main.freed.bonus() > 0.0, "seven toys are worth something")
-	assert_true(main.hud.crew_text().ends_with("+%d%%" % roundi(main.freed.bonus() * 100.0)), "after 7 toys: %s" % main.hud.crew_text())
+	assert_true(main.hud.power_text().ends_with("+%d%%" % roundi(main.freed.bonus() * 100.0)), "after 7 toys: %s" % main.hud.power_text())
+	assert_true(main.hud.crew_text().ends_with("7"), "the patch counts them: %s" % main.hud.crew_text())
 	main.freed._on_wave_ended(1)
 	main.hud.refresh()
 	assert_true(main.freed.kept > 0.0, "a part stays")
-	assert_true(main.hud.crew_text().ends_with("+%d%%" % roundi(main.freed.kept * 100.0)), "the part that stays for the next wave: %s" % main.hud.crew_text())
+	assert_true(main.hud.power_text().ends_with("+%d%%" % roundi(main.freed.kept * 100.0)), "the part that stays for the next wave: %s" % main.hud.power_text())
 	GameState.chosen_guardian = null
 	await _close(main)
 

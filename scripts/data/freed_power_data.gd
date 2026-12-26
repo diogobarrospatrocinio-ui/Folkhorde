@@ -14,5 +14,7 @@ extends Resource
 @export_range(1, 100, 1) var toys_per_heal: int = 8
 
 @export_group("Look")
+## How much bigger the weapons and what they shoot are with the whole bonus (0.5 = 1.5 times).
+@export_range(0.0, 2.0, 0.05) var weapon_growth: float = 0.5
 ## Distance of the camera and fullness of the music, as if the horde had this Force.
 @export_range(0, 500, 1) var like_force: int = 60

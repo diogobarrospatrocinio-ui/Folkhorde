@@ -49,6 +49,10 @@ Os 42 efeitos em `assets/audio/sfx/` foram **gerados pelo próprio projeto** com
 | `blowgun.wav`, `club.wav`, `bow.wav`, `bolas.wav`, `rattle.wav`, `drum.wav`, `fire.wav`, `weapon_crit.wav` | Estilingue, régua, agulha, ioiô, chocalho, tambor, fogo e o golpe crítico |
 | `scissors.wav`, `slime.wav`, `horn.wav`, `hanger.wav`, `pins.wav` | Tesourinha, geleca, corneta, cabide e alfineteiro |
 | `baby_pop.wav` | O estouro do desvio perfeito da Meia de Bebê |
+| `baby_rattle.wav`, `balloon_burst.wav`, `dodge_tic.wav` | Marca dourada, balão de chiclete e desvio perfeito das outras meias |
+| `thread_sews.wav`, `heart_back.wav`, `all_sewn.wav` | Fio dourado, coração e "COSTURADA!" da Meia Furada |
+| `bugle.wav`, `flag_fall.wav` | Posto novo e bandeira que cai, da Meia General |
+| `patch_sewn.wav`, `patch_holds.wav` | Remendo novo e remendo que segura um golpe, da Meia Comum |
 | `boss_growl.wav`, `boss_howl.wav`, `boss_joins.wav` | O Urso Rasgado e a fanfarra de um chefe que vira amigo |
 | `train_whistle.wav` | O apito do Trem Elétrico |
 | `puppet_laugh.wav`, `cuca_voice.wav`, `corrupt.wav`, `cauldron_break.wav`, `mirror_rise.wav` | Risada, falas e luta da Marionetista |

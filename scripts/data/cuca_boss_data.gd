@@ -38,8 +38,8 @@ extends BossData
 
 ## The night cannot last forever: after this long in the fight her own threads start to snap, and
 ## she loses this share of her life per second, whatever the sock does.
-@export_range(30.0, 600.0, 5.0, "suffix:s") var snap_seconds: float = 120.0
-@export_range(0.0, 0.1, 0.001) var snap_per_second: float = 0.009
+@export_range(30.0, 600.0, 5.0, "suffix:s") var snap_seconds: float = 180.0
+@export_range(0.0, 0.1, 0.001) var snap_per_second: float = 0.018
 @export var snap_text_key: StringName = &"TOAST_THREADS_SNAP"
 
 @export_group("Phase 2: mirror army")
