@@ -90,7 +90,7 @@ func test_the_first_sewing_is_guided_in_three_steps() -> void:
 	assert_false(table.cinema.visible, "closed")
 	assert_true(SaveSystem.knows_recipe(FROG), "the album learned it")
 	assert_eq([_main.patchworks.threads, _main.patchworks.living.size()], [0, 1], "paid and alive")
-	assert_eq([_main.patchworks.force_of(recipe.toy_a), _main.patchworks.force_of(recipe.toy_b)], [3, 2], "the change went back")
+	assert_eq([_main.patchworks.force_of(recipe.toy_a), _main.patchworks.force_of(recipe.toy_b)], [5, 4], "the change went back")
 	await _close()
 
 

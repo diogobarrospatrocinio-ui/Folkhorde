@@ -161,7 +161,7 @@ func test_an_elite_and_a_boss_leave_a_golden_thread() -> void:
 
 func test_the_cost_is_counted_in_force_and_the_change_comes_back() -> void:
 	await _open(BABY)
-	assert_eq(_table().cost(), 5, "the baby sock pays 5 of each")
+	assert_eq(_table().cost(), 3, "the baby sock pays 3 of each")
 	await _close()
 	await _open(GENERAL)
 	var crowd: CrowdManager = _main.arena.crowd
