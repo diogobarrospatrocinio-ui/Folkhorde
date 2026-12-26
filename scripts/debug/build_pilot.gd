@@ -190,7 +190,7 @@ func _door_worth(door: WaveDoor) -> float:
 	if data.finds > 0:
 		worth += 2.1
 	if data.threads > 0:
-		worth += 3.0 if main.patchworks.threads < 2 else 1.6
+		worth += 2.3 if main.patchworks.threads < 2 else 1.3
 	for toy: UnitData in door.toys:
 		if main.patchworks.would_complete(toy, main.waves.wave_number + 1):
 			worth += 0.7
