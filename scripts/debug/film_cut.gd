@@ -2,7 +2,7 @@ class_name FilmCut
 extends Node
 ## Videos of a whole run without drawing all of it (--film, with --write-movie): only a few
 ## seconds of each wave, some shops and the end of the last fight are drawn, the rest of the run
-## happens in the dark. Each "[film] on/off frame=N" line gives the frames to keep, and the
+## happens in the dark (--film=between: FilmCut.between). Each "[film] on/off frame=N" line gives the frames to keep, and the
 ## pieces are cut out of the movie with ffmpeg. The run itself is the same.
 
 ## Seconds of each wave: from this moment on, for this long.
@@ -17,6 +17,9 @@ const LAST_LONG: float = 22.0
 const LAST_LIFE: float = 0.12
 
 var main: Main
+## --film=between: what happens between two waves (count, chests, shop, doors) is shown whole in the
+## first ones, and only a short piece of each battle.
+var between: bool = false
 var _drawing: bool = true
 var _cover: ColorRect
 var _black_frames: int = 0
@@ -58,6 +61,10 @@ func _wanted() -> bool:
 	if _over:
 		return true
 	var wave: int = GameState.wave
+	if between:
+		if main.interlude.is_open() or main.shop.is_open or main.level_up.choosing:
+			return wave <= 5
+		return main.waves.time_in_wave >= WAVE_FROM and main.waves.time_in_wave < WAVE_FROM + 5.0
 	if main.shop.is_open:
 		return SHOPS.has(wave)
 	if main.level_up.choosing:

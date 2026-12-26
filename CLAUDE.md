@@ -296,6 +296,17 @@ Added in the soundtrack stage ("Etapa Trilha", after the Arsenal and before Part
 - **The credit of the instruments (`CREDIT_INSTRUMENTS`, end of the options screen, and `CREDITS.md`) is required by the licence: never remove it.**
 - The shop has its own track (`shop`), with the length and the chords of `run`. `MusicPlayer.play(track, stinger, in_step)`: with `in_step` the new track goes on from the same point of the theme.
 
+Added in the Grande Atualização, Parte 3A (section 7 of the document, version 5):
+- **Between two waves** (`scripts/gameplay/interlude.gd`, `Interlude`, node of `main.tscn`): count of the wave → chests of the elites → upgrade of the Truque (4, 8) → shop (with the Mesa de Costura) → doors. `Main._begin_interlude()` is the only way in; the pause and the end of a run call `Interlude.stop()`. A new step goes there, never in `Main`.
+- **Doors:** `data/doors/` (`DoorData` ×4, `DoorConfig`), `scripts/doors/` (`DoorPlan`: all the doors of a run, drawn from its seed when it starts, `GameState.rng_doors`; `WaveDoor`: one door and how it changes the toys of the wave; `WaveTally`: the numbers of the count). Screens: `scripts/ui/tally_screen.gd`, `chest_screen.gd`, `door_screen.gd`, `door_card.gd`.
+- **Shop:** Fiado (`scripts/shop/shop_debt.gd`, `fabric/debt_note.gd`; two touches on the red price), bargain with a defect (`DefectData`, `data/defects/`: a sock without crew never gets one of the crew), chests (`ShopSystem.draw_find()`, `GameState.rng_chest`; swap for Retalhos). `ShopConfig`: `credit_interest`, `bargain_discount`, `chest_trade_share`, `price_factor`.
+- **Retalhos:** one part inside the light, twice outside; the magnet starts at 2 m; what stays on the ground is worth half (`LuzPickupConfig`). They are drawn as cards of two triangles from `assets/textures/scraps.png`, painted by `tools/paint_scraps.sh` (`scripts/art/scrap_meshes.gd`, `paint_scraps.gd`; `scripts/systems/scrap_card.gd`): run it after changing a drawing. `scripts/systems/scrap_gatherers.gd`: allies that fetch them (stat `GATHERERS`).
+- **64 finds** (12 new legendary ones); every rare one or better costs something, always written on the card.
+- **Finds in sight** (only looks): `RelicData.piece` + `piece_color`, `FindPieceData` in `data/find_pieces/` (24: head, eyes, neck, body, back), models by `assets/brinquedos/workshop/find_toys.gd` (at most 300 triangles, pure white = the colour of the find). `scripts/gameplay/sock_finds.gd` (`SockFinds.dress()`) joins them to the mesh of the sock: no extra drawing. The newest of each place is in sight. Whoever draws the sock during a run uses `SockFinds.dress()`. `SockRigData.tuft_is_hat` = the hat of the sock comes off. `scripts/ui/fabric/sock_bust.gd`: the sock at the top of the shop.
+- The scenery and the floor are joined in fewer drawings (`ArenaScenery`), to make room for the rest.
+- `tools/screenshots.sh`: `--between=tally|chest|gift|doors|credit|big` (`--pick=1` = credit already taken), `--finds=cartola,capa_de_heroi`. Model viewer: `--view=finds:all|sets|sets2|ID`. Robot: `--film=between` (videos of what happens between waves). The final battle and wave 14 of the benchmark include 60 Retalhos and five finds.
+- `docs/screenshots/grande-parte-3a/`, `docs/videos/grande-parte-3a.mp4`.
+
 ## 10. Autoloads
 
 `GameState` (run state, seed and RNG streams), `EventBus` (global signals), `SaveSystem`, `AudioManager`, `Settings`. Do not add autoloads without recording them here.

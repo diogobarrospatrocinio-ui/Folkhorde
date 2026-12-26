@@ -121,8 +121,9 @@ func _ready() -> void:
 			end_seconds = arg.trim_prefix("--autoplay-end=").to_float()
 		elif arg == "--autoplay-blind":
 			_close_eyes()
-		elif arg == "--film":
+		elif arg == "--film" or arg == "--film=between":
 			var film: FilmCut = FilmCut.new()
+			film.between = arg != "--film"
 			film.main = main
 			add_child(film)
 	_found.resize(main.arena.crowd.unit_capacity())

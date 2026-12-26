@@ -110,6 +110,7 @@ var _wave_weights: float = 0.0
 var _no_unit_outline: bool = false
 ## Six weapons at the last level (tools/benchmark.sh --weapons).
 var _full_hands: bool = false
+var _scraps: LuzPickups
 var _actions: ActionSystem
 var _cuca: CucaBoss
 var _patchworks: PatchworkSystem
@@ -172,6 +173,8 @@ func _ready() -> void:
 		_guardian.weapons.clear_weapons()
 		for id: String in ["bolinhas_de_gude", "alfineteiro", "zarabatana", "geleca", "caixinha_de_musica", "arco_da_lua"]:
 			_guardian.weapons.set_weapon_level(load("res://data/weapons/%s.tres" % id) as WeaponData, 4)
+	if _final_battle or _scenario == "wave14":
+		_dress_the_sock()
 	_crowd.guardian = _guardian
 	_crowd.projectiles = _projectiles
 	_projectiles.crowd = _crowd
@@ -207,6 +210,8 @@ func _ready() -> void:
 			_purify_every = 2.0
 	if _no_unit_outline:
 		_crowd.set_outline_enabled(false)
+	if _final_battle or _scenario == "wave14":
+		_start_scraps()
 	_label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	_frame_usec.resize(MAX_RECORDED_FRAMES)
 	_tick_usec.resize(MAX_RECORDED_FRAMES)
@@ -223,6 +228,8 @@ func _physics_process(delta: float) -> void:
 		var tp: int = PerfProbe.begin()
 		_top_up()
 		_step_patchworks()
+		if _scraps != null:
+			_fill_scraps()
 		PerfProbe.finish(PerfProbe.Slot.BENCH_TOP_UP, tp)
 		if _final_battle:
 			_step_final_battle()
@@ -703,6 +710,30 @@ func _migrate_history(path: String) -> void:
 	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 	file.store_string("\n".join(out) + "\n")
 	file.close()
+
+
+## Finds in the five places (SockFinds), the ones with more triangles.
+func _dress_the_sock() -> void:
+	var finds: Array[RelicData] = []
+	for id: String in ["cartola", "oculos_raio_x", "meia_trocada", "buzina_de_bicicleta", "linha_infinita"]:
+		finds.append(load("res://data/relics/%s.tres" % id) as RelicData)
+	_guardian.wear_finds(finds)
+
+
+## The ground full of scraps, all the time.
+func _start_scraps() -> void:
+	_scraps = LuzPickups.new()
+	_scraps.config = load("res://data/luz_pickup_config.tres") as LuzPickupConfig
+	_scraps.crowd = _crowd
+	_scraps.guardian = _guardian
+	add_child(_scraps)
+	_fill_scraps()
+
+
+func _fill_scraps() -> void:
+	for k: int in range(_scraps.active_count(), _scraps.config.most):
+		var turn: float = float(k) * 2.4
+		_scraps.drop(Vector3(cos(turn), 0.0, sin(turn)) * (4.0 + float(k % 12)), [1, 3, 8][k % 3] as int, 0.0)
 
 
 func _read_args() -> void:
