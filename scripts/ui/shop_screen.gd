@@ -25,6 +25,7 @@ const PAGE_WIDTH: float = PAGE.x - EDGE * 2.0
 const HEAD_TOP: float = 6.0
 const TAB_HEIGHT: float = 76.0
 const CARDS_TOP: float = 104.0
+const CARD_GAP: float = 9.0
 ## A card that was selected is a little higher.
 const RAISE: float = 7.0
 const BOTTOM_TOP: float = 491.0
@@ -309,19 +310,19 @@ func _fill_offers() -> void:
 	_clear(_offers_box)
 	_cards.clear()
 	var many: int = shop.offers.size()
-	var step: float = maxf((PAGE_WIDTH - ShopCard.SIZE.x) / float(maxi(many - 1, 1)), ShopCard.SIZE.x + 4.0)
-	# With one offer more than fits (prize of a door) the last one peeps in and slides when touched.
-	_offers_box.position.x = EDGE - maxf(float(selected_slot) * step + ShopCard.SIZE.x - PAGE_WIDTH, 0.0)
+	# With one offer more (prize of a door) the cards are narrower: every one is whole in sight.
+	var width: float = minf(floorf((PAGE_WIDTH - CARD_GAP * float(many - 1)) / float(maxi(many, 1))), ShopCard.SIZE.x)
+	var step: float = (PAGE_WIDTH - width) / float(maxi(many - 1, 1))
 	for k: int in many:
-		var card: ShopCard = _offer_card(shop.offers[k], k)
+		var card: ShopCard = _offer_card(shop.offers[k], k, width)
 		_offers_box.add_child(card)
 		card.position = Vector2(float(k) * step, -RAISE if k == selected_slot else 0.0)
 		_cards.append(card)
 	_link_cards()
 
 
-func _offer_card(offer: ShopOffer, slot: int) -> ShopCard:
-	var card: ShopCard = ShopCard.make(offer, shop.build, slot, shop.rarity_color(offer) if offer != null else Color.WHITE)
+func _offer_card(offer: ShopOffer, slot: int, width: float) -> ShopCard:
+	var card: ShopCard = ShopCard.make(offer, shop.build, slot, shop.rarity_color(offer) if offer != null else Color.WHITE, width)
 	if offer == null:
 		return card
 	var picked: bool = slot == selected_slot

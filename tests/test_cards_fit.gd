@@ -119,6 +119,7 @@ func test_every_offer_of_the_shop_keeps_its_text_inside() -> void:
 			var about: String = "%s card %s" % [locale, offer.offer_id()]
 			_check(card, about)
 			_check_lines(card.effects, about)
+			_check_price(card, about)
 	# The whole text of each one, in "Ver tudo".
 	for locale: String in LOCALES:
 		TranslationServer.set_locale(locale)
@@ -141,6 +142,71 @@ func test_every_offer_of_the_shop_keeps_its_text_inside() -> void:
 func _check_lines(effects: RichTextLabel, about: String) -> void:
 	assert_true(effects.get_line_count() <= ShopCard.MOST_LINES, "%s: %d lines ('%s')" % [about, effects.get_line_count(), effects.get_parsed_text()])
 	assert_true(effects.get_theme_font_size(&"normal_font_size") >= ShopCard.SMALLEST, "%s: large enough" % about)
+
+
+## The price is under the text, never over it.
+func _check_price(card: ShopCard, about: String) -> void:
+	var ends: float = card.effects.position.y + float(card.effects.get_content_height())
+	assert_true(ends <= card.price.position.y, "%s: the text ends at %.0f, the price starts at %.0f ('%s')" % [about, ends, card.price.position.y, card.effects.get_parsed_text()])
+
+
+## The door that gives one offer more: the six are whole on the page, side by side, with every
+## text inside its card and above its price.
+func test_six_offers_are_whole_in_sight() -> void:
+	GameState.start_run(5)
+	var shop: ShopSystem = ShopSystem.new()
+	shop.config = SHOP
+	runner.add_child(shop)
+	var build: RunBuild = RunBuild.new()
+	build.add_weapon(SHOP.weapons[0], 1, 20)
+	var screen: ShopScreen = ShopScreen.new()
+	runner.add_child(screen)
+	screen.setup(shop)
+	shop.extra_offers = 1
+	shop.open_shop(3, build)
+	screen.open_screen()
+	assert_eq(shop.offers.size(), 6, "six offers")
+	var offers: Array[ShopOffer] = []
+	for relic: RelicData in SHOP.relics:
+		offers.append(RelicOffer.new(relic))
+	for totem: TotemData in SHOP.totems:
+		offers.append(TotemOffer.new(totem))
+	for weapon: WeaponData in SHOP.weapons:
+		for level: int in range(1, weapon.max_level + 1):
+			offers.append(WeaponOffer.new(weapon, level))
+		for defect: DefectData in SHOP.defects:
+			var bargain: WeaponOffer = WeaponOffer.new(weapon, 1)
+			bargain.defect = defect
+			offers.append(bargain)
+	for locale: String in LOCALES:
+		TranslationServer.set_locale(locale)
+		for from: int in range(0, offers.size(), 6):
+			for k: int in 6:
+				shop.offers[k] = offers[(from + k) % offers.size()]
+				shop.offers[k].price = 1234
+			for picked: int in [0, 5] as Array[int]:
+				screen.press_card(picked)
+				await tree().process_frame
+				await tree().process_frame
+				var page: Rect2 = (screen.find_child("Page", true, false) as Control).get_global_rect()
+				var before: Rect2 = Rect2()
+				for k: int in 6:
+					var card: ShopCard = screen.find_child("Offer%d" % (k + 1), true, false) as ShopCard
+					var area: Rect2 = card.get_global_rect()
+					var about: String = "%s six offers, %s" % [locale, shop.offers[k].offer_id()]
+					assert_true(page.encloses(area), "%s: whole on the page" % about)
+					assert_true(k == 0 or before.end.x <= area.position.x, "%s: beside the one before it" % about)
+					before = area
+					_check(card, about)
+					_check_price(card, about)
+					assert_true(card.effects.get_theme_font_size(&"normal_font_size") >= ShopCard.SMALLEST, "%s: large enough" % about)
+					if shop.offers[k].defect != null:
+						assert_true(card.effects.get_parsed_text().contains(shop.offers[k].defect.card_line().number), "%s: the defect is in sight" % about)
+	screen.queue_free()
+	shop.queue_free()
+	await tree().process_frame
+	GameState.start_run(0)
+	TranslationServer.set_locale("pt_BR")
 
 
 ## The ficha, the three cards, the options and the details of each sock, in both languages.

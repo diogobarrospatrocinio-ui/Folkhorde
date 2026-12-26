@@ -179,3 +179,4 @@ date,stage,commit,machine,video_adapter,duration_s,allies,enemies,avg_fps,min_fp
 2026-12-26T13:19:46,,f0e4044-dirty,Linux-headless-weapons-final-allies150,,30,150,250,144.9,144.0,68.4,6.90,18.26,3.369,2.893,0.476,8.639,1800,8.750,12.968,0.0,0,0,0
 2026-12-26T13:20:32,,f0e4044-dirty,Linux-xvfb-weapons-final-allies150,llvmpipe (LLVM 20.1.2  256 bits),30,155,250,6.6,5.0,2.0,150.66,799.41,2.490,2.149,0.341,4.357,1595,149.569,782.908,80.8,86,364547,386065
 2026-12-26T13:21:08,,f0e4044-dirty,Linux-xvfb-weapons-final-allies150-low,llvmpipe (LLVM 20.1.2  256 bits),30,150,250,7.9,8.0,6.5,126.52,155.27,2.693,2.325,0.367,5.025,1783,118.180,131.173,74.3,80,176976,187232
+2026-12-26T14:52:13,,3b60b58-dirty,Linux-xvfb-weapons-final-allies150,llvmpipe (LLVM 20.1.2  256 bits),30,150,250,4.3,4.0,1.4,231.82,1103.17,4.278,3.714,0.564,9.988,1040,226.739,1074.857,80.7,86,357257,371286
