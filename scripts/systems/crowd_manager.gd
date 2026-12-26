@@ -463,6 +463,11 @@ var _vortex_merge_pending: bool = false
 var dying_is_minion: bool = false
 ## Index of the enemy whose enemy_killed / elite_defeated is being emitted, or -1.
 var dying_index: int = -1
+## True while enemy_killed is emitted for an elite (it leaves its own roll of Retalhos).
+var dying_elite: bool = false
+## Allies sent to a place instead of fighting (set_errand): the speed there (0 = none).
+var _errand: PackedFloat32Array
+var _errand_at: PackedVector3Array
 ## Set by convert_dying() while enemy_killed is emitted.
 var _rescue_source: StringName = &""
 var _resolving_enemy: bool = false
@@ -1079,6 +1084,19 @@ func corrupt_unit(index: int) -> bool:
 	_render_dirty[index] = 1
 	EventBus.ally_corrupted.emit(unit_types[_type[index]].id, _position[index])
 	return true
+
+
+## Sends an ally somewhere: it stops fighting until clear_errand().
+func set_errand(index: int, at: Vector3, speed_multiplier: float) -> void:
+	if not is_alive(index) or _team[index] != TEAM_ALLY:
+		return
+	_errand[index] = speed_multiplier
+	_errand_at[index] = at
+	_target[index] = NO_TARGET
+
+
+func clear_errand(index: int) -> void:
+	_errand[index] = 0.0
 
 
 func is_minion(index: int) -> bool:
@@ -2474,6 +2492,9 @@ func _choose_target(i: int) -> void:
 func _choose_ally_target(i: int, p: Vector3) -> void:
 	var f: FormationData = active_formation()
 	var boss_near: bool = boss != null and boss.is_hostile()
+	if _errand[i] > 0.0:
+		_target[i] = NO_TARGET
+		return
 	if guardian_active and (_guard_seat[i] >= 0 or f.holds()):
 		var center: Vector3 = guardian_position
 		var reach: float = f.guard_engage_radius
@@ -2793,6 +2814,14 @@ func _simulate(delta: float) -> void:
 				if ability != null and acd <= 0.0 and dist <= _type_ability_trigger[ty] and dist >= _type_ability_min[ty] and (st & ST_ROOT) == 0 and _type_untargeted[ty] == 0:
 					if ability.activate(self, i, tp):
 						acd = _ability_cooldown(ty, team, ability)
+			elif team == TEAM_ALLY and _errand[i] > 0.0:
+				# On an errand: straight there.
+				var ex: float = _errand_at[i].x - p.x
+				var ez: float = _errand_at[i].z - p.z
+				var el: float = sqrt(ex * ex + ez * ez)
+				if el > ARRIVE_DISTANCE:
+					var es: float = speed * _errand[i] / el
+					desired = Vector3(ex * es, 0.0, ez * es)
 			elif team == TEAM_ALLY and has_guardian:
 				# Idle: go to this ally's slot of the formation (or its bodyguard seat).
 				var slot: Vector2 = _formation_slot(i, f)
@@ -3199,12 +3228,13 @@ func _resolve_death(i: int) -> void:
 			# Elites always convert, wherever they fall (design section 4); counts as inside.
 			var outer_dying: int = dying_index
 			dying_index = i
+			dying_elite = true
 			EventBus.enemy_killed.emit(unit.id, p, true)
+			dying_elite = false
 			EventBus.elite_defeated.emit(unit.id, p)
 			dying_index = outer_dying
 			if _convert_with_room(i, &"elite"):
 				return
-			GameState.add_luz(config.ally_cap_full_luz)
 			_free_unit(i)
 			return
 		var dx: float = p.x - aura_center.x
@@ -3235,9 +3265,7 @@ func _resolve_death(i: int) -> void:
 			var by_light: StringName = &"aura" if dx * dx + dz * dz <= _usual_aura_radius * _usual_aura_radius or not guardian_active else ChimeSystem.SOURCE
 			if _convert_with_room(i, power if power != &"" else (by_light if inside else &"totem")):
 				return
-			GameState.add_luz(config.ally_cap_full_luz)
-		# Outside the aura the Luz drop is a pickup on the ground (LuzPickups listens to
-		# enemy_killed); nothing is added here.
+		# The Retalhos it leaves are pickups on the ground (LuzPickups listens to enemy_killed).
 		_free_unit(i)
 	else:
 		var minion: bool = (_flags[i] & FLAG_MINION) != 0
@@ -3288,6 +3316,7 @@ func _free_unit(i: int) -> void:
 	if _hidden == i:
 		_hidden = -1
 	_guard_seat[i] = -1
+	_errand[i] = 0.0
 	_target[i] = NO_TARGET
 	_free[_free_count] = i
 	_free_count += 1
@@ -3567,6 +3596,9 @@ func _allocate_units() -> void:
 	_leader.resize(n)
 	_leader.fill(-1)
 	_guard_seat = _ints(n, -1)
+	_errand = _floats(n)
+	_errand_at = PackedVector3Array()
+	_errand_at.resize(n)
 	_boss_part = _ints(n, 0)
 	_guard_owner = _ints(MAX_GUARDS, -1)
 	_guard_timer = 0.0

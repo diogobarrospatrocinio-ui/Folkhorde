@@ -4,6 +4,8 @@ extends UnitTest
 
 const ARENA: ArenaData = preload("res://data/arenas/arena_default.tres")
 const DRUM: WeaponData = preload("res://data/weapons/tambor_de_guerra.tres")
+const SCRAPS: LuzPickupConfig = preload("res://data/luz_pickup_config.tres")
+const CROWD: CrowdConfig = preload("res://data/crowd_config.tres")
 const BABY: GuardianData = preload("res://data/guardians/bebe.tres")
 
 
@@ -45,6 +47,114 @@ func test_the_baby_sock_says_what_it_pays_to_sew() -> void:
 	for line: SockLineData in BABY.card_lines:
 		told = told or line.key == &"SOCK_IBERE_STITCH" and line.ready and RuleText.fill(line.key, BABY).begins_with("5")
 	assert_true(told, "written on its ficha")
+
+
+# --- 7.8: Retalhos ---------------------------------------------------------------------------
+
+func _crowd() -> CrowdManager:
+	var crowd: CrowdManager = CrowdManager.new()
+	crowd.config = CROWD
+	crowd.arena_data = ARENA
+	crowd.unit_types = ([load("res://data/units/sapo.tres") as UnitData]) as Array[UnitData]
+	crowd.elite_config = load("res://data/elite_config.tres") as EliteConfig
+	runner.add_child(crowd)
+	crowd.set_physics_process(false)
+	crowd.aura_center = Vector3.ZERO
+	crowd.aura_radius = 4.0
+	return crowd
+
+
+func _scraps(crowd: CrowdManager) -> LuzPickups:
+	var pickups: LuzPickups = LuzPickups.new()
+	pickups.config = SCRAPS
+	pickups.crowd = crowd
+	runner.add_child(pickups)
+	pickups.set_physics_process(false)
+	return pickups
+
+
+func test_a_friend_leaves_one_part_and_a_broken_toy_twice_as_much() -> void:
+	GameState.start_run(5)
+	var crowd: CrowdManager = _crowd()
+	var pickups: LuzPickups = _scraps(crowd)
+	crowd.kill_unit(crowd.spawn_unit(0, CrowdManager.TEAM_ENEMY, Vector3(1.0, 0.0, 0.0)), CrowdManager.TEAM_ALLY)
+	assert_eq(crowd.ally_count, 1, "inside the light it becomes a friend")
+	assert_eq(pickups.value_on_ground(), 1, "and leaves one part")
+	crowd.kill_unit(crowd.spawn_unit(0, CrowdManager.TEAM_ENEMY, Vector3(12.0, 0.0, 0.0)), CrowdManager.TEAM_ALLY)
+	assert_eq(crowd.ally_count, 1, "outside it does not")
+	assert_eq(pickups.value_on_ground(), 3, "and leaves two")
+	crowd.kill_unit(crowd.spawn_elite(0, Vector3(12.0, 0.0, 3.0)), CrowdManager.TEAM_ALLY)
+	assert_eq(pickups.value_on_ground(), 13, "an elite leaves only its roll")
+	assert_eq(pickups.shape_for(SCRAPS.elite_roll), LuzPickups.Shape.ROLL, "a roll of cloth")
+	pickups.free()
+	crowd.free()
+	GameState.start_run(0)
+
+
+func test_the_ground_holds_sixty_and_the_nearest_one_grows() -> void:
+	GameState.start_run(5)
+	var pickups: LuzPickups = _scraps(null)
+	for k: int in 60:
+		pickups.drop(Vector3(float(k % 10) * 3.0, 0.0, floorf(float(k) / 10.0) * 3.0), 1, 0.0)
+	assert_eq(pickups.active_count(), 60, "sixty")
+	pickups.drop(Vector3(27.5, 0.0, 15.2), 5, 0.0)
+	assert_eq(pickups.active_count(), 60, "never more")
+	assert_eq(pickups.value_on_ground(), 65, "and nothing is lost")
+	assert_eq(pickups._value[59], 6, "the nearest one received it")
+	assert_true(pickups.size_for(6) > pickups.size_for(3), "and it is bigger")
+	pickups.free()
+	GameState.start_run(0)
+
+
+func test_the_piggy_bank_keeps_half_but_not_what_was_coming() -> void:
+	GameState.start_run(5)
+	var pickups: LuzPickups = _scraps(null)
+	pickups.drop(Vector3(15.0, 0.0, 0.0), 9)
+	pickups.rain(Vector3(-10.0, 0.0, 0.0))
+	var rain: int = SCRAPS.boss_pieces * SCRAPS.boss_piece_value
+	assert_eq(pickups.sweep(), rain + 4, "the rain of the boss arrives whole, the rest by half")
+	assert_eq(pickups.swept_found, 9, "it says what it found")
+	assert_eq(pickups.swept_given, 4, "and what it gave")
+	assert_eq(GameState.luz, rain + 4, "paid")
+	pickups.free()
+	GameState.start_run(0)
+
+
+func test_the_catchers_stop_fighting_and_bring_the_scraps() -> void:
+	GameState.start_run(5)
+	var crowd: CrowdManager = _crowd()
+	var pickups: LuzPickups = _scraps(crowd)
+	var sock: Guardian = (load("res://scenes/main/guardian.tscn") as PackedScene).instantiate() as Guardian
+	runner.add_child(sock)
+	sock.set_physics_process(false)
+	crowd.guardian = sock
+	pickups.guardian = sock
+	for k: int in 6:
+		crowd.spawn_unit(0, CrowdManager.TEAM_ALLY, Vector3(float(k) - 3.0, 0.0, 2.0))
+	pickups.drop(Vector3(9.0, 0.0, 0.0), 2)
+	pickups.drop(Vector3(-9.0, 0.0, 0.0), 2)
+	for k: int in 120:
+		crowd.step(1.0 / 60.0)
+		pickups.step(1.0 / 60.0)
+	assert_eq(GameState.luz, 0, "nobody fetches without the find")
+	GameState.stats.set_source(&"test", [StatModifierData.make(StatModifierData.Stat.GATHERERS, 3.0)] as Array[StatModifierData])
+	var enemy: int = crowd.spawn_unit(0, CrowdManager.TEAM_ENEMY, Vector3(0.0, 0.0, 6.0))
+	for k: int in 12:
+		pickups.step(1.0 / 60.0)
+		crowd.step(1.0 / 60.0)
+	assert_eq(pickups.gatherers.units.size(), 3, "three of them")
+	for i: int in pickups.gatherers.units:
+		assert_eq(crowd.get_target(i), CrowdManager.NO_TARGET, "they do not fight")
+	crowd.despawn_unit(enemy)
+	for k: int in 60 * 8:
+		crowd.step(1.0 / 60.0)
+		pickups.step(1.0 / 60.0)
+	assert_eq(GameState.luz, 4, "everything was brought")
+	pickups.free()
+	sock.free()
+	crowd.free()
+	GameState.start_run(0)
+	await tree().process_frame
 
 
 func _triangles(mesh: Mesh) -> int:

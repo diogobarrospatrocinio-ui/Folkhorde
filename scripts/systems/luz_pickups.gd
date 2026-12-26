@@ -1,14 +1,17 @@
 class_name LuzPickups
 extends Node3D
-## Retalhos on the ground ("luz" in the code and the data; design section 9): small squares of
-## cloth, bows for the ones worth more and rolls of cloth for the best (ScrapMeshes). Enemies
-## killed outside the Aura de Luz drop luz_drop_min..luz_drop_max pickups; pickups within the
-## magnet radius of the Guardian fly to it and are collected. At the end of a wave everything
-## left is collected at once. They jump out of the enemy and bounce once: only looks, the place
-## where they can be picked up is the one where they land.
-## Pooled: fixed arrays and one MultiMesh per shape, nothing allocated during gameplay.
+## Retalhos on the ground ("luz" in the code and the data). A toy defeated inside the light becomes
+## a friend and leaves one part; outside it comes apart and leaves twice as much. They stay where
+## they fell: only the ones near the sock fly to it (or are brought by the allies that fetch). At
+## the end of a wave the piggy bank sweeps the rest and hands over only a share of it.
+## They jump out of the enemy and bounce once: only looks, the place where they can be picked up is
+## the one where they land.
+## Pooled: fixed arrays and one MultiMesh for every shape (one draw call), nothing allocated
+## during gameplay.
 
-const FLOATS_PER_INSTANCE: int = 16
+enum Shape { SQUARE, BOW, ROLL }
+
+const FLOATS_PER_INSTANCE: int = 20
 const HEIGHT: float = 0.35
 ## How far a scrap turns to the side: its drawing stays on its feet.
 const TURN: float = 0.45
@@ -17,18 +20,31 @@ const JUMP_SECONDS: float = 0.42
 const LAND_SECONDS: float = 0.68
 const JUMP_HEIGHT: float = 1.15
 const BOUNCE_HEIGHT: float = 0.34
+## Height of a piece carried by an ally.
+const CARRY_HEIGHT: float = 1.25
 const SHADER: Shader = preload("res://assets/shaders/scrap.gdshader")
+const DRAWINGS: String = "res://assets/textures/scraps.png"
 
 @export var config: LuzPickupConfig
 
 var crowd: CrowdManager
 var guardian: Guardian
-## Luz collected from pickups this run (tests, run log).
+## Allies that fetch (StatModifierData.GATHERERS).
+var gatherers: ScrapGatherers = ScrapGatherers.new()
+## This run (tests, run log).
 var collected_total: int = 0
 var dropped_total: int = 0
+## Collected since the last sweep, and what the last sweep found, handed over and kept.
+var collected_wave: int = 0
+var swept_found: int = 0
+var swept_given: int = 0
 
 var _active: PackedByteArray
 var _flying: PackedByteArray
+## Comes to the sock from anywhere (rain of a boss).
+var _called: PackedByteArray
+## The ally that carries it, or -1.
+var _carrier: PackedInt32Array
 var _reset: PackedByteArray
 var _position: PackedVector3Array
 var _value: PackedInt32Array
@@ -40,10 +56,8 @@ var _dirty: bool = false
 ## Seconds since it fell (LAND_SECONDS = it rests) and from where, seen from where it lands.
 var _age: PackedFloat32Array
 var _from: PackedVector3Array
-## One buffer and one MultiMesh per shape; a scrap keeps its index in all of them.
-var _buffers: Array[PackedFloat32Array] = []
-var _multimeshes: Array[MultiMesh] = []
-var _shape_used: PackedByteArray
+var _buffer: PackedFloat32Array
+var _multimesh: MultiMesh
 var _material: ShaderMaterial
 var _still: bool = false
 
@@ -51,12 +65,16 @@ var _still: bool = false
 func _ready() -> void:
 	if config == null:
 		config = LuzPickupConfig.new()
-	var n: int = config.pool_size
+	var n: int = config.most
 	_active = PackedByteArray()
 	_active.resize(n)
 	_active.fill(0)
 	_flying = _active.duplicate()
+	_called = _active.duplicate()
 	_reset = _active.duplicate()
+	_carrier = PackedInt32Array()
+	_carrier.resize(n)
+	_carrier.fill(-1)
 	_position = PackedVector3Array()
 	_position.resize(n)
 	_value = PackedInt32Array()
@@ -70,37 +88,35 @@ func _ready() -> void:
 	_age.resize(n)
 	_age.fill(LAND_SECONDS)
 	_from = _position.duplicate()
-	_shape_used = PackedByteArray()
-	_shape_used.resize(ScrapMeshes.Shape.size())
-	_shape_used.fill(0)
+	_setup_drawing(n)
+	gatherers.setup(self)
+	EventBus.enemy_killed.connect(_on_enemy_killed)
+	EventBus.elite_defeated.connect(_on_elite_defeated)
+
+
+func _setup_drawing(n: int) -> void:
+	_buffer = PackedFloat32Array()
+	_buffer.resize(n * FLOATS_PER_INSTANCE)
+	_buffer.fill(0.0)
 	_material = ShaderMaterial.new()
 	_material.shader = SHADER
+	_material.set_shader_parameter(&"drawings", load(DRAWINGS) as Texture2D)
 	# Over the ground, under every effect and every mark of an attack.
 	_material.render_priority = 1
-	for shape: int in ScrapMeshes.Shape.size():
-		_add_shape(shape as ScrapMeshes.Shape, n)
-	EventBus.enemy_killed.connect(_on_enemy_killed)
-
-
-func _add_shape(shape: ScrapMeshes.Shape, n: int) -> void:
-	var buffer: PackedFloat32Array = PackedFloat32Array()
-	buffer.resize(n * FLOATS_PER_INSTANCE)
-	buffer.fill(0.0)
-	_buffers.append(buffer)
-	var mesh: ArrayMesh = ScrapMeshes.build(shape, config.size)
+	var mesh: ArrayMesh = ScrapCard.build(config.size)
 	mesh.surface_set_material(0, _material)
-	var multimesh: MultiMesh = MultiMesh.new()
-	multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	multimesh.use_colors = true
-	multimesh.mesh = mesh
-	multimesh.instance_count = n
-	multimesh.visible_instance_count = 0
-	multimesh.custom_aabb = AABB(Vector3(-40.0, -2.0, -40.0), Vector3(80.0, 6.0, 80.0))
-	multimesh.buffer = buffer
-	_multimeshes.append(multimesh)
+	_multimesh = MultiMesh.new()
+	_multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	_multimesh.use_colors = true
+	_multimesh.use_custom_data = true
+	_multimesh.mesh = mesh
+	_multimesh.instance_count = n
+	_multimesh.visible_instance_count = 0
+	_multimesh.custom_aabb = AABB(Vector3(-40.0, -2.0, -40.0), Vector3(80.0, 6.0, 80.0))
+	_multimesh.buffer = _buffer
 	var instance: MultiMeshInstance3D = MultiMeshInstance3D.new()
-	instance.name = "Scraps%d" % shape
-	instance.multimesh = multimesh
+	instance.name = "Scraps"
+	instance.multimesh = _multimesh
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(instance)
 
@@ -113,56 +129,115 @@ func _follow_option() -> void:
 
 
 ## What a scrap of this value looks like.
-func shape_for(value: int) -> ScrapMeshes.Shape:
+func shape_for(value: int) -> Shape:
 	if value >= config.roll_from:
-		return ScrapMeshes.Shape.ROLL
-	return ScrapMeshes.Shape.BOW if value >= config.bow_from else ScrapMeshes.Shape.SQUARE
+		return Shape.ROLL
+	return Shape.BOW if value >= config.bow_from else Shape.SQUARE
 
 
-## Drops [param amount] pickups around [param at]. When the pool is full the rest goes
-## straight to the counter (no Luz is ever lost).
-func drop(at: Vector3, amount: int) -> void:
-	for n: int in amount:
-		dropped_total += config.value
-		if _free_count == 0:
-			_collect(config.value)
+## A piece that received more than its shape needs is bigger.
+func size_for(value: int) -> float:
+	var usual: int = config.roll_from if value >= config.roll_from else (config.bow_from if value >= config.bow_from else 1)
+	return minf(1.0 + float(value - usual) * config.grow_per_value, config.grow_most)
+
+
+## Drops one piece worth [param value] near [param at] ([param radius] = how far it may land).
+## With the ground full, the nearest piece receives it: no Retalho is ever lost.
+func drop(at: Vector3, value: int, radius: float = -1.0, called: bool = false) -> void:
+	if value <= 0:
+		return
+	dropped_total += value
+	var angle: float = GameState.rng_pickups.randf() * TAU
+	var away: float = GameState.rng_pickups.randf() * (radius if radius >= 0.0 else config.scatter_radius)
+	var landing: Vector3 = Vector3(at.x + cos(angle) * away, HEIGHT, at.z + sin(angle) * away)
+	if _free_count == 0:
+		_add_to_nearest(landing, value)
+		return
+	_free_count -= 1
+	var k: int = _free[_free_count]
+	_active[k] = 1
+	_flying[k] = 0
+	_called[k] = 1 if called else 0
+	_carrier[k] = -1
+	_reset[k] = 1
+	_value[k] = value
+	_position[k] = landing
+	_from[k] = Vector3(at.x - landing.x, 0.0, at.z - landing.z)
+	_age[k] = LAND_SECONDS if Settings.reduced_shake else 0.0
+	_write_one(k)
+	_active_count += 1
+	_high = maxi(_high, k + 1)
+	_dirty = true
+
+
+func _add_to_nearest(at: Vector3, value: int) -> void:
+	var best: int = -1
+	var best_d2: float = INF
+	for k: int in _high:
+		if _active[k] == 0:
 			continue
-		_free_count -= 1
-		var k: int = _free[_free_count]
-		var angle: float = GameState.rng_pickups.randf() * TAU
-		var radius: float = GameState.rng_pickups.randf() * config.scatter_radius
-		_active[k] = 1
-		_flying[k] = 0
-		_reset[k] = 1
-		_value[k] = config.value
-		_position[k] = Vector3(at.x + cos(angle) * radius, HEIGHT, at.z + sin(angle) * radius)
-		_from[k] = Vector3(at.x - _position[k].x, 0.0, at.z - _position[k].z)
-		_age[k] = LAND_SECONDS if Settings.reduced_shake else 0.0
-		_write_one(k)
-		_active_count += 1
-		_high = maxi(_high, k + 1)
-		_dirty = true
+		var dx: float = _position[k].x - at.x
+		var dz: float = _position[k].z - at.z
+		var d2: float = dx * dx + dz * dz
+		if d2 < best_d2:
+			best_d2 = d2
+			best = k
+	if best < 0:
+		return
+	_value[best] += value
+	_write_one(best)
+	_dirty = true
+
+
+## A boss fell: its Retalhos jump out and come to the sock by themselves.
+func rain(at: Vector3) -> void:
+	for k: int in config.boss_pieces:
+		drop(at, config.boss_piece_value, config.boss_rain_radius, true)
 
 
 func active_count() -> int:
 	return _active_count
 
 
-## Current magnet radius (relics such as Olho da Coruja raise it).
-func magnet_radius() -> float:
-	return config.magnet_radius * GameState.stats.multiplier(StatModifierData.Stat.MAGNET_RADIUS)
-
-
-## End of the wave: everything still on the ground is collected. Returns the Luz added.
-func collect_all() -> int:
+## Worth of everything on the ground.
+func value_on_ground() -> int:
 	var total: int = 0
 	for k: int in _high:
 		if _active[k] != 0:
 			total += _value[k]
-			_release(k)
-	_collect(total)
-	_write_buffer()
 	return total
+
+
+## Current magnet radius (finds such as the Lupa raise it).
+func magnet_radius() -> float:
+	return config.magnet_radius * GameState.stats.multiplier(StatModifierData.Stat.MAGNET_RADIUS)
+
+
+## End of the wave: the piggy bank sweeps the ground, hands over a share and keeps the rest. What
+## was already on its way to the sock arrives whole. Returns what the player received.
+func sweep() -> int:
+	var arriving: int = 0
+	swept_found = 0
+	for k: int in _high:
+		if _active[k] == 0:
+			continue
+		if _flying[k] != 0 or _called[k] != 0 or _carrier[k] >= 0:
+			arriving += _value[k]
+		else:
+			swept_found += _value[k]
+		_release(k)
+	gatherers.stop()
+	swept_given = floori(float(swept_found) * config.swept_share)
+	_collect(arriving + swept_given)
+	_write_buffer()
+	return arriving + swept_given
+
+
+## A new wave: what was collected in it starts from zero.
+func start_wave() -> void:
+	collected_wave = 0
+	swept_found = 0
+	swept_given = 0
 
 
 func _physics_process(delta: float) -> void:
@@ -171,9 +246,12 @@ func _physics_process(delta: float) -> void:
 	PerfProbe.finish(PerfProbe.Slot.LUZ, tp)
 
 
-## One tick: magnet, flight, collection, render buffer. Public so tests can drive it.
+## One tick: allies that fetch, magnet, flight, collection, render buffer. Public so tests can
+## drive it.
 func step(delta: float) -> void:
 	_follow_option()
+	if guardian != null:
+		gatherers.step(crowd, roundi(GameState.stats.value(StatModifierData.Stat.GATHERERS)))
 	if guardian != null and _active_count > 0:
 		var g: Vector3 = guardian.global_position
 		var magnet: float = magnet_radius()
@@ -192,8 +270,9 @@ func step(delta: float) -> void:
 			var dx: float = g.x - p.x
 			var dz: float = g.z - p.z
 			var d2: float = dx * dx + dz * dz
-			if _flying[k] == 0 and d2 <= m2:
+			if _flying[k] == 0 and (d2 <= m2 or (_called[k] != 0 and _age[k] >= LAND_SECONDS)):
 				_flying[k] = 1
+				_carrier[k] = -1
 			if _flying[k] == 0:
 				continue
 			if d2 <= c2 or d2 <= move * move:
@@ -212,16 +291,53 @@ func step(delta: float) -> void:
 		_write_buffer()
 
 
+## The nearest piece to [param at] that lies still and that nobody fetches, or -1.
+func nearest_free(at: Vector3, taken: PackedInt32Array) -> int:
+	var best: int = -1
+	var best_d2: float = INF
+	for k: int in _high:
+		if _active[k] == 0 or _flying[k] != 0 or _carrier[k] >= 0 or _age[k] < LAND_SECONDS or taken.has(k):
+			continue
+		var d2: float = Vector2(_position[k].x - at.x, _position[k].z - at.z).length_squared()
+		if d2 < best_d2:
+			best_d2 = d2
+			best = k
+	return best
+
+
+func is_waiting(k: int) -> bool:
+	return k >= 0 and k < _high and _active[k] != 0 and _flying[k] == 0
+
+
+func place_of(k: int) -> Vector3:
+	return _position[k]
+
+
+func carrier_of(k: int) -> int:
+	return _carrier[k]
+
+
+## An ally picks a piece up, walks with it, or lets it fall where it is ([param ally] < 0).
+func carry(k: int, ally: int, at: Vector3) -> void:
+	_carrier[k] = ally
+	_position[k] = Vector3(at.x, CARRY_HEIGHT if ally >= 0 else HEIGHT, at.z)
+	_write_one(k)
+	_dirty = true
+
+
 func _collect(amount: int) -> void:
 	if amount <= 0:
 		return
 	collected_total += amount
+	collected_wave += amount
 	GameState.add_luz(amount)
 
 
 func _release(k: int) -> void:
 	_active[k] = 0
 	_flying[k] = 0
+	_called[k] = 0
+	_carrier[k] = -1
 	_active_count -= 1
 	_write_one(k)
 	_free[_free_count] = k
@@ -229,12 +345,10 @@ func _release(k: int) -> void:
 	_dirty = true
 
 
-## The scrap [param k] in the buffer of its shape (scale 0 = gone).
+## The scrap [param k] in the buffer (scale 0 = gone).
 func _write_one(k: int) -> void:
-	var shape: int = shape_for(_value[k])
-	_shape_used[shape] = 1
 	var o: int = k * FLOATS_PER_INSTANCE
-	var sc: float = 1.0 if _active[k] != 0 else 0.0
+	var sc: float = size_for(_value[k]) if _active[k] != 0 else 0.0
 	var age: float = _age[k]
 	var p: Vector3 = _position[k]
 	if age < LAND_SECONDS:
@@ -246,21 +360,20 @@ func _write_one(k: int) -> void:
 	# Each scrap lies in its own way (the place in the pool decides, nothing is drawn).
 	var turn: float = sin(float(k) * 2.4) * TURN
 	var cloth: Color = config.cloths[k % config.cloths.size()]
-	var buffer: PackedFloat32Array = _buffers[shape]
-	_buffers[shape] = PackedFloat32Array()
-	buffer[o] = cos(turn) * sc
-	buffer[o + 1] = -sin(turn) * sc
-	buffer[o + 3] = p.x
-	buffer[o + 4] = sin(turn) * sc
-	buffer[o + 5] = cos(turn) * sc
-	buffer[o + 7] = p.y
-	buffer[o + 10] = sc
-	buffer[o + 11] = p.z
-	buffer[o + 12] = cloth.r
-	buffer[o + 13] = cloth.g
-	buffer[o + 14] = cloth.b
-	buffer[o + 15] = 1.0
-	_buffers[shape] = buffer
+	_buffer[o] = cos(turn) * sc
+	_buffer[o + 1] = -sin(turn) * sc
+	_buffer[o + 3] = p.x
+	_buffer[o + 4] = sin(turn) * sc
+	_buffer[o + 5] = cos(turn) * sc
+	_buffer[o + 7] = p.y
+	_buffer[o + 10] = sc
+	_buffer[o + 11] = p.z
+	_buffer[o + 12] = cloth.r
+	_buffer[o + 13] = cloth.g
+	_buffer[o + 14] = cloth.b
+	_buffer[o + 15] = 1.0
+	_buffer[o + 16] = float(shape_for(_value[k]))
+	_buffer[o + 17] = float(k)
 
 
 static func _arc(t: float) -> float:
@@ -268,24 +381,24 @@ static func _arc(t: float) -> float:
 
 
 func _write_buffer() -> void:
-	for shape: int in _multimeshes.size():
-		if _shape_used[shape] != 0:
-			_multimeshes[shape].buffer = _buffers[shape]
-			_multimeshes[shape].visible_instance_count = _high
+	_multimesh.buffer = _buffer
+	_multimesh.visible_instance_count = _high
 	_dirty = false
 	if _active_count == 0:
 		_high = 0
 	for k: int in _high:
 		if _reset[k] != 0:
 			_reset[k] = 0
-			_multimeshes[shape_for(_value[k])].reset_instance_physics_interpolation(k)
+			_multimesh.reset_instance_physics_interpolation(k)
 
 
 func _on_enemy_killed(unit_type: StringName, at: Vector3, inside_aura: bool) -> void:
-	if inside_aura or crowd == null:
+	if crowd == null or crowd.dying_elite:
 		return
 	var type_index: int = crowd.type_index_of(unit_type)
-	if type_index < 0:
-		return
-	var unit: UnitData = crowd.unit_types[type_index]
-	drop(at, GameState.rng_combat.randi_range(unit.luz_drop_min, maxi(unit.luz_drop_min, unit.luz_drop_max)))
+	if type_index >= 0:
+		drop(at, crowd.unit_types[type_index].scraps * (config.inside_times if inside_aura else config.outside_times))
+
+
+func _on_elite_defeated(_unit_type: StringName, at: Vector3) -> void:
+	drop(at, config.elite_roll)

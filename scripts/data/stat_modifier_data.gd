@@ -83,14 +83,23 @@ enum Stat {
 	EFFECTS,
 	## Fraction of crew damage for every 10 allies alive (the General).
 	ALLY_BOND,
+	## Parte 3A. Flat: small allies that stop fighting and fetch the Retalhos.
+	GATHERERS,
+	## Above 0: the bonuses of weapon damage and of crew power trade places.
+	SWAP_DAMAGE_CREW,
+	## Flat: Remendados that fit above the limit of the sock.
+	PATCHWORK_ROOM,
+	## Flat: marks of the clock less (or more) for a Badalada; fraction: how long it lasts.
+	CHIME_MARKS,
+	CHIME_LENGTH,
 }
 
-const STAT_COUNT: int = 45
+const STAT_COUNT: int = 50
 
 ## The stats that only a horde can use.
 const HORDE_STATS: Array[Stat] = [Stat.ALLY_CAP, Stat.ALLY_DAMAGE, Stat.ALLY_HP, Stat.ALLY_ATTACK_SPEED, Stat.ALLY_SPEED,
 	Stat.TRIBE_FORCE, Stat.CONVERT_LEVEL2_CHANCE, Stat.VETERAN_POWER, Stat.CROWD_BOND, Stat.FUSE_ALWAYS, Stat.FUSION_COUNT,
-	Stat.FUSION_MAX_LEVEL, Stat.CROWD_ARMS, Stat.TEAMWORK, Stat.CREW_POWER, Stat.ALLY_BOND]
+	Stat.FUSION_MAX_LEVEL, Stat.CROWD_ARMS, Stat.TEAMWORK, Stat.CREW_POWER, Stat.ALLY_BOND, Stat.GATHERERS]
 
 @export var stat: Stat = Stat.ALLY_DAMAGE
 @export_range(-1000.0, 1000.0, 0.01) var value: float = 0.0

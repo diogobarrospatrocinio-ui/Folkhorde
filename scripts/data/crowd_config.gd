@@ -113,7 +113,7 @@ enum FusionMode { WHEN_FULL, ALWAYS }
 
 @export_group("Conversion and rewards")
 @export var ally_color: Color = Color(1.0, 0.72, 0.2)
-## Luz given instead of a conversion when the ally cap is full and no fusion is possible.
+## Retalhos given when a Tesourada cuts a thread and there is no room left in the crew.
 @export_range(0, 100, 1) var ally_cap_full_luz: int = 5
 ## Size bonus per level above 1 (+25%).
 @export_range(0.0, 2.0, 0.01) var size_per_level: float = 0.25

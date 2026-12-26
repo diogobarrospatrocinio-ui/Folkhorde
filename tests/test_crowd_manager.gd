@@ -177,7 +177,7 @@ func test_caps_are_respected() -> void:
 	crowd.free()
 
 
-func test_full_ally_cap_gives_luz_when_no_fusion_is_possible() -> void:
+func test_with_the_crew_full_a_toy_leaves_only_its_scraps() -> void:
 	var crowd: CrowdManager = _make_crowd()
 	crowd.aura_center = Vector3.ZERO
 	crowd.aura_radius = 4.0
@@ -190,7 +190,7 @@ func test_full_ally_cap_gives_luz_when_no_fusion_is_possible() -> void:
 	crowd.kill_unit(index, ALLY)
 	assert_false(crowd.is_alive(index), "enemy removed when the ally cap is full")
 	assert_eq(crowd.ally_count, 4, "ally count unchanged")
-	assert_eq(GameState.luz - luz_before, CONFIG.ally_cap_full_luz, "Luz instead of conversion")
+	assert_eq(GameState.luz - luz_before, 0, "its Retalhos are on the ground (LuzPickups), nothing goes to the pocket")
 	crowd.free()
 
 

@@ -55,5 +55,5 @@ enum Role { MELEE, RANGED, TANK, SUPPORT }
 
 @export_group("Rewards")
 @export_range(0, 100, 1) var xp_value: int = 1
-@export_range(0, 100, 1) var luz_drop_min: int = 1
-@export_range(0, 100, 1) var luz_drop_max: int = 3
+## Parts of Retalhos it leaves (LuzPickupConfig: once inside the light, twice outside).
+@export_range(0, 100, 1) var scraps: int = 1

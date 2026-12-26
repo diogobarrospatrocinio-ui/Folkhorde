@@ -368,19 +368,20 @@ func test_luz_drops_outside_the_aura_and_the_magnet_collects() -> void:
 	var enemy: int = crowd.spawn_unit(T_SAPO, ENEMY, Vector3(10.0, 0.0, 0.0))
 	crowd.kill_unit(enemy, ALLY)
 	var dropped: int = pickups.active_count()
-	assert_true(dropped >= SAPO.luz_drop_min and dropped <= SAPO.luz_drop_max, "%d pickups on the ground" % dropped)
+	assert_eq(dropped, 1, "one piece on the ground")
+	assert_eq(pickups.value_on_ground(), SAPO.scraps * LUZ_CONFIG.outside_times, "outside the light: twice as much")
 	assert_eq(GameState.luz, luz_before, "not collected yet")
-	for k: int in 30:
+	for k: int in 60:
 		pickups.step(DT)
 	assert_eq(pickups.active_count(), dropped, "far from the Guardian: they stay")
 	guardian.global_position = Vector3(9.0, 0.0, 0.0)
 	for k: int in 30:
 		pickups.step(DT)
 	assert_eq(pickups.active_count(), 0, "within 2 m they fly in")
-	assert_eq(GameState.luz - luz_before, dropped, "collected")
-	# End of wave: everything on the ground is collected.
-	pickups.drop(Vector3(-20.0, 0.0, -20.0), 3)
-	assert_eq(pickups.collect_all(), 3, "auto-collect at the end of the wave")
+	assert_eq(GameState.luz - luz_before, 2, "collected")
+	# End of wave: the piggy bank keeps half of what stayed on the ground.
+	pickups.drop(Vector3(-20.0, 0.0, -20.0), 7)
+	assert_eq(pickups.sweep(), 3, "half of it")
 	assert_eq(pickups.active_count(), 0, "ground empty")
 	# Olho da Coruja: magnet +60%.
 	GameState.stats.set_source(&"relic:olho_da_coruja", [StatModifierData.make(StatModifierData.Stat.MAGNET_RADIUS, 0.6)] as Array[StatModifierData])

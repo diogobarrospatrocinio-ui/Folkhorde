@@ -395,16 +395,13 @@ func _take_pictures() -> void:
 		await _pictures_of_the_card()
 
 
-## Squares as in the game, and a few bows and rolls (nothing in the game is worth that much yet).
+## Squares as in the game, and a few bows and rolls .
 func _drop_scraps() -> void:
 	var pickups: LuzPickups = _main.luz_pickups
-	var usual: int = pickups.config.value
 	var center: Vector3 = _main.guardian.global_position
 	for k: int in 26:
 		var way: Vector2 = Vector2.from_angle(float(k) * CrowdManager.GOLDEN_ANGLE) * (3.2 + 0.2 * float(k))
-		pickups.config.value = 10 if k % 9 == 4 else (3 if k % 5 == 2 else 1)
-		pickups.drop(center + Vector3(way.x, 0.0, way.y), 1)
-	pickups.config.value = usual
+		pickups.drop(center + Vector3(way.x, 0.0, way.y), 10 if k % 9 == 4 else (3 if k % 5 == 2 else 1))
 
 
 func _pictures_of_the_socks() -> void:

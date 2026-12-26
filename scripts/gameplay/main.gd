@@ -383,6 +383,7 @@ func start_next_wave() -> void:
 	var number: int = waves.wave_number + 1
 	if not waves.start_wave(number):
 		return
+	luz_pickups.start_wave()
 	if waves.current.is_boss_wave and waves.current.boss != null and waves.current.boss.scene != null:
 		start_boss(waves.current.boss)
 	else:
@@ -543,6 +544,7 @@ func _on_boss_defeated(node: Boss) -> void:
 	if not is_instance_valid(node):
 		level_up.release()
 		return
+	luz_pickups.rain(node.global_position)
 	if freed.data != null:
 		freed.free_boss()
 		node.go_home()
@@ -730,8 +732,7 @@ func _on_wave_finished(wave_number: int) -> void:
 	actions.clear()
 	if GameState.chosen_mode == null or GameState.chosen_mode.rests_after(wave_number):
 		guardian.heal_after_wave()
-	var collected: int = luz_pickups.collect_all()
-	print("[wave] %d ended, Luz collected at the end: %d, total Luz: %d" % [wave_number, collected, GameState.luz])
+	print("[wave] %d ended, Luz on the ground: %d, total Luz: %d" % [wave_number, luz_pickups.value_on_ground(), GameState.luz])
 	if not waves.has_next_wave():
 		_on_victory()
 		return
@@ -742,6 +743,7 @@ func _on_wave_finished(wave_number: int) -> void:
 
 func _open_shop() -> void:
 	_shop_pending = false
+	luz_pickups.sweep()
 	shop.open_shop(waves.wave_number + 1, level_up.build)
 	shop_screen.open_screen()
 	AudioManager.music.play(&"shop", &"", true)

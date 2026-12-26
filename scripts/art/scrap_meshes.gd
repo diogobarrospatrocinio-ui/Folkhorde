@@ -2,12 +2,13 @@ class_name ScrapMeshes
 extends RefCounted
 ## The drawings of the Retalhos on the ground, as flat meshes that lean back to face the camera:
 ## a square of cloth with a stitched hem, a bow and a roll of cloth. At most 60 triangles each.
-## UV.x and UV.y: see assets/shaders/scrap.gdshader.
+## UV.x: 0 = dark outline, 0.5 = cream thread, 1 = cloth; UV.y = how light the cloth is there.
+## tools/paint_scraps.sh turns them into the picture that the game draws.
 
 enum Shape { SQUARE, BOW, ROLL }
 
 ## How far they lean back (the camera looks from above).
-const LEAN: float = 0.85
+const LEAN: float = ScrapCard.LEAN
 const OUTLINE: float = 0.17
 const INK: Vector2 = Vector2(0.0, 1.0)
 const THREAD: Vector2 = Vector2(0.5, 1.0)

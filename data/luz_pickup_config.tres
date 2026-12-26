@@ -4,13 +4,23 @@
 
 [resource]
 script = ExtResource("1_luz_pickup_config")
-pool_size = 400
+inside_times = 1
+outside_times = 2
+elite_roll = 10
+boss_pieces = 16
+boss_piece_value = 2
+boss_rain_radius = 4.0
+most = 60
+scatter_radius = 0.7
+swept_share = 0.5
 magnet_radius = 2.0
 fly_speed = 14.0
 collect_radius = 0.5
-value = 1
-scatter_radius = 0.7
+gatherer_speed = 1.6
+gatherer_reach = 0.7
 size = 0.26
 bow_from = 3
 roll_from = 10
+grow_per_value = 0.02
+grow_most = 1.6
 cloths = Array[Color]([Color(0.95, 0.27, 0.3, 1), Color(0.18, 0.78, 0.76, 1), Color(1, 0.78, 0.2, 1)])

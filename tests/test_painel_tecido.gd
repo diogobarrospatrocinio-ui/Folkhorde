@@ -152,15 +152,12 @@ func test_the_patch_of_the_holey_sock_shows_the_bonus_of_the_run() -> void:
 # --- scraps on the ground ---------------------------------------------------------------------
 
 func test_the_scraps_are_light_and_the_worth_decides_the_shape() -> void:
-	for shape: int in ScrapMeshes.Shape.size():
-		var mesh: ArrayMesh = ScrapMeshes.build(shape as ScrapMeshes.Shape, 0.26)
-		var triangles: int = roundi(float((mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()) / 3.0)
-		assert_true(triangles >= 10 and triangles <= 60, "shape %d has %d triangles" % [shape, triangles])
+	assert_eq((ScrapCard.build(0.26).surface_get_arrays(0)[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(), 6, "two triangles, whatever the shape")
 	var pickups: LuzPickups = LuzPickups.new()
 	pickups.config = LUZ_CONFIG
-	assert_eq(pickups.shape_for(LUZ_CONFIG.value), ScrapMeshes.Shape.SQUARE, "the usual ones")
-	assert_eq(pickups.shape_for(LUZ_CONFIG.bow_from), ScrapMeshes.Shape.BOW, "worth more")
-	assert_eq(pickups.shape_for(LUZ_CONFIG.roll_from), ScrapMeshes.Shape.ROLL, "the best")
+	assert_eq(pickups.shape_for(1), LuzPickups.Shape.SQUARE, "the usual ones")
+	assert_eq(pickups.shape_for(LUZ_CONFIG.bow_from), LuzPickups.Shape.BOW, "worth more")
+	assert_eq(pickups.shape_for(LUZ_CONFIG.roll_from), LuzPickups.Shape.ROLL, "the best")
 	for cloth: Color in LUZ_CONFIG.cloths:
 		assert_false(cloth.h > 0.7 and cloth.h < 0.93, "never the purple of the enemies")
 	pickups.free()
@@ -171,11 +168,12 @@ func test_the_jump_of_a_scrap_changes_nothing_of_its_worth() -> void:
 	pickups.config = LUZ_CONFIG
 	runner.add_child(pickups)
 	pickups.set_physics_process(false)
-	pickups.drop(Vector3(10.0, 0.0, 0.0), 4)
+	for k: int in 4:
+		pickups.drop(Vector3(10.0, 0.0, 0.0), 1)
 	var before: int = GameState.luz
 	assert_eq(pickups.active_count(), 4, "four on the ground at once, while they still jump")
-	assert_eq(pickups.collect_all(), 4 * LUZ_CONFIG.value, "all of them count")
-	assert_eq(GameState.luz - before, 4 * LUZ_CONFIG.value, "and are paid")
+	assert_eq(pickups.sweep(), 2, "the piggy bank hands over half")
+	assert_eq(GameState.luz - before, 2, "and pays it")
 	pickups.free()
 
 
