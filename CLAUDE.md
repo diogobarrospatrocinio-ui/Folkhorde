@@ -313,6 +313,19 @@ Added in the Grande Atualização, Parte 3B (section 8 of the document):
 - **The robot** (`DodgePilot`): backs off, fetches the Retalhos when nobody will be there first, fights inside or outside the light. It still sees everything 0.3 s late and misses one attack in five. Log lines: `[eco]` (Retalhos per wave), `[hit]` (what it was doing), `[arsenal]` (damage per weapon), `[boss] … fight=Ns`.
 - `tools/fast_robot.sh DIR`: a frozen copy of the project that plays with the release template (same run tick by tick, half of the time). `tools/paths.py --project=DIR` uses it by itself. The files of the project can be edited meanwhile.
 
+Added with the powers of the socks (`docs/PODERES.md`, after Part 3B and before Etapa 12, by Diogo's request):
+- **The sock is always seen:** `CrowdConfig` group of the sight (`sight_from` = 25 allies…): free space around her, allies in front of her drawn almost clear (`front_fade`), pale outline and an arrow. The drawn units of a type are always the first ones of its MultiMesh, with no empty place between them.
+- **One power per sock, always with a warning, a meter, a word and a sound.** Gold means "now" and is never the only cue.
+  - Baby: `HazardSystem.open_for()` is both the dodge window and the gold (marks, lines and boss blows: `watch_boss_circle`, `watch_boss_line`), so they can never disagree. `scripts/systems/dodge_blast.gd`: the balloon bursts where she **was** (`DodgeBlastData`). The first mark of her first run is slower (`Main.GOLD_SEEN`).
+  - Holey: `FreedPowerData.weapon_growth`: golden threads close the holes and her weapons grow (looks only; the reach is the same).
+  - General: `scripts/systems/crew_posts.gd` (`CrewPosts`) + `CrewPostData` in `GuardianData.crew_posts`: 30, 70 and 120 allies, flag, march; it replaces "+1% every 10 allies".
+  - Common: `scripts/systems/body_patches.gd` (`BodyPatches`) + `BodyPatchData`: patches on her body that hold a whole blow. A test that hurts her sets `body_patches.patches = 0` first.
+- `scripts/juice/sock_bits.gd` + `sock_bits.gdshader` (`SockBits`: threads, hearts, patches, balloon, flag in one MultiMesh, priority 3), `scripts/ui/power_words.gd` (`PowerWords`), `scripts/ui/fabric/power_meter.gd` (`PowerMeter`), `scripts/ui/power_demo.gd` (`PowerDemo`: the scene of 4 s in "Escolha a meia").
+- First line of a ficha = the power: a sentence with its word in `[b]`, without a number.
+- `tests/sock_test.gd`: base of the tests that open the game with a sock.
+- `tools/film_socks.sh DIR [--moments=bebe:1.4,3.8] [sock …]` → pictures of each power; `FILM=OUT.mp4 tools/film_socks.sh DIR` → 10 s per sock, with sound. `tools/screenshots.sh DIR --socks=0.9,1.8` → the scenes of the choice of the sock at those seconds.
+- `docs/screenshots/poderes/`, `docs/videos/poderes.mp4`.
+
 ## 10. Autoloads
 
 `GameState` (run state, seed and RNG streams), `EventBus` (global signals), `SaveSystem`, `AudioManager`, `Settings`. Do not add autoloads without recording them here.
@@ -351,7 +364,7 @@ Added in the Grande Atualização, Parte 3B (section 8 of the document):
 | `golden_elite_appeared` | `unit_type: StringName, position: Vector3` |
 | `horde_cursed` | `count: int` (the Maldição da Cuca falls on this many allies) |
 | `challenge_completed` | `challenge_id: StringName` (Caderno de Lendas) |
-| `dodge_blast` | `position: Vector3, hits: int` (the baby sock left an attack at the last instant) |
+| `dodge_blast` | `position: Vector3, hits: int` (the balloon of a golden dodge burst; `position` = the place she left) |
 | `golden_thread_found` | `total: int, position: Vector3` (an elite or a boss left a Linha Dourada) |
 | `patchwork_sewn` | `patchwork_id: StringName, level: int` (Mesa de Costura) |
 | `patchwork_fell` | `patchwork_id: StringName, position: Vector3` (a Remendado came apart) |

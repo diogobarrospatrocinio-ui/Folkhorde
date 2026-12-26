@@ -27,6 +27,10 @@ func _shown(text: String) -> bool:
 	for node: Node in _title.select.find_children("*", "Label", true, false):
 		if (node as Label).text.contains(text):
 			return true
+	# The line of the power has a word in gold.
+	for node: Node in _title.select.find_children("*", "RichTextLabel", true, false):
+		if Fabric.plain_text((node as RichTextLabel).text).contains(Fabric.plain_text(text)):
+			return true
 	return false
 
 
