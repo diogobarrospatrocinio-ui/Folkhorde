@@ -23,6 +23,22 @@
 [ext_resource type="Resource" path="res://data/weapons/bolinhas_de_gude.tres" id="w_bolinhas_de_gude"]
 [ext_resource type="Resource" path="res://data/weapons/caixinha_de_musica.tres" id="w_caixinha_de_musica"]
 [ext_resource type="Resource" path="res://data/weapons/pistola_de_agua.tres" id="w_pistola_de_agua"]
+[ext_resource type="Resource" path="res://data/relics/meia_trocada.tres" id="r_meia_trocada"]
+[ext_resource type="Resource" path="res://data/relics/linha_infinita.tres" id="r_linha_infinita"]
+[ext_resource type="Resource" path="res://data/relics/relogio_adiantado.tres" id="r_relogio_adiantado"]
+[ext_resource type="Resource" path="res://data/relics/cartola.tres" id="r_cartola"]
+[ext_resource type="Resource" path="res://data/relics/ima_de_geladeira.tres" id="r_ima_de_geladeira"]
+[ext_resource type="Resource" path="res://data/relics/coroa_de_papel.tres" id="r_coroa_de_papel"]
+[ext_resource type="Resource" path="res://data/relics/oculos_raio_x.tres" id="r_oculos_raio_x"]
+[ext_resource type="Resource" path="res://data/relics/capa_de_heroi.tres" id="r_capa_de_heroi"]
+[ext_resource type="Resource" path="res://data/relics/fone_de_ouvido.tres" id="r_fone_de_ouvido"]
+[ext_resource type="Resource" path="res://data/relics/medalha_do_cofrinho.tres" id="r_medalha_do_cofrinho"]
+[ext_resource type="Resource" path="res://data/relics/buzina_de_bicicleta.tres" id="r_buzina_de_bicicleta"]
+[ext_resource type="Resource" path="res://data/relics/travesseiro_de_penas.tres" id="r_travesseiro_de_penas"]
+[ext_resource type="Resource" path="res://data/relics/sapo_catador.tres" id="r_sapo_catador"]
+[ext_resource type="Resource" path="res://data/relics/bolso_fundo.tres" id="r_bolso_fundo"]
+[ext_resource type="Resource" path="res://data/relics/vassourinha.tres" id="r_vassourinha"]
+[ext_resource type="Resource" path="res://data/relics/luneta_de_papelao.tres" id="r_luneta_de_papelao"]
 [ext_resource type="Resource" path="res://data/relics/cabo_de_guerra.tres" id="r_cabo_de_guerra"]
 [ext_resource type="Resource" path="res://data/relics/corda_de_pular.tres" id="r_corda_de_pular"]
 [ext_resource type="Resource" path="res://data/relics/bandeirinha.tres" id="r_bandeirinha"]
@@ -80,7 +96,7 @@
 
 [resource]
 script = ExtResource("1_config")
-relics = Array[ExtResource("2_relic")]([ExtResource("r_dente_do_lobisomem"), ExtResource("r_escama_da_iara"), ExtResource("r_casco_do_jabuti"), ExtResource("r_olho_da_coruja"), ExtResource("r_pena_do_uirapuru"), ExtResource("r_presa_de_onca"), ExtResource("r_seiva_de_jatoba"), ExtResource("r_corda_de_tucum"), ExtResource("r_brasa_de_angico"), ExtResource("r_cipo_trancado"), ExtResource("r_cuia_de_farinha"), ExtResource("r_esteira_de_palha"), ExtResource("r_osso_dos_antigos"), ExtResource("r_moeda_de_malasartes"), ExtResource("r_pimenta_malagueta"), ExtResource("r_gorro_do_saci"), ExtResource("r_cocar_do_cacique"), ExtResource("r_fogueira_dos_ancestrais"), ExtResource("r_figa_de_guine"), ExtResource("r_curare"), ExtResource("r_espelho_dagua"), ExtResource("r_tacho_de_barro"), ExtResource("r_berrante"), ExtResource("r_corrente_da_mula"), ExtResource("r_muiraquita"), ExtResource("r_cachimbo_do_saci"), ExtResource("r_ticao"), ExtResource("r_cesto_de_palha"), ExtResource("r_fogo_fatuo"), ExtResource("r_lua_cheia"), ExtResource("r_voto_de_silencio"), ExtResource("r_colar_de_dentes"), ExtResource("r_coracao_de_brasa"), ExtResource("r_mascara_da_caipora"), ExtResource("r_altar_portatil"), ExtResource("r_pele_de_sucuri"), ExtResource("r_pacto_com_a_noite"), ExtResource("r_coracao_da_mata"), ExtResource("r_olho_do_boitata"), ExtResource("r_lua_nova"), ExtResource("r_cabo_de_guerra"), ExtResource("r_corda_de_pular"), ExtResource("r_bandeirinha"), ExtResource("r_soldadinho_de_chumbo"), ExtResource("r_linha_magica"), ExtResource("r_buraco_sem_fundo"), ExtResource("r_chupeta"), ExtResource("r_mamadeira")])
+relics = Array[ExtResource("2_relic")]([ExtResource("r_dente_do_lobisomem"), ExtResource("r_escama_da_iara"), ExtResource("r_casco_do_jabuti"), ExtResource("r_olho_da_coruja"), ExtResource("r_pena_do_uirapuru"), ExtResource("r_presa_de_onca"), ExtResource("r_seiva_de_jatoba"), ExtResource("r_corda_de_tucum"), ExtResource("r_brasa_de_angico"), ExtResource("r_cipo_trancado"), ExtResource("r_cuia_de_farinha"), ExtResource("r_esteira_de_palha"), ExtResource("r_osso_dos_antigos"), ExtResource("r_moeda_de_malasartes"), ExtResource("r_pimenta_malagueta"), ExtResource("r_gorro_do_saci"), ExtResource("r_cocar_do_cacique"), ExtResource("r_fogueira_dos_ancestrais"), ExtResource("r_figa_de_guine"), ExtResource("r_curare"), ExtResource("r_espelho_dagua"), ExtResource("r_tacho_de_barro"), ExtResource("r_berrante"), ExtResource("r_corrente_da_mula"), ExtResource("r_muiraquita"), ExtResource("r_cachimbo_do_saci"), ExtResource("r_ticao"), ExtResource("r_cesto_de_palha"), ExtResource("r_fogo_fatuo"), ExtResource("r_lua_cheia"), ExtResource("r_voto_de_silencio"), ExtResource("r_colar_de_dentes"), ExtResource("r_coracao_de_brasa"), ExtResource("r_mascara_da_caipora"), ExtResource("r_altar_portatil"), ExtResource("r_pele_de_sucuri"), ExtResource("r_pacto_com_a_noite"), ExtResource("r_coracao_da_mata"), ExtResource("r_olho_do_boitata"), ExtResource("r_lua_nova"), ExtResource("r_cabo_de_guerra"), ExtResource("r_corda_de_pular"), ExtResource("r_bandeirinha"), ExtResource("r_soldadinho_de_chumbo"), ExtResource("r_linha_magica"), ExtResource("r_buraco_sem_fundo"), ExtResource("r_chupeta"), ExtResource("r_mamadeira"), ExtResource("r_meia_trocada"), ExtResource("r_linha_infinita"), ExtResource("r_relogio_adiantado"), ExtResource("r_cartola"), ExtResource("r_ima_de_geladeira"), ExtResource("r_coroa_de_papel"), ExtResource("r_oculos_raio_x"), ExtResource("r_capa_de_heroi"), ExtResource("r_fone_de_ouvido"), ExtResource("r_medalha_do_cofrinho"), ExtResource("r_buzina_de_bicicleta"), ExtResource("r_travesseiro_de_penas"), ExtResource("r_sapo_catador"), ExtResource("r_bolso_fundo"), ExtResource("r_vassourinha"), ExtResource("r_luneta_de_papelao")])
 totems = Array[ExtResource("3_totem")]([ExtResource("t_sapo"), ExtResource("t_morcego"), ExtResource("t_onca"), ExtResource("t_saci"), ExtResource("t_curupira"), ExtResource("t_mula")])
 tribes = ExtResource("tribes")
 vendor = ExtResource("vendor")

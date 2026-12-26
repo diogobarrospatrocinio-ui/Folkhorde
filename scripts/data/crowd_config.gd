@@ -103,6 +103,9 @@ enum FusionMode { WHEN_FULL, ALWAYS }
 @export_range(2, 10, 1) var fusion_count: int = 3
 @export_range(1, 10, 1) var max_level: int = 3
 ## Below this many allies, StatModifierData.Stat.LONE_HUNTER makes the weapons stronger.
+## WEALTH counts once for every this many Retalhos kept, up to this much damage in all.
+@export_range(1, 500, 1) var wealth_step: int = 10
+@export_range(0.0, 5.0, 0.05) var wealth_most: float = 0.6
 @export_range(0, 200, 1) var lone_allies: int = 40
 ## StatModifierData.Stat.CROWD_BOND counts once for every group of this many living allies.
 @export_range(1, 100, 1) var bond_allies: int = 10

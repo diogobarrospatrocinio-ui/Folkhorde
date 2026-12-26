@@ -17,6 +17,11 @@ interval = 20.0
 min_force = 100
 action = SubResource("Action_1")
 
+[sub_resource type="Resource" id="Cost"]
+script = ExtResource("2_stat_modifier_data")
+stat = 42
+value = -0.12
+
 [resource]
 script = ExtResource("1_relic_data")
 id = &"coracao_da_mata"
@@ -27,6 +32,6 @@ short_key = &"RELIC_CORACAO_DA_MATA_SHORT"
 paths = Array[StringName]([&"multidao"])
 rarity = 3
 base_price = 64
-modifiers = Array[ExtResource("2_stat_modifier_data")]([])
+modifiers = Array[ExtResource("2_stat_modifier_data")]([SubResource("Cost")])
 while_force_at_least = 0
 triggers = Array[ExtResource("3_trigger_effect_data")]([SubResource("Trigger_1")])

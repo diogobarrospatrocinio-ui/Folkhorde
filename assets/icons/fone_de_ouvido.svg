@@ -1,0 +1,16 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 128 128'>
+<path d='M24 78 V64 A40 40 0 0 1 104 64 V78' fill='none' stroke='#160d1c' stroke-width='21.0' stroke-linecap='round' stroke-linejoin='round'/>
+<ellipse cx='24.0' cy='86.0' rx='15.0' ry='24.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<ellipse cx='104.0' cy='86.0' rx='15.0' ry='24.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<path d='M60 70 V96 M60 70 L78 64 V90' fill='none' stroke='#160d1c' stroke-width='15.0' stroke-linecap='round' stroke-linejoin='round'/>
+<circle cx='54.0' cy='98.0' r='8.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<circle cx='72.0' cy='92.0' r='8.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<path d='M24 78 V64 A40 40 0 0 1 104 64 V78' fill='none' stroke='#54465f' stroke-width='12.0' stroke-linecap='round' stroke-linejoin='round'/>
+<ellipse cx='24.0' cy='86.0' rx='15.0' ry='24.0' fill='#2fc4ad'/>
+<ellipse cx='33.0' cy='86.0' rx='8.0' ry='18.0' fill='#13776f'/>
+<ellipse cx='104.0' cy='86.0' rx='15.0' ry='24.0' fill='#2fc4ad'/>
+<ellipse cx='95.0' cy='86.0' rx='8.0' ry='18.0' fill='#13776f'/>
+<path d='M60 70 V96 M60 70 L78 64 V90' fill='none' stroke='#ffc53d' stroke-width='6.0' stroke-linecap='round' stroke-linejoin='round'/>
+<circle cx='54.0' cy='98.0' r='8.0' fill='#ffc53d'/>
+<circle cx='72.0' cy='92.0' r='8.0' fill='#ffc53d'/>
+</svg>

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="RelicData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/relic_data.gd" id="1_relic"]
+[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat"]
+[ext_resource type="Texture2D" path="res://assets/icons/cartola.svg" id="icon"]
+
+[sub_resource type="Resource" id="N0"]
+script = ExtResource("2_stat")
+stat = 16
+value = 0.75
+
+[sub_resource type="Resource" id="N1"]
+script = ExtResource("2_stat")
+stat = 13
+value = -0.3
+
+[resource]
+script = ExtResource("1_relic")
+id = &"cartola"
+name_key = &"RELIC_CARTOLA_NAME"
+icon = ExtResource("icon")
+rarity = 3
+base_price = 66
+paths = Array[StringName]([&"armas"])
+modifiers = Array[ExtResource("2_stat")]([SubResource("N0"), SubResource("N1")])

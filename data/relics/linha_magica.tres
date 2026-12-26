@@ -9,6 +9,11 @@ script = ExtResource("mod")
 stat = 35
 value = 0.4
 
+[sub_resource type="Resource" id="Cost"]
+script = ExtResource("mod")
+stat = 14
+value = -0.08
+
 [resource]
 script = ExtResource("relic")
 id = &"linha_magica"
@@ -18,4 +23,4 @@ description_key = &""
 rarity = 2
 base_price = 42
 guardians = Array[StringName]([&"jaci"])
-modifiers = Array[ExtResource("mod")]([SubResource("M0")])
+modifiers = Array[ExtResource("mod")]([SubResource("M0"), SubResource("Cost")])

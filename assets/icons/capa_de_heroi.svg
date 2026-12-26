@@ -1,0 +1,12 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 128 128'>
+<path d='M36 24 Q64 40 92 24 L118 108 Q100 98 84 114 Q64 98 44 114 Q28 98 10 108 Z' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<circle cx='42.0' cy='24.0' r='8.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<circle cx='86.0' cy='24.0' r='8.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<path d='M42 24 Q64 38 86 24' fill='none' stroke='#160d1c' stroke-width='14.0' stroke-linecap='round' stroke-linejoin='round'/>
+<path d='M36 24 Q64 40 92 24 L118 108 Q100 98 84 114 Q64 98 44 114 Q28 98 10 108 Z' fill='#e2402f'/>
+<path d='M64 34 Q80 32 92 24 L118 108 Q100 98 84 114 Q74 106 64 106 Z' fill='#a4231f'/>
+<polygon points='64.0,52.0 69.3,64.7 83.0,65.8 72.6,74.8 75.8,88.2 64.0,81.0 52.2,88.2 55.4,74.8 45.0,65.8 58.7,64.7' fill='#ffc53d'/>
+<circle cx='42.0' cy='24.0' r='8.0' fill='#ffc53d'/>
+<circle cx='86.0' cy='24.0' r='8.0' fill='#ffc53d'/>
+<path d='M42 24 Q64 38 86 24' fill='none' stroke='#d98a17' stroke-width='5.0' stroke-linecap='round' stroke-linejoin='round'/>
+</svg>

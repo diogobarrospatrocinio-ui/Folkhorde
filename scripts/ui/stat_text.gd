@@ -21,7 +21,8 @@ const FLAT: Array[StatModifierData.Stat] = [
 ## Less is better.
 const LOW_IS_GOOD: Array[StatModifierData.Stat] = [
 	StatModifierData.Stat.GUARDIAN_DAMAGE_TAKEN, StatModifierData.Stat.ABILITY_COOLDOWN,
-	StatModifierData.Stat.SHOP_PRICE, StatModifierData.Stat.ENEMY_COUNT, StatModifierData.Stat.FUSION_COUNT]
+	StatModifierData.Stat.SHOP_PRICE, StatModifierData.Stat.ENEMY_COUNT, StatModifierData.Stat.FUSION_COUNT,
+	StatModifierData.Stat.CHIME_MARKS]
 ## Shown the other way round: less damage taken is more armour.
 const INVERTED: Array[StatModifierData.Stat] = [StatModifierData.Stat.GUARDIAN_DAMAGE_TAKEN]
 
@@ -65,13 +66,15 @@ static func number(value: float) -> String:
 ## How many units, not a share of something.
 const COUNTS: Array[StatModifierData.Stat] = [
 	StatModifierData.Stat.TRIBE_FORCE, StatModifierData.Stat.FUSION_COUNT, StatModifierData.Stat.FUSION_MAX_LEVEL,
-	StatModifierData.Stat.DODGE_HEAL]
+	StatModifierData.Stat.DODGE_HEAL, StatModifierData.Stat.GATHERERS, StatModifierData.Stat.PATCHWORK_ROOM, StatModifierData.Stat.CHIME_MARKS]
+## Rules that are simply on.
+const SWITCHES: Array[StatModifierData.Stat] = [StatModifierData.Stat.FUSE_ALWAYS, StatModifierData.Stat.SWAP_DAMAGE_CREW]
 
 
 ## The number of a card, always with its sign: "+12%", "-1", "+0,1 s". Empty for a rule that is
 ## simply on.
 static func big_number(stat: StatModifierData.Stat, value: float) -> String:
-	if stat == StatModifierData.Stat.FUSE_ALWAYS:
+	if SWITCHES.has(stat):
 		return ""
 	if ATTRIBUTES.has(stat):
 		return amount(stat, value)

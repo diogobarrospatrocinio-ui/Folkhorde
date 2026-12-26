@@ -6,6 +6,7 @@ const ARENA: ArenaData = preload("res://data/arenas/arena_default.tres")
 const DRUM: WeaponData = preload("res://data/weapons/tambor_de_guerra.tres")
 const SCRAPS: LuzPickupConfig = preload("res://data/luz_pickup_config.tres")
 const CROWD: CrowdConfig = preload("res://data/crowd_config.tres")
+const SHOP: ShopConfig = preload("res://data/shop_config.tres")
 const BABY: GuardianData = preload("res://data/guardians/bebe.tres")
 
 
@@ -155,6 +156,70 @@ func test_the_catchers_stop_fighting_and_bring_the_scraps() -> void:
 	crowd.free()
 	GameState.start_run(0)
 	await tree().process_frame
+
+
+# --- 7.2: finds that change the run -----------------------------------------------------------
+
+func _wear(ids: Array[String]) -> void:
+	GameState.stats.clear()
+	for id: String in ids:
+		var find: RelicData = load("res://data/relics/%s.tres" % id) as RelicData
+		GameState.stats.set_source(RelicSystem.source_of(find), find.modifiers)
+
+
+func test_the_swapped_sock_trades_the_two_bonuses() -> void:
+	const DAMAGE: StatModifierData.Stat = StatModifierData.Stat.WEAPON_DAMAGE
+	const CREW: StatModifierData.Stat = StatModifierData.Stat.CREW_POWER
+	_wear(["voto_de_silencio"] as Array[String])
+	assert_almost(GameState.stats.value(DAMAGE), 0.35, 0.001, "weapons")
+	var swap: RelicData = load("res://data/relics/meia_trocada.tres") as RelicData
+	assert_almost(GameState.stats.value_with(DAMAGE, RelicSystem.source_of(swap), swap.modifiers, 1.0), -0.2, 0.001, "the shop shows it before")
+	assert_almost(GameState.stats.value_with(CREW, RelicSystem.source_of(swap), swap.modifiers, 1.0), 0.35, 0.001, "both of them")
+	_wear(["voto_de_silencio", "meia_trocada"] as Array[String])
+	assert_almost(GameState.stats.value(DAMAGE), -0.2, 0.001, "they traded")
+	assert_almost(GameState.stats.value(CREW), 0.35, 0.001, "places")
+	assert_almost(GameState.stats.lasting(CREW), 0.35, 0.001, "in the panel too")
+	assert_almost(GameState.stats.value_with(CREW, &"new", [StatModifierData.make(DAMAGE, 0.1)] as Array[StatModifierData], 1.0), 0.45, 0.001, "what is bought next as well")
+	GameState.stats.clear()
+
+
+func test_the_fast_clock_needs_eight_marks_and_rings_half_as_long() -> void:
+	GameState.start_run(5)
+	var clock: ChimeSystem = ChimeSystem.new()
+	clock.config = load("res://data/chime_config.tres") as ChimeConfig
+	runner.add_child(clock)
+	clock.set_physics_process(false)
+	clock.wear(clock.config.chimes[0])
+	var usual: float = clock.duration()
+	_wear(["relogio_adiantado"] as Array[String])
+	assert_eq(clock.needed(), 8, "eight marks")
+	assert_almost(clock.duration(), usual * 0.5, 0.001, "half as long")
+	assert_almost(clock.filled(), 4.0 / 12.0, 0.001, "the face starts four hours ahead")
+	clock.fill(8.0)
+	assert_almost(clock.marks, 8.0, 0.001, "full with eight")
+	assert_almost(clock.filled(), 1.0, 0.001, "and shows it")
+	clock.free()
+	GameState.start_run(0)
+
+
+func test_the_medal_likes_a_full_pocket() -> void:
+	var crowd: CrowdManager = _crowd()
+	crowd.wealth = 0.01
+	GameState.luz = 95
+	assert_almost(crowd.crowd_factor(), 1.09, 0.001, "1% for every 10")
+	GameState.luz = 5000
+	assert_almost(crowd.crowd_factor(), 1.0 + CROWD.wealth_most, 0.001, "with a limit")
+	GameState.luz = 0
+	crowd.free()
+
+
+func test_every_new_legendary_is_one_of_a_kind() -> void:
+	var legendary: int = 0
+	for find: RelicData in SHOP.relics:
+		if find.rarity == RelicData.Rarity.LEGENDARY:
+			legendary += 1
+			assert_eq(find.copy_limit(), 1, "%s: one at most" % find.id)
+	assert_eq(legendary, 16, "12 new ones and the 4 there were")
 
 
 func _triangles(mesh: Mesh) -> int:

@@ -92,9 +92,13 @@ enum Stat {
 	## Flat: marks of the clock less (or more) for a Badalada; fraction: how long it lasts.
 	CHIME_MARKS,
 	CHIME_LENGTH,
+	## Fraction of damage (horde and weapons) for every CrowdConfig.wealth_step Retalhos kept.
+	WEALTH,
+	## Fraction: more of what the piggy bank sweeps is handed over.
+	SWEEP_SHARE,
 }
 
-const STAT_COUNT: int = 50
+const STAT_COUNT: int = 52
 
 ## The stats that only a horde can use.
 const HORDE_STATS: Array[Stat] = [Stat.ALLY_CAP, Stat.ALLY_DAMAGE, Stat.ALLY_HP, Stat.ALLY_ATTACK_SPEED, Stat.ALLY_SPEED,

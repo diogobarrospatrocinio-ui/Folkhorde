@@ -17,6 +17,11 @@ when = 4
 interval = 1.0
 action = SubResource("Action_1")
 
+[sub_resource type="Resource" id="Cost"]
+script = ExtResource("2_stat_modifier_data")
+stat = 1
+value = -5.0
+
 [resource]
 script = ExtResource("1_relic_data")
 id = &"fogueira_dos_ancestrais"
@@ -28,6 +33,6 @@ paths = Array[StringName]([&"multidao", &"veteranos"])
 needs_allies = true
 rarity = 1
 base_price = 30
-modifiers = Array[ExtResource("2_stat_modifier_data")]([])
+modifiers = Array[ExtResource("2_stat_modifier_data")]([SubResource("Cost")])
 while_force_at_least = 0
 triggers = Array[ExtResource("3_trigger_effect_data")]([SubResource("Trigger_1")])

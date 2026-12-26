@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="RelicData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/relic_data.gd" id="1_relic"]
+[ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat"]
+[ext_resource type="Texture2D" path="res://assets/icons/fone_de_ouvido.svg" id="icon"]
+
+[sub_resource type="Resource" id="N0"]
+script = ExtResource("2_stat")
+stat = 30
+value = 0.02
+
+[sub_resource type="Resource" id="N1"]
+script = ExtResource("2_stat")
+stat = 1
+value = -40.0
+
+[resource]
+script = ExtResource("1_relic")
+id = &"fone_de_ouvido"
+name_key = &"RELIC_FONE_DE_OUVIDO_NAME"
+icon = ExtResource("icon")
+rarity = 3
+base_price = 60
+paths = Array[StringName]([&"armas", &"fogo", &"controle"])
+needs_allies = true
+modifiers = Array[ExtResource("2_stat")]([SubResource("N0"), SubResource("N1")])

@@ -185,7 +185,7 @@ func test_locked_content_stays_out_of_the_pools() -> void:
 	assert_eq(shop._relic_pool([]).size(), 34 - 1, "a new player already sees most relics")
 	SaveSystem.unlock_everything()
 	build.locked = SaveSystem.locked_content()
-	assert_eq(shop._relic_pool([]).size(), 40, "40 with everything unlocked")
+	assert_eq(shop._relic_pool([]).size(), 56, "56 with everything unlocked")
 	assert_eq(shop._weapon_pool([]).size(), SHOP.weapons.size(), "every weapon")
 	assert_eq(CardDraw.candidates(LEVEL_UP, build).size(), LEVEL_UP.boons.size() + LEVEL_UP.attributes.size(), "every card")
 	shop.free()

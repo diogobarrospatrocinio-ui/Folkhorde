@@ -227,10 +227,15 @@ func sweep() -> int:
 			swept_found += _value[k]
 		_release(k)
 	gatherers.stop()
-	swept_given = floori(float(swept_found) * config.swept_share)
+	swept_given = floori(float(swept_found) * swept_share())
 	_collect(arriving + swept_given)
 	_write_buffer()
 	return arriving + swept_given
+
+
+## Share of the ground that is handed over (the find Vassourinha raises it).
+func swept_share() -> float:
+	return clampf(config.swept_share + GameState.stats.value(StatModifierData.Stat.SWEEP_SHARE), 0.0, 1.0)
 
 
 ## A new wave: what was collected in it starts from zero.

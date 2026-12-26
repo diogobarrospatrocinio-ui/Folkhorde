@@ -13,7 +13,7 @@ const SOURCE: StringName = &"chime"
 @export var config: ChimeConfig
 
 var chime: ChimeData
-## 0 .. config.marks.
+## 0 .. needed().
 var marks: float = 0.0
 var arena: Arena
 var waves: WaveManager
@@ -86,21 +86,26 @@ func step(delta: float) -> void:
 
 
 func is_ready() -> bool:
-	return chime != null and not off and marks >= float(config.marks) and active_left <= 0.0
+	return chime != null and not off and marks >= float(needed()) and active_left <= 0.0
 
 
-## 0 .. 1.
+## Marks that ring the Badalada (the find Relógio Adiantado takes some away).
+func needed() -> int:
+	return maxi(config.marks + roundi(GameState.stats.value(StatModifierData.Stat.CHIME_MARKS)), 1)
+
+
+## 0 .. 1, as the face of the clock shows it: a clock that needs fewer marks starts ahead.
 func filled() -> float:
-	return clampf(marks / float(config.marks), 0.0, 1.0)
+	return clampf((marks + float(config.marks - needed())) / float(config.marks), 0.0, 1.0)
 
 
 ## Turns the hand of the clock by [param amount] marks. It rests while the Badalada rings.
 func fill(amount: float) -> void:
-	if chime == null or off or active_left > 0.0 or marks >= float(config.marks) or amount <= 0.0:
+	if chime == null or off or active_left > 0.0 or marks >= float(needed()) or amount <= 0.0:
 		return
 	var before: int = floori(marks)
-	marks = minf(marks + amount * GameState.stats.multiplier(StatModifierData.Stat.CLOCK_SPEED), float(config.marks))
-	if marks >= float(config.marks):
+	marks = minf(marks + amount * GameState.stats.multiplier(StatModifierData.Stat.CLOCK_SPEED), float(needed()))
+	if marks >= float(needed()):
 		AudioManager.play_sfx(&"clock_ready")
 	elif floori(marks) > before:
 		AudioManager.play_sfx(&"clock_tick", 0.9 + 0.03 * marks)
@@ -110,7 +115,7 @@ func fill(amount: float) -> void:
 func use() -> bool:
 	if not is_ready() or guardian.is_dead():
 		return false
-	marks = float(config.marks) * clampf(GameState.stats.value(StatModifierData.Stat.OFFERING_ECHO), 0.0, 0.9)
+	marks = float(needed()) * clampf(GameState.stats.value(StatModifierData.Stat.OFFERING_ECHO), 0.0, 0.9)
 	_begin_use(duration())
 	_event()
 	EventBus.chime_rang.emit(chime.id)
@@ -123,7 +128,7 @@ func use() -> bool:
 
 
 func duration() -> float:
-	return chime.duration * GameState.stats.multiplier(StatModifierData.Stat.OFFERING_POWER)
+	return chime.duration * GameState.stats.multiplier(StatModifierData.Stat.OFFERING_POWER) * GameState.stats.multiplier(StatModifierData.Stat.CHIME_LENGTH)
 
 
 ## The wave is over (or the run): everything goes back to normal and the visitors go home.

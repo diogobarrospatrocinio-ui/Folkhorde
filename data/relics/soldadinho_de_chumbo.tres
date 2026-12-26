@@ -29,6 +29,11 @@ every_nth = 1
 interval = 9.0
 action = SubResource("Action")
 
+[sub_resource type="Resource" id="Cost"]
+script = ExtResource("mod")
+stat = 1
+value = -6.0
+
 [resource]
 script = ExtResource("relic")
 id = &"soldadinho_de_chumbo"
@@ -39,5 +44,5 @@ short_key = &"RELIC_SOLDADINHO_DE_CHUMBO_SHORT"
 rarity = 1
 base_price = 30
 guardians = Array[StringName]([&"general"])
-modifiers = Array[ExtResource("mod")]([])
+modifiers = Array[ExtResource("mod")]([SubResource("Cost")])
 triggers = Array[ExtResource("trigger")]([SubResource("Trigger")])

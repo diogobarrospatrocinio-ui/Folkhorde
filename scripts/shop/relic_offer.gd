@@ -35,7 +35,12 @@ func kind_words() -> PackedStringArray:
 
 func card_lines(_build: RunBuild = null) -> Array[EffectLine]:
 	if relic.short_key != &"":
-		return RuleText.lines(relic.short_key, relic)
+		# A rule of its own, and what it costs.
+		var lines: Array[EffectLine] = RuleText.lines(relic.short_key, relic)
+		for line: EffectLine in EffectLine.of_all(relic.modifiers):
+			if line.mood == EffectLine.Mood.LOSS:
+				lines.append(line)
+		return lines
 	return EffectLine.pick_two(EffectLine.of_all(relic.modifiers))
 
 

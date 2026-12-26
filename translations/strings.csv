@@ -801,8 +801,8 @@ EVOLUTION_TAMBOR_DO_LOBISOMEM_SHORT,Alcança todos,Reaches everyone
 EVOLUTION_REDE_DA_IARA_SHORT,Prende e puxa todos,Ties and pulls all
 EVOLUTION_TRILHA_DO_BOITATA_SHORT,Trem de fogo,Train of fire
 EVOLUTION_DARDO_DA_CORUJA_SHORT,Tiro que ricocheteia,Shots that ricochet
-RELIC_CACHIMBO_DO_SACI_SHORT,{triggers.0.action.radius} m|de redemoinho / a cada {triggers.0.interval} s,{triggers.0.action.radius} m|whirlwind / every {triggers.0.interval} s
-RELIC_CORACAO_DA_MATA_SHORT,Tesourada grátis / a cada {triggers.0.interval} s com {triggers.0.min_force} de Força,Free Snip / every {triggers.0.interval} s with {triggers.0.min_force} Force
+RELIC_CACHIMBO_DO_SACI_SHORT,{triggers.0.interval} s|entre redemoinhos,{triggers.0.interval} s|between whirlwinds
+RELIC_CORACAO_DA_MATA_SHORT,{triggers.0.interval} s|entre Tesouradas grátis …,{triggers.0.interval} s|between free Snips …
 RELIC_CORDA_DE_PULAR_SHORT,"+{triggers.0.action.modifiers.0.value%}|de ritmo / {triggers.0.action.seconds} s, a cada {triggers.0.every_nth} amigos","+{triggers.0.action.modifiers.0.value%}|rhythm / {triggers.0.action.seconds} s, every {triggers.0.every_nth} toys"
 RELIC_FOGO_FATUO_SHORT,{triggers.0.action.damage}|de dano em volta / quando um aliado cai,{triggers.0.action.damage}|damage around / when an ally falls
 RELIC_FOGUEIRA_DOS_ANCESTRAIS_SHORT,+{triggers.0.action.amount}|de vida por segundo / na turma perto de você,+{triggers.0.action.amount}|life per second / for the crew near you
@@ -856,7 +856,7 @@ SHORT_WAVE_HEAL,de cura entre as ondas,healing between waves
 SHORT_SHOP_PRICE,nos preços da loja,on shop prices
 SHORT_ENEMY_COUNT,de inimigos,more enemies
 SHORT_CROWD_BOND,de dano seu e da turma a cada {bond_allies} aliados,your and crew damage per {bond_allies} allies
-SHORT_LONE_HUNTER,de dano das armas por aliado que faltar para {lone_allies},weapon damage per ally short of {lone_allies}
+SHORT_LONE_HUNTER,de dano por aliado que faltar para {lone_allies},damage per ally short of {lone_allies}
 SHORT_FUSE_ALWAYS,Iguais viram Grandão na hora,Equal toys become a Big One at once
 SHORT_FUSION_COUNT,para um Grandão,for a Big One
 SHORT_FUSION_MAX_LEVEL,nível de Grandão,Big One level
@@ -971,3 +971,39 @@ DAMAGE_TITLE,Quem causou o dano,Who dealt the damage
 DAMAGE_CREW,Turma,Crew
 DAMAGE_REST,Outros,Others
 END_RECORD,recorde!,record!
+RELIC_MEIA_TROCADA_NAME,Meia Trocada,Swapped Sock
+RELIC_LINHA_INFINITA_NAME,Linha Infinita,Endless Thread
+RELIC_RELOGIO_ADIANTADO_NAME,Relógio Adiantado,Fast Clock
+RELIC_CARTOLA_NAME,Cartola de Mágico,Magician's Hat
+RELIC_IMA_DE_GELADEIRA_NAME,Ímã de Geladeira,Fridge Magnet
+RELIC_COROA_DE_PAPEL_NAME,Coroa de Papel,Paper Crown
+RELIC_OCULOS_RAIO_X_NAME,Óculos de Raio X,X-Ray Glasses
+RELIC_CAPA_DE_HEROI_NAME,Capa de Herói,Hero Cape
+RELIC_FONE_DE_OUVIDO_NAME,Fone de Ouvido,Headphones
+RELIC_MEDALHA_DO_COFRINHO_NAME,Medalha do Cofrinho,Piggy Bank Medal
+RELIC_BUZINA_DE_BICICLETA_NAME,Buzina de Bicicleta,Bicycle Horn
+RELIC_TRAVESSEIRO_DE_PENAS_NAME,Travesseiro de Penas,Feather Pillow
+RELIC_SAPO_CATADOR_NAME,Sapo Catador,Fetching Frog
+RELIC_BOLSO_FUNDO_NAME,Bolso Fundo,Deep Pocket
+RELIC_VASSOURINHA_NAME,Vassourinha,Little Broom
+RELIC_LUNETA_DE_PAPELAO_NAME,Luneta de Papelão,Cardboard Spyglass
+RELIC_BUZINA_DE_BICICLETA_DESC,Toda Badalada começa com uma Tesourada grátis em volta de você.,Every Midnight Strike begins with a free Snip around you.
+RELIC_BUZINA_DE_BICICLETA_SHORT,Tesourada grátis / em toda Badalada,Free Snip / on every Midnight Strike
+RULE_GATHERERS,{v} aliados pequenos param de lutar e trazem os Retalhos até você,{v} small allies stop fighting and bring the Scraps to you
+RULE_SWAP_DAMAGE_CREW,Os bônus de Dano das armas e de Força da turma trocam de lugar,The bonuses of weapon Damage and Crew strength trade places
+RULE_PATCHWORK_ROOM,Cabe mais {v} Remendado,{v} more Patchwork fits
+RULE_CHIME_MARKS_LESS,O relógio da Badalada enche com {v} marcas a menos,The clock of the Midnight Strike fills with {v} marks less
+RULE_CHIME_LENGTH_LESS,A Badalada dura {v%} menos tempo,The Midnight Strike lasts {v%} less time
+RULE_WEALTH,"Turma e armas causam {v%} mais dano a cada {wealth_step} Retalhos guardados, até {wealth_most%}","Crew and weapons deal {v%} more damage for every {wealth_step} Scraps kept, up to {wealth_most%}"
+RULE_SWEEP_SHARE,"No fim da onda, o Cofrinho entrega mais {v%} do que varreu",At the end of the wave the Piggy Bank hands over {v%} more of what it swept
+RULE_WEAPON_REPEAT,{v%} de chance de a arma golpear duas vezes seguidas,{v%} chance that a weapon strikes twice in a row
+RULE_SHOP_PRICE,Tudo na loja custa {v%} mais,Everything in the shop costs {v%} more
+RULE_MAGNET_RADIUS_LESS,Puxa Retalhos {v%} mais de perto,Pulls Scraps from {v%} nearer
+SHORT_GATHERERS,aliados buscam Retalhos em vez de lutar,allies fetch Scraps instead of fighting
+SHORT_SWAP_DAMAGE_CREW,Dano das armas e Força da turma trocam de bônus,Weapon Damage and Crew strength trade bonuses
+SHORT_PATCHWORK_ROOM,vaga de Remendado,Patchwork place
+SHORT_CHIME_MARKS,marcas para tocar,marks to ring
+SHORT_CHIME_LENGTH,de duração,duration
+SHORT_WEALTH,de dano a cada {wealth_step} Retalhos guardados,damage per {wealth_step} Scraps kept
+SHORT_SWEEP_SHARE,do que o Cofrinho varre,of what the Piggy Bank sweeps
+SHORT_WEAPON_REPEAT,de chance de golpe duplo,chance to strike twice

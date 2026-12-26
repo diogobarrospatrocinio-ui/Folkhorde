@@ -348,6 +348,7 @@ func apply_stats() -> void:
 	crowd.teamwork = st.value(StatModifierData.Stat.TEAMWORK)
 	crowd.weapons_in_hand = level_up.build.weapons.size()
 	crowd.crowd_bond = st.value(StatModifierData.Stat.CROWD_BOND)
+	crowd.wealth = st.value(StatModifierData.Stat.WEALTH)
 	crowd.ally_bond = st.value(StatModifierData.Stat.ALLY_BOND)
 	crowd.control_duration = st.sum_multiplier(StatModifierData.Stat.CONTROL_DURATION, StatModifierData.Stat.EFFECTS)
 	crowd.controlled_damage = maxf(st.value(StatModifierData.Stat.CONTROLLED_DAMAGE), 0.0)

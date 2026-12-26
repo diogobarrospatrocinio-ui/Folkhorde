@@ -1,0 +1,13 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 128 128'>
+<ellipse cx='64.0' cy='98.0' rx='54.0' ry='16.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<polygon points='34.0,24.0 94.0,24.0 90.0,96.0 38.0,96.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<ellipse cx='64.0' cy='24.0' rx='30.0' ry='9.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<path d='M84.0 20.0 L112.0 6.0' fill='none' stroke='#160d1c' stroke-width='17.0' stroke-linecap='round' stroke-linejoin='round'/>
+<polygon points='108.0,26.0 111.5,35.1 121.3,35.7 113.7,41.9 116.2,51.3 108.0,46.0 99.8,51.3 102.3,41.9 94.7,35.7 104.5,35.1' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<ellipse cx='64.0' cy='98.0' rx='54.0' ry='16.0' fill='#2b2233'/>
+<polygon points='34.0,24.0 94.0,24.0 90.0,96.0 38.0,96.0' fill='#2b2233'/>
+<polygon points='35.0,74.0 92.0,74.0 91.0,90.0 37.0,90.0' fill='#e2402f'/>
+<ellipse cx='64.0' cy='24.0' rx='30.0' ry='9.0' fill='#54465f'/>
+<path d='M84.0 20.0 L112.0 6.0' fill='none' stroke='#fffaf0' stroke-width='8.0' stroke-linecap='round' stroke-linejoin='round'/>
+<polygon points='108.0,26.0 111.5,35.1 121.3,35.7 113.7,41.9 116.2,51.3 108.0,46.0 99.8,51.3 102.3,41.9 94.7,35.7 104.5,35.1' fill='#ffc53d'/>
+</svg>

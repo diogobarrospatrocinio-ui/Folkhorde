@@ -22,6 +22,8 @@ enum Rarity { COMMON, RARE, EPIC, LEGENDARY }
 @export var paths: Array[StringName] = []
 ## Only useful with a horde: never offered to a sock without allies.
 @export var needs_allies: bool = false
+## What it costs is in its own rule (allies that stop fighting), not in a line that takes away.
+@export var cost_in_rule: bool = false
 ## Only these socks find it (GuardianData.id; empty = every one).
 @export var guardians: Array[StringName] = []
 @export var modifiers: Array[StatModifierData] = []

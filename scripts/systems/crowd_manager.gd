@@ -180,6 +180,8 @@ var veteran_power: float = 1.0
 var crowd_bond: float = 0.0
 ## Crew damage for every 10 allies (the General).
 var ally_bond: float = 0.0
+## Damage of everyone for every CrowdConfig.wealth_step Retalhos kept.
+var wealth: float = 0.0
 var control_duration: float = 1.0
 var controlled_damage: float = 0.0
 var fire_damage: float = 1.0
@@ -3039,9 +3041,16 @@ func bond_bonus() -> float:
 	return ally_bond * floorf(float(ally_count - guest_count) / 10.0)
 
 
+## The find Medalha do Cofrinho: the richer the player, the harder the blows.
+func wealth_bonus() -> float:
+	if wealth <= 0.0:
+		return 0.0
+	return minf(wealth * floorf(float(GameState.luz) / float(config.wealth_step)), config.wealth_most)
+
+
 func crowd_factor() -> float:
 	var pairs: int = mini(weapons_in_hand, floori(float(ally_count) / float(maxi(config.teamwork_allies, 1)))) if teamwork > 0.0 else 0
-	return 1.0 + crowd_bond * float(ally_count) / float(maxi(config.bond_allies, 1)) + teamwork * float(pairs)
+	return 1.0 + wealth_bonus() + crowd_bond * float(ally_count) / float(maxi(config.bond_allies, 1)) + teamwork * float(pairs)
 
 
 func _ally_hp_factor(type_index: int, level: int = 1) -> float:

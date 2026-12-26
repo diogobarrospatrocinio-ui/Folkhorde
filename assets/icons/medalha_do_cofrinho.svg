@@ -1,0 +1,17 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 128 128'>
+<polygon points='30.0,6.0 56.0,6.0 74.0,48.0 50.0,56.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<polygon points='98.0,6.0 72.0,6.0 54.0,48.0 78.0,56.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<circle cx='64.0' cy='80.0' r='38.0' fill='#160d1c' stroke='#160d1c' stroke-width='9' stroke-linejoin='round'/>
+<polygon points='30.0,6.0 56.0,6.0 74.0,48.0 50.0,56.0' fill='#e2402f'/>
+<polygon points='98.0,6.0 72.0,6.0 54.0,48.0 78.0,56.0' fill='#3aa0e8'/>
+<circle cx='64.0' cy='80.0' r='38.0' fill='#ffc53d'/>
+<circle cx='64.0' cy='80.0' r='29.0' fill='#fff0a8'/>
+<ellipse cx='64.0' cy='84.0' rx='18.0' ry='14.0' fill='#ff8fa3'/>
+<ellipse cx='64.0' cy='88.0' rx='8.0' ry='6.0' fill='#d4566f'/>
+<circle cx='61.0' cy='88.0' r='2.0' fill='#160d1c'/>
+<circle cx='67.0' cy='88.0' r='2.0' fill='#160d1c'/>
+<circle cx='54.0' cy='78.0' r='3.0' fill='#160d1c'/>
+<circle cx='74.0' cy='78.0' r='3.0' fill='#160d1c'/>
+<polygon points='48.0,66.0 58.0,70.0 48.0,78.0' fill='#d4566f'/>
+<polygon points='80.0,66.0 70.0,70.0 80.0,78.0' fill='#d4566f'/>
+</svg>

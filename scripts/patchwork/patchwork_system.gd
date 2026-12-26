@@ -58,7 +58,7 @@ func setup(crowd_manager: CrowdManager, guardian_node: Guardian, action_system: 
 # ---------------------------------------------------------------------------
 
 func cap() -> int:
-	return guardian.data.patchwork_cap
+	return guardian.data.patchwork_cap + roundi(GameState.stats.value(StatModifierData.Stat.PATCHWORK_ROOM))
 
 
 ## Force of each of the two toys.

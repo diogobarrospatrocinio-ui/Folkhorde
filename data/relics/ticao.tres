@@ -17,6 +17,11 @@ when = 6
 every_nth = 4
 action = SubResource("Action_1")
 
+[sub_resource type="Resource" id="Cost"]
+script = ExtResource("2_stat")
+stat = 13
+value = -0.05
+
 [resource]
 script = ExtResource("1_relic")
 id = &"ticao"
@@ -27,5 +32,5 @@ short_key = &"RELIC_TICAO_SHORT"
 rarity = 1
 base_price = 31
 paths = Array[StringName]([&"fogo"])
-modifiers = Array[ExtResource("2_stat")]([])
+modifiers = Array[ExtResource("2_stat")]([SubResource("Cost")])
 triggers = Array[ExtResource("3_trigger")]([SubResource("Trigger_1")])

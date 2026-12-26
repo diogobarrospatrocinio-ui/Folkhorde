@@ -11,6 +11,8 @@ const LIMITS: StatLimits = preload("res://data/stat_limits.tres")
 var _source_mods: Dictionary[StringName, Array] = {}
 var _source_scale: Dictionary[StringName, float] = {}
 var _totals: PackedFloat32Array = PackedFloat32Array()
+## The sums before two of them trade places (SWAP_DAMAGE_CREW).
+var _raw: PackedFloat32Array = PackedFloat32Array()
 ## Sources that last a few seconds (Guardian ability, Lua Cheia, the howl): they count in the
 ## fight, but the shop does not show them.
 var _temporary: Dictionary[StringName, bool] = {}
@@ -19,6 +21,7 @@ var _temporary: Dictionary[StringName, bool] = {}
 func _init() -> void:
 	_totals.resize(StatModifierData.STAT_COUNT)
 	_totals.fill(0.0)
+	_raw = _totals.duplicate()
 
 
 ## Removes every source (new run).
@@ -55,10 +58,24 @@ func value(stat: StatModifierData.Stat) -> float:
 
 ## The same sum without the sources that end in a few seconds.
 func lasting(stat: StatModifierData.Stat) -> float:
-	var total: float = _totals[stat]
+	return _lasting_raw(_meant(stat, _totals[StatModifierData.Stat.SWAP_DAMAGE_CREW] > 0.0))
+
+
+func _lasting_raw(stat: StatModifierData.Stat) -> float:
+	var total: float = _raw[stat]
 	for source_id: StringName in _temporary:
 		total -= _part_of(source_id, stat)
 	return total
+
+
+## The find Meia Trocada: weapon damage and crew strength read the total of the other.
+static func _meant(stat: StatModifierData.Stat, swapped: bool) -> StatModifierData.Stat:
+	if swapped:
+		if stat == StatModifierData.Stat.WEAPON_DAMAGE:
+			return StatModifierData.Stat.CREW_POWER
+		if stat == StatModifierData.Stat.CREW_POWER:
+			return StatModifierData.Stat.WEAPON_DAMAGE
+	return stat
 
 
 ## 1 + value: the multiplier for a percent stat, never below its limit (StatLimits).
@@ -74,7 +91,12 @@ func sum_multiplier(stat: StatModifierData.Stat, also: StatModifierData.Stat) ->
 ## Lasting total of [param stat] if the source [param source_id] had these modifiers instead (the
 ## effect of a purchase before it is made).
 func value_with(stat: StatModifierData.Stat, source_id: StringName, modifiers: Array[StatModifierData], scale: float) -> float:
-	var total: float = lasting(stat) - _part_of(source_id, stat)
+	var swap: StatModifierData.Stat = StatModifierData.Stat.SWAP_DAMAGE_CREW
+	return _raw_with(_meant(stat, _raw_with(swap, source_id, modifiers, scale) > 0.0), source_id, modifiers, scale)
+
+
+func _raw_with(stat: StatModifierData.Stat, source_id: StringName, modifiers: Array[StatModifierData], scale: float) -> float:
+	var total: float = _lasting_raw(stat) - _part_of(source_id, stat)
 	for modifier: StatModifierData in modifiers:
 		if modifier != null and modifier.stat == stat:
 			total += modifier.value * scale
@@ -99,4 +121,8 @@ func _recompute() -> void:
 			var modifier: StatModifierData = item as StatModifierData
 			if modifier != null:
 				_totals[modifier.stat] += modifier.value * scale
+	_raw = _totals.duplicate()
+	if _raw[StatModifierData.Stat.SWAP_DAMAGE_CREW] > 0.0:
+		_totals[StatModifierData.Stat.WEAPON_DAMAGE] = _raw[StatModifierData.Stat.CREW_POWER]
+		_totals[StatModifierData.Stat.CREW_POWER] = _raw[StatModifierData.Stat.WEAPON_DAMAGE]
 	changed.emit()
