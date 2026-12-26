@@ -20,6 +20,8 @@ signal wave_ended(wave_number: int)
 signal boss_defeated(boss_id: StringName)
 ## Etapa 6: the Cuca reached a new phase; [param mirror_bodies] of her mirror army come.
 signal boss_phase_changed(boss_id: StringName, phase: int, mirror_bodies: int)
+## Parte 3B: a long final fight: the threads of the boss snap by themselves.
+signal boss_threads_snap(boss_id: StringName)
 signal run_ended(victory: bool, stats: Dictionary)
 ## Etapa 5: an enemy elite fell (it converts; ConversionSystem starts its Onda de Purificação).
 signal elite_defeated(unit_type: StringName, position: Vector3)

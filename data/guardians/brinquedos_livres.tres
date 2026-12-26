@@ -8,5 +8,5 @@ per_toy = 0.03
 most = 0.6
 keep = 0.5
 heal = 1.0
-toys_per_heal = 6
+toys_per_heal = 8
 like_force = 60

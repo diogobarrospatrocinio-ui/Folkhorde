@@ -285,6 +285,25 @@ func test_the_boxes_throw_loose_toys_to_a_sock_without_crew() -> void:
 	_end()
 
 
+## Parte 3B: no final fight lasts more than four minutes.
+func test_her_threads_snap_by_themselves_in_a_long_fight() -> void:
+	_begin(CUCA, Vector3(0.0, 0.0, -13.0))
+	var cuca: CucaBoss = _boss as CucaBoss
+	cuca.fight_seconds = CUCA.snap_seconds - 1.0
+	cuca._tick_snap(1.0)
+	assert_almost(cuca.hp, CUCA.max_hp, 0.01, "not before its time")
+	cuca.fight_seconds = CUCA.snap_seconds
+	cuca._tick_snap(1.0)
+	assert_almost(cuca.hp, CUCA.max_hp * (1.0 - CUCA.snap_per_second), 1.0, "a share of her life per second")
+	var seconds: float = CUCA.snap_seconds
+	while cuca.is_hostile() and seconds < 600.0:
+		cuca._tick_snap(1.0)
+		seconds += 1.0
+	assert_true(seconds <= 240.0, "four minutes at most, even without a single blow: %.0f s" % seconds)
+	assert_eq(cuca.phase, 2, "through the mirror crew")
+	_end()
+
+
 func test_cuca_spells_mark_the_ground_then_hit_and_slow() -> void:
 	_begin(CUCA, Vector3(0.0, 0.0, -9.0))
 	var spell: BossAreaSpellAttack = _attack(&"spell_circles") as BossAreaSpellAttack

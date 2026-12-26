@@ -43,10 +43,10 @@ func test_a_full_arena_makes_the_numbers_smaller_and_closer() -> void:
 
 
 func test_the_baby_sock_says_what_it_pays_to_sew() -> void:
-	assert_eq(BABY.stitch_force_cost, 5, "five of each")
+	assert_eq(BABY.stitch_force_cost, 3, "three of each")
 	var told: bool = false
 	for line: SockLineData in BABY.card_lines:
-		told = told or line.key == &"SOCK_IBERE_STITCH" and line.ready and RuleText.fill(line.key, BABY).begins_with("5")
+		told = told or line.key == &"SOCK_IBERE_STITCH" and line.ready and RuleText.fill(line.key, BABY).begins_with("3")
 	assert_true(told, "written on its ficha")
 
 

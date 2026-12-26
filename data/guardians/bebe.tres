@@ -24,7 +24,7 @@ value = 0.3
 [sub_resource type="Resource" id="P1"]
 script = ExtResource("mod")
 stat = 24
-value = -0.3
+value = -0.35
 
 [sub_resource type="Resource" id="L0"]
 script = ExtResource("line")
@@ -87,7 +87,7 @@ starting_weapon = ExtResource("w_boleadeira")
 starting_weapons = Array[ExtResource("wd")]([ExtResource("w_boleadeira"), ExtResource("w_alfineteiro"), ExtResource("w_geleca")])
 dodge_blast = ExtResource("blast")
 max_hp_limit = 15.0
-stitch_force_cost = 5
+stitch_force_cost = 3
 tricks = Array[ExtResource("trick")]([ExtResource("t_cambalhota"), ExtResource("t_chupeta_bomba")])
 passive_modifiers = Array[ExtResource("mod")]([SubResource("P0"), SubResource("P1")])
 card_lines = Array[ExtResource("line")]([SubResource("L0"), SubResource("L1"), SubResource("L4"), SubResource("L2"), SubResource("L3")])

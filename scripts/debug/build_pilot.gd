@@ -185,7 +185,8 @@ func _door_worth(door: WaveDoor) -> float:
 		worth += 1.0
 	if data.extra_offers > 0:
 		# A better shop is worth more with money in the pocket.
-		worth += 1.0 + minf(float(GameState.luz) / 120.0, 1.0)
+		var price: float = float(main.shop.config.price_at_wave(100, main.waves.wave_number))
+		worth += 1.0 + minf(float(GameState.luz) / price, 1.0)
 	if data.finds > 0:
 		worth += 2.1
 	if data.threads > 0:
@@ -194,7 +195,7 @@ func _door_worth(door: WaveDoor) -> float:
 		if main.patchworks.would_complete(toy, main.waves.wave_number + 1):
 			worth += 0.7
 	# More toys that fall more easily: more cloth and more friends.
-	worth += maxf(data.enemy_count - 1.0, 0.0) * 2.5
+	worth += maxf(data.enemy_count - 1.0, 0.0)
 	# The marks on the ground are what hurts most: twice as many is a price of its own.
 	worth -= maxf(data.marks - 1.0, 0.0) * (0.5 + 2.0 * (1.0 - life))
 	return worth - float(data.moons - 1) * (0.35 + 2.2 * (1.0 - life))

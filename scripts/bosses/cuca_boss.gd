@@ -23,6 +23,7 @@ var _mirror_left: int = 0
 var _mirror_total: int = 0
 var _strafe: float = 1.0
 var _rescue_timer: float = 0.0
+var _snapping: bool = false
 ## Toys thrown to a sock without its crew (tests, run log).
 var rescued_total: int = 0
 
@@ -120,6 +121,23 @@ func _physics_process(delta: float) -> void:
 		_tick_cauldrons(delta)
 		_tick_rescue(delta)
 		_spawn_mirror_units()
+		_tick_snap(delta)
+
+
+## Her threads snap by themselves in a long fight: nobody is stuck in the last wave.
+func _tick_snap(delta: float) -> void:
+	if state != State.FIGHTING or fight_seconds < cuca.snap_seconds or cuca.snap_per_second <= 0.0:
+		return
+	if not _snapping:
+		_snapping = true
+		AudioManager.play_sfx(cuca.break_sfx, 1.2)
+		EventBus.boss_threads_snap.emit(data.id)
+		print("[boss] %s: her threads start to snap" % data.id)
+	hp = maxf(hp - data.max_hp * cuca.snap_per_second * delta, 0.0)
+	if not fury and hp_fraction() <= data.fury_threshold:
+		enter_fury()
+	if hp <= 0.0:
+		_defeat()
 
 
 ## The sock lost her crew (or the strength of the toys she set free).

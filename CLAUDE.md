@@ -339,6 +339,7 @@ Added in the Grande Atualização, Parte 3B (section 8 of the document):
 | `boss_entered` | `boss_id: StringName` (after the cinematic entrance) |
 | `boss_recruited` | `boss_id: StringName` (the boss became an ally, after `boss_defeated`) |
 | `boss_fled` | `boss_id: StringName` (boss wave timed out) |
+| `boss_threads_snap` | `boss_id: StringName` (a long final fight: her threads snap by themselves) |
 | `boss_phase_changed` | `boss_id: StringName, phase: int, mirror_bodies: int` (the Cuca's second phase) |
 | `cauldron_broken` | `position: Vector3, phase: int, left: int` (a cauldron of the Cuca was destroyed) |
 | `ally_corrupted` | `unit_type: StringName, position: Vector3` (a cauldron turned an ally back into an enemy) |

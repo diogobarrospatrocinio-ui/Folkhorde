@@ -36,6 +36,12 @@ extends BossData
 @export_range(0.01, 1.0, 0.01) var rescue_hp: float = 0.05
 @export_range(0.0, 1.0, 0.05) var rescue_damage: float = 0.3
 
+## The night cannot last forever: after this long in the fight her own threads start to snap, and
+## she loses this share of her life per second, whatever the sock does.
+@export_range(30.0, 600.0, 5.0, "suffix:s") var snap_seconds: float = 120.0
+@export_range(0.0, 0.1, 0.001) var snap_per_second: float = 0.009
+@export var snap_text_key: StringName = &"TOAST_THREADS_SNAP"
+
 @export_group("Phase 2: mirror army")
 ## Hp of the cauldrons when they light up again (fraction of cauldron_hp).
 @export_range(0.0, 1.0, 0.05) var relight_hp_fraction: float = 0.8

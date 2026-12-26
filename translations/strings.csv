@@ -107,6 +107,7 @@ WEAPON_TAMBOR_DE_GUERRA_DESC,Cada batida fere os inimigos e fortalece os aliados
 BOSS_BOITATA,TREM ELÉTRICO,ELECTRIC TRAIN
 BOSS_BOITATA_WITH_ARTICLE,O TREM ELÉTRICO,THE ELECTRIC TRAIN
 BOSS_CUCA,MARIONETISTA,THE PUPPETEER
+TOAST_THREADS_SNAP,As linhas da Marionetista estão arrebentando!,The Puppeteer's threads are snapping!
 BOSS_CUCA_PHASE2,TURMA ESPELHO!,MIRROR CREW!
 BOSS_CUCA_CAULDRONS,Caixas-surpresa abertas: %d,Jack-in-the-boxes open: %d
 BOSS_CUCA_MIRROR,Caixas-surpresa abertas: %d · Turma espelho: %d,Jack-in-the-boxes open: %d · Mirror crew: %d

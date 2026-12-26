@@ -260,6 +260,7 @@ func _ready() -> void:
 	if guardian.data.starting_unit != null:
 		_met[guardian.data.starting_unit.id] = true
 	EventBus.boss_phase_changed.connect(_on_boss_phase_changed)
+	EventBus.boss_threads_snap.connect(_on_boss_threads_snap)
 	formation_index = formation_config.default_index if formation_config != null else 0
 	crowd.set_formation(current_formation())
 	camera.target = guardian
@@ -635,6 +636,11 @@ func _on_boss_phase_changed(_boss_id: StringName, _phase: int, _mirror_bodies: i
 		return
 	var cuca: CucaBossData = boss.data as CucaBossData
 	effects.overlay.big_text(tr(cuca.phase2_text_key), cuca.phase2_text_seconds, PHASE2_TEXT_COLOR, PHASE2_FONT_SIZE)
+
+
+func _on_boss_threads_snap(_boss_id: StringName) -> void:
+	if boss != null and boss is CucaBoss:
+		toast.show_message(tr((boss.data as CucaBossData).snap_text_key), STORY_TOAST_SECONDS, true)
 
 
 ## A new threat or a wave event: a short message (translation key).
