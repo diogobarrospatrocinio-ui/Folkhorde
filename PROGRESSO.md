@@ -1,6 +1,6 @@
 # PROGRESSO — Meia-Noite (antes: Folkhorde)
 
-> **Branch atual do trabalho: `claude/zealous-noether-i1vp21`** (desde 2026-12-25). Ela parte do commit `72e116a` (loja nova e "Escolha a meia") e traz a Etapa Arsenal e a trilha sonora nova. No GitHub Desktop, clique em **Fetch origin**, escolha esta em **Current branch** e clique em **Pull origin**.
+> **Branch atual do trabalho: `claude/charming-turing-qtkwt2`** (desde 2026-12-26). Ela parte do commit `ed0b5a0` (Arsenal e trilha sonora nova) e traz a Parte 3A da Grande Atualização. No GitHub Desktop, clique em **Fetch origin**, escolha esta em **Current branch** e clique em **Pull origin**.
 
 > **Como voltar ao tema antigo:** no GitHub Desktop, escolha `claude/admiring-maxwell-g4uf8i` em **Current branch**. É o jogo do folclore, com as mesmas regras de hoje. Nada foi apagado.
 
@@ -15,11 +15,11 @@
 >
 > Se decidir ficar de vez com a versão antiga, peça ao Claude: "crie uma branch nova a partir do commit 86cd49e e continue nela". Nada é apagado.
 
-## Etapa atual: Etapa Trilha, por cima do Arsenal e antes da Parte 3 da Grande Atualização (status: pronta na nuvem; faltam o teste do Diogo e a Parte 3)
+## Etapa atual: Parte 3A da Grande Atualização (status: pronta na nuvem; faltam o teste do Diogo e a Parte 3B)
 
 > **Funcionalidades congeladas desde a Etapa 9**, com três exceções autorizadas: a Etapa de Escolhas, a Etapa Personagens e Arsenal e a Grande Atualização (`docs/GRANDE_ATUALIZACAO.md`).
 
-A Parte 2 traz a Mesa de Costura: 7 Remendados, as peças da Furada, os Grandões visíveis e a página do Álbum. Sem tag, como na Parte 1. **Parei antes da Parte 3.**
+A Parte 2 traz a Mesa de Costura: 7 Remendados, as peças da Furada, os Grandões visíveis e a página do Álbum. Sem tag, como na Parte 1. A Parte 3A traz 64 Achados, Fiado, Pechincha, Baú, Portas, Contagem e os Achados visíveis na meia. **Parei antes da Parte 3B.**
 
 > Daqui para baixo, os textos das etapas antigas usam os nomes de antes. A tradução está em "Decisões da Etapa Tema".
 
@@ -47,6 +47,58 @@ A Parte 2 traz a Mesa de Costura: 7 Remendados, as peças da Furada, os Grandõe
 - 2026-12-25, sem tag (como na Parte 1): Parte 2 da Grande Atualização concluída na nuvem (Mesa de Costura, 7 Remendados, peças da Furada, Grandões, página do Álbum, loja e cartas com letra maior).
 - 2026-12-25, sem tag (como pedido): Etapa Arsenal concluída na nuvem (16 armas que existem no mundo e atacam do lugar delas, 4 novas, efeito próprio no nível IV, famílias que crescem com um atributo, números de dano novos, dano por arma na pausa e no fim).
 - 2026-12-25, sem tag (como pedido): Etapa Trilha concluída na nuvem (trilha sonora nova do coordenador, música própria na loja e crédito dos instrumentos nas opções).
+- 2026-12-26, sem tag (como pedido): Parte 3A da Grande Atualização concluída na nuvem (64 Achados, Retalhos dentro e fora da luz, Fiado, Pechincha, Baú de elite, Portas, Contagem da onda e Achados visíveis na meia).
+
+## Parte 3A da Grande Atualização (2026-12-26, `docs/GRANDE_ATUALIZACAO.md`, versão 5, seção 7)
+
+**Pronta na nuvem, na branch `claude/charming-turing-qtkwt2`.** Fotos em `docs/screenshots/grande-parte-3a/`, vídeo em `docs/videos/grande-parte-3a.mp4`. Sem tag e sem PR. Nada foi cortado. **Parei antes da Parte 3B.**
+
+### O que foi feito
+
+- **7.0 Folga:** o cenário virou menos desenhos. O Tambor bate de verdade antes da onda. Com muitas armas, os números ficam menores e mais juntos. A De Bebê paga 5 de Força por tipo na Mesa, escrito na ficha.
+- **7.2 Achados: 64.** São 12 lendários novos, no máximo um de cada por partida. Todo Achado raro ou melhor tem vantagem e custo, os dois na carta.
+- **7.3 Fiado:** sem Retalhos suficientes, o preço vira "Fiado". O primeiro toque mostra quanto o Cofrinho vai cobrar; o segundo leva o item. A dívida aparece no alto da loja. Se não der para pagar, ele toma aquele item de volta e fica com o que você juntou.
+- **7.3 Pechincha:** uma oferta por loja com 60% de desconto e um defeito escrito na carta antes da compra.
+- **7.3 Baú:** cada elite derrotada rende um Achado no fim da onda, para ficar ou trocar por Retalhos.
+- **7.4 Ordem:** Contagem, Baú, melhoria do Truque (ondas 4 e 8), Loja com a Mesa, Portas. Cada loja tem uma coisa boa para o seu caminho e uma tentação de outro.
+- **7.5 Portas:** Calma, Enxame, Bagunçada e Elite, antes das ondas 4, 6, 7, 8, 9, 11, 12, 13 e 14. Cada porta mostra os 2 brinquedos mais comuns, as luas de perigo e o prêmio exato. A agulha marca a porta que ajuda a fechar uma receita. A mesma seed dá as mesmas portas.
+- **7.6 Achados visíveis:** cabeça, olhos, pescoço, corpo e costas. Os 12 lendários novos têm peça própria, e 49 dos outros dividem 12 peças em cores diferentes. Aparecem na partida, no alto da loja e na tela final (replay e Card). O chapéu de jornal da General sai quando ela ganha outro chapéu.
+- **7.7 Contagem:** números que sobem em até 3 segundos, com a estrela da onda. Um toque pula, e quem reduz efeitos vê o resultado direto.
+- **7.8 Retalhos:** 1 parte dentro da luz, o dobro fora. Ficam onde caíram e são puxados a 2 m. O Cofrinho varre a sobra e entrega metade. Elites deixam um rolo, chefes uma chuva. O Achado novo Sapo Catador põe 3 aliados para buscar.
+
+### Conferido na nuvem
+
+(resultados em andamento)
+
+### Medição rápida: 4 seeds por meia (6001 a 6004), só para achar algo quebrado
+
+(medição em andamento)
+
+### Avisos
+
+- **Preço:** com a regra nova dos Retalhos, quem chega longe junta mais. Subi o crescimento do preço por onda de 22% para 24%. As primeiras lojas ficam iguais e as últimas custam cerca de 20% a mais. O ajuste fino é da Parte 3B.
+- **Furada:** o robô quase não passa da onda 7, como antes. É assunto da Parte 3B, junto com a conferência de que o bônus por libertado vale tanto quanto o dobro de Retalhos.
+- **Três Achados ficam sem peça na meia**, porque não combinam com nenhuma: Tesoura Encantada, Despertador e Giz Derretido. O efeito deles continua igual.
+- O tempo de 45 segundos entre as ondas precisa do seu relógio: o robô não lê as cartas como uma pessoa.
+
+### Checklist manual (para o Diogo testar)
+
+- [ ] Derrote um inimigo dentro da luz e outro fora: o de fora deixa mais Retalhos.
+- [ ] Deixe Retalhos no chão no fim da onda: a Contagem mostra o que o Cofrinho varreu e entregou.
+- [ ] Toque na tela durante a Contagem: ela pula para o resultado.
+- [ ] Derrote uma elite: o Baú abre depois da Contagem. Fique com um Achado e, em outra onda, troque por Retalhos.
+- [ ] Na loja, compre algo sem ter Retalhos: o primeiro toque avisa o preço do Fiado, o segundo leva. O papel com a dívida aparece no alto.
+- [ ] Termine a onda seguinte sem Retalhos para pagar: o Cofrinho leva o item de volta.
+- [ ] Leia a Pechincha antes de comprar: o defeito está escrito na carta.
+- [ ] Escolha uma porta e confira se o prêmio prometido chega no fim da onda.
+- [ ] Junte Achados: eles aparecem na meia durante a onda, no alto da loja e no Card. A boca e os olhos continuam à vista.
+- [ ] Marque quanto tempo você leva entre o fim de uma onda e o começo da outra (meta: menos de 45 segundos).
+- [ ] Repita uma partida com o Código de Desafio: as portas são as mesmas.
+- [ ] Jogue no celular pelo navegador: tudo dá para tocar e ler.
+
+### Resumo para o coordenador
+
+A Parte 3A inteira está pronta, sem cortes, na branch `claude/charming-turing-qtkwt2`. (Resultados finais em andamento.) Pendente: teste do Diogo, FPS no computador e no celular, e a Parte 3B (equilíbrio e prova final).
 
 ## Etapa Trilha (2026-12-25, pedido do coordenador)
 

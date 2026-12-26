@@ -295,7 +295,7 @@ func test_malasartes_has_a_line_for_every_moment() -> void:
 	assert_true(VENDOR.rerolled.has(_main.shop_screen.last_line()), "mocks the reroll")
 	GameState.luz = 0
 	_main.shop_screen.press_buy(1)
-	assert_true(VENDOR.credit_offer.has(_main.shop_screen.last_line()), "offers it on credit (Parte 3A)")
+	assert_true(_main.shop_screen.last_line() == VENDOR.credit_offer, "offers it on credit (Parte 3A)")
 	_main.shop_screen.press_reroll()
 	assert_true(VENDOR.broke.has(_main.shop_screen.last_line()), "mocks the empty wallet")
 	_main.shop.close_shop()
