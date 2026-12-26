@@ -139,11 +139,21 @@ A explicação mais provável: o Remendado custa brinquedos da turma, e o dano d
 - Depois da quarta rodada mudei só a vida da General (52 → 48), porque ela somava 13 vitórias em 20. Essa mudança não teve rodada própria.
 - A prova rodou uma vez só, com os números congelados no commit `8b2b1a7`.
 
-<!-- CONFERE -->
 ### Conferido na nuvem
 
-Conferência final em andamento (testes, benchmark, partidas na tela e vídeo).
-<!-- /CONFERE -->
+- `tools/validate.sh`: OK, zero erros e zero avisos. `tools/test.sh`: 582 de 582 testes. Exportação Web: OK.
+- **Uma partida inteira na tela com cada meia** (`tools/playthrough.sh`, seed 7001, robô invencível): as quatro venceram, com zero erros e zero avisos. A General da 7001, que antes ficava presa na luta final, venceu a Marionetista em 26 segundos. A luta mais longa foi a da De Bebê, com 180 segundos.
+- **Luta normal:** multidão a 2,6 ms por tick (limite 6 ms).
+- **Pior caso** (batalha final, 150 aliados, 6 armas no nível IV):
+
+| Medida | Resultado | Limite |
+|---|---|---|
+| Multidão por tick, em média | 3,4 ms | 6 ms |
+| Desenhos por quadro, no máximo | 86 | 100 |
+| Triângulos no Baixo, no máximo | 187.232 | 200.000 |
+| Triângulos no Alto, no máximo | **358 mil, 366 mil e 386 mil** (3 medições) | 370 mil |
+
+**Triângulos no Alto: sem folga.** Uma das três medições passou do limite. Não veio desta parte: a versão anterior, medida ao lado das duas primeiras, deu 373 mil. O pico muda com os brinquedos que aparecem. O FPS real precisa do seu computador e do seu celular.
 
 ### Checklist manual (para o Diogo testar)
 
@@ -157,7 +167,7 @@ Conferência final em andamento (testes, benchmark, partidas na tela e vídeo).
 
 ### Resumo para o coordenador
 
-Parte 3B pronta na `claude/gifted-edison-3xhh12`. Prova única: Comum 40%, General 45%, Furada 35% e ao acaso 12%, na meta. **Fora da meta:** De Bebê com 72% e a costura, que não dá vantagem (41 de 80 costurando, 43 de 80 sem). Lutas de chefe de até 228 s, nenhuma porta acima de 60%. Os 26% por onda ficaram. Decidir: ajustar o momento em que as linhas arrebentam (resolve a De Bebê) e deixar os Remendados mais fortes ou mais baratos.
+Parte 3B pronta na `claude/gifted-edison-3xhh12`. Prova única: Comum 40%, General 45%, Furada 35% e ao acaso 12%, na meta. **Fora da meta:** De Bebê com 72% e a costura, que não dá vantagem (41 de 80 costurando, 43 de 80 sem). Lutas de chefe de até 228 s, nenhuma porta acima de 60%. Os 26% por onda ficaram. Validação, 582 testes e quatro partidas na tela sem erros. Triângulos no Alto sem folga (358 a 386 mil, limite 370 mil), como na versão anterior. Decidir: ajustar o momento em que as linhas arrebentam (resolve a De Bebê) e deixar os Remendados mais fortes ou mais baratos.
 
 ## Parte 3A da Grande Atualização (2026-12-26, `docs/GRANDE_ATUALIZACAO.md`, versão 5, seção 7)
 
