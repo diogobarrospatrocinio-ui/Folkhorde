@@ -68,8 +68,8 @@ A Parte 2 traz a Mesa de Costura: 7 Remendados, as peças da Furada, os Grandõe
 
 ### Conferido na nuvem
 
-- `tools/validate.sh`: OK, zero erros e zero avisos. `tools/test.sh`: 576 testes. Na rodada completa um falhou, porque esperava a regra antiga da loja sem Retalhos; atualizei e ele passou.
-- **Uma partida inteira na tela com cada meia** (`tools/playthrough.sh`, seed 7001, robô invencível): as quatro chegaram ao fim da onda 15 com zero erros e zero avisos.
+- `tools/validate.sh`: OK, zero erros e zero avisos. `tools/test.sh`: 577 de 577 testes.
+- **Uma partida inteira na tela com cada meia** (`tools/playthrough.sh`, seed 7001, robô invencível): as quatro chegaram ao fim da onda 15 com zero erros e zero avisos. Depois delas mudei só três coisas pequenas, cobertas pelos testes e pela gravação do vídeo, mas não por outra partida inteira: o crescimento do preço (24% → 26%), a conta de brinquedos libertados na Contagem e o aviso da Mesa, que agora é dito pelo Cofrinho.
 - **Pior caso** (batalha final, 150 aliados, 6 armas no nível IV, 60 Retalhos no chão e 5 Achados na meia):
 
 | Medida | Resultado | Limite |
@@ -95,6 +95,7 @@ A onda 14 fica em 71 desenhos e 316.034 triângulos. O FPS real precisa do seu c
 ### Avisos
 
 - **Preço:** com a regra nova dos Retalhos, quem chega longe junta bem mais. Para a renda valer o mesmo que antes, subi o crescimento do preço por onda de 22% para 26% (`price_growth_per_wave`). As primeiras lojas quase não mudam. A conta foi feita pelo número de compras da Comum. O ajuste fino é da Parte 3B.
+- **Mesa de Costura:** o balão da primeira aula cobria duas ofertas da loja. Agora o Cofrinho diz a frase, e a aba continua brilhando.
 - **General:** quando perde a turma inteira nas primeiras ondas, ela quase não causa dano e não se recupera. O Tambor sozinho faz menos de 3 de dano por segundo. Isso já era assim antes. Sugiro tratar na Parte 3B.
 - **Furada:** o robô quase não passa da onda 7, como antes. É assunto da Parte 3B, junto com a conferência de que o bônus por libertado vale tanto quanto o dobro de Retalhos.
 - **Três Achados ficam sem peça na meia**, porque não combinam com nenhuma: Tesoura Encantada, Despertador e Giz Derretido. O efeito deles continua igual.
