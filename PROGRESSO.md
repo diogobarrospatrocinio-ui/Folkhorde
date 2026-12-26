@@ -1,6 +1,6 @@
 # PROGRESSO — Meia-Noite (antes: Folkhorde)
 
-> **Branch atual do trabalho: `claude/charming-turing-qtkwt2`** (desde 2026-12-26). Ela parte do commit `ed0b5a0` (Arsenal e trilha sonora nova) e traz a Parte 3A da Grande Atualização. No GitHub Desktop, clique em **Fetch origin**, escolha esta em **Current branch** e clique em **Pull origin**.
+> **Branch atual do trabalho: `claude/gifted-edison-3xhh12`** (desde 2026-12-26). Ela parte do commit `4d19d13` (fim da Parte 3A) e traz a Parte 3B da Grande Atualização. No GitHub Desktop, clique em **Fetch origin**, escolha esta em **Current branch** e clique em **Pull origin**.
 
 > **Como voltar ao tema antigo:** no GitHub Desktop, escolha `claude/admiring-maxwell-g4uf8i` em **Current branch**. É o jogo do folclore, com as mesmas regras de hoje. Nada foi apagado.
 
@@ -15,11 +15,11 @@
 >
 > Se decidir ficar de vez com a versão antiga, peça ao Claude: "crie uma branch nova a partir do commit 86cd49e e continue nela". Nada é apagado.
 
-## Etapa atual: Parte 3A da Grande Atualização (status: pronta na nuvem; faltam o teste do Diogo e a Parte 3B)
+## Etapa atual: Parte 3B da Grande Atualização (status: pronta na nuvem, com duas metas de equilíbrio não atingidas; falta o teste do Diogo)
 
 > **Funcionalidades congeladas desde a Etapa 9**, com três exceções autorizadas: a Etapa de Escolhas, a Etapa Personagens e Arsenal e a Grande Atualização (`docs/GRANDE_ATUALIZACAO.md`).
 
-A Parte 2 traz a Mesa de Costura: 7 Remendados, as peças da Furada, os Grandões visíveis e a página do Álbum. Sem tag, como na Parte 1. A Parte 3A traz 64 Achados, Fiado, Pechincha, Baú, Portas, Contagem e os Achados visíveis na meia. **Parei antes da Parte 3B.**
+A Parte 2 traz a Mesa de Costura: 7 Remendados, as peças da Furada, os Grandões visíveis e a página do Álbum. Sem tag, como na Parte 1. A Parte 3A traz 64 Achados, Fiado, Pechincha, Baú, Portas, Contagem e os Achados visíveis na meia. A Parte 3B traz os consertos, o robô novo e a prova final. **Parei antes da Etapa 12.**
 
 > Daqui para baixo, os textos das etapas antigas usam os nomes de antes. A tradução está em "Decisões da Etapa Tema".
 
@@ -48,6 +48,116 @@ A Parte 2 traz a Mesa de Costura: 7 Remendados, as peças da Furada, os Grandõe
 - 2026-12-25, sem tag (como pedido): Etapa Arsenal concluída na nuvem (16 armas que existem no mundo e atacam do lugar delas, 4 novas, efeito próprio no nível IV, famílias que crescem com um atributo, números de dano novos, dano por arma na pausa e no fim).
 - 2026-12-25, sem tag (como pedido): Etapa Trilha concluída na nuvem (trilha sonora nova do coordenador, música própria na loja e crédito dos instrumentos nas opções).
 - 2026-12-26, sem tag (como pedido): Parte 3A da Grande Atualização concluída na nuvem (64 Achados, Retalhos dentro e fora da luz, Fiado, Pechincha, Baú de elite, Portas, Contagem da onda e Achados visíveis na meia).
+- 2026-12-26, sem tag (como pedido): Parte 3B da Grande Atualização concluída na nuvem (golpe sem sumir, dicas de toque, robô que busca Retalhos, volta por cima na luta final, prova única com 280 partidas; De Bebê e costura fora da meta).
+
+## Parte 3B da Grande Atualização (2026-12-26, `docs/GRANDE_ATUALIZACAO.md`, seção 8)
+
+**Pronta na nuvem, na branch `claude/gifted-edison-3xhh12`.** Vídeo de uma partida bem jogada em `docs/videos/grande-parte-3b.mp4`. Sem tag e sem PR. **Parei antes da Etapa 12.**
+
+### Resultado da prova única (Noite 1, 40 seeds novas: 9101 a 9140)
+
+| Meia | Vitórias | Meta | Resultado |
+|---|---|---|---|
+| Comum | 16 de 40 (40%) | 30% a 60% | **na meta** |
+| General | 18 de 40 (45%) | 30% a 60% | **na meta** |
+| Furada | 14 de 40 (35%) | 30% a 60% | **na meta** |
+| De Bebê | 29 de 40 (72%) | 30% a 60% | **acima** |
+| Escolhas ao acaso | 5 de 40 (12%) | até 15% | **na meta** |
+
+Ao acaso, por meia sorteada: De Bebê 2 de 13, Furada 2 de 9, General 1 de 12, Comum 0 de 6.
+
+**Fora da meta 1: a De Bebê vence demais.** Em 27 das 29 vitórias, a luta final passou de 2 minutos e as linhas da Marionetista já estavam arrebentando sozinhas. Ela quase não morre nessa luta (o robô desvia muito e o golpe dela é pequeno), então basta aguentar. Sugestão para o próximo ajuste: as linhas começarem a arrebentar mais tarde e mais depressa (por exemplo, aos 3 minutos), o que mantém o limite de 4 minutos.
+
+**Fora da meta 2: costurar não compensa.** Mesmas 20 seeds (9101 a 9120), com e sem a Mesa de Costura:
+
+| Meia | Costurando | Sem costurar | Diferença (meta: 15 pontos a menos) |
+|---|---|---|---|
+| Comum | 8 de 20 | 7 de 20 | 5 pontos a menos |
+| General | 10 de 20 | 12 de 20 | 10 a mais |
+| Furada | 8 de 20 | 10 de 20 | 10 a mais |
+| De Bebê | 15 de 20 | 14 de 20 | 5 pontos a menos |
+| Todas | 41 de 80 | 43 de 80 | **nenhuma vantagem** |
+
+A explicação mais provável: o Remendado custa brinquedos da turma, e o dano dele (20% do dano da turma na Comum, 14% na General) só repõe o que eles faziam. Na De Bebê ele quase não aparece (5%). Com 20 seeds, diferenças de até umas 5 partidas podem ser sorte; a vantagem de 15 pontos, porém, não apareceu em nenhuma meia.
+
+### As outras metas da prova
+
+- **Lutas de chefe:** a mais longa durou 228 segundos (limite: 4 minutos).
+- **Portas:** nenhuma passa de 60% das vezes em que aparece. Bagunçada 58%, Elite 55%, Calma 45%, Enxame 44%.
+- **Brinquedos fáceis das caixas-surpresa:** apareceram em 44 das 160 partidas das quatro meias: 29 da De Bebê, 14 da Furada (todas as lutas finais dela) e 1 da Comum. A General não precisou: quando ela perde a turma, em geral cai antes da onda 15.
+
+### Dano por arma (parte do dano das armas de cada meia; partidas em que apareceu)
+
+| Meia | Armas |
+|---|---|
+| Comum | Estilingue 44% (37), Cabide 25% (32), Ioiô 16% (20), Régua 7% (23), Botão Saltitante 6% (4), Bolinhas de Gude 1% (21), Geleca 1% (1), Pistola de Água 0% (2) |
+| General | Tambor de Lata 100% (40) |
+| Furada | Alfineteiro 46% (23), Agulha e Linha 35% (40), Estilingue 13% (15), Tesoura 5% (19), Fita Métrica 2% (16), Cabide, Bolinhas de Gude e Ioiô menos de 1% |
+| De Bebê | Ioiô 50% (39), Estilingue 26% (25), Cabide 19% (22), Alfineteiro 2% (14), Botão Saltitante 1% (1), Cama de Gato 1% (1), Bolinhas de Gude 0% (9) |
+
+**As Bolinhas de Gude quase não causam dano:** o robô comprou em 35 partidas e elas nunca passaram de 1%. Vale olhar isso num próximo ajuste. Corneta, Vela, Chocalho e Caixinha de Música não foram escolhidos pelo robô, então esta prova não diz nada sobre eles.
+
+### O que foi feito
+
+- **Golpe:** a meia não some mais. Ela dá um brilho branco de 0,22 s, com a silhueta sempre visível.
+- **Dicas no toque:** nenhuma cita tecla, mouse nem controle. Um teste procura textos novos que esqueçam disso.
+- **Volta por cima:** na luta final, sem turma, todas as caixas-surpresa soltam brinquedos grandes que se libertam com um toque. Vale para todas as meias (na Furada, quando o bônus de libertados está baixo).
+- **Fim garantido:** depois de 2 minutos de luta, as linhas da Marionetista arrebentam sozinhas, com aviso na tela.
+- **Robô novo:** recua quando está perto demais, busca Retalhos quando chega antes dos inimigos, escolhe entre lutar dentro ou fora da luz e pesa as marcas em dobro da porta Bagunçada. Continua com atraso de 0,3 s e um ataque em cada cinco despercebido.
+- **Robôs cerca de duas vezes mais rápidos:** `tools/fast_robot.sh` joga numa cópia com o motor de exportação. A partida é idêntica, conferida passo a passo.
+
+### Números mudados (tudo aparece nas fichas)
+
+| O quê | Antes | Agora | Motivo |
+|---|---|---|---|
+| Furada: armadura | 40% | 50% | defesa, porque caía na onda 4 |
+| Furada: velocidade | +0% | +10% | fuga |
+| Furada: 1 de vida a cada | 8 libertados | 6 libertados | defesa |
+| General: vida | 36 | 48 | caía entre as ondas 4 e 8 |
+| De Bebê: custo para costurar | 5 | 3 | com 5, só 3 de 10 partidas costuravam |
+| De Bebê: Retalhos | -30% | -40% | vencia 70% |
+| De Bebê: explosão ao desviar | 40 de dano, até 30% de crítico | 32 de dano, até 20% | vencia 70% |
+| Estilingue de Botões: dano por nível | 13, 16, 24, 28 | 12, 14,5, 21,5, 25 | fazia 58% do dano das armas da Comum |
+
+### Robô antigo e robô novo
+
+| Meia | Robô antigo, números antigos (10 seeds) | Robô novo, números novos (40 seeds) |
+|---|---|---|
+| Comum | 7 de 10 | 16 de 40 |
+| General | 4 de 10 | 18 de 40 |
+| Furada | 2 de 10 | 14 de 40 |
+| De Bebê | 6 de 10 | 29 de 40 |
+| Ao acaso | 0 de 10 | 5 de 40 |
+
+- **Toques na Furada:** de 4,3 para 3,4 por minuto. Mas a parte que acontece andando na direção dos inimigos **não caiu** (23% antes, 31% agora), porque ela agora se arrisca para buscar Retalhos.
+- **Retalhos:** o robô pega uma parte maior (Comum: de 56% para 62%; General: de 49% para 59%), mas **ainda deixa mais de 100 no chão por onda**: Comum de 338 para 239, General de 306 para 243, Furada de 258 para 243, De Bebê de 307 para 258. A maior parte cai longe ou nos últimos segundos, e o Cofrinho devolve metade.
+- **Preço, os 26% por onda ficam.** A Comum junta quase o mesmo até a onda 14: 8.339 antes, 8.404 agora. Só as três primeiras ondas rendem um pouco mais (171 → 192 até a onda 3).
+
+### Como foi medido
+
+- Foram 4 rodadas de ajuste, com **10 seeds por meia, e não 20**, para ganhar tempo (a regra de 2026-12-24 permite de 8 a 12). As três primeiras usaram as seeds 8001 a 8010; a quarta, 8011 a 8020.
+- Depois da quarta rodada mudei só a vida da General (52 → 48), porque ela somava 13 vitórias em 20. Essa mudança não teve rodada própria.
+- A prova rodou uma vez só, com os números congelados no commit `8b2b1a7`.
+
+<!-- CONFERE -->
+### Conferido na nuvem
+
+Conferência final em andamento (testes, benchmark, partidas na tela e vídeo).
+<!-- /CONFERE -->
+
+### Checklist manual (para o Diogo testar)
+
+- [ ] Leve um golpe: a meia brilha em branco por um instante e não some.
+- [ ] No celular, leia os avisos da primeira partida, as cartas e a escolha do Truque: nenhum fala de tecla, mouse ou controle.
+- [ ] Jogue com a Furada: a ficha mostra 50% de armadura e +10% de velocidade. Veja se ela aguenta as ondas 4 a 6.
+- [ ] Na luta final, perca a turma: as caixas-surpresa soltam brinquedos que se libertam com um toque.
+- [ ] Demore mais de 2 minutos na luta final: aparece o aviso de que as linhas estão arrebentando, e ela perde vida sozinha.
+- [ ] Com a De Bebê, costure um Remendado por 3 de Força e diga se vale a pena.
+- [ ] Jogue uma partida costurando e outra sem costurar: sente diferença?
+
+### Resumo para o coordenador
+
+Parte 3B pronta na `claude/gifted-edison-3xhh12`. Prova única: Comum 40%, General 45%, Furada 35% e ao acaso 12%, na meta. **Fora da meta:** De Bebê com 72% e a costura, que não dá vantagem (41 de 80 costurando, 43 de 80 sem). Lutas de chefe de até 228 s, nenhuma porta acima de 60%. Os 26% por onda ficaram. Decidir: ajustar o momento em que as linhas arrebentam (resolve a De Bebê) e deixar os Remendados mais fortes ou mais baratos.
 
 ## Parte 3A da Grande Atualização (2026-12-26, `docs/GRANDE_ATUALIZACAO.md`, versão 5, seção 7)
 
@@ -1431,13 +1541,12 @@ O servidor da nuvem está mais rápido hoje do que na Etapa 9 (4,08 ms no mesmo 
 4. **FPS da versão Web (F9, depois Espaço)** no celular e no computador, com o zip de debug.
 5. Checklists das Etapas 1 a 5 e as pendências da Etapa 1 (Godot no Windows, `tools/godot_path.txt`, modelos de exportação, `Folkhorde.exe`, controle).
 6. **Tags**: nenhuma criada, por ordem do coordenador.
-7. **Branch**: o trabalho continua em `claude/gifted-noether-2qq4j8` (o GitHub ainda não tem `main`). A `claude/eager-ptolemy-c5osbw` é a reserva.
+7. **Branch**: o trabalho continua em `claude/gifted-edison-3xhh12` (o GitHub ainda não tem `main`). A `claude/eager-ptolemy-c5osbw` é a reserva.
 8. **Ouvir a música de verdade**: na nuvem não há caixa de som; conferi volume, repetição e ausência de estalos por medição.
 
 ## Problemas conhecidos
 
-- **Equilíbrio aproximado:** a Parte 1 mediu só 12 seeds por meia. A prova grande é da Parte 3.
-- **A Furada ainda não vence** (0 de 12 em cada uma das quatro medições de 2026-12-25). Veja "Conserto da Furada".
+- **De Bebê vence demais (72%)** e **costurar não dá vantagem**, medido na prova da Parte 3B.
 - **Os caçadores inimigos são vermelhos, como o carrinho aliado.** O contorno e os fios roxos separam os dois; confira no celular.
 - **O equilíbrio foi medido só com robôs.** Uma pessoa lê os avisos de outro jeito; o 3º playtest decide os ajustes finos.
 - **O robô nunca erra por distração, mas também não planeja.** As vitórias dele dizem se a dificuldade é justa, não se é divertida.
@@ -1460,10 +1569,10 @@ Continuam cortados só os **Dons Tribais** e as **evoluções de tribo** (decis�
 
 ## Próximos passos
 
-0. Diogo: seguir o checklist da Etapa Arsenal e, se aprovar, pedir a Parte 3.
-1. Diogo: jogar uma partida com cada meia e seguir o checklist da Parte 1.
+0. Diogo e coordenador: decidir se a De Bebê e a costura ganham mais um ajuste antes da Etapa 12.
+1. Diogo: jogar uma partida com cada meia e seguir o checklist da Parte 3B.
 2. Diogo: playtest com pessoas novas (`PLAYTEST.md`) e FPS no computador e no celular.
-3. Diogo: pedir a Parte 2 quando aprovar a Parte 1.
+3. Diogo: pedir a Etapa 12 quando aprovar a Parte 3B.
 
 ## Decisões e desvios do documento de design (com motivo)
 
