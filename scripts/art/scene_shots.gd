@@ -67,6 +67,8 @@ var _legends: int = -1
 var _recipes: int = -1
 var _title: bool = false
 var _socks: bool = false
+## Moments of the power shown on the big sock (--socks=0.9,1.8; seconds of its scene).
+var _demo: PackedFloat64Array = PackedFloat64Array()
 var _life: float = 1.0
 var _luz: int = 0
 var _scraps: bool = false
@@ -148,6 +150,8 @@ func _ready() -> void:
 				_title = true
 			"--socks":
 				_socks = true
+				if arg.contains("="):
+					_demo = value.split_floats(",")
 			"--life":
 				_life = value.to_float()
 			"--luz":
@@ -484,6 +488,12 @@ func _pictures_of_the_socks() -> void:
 		title.select.line.peg_of(sock).grab_focus()
 		await _wait(1.8)
 		await _picture("meia_%s" % sock.id)
+		for moment: float in _demo:
+			title.select.demo().clock = moment
+			title.select.demo().step(0.0)
+			await _picture("poder_%s_%d" % [sock.id, roundi(moment * 100.0)])
+	if not _demo.is_empty():
+		return
 	# The rest of the last one: what touching the big sock and each button opens.
 	title.select.open_details()
 	await _wait(0.3)

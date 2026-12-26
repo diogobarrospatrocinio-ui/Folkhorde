@@ -81,6 +81,12 @@ static func lines_of(guardian: GuardianData) -> Array[EffectLine]:
 	var out: Array[EffectLine] = []
 	for key: StringName in keys:
 		out.append_array(RuleText.lines(key, guardian))
+	# The first strip is as wide as the panel: the longest line goes there.
+	var longest: int = 0
+	for k: int in out.size():
+		if out[k].words.length() > out[longest].words.length():
+			longest = k
+	out.push_front(out.pop_at(longest))
 	return out
 
 

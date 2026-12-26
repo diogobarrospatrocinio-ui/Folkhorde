@@ -97,6 +97,10 @@ func wake() -> void:
 	_look.play(&"call")
 
 
+func look() -> ModelLook:
+	return _look
+
+
 ## Moves a joint of the model by hand, or plays one of its movements (ModelLook).
 func hold(clip: StringName, share: float) -> void:
 	_look.hold(clip, share)

@@ -15,6 +15,7 @@ func test_the_sock_never_disappears_when_hit() -> void:
 	tree().root.add_child(main)
 	await wait_physics_frames(3)
 	var visual: Node3D = main.guardian.get_node("Visual") as Node3D
+	main.body_patches.patches = 0
 	main.guardian.take_damage(3.0, &"melee")
 	assert_almost(main.guardian.hit_flash(), 1.0, 0.001, "white at the blow")
 	var white: int = 0

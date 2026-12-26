@@ -45,6 +45,8 @@ var _kind: Kind = Kind.WEAPON
 var _title: Label
 var _sock: Button
 var _picture: TextureRect
+## Her power, in a scene of 4 seconds.
+var _demo: PowerDemo
 var _living: Dictionary[StringName, ModelPortrait] = {}
 var _name: Label
 var _style: Label
@@ -136,12 +138,16 @@ func _build_sock(page: Control) -> void:
 	glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Fabric.put(_sock, glow, Rect2(2.0, 10.0, 420.0, 420.0))
+	_demo = PowerDemo.new()
+	_demo.name = "Power"
+	Fabric.put(_sock, _demo.behind, Rect2(Vector2(2.0, -14.0), SOCK_PICTURE))
 	_picture = TextureRect.new()
 	_picture.name = "Picture"
 	_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	Fabric.put(_sock, _picture, Rect2(Vector2(2.0, -14.0), SOCK_PICTURE))
+	Fabric.put(_sock, _demo, Rect2(Vector2(2.0, -14.0), SOCK_PICTURE))
 	_name = UiStyle.heading("", 56)
 	Fabric.put(_sock, _name, Rect2(4.0, 398.0, SOCK_PLACE.size.x - 8.0, 70.0))
 	_style = Fabric.ink_label("", 30, Fabric.CREAM)
@@ -438,6 +444,10 @@ static func lines_for(sock: GuardianData, good: bool) -> Array[EffectLine]:
 	return out
 
 
+func demo() -> PowerDemo:
+	return _demo
+
+
 ## Only the chosen sock is drawn on every frame.
 func _wake() -> void:
 	for id: StringName in _living:
@@ -445,6 +455,7 @@ func _wake() -> void:
 			_living[id].turning = false
 	if guardian.mesh == null:
 		_picture.texture = null
+		_demo.show_power(guardian, null, _picture)
 		return
 	if not _living.has(guardian.id):
 		var fresh: ModelPortrait = ModelPortrait.create(guardian.mesh, guardian.material, SOCK_PIXELS, guardian.rig, SOCK_ROOM)
@@ -455,6 +466,7 @@ func _wake() -> void:
 	_picture.texture = living.get_texture()
 	living.turning = true
 	living.wake()
+	_demo.show_power(guardian, living if SaveSystem.is_unlocked(guardian.id) else null, _picture)
 
 
 func _write_cards() -> void:

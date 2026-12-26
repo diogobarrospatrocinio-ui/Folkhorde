@@ -43,8 +43,9 @@ func test_the_focus_brings_a_sock_to_life() -> void:
 		for id: StringName in _title.select._living:
 			assert_eq(_title.select._living[id].turning, id == sock.id, "only the big %s moves" % sock.id)
 		for line: EffectLine in GuardianSelect.lines_for(sock, true) + GuardianSelect.lines_for(sock, false):
-			assert_true(line.number != "", "%s: a big number first ('%s')" % [sock.id, line.words])
-			assert_true(_shown(line.number) and _shown(line.words), "%s: %s" % [sock.id, line.plain()])
+			var power: bool = line.words.contains("[b]")
+			assert_true(line.number != "" or power, "%s: a big number first ('%s')" % [sock.id, line.words])
+			assert_true((power or _shown(line.number)) and _shown(line.words), "%s: %s" % [sock.id, line.plain()])
 		var numbers: PackedFloat32Array = SockStats.numbers_of(sock)
 		for k: int in numbers.size():
 			assert_eq(_title.select._stats.value_text(k), RuleText.number(numbers[k]), "%s: number %d" % [sock.id, k + 1])

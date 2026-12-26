@@ -22,6 +22,8 @@ const GOLD_SECONDS: float = 0.3
 const GOLD_ERROR: float = 0.15
 ## Seconds of walk to the outside from where she waits.
 const EDGE_SECONDS: float = 0.16
+## Nobody waits for the gold with an enemy this near.
+const WAIT_ROOM: float = 2.8
 const LATE_THINK_EVERY: int = 3
 const MARGIN: float = 0.35
 const LOOK_AHEAD: float = 2.2
@@ -151,7 +153,7 @@ func steer(goal: Vector2) -> Vector2:
 		_was_safe = false
 		var way: Vector2 = _way_out(g)
 		var needed: float = _out_after / maxf(main.guardian.data.move_speed, 0.1)
-		if baby and needed <= EDGE_SECONDS and _golden < _hand and _fear(g) < 1.5:
+		if baby and needed <= EDGE_SECONDS and _golden < _hand and _fear(g) < 1.5 and nearest_seen() > WAIT_ROOM:
 			# At the edge already: not before the gold.
 			_dir = way * 0.05
 			doing = &"mark"

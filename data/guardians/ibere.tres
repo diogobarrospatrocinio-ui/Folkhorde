@@ -18,7 +18,7 @@
 
 [sub_resource type="Resource" id="B0"]
 script = ExtResource("patch")
-per_patch = 25
+per_patch = 100
 most = 2
 start = 1
 push_radius = 4.0
