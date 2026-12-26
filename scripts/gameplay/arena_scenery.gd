@@ -20,6 +20,8 @@ const BEAM_SHADER: Shader = preload("res://assets/brinquedos/shaders/glow.gdshad
 ## Free space around an obstacle.
 const OBSTACLE_GAP: float = 0.3
 const PLACE_ATTEMPTS: int = 8
+## The bits of a format that say what CUSTOM0 and CUSTOM1 are made of.
+const CUSTOM_FORMATS: int = (Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_FORMAT_CUSTOM_MASK << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT)
 ## The pile is a little higher than what the data says of a log: thin pencils do not read.
 const PENCILS_HEIGHT: float = 1.35
 const PARAM_DETAIL: StringName = &"detail"
@@ -95,24 +97,49 @@ static func obstacle_places(data: ArenaData, m: int) -> Array[Transform3D]:
 	return places
 
 
+## All of them joined in one mesh: they never move, so one draw call (two with the outline) is
+## enough, however many models there are.
 static func build_obstacles(data: ArenaData) -> Node3D:
 	var root: Node3D = Node3D.new()
 	root.name = "ObstacleModels"
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
 	var meshes: Array[Mesh] = obstacle_meshes()
-	var reach: float = data.half_size()
+	var flags: int = 0
 	for m: int in meshes.size():
-		var places: Array[Transform3D] = obstacle_places(data, m)
-		if places.is_empty():
-			continue
-		var mm: MultiMesh = MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = meshes[m]
-		mm.instance_count = places.size()
-		for k: int in places.size():
-			mm.set_instance_transform(k, places[k])
-		mm.custom_aabb = AABB(Vector3(-reach, -1.0, -reach), Vector3(reach * 2.0, 6.0, reach * 2.0))
-		root.add_child(_still("Obstacles%d" % m, mm, OBSTACLE_MATERIAL))
+		flags = (meshes[m] as ArrayMesh).surface_get_format(0)
+		for place: Transform3D in obstacle_places(data, m):
+			_join(arrays, meshes[m].surface_get_arrays(0), place)
+	if arrays[Mesh.ARRAY_VERTEX] == null:
+		return root
+	var mesh: ArrayMesh = ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags & CUSTOM_FORMATS)
+	root.add_child(_picture("Obstacles", mesh, OBSTACLE_MATERIAL))
 	return root
+
+
+## Adds one copy of a mesh, already in its place, to [param into].
+static func _join(into: Array, from: Array, place: Transform3D) -> void:
+	var first: int = (into[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() if into[Mesh.ARRAY_VERTEX] != null else 0
+	var turn: Basis = place.basis.inverse().transposed()
+	for kind: int in Mesh.ARRAY_MAX:
+		if from[kind] == null:
+			continue
+		var part: Variant = from[kind]
+		match kind:
+			Mesh.ARRAY_VERTEX:
+				part = place * (part as PackedVector3Array)
+			Mesh.ARRAY_NORMAL:
+				var normals: PackedVector3Array = part
+				for k: int in normals.size():
+					normals[k] = (turn * normals[k]).normalized()
+				part = normals
+			Mesh.ARRAY_INDEX:
+				var ids: PackedInt32Array = part
+				for k: int in ids.size():
+					ids[k] += first
+				part = ids
+		into[kind] = part if into[kind] == null else into[kind] + part
 
 
 ## Copies of scenery layer [param k]; [param tints] receives one colour per copy. Always the

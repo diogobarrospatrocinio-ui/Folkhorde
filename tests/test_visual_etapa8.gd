@@ -158,7 +158,7 @@ func test_low_quality_draws_part_of_the_scenery_all_around() -> void:
 		assert_eq((decor.get_node("Sector%d" % k) as MeshInstance3D).mesh, light[k], "Low: the light one")
 	assert_true(totals.x * 3 < totals.y * 2, "much less of it in Low (%d of %d)" % [totals.x, totals.y])
 	ArenaScenery.apply_quality(decor, ARENA, false)
-	assert_eq((decor.get_node(^"Sector5") as MeshInstance3D).mesh, full[5], "all of them in High")
+	assert_eq((decor.get_node(^"Sector1") as MeshInstance3D).mesh, full[1], "all of them in High")
 	assert_true(full == ArenaScenery.sector_meshes(ARENA, false), "built only once")
 	decor.free()
 

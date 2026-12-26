@@ -75,7 +75,7 @@ for arg in "$@"; do
 done
 
 STAGE="$(grep -m1 -oE 'Etapa atual: [0-9]+' "$ROOT_DIR/PROGRESSO.md" 2>/dev/null | grep -oE '[0-9]+' || echo '?')"
-STAGE="$(printf '%02d' "$((10#${STAGE:-0}))" 2>/dev/null || echo "$STAGE")"
+STAGE="${STAGE:-0}"; STAGE="$(printf "%02d" "$((10#$STAGE))" 2>/dev/null || echo "$STAGE")"
 COMMIT="$(git -C "$ROOT_DIR" rev-parse --short HEAD 2>/dev/null || echo unknown)"
 if [[ -n "$(git -C "$ROOT_DIR" status --porcelain 2>/dev/null)" ]]; then
 	COMMIT="${COMMIT}-dirty"

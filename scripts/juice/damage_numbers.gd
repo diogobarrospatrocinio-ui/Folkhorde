@@ -43,6 +43,8 @@ var _key: PackedInt32Array = PackedInt32Array()
 var _next: int = 0
 var _active: int = 0
 var _buffer: PackedFloat32Array = PackedFloat32Array()
+## 0 = few numbers on the screen, 1 = the arena is full of them (it follows slowly).
+var _full: float = 0.0
 var _advance: PackedFloat32Array = PackedFloat32Array()
 var _digits: PackedInt32Array = PackedInt32Array()
 
@@ -149,7 +151,8 @@ func _open(key: int, at: Vector3, amount: float, kind: Kind) -> void:
 func _near(at: Vector3, kind: Kind) -> int:
 	if _active == 0:
 		return -1
-	var reach: float = config.damage_number_merge_distance * config.damage_number_merge_distance
+	var reach: float = config.damage_number_merge_distance * lerpf(1.0, config.damage_number_full_merge, _full)
+	reach *= reach
 	for k: int in _on.size():
 		if _on[k] != 0 and _key[k] == NOBODY and _kind[k] == kind and _age[k] < config.damage_number_merge_seconds and _at[k].distance_squared_to(at) < reach:
 			return k
@@ -158,8 +161,12 @@ func _near(at: Vector3, kind: Kind) -> int:
 
 func _process(delta: float) -> void:
 	if _active == 0:
+		_full = 0.0
 		return
 	var tp: int = PerfProbe.begin()
+	# It fills at once and empties slowly: a size that jumps up and down cannot be read.
+	var fill: float = smoothstep(float(config.damage_numbers_few), float(config.damage_numbers_many), float(_active))
+	_full = move_toward(_full, fill, delta * (8.0 if fill > _full else 1.2))
 	var total: float = config.damage_number_seconds
 	var drawn: int = 0
 	for k: int in _on.size():
@@ -183,10 +190,18 @@ func _process(delta: float) -> void:
 	PerfProbe.finish(PerfProbe.Slot.EFFECTS, tp)
 
 
-## The size of a number: it grows a little with the damage, never more than the limit.
+## How full of numbers the screen is, from 0 to 1.
+func fullness() -> float:
+	return _full
+
+
+## The size of a number: it grows a little with the damage, never more than the limit. When the
+## arena fills up they shrink, so that the blows behind them can be seen (the red ones do not).
 func size_of(amount: float, kind: Kind) -> float:
 	var grown: float = 1.0 + config.damage_number_growth * log(maxf(amount, 1.0) / config.damage_number_usual) / log(10.0)
 	var size: float = config.damage_number_size * clampf(grown, 0.85, config.damage_number_most)
+	if kind != Kind.HURT:
+		size *= lerpf(1.0, config.damage_number_full_size, _full)
 	return size * (1.0 if kind == Kind.NORMAL else (config.damage_number_critical if kind == Kind.CRITICAL else config.damage_number_hurt))
 
 

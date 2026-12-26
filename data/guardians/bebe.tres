@@ -50,6 +50,12 @@ good = false
 key = &"SOCK_BEBE_SCRAPS"
 ready = true
 
+[sub_resource type="Resource" id="L4"]
+script = ExtResource("line")
+good = true
+key = &"SOCK_IBERE_STITCH"
+ready = true
+
 [resource]
 script = ExtResource("script")
 id = &"bebe"
@@ -81,7 +87,8 @@ starting_weapon = ExtResource("w_boleadeira")
 starting_weapons = Array[ExtResource("wd")]([ExtResource("w_boleadeira"), ExtResource("w_alfineteiro"), ExtResource("w_geleca")])
 dodge_blast = ExtResource("blast")
 max_hp_limit = 15.0
+stitch_force_cost = 5
 tricks = Array[ExtResource("trick")]([ExtResource("t_cambalhota"), ExtResource("t_chupeta_bomba")])
 passive_modifiers = Array[ExtResource("mod")]([SubResource("P0"), SubResource("P1")])
-card_lines = Array[ExtResource("line")]([SubResource("L0"), SubResource("L1"), SubResource("L2"), SubResource("L3")])
+card_lines = Array[ExtResource("line")]([SubResource("L0"), SubResource("L1"), SubResource("L4"), SubResource("L2"), SubResource("L3")])
 main_stats = Array[int]([15, 12, 9, 6])

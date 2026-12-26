@@ -243,8 +243,10 @@ static func _drum(k: ToyKit) -> void:
 	for side: float in [-1.0, 1.0]:
 		k.one_bone(1 if side < 0.0 else 2)
 		k.dye(WOOD, Stuff.WOOD)
-		k.limb(Vector3(0.95 * side, 0.72, 0.25), Vector3(0.2 * side, 0.34, 0.05), 0.07, 0.06, 4)
-		k.ball(Vector3(0.17 * side, 0.32, 0.04), Vector3.ONE * 0.13, 5, 3)
+		# As long as the drum is wide, with big yellow heads: they are what tells of the blow.
+		k.limb(Vector3(1.32 * side, 0.98, 0.3), Vector3(0.28 * side, 0.42, 0.08), 0.11, 0.09, 4)
+		k.dye(YELLOW, Stuff.FELT)
+		k.ball(Vector3(0.24 * side, 0.42, 0.07), Vector3.ONE * 0.25, 6, 4)
 
 
 ## A blow-out: the mouthpiece is the body, the curled paper tongue is bone 1 (it unrolls).

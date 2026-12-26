@@ -143,6 +143,12 @@ extends Resource
 ## Two blows this near in time and place share one number.
 @export_range(0.0, 1.0, 0.01, "suffix:s") var damage_number_merge_seconds: float = 0.12
 @export_range(0.0, 6.0, 0.1, "suffix:m") var damage_number_merge_distance: float = 1.0
+## With this many numbers they start to shrink and to gather, and with this many they are at the
+## smallest: how big they stay and how much further two of them become one.
+@export_range(0, 60, 1) var damage_numbers_few: int = 8
+@export_range(1, 60, 1) var damage_numbers_many: int = 24
+@export_range(0.2, 1.0, 0.01) var damage_number_full_size: float = 0.62
+@export_range(1.0, 4.0, 0.05) var damage_number_full_merge: float = 1.9
 ## Height of the letters as a part of the distance to the camera.
 @export_range(0.005, 0.2, 0.001) var damage_number_size: float = 0.034
 ## How much larger for ten times the usual damage, and never larger than this.

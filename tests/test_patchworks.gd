@@ -160,7 +160,10 @@ func test_an_elite_and_a_boss_leave_a_golden_thread() -> void:
 
 
 func test_the_cost_is_counted_in_force_and_the_change_comes_back() -> void:
-	await _open()
+	await _open(BABY)
+	assert_eq(_table().cost(), 5, "the baby sock pays 5 of each")
+	await _close()
+	await _open(GENERAL)
 	var crowd: CrowdManager = _main.arena.crowd
 	var recipe: PatchworkData = _recipe(&"sapo_bomba")
 	_table().threads = 1
@@ -290,7 +293,7 @@ func test_the_frog_bomb_glues_them() -> void:
 	await _open()
 	var crowd: CrowdManager = _main.arena.crowd
 	var toy: PatchworkToy = _sew(&"sapo_bomba")
-	var there: PackedInt32Array = _enemies(6, toy.place() + Vector3(5.0, 0.0, 0.0), 0.6)
+	var there: PackedInt32Array = _enemies(6, toy.place() + Vector3(4.0, 0.0, 0.0), 0.6)
 	_use_power(toy, 1.2)
 	var stuck: int = 0
 	for j: int in there:

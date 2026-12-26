@@ -29,6 +29,8 @@ const MOST_ZOOM: float = 1.55
 const TURN_SPEED: float = 10.0
 const LOOK_EVERY: float = 0.12
 const STANDING_LEAN: float = -0.55
+## How high the sticks of the drum go (radians).
+const STICK_LIFT: float = 1.15
 
 ## How many times bigger things are drawn because the camera is far.
 var zoom: float = 1.0
@@ -326,15 +328,20 @@ func _pose_one(slot: int, count: int, here: Vector3, delta: float) -> void:
 			at.y += 0.4 * shaking
 			stretch = Vector3.ONE * (1.0 + 0.22 * exp(-t * 9.0))
 		WeaponLookData.Act.BEAT:
-			# The sticks go up while it gets ready and come down one after the other.
-			var left_stick: float = ready_now * 0.95
-			var right_stick: float = ready_now * 0.95
-			if t < 0.5:
-				left_stick = 0.75 * absf(sin(t * 19.0))
-				right_stick = 0.75 * absf(cos(t * 19.0))
-			one = _hinge(Vector3(-0.95, 0.72, 0.25), Vector3.BACK, -left_stick)
-			two = _hinge(Vector3(0.95, 0.72, 0.25), Vector3.BACK, right_stick)
-			var hit: float = exp(-t * 11.0)
+			# It is a clock, not an aim: the sticks go up with nobody in reach too. Both rise high,
+			# the left one comes down, then the right one: that is the blow, and the wave starts there.
+			var wind: float = clampf(1.0 - runtime.cooldown / maxf(look.windup, 0.01), 0.0, 1.0)
+			var up: float = _ease(0.0, 0.45, wind)
+			var first: float = _ease(0.62, 0.74, wind)
+			var second: float = _ease(0.88, 1.0, wind)
+			# They bounce on the skin once it is done.
+			var bounce: float = 0.8 * exp(-t * 5.0)
+			one = _hinge(Vector3(-1.32, 0.98, 0.3), Vector3.BACK, maxf(STICK_LIFT * up * (1.0 - first), bounce * absf(sin(t * 15.0))))
+			two = _hinge(Vector3(1.32, 0.98, 0.3), Vector3.BACK, -maxf(STICK_LIFT * up * (1.0 - second), bounce * absf(sin(t * 15.0 + 1.0)) if t > 0.05 else 0.0))
+			var tap: float = first * (1.0 - _ease(0.74, 0.88, wind))
+			var hit: float = exp(-t * 9.0) + 0.45 * tap
+			size *= 1.0 + 0.22 * up + 0.3 * exp(-t * 4.0)
+			at.y += 0.25 * up * (1.0 - second)
 			stretch = Vector3(1.0 + 0.24 * hit, 1.0 - 0.3 * hit, 1.0 + 0.24 * hit)
 		WeaponLookData.Act.UNROLL:
 			var out: float = _ease(0.0, 0.09, t) * (1.0 - _ease(0.3, 0.5, t))
