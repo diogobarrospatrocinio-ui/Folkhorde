@@ -74,6 +74,7 @@ func _begin() -> void:
 	_fill()
 	match _main.guardian.data.id:
 		&"general":
+			crowd.set_ally_cap(130)
 			_friends(26)
 		&"jaci":
 			_main.freed.kept = 0.15
@@ -114,7 +115,7 @@ func _physics_process(delta: float) -> void:
 		&"jaci":
 			_free_toys(delta, 4.0)
 		&"general":
-			for plan: Array in [[1.2, 31], [4.0, 71], [7.0, 121]]:
+			for plan: Array in [[1.2, 31], [4.0, 71], [6.6, 124]]:
 				if _passed(before, plan[0] as float):
 					_friends(plan[1] as int)
 		&"ibere":
