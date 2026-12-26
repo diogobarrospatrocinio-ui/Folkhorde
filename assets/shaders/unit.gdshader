@@ -75,6 +75,7 @@ varying flat float v_elite;
 varying flat float v_status;
 varying flat float v_hunter;
 varying flat float v_golden;
+varying flat float v_hidden;
 
 void vertex() {
 	v_kind = floor(UV.x + 0.5);
@@ -89,6 +90,7 @@ void vertex() {
 	v_hunter = unit_is_hunter(INSTANCE_CUSTOM);
 	v_golden = unit_is_golden(INSTANCE_CUSTOM);
 	v_color = COLOR;
+	v_hidden = unit_in_front(INSTANCE_CUSTOM, MODEL_MATRIX[3].xyz);
 	v_state = unit_state(INSTANCE_CUSTOM, MODEL_MATRIX[3].xyz);
 	if (is_kind(v_kind, KIND_SHADOW)) {
 		// Stays flat on the ground whatever the unit does.
@@ -134,6 +136,9 @@ vec3 cloth_pieces(vec3 paint, vec2 q) {
 }
 
 void fragment() {
+	if (left_out(v_hidden, FRAGCOORD.xy)) {
+		discard;
+	}
 	vec3 world_n = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	vec3 to_eye = normalize(CAMERA_POSITION_WORLD - v_world);
 	if (is_kind(v_kind, KIND_SHADOW)) {

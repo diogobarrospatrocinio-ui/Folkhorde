@@ -11,6 +11,13 @@ signal died()
 const STEP_LENGTH: float = 1.5
 ## Light around the body during the Fury.
 const FURY_GLOW: float = 0.8
+## Width of her outline alone and in the middle of a big crew.
+const OUTLINE: float = 0.03
+const OUTLINE_IN_CREW: float = 0.075
+## Only the drawing of her grows a little in the middle of a big crew, never her body.
+const GROWN_IN_CREW: float = 0.2
+## Top of a sock of the usual size.
+const ARROW_HEIGHT: float = 2.0
 const MIN_FACING_SPEED: float = 0.15
 ## A hit paints the sock white and lets go at once. The body and its outline never leave the
 ## screen: whoever plays always knows where the sock is.
@@ -68,12 +75,14 @@ var _look: ModelLook
 var _scene_time: float = 0.0
 var _aura_material: StandardMaterial3D
 var _ring_material: StandardMaterial3D
+var _shown_sight: float = -1.0
 var _aura_alpha: float = 0.18
 var _ring_alpha: float = 0.75
 
 @onready var weapons: WeaponSystem = get_node_or_null("Weapons") as WeaponSystem
 @onready var _visual: Node3D = $Visual
 @onready var _body: MeshInstance3D = $Visual/Body
+@onready var _arrow: MeshInstance3D = get_node_or_null("Arrow") as MeshInstance3D
 @onready var _aura: MeshInstance3D = $Aura
 @onready var _aura_ring: MeshInstance3D = $AuraRing
 
@@ -95,6 +104,8 @@ func _ready() -> void:
 	_look = ModelLook.new(_body.material_override as ShaderMaterial, data.rig)
 	var nodes: Array[GeometryInstance3D] = [_body]
 	_look.wear(nodes)
+	if _arrow != null:
+		_arrow.position.y = ARROW_HEIGHT * data.body_scale
 	_make_aura_unique()
 	_apply_aura(0.0)
 	EventBus.unit_converted.connect(_on_unit_converted)
@@ -194,14 +205,31 @@ func _process(delta: float) -> void:
 	var place: Vector3 = get_global_transform_interpolated().origin
 	# Her light is the lamp of the whole room.
 	RoomLight.set_lamp(place, aura_radius(), RoomLight.CANDLE.lerp(fury_config.aura_color, fury.blend * 0.7))
-	_visual.scale = Vector3.ONE * data.body_scale * lerpf(1.0, _grown, smoothstep(0.0, 1.0, _grown_blend))
+	_visual.scale = Vector3.ONE * data.body_scale * lerpf(1.0, _grown, smoothstep(0.0, 1.0, _grown_blend)) * (1.0 + GROWN_IN_CREW * maxf(_shown_sight, 0.0))
 	_look.look_aside(PI - _visual.rotation.y)
 	_look.walk(place, delta, STEP_LENGTH, data.move_speed)
 	_look.set_aura(fury_config.aura_color, fury.blend * FURY_GLOW)
 	_fade_flash(delta)
+	if crowd != null:
+		_show_sight(crowd.sight)
 
 
 ## The white of a hit goes away in HIT_FLASH_SECONDS.
+## A big crew hides her: her outline gets wide and an arrow shows where she is.
+func _show_sight(amount: float) -> void:
+	if is_equal_approx(amount, _shown_sight):
+		return
+	_shown_sight = amount
+	_look.set_outline_width(lerpf(OUTLINE, OUTLINE_IN_CREW, amount))
+	if _arrow != null:
+		_arrow.visible = amount > 0.01
+		(_arrow.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter(&"amount", amount)
+
+
+func has_arrow() -> bool:
+	return _arrow != null and _arrow.visible
+
+
 func _fade_flash(delta: float) -> void:
 	if _hit_flash <= 0.0:
 		return

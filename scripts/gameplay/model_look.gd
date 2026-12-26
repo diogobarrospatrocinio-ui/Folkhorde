@@ -16,6 +16,7 @@ const PARAM_EYE_GLOW: StringName = &"eye_glow"
 const PARAM_AURA_COLOR: StringName = &"aura_color"
 const PARAM_AURA_AMOUNT: StringName = &"aura_amount"
 const PARAM_OUTLINE_COLOR: StringName = &"outline_color"
+const PARAM_OUTLINE_WIDTH: StringName = &"outline_width"
 const PARAM_FIRE_COLOR: StringName = &"fire_color"
 const PARAM_FIRE_COLOR_AMOUNT: StringName = &"fire_color_amount"
 ## A longer jump in one frame is a teleport, not a walk.
@@ -133,3 +134,9 @@ func set_aura(color: Color, amount: float) -> void:
 func set_outline_color(color: Color) -> void:
 	if outline != null:
 		outline.set_shader_parameter(PARAM_OUTLINE_COLOR, color)
+
+
+## Metres on the ground seen from close.
+func set_outline_width(width: float) -> void:
+	if outline != null:
+		outline.set_shader_parameter(PARAM_OUTLINE_WIDTH, width)

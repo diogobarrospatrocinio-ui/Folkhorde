@@ -22,6 +22,8 @@
 
 uniform vec3 guardian_position = vec3(0.0);
 uniform float aura_radius = 4.0;
+// How much of an ally that stands between the camera and the sock disappears (a full crew).
+uniform float front_fade = 0.0;
 // Half of the body height: the model is centred on it (set per type by CrowdManager).
 uniform float body_half_height = 0.3;
 group_uniforms movement;
@@ -92,6 +94,24 @@ float unit_state(vec4 custom, vec3 world_origin) {
 		return 0.0;
 	}
 	return distance(world_origin.xz, guardian_position.xz) <= aura_radius ? 1.0 : 2.0;
+}
+
+// The camera looks from +z: allies in this patch in front of the sock hide the ground where she
+// stands. 0 = drawn whole.
+float unit_in_front(vec4 custom, vec3 world_origin) {
+	vec2 d = world_origin.xz - guardian_position.xz;
+	float along = smoothstep(-0.3, 0.7, d.y) * (1.0 - smoothstep(3.2, 4.8, d.y));
+	return front_fade * along * (1.0 - smoothstep(1.4, 2.6, abs(d.x))) * (1.0 - unit_is_enemy(custom));
+}
+
+// Leaves out an even pattern of pixels: no transparency to sort, and nothing drawn twice.
+bool left_out(float hidden, vec2 pixel) {
+	if (hidden < 0.01) {
+		return false;
+	}
+	ivec2 p = ivec2(pixel) % 4;
+	const int order[16] = int[16](0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5);
+	return (float(order[p.y * 4 + p.x]) + 0.5) / 16.0 < hidden;
 }
 
 // Parts that only veterans show (leaf crown at level 2, flower at level 3).

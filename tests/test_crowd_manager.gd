@@ -360,11 +360,13 @@ func test_render_buffer_holds_team_colours() -> void:
 	buf = mm.buffer
 	assert_almost(buf[o + 12], CONFIG.ally_color.r, 0.001, "ally colour after conversion")
 	assert_almost(buf[o + 17], 0.0, 0.001, "ally flag after conversion")
-	var other_slot: int = crowd.get_render_slot(other)
-	crowd.despawn_unit(other)
+	crowd.despawn_unit(enemy)
 	crowd.step(DT)
 	buf = mm.buffer
-	assert_almost(buf[other_slot * CrowdManager.FLOATS_PER_INSTANCE], 0.0, 0.0001, "freed slot hidden (zero scale)")
+	assert_eq(mm.visible_instance_count, 1, "a unit that leaves costs no triangle")
+	assert_eq(crowd.get_render_slot(other), 0, "the last unit takes the place that was left")
+	assert_almost(buf[3], crowd.get_unit_position(other).x, 0.001, "and is drawn where it stands")
+	assert_almost(buf[0], 1.0, 0.001, "in its size")
 	crowd.free()
 
 

@@ -63,6 +63,16 @@ extends Resource
 @export_group("Guardian")
 ## Allies stay this far from the Guardian (body edge to its centre), so it is always seen.
 @export_range(0.0, 5.0, 0.05, "suffix:m") var guardian_clearance: float = 1.1
+## With more allies than this, the sock gets help to be seen: a light outline, an arrow above her
+## and allies that fade when they stand in front of her.
+@export_range(1, 200, 1) var sight_from: int = 25
+## Allies that have to leave before that help goes away again, so that it does not blink.
+@export_range(0, 20, 1) var sight_margin: int = 4
+## Free space around her with a full crew (it grows from sight_from to sight_full allies).
+@export_range(0.0, 5.0, 0.05, "suffix:m") var sight_clearance: float = 2.4
+@export_range(2, 200, 1) var sight_full: int = 60
+## How much of an ally in front of her disappears.
+@export_range(0.0, 1.0, 0.01) var sight_fade: float = 0.82
 
 @export_group("Combat")
 ## A melee hit aimed at the Guardian is taken by the closest ally within this distance

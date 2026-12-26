@@ -317,3 +317,47 @@ func test_projectiles_draw_only_the_used_places() -> void:
 	assert_eq(mm.visible_instance_count, 1, "the first place is used again")
 	assert_almost(projectiles._buffer[3], 7.0, 0.001, "with the new projectile")
 	projectiles.free()
+
+
+## With a full crew the sock is found at a glance: more free space, an arrow, and allies that fade
+## only when they stand between her and the camera.
+func test_the_sock_is_seen_in_the_middle_of_a_full_crew() -> void:
+	var guardian: Guardian = (load("res://scenes/main/guardian.tscn") as PackedScene).instantiate() as Guardian
+	tree().root.add_child(guardian)
+	var crowd: CrowdManager = _new_crowd()
+	crowd.guardian = guardian
+	guardian.crowd = crowd
+	crowd.set_ally_cap(120)
+	var few: int = CONFIG.sight_from
+	for k: int in few:
+		crowd.spawn_unit(k % 6, CrowdManager.TEAM_ALLY, Vector3(cos(float(k)) * 2.0, 0.0, sin(float(k)) * 2.0))
+	for t: int in 60:
+		crowd.step(DT)
+	guardian._show_sight(crowd.sight)
+	assert_almost(crowd.sight, 0.0, 0.001, "a small crew hides nobody")
+	assert_false(guardian.has_arrow(), "no arrow yet")
+	for k: int in 95:
+		crowd.spawn_unit(k % 6, CrowdManager.TEAM_ALLY, Vector3(cos(float(k)) * 3.0, 0.0, sin(float(k)) * 3.0))
+	for t: int in 240:
+		crowd.step(DT)
+	guardian._show_sight(crowd.sight)
+	crowd._process(DT)
+	assert_almost(crowd.sight, 1.0, 0.001, "a full crew")
+	assert_true(guardian.has_arrow(), "the arrow shows her")
+	assert_almost(crowd.clear_space(), CONFIG.sight_clearance, 0.01, "all the free space")
+	assert_true(CONFIG.sight_clearance >= 2.0, "at least 2 m of free space in the data")
+	var inside: int = 0
+	for i: int in crowd._capacity:
+		if crowd.is_alive(i) and crowd.get_unit_position(i).length() < CONFIG.sight_clearance * 0.8:
+			inside += 1
+	assert_eq(inside, 0, "nobody stands in it")
+	assert_true(float(crowd._materials[0].get_shader_parameter(&"front_fade")) > 0.7, "the ones in front are almost transparent")
+	assert_true(float(crowd._outlines[0].get_shader_parameter(&"front_fade")) > 0.7, "and so is their outline")
+	# A few that leave do not make the help blink.
+	while crowd.ally_count > few - 1:
+		crowd.despawn_unit(crowd._alive_list[0])
+	for t: int in 60:
+		crowd.step(DT)
+	assert_almost(crowd.sight, 1.0, 0.001, "still there one ally below the limit")
+	crowd.free()
+	guardian.free()

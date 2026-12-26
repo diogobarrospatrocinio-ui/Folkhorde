@@ -102,6 +102,7 @@ const RALLY_SPACING: float = 0.42
 const PARAM_ALLY_LOOK: StringName = &"ally_look"
 const PARAM_GUARDIAN_POSITION: StringName = &"guardian_position"
 const PARAM_AURA_RADIUS: StringName = &"aura_radius"
+const PARAM_FRONT_FADE: StringName = &"front_fade"
 const PARAM_BODY_HALF_HEIGHT: StringName = &"body_half_height"
 const PARAM_ENEMY_COLOR: StringName = &"enemy_color"
 const PARAM_ELITE_COLOR: StringName = &"elite_color"
@@ -122,7 +123,9 @@ const CARRY_SECONDS: float = 0.1
 const ST_STUN: int = 1
 const ST_AIM: int = 16
 ## Part of the overlap with the free space around the Guardian undone per tick.
-const CLEARANCE_GLIDE: float = 0.25
+const CLEARANCE_GLIDE: float = 0.35
+## Per second: how quickly the free space around the sock and the help to see her come and go.
+const SIGHT_EASE: float = 1.6
 const ST_ROOT: int = 2
 const ST_CONFUSION: int = 4
 const ST_SLOW: int = 8
@@ -489,9 +492,6 @@ var _light_models: bool = false
 var _hidden: int = -1
 var _buffers: Array[PackedFloat32Array] = []
 var _slot_owner: PackedInt32Array
-var _slot_clear: PackedByteArray
-var _slot_free: PackedInt32Array
-var _slot_free_count: PackedInt32Array
 var _slot_high: PackedInt32Array
 ## The purple threads of the enemies (one place per unit).
 var _threads: ToyThreads
@@ -529,6 +529,9 @@ func setup() -> void:
 	last_guardian_damage = 0.0
 	fusions_total = 0
 	sim_time = 0.0
+	sight = 0.0
+	_sight_on = false
+	_room = 0.0
 	_guardian_pending_damage = 0.0
 	_default_formation = _formation_from_config()
 	_allocate_units()
@@ -552,13 +555,16 @@ func _process(_delta: float) -> void:
 	var center: Vector3 = aura_center
 	if guardian != null:
 		center = guardian.get_global_transform_interpolated().origin
+	var fade: float = sight * config.sight_fade
 	for material: ShaderMaterial in _materials:
 		material.set_shader_parameter(PARAM_GUARDIAN_POSITION, center)
 		material.set_shader_parameter(PARAM_AURA_RADIUS, aura_radius)
+		material.set_shader_parameter(PARAM_FRONT_FADE, fade)
 	if _outline_on:
 		for outline: ShaderMaterial in _outlines:
 			outline.set_shader_parameter(PARAM_GUARDIAN_POSITION, center)
 			outline.set_shader_parameter(PARAM_AURA_RADIUS, aura_radius)
+			outline.set_shader_parameter(PARAM_FRONT_FADE, fade)
 	PerfProbe.finish(PerfProbe.Slot.CROWD_SHADER_PARAMS, tp)
 
 
@@ -608,11 +614,35 @@ func copy_unit_material(type_index: int) -> ShaderMaterial:
 var drawing: bool = true
 
 
+## 0..1: how much help the sock needs to be seen in the middle of her crew (outline, arrow, allies
+## that fade in front of her).
+var sight: float = 0.0
+var _sight_on: bool = false
+var _room: float = 0.0
+
+
+## Free space around the sock now (metres), and how much of it the crew added.
+func clear_space() -> float:
+	return config.guardian_clearance + room_made()
+
+
+func room_made() -> float:
+	return maxf(config.sight_clearance - config.guardian_clearance, 0.0) * _room
+
+
+func _step_sight(delta: float) -> void:
+	_sight_on = ally_count > (config.sight_from - config.sight_margin if _sight_on else config.sight_from)
+	sight = move_toward(sight, 1.0 if _sight_on else 0.0, SIGHT_EASE * delta)
+	var full: float = clampf(float(ally_count - config.sight_from) / float(maxi(config.sight_full - config.sight_from, 1)), 0.0, 1.0)
+	_room = move_toward(_room, full, SIGHT_EASE * delta)
+
+
 ## One fixed simulation tick plus the render buffer write. Public so tests can drive it.
 func step(delta: float) -> void:
 	var t0: int = Time.get_ticks_usec()
 	sim_time += delta
 	_read_guardian()
+	_step_sight(delta)
 	if boss != null:
 		boss.sync_parts()
 	_stepping = true
@@ -661,7 +691,7 @@ func spawn_unit(type_index: int, team: int, at: Vector3, level: int = 1) -> int:
 		return -1
 	if team == TEAM_ENEMY and enemy_count >= enemy_cap:
 		return -1
-	if _free_count == 0 or _slot_free_count[type_index] == 0:
+	if _free_count == 0:
 		return -1
 	_free_count -= 1
 	var i: int = _free[_free_count]
@@ -743,6 +773,7 @@ func spawn_sewn(type_index: int, at: Vector3, hp: float, damage: float, size: fl
 	if i >= 0:
 		guest_count += 1
 		sewn_count += 1
+		_release_render_slot(i)
 		_ability_cd[i] = INF
 		_size_mult[i] = size
 		_position[i].y = _unit_height(i)
@@ -2331,7 +2362,7 @@ func get_hit_multiplier(index: int) -> float:
 	return _hit_mult[index]
 
 
-## Index of the unit's instance in its type's MultiMesh (for tests and debugging).
+## Index of the unit's instance in its type's MultiMesh, -1 for a Remendado (tests, debugging).
 func get_render_slot(index: int) -> int:
 	return _render_slot[index]
 
@@ -2435,7 +2466,7 @@ func _formation_slot(i: int, f: FormationData) -> Vector2:
 	var seat: int = _guard_seat[i]
 	if seat >= 0:
 		var a: float = TAU * float(seat) / float(maxi(f.guard_count, 1))
-		return g + Vector2(cos(a), sin(a)) * f.guard_ring_radius
+		return g + Vector2(cos(a), sin(a)) * (f.guard_ring_radius + room_made())
 	if f.shape == FormationData.Shape.WEDGE:
 		var u: float = fposmod(float(i) * 0.6180339, 1.0)
 		var w: float = fposmod(float(i) * 0.7548777, 1.0) * 2.0 - 1.0
@@ -2444,7 +2475,7 @@ func _formation_slot(i: int, f: FormationData) -> Vector2:
 		return g + guardian_forward * along + Vector2(-guardian_forward.y, guardian_forward.x) * across
 	var angle: float = float(i) * GOLDEN_ANGLE
 	var depth: float = fposmod(float(i) * 0.6180339, 1.0)
-	return g + Vector2(cos(angle), sin(angle)) * (f.ring_radius + f.ring_spread * depth)
+	return g + Vector2(cos(angle), sin(angle)) * (f.ring_radius + room_made() + f.ring_spread * depth)
 
 
 ## Bodyguards on duty (tests, debugging).
@@ -2609,7 +2640,7 @@ func _simulate(delta: float) -> void:
 	var boss_solid: bool = boss_hostile and boss_open[0] != 0
 	var boss_pos: Vector3 = boss_parts[0] if boss_hostile else Vector3.ZERO
 	var boss_body: float = boss_radii[0] if boss_hostile else 0.0
-	var clearance: float = config.guardian_clearance
+	var clearance: float = clear_space()
 	var elite_speed: float = elite_config.speed_multiplier if elite_config != null else 1.0
 	var escort_leash: float = elite_config.escort_leash if elite_config != null else 4.0
 	var hunter_speed: float = _hunter_speed()
@@ -3397,33 +3428,44 @@ func _cell_coord(world: float) -> int:
 # Rendering
 # ---------------------------------------------------------------------------
 
+## The drawn units of a type are always the first ones of its MultiMesh, with no empty place
+## between them: an empty place costs as many triangles as a creature.
 func _take_render_slot(i: int) -> void:
 	var ty: int = _type[i]
-	_slot_free_count[ty] -= 1
-	var slot: int = _slot_free[ty * _capacity + _slot_free_count[ty]]
+	var slot: int = _slot_high[ty]
+	_slot_high[ty] = slot + 1
 	_render_slot[i] = slot
 	_slot_owner[ty * _capacity + slot] = i
-	_slot_clear[ty * _capacity + slot] = 0
-	if slot + 1 > _slot_high[ty]:
-		_slot_high[ty] = slot + 1
-	# The instance appears at its spawn point instead of sliding from its previous use.
-	# Each slot is queued once, so the queue never outgrows the number of slots even
-	# when units are spawned and removed many times between two ticks.
+	_reset_slot(ty, slot)
+
+
+## The last unit of the type takes the place that is left.
+func _release_render_slot(i: int) -> void:
+	var ty: int = _type[i]
+	var slot: int = _render_slot[i]
+	if slot < 0:
+		return
+	var last: int = _slot_high[ty] - 1
+	_slot_high[ty] = last
+	_render_slot[i] = -1
+	if last != slot:
+		var moved: int = _slot_owner[ty * _capacity + last]
+		_slot_owner[ty * _capacity + slot] = moved
+		_render_slot[moved] = slot
+		_render_dirty[moved] = 1
+		_reset_slot(ty, slot)
+	_slot_owner[ty * _capacity + last] = -1
+
+
+## The instance appears where its unit is instead of sliding from its previous use. Each slot is
+## queued once, so the queue never outgrows the number of slots even when units are spawned and
+## removed many times between two ticks.
+func _reset_slot(ty: int, slot: int) -> void:
 	if _slot_reset_pending[ty * _capacity + slot] == 0:
 		_slot_reset_pending[ty * _capacity + slot] = 1
 		_pending_reset_type[_pending_reset_count] = ty
 		_pending_reset_slot[_pending_reset_count] = slot
 		_pending_reset_count += 1
-
-
-func _release_render_slot(i: int) -> void:
-	var ty: int = _type[i]
-	var slot: int = _render_slot[i]
-	_slot_owner[ty * _capacity + slot] = -1
-	_slot_clear[ty * _capacity + slot] = 1
-	_slot_free[ty * _capacity + _slot_free_count[ty]] = slot
-	_slot_free_count[ty] += 1
-	_render_slot[i] = -1
 
 
 func _write_render_buffers() -> void:
@@ -3443,14 +3485,6 @@ func _write_render_buffers() -> void:
 		for s: int in high:
 			var o: int = s * FLOATS_PER_INSTANCE
 			var unit_owner: int = _slot_owner[base + s]
-			if unit_owner < 0:
-				if _slot_clear[base + s] != 0:
-					# Free slot: zero scale hides the instance.
-					buf[o] = 0.0
-					buf[o + 5] = 0.0
-					buf[o + 10] = 0.0
-					_slot_clear[base + s] = 0
-				continue
 			var p: Vector3 = _position[unit_owner]
 			buf[o + 3] = p.x
 			buf[o + 7] = p.y
@@ -3463,7 +3497,7 @@ func _write_render_buffers() -> void:
 			buf[o + 19] = f.y
 			if _render_dirty[unit_owner] != 0:
 				_render_dirty[unit_owner] = 0
-				var sc: float = _level_scale(unit_owner) if _guest[unit_owner] != SEWN else 0.0
+				var sc: float = _level_scale(unit_owner)
 				buf[o] = sc
 				buf[o + 1] = 0.0
 				buf[o + 2] = 0.0
@@ -3501,7 +3535,7 @@ func _write_render_buffers() -> void:
 				if drain_total > 0.0:
 					code += clampf(_drain_time[unit_owner] / drain_total, 0.0, 1.0) * 0.98
 				buf[o + 17] = code
-		if _hidden >= 0 and _type[_hidden] == ty:
+		if _hidden >= 0 and _type[_hidden] == ty and _render_slot[_hidden] >= 0:
 			var h: int = _render_slot[_hidden] * FLOATS_PER_INSTANCE
 			buf[h] = 0.0
 			buf[h + 5] = 0.0
@@ -3515,7 +3549,8 @@ func _write_render_buffers() -> void:
 		var reset_type: int = _pending_reset_type[k]
 		var reset_slot: int = _pending_reset_slot[k]
 		_slot_reset_pending[reset_type * _capacity + reset_slot] = 0
-		_multimeshes[reset_type].reset_instance_physics_interpolation(reset_slot)
+		if reset_slot < _slot_high[reset_type]:
+			_multimeshes[reset_type].reset_instance_physics_interpolation(reset_slot)
 	_pending_reset_count = 0
 	_write_threads()
 
@@ -3767,9 +3802,6 @@ func _setup_rendering() -> void:
 	_buffers.clear()
 	var n: int = _capacity
 	_slot_owner = _ints(_type_count * n, -1)
-	_slot_clear = _bytes(_type_count * n)
-	_slot_free = _ints(_type_count * n, 0)
-	_slot_free_count = _ints(_type_count, n)
 	_slot_high = _ints(_type_count, 0)
 	_pending_reset_type = _ints(_type_count * n, 0)
 	_pending_reset_slot = _ints(_type_count * n, 0)
@@ -3777,8 +3809,6 @@ func _setup_rendering() -> void:
 	_slot_reset_pending = _bytes(_type_count * n)
 	var bounds: AABB = AABB(Vector3(-_half_size - 1.0, -1.0, -_half_size - 1.0), Vector3(_half_size * 2.0 + 2.0, 8.0, _half_size * 2.0 + 2.0))
 	for t: int in _type_count:
-		for k: int in n:
-			_slot_free[t * n + k] = n - 1 - k
 		var unit: UnitData = unit_types[t]
 		# Copies: every crowd writes its own aura position and colours.
 		var material: ShaderMaterial = ShaderMaterial.new()

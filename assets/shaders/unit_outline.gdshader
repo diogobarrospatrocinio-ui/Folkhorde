@@ -33,9 +33,11 @@ varying flat float v_elite;
 varying flat float v_hunter;
 varying flat float v_golden;
 varying flat float v_far;
+varying flat float v_hidden;
 
 void vertex() {
 	v_far = clamp(length(MODELVIEW_MATRIX[3].xyz) / near_distance - 1.0, 0.0, 1.0);
+	v_hidden = unit_in_front(INSTANCE_CUSTOM, MODEL_MATRIX[3].xyz);
 	float kind = floor(UV.x + 0.5);
 	v_state = unit_state(INSTANCE_CUSTOM, MODEL_MATRIX[3].xyz);
 	v_elite = unit_is_elite(INSTANCE_CUSTOM);
@@ -60,6 +62,9 @@ void vertex() {
 }
 
 void fragment() {
+	if (left_out(v_hidden, FRAGCOORD.xy)) {
+		discard;
+	}
 	vec3 outside = v_elite > 0.5 ? elite_color.rgb : (v_hunter > 0.5 ? hunter_color.rgb : outside_outline_color.rgb);
 	if (v_golden > 0.5) {
 		outside = vec3(1.0, 0.97, 0.75);

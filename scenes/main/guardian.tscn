@@ -1,4 +1,4 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/gameplay/guardian.gd" id="1_guardian"]
 [ext_resource type="Resource" path="res://data/guardians/ibere.tres" id="2_data"]
@@ -8,6 +8,7 @@
 [ext_resource type="ShaderMaterial" path="res://assets/brinquedos/materials/meia_comum_jogo.res" id="6_material"]
 [ext_resource type="Shader" path="res://assets/shaders/guardian_marker.gdshader" id="7_marker"]
 [ext_resource type="Shader" path="res://assets/brinquedos/shaders/glow.gdshader" id="8_glow"]
+[ext_resource type="Shader" path="res://assets/shaders/guardian_arrow.gdshader" id="9_arrow"]
 
 [sub_resource type="CapsuleShape3D" id="Shape_body"]
 radius = 0.45
@@ -45,6 +46,14 @@ shader = ExtResource("7_marker")
 [sub_resource type="PlaneMesh" id="Mesh_marker"]
 material = SubResource("Mat_marker")
 size = Vector2(2.3, 2.3)
+
+[sub_resource type="ShaderMaterial" id="Mat_arrow"]
+render_priority = 8
+shader = ExtResource("9_arrow")
+
+[sub_resource type="QuadMesh" id="Mesh_arrow"]
+material = SubResource("Mat_arrow")
+size = Vector2(2, 2)
 
 [sub_resource type="ShaderMaterial" id="Mat_shadow"]
 render_priority = 1
@@ -93,6 +102,13 @@ mesh = SubResource("Mesh_shadow")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
 cast_shadow = 0
 mesh = SubResource("Mesh_marker")
+
+[node name="Arrow" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
+visible = false
+cast_shadow = 0
+extra_cull_margin = 4.0
+mesh = SubResource("Mesh_arrow")
 
 [node name="Weapons" type="Node3D" parent="."]
 script = ExtResource("3_weapons")
