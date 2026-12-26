@@ -537,6 +537,13 @@ func _on_wave_ended(wave_number: int) -> void:
 func _on_run_ended(victory: bool, _stats: Dictionary) -> void:
 	_report_hits()
 	_stance.report()
+	var arms: PackedStringArray = PackedStringArray()
+	var ledger: WeaponLedger = main.guardian.weapons.ledger
+	for row: int in ledger.rows.size():
+		arms.append("%s=%.0f" % [ledger.rows[row].id, ledger.dealt(row, main.arena.crowd)])
+	print("[arsenal] %s" % " ".join(arms))
+	if main.boss != null and is_instance_valid(main.boss) and main.boss.is_hostile():
+		print("[boss] %s won, fight=%.0fs" % [main.boss.data.id, main.boss.fight_seconds])
 	print("[bot] run ended, victory=%s" % victory)
 	_print_perf()
 	if end_seconds > 0.0:

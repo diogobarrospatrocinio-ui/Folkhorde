@@ -193,6 +193,10 @@ func _door_worth(door: WaveDoor) -> float:
 	for toy: UnitData in door.toys:
 		if main.patchworks.would_complete(toy, main.waves.wave_number + 1):
 			worth += 0.7
+	# More toys that fall more easily: more cloth and more friends.
+	worth += maxf(data.enemy_count - 1.0, 0.0) * 2.5
+	# The marks on the ground are what hurts most: twice as many is a price of its own.
+	worth -= maxf(data.marks - 1.0, 0.0) * (0.5 + 2.0 * (1.0 - life))
 	return worth - float(data.moons - 1) * (0.35 + 2.2 * (1.0 - life))
 
 

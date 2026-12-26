@@ -93,6 +93,8 @@ var _look: ModelLook
 var _threads: ToyThreads
 var _threads_cut: float = 0.0
 var _shadow: GroundShadow
+## How long the fight has lasted (run log).
+var fight_seconds: float = 0.0
 var _telegraph: MeshInstance3D
 var _telegraph_line: MeshInstance3D
 var _telegraph_material: StandardMaterial3D
@@ -326,6 +328,7 @@ func _physics_process(delta: float) -> void:
 		sync_parts()
 	match state:
 		State.FIGHTING:
+			fight_seconds += delta
 			_fight(delta)
 		State.FLEEING:
 			_flee(delta)
@@ -701,7 +704,7 @@ func _defeat() -> void:
 	state = State.DEFEATED
 	_hit_flash = 0.0
 	_look.play(&"fall")
-	print("[boss] %s defeated" % data.id)
+	print("[boss] %s defeated, fight=%.0fs" % [data.id, fight_seconds])
 	# Local signal first: Main holds the level-up screen before the boss XP arrives.
 	defeated.emit(self)
 	EventBus.boss_defeated.emit(data.id)

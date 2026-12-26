@@ -46,7 +46,7 @@ const TOO_CLOSE_COST: float = 2.6
 const SCRAP_SIGHT: float = 14.0
 ## With a crew it does not run away from its friends: they are slower.
 const SCRAP_SIGHT_CREW: float = 9.0
-const SCRAP_BRAVE: float = 3.0
+const SCRAP_BRAVE: float = 1.5
 ## Enemies walk about this fast, and touch from this far.
 const RIVAL_SPEED: float = 4.0
 const RIVAL_ROOM: float = 1.4

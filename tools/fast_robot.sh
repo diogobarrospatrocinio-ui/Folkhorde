@@ -12,6 +12,10 @@ check_godot_version
 COPY="${1:?uso: tools/fast_robot.sh PASTA}"
 TEMPLATE="$HOME/.local/share/godot/export_templates/4.8.stable/linux_release.x86_64"
 [ -f "$TEMPLATE" ] || { echo "Faltam os modelos de exportação: rode tools/install_export_templates_linux.sh"; exit 1; }
+# Only an old copy of this script is ever replaced.
+if [ -d "$COPY" ] && [ -n "$(ls -A "$COPY")" ] && [ ! -f "$COPY/robot.x86_64" ]; then
+	echo "A pasta $COPY já tem outras coisas: escolha outra."; exit 1
+fi
 rm -rf "$COPY"
 mkdir -p "$COPY"
 COPY="$(cd "$COPY" && pwd)"

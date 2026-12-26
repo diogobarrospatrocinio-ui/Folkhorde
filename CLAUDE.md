@@ -307,6 +307,12 @@ Added in the Grande Atualização, Parte 3A (section 7 of the document, version 
 - `tools/screenshots.sh`: `--between=tally|chest|gift|doors|credit|big` (`--pick=1` = credit already taken), `--finds=cartola,capa_de_heroi`. Model viewer: `--view=finds:all|sets|sets2|ID`. Robot: `--film=between` (videos of what happens between waves). The final battle and wave 14 of the benchmark include 60 Retalhos and five finds.
 - `docs/screenshots/grande-parte-3a/`, `docs/videos/grande-parte-3a.mp4`.
 
+Added in the Grande Atualização, Parte 3B (section 8 of the document):
+- **The hit of the sock is a short white flash** (`Guardian.HIT_FLASH_SECONDS`); the body is never hidden. **Hints on touch never name a key, the mouse or the controller:** a text that names one needs a row in `TouchControls.TOUCH_HINTS`, and the screens ask `TouchControls.hint(key)` (`tests/test_consertos_parte3b.gd` finds the ones that are missing).
+- **A way back:** in the final fight, a sock without crew (the holey one: with little of her bonus) gets toys that fall at a touch, thrown by every box (`CucaBossData`, group "A way back"; `CrowdManager.spawn_loose()`).
+- **The robot** (`DodgePilot`): backs off, fetches the Retalhos when nobody will be there first, fights inside or outside the light. It still sees everything 0.3 s late and misses one attack in five. Log lines: `[eco]` (Retalhos per wave), `[hit]` (what it was doing), `[arsenal]` (damage per weapon), `[boss] … fight=Ns`.
+- `tools/fast_robot.sh DIR`: a frozen copy of the project that plays with the release template (same run tick by tick, half of the time). `tools/paths.py --project=DIR` uses it by itself. The files of the project can be edited meanwhile.
+
 ## 10. Autoloads
 
 `GameState` (run state, seed and RNG streams), `EventBus` (global signals), `SaveSystem`, `AudioManager`, `Settings`. Do not add autoloads without recording them here.
