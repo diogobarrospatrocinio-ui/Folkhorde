@@ -22,6 +22,9 @@ var _mirror_plan: PackedInt32Array = PackedInt32Array()
 var _mirror_left: int = 0
 var _mirror_total: int = 0
 var _strafe: float = 1.0
+var _rescue_timer: float = 0.0
+## Toys thrown to a sock without its crew (tests, run log).
+var rescued_total: int = 0
 
 
 func _ready() -> void:
@@ -115,7 +118,36 @@ func _physics_process(delta: float) -> void:
 	super(delta)
 	if state == State.FIGHTING and crowd != null:
 		_tick_cauldrons(delta)
+		_tick_rescue(delta)
 		_spawn_mirror_units()
+
+
+## The sock lost her crew (or the strength of the toys she set free).
+func needs_rescue() -> bool:
+	if crowd.no_allies:
+		var rule: FreedPowerData = guardian.data.freed_power
+		return rule != null and float(crowd.toys_freed) * rule.per_toy < rule.most * cuca.rescue_bonus
+	return crowd.ally_count - crowd.guest_count <= cuca.rescue_crew
+
+
+## A way back for whoever lost everybody: the boxes throw toys that are easy to set free.
+func _tick_rescue(delta: float) -> void:
+	_rescue_timer = maxf(_rescue_timer - delta, 0.0)
+	if _rescue_timer > 0.0 or cuca.rescue_count <= 0 or not needs_rescue():
+		return
+	_rescue_timer = cuca.rescue_interval
+	var made: int = 0
+	for k: int in _cauldrons.size():
+		_cauldrons[k].pulse()
+		for n: int in cuca.rescue_count:
+			var a: float = float(rescued_total + made) * CrowdManager.GOLDEN_ANGLE
+			var at: Vector3 = parts[k + 1] + Vector3(cos(a), 0.0, sin(a)) * (cuca.cauldron_radius + 0.8)
+			if crowd.spawn_loose((rescued_total + made) % crowd.unit_types.size(), cuca.rescue_level, at, cuca.rescue_hp, cuca.rescue_damage) >= 0:
+				made += 1
+	rescued_total += made
+	if made > 0:
+		AudioManager.play_sfx(&"boss_joins", 1.4)
+		print("[boss] the boxes throw %d loose toys" % made)
 
 
 func _tick_cauldrons(delta: float) -> void:

@@ -11,6 +11,8 @@ with that sock; plain "random" draws the sock too). --no-powers plays without Tr
 to see what they are worth; --no-sewing plays without the Mesa de Costura. "r/turma" = share of the
 Remendados in the damage of the crew.
 
+--project=DIR made by tools/fast_robot.sh plays twice as fast, on the optimised engine.
+
 Runs that are already in DIR are not played again, so a long proof can go on where it stopped.
 """
 import concurrent.futures
@@ -40,8 +42,10 @@ def play(job):
     guardian = options["guardian"] or SOCKS.get(sock, "")
     log = os.path.join(options["out"], "%s%s_n%s_%s.log" % (path, "_sem" if "no-powers" in options else "_semmesa" if "no-sewing" in options else "", options["night"], seed))
     if not (os.path.exists(log) and "[run] victory" in open(log, encoding="utf-8", errors="replace").read()):
-        command = [godot(), "--headless", "--fixed-fps", "60", "--path", options["project"], "res://scenes/main/main.tscn", "--",
-                   "--autoplay", "--autoplay-dodge", "--autoplay-blind", "--no-save", "--autoplay-unlocks", "--autoplay-waves=%s" % options["waves"], "--autoplay-report=20",
+        fast = os.path.join(options["project"], "robot.x86_64")
+        command = [fast, "--headless", "--fixed-fps", "60", "--"] if os.path.exists(fast) else [
+            godot(), "--headless", "--fixed-fps", "60", "--path", options["project"], "res://scenes/main/main.tscn", "--"]
+        command += ["--autoplay", "--autoplay-dodge", "--autoplay-blind", "--no-save", "--autoplay-unlocks", "--autoplay-waves=%s" % options["waves"], "--autoplay-report=20",
                    "--seed=%s" % seed, "--path=%s" % (lot if sock in SOCKS else path), "--night=%s" % options["night"]]
         if guardian:
             command.append("--guardian=%s" % guardian)
@@ -53,11 +57,11 @@ def play(job):
             command += options["extra"].split(",")
         with open(log, "w", encoding="utf-8") as f:
             try:
-                code = subprocess.run(command, stdout=f, stderr=subprocess.STDOUT, timeout=1200, check=False).returncode
+                code = subprocess.run(command, stdout=f, stderr=subprocess.STDOUT, timeout=600, check=False, cwd=options["project"]).returncode
                 if code != 0:
                     f.write("\n[paths] the game closed with code %d\n" % code)
             except subprocess.TimeoutExpired:
-                f.write("\n[paths] stopped after 1200 s\n")
+                f.write("\n[paths] stopped after 600 s\n")
     text = open(log, encoding="utf-8", errors="replace").read()
     run = re.findall(r"^\[run\] victory=.*$", text, re.M)
     if not run:
@@ -76,7 +80,8 @@ def main():
             print(__doc__)
             return
         options[key] = value or "1"
-    options["out"] = options["out"] or tempfile.mkdtemp()
+    options["project"] = os.path.abspath(options["project"])
+    options["out"] = os.path.abspath(options["out"] or tempfile.mkdtemp())
     os.makedirs(options["out"], exist_ok=True)
     first, _, last = options["seeds"].partition("-")
     seeds = range(int(first), int(last or first) + 1)

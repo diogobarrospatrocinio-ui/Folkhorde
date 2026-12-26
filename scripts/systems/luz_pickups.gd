@@ -314,6 +314,15 @@ func is_waiting(k: int) -> bool:
 	return k >= 0 and k < _high and _active[k] != 0 and _flying[k] == 0
 
 
+## Pieces are numbered below this (see is_waiting).
+func slot_count() -> int:
+	return _high
+
+
+func value_of(k: int) -> int:
+	return _value[k]
+
+
 func place_of(k: int) -> Vector3:
 	return _position[k]
 

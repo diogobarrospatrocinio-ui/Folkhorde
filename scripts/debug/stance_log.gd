@@ -14,11 +14,14 @@ const SIDES: int = 8
 const STILL: float = 0.25
 const AWAY: float = 0.35
 
+const EVERY: int = 4
+
 enum Feet { STILL, AWAY, ALONG, INTO }
 
 var _main: Main
 var _found: PackedInt32Array = PackedInt32Array()
 var _last: Vector3
+var _wait: int = EVERY
 var _seconds: float = 0.0
 var _mobbed: float = 0.0
 var _closed: float = 0.0
@@ -38,7 +41,13 @@ func _init(game: Main) -> void:
 	_last = game.guardian.global_position
 
 
-func watch(delta: float) -> void:
+func watch(tick: float) -> void:
+	# A look every few ticks says the same and costs a fraction.
+	_wait -= 1
+	if _wait > 0:
+		return
+	_wait = EVERY
+	var delta: float = tick * float(EVERY)
 	var g: Vector3 = _main.guardian.global_position
 	var step: Vector2 = Vector2(g.x - _last.x, g.z - _last.z) / delta
 	_last = g

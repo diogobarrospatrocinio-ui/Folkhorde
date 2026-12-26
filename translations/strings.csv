@@ -563,7 +563,7 @@ SOCK_GENERAL_BOND,+{mod.ALLY_BOND%}|de dano da turma a cada dez aliados,+{mod.AL
 SOCK_GENERAL_PATCH,{patchwork_cap}|Remendados ao mesmo tempo,{patchwork_cap}|Patchworks at once
 SOCK_GENERAL_WEAPON,"{weapon_slots}|arma só, com -{mod.WEAPON_DAMAGE%} de dano","{weapon_slots}|weapon only, with -{mod.WEAPON_DAMAGE%} damage"
 SOCK_JACI_WEAPONS,{weapon_slots}|armas ao mesmo tempo,{weapon_slots}|weapons at once
-SOCK_JACI_ARMOUR,{mod.GUARDIAN_DAMAGE_TAKEN%}|de armadura,{mod.GUARDIAN_DAMAGE_TAKEN%}|armor
+SOCK_JACI_ARMOUR,{mod.GUARDIAN_DAMAGE_TAKEN%}|de armadura e +{mod.GUARDIAN_SPEED%} de velocidade,{mod.GUARDIAN_DAMAGE_TAKEN%}|armor and +{mod.GUARDIAN_SPEED%} speed
 SOCK_JACI_FREED,"+{freed_power.per_toy%}|de dano por brinquedo libertado, até {freed_power.most%}. {freed_power.keep%} disso fica para a próxima onda","+{freed_power.per_toy%}|damage per freed toy, up to {freed_power.most%}. {freed_power.keep%} of it stays for the next wave"
 SOCK_JACI_MEND,+{freed_power.heal}|de vida a cada {freed_power.toys_per_heal} libertados,+{freed_power.heal}|life for every {freed_power.toys_per_heal} freed toys
 SOCK_JACI_PARTS,Costura peças de brinquedo nas armas,Sews toy parts into the weapons

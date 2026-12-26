@@ -965,6 +965,20 @@ func spawn_mirror(type_index: int, level: int, at: Vector3, hp: float, damage: f
 	return i
 
 
+## An enemy with its thread almost loose: [param hp] of its usual life, [param damage] of its
+## usual damage, set free wherever it falls and keeping its [param level] (the toys that the
+## jack-in-the-boxes throw to a sock left without its crew).
+func spawn_loose(type_index: int, level: int, at: Vector3, hp: float, damage: float) -> int:
+	var i: int = spawn_unit(type_index, TEAM_ENEMY, at, level)
+	if i < 0:
+		return -1
+	_flags[i] = _flags[i] | FLAG_BLESSED | FLAG_STOLEN
+	_max_hp[i] *= hp
+	_hp[i] = _max_hp[i]
+	_damage[i] *= damage
+	return i
+
+
 func is_mirror(index: int) -> bool:
 	return is_alive(index) and _team[index] == TEAM_ENEMY and (_flags[index] & FLAG_MIRROR) != 0
 

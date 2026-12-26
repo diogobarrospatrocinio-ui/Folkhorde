@@ -28,7 +28,12 @@ value = 1.0
 [sub_resource type="Resource" id="P2"]
 script = ExtResource("mod")
 stat = 6
-value = -0.4
+value = -0.5
+
+[sub_resource type="Resource" id="P3"]
+script = ExtResource("mod")
+stat = 25
+value = 0.1
 
 [sub_resource type="Resource" id="L0"]
 script = ExtResource("line")
@@ -108,6 +113,6 @@ freed_power = ExtResource("freed")
 wave_heal_factor = 0.5
 sews_toy_parts = true
 tricks = Array[ExtResource("trick")]([ExtResource("t_puxao"), ExtResource("t_linha_solta")])
-passive_modifiers = Array[ExtResource("mod")]([SubResource("P0"), SubResource("P1"), SubResource("P2")])
+passive_modifiers = Array[ExtResource("mod")]([SubResource("P0"), SubResource("P1"), SubResource("P2"), SubResource("P3")])
 card_lines = Array[ExtResource("line")]([SubResource("L1"), SubResource("L0"), SubResource("L5"), SubResource("L6"), SubResource("L7"), SubResource("L2"), SubResource("L3"), SubResource("L4")])
 main_stats = Array[int]([12, 13, 14, 7])

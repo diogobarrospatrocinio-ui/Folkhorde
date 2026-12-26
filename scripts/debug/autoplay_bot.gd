@@ -159,6 +159,22 @@ func _close_eyes() -> void:
 		main.effects.damage_numbers, main.effects.elite_bars, main.effects.strikes, AudioManager.music, main]
 	for node: Node in only_seen:
 		node.set_process(false)
+	# The poses, the screens, the replay and the 3D itself: nobody is there to see them. The big
+	# texts stay, because the run waits for some of them.
+	for node: Node in [main.guardian, main.patchworks, main.golden_elite, main.curse] as Array[Node]:
+		node.set_process(false)
+	for child: Node in main.get_children():
+		if child is CanvasLayer:
+			_rest(child)
+	main.replay.recording = false
+	main.replay.set_physics_process(false)
+	main.get_viewport().disable_3d = true
+
+
+func _rest(node: Node) -> void:
+	node.set_process(false)
+	for child: Node in node.get_children(true):
+		_rest(child)
 
 
 ## Reads --seed=N (Main calls it before starting the run). Returns -1 when absent.
@@ -425,8 +441,9 @@ func _open_chest() -> void:
 func _use_shop() -> void:
 	var shop: ShopSystem = main.shop
 	_shops += 1
-	print("[eco] wave=%d earned=%d picked=%d left=%d given=%d inside=%d outside=%d luz=%d" % [main.waves.wave_number, GameState.luz_earned, main.luz_pickups.collected_total,
-		main.luz_pickups.swept_found, main.luz_pickups.swept_given, main.stats.kills_inside, main.stats.kills_outside, GameState.luz])
+	print("[eco] wave=%d earned=%d picked=%d left=%d given=%d inside=%d outside=%d luz=%d fight_inside=%.0f fight_outside=%.0f errands=%d" % [main.waves.wave_number, GameState.luz_earned, main.luz_pickups.collected_total,
+		main.luz_pickups.swept_found, main.luz_pickups.swept_given, main.stats.kills_inside, main.stats.kills_outside, GameState.luz,
+		pilot.seconds_inside if pilot != null else 0.0, pilot.seconds_outside if pilot != null else 0.0, pilot.errands if pilot != null else 0])
 	if chooser != null and menu_delay > 0.0:
 		_shopping = true
 		await chooser.shop_on_screen(menu_delay)
@@ -491,7 +508,8 @@ func _on_guardian_damaged(amount: float, hp_left: float) -> void:
 	var source: StringName = main.guardian.last_hit_source
 	_hits[source] = _hits.get(source, 0) + 1
 	_stance.hit(source)
-	print("[hit] t=%.1f wave=%d source=%s amount=%.1f hp=%.1f" % [GameState.run_time, GameState.wave, source, amount, hp_left])
+	print("[hit] t=%.1f wave=%d source=%s amount=%.1f hp=%.1f doing=%s aim=%d near=%.1f speed=%.1f trick=%.1f" % [GameState.run_time, GameState.wave, source, amount, hp_left,
+		pilot.doing if pilot != null else &"-", _aim_ticks, pilot.nearest_seen() if pilot != null else 0.0, main.guardian.velocity.length(), main.ability.active_left])
 
 
 ## Who hit the Guardian so far, and how many marks it got out of.

@@ -23,6 +23,19 @@ extends BossData
 @export var corrupt_sfx: StringName = &"boss_growl"
 @export var break_sfx: StringName = &"elite_fall"
 
+@export_group("A way back")
+## With no more allies than this (the holey sock: with less than rescue_bonus of the most that
+## the freed toys give her), every box, open or broken, throws toys with the thread almost
+## loose: they fall at a touch and are set free wherever they are.
+@export_range(0, 50, 1) var rescue_crew: int = 6
+@export_range(0.0, 1.0, 0.05) var rescue_bonus: float = 0.5
+@export_range(1.0, 60.0, 0.5, "suffix:s") var rescue_interval: float = 6.0
+## Toys of each box, their level, and their life and damage compared with a common enemy.
+@export_range(0, 20, 1) var rescue_count: int = 2
+@export_range(1, 3, 1) var rescue_level: int = 2
+@export_range(0.01, 1.0, 0.01) var rescue_hp: float = 0.05
+@export_range(0.0, 1.0, 0.05) var rescue_damage: float = 0.3
+
 @export_group("Phase 2: mirror army")
 ## Hp of the cauldrons when they light up again (fraction of cauldron_hp).
 @export_range(0.0, 1.0, 0.05) var relight_hp_fraction: float = 0.8

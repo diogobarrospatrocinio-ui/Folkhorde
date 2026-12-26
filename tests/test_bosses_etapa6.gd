@@ -256,6 +256,35 @@ func test_breaking_the_cauldrons_purifies_the_mirror_army() -> void:
 	_end()
 
 
+## Parte 3B: a sock that lost her crew before the end always has a way back.
+func test_the_boxes_throw_loose_toys_to_a_sock_without_crew() -> void:
+	_begin(CUCA, Vector3(0.0, 0.0, -13.0))
+	var cuca: CucaBoss = _boss as CucaBoss
+	assert_true(cuca.needs_rescue(), "nobody left")
+	cuca._tick_rescue(DT)
+	assert_eq(_crowd.enemy_count, 3 * CUCA.rescue_count, "every box throws")
+	assert_eq(cuca.rescued_total, _crowd.enemy_count, "and they are counted")
+	cuca._tick_rescue(DT)
+	assert_eq(_crowd.enemy_count, 3 * CUCA.rescue_count, "with some seconds between them")
+	var freed: int = 0
+	for i: int in _crowd.unit_capacity():
+		if _crowd.is_alive(i) and _crowd.get_team(i) == ENEMY:
+			assert_eq(_crowd.get_level(i), CUCA.rescue_level, "big ones")
+			_crowd.damage_unit(i, 10.0, ALLY)
+			assert_eq(_crowd.get_team(i), ALLY, "free at a touch, far from the light too")
+			assert_eq(_crowd.get_level(i), CUCA.rescue_level, "with their level")
+			freed += 1
+	assert_eq(_crowd.ally_count, freed, "a crew again")
+	while _crowd.ally_count <= CUCA.rescue_crew:
+		_crowd.spawn_unit(T_SAPO, ALLY, Vector3(5.0, 0.0, 15.0))
+	assert_true(not cuca.needs_rescue(), "with a crew they stop")
+	cuca._tick_rescue(CUCA.rescue_interval + 1.0)
+	assert_eq(_crowd.enemy_count, 0, "nothing thrown")
+	# A broken box throws too: breaking them never closes the way back.
+	cuca.hit_part(1, CUCA.cauldron_hp + 1.0)
+	_end()
+
+
 func test_cuca_spells_mark_the_ground_then_hit_and_slow() -> void:
 	_begin(CUCA, Vector3(0.0, 0.0, -9.0))
 	var spell: BossAreaSpellAttack = _attack(&"spell_circles") as BossAreaSpellAttack
