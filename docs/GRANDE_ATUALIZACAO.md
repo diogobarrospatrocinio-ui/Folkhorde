@@ -4,11 +4,11 @@
 
 ## 0. Como usar este documento
 
-São **três partes, uma por sessão**: Parte 1 (seções 2 a 5), Parte 2 (seção 6) e Parte 3 (seções 7 e 8). **Faça só a parte pedida na mensagem e pare.** Salve este arquivo em `docs/GRANDE_ATUALIZACAO.md`. Se já houver um lá, substitua.
+São **quatro sessões**: Parte 1 (seções 2 a 5), Parte 2 (seção 6), Parte 3A (seção 7, conteúdo) e Parte 3B (seção 8, equilíbrio). As Partes 1 e 2 já estão prontas. **Faça só a parte pedida na mensagem e pare.** Salve este arquivo em `docs/GRANDE_ATUALIZACAO.md`. Se já houver um lá, substitua.
 
-**Versão 3.** Em relação à primeira, só a Parte 3 mudou: entraram as Portas (7.5), os Achados visíveis (7.6), a Contagem da onda (7.7) e as regras dos Retalhos (7.8), com ajustes no ritmo, na prova final e nos cortes. As Partes 1 e 2 são as mesmas.
+**Versão 5.** A Parte 3 foi dividida em 3A e 3B, e recebeu as pendências das etapas anteriores (7.0 e 8). As Partes 1 e 2 não mudaram.
 
-Regras que valem para as três:
+Regras que valem para todas:
 
 - Leia o `CLAUDE.md`, o topo do `PROGRESSO.md` e só o necessário do código.
 - Os **números são ponto de partida** e podem mudar no equilíbrio. As **regras ficam**. Se uma regra não funcionar, explique e proponha outra, sem trocar por conta própria.
@@ -226,20 +226,17 @@ Relatório curto, zip da versão Web, imagem de cada Remendado e um vídeo com a
 
 ---
 
-# PARTE 3: Loja, armas, Portas e prova final
+# PARTE 3A: Loja, Portas, Achados e Retalhos (conteúdo)
 
-## 7.1 Armas: de 12 para 16, 4 por família
-- Cada família cresce com um atributo, e a carta mostra isso com o valor atual:
+## 7.0 Antes de começar
+- **Desenhos por quadro:** o pior caso está em 99, com limite de 100. Junte desenhos e abra espaço para pelo menos 8 **antes** de acrescentar qualquer coisa. Os Achados visíveis e os Retalhos entram em desenhos já existentes ou num só para todos.
+- **Tambor de Lata:** as baquetas batem de verdade, grandes e visíveis, antes da onda no chão.
+- **Com 6 armas**, os números não podem esconder os golpes: menores e mais juntos quando a arena enche.
+- **De Bebê paga 5 de Força** por tipo na Mesa de Costura, escrito na ficha. A Comum continua com 4, e as outras com 6.
+- Aqui não há ajuste de equilíbrio. Meça 4 seeds por meia, só para achar algo quebrado.
 
-| Família | Cresce com |
-|---|---|
-| Alfaiataria | Crítico |
-| Arremesso | Alcance |
-| Barulho | Tamanho da turma. Na Furada, brinquedos libertados na onda |
-| Bagunça | Efeitos |
-
-- **No nível 4, cada arma ganha um efeito único**, escrito na carta desde o nível 1, para dar vontade de chegar lá. Exemplo: o Ioiô volta trazendo um inimigo preso.
-- Duas armas nunca fazem quase a mesma coisa. Se fizerem, refaça uma.
+## 7.1 Armas
+Feitas na Etapa Arsenal (`docs/ARSENAL.md`). Aqui só entram no equilíbrio.
 
 ## 7.2 Achados: de 48 para 64
 - 12 lendários que mudam a partida, no máximo um de cada. Exemplos:
@@ -307,7 +304,21 @@ Hoje o dinheiro não pede nenhuma decisão. Esta regra cria uma a cada inimigo.
 - Ajuste os preços para que a renda média por partida continue parecida com a de hoje.
 - **Confira na prova:** nem ficar só dentro da luz nem só fora pode ser sempre melhor. Para a Furada, que não tem turma, o bônus por libertado precisa valer tanto quanto o dobro de Retalhos.
 
+### Entrega da Parte 3A
+Validação e testes limpos. Imagens da loja com Fiado, Baú e Pechincha, das Portas, da Contagem, dos Retalhos no chão e de uma meia com os 5 lugares ocupados, em 844×390. Vídeo de até 1 minuto. Desenhos e triângulos no pior caso. Diga a branch e o commit, e **pare antes da Parte 3B**.
+
+---
+
+# PARTE 3B: Equilíbrio e prova final
+
 ## 8. Prova final, uma vez só
+**Antes de medir, conserte o robô.** 31% dos toques que a Furada levou aconteceram com ele andando na direção dos inimigos. Ele recua quando está perto demais, busca Retalhos quando há espaço e escolhe entre lutar dentro ou fora da luz. Guarde a nota do robô antigo para comparar.
+
+**Problemas conhecidos, nesta ordem:**
+1. **Furada:** é a mais fraca. Cai nas ondas 4 a 6, porque não tem turma na frente. Prefira defesa e fuga a mais dano. Tudo aparece na ficha, sem bônus escondido.
+2. **General:** se perde a turma antes da Marionetista, não consegue mais causar dano, e a luta não acaba. Dê a **todas** as meias um jeito de voltar: na luta final, as caixas-surpresa sempre soltam brinquedos fáceis de libertar quando a turma está vazia. Nenhuma luta de chefe passa de 4 minutos com um robô que joga.
+3. **De Bebê:** costura pouco, mesmo com o custo menor. Confira se 5 resolve sem passar de 60% de vitórias.
+
 - O robô bom e o ao acaso também escolhem portas.
 - Robô com atraso e erros. Ajustes com 20 seeds por rodada, no máximo 4 rodadas. No fim, 40 seeds novas na Noite 1.
 - Cada meia, com boas escolhas, vence de **30% a 60%**.
@@ -316,8 +327,8 @@ Hoje o dinheiro não pede nenhuma decisão. Esta regra cria uma a cada inimigo.
 - Uma partida completa **com tela** para cada meia, sem erros nem avisos no registro.
 - Se algo ficar fora da meta, relate com honestidade, sem repetir a prova até passar.
 
-### Entrega da Parte 3
-Relatório, tabelas, zip da versão Web, imagens da loja, das Portas e de uma meia com os 5 lugares ocupados, e um vídeo de até 2 minutos com uma partida bem jogada. **Pare antes da Etapa 12.**
+### Entrega da Parte 3B
+Relatório curto, tabelas por meia e por arma, e um vídeo de até 2 minutos com uma partida bem jogada. Diga a branch e o commit, e **pare antes da Etapa 12**.
 
 ---
 
@@ -326,9 +337,8 @@ Relatório, tabelas, zip da versão Web, imagens da loja, das Portas e de uma me
 2. Achados visíveis: manter só as peças dos lendários
 3. Segundo Truque de cada meia
 4. Badaladas 5 a 8
-5. Armas 13 a 16
-6. Achados além dos 12 lendários novos
-7. Receitas do Helicóptero e do Rei do Barulho
+5. Achados além dos 12 lendários novos
+6. Receitas do Helicóptero e do Rei do Barulho
 
 **Não corte:** Mesa de Costura, Portas, regras dos Retalhos, fichas específicas, atributos simplificados e a prova das escolhas. Recomende os cortes; o Diogo decide.
 
