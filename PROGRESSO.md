@@ -68,15 +68,34 @@ A Parte 2 traz a Mesa de Costura: 7 Remendados, as peças da Furada, os Grandõe
 
 ### Conferido na nuvem
 
-(resultados em andamento)
+- `tools/validate.sh`: OK, zero erros e zero avisos. `tools/test.sh`: 576 testes. Na rodada completa um falhou, porque esperava a regra antiga da loja sem Retalhos; atualizei e ele passou.
+- **Uma partida inteira na tela com cada meia** (`tools/playthrough.sh`, seed 7001, robô invencível): as quatro chegaram ao fim da onda 15 com zero erros e zero avisos.
+- **Pior caso** (batalha final, 150 aliados, 6 armas no nível IV, 60 Retalhos no chão e 5 Achados na meia):
+
+| Medida | Resultado | Limite |
+|---|---|---|
+| Desenhos por quadro, no máximo | 86 | 100 |
+| Triângulos no Alto | 365.597 | 370.000 |
+| Triângulos no Baixo | 180.962 | 200.000 |
+| Multidão por tick, em média | 3,4 ms (3 medições ao mesmo tempo) | 6 ms |
+
+A onda 14 fica em 71 desenhos e 316.034 triângulos. O FPS real precisa do seu computador e do seu celular.
 
 ### Medição rápida: 4 seeds por meia (6001 a 6004), só para achar algo quebrado
 
-(medição em andamento)
+| Meia | Vitórias antes → agora | Compras por partida antes → agora |
+|---|---|---|
+| Comum | 2 → 0 de 4 | 35,8 → 34,8 |
+| General | 0 → 0 de 4 | 7,5 → 10,8 |
+| Furada | 0 → 0 de 4 | 3,2 → 6,8 |
+| De Bebê | 2 → 2 de 4 | 18,0 → 16,0 |
+
+"Antes" são as mesmas seeds no commit da 7.0. Nada quebrado: nenhuma partida travou nem mostrou erro. Quatro seeds não servem para julgar vitórias: com os preços um pouco mais baixos, a Comum venceu 3 das mesmas 4.
 
 ### Avisos
 
-- **Preço:** com a regra nova dos Retalhos, quem chega longe junta mais. Subi o crescimento do preço por onda de 22% para 24%. As primeiras lojas ficam iguais e as últimas custam cerca de 20% a mais. O ajuste fino é da Parte 3B.
+- **Preço:** com a regra nova dos Retalhos, quem chega longe junta bem mais. Para a renda valer o mesmo que antes, subi o crescimento do preço por onda de 22% para 26% (`price_growth_per_wave`). As primeiras lojas quase não mudam. A conta foi feita pelo número de compras da Comum. O ajuste fino é da Parte 3B.
+- **General:** quando perde a turma inteira nas primeiras ondas, ela quase não causa dano e não se recupera. O Tambor sozinho faz menos de 3 de dano por segundo. Isso já era assim antes. Sugiro tratar na Parte 3B.
 - **Furada:** o robô quase não passa da onda 7, como antes. É assunto da Parte 3B, junto com a conferência de que o bônus por libertado vale tanto quanto o dobro de Retalhos.
 - **Três Achados ficam sem peça na meia**, porque não combinam com nenhuma: Tesoura Encantada, Despertador e Giz Derretido. O efeito deles continua igual.
 - O tempo de 45 segundos entre as ondas precisa do seu relógio: o robô não lê as cartas como uma pessoa.
@@ -98,7 +117,7 @@ A Parte 2 traz a Mesa de Costura: 7 Remendados, as peças da Furada, os Grandõe
 
 ### Resumo para o coordenador
 
-A Parte 3A inteira está pronta, sem cortes, na branch `claude/charming-turing-qtkwt2`. (Resultados finais em andamento.) Pendente: teste do Diogo, FPS no computador e no celular, e a Parte 3B (equilíbrio e prova final).
+A Parte 3A inteira está pronta, sem cortes, na branch `claude/charming-turing-qtkwt2`. Validação e testes limpos, quatro partidas completas na tela sem erros, pior caso com 86 desenhos e 365.597 triângulos. Mudei um número de equilíbrio, a pedido do documento: o preço cresce 26% por onda (era 22%). Para a 3B: a General não se recupera quando perde a turma cedo, e a Furada continua fraca. Pendente: teste do Diogo, FPS no computador e no celular, e a Parte 3B (equilíbrio e prova final).
 
 ## Etapa Trilha (2026-12-25, pedido do coordenador)
 
