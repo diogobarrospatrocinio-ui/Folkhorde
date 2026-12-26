@@ -79,7 +79,7 @@ func _begin() -> void:
 			_main.freed.kept = 0.15
 		&"ibere":
 			_friends(14)
-			_main.body_patches.progress = 19
+			_main.body_patches.progress = _main.body_patches.data.per_patch - 6
 	# Only the blows of the scene: a crowd around her would hide the power.
 	_main.guardian.safe = true
 	_running = true
@@ -119,6 +119,8 @@ func _physics_process(delta: float) -> void:
 					_friends(plan[1] as int)
 		&"ibere":
 			_free_toys(delta, 3.6)
+			if _passed(before, 5.0):
+				_main.body_patches.progress = _main.body_patches.data.per_patch - 3
 			for at: float in [3.6, 7.2] as Array[float]:
 				if _passed(before, at):
 					_main.guardian.safe = false
