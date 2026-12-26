@@ -76,6 +76,12 @@ func look_closer(tall: float, middle: Vector2) -> void:
 	_camera.look_at_from_position(at + Vector3(0.0, 1.0, -6.0), at)
 
 
+## Another mesh of the same model (what the sock wears), from the same distance.
+func change_mesh(mesh: Mesh) -> void:
+	_body.mesh = mesh
+	rest()
+
+
 ## Drawn once, standing still.
 func rest() -> void:
 	_look.step(0.001)

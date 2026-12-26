@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/relic_data.gd" id="relic"]
 [ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="mod"]
 [ext_resource type="Texture2D" path="res://assets/icons/cabo_de_guerra.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/find_pieces/cinto.tres" id="piece"]
 
 [sub_resource type="Resource" id="M0"]
 script = ExtResource("mod")
@@ -24,3 +25,5 @@ rarity = 2
 base_price = 40
 guardians = Array[StringName]([&"ibere"])
 modifiers = Array[ExtResource("mod")]([SubResource("M0"), SubResource("Cost")])
+piece = ExtResource("piece")
+piece_color = Color(0.969, 0.925, 0.792, 1)

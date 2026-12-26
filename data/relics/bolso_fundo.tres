@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/relic_data.gd" id="1_relic"]
 [ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat"]
 [ext_resource type="Texture2D" path="res://assets/icons/bolso_fundo.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/find_pieces/mochila.tres" id="piece"]
 
 [sub_resource type="Resource" id="N0"]
 script = ExtResource("2_stat")
@@ -22,3 +23,5 @@ icon = ExtResource("icon")
 rarity = 1
 base_price = 28
 modifiers = Array[ExtResource("2_stat")]([SubResource("N0"), SubResource("N1")])
+piece = ExtResource("piece")
+piece_color = Color(0.086, 0.667, 0.635, 1)

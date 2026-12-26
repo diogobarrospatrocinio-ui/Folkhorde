@@ -335,3 +335,38 @@ func test_the_star_of_the_wave_is_who_did_the_most() -> void:
 	assert_almost(main.interlude.tally.star.damage, 80.0, 0.5, "with their number")
 	main.interlude.finish()
 	await _bye(main)
+
+
+# --- 7.6 --------------------------------------------------------------------------------------
+
+func test_the_finds_in_sight() -> void:
+	var main: Main = await _main()
+	var body: MeshInstance3D = main.guardian.get_node("Visual/Body") as MeshInstance3D
+	var build: RunBuild = main.level_up.build
+	assert_true(body.mesh == main.guardian.data.mesh, "nothing at first")
+	var hat: RelicData = load("res://data/relics/cartola.tres") as RelicData
+	var crown: RelicData = load("res://data/relics/coroa_de_papel.tres") as RelicData
+	build.add_relic(crown)
+	build.add_relic(load("res://data/relics/capa_de_heroi.tres") as RelicData)
+	build.add_relic(hat)
+	var seen: Array[RelicData] = SockFinds.in_sight(build.relics)
+	assert_eq(seen.size(), 2, "one per place")
+	assert_true(seen[0] == hat, "the newest of the head")
+	assert_eq(body.mesh.get_surface_count(), 1, "still one drawing")
+	build.remove_relic(hat)
+	assert_true(SockFinds.in_sight(build.relics)[0] == crown, "the one before comes back")
+	await _bye(main)
+
+
+func test_the_pieces_are_light_and_every_new_legendary_has_its_own() -> void:
+	var owners: Dictionary[StringName, int] = {}
+	for relic: RelicData in SHOP.relics:
+		if relic.piece != null:
+			owners[relic.piece.id] = owners.get(relic.piece.id, 0) + 1
+	for id: String in ["cartola", "coroa_de_papel", "fone_de_ouvido", "oculos_raio_x", "medalha_do_cofrinho", "meia_trocada", "buzina_de_bicicleta",
+			"relogio_adiantado", "ima_de_geladeira", "capa_de_heroi", "travesseiro_de_penas", "linha_infinita"]:
+		var relic: RelicData = load("res://data/relics/%s.tres" % id) as RelicData
+		assert_true(relic.piece != null and owners[relic.piece.id] == 1, "%s has its own" % id)
+	for file: String in DirAccess.get_files_at("res://data/find_pieces"):
+		var piece: FindPieceData = load("res://data/find_pieces/" + file.trim_suffix(".remap")) as FindPieceData
+		assert_true((piece.mesh.surface_get_arrays(0)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() <= 900, "%s: at most 300 triangles" % piece.id)

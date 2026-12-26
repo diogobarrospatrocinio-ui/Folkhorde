@@ -3,6 +3,8 @@ extends Node3D
 ## convertible, elite) in one picture. Open the scene and press play, or run it with
 ##   -- --shot=/path/file.png [--view=units|purify|low|guardian|bosses|props]
 ##   -- --view=rig:bosses/lobisomem   (the movements of a character, one picture of each)
+##   -- --view=finds:all   (each piece of the finds on the common sock; finds:sets = the four socks
+##      with five of them; finds:ID = the four socks with that piece, from three sides)
 ##   -- --view=patchworks   (the seven Remendados; patchwork:sapo_bomba = one of them, big)
 ## to save a picture and quit (purify = the steps of a conversion, low = the Low quality).
 
@@ -39,6 +41,8 @@ func _ready() -> void:
 			_show_patchworks()
 		"legends":
 			_show_legends()
+		_ when _view.begins_with("finds:"):
+			_show_finds(_view.trim_prefix("finds:"))
 		_ when _view.begins_with("patchwork:"):
 			_show_patchworks(_view.trim_prefix("patchwork:"))
 		_ when _view.begins_with("rig:"):
@@ -142,6 +146,46 @@ func _show_patchworks(only: String = "") -> void:
 			add_child(body)
 	_camera.position = Vector3(0.0, 11.0, 15.5) if only == "" else Vector3(0.0, 3.2, 6.2)
 	_camera.look_at(Vector3(0.0, 0.8 if only != "" else 0.0, 0.0))
+
+
+## What the finds put on the socks (SockFinds).
+func _show_finds(which: String) -> void:
+	var finds: Array[RelicData] = []
+	var seen: Array[FindPieceData] = []
+	for relic: RelicData in (load("res://data/shop_config.tres") as ShopConfig).relics:
+		if relic.piece != null and not seen.has(relic.piece):
+			seen.append(relic.piece)
+			finds.append(relic)
+	finds.sort_custom(func(a: RelicData, b: RelicData) -> bool: return a.piece.place * 100 + a.rarity < b.piece.place * 100 + b.rarity)
+	var socks: Array[GuardianData] = []
+	for id: String in ["ibere", "general", "jaci", "bebe"]:
+		socks.append(load("res://data/guardians/%s.tres" % id) as GuardianData)
+	if which == "all":
+		for n: int in finds.size():
+			_sock_with(socks[0], [finds[n]] as Array[RelicData], Vector3((float(n % 8) - 3.5) * 2.0, 0.0, (floorf(float(n) / 8.0) - 1.0) * 2.9), 215.0 if finds[n].piece.place != FindPieceData.Place.BACK else 25.0)
+		_camera.position = Vector3(0.0, 8.0, 13.5)
+	else:
+		for k: int in socks.size():
+			var worn: Array[RelicData] = []
+			for relic: RelicData in finds:
+				if which == String(relic.piece.id) or (which == "sets" and (worn.is_empty() or worn[-1].piece.place != relic.piece.place)) or (which == "sets2" and relic.rarity < RelicData.Rarity.LEGENDARY):
+					worn.append(relic)
+			for turn: int in 3:
+				_sock_with(socks[k], worn, Vector3((float(k) - 1.5) * 2.6, 0.0, (float(turn) - 1.0) * 2.6), ([180.0, 225.0, 20.0] as Array[float])[turn])
+		_camera.position = Vector3(0.0, 7.0, 10.5)
+	_camera.look_at(Vector3(0.0, 0.5, 0.0))
+
+
+func _sock_with(sock: GuardianData, worn: Array[RelicData], at: Vector3, degrees: float) -> void:
+	var body: MeshInstance3D = MeshInstance3D.new()
+	body.mesh = SockFinds.dress(sock, worn)
+	var look: ModelLook = ModelLook.new(sock.material, sock.rig)
+	look.wear([body] as Array[GeometryInstance3D])
+	RoomLight.studio(look.material)
+	look.pose.step(0.5, 0.0, 0.0)
+	body.position = at
+	body.rotation_degrees.y = degrees
+	add_child(body)
 
 
 func _show_rig(model: String) -> void:

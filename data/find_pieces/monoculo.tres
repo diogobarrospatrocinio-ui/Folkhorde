@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="FindPieceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/find_piece_data.gd" id="1"]
+[ext_resource type="ArrayMesh" path="res://assets/brinquedos/models/achado_monoculo.res" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"monoculo"
+place = 1
+mesh = ExtResource("2")

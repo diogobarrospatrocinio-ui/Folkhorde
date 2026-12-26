@@ -185,10 +185,10 @@ func relic_sell_price(relic: RelicData) -> int:
 
 ## The last weapon stays: the Guardian is never unarmed.
 func can_sell_weapon(weapon: OwnedWeapon) -> bool:
-	if debt != null and debt.is_weapon(weapon):
+	if not is_open or (debt != null and debt.is_weapon(weapon)):
 		return false
 	var mine: int = build.weapons.size() - (1 if debt != null and debt.offer is WeaponOffer else 0)
-	return is_open and mine > 1 and build.weapons.has(weapon)
+	return mine > 1 and build.weapons.has(weapon)
 
 
 func can_sell_relic(relic: RelicData) -> bool:

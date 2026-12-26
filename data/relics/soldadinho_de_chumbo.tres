@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/data/effects/trigger_effect_data.gd" id="trigger"]
 [ext_resource type="Script" path="res://scripts/data/effects/timed_modifiers_action.gd" id="timed"]
 [ext_resource type="Texture2D" path="res://assets/icons/soldadinho_de_chumbo.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/find_pieces/chave.tres" id="piece"]
 
 [sub_resource type="Resource" id="T0"]
 script = ExtResource("mod")
@@ -46,3 +47,5 @@ base_price = 30
 guardians = Array[StringName]([&"general"])
 modifiers = Array[ExtResource("mod")]([SubResource("Cost")])
 triggers = Array[ExtResource("trigger")]([SubResource("Trigger")])
+piece = ExtResource("piece")
+piece_color = Color(0.910, 0.220, 0.173, 1)

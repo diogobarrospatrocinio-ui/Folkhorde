@@ -47,6 +47,8 @@ var _curse: bool = false
 ## --between=tally|chest|gift|doors|credit|big: a screen between two waves (after --wave), or the shop with
 ## a credit asked for, a bargain and a debt, or with one offer more.
 var _between: String = ""
+## --finds=cartola,capa_de_heroi: finds the sock already has.
+var _finds: PackedStringArray = PackedStringArray()
 var _shop: bool = false
 ## --stats: with --shop, the 14 attributes open and one of them explained.
 var _stats: bool = false
@@ -125,6 +127,8 @@ func _ready() -> void:
 				_shop_path = value
 			"--between":
 				_between = value
+			"--finds":
+				_finds = value.split(",")
 			"--stats":
 				_stats = true
 			"--hands":
@@ -342,6 +346,8 @@ func _take_pictures() -> void:
 		_fill_save(_legends)
 		_main.legends.open_screen()
 		_main.legends.show_page(_recipes >= 0)
+	for id: String in _finds:
+		_main.level_up.build.add_relic(load("res://data/relics/%s.tres" % id) as RelicData, 20)
 	if _end:
 		_fill_save(2)
 		await _play_and_end()

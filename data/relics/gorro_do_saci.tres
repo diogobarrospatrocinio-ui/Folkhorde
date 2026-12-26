@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/data/effects/trigger_effect_data.gd" id="3_trigger_effect_data"]
 [ext_resource type="Script" path="res://scripts/data/effects/convert_killed_action.gd" id="4_convert_killed_action"]
 [ext_resource type="Texture2D" path="res://assets/icons/gorro_do_saci.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/find_pieces/gorro.tres" id="piece"]
 
 [sub_resource type="Resource" id="Sub_1"]
 script = ExtResource("4_convert_killed_action")
@@ -34,3 +35,5 @@ base_price = 34
 modifiers = Array[ExtResource("2_stat_modifier_data")]([SubResource("Cost")])
 while_force_at_least = 0
 triggers = Array[ExtResource("3_trigger_effect_data")]([SubResource("Sub_2")])
+piece = ExtResource("piece")
+piece_color = Color(0.235, 0.553, 0.941, 1)

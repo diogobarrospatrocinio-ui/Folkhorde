@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/data/effects/trigger_effect_data.gd" id="3_trigger"]
 [ext_resource type="Script" path="res://scripts/data/effects/ground_zone_action.gd" id="a0"]
 [ext_resource type="Resource" path="res://data/ground/fogo_do_ticao.tres" id="g0"]
+[ext_resource type="Resource" path="res://data/find_pieces/broche.tres" id="piece"]
 
 [sub_resource type="Resource" id="Action_1"]
 script = ExtResource("a0")
@@ -34,3 +35,5 @@ base_price = 31
 paths = Array[StringName]([&"fogo"])
 modifiers = Array[ExtResource("2_stat")]([SubResource("Cost")])
 triggers = Array[ExtResource("3_trigger")]([SubResource("Trigger_1")])
+piece = ExtResource("piece")
+piece_color = Color(0.184, 0.310, 0.604, 1)

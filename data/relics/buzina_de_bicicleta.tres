@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/data/effects/trigger_effect_data.gd" id="3_trigger"]
 [ext_resource type="Script" path="res://scripts/data/effects/purification_action.gd" id="4_action"]
 [ext_resource type="Texture2D" path="res://assets/icons/buzina_de_bicicleta.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/find_pieces/buzina.tres" id="piece"]
 
 [sub_resource type="Resource" id="N0"]
 script = ExtResource("2_stat")
@@ -32,3 +33,4 @@ base_price = 64
 paths = Array[StringName]([&"oferenda", &"multidao"])
 modifiers = Array[ExtResource("2_stat")]([SubResource("N0")])
 triggers = Array[ExtResource("3_trigger")]([SubResource("T0")])
+piece = ExtResource("piece")

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/relic_data.gd" id="1_relic"]
 [ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat"]
 [ext_resource type="Texture2D" path="res://assets/icons/vassourinha.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/find_pieces/bandeira.tres" id="piece"]
 
 [sub_resource type="Resource" id="N0"]
 script = ExtResource("2_stat")
@@ -17,3 +18,5 @@ icon = ExtResource("icon")
 rarity = 0
 base_price = 16
 modifiers = Array[ExtResource("2_stat")]([SubResource("N0")])
+piece = ExtResource("piece")
+piece_color = Color(1.000, 0.776, 0.161, 1)

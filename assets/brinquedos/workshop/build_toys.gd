@@ -13,6 +13,7 @@ const RoomPlan: GDScript = preload("res://assets/brinquedos/workshop/room_plan.g
 const RoomShadows: GDScript = preload("res://assets/brinquedos/workshop/room_shadows.gd")
 const SmallThings: GDScript = preload("res://assets/brinquedos/workshop/small_things.gd")
 const PatchworkToys: GDScript = preload("res://assets/brinquedos/workshop/patchwork_toys.gd")
+const FindToys: GDScript = preload("res://assets/brinquedos/workshop/find_toys.gd")
 const WeaponToys: GDScript = preload("res://assets/brinquedos/workshop/weapon_toys.gd")
 const PowerToys: GDScript = preload("res://assets/brinquedos/workshop/power_toys.gd")
 ## The teddy bear was modelled 7 m tall; the boss of the game is a little over 4 m.
@@ -46,6 +47,7 @@ func build_all() -> bool:
 		var rig: SockRigData = SockRigData.new()
 		rig.joints = mesh.get_meta(&"joints") as PackedVector3Array
 		rig.dangle_from = SockModels.UPPER if version == &"furada" else SockModels.NECK
+		rig.tuft_is_hat = version == &"general"
 		_save(rig, "models/meia_%s_rig.tres" % version)
 	for id: StringName in MassToys.ids():
 		var kit: ToyKit = MassToys.build(id)
@@ -92,6 +94,8 @@ func build_all() -> bool:
 		print("%-22s %5d triangles" % ["poder_%s" % name_of, toy.triangle_count()])
 	_patchworks()
 	_weapons()
+	for name_of: StringName in FindToys.ids():
+		_weapon(FindToys.build(name_of), "achado_%s" % name_of)
 	_save(RoomShadows.paint(), "models/quarto_sombras.res")
 	return not _failed
 

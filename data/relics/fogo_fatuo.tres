@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/data/effects/area_damage_action.gd" id="a1_area_damage_action"]
 [ext_resource type="Resource" path="res://data/ground/explosao_fogo_fatuo.tres" id="v_fogo"]
 [ext_resource type="Texture2D" path="res://assets/icons/fogo_fatuo.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/find_pieces/farolete.tres" id="piece"]
 
 [sub_resource type="Resource" id="Action_1"]
 script = ExtResource("a1_area_damage_action")
@@ -36,3 +37,5 @@ base_price = 48
 modifiers = Array[ExtResource("2_stat_modifier_data")]([SubResource("Cost")])
 while_force_at_least = 0
 triggers = Array[ExtResource("3_trigger_effect_data")]([SubResource("Trigger_1")])
+piece = ExtResource("piece")
+piece_color = Color(1.000, 0.776, 0.161, 1)

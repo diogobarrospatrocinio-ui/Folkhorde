@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/relic_data.gd" id="1_relic"]
 [ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat"]
 [ext_resource type="Texture2D" path="res://assets/icons/luneta_de_papelao.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/find_pieces/monoculo.tres" id="piece"]
 
 [sub_resource type="Resource" id="N0"]
 script = ExtResource("2_stat")
@@ -23,3 +24,5 @@ rarity = 2
 base_price = 42
 paths = Array[StringName]([&"armas"])
 modifiers = Array[ExtResource("2_stat")]([SubResource("N0"), SubResource("N1")])
+piece = ExtResource("piece")
+piece_color = Color(0.647, 0.408, 0.227, 1)

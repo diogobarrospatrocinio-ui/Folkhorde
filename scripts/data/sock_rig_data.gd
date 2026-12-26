@@ -6,6 +6,8 @@ extends RigData
 
 ## The loose thing (the hanging eye of the Furada) hangs from this bone.
 @export_range(0, 12) var dangle_from: int = 3
+## What is on her head is a hat: it comes off when a find puts another one there.
+@export var tuft_is_hat: bool = false
 
 
 func create_pose() -> CharacterPose:

@@ -302,6 +302,12 @@ func facing() -> Vector2:
 	return Vector2(-sin(_visual.rotation.y), -cos(_visual.rotation.y))
 
 
+## Shows the finds of the run on her (only looks).
+func wear_finds(relics: Array[RelicData]) -> void:
+	if data.mesh != null:
+		_body.mesh = SockFinds.dress(data, relics)
+
+
 ## Copies of what the replay and the Card da Partida show: the body (first), the aura and
 ## its ring, with the looks of this moment.
 func picture_parts() -> Array[MeshInstance3D]:

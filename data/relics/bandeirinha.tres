@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/relic_data.gd" id="relic"]
 [ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="mod"]
 [ext_resource type="Texture2D" path="res://assets/icons/bandeirinha.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/find_pieces/bandeira.tres" id="piece"]
 
 [sub_resource type="Resource" id="M0"]
 script = ExtResource("mod")
@@ -29,3 +30,5 @@ rarity = 2
 base_price = 42
 guardians = Array[StringName]([&"general"])
 modifiers = Array[ExtResource("mod")]([SubResource("M0"), SubResource("M1"), SubResource("Cost")])
+piece = ExtResource("piece")
+piece_color = Color(0.910, 0.220, 0.173, 1)

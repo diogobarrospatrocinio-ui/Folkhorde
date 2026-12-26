@@ -26,6 +26,11 @@ enum Rarity { COMMON, RARE, EPIC, LEGENDARY }
 @export var cost_in_rule: bool = false
 ## Only these socks find it (GuardianData.id; empty = every one).
 @export var guardians: Array[StringName] = []
+@export_group("Looks")
+## What it puts on the sock (null = nothing) and the colour of its white parts.
+@export var piece: FindPieceData
+@export var piece_color: Color = Color.WHITE
+@export_group("")
 @export var modifiers: Array[StatModifierData] = []
 ## The modifiers only count while the Legion Force is at least this (0 = always).
 @export_range(0, 10000, 1) var while_force_at_least: int = 0

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/relic_data.gd" id="1_relic"]
 [ext_resource type="Script" path="res://scripts/data/stat_modifier_data.gd" id="2_stat"]
 [ext_resource type="Texture2D" path="res://assets/icons/casco_do_jabuti.svg" id="icon"]
+[ext_resource type="Resource" path="res://data/find_pieces/broche.tres" id="piece"]
 
 [sub_resource type="Resource" id="Mod_1"]
 script = ExtResource("2_stat")
@@ -29,3 +30,5 @@ rarity = 0
 base_price = 18
 paths = Array[StringName]([])
 modifiers = Array[ExtResource("2_stat")]([SubResource("Mod_1"), SubResource("Mod_2"), SubResource("Mod_3")])
+piece = ExtResource("piece")
+piece_color = Color(0.725, 0.788, 0.863, 1)

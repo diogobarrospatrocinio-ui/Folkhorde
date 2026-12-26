@@ -57,6 +57,9 @@ var _line: Label
 var _last_line: StringName = &""
 var _luz: ScrapsPatch
 var _debt: DebtNote
+var _sock: SockBust
+## Who is playing (Main sets it): she is drawn with her finds.
+var guardian: GuardianData
 var _shop_tab: Button
 var _table_tab: Button
 var _table_words: Label
@@ -263,6 +266,8 @@ func refresh() -> void:
 		weapons_panel.show_hands(shop, selected_weapon)
 	stats_panel.show_stats(selected_offer(), shop.build)
 	_debt.show_debt(shop.debt)
+	if guardian != null and shop.build != null:
+		_sock.show_sock(guardian, shop.build.relics)
 	_clear(_reroll)
 	Fabric.price_on(_reroll, tr(&"SHOP_REROLL"), str(shop.reroll_cost()) if shop.reroll_cost() > 0 else tr(&"SHOP_FREE"), 32, Fabric.INK if GameState.luz >= shop.reroll_cost() else EffectLine.LOSS_DARK, Vector2(RIGHT_WIDTH, REROLL_HEIGHT))
 	_refresh_tabs()
@@ -657,8 +662,10 @@ func _build_head(page: Control) -> void:
 	line.add_child(_badge)
 	_tab_glow = TabGlow.new()
 	_table_tab.add_child(_tab_glow)
+	_sock = SockBust.new()
+	Fabric.put(page, _sock, Rect2(1256.0, 0.0, 112.0, 100.0))
 	_debt = DebtNote.new()
-	Fabric.put(page, _debt, Rect2(1262.0, HEAD_TOP, 200.0, TAB_HEIGHT))
+	Fabric.put(page, _debt, Rect2(1368.0, HEAD_TOP, 110.0, TAB_HEIGHT))
 	_luz = ScrapsPatch.new()
 	_luz.name = "Scraps"
 	page.add_child(_luz)

@@ -207,6 +207,7 @@ func _ready() -> void:
 	hazards.perfect_dodge.connect(stats.count_dodge)
 	tally_screen.vendor = shop.config.vendor
 	patchworks.waves = waves
+	level_up.build.relic_changed.connect(func(_relic: RelicData, _copies: int) -> void: guardian.wear_finds(level_up.build.relics))
 	interlude.setup(self)
 	if not guardian.data.passive_modifiers.is_empty():
 		GameState.stats.set_source(PASSIVE_SOURCE, guardian.data.passive_modifiers)
@@ -240,6 +241,7 @@ func _ready() -> void:
 	apply_looks()
 	shop_screen.setup(shop)
 	shop_screen.setup_table(patchworks)
+	shop_screen.guardian = guardian.data
 	shop_screen.stats_panel.main_stats = guardian.data.main_stats
 	shop_screen.stats_panel.bases = {
 		StatModifierData.Stat.GUARDIAN_MAX_HP: guardian.data.max_hp,
